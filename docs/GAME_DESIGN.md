@@ -1,0 +1,833 @@
+# Game design
+
+Working title: **SHOFET**. Status: draft 1, nothing implemented yet.
+
+Contents:
+[1 Vision](#1-vision) ·
+[2 Setting](#2-setting) ·
+[3 Core loop](#3-core-loop) ·
+[4 Map, time and units](#4-map-time-and-units) ·
+[5 Walkers](#5-walkers) ·
+[6 Housing](#6-housing) ·
+[7 Water](#7-water) ·
+[8 Labour, food and goods](#8-labour-food-and-goods) ·
+[9 Trade](#9-trade) ·
+[10 Money, empires and favour](#10-money-empires-and-favour) ·
+[11 Gods](#11-gods) ·
+[12 Hazards](#12-hazards) ·
+[13 Military](#13-military) ·
+[14 Buildings](#14-buildings) ·
+[15 People](#15-people) ·
+[16 AI](#16-ai) ·
+[17 Campaign](#17-campaign) ·
+[18 Interface](#18-interface) ·
+[19 Graphics](#19-graphics) ·
+[20 Sound](#20-sound) ·
+[21 Scope](#21-scope)
+
+Every number here is a starting value for tuning. They were chosen to be
+consistent with each other (see [the worked example](#worked-example-a-city-of-2000)),
+but none has been playtested. Once code exists, the data files are the
+authority, not this document.
+
+---
+
+## 1. Vision
+
+A 2D isometric city builder in the tradition of *Caesar III*, *Pharaoh* and
+*Zeus*. You lay roads, place buildings, and watch little people carry the
+city's life along those roads. The city is readable by looking at it: if a
+house declines, you can find out why by following a walker.
+
+### Pillars
+
+1. **The city is made of people.** Goods and services move by visible walkers.
+   No service appears without someone delivering it.
+2. **Housing is the scoreboard.** Houses evolve and decline with the services
+   and goods that reach them. Everything else exists to feed that.
+3. **Little land, all sea.** Islands and headlands are cramped. You build
+   upward, collect rain from roofs, and buy what you cannot grow.
+4. **Two seasons.** *Winter fills the cisterns; summer fills the treasury.*
+   The rain season and the sailing season alternate and set the rhythm of play.
+5. **No mysteries.** The game can always explain why something is happening.
+
+### What we keep, and what we change
+
+| Classic mechanic | Decision | Reason |
+|---|---|---|
+| Roaming service walkers | Keep, but make routes predictable (§5) | Random turns at junctions were the best-known frustration |
+| Housing evolution and desirability | Keep | It is the heart of the genre |
+| Storehouses, cart-pushers, special orders | Keep | Logistics is half the game |
+| Labour-recruiting walkers | Drop; require a road link to housing instead | Adds fiddling, not decisions |
+| Requests and favour from a distant ruler | Keep, with *several* competing empires | Suits the setting and adds real choices |
+| Gods who bless and punish | Keep, with visible causes and warnings | Feedback was often opaque |
+| Multi-stage monuments | Keep | Gives long-term goals |
+| Battles with formations | Reduce | Rarely the reason people played |
+| Fixed mission list | Keep, plus colonies that persist as trade partners | Makes the campaign feel connected |
+
+### Audience and session
+
+Players who know the originals, and builders who like systemic games. A
+mission lasts 1–4 hours. Pausing, building while paused, and saving anywhere
+are always allowed.
+
+---
+
+## 2. Setting
+
+**The Phoenician cities and their colonies, about 980–539 BCE**: Tyre, Arwad,
+Byblos, then Kition, Carthage, Motya and Gadir.
+
+The Sierra/Impressions series covered Rome, Egypt, Greece (with Atlantis) and
+China. Phoenicians and Carthage turn up there as trade partners, rivals or Roman
+provinces, but never as a civilisation you play. A search in
+December 2026 found no Phoenician game in this style; the nearest neighbour,
+*Nebuchadnezzar*, covers Mesopotamia. Repeat that search before announcing.
+
+### Why it suits the genre
+
+| Historical basis | Mechanic it gives us |
+|---|---|
+| Island cities with little land and many-storeyed houses (Strabo on Tyre) | Houses grow upward on a fixed plot |
+| Scarce fresh water; cisterns on Tyre and Arwad | Seasonal rain harvesting |
+| Strabo's report that dye-works made Tyre unpleasant but rich | Purple dye: best export, and a wind-blown stench |
+| Sea trade as the basis of wealth | Harbours, ships, sailing season |
+| Tribute to Assyria and later empires | Competing imperial demands |
+| Colonies from Cyprus to Spain | A campaign that is naturally a chain of new cities |
+| A governor (*soken*) of a Qart-hadasht, "servant of Hiram" (Baal Lebanon inscription) | The player's role |
+| "Judges" ruling Tyre after its kings (Josephus, *Against Apion* 1.157) | The last title in the career |
+
+*Soken* is the player's rank for most of the campaign: a governor appointed by
+the king. *Shofet* ("judge"; Latin *suffes*) is the rank reached at the end,
+and it follows the one-title naming of the games that inspired this one.
+
+### Alternatives considered
+
+| Setting | For | Against |
+|---|---|---|
+| **Phoenicia** | Mechanics follow directly from history; built-in campaign | Fewer surviving buildings to copy |
+| Indus Valley | Superb drainage, standard bricks, monsoon | Script undeciphered: rulers, gods and wars would be invented |
+| Achaemenid Persia | Qanats, gardens, royal road | Imperial scale, not city scale |
+| Khmer Angkor | Water engineering, temples | Medieval, not ancient |
+| Kush or Aksum | Fresh and striking | Kush plays close to *Pharaoh* |
+| Mesopotamia | Classic fit | Already covered by *Nebuchadnezzar* |
+
+### Historical stance
+
+- Plausible rather than exact. An in-game codex says what is attested, what is
+  inferred and what we invented.
+- Money is weighed silver in **shekels**. Coins came late in this period.
+- Glass is core-formed vessels and beads, not blown glass.
+- Slavery existed and the codex says so. It is not a trade good or mechanic.
+- Child sacrifice at Carthage is disputed. It is discussed in the codex and is
+  not a mechanic.
+- Much of what we know comes from the Phoenicians' rivals. The codex notes this.
+
+---
+
+## 3. Core loop
+
+```
+ place roads and plots -> settlers arrive -> workers staff buildings
+        ^                                             |
+        |                                             v
+  spend on expansion <- taxes and exports <- food, goods, services
+        |                                             |
+        +---- houses evolve, needs increase <---------+
+```
+
+| Time scale | What the player does |
+|---|---|
+| Seconds | Place, inspect, follow a walker |
+| A season (about 2–3 min) | Fill cisterns or load ships; fix one shortage |
+| A year (about 6 min) | Answer an imperial demand, open a route, add a district |
+| A mission | Reach population, housing, treasury, favour or monument targets |
+| The campaign | Rise from soken of a potters' town to shofet of Tyre |
+
+**Winning:** every goal of the mission is met at the same time.
+**Losing:** debt beyond the limit for 12 months, dismissal by the king when
+favour hits zero, or the governor's residence captured.
+Sandbox maps have no goals.
+
+---
+
+## 4. Map, time and units
+
+### Map
+
+- Square tile grid in 2:1 isometric projection. Sizes 80, 120 and 160 tiles.
+- Terrain: plain, fertile plain, rock, sand beach, cliff, shallow water, deep
+  water, marsh, forest, groundwater, ore, and murex bed. Two height levels.
+- Every map has a land entry, a sea entry, or both. An island map has sea only.
+- One fixed camera direction in 1.0. Rotation would multiply the art workload.
+
+### Time
+
+| Unit | Length |
+|---|---|
+| Tick | Smallest simulation step |
+| Day | 40 ticks |
+| Month | 16 days |
+| Year | 12 months = 192 days = 7,680 ticks |
+| Normal speed | 20 ticks per second, so a year is 6 min 24 s |
+| Other speeds | Pause, 0.5×, 2×, 4×, 8× |
+
+| Months | Season | Effect |
+|---|---|---|
+| Nov–Mar | Rains | Cisterns fill; deep-water ships stay in port |
+| Apr–Oct | Sailing | Ships run; almost no rain |
+| May–Jun | Grain harvest | Barley arrives in one burst |
+| Sep–Oct | Vintage and olives | Grapes and olives arrive |
+
+### Units
+
+- 1 **load** = 100 units. Carts carry 1 load, porters carry 1, donkeys 4.
+- Water is counted in **jars**.
+- The simulation uses integers only (see the technical design).
+
+---
+
+## 5. Walkers
+
+### Kinds
+
+| Kind | Movement | Examples |
+|---|---|---|
+| **Roamer** | Walks a patrol from its building and serves houses near it | Water carrier, healer, priest, bazaar seller |
+| **Courier** | Shortest road path to a chosen target and back | Cart-pusher, bazaar buyer |
+| **Traveller** | Path to a fixed point, over open land if needed | Settler, emigrant, caravan |
+| **Vessel** | Path over water | Fishing boat, merchantman, galley |
+| **Responder** | Called to an event | Watchman to a fire, guard to a thief |
+| **Soldier** | Company orders | Spearmen, archers |
+
+### Roaming rules
+
+These rules are the most important feel decision in the game.
+
+1. A roamer walks up to **40 road tiles**, then returns by the shortest path.
+2. Speed is 1 tile per 10 ticks (2 tiles per second at normal speed).
+3. It serves every house within **2 tiles** of its position, including diagonals.
+4. At a junction it takes the exit that **its building used least recently**.
+   Ties go clockwise from north. It turns back only at a dead end.
+5. The building keeps this memory between trips, so patrols rotate evenly
+   through a district instead of depending on luck.
+6. **Gateposts** on a road block chosen walker categories. Couriers and
+   travellers always pass.
+7. Selecting a service building previews its next four patrols.
+
+Rule 4 replaces random turns. The same layout always gives the same coverage,
+which also makes coverage testable.
+
+### Coverage
+
+A house has one meter per service, from 0 to 96 days. A visit sets it to 96;
+it falls by 1 per day. The service counts as present while above 0. A worst-case
+patrol is 40 tiles out and 40 back (800 ticks) plus 80 ticks of rest: 22 days.
+A house must therefore be passed at least once in every four patrols.
+
+### Pathfinding
+
+Roads for couriers and roamers, open land for travellers, water for ships.
+Diagonal steps are allowed only off-road and on water. When a path is broken,
+the walker re-plans; if that fails it goes home, and its load is returned to
+the building. **Goods are never silently destroyed**: any loss is an event.
+
+---
+
+## 6. Housing
+
+Houses always occupy a **2×2 plot** and grow taller. Settlers arrive when a
+plot is within 2 tiles of a road that connects to a map entry, and city mood
+is not negative.
+
+Each tier needs everything from the tiers below it, plus its own additions.
+
+| Tier | Name | People | New requirement | Desirability | Tax per year at 10% |
+|---:|---|---:|---|---:|---:|
+| 1 | Reed shelter | 8 | Road access | −99 | 0 |
+| 2 | Driftwood hut | 12 | Water (any) | −10 | 4 |
+| 3 | Mudbrick cabin | 16 | One food | −5 | 8 |
+| 4 | Mudbrick house | 20 | One god's shrine or temple | 0 | 14 |
+| 5 | Plastered house | 26 | Pottery | 4 | 22 |
+| 6 | Courtyard house | 32 | Sweet water, music | 8 | 34 |
+| 7 | Two-storey house | 40 | Olive oil, healer | 14 | 50 |
+| 8 | Three-storey house | 50 | Second food, scribe school | 20 | 70 |
+| 9 | Tower house | 62 | Cloth, second god | 27 | 95 |
+| 10 | Merchant's house | 40 | Wine, games ground | 36 | 260 |
+| 11 | Merchant's mansion | 44 | Furniture, third food, third god | 46 | 380 |
+| 12 | Shipowner's palace | 48 | Purple cloth, glass | 58 | 540 |
+
+- **Workers:** 40% of the people in tiers 1–9. Tiers 10–12 are elite
+  households: no workers, high tax.
+- Reaching tier 10 *removes* 25 workers and 22 people from a plot. Too
+  much luxury can starve industry; this is intended.
+- **Hysteresis:** a house upgrades after 8 days with all needs met and
+  declines after 32 days with one missing. A warning icon appears on day 1.
+- A plot can be locked at a maximum tier by the player.
+
+### Consumption
+
+| Item | Rate |
+|---|---|
+| Food | 6 units per person per year, split between available types |
+| Water | 12 jars per person per year |
+| Pottery, oil, cloth, wine | 2 units per person per year each, from the tier that needs it |
+| Furniture, glass, purple | 1 unit per person per year each |
+
+### Desirability
+
+Each building adds a value that fades with distance. Gardens, statues, temples
+and paving raise it; industry, storehouses and barracks lower it. The dyeworks
+is the special case:
+
+**Stench** is carried by the wind. A dyeworks affects tiles up to 2 away
+upwind and 8 away downwind, in a cone. Each map has one prevailing wind,
+shown on the map and in the overlay. In a storm it may shift for a few days.
+
+---
+
+## 7. Water
+
+Water is the signature infrastructure problem.
+
+| Source | Gives | Limits |
+|---|---|---|
+| Well | Basic water to houses within 3 tiles | Only on groundwater tiles, which are rare on islands |
+| Rain cistern (3×3) | Sweet water to fountain houses | Fills only in the rains; stores 3,500 jars |
+| Fountain house (2×2) | Sends out water carriers | Must be joined by channel to a cistern |
+| Channel | Joins cisterns and fountain houses | Runs beneath roads |
+| Water boat | Sweet water from the mainland or a sea spring | Needs a wharf; stops in storms and sieges |
+
+A cistern collects from the 17×17 area centred on it. Each roofed or paved
+tile there yields **30 jars per year**, spread over the five rainy months. When
+areas overlap, a tile feeds only the nearest cistern.
+
+At 60% roofed or paved, one cistern collects about 5,200 jars: enough for about
+430 people. The seven dry months need about 3,000 of those, so a full cistern
+lasts the summer with a small margin.
+
+The tension: a 2×2 courtyard house has 32 people who drink 384 jars, while its
+roof yields only 120. Dense districts must import water from paved courts,
+from thinly populated districts, or by boat. A map may have dry years, always
+announced by an omen in autumn.
+
+---
+
+## 8. Labour, food and goods
+
+### Labour
+
+One city-wide labour pool. A building can hire if a road of at most 40 tiles
+links it to an inhabited house. The player ranks sectors by priority. Output
+scales with staffing; below 25% the building stops.
+
+Unemployment above 12% lowers mood; labour shortage is shown per sector.
+
+### Food
+
+| Building | Output, loads per year | Workers | Feeds |
+|---|---:|---:|---:|
+| Fishing quay | 14 | 8 | 233 |
+| Barley farm | 12 (one harvest) | 10 | 200 |
+| Fig orchard | 10 (one harvest) | 8 | 166 |
+| Goat fold | 8 | 6 | 133 |
+
+Imported wheat is a fifth food type and the main one for island cities.
+
+### Production chains
+
+| Raw material | From | Loads per year | Workers |
+|---|---|---:|---:|
+| Clay | Clay pit | 24 | 10 |
+| Sand | Sand pit, by beach | 24 | 8 |
+| Olives | Olive grove | 24 | 8 |
+| Grapes | Vineyard | 24 | 10 |
+| Wool | Sheepfold | 24 | 8 |
+| Murex | Murex landing, by a bed | 12 | 10 |
+| Cedar | Cedar camp, by forest | 12 | 12 |
+| Stone | Quarry, by rock | 16 | 14 |
+| Copper | Copper mine, by ore | 12 | 14 |
+| Silver | Silver mine, by ore | 8 | 16 |
+| Tin, ivory | Import only | – | – |
+
+| Product | From | Inputs per year | Output per year | Workers |
+|---|---|---|---:|---:|
+| Pottery | Potter | 12 clay | 12 | 12 |
+| Olive oil | Oil press | 12 olives | 12 | 10 |
+| Wine | Winery | 12 grapes | 12 | 10 |
+| Cloth | Weaver | 12 wool | 12 | 12 |
+| Glass | Glasshouse | 6 sand | 6 | 12 |
+| Furniture | Cabinetmaker | 6 cedar, 1 ivory | 6 | 12 |
+| Bronze | Bronze foundry | 6 copper, 1 tin | 6 | 14 |
+| Purple cloth | Dyeworks | 12 murex, 3 cloth | 3 | 16 |
+
+Forests thin out as they are cut and regrow slowly. Murex beds decline if more
+than two landings share one, and recover when rested.
+
+### Storage
+
+- **Storehouse:** 8 bays, 4 loads each, any goods except food.
+- **Granary:** 24 loads of food.
+- Orders per good: *accept*, *do not accept*, *fetch*, *empty*, and *keep N*.
+- Couriers prefer the nearest valid store. A blocked courier waits at its
+  building and shows the reason.
+
+### Distribution
+
+A **bazaar** sends *buyers* to stores and *sellers* on patrol. Sellers refill
+houses with the food and goods the player has allowed at that bazaar.
+
+---
+
+## 9. Trade
+
+### Foreign traders
+
+As in the classics: pay to open a route on the world map, then set each good
+to import, export or neither, with stock limits. Each partner buys and sells
+fixed yearly quotas. Quotas, not production, limit income.
+
+Ships come only in the sailing season. Caravans come all year on maps with a
+land entry.
+
+### Your own ships
+
+From mission 4 the player can build merchantmen and assign them to routes.
+
+| | Foreign trader | Own ship |
+|---|---|---|
+| Margin | Base price | +30% on exports, −20% on imports |
+| Up-front cost | Route only | Ship: 12 cedar, 4 cloth, 400 shekels |
+| Risk | None | Storms and pirates; an escort lowers the second |
+| Range | Known ports | Can discover new ports |
+
+An own ship may sail out of season at a clearly stated risk of loss.
+
+### Base prices, shekels per load
+
+A trader sells to you at *buy* and pays you *sell*.
+
+| Good | Buy | Sell | | Good | Buy | Sell |
+|---|---:|---:|---|---|---:|---:|
+| Wheat | 40 | 30 | | Cloth | 180 | 140 |
+| Clay | 30 | 20 | | Glass | 310 | 240 |
+| Sand | 25 | 16 | | Furniture | 410 | 320 |
+| Stone | 100 | 80 | | Bronze | 390 | 300 |
+| Cedar | 120 | 90 | | Purple cloth | 1,400 | 1,100 |
+| Pottery | 140 | 110 | | Copper | 70 | 50 |
+| Olive oil | 155 | 120 | | Tin | 200 | 150 |
+| Wine | 170 | 130 | | Ivory | 300 | 230 |
+
+Silver is not traded: a load of silver is minted into the treasury as 200
+shekels by weight.
+
+**Balance rule:** a full export chain should earn 75–115 shekels per worker
+per year, so that no good is an automatic choice. Under the values above:
+pottery 78, bronze 84, furniture 90, cedar 90, glass 103, oil 103, wine 104,
+cloth 105, purple 110. Purple also needs a murex bed and brings the stench.
+
+---
+
+## 10. Money, empires and favour
+
+### Income and spending
+
+| Income | Spending |
+|---|---|
+| House tax, collected by a walker | Wages: 6 shekels per worker per year |
+| Exports | Construction and imports |
+| Harbour dues | Tribute and gifts |
+| Silver mines | Festivals, mercenaries |
+
+Tax is 0–25%, normally 10%. High tax lowers mood. Uncollected tax is lost.
+The treasury may go to −3,000 shekels, with interest at 10% a year.
+
+### Worked example: a city of 2,000
+
+20 tier-5, 30 tier-6 and 13 tier-7 houses: 520 + 960 + 520 = 2,000 people.
+
+| Check | Need | Supply |
+|---|---:|---:|
+| Food, loads per year | 120 | 120 from 4 quays, 4 farms, 2 folds |
+| Pottery, loads per year | 40 | 48 from 4 potters and 2 clay pits |
+| Water, jars per year | 24,000 | 26,000 from 5 cisterns |
+| Workers | 659 jobs including services and trade | 800 available |
+
+Yearly money: 2,110 from tax and up to 13,360 from exports (8 pottery, 25 oil,
+6 purple, 12 glass), against 3,954 in wages. That leaves about 11,500 for
+imports, building and tribute. Exports carry the city, as they should here.
+17.6% unemployment means it is ready for its next industry or for a harbour
+project. The numbers will be re-derived from the data files by an automated
+balance test.
+
+### Empires
+
+Up to three empires watch a city: Egypt, Assyria, then Babylon and Persia,
+according to the date. Each has a **favour** score from 0 to 100. There is also
+the favour of your own king, who appointed you.
+
+| Request | Example |
+|---|---|
+| Tribute | 1,500 shekels by next spring |
+| Goods | 12 loads of cedar within 18 months |
+| Service | Lend two war galleys for a year |
+| Embargo | Stop selling timber to Egypt |
+
+Empires conflict. Accepting Assyria's embargo costs Egypt's favour and its
+trade. Low favour leads, in order, to a warning, lost trade, a blockade, and
+an army. Requests always show the deadline, reward and penalty.
+
+---
+
+## 11. Gods
+
+| God | Domain | Pleased | Angry |
+|---|---|---|---|
+| **Melqart** | City, sea, colonies | Faster ships, richer trade | Ships delayed or lost |
+| **Astarte** | Households, love | Faster immigration, better mood | People leave |
+| **Eshmun** | Healing | Sickness fades | Sickness spreads |
+| **Baal Shamem** | Sky, storm, rain | A wet winter | Drought or storm |
+| **Reshef** | Plague, war, metal | Stronger soldiers, faster foundries | Fire and fever |
+
+Each god has a mood from 0 to 100, driven by temple coverage relative to other
+gods, by festivals and by offerings. A mood below 30 gives an omen at least
+**three months** before any punishment, naming the god and the remedy. A map
+may have a patron god whose mood moves twice as fast.
+
+---
+
+## 12. Hazards
+
+| Hazard | Cause | Prevention |
+|---|---|---|
+| Fire | Fire risk meter, higher in dry months and for foundries | Watch-post patrol |
+| Collapse | Damage meter, higher for tall houses | Mason patrol |
+| Sickness | Poor water, no healer, crowding | Healer, sweet water |
+| Crime | Low mood, unemployment | Watch-post, lower tax, festivals |
+| Storm | Baal Shamem, or winter weather | Breakwater, stay in port |
+| Earthquake | Scripted, rare | Mason coverage lowers losses |
+| Pirates | Rich own-ship routes | Escort galley |
+
+Risk meters rise steadily and are visible in overlays. A hazard fires when its
+meter is full, not on a hidden dice roll. Seeded randomness only varies the
+exact day.
+
+---
+
+## 13. Military
+
+Kept small. Phoenician cities relied on walls, ships and hired soldiers.
+
+- **Companies** of 16: militia (raised from workers, weak), spearmen (hired,
+  need bronze), archers (hired). Maximum six companies.
+- **War galleys:** escort own ships, meet pirates, break a blockade.
+- **Walls, gates, towers.** Towers are staffed from the labour pool.
+- Orders: move, hold, charge, return. Three formations: line, column, loose.
+- The computer may resolve a battle if the player prefers.
+- **Sieges** are mostly economic: land and sea entries close, and stored food
+  and water decide the result.
+
+---
+
+## 14. Buildings
+
+Cost is in shekels. "W" is workers. Effects on desirability are omitted here
+and belong in the data files.
+
+### Infrastructure and water
+
+| Building | Size | Cost | W | Purpose |
+|---|---|---:|---:|---|
+| Road | 1×1 | 4 | – | Movement |
+| Paving | 1×1 | 12 | – | Desirability; collects rain; allows no traffic |
+| Gatepost | 1×1 | 20 | – | Filters walkers |
+| Bridge | 1×N | 60 per tile | – | Crosses shallow water |
+| Well | 1×1 | 15 | – | Basic water |
+| Channel | 1×1 | 8 | – | Joins the water network |
+| Rain cistern | 3×3 | 150 | 2 | Stores rain |
+| Fountain house | 2×2 | 60 | 4 | Water carriers |
+| Watering wharf | 2×2 | 120 | 6 | Water boats |
+
+### Food, raw materials and industry
+
+| Building | Size | Cost | W | | Building | Size | Cost | W |
+|---|---|---:|---:|---|---|---|---:|---:|
+| Fishing quay | 2×2 | 60 | 8 | | Quarry | 3×3 | 100 | 14 |
+| Barley farm | 3×3 | 50 | 10 | | Copper mine | 2×2 | 120 | 14 |
+| Fig orchard | 3×3 | 60 | 8 | | Silver mine | 2×2 | 150 | 16 |
+| Goat fold | 2×2 | 50 | 6 | | Potter | 2×2 | 70 | 12 |
+| Clay pit | 2×2 | 40 | 10 | | Oil press | 2×2 | 80 | 10 |
+| Sand pit | 2×2 | 40 | 8 | | Winery | 2×2 | 90 | 10 |
+| Olive grove | 3×3 | 60 | 8 | | Weaver | 2×2 | 90 | 12 |
+| Vineyard | 3×3 | 70 | 10 | | Glasshouse | 2×2 | 180 | 12 |
+| Sheepfold | 3×3 | 60 | 8 | | Cabinetmaker | 2×2 | 160 | 12 |
+| Murex landing | 2×2 | 90 | 10 | | Bronze foundry | 2×2 | 200 | 14 |
+| Cedar camp | 2×2 | 80 | 12 | | Dyeworks | 3×3 | 250 | 16 |
+
+### Storage, trade and harbour
+
+| Building | Size | Cost | W | Purpose |
+|---|---|---:|---:|---|
+| Granary | 3×3 | 100 | 6 | Stores food |
+| Storehouse | 3×3 | 100 | 6 | Stores goods |
+| Bazaar | 2×2 | 60 | 6 | Distributes to houses |
+| Trade dock | 3×3 | 150 | 12 | Loads one ship at a time |
+| Shipyard | 4×3 | 300 | 20 | Builds fishing boats, merchantmen, galleys |
+| Lighthouse | 2×2 | 400 | 6 | Lowers storm losses |
+| Breakwater | 1×N | 80 per tile | – | Shelters docks |
+
+### Services and government
+
+| Building | Size | Cost | W | Purpose |
+|---|---|---:|---:|---|
+| Watch-post | 1×1 | 30 | 6 | Fire and crime |
+| Mason's yard | 1×1 | 30 | 5 | Prevents collapse |
+| Healer | 2×2 | 80 | 5 | Health |
+| Scribe school | 2×2 | 120 | 8 | Teaches the alphabet |
+| Music stage | 2×2 | 70 | 6 | Music |
+| Games ground | 4×4 | 300 | 12 | Games |
+| Counting house | 2×2 | 100 | 6 | Tax |
+| Governor's residence | 4×4 | 500 | 10 | Raises the tax limit; sends envoys |
+| Festival square | 5×5 | 250 | – | Festivals |
+
+### Religion and beauty
+
+| Building | Size | Cost | W | Purpose |
+|---|---|---:|---:|---|
+| Shrine | 1×1 | 25 | – | One god, radius 3 |
+| Temple | 2×2 | 90 | 4 | One god, sends a priest |
+| Great temple | 3×3 | 300 | 10 | One god, twice the coverage |
+| Garden | 1×1 | 10 | – | Desirability |
+| Statue | 1×1, 2×2 | 40, 120 | – | Desirability |
+
+### Defence
+
+| Building | Size | Cost | W | Purpose |
+|---|---|---:|---:|---|
+| Wall | 1×1 | 16 | – | Blocks enemies |
+| Tower | 2×2 | 120 | 6 | Archers |
+| Gate | 2×2 | 100 | – | Lets traffic through walls |
+| Barracks | 3×3 | 200 | 10 | Trains and houses companies |
+| War harbour | 4×4 | 400 | 16 | Bases four galleys |
+
+### Monuments
+
+Built in visible stages by crews who need delivered materials.
+
+| Monument | Stages | Main materials |
+|---|---:|---|
+| Temple of Melqart, with its two pillars | 6 | 120 stone, 40 cedar, 20 bronze |
+| Cothon, a basin cut from rock | 5 | 160 stone, 60 cedar |
+| Causeway joining two islands | 4 | 200 stone |
+| Royal palace | 5 | 90 stone, 60 cedar, 12 glass |
+
+---
+
+## 15. People
+
+Every walker has a name, a home building, a state, and things to say.
+
+| Walker | Kind | From | Does |
+|---|---|---|---|
+| Settler, emigrant | Traveller | Map entry, house | Moves in or out |
+| Water carrier | Roamer | Fountain house | Sweet water |
+| Bazaar seller | Roamer | Bazaar | Delivers food and goods |
+| Bazaar buyer | Courier | Bazaar | Collects from stores |
+| Cart-pusher | Courier | Producers, stores | Moves loads |
+| Watchman | Roamer, responder | Watch-post | Fire and crime |
+| Mason | Roamer | Mason's yard | Repairs damage |
+| Healer | Roamer | Healer | Health |
+| Priest, priestess | Roamer | Temples | Religion |
+| Scribe | Roamer | School | Learning |
+| Musician | Roamer | Music stage | Music |
+| Athlete | Roamer | Games ground | Games |
+| Tax clerk | Roamer | Counting house | Tax |
+| Dock porter | Courier | Trade dock | Ship to store |
+| Caravan trader | Traveller | Map entry | Land trade |
+| Builder crew | Courier | Mason's yard | Monuments |
+| Fishing boat, murex boat, water boat | Vessel | Quay, landing, wharf | Gathers |
+| Merchantman | Vessel | Sea entry, shipyard | Trade |
+| War galley | Vessel | War harbour | Escort, combat |
+| Soldier | Soldier | Barracks | Defence |
+| Thief, rioter | Traveller | House | Steals, burns |
+| Pirate, enemy soldier, enemy ship | Soldier, vessel | Map entry | Attacks |
+| Envoy | Traveller | Map entry | Delivers requests |
+
+**Walker lines** are a diagnostic tool as well as flavour. Clicking a walker
+gives the most relevant true statement about what it saw: "Half this street has
+never tasted oil." Lines are chosen by priority from state, not at random.
+
+**City mood** runs from −100 to 100. It is moved by tax, jobs, wages, food
+variety, festivals and hardship, and controls immigration, crime and work rate.
+The advisor screen lists each contribution.
+
+---
+
+## 16. AI
+
+"AI" here means game logic. It is all deterministic, and no machine learning
+is needed at run time.
+
+| System | Approach |
+|---|---|
+| Walkers | Small state machine per kind, plus the patrol rule in §5 |
+| Couriers | Score each target by path length, free space and order; reserve space and stock before leaving |
+| Bazaar buyers | Fetch the good with the fewest days left among connected houses |
+| Migration | Mood and vacancies set a monthly quota; settlers choose the most desirable free plot |
+| Trade ships | Queue for docks; leave after 40 days if not served |
+| Enemy companies | Flow field to the chosen target; targets ranked by goal: loot, damage or capture |
+| Pirates | Pick a route by cargo value, reduced by escorts |
+| Empires | Rule tables by period; wants, patience and relations drive requests |
+| Rival cities | Not simulated tile by tile. Yearly supply, demand and events only |
+| Advisors | Rules over city statistics; each yields a cause, a remedy and a link to the place |
+| "Why?" panel | The same rules, asked about one house or building |
+| Test governor | A bot that plays through the public command interface, for soak and balance tests |
+
+Three difficulty settings change costs, hazard rates and deadlines. They never
+change the rules.
+
+---
+
+## 17. Campaign
+
+The player leads a family of governors over several generations. Dates are
+approximate, and early ones are traditional or debated.
+
+| # | City | Date BCE | Teaches | Main goal |
+|---:|---|---|---|---|
+| 1 | Sarepta | c. 980 | Roads, houses, water, food | 500 people |
+| 2 | Gebal (Byblos) | c. 970 | Industry, storage, Egyptian trade | Cedar exports, 1,000 people |
+| 3 | Tyre | c. 955 | Religion, tax, monuments | Join the islands; Temple of Melqart |
+| 4 | Arwad | c. 870 | Cisterns, water boats, own ships | 1,500 people on a bare rock |
+| 5 | Kition | c. 850 | Copper, bronze, colony play | Bronze exports, first militia |
+| 6 | Qart-hadasht (Carthage) | c. 814 | Everything on a large open map | 3,000 people, tower houses |
+| 7 | Gadir | c. 800 | Silver, distance, pirates | Silver shipped home |
+| 8 | Motya | c. 750 | Murex, stench, Greek rivals | Purple industry in little space |
+| 9 | Tyre | c. 734 | Assyrian tribute, embargo | Survive with favour above 40 |
+| 10 | Tyre | c. 671 | Three empires at once | Keep Egypt and Assyria apart |
+| 11 | Tyre under siege | 585–573 | Endurance | Hold for thirteen years |
+| 12 | Tyre of the judges | c. 564 | Mastery | Rebuild; become shofet |
+
+**Persistent colonies.** Finished cities stay on the world map. Your closing
+rating, from one to three stars, sets their trade quota and the quality of help
+they can send. A poorly run Kition means dearer copper later. The lowest rating
+must still leave the campaign winnable.
+
+Between missions 5–8 the player may choose the order. Also planned: 6 sandbox
+maps and a map editor.
+
+---
+
+## 18. Interface
+
+- Map fills the screen. A side panel holds the minimap, building categories and
+  messages. A top bar shows money, people, date, season and wind.
+- **Overlays:** water, stench, desirability, fire, damage, crime, health, each
+  god, each service, each good, tax, labour, traffic and problems.
+- **Right-click** any object for its panel, with a "Why?" section.
+- **Advisors:** labour, trade, population, housing, money, health, faith,
+  empires, defence and chief.
+- Drag to place roads and plots, with cost and validity shown before release.
+- Undo works for the last placement until the next tick runs.
+- Everything can be done with the mouse. Every action has a key that can be
+  changed.
+- **Accessibility:** interface scale 1–3×, overlays that do not rely on colour
+  alone, captions for speech, and no flashing.
+- All text comes from language files. English first; layouts allow 40% growth.
+
+---
+
+## 19. Graphics
+
+**Direction:** crisp pre-rendered sprites in the spirit of the late 1990s,
+warm limestone and plaster against deep blue sea, with purple reserved for
+things that matter.
+
+| Item | Specification |
+|---|---|
+| Projection | 2:1 dimetric |
+| Tile | 64×32 pixels at 1× zoom; art made at 128×64 |
+| Zoom | 0.5×, 1×, 2× |
+| Light | From upper left, baked in; shadows on a separate layer |
+| Walkers | About 40 pixels tall at 2×; 8 directions; 12-frame walk; 5 drawn and 3 mirrored |
+| Building animation | 8–16 frame overlays: smoke, potters, sails |
+| Tall houses | Stacked from ground, middle and roof pieces, with 4 variants |
+| Seasons | Tinted ground, rain overlay, sea state |
+| Construction | Shared scaffolding; monuments have their own stages |
+
+**Pipeline:** model in Blender, render by script, trim, pack into atlases.
+Sources, scripts and results are versioned; the pack step is reproducible.
+
+**Placeholders first.** A tool generates a coloured, labelled prism for every
+building in the data files, and a coloured figure for each walker kind. The
+whole game must be playable with these. Final art then replaces them one by
+one, and nobody waits for art.
+
+**Approximate asset count for 1.0:** 65 building types, 12 house tiers with 4
+variants, 28 walker types, 5 vessels, 200 terrain tiles, 4 monuments, 120
+interface icons and 40 illustrations.
+
+**Tall buildings hide things.** Holding a key flattens buildings to their
+footprints. Selected walkers are outlined through walls.
+
+---
+
+## 20. Sound
+
+| Layer | Content |
+|---|---|
+| Music | 12–16 pieces for lyre, double pipe, frame drum and voice. Peace, prosperity, tension and siege sets, plus one theme |
+| Ambience | Chosen from what is on screen: surf, gulls, market, workshops, wind, rain |
+| Buildings | One short loop each, heard when zoomed in |
+| Walkers | Spoken lines, 4–8 per type, with captions |
+| Interface | Place, demolish, error, coin, message |
+| Events | Horn for ships, bell for fire, drum for attack |
+
+- No Phoenician music survives. The style is an informed invention based on
+  instruments seen in regional art, and the codex says so.
+- Ambience mixes the 6 strongest sources within the view and pans them.
+- At most 32 voices; the same sound restarts no sooner than 80 ms.
+- Separate volumes for music, ambience, effects and speech.
+- The simulation never plays sound. It emits events which the audio layer maps
+  to sounds, so tests can check that a sound *would* have played.
+
+---
+
+## 21. Scope
+
+**In 1.0:** 12 missions, 6 sandbox maps, all systems above, the map editor,
+English text.
+
+**After 1.0:** more languages, mod support beyond data files, salted fish and
+sauce trade, linked cities on one map, controller support, a Punic expansion.
+
+**Not planned:** multiplayer, 3D, or run-time generated content.
+
+**Cut first if time is short,** in this order: formations, choice of mission
+order, map editor in the shipped game, own-ship discovery, games ground.
+**Never cut:** predictable walkers, seasonal water, stench, the "Why?" panel,
+the headless test harness.
+
+### Open decisions
+
+1. Final title. SHOFET is a working title and needs a trademark search.
+   "Caesar", the repository name, belongs to an existing series and must not
+   appear in the published name or art.
+2. Licence for the code, and separately for the art.
+3. Who makes the art and music, and whether generated assets are acceptable.
+4. Voice acting, or captions with short sounds.
+
+### Sources and confidence
+
+| Claim | Source | Confidence |
+|---|---|---|
+| Tyre: tall houses, dye-works unpleasant but enriching | Strabo 16.2.23 | Good; translations differ in emphasis |
+| Arwad: cisterns, mainland water, sea spring drawn by funnel and leather pipe | Strabo 16.2.13 | Good |
+| Governor of a Qart-hadasht serving Hiram | Baal Lebanon inscription (KAI 31), 8th century BCE | Good; which city and which Hiram are debated |
+| Thirteen-year siege, then judges | Josephus, *Against Apion* 1.156–159 | Fair; late source quoting Tyrian records. Equating these judges with *shofet* is a common inference |
+| Tyre under Assyrian treaty with an official at court | [Oracc: Phoenician city-states](https://oracc.museum.upenn.edu/saao/aebp/Essentials/Countries/Phoenicians/index.html) | Good |
+| Assyrian limits on timber sales to Egypt | Nimrud letters (SAA 19) | **To confirm**; not checked against the edition |
+| Foundation dates of colonies | Ancient tradition and archaeology disagree | Approximate by design |
+| Music, walker names, daily life details | – | Invented where no source is given |
+
+A historical reviewer should check the codex before release.
