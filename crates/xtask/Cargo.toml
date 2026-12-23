@@ -7,3 +7,6 @@ license.workspace = true
 workspace = true
 [dependencies]
 clap.workspace = true
+art.workspace = true
+image.workspace = true
+rayon.workspace = true

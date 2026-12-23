@@ -1,0 +1,28 @@
+//! A contact sheet of models: `cargo run --release -p art --example sheet -- houses out/a.png`
+use art::{models, people, trace::*};
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let mut pics = vec![];
+    let mut one = |f: &dyn Fn(&mut Scene)| { let mut s = Scene::default(); f(&mut s); let p = s.render(128.0); let sh = s.shadow(128.0, &p); pics.push((p, sh)); };
+    match a[1].as_str() {
+        "houses" => for t in 0..8 { for v in 0..2 { one(&|s| models::house(s, t, v)); } },
+        "people" => for k in ["settler","emigrant","water_carrier","priest","healer","musician","watchman","mason","tax_clerk","seller","thief"] { for d in 0..8 { one(&|s| people::person(s, k, d, d as f32 / 8.0)); } },
+        "carts" => for d in 0..8 { one(&|s| { people::person(s, "cart", d, 0.2); people::cart(s, d, 0.2, "pottery") }); one(&|s| { people::person(s, "buyer", d, 0.2); people::donkey(s, d, 0.2, "fish") }); one(&|s| people::ship(s, false, d, true)); one(&|s| people::ship(s, true, d, d % 2 == 0)); },
+        list => for id in list.split(',') { let (n, st) = id.split_once('/').unwrap_or((id, "0")); one(&|s| match n { "cedar" => models::cedar(s, 0.5, 0.5, 1.3, 3), "olive" => models::olive(s, 0.5, 0.5, 1.3, 3), "rock" => models::rock(s, 2), _ => models::building(s, n, st.parse().unwrap()) }); },
+    }
+    let cell = pics.iter().map(|p| (p.0.w, p.0.h)).fold((0, 0), |m, p| (m.0.max(p.0 + 40), m.1.max(p.1 + 10)));
+    let cols = (1800 / cell.0).max(1);
+    let rows = pics.len().div_ceil(cols);
+    let mut img = image::RgbImage::from_pixel((cols * cell.0) as u32, (rows * cell.1) as u32, image::Rgb([150, 158, 96]));
+    for (i, (p, sh)) in pics.iter().enumerate() {
+        let (cx, cy) = ((i % cols * cell.0) as i32 + 5 - p.ox, (i / cols * cell.1) as i32 + 5 - p.oy);
+        for q in [sh, p] { for y in 0..q.h { for x in 0..q.w {
+            let s = q.px[y * q.w + x];
+            let (dx, dy) = (cx + q.ox + x as i32, cy + q.oy + y as i32);
+            if dx < 0 || dy < 0 || dx >= img.width() as i32 || dy >= img.height() as i32 { continue; }
+            let d = img.get_pixel_mut(dx as u32, dy as u32);
+            for c in 0..3 { d.0[c] = (d.0[c] as f32 * (1.0 - s[3]) + s[c] * 255.0 * s[3]) as u8; }
+        } } }
+    }
+    img.save(&a[2]).unwrap();
+}

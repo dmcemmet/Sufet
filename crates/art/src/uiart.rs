@@ -1,0 +1,234 @@
+//! Interface art: carved cedar, bronze and papyrus.
+use crate::trace::*;
+
+fn hex(v: u32) -> V {
+    [(v >> 16 & 255) as f32 / 255.0, (v >> 8 & 255) as f32 / 255.0, (v & 255) as f32 / 255.0]
+}
+fn out(c: V, a: f32) -> [f32; 4] {
+    [c[0].clamp(0.0, 1.0), c[1].clamp(0.0, 1.0), c[2].clamp(0.0, 1.0), a]
+}
+fn wood(x: f32, y: f32, k: f32) -> V {
+    let g = noise([x * 0.012 / k, y * 0.16 / k, 1.0]) * 0.6 + noise([x * 0.05 / k, y * 0.5 / k, 7.0]) * 0.4;
+    let ring = ((y / k * 0.10 + noise([x * 0.01 / k, y * 0.02 / k, 3.0]) * 5.0).sin() * 0.5 + 0.5) * 0.25;
+    mix(hex(0x5B3820), hex(0x8A5A34), (g * 0.8 + ring).clamp(0.0, 1.0))
+}
+fn papyrus(x: f32, y: f32, k: f32) -> V {
+    let weave = (noise([x * 0.5 / k, y * 0.03 / k, 2.0]) + noise([x * 0.03 / k, y * 0.5 / k, 4.0])) * 0.5;
+    let stain = fbm([x * 0.02 / k, y * 0.02 / k, 9.0]);
+    mix(hex(0xDCC796), hex(0xF0E2BD), (weave * 0.7 + stain * 0.5).clamp(0.0, 1.0))
+}
+/// A bevelled edge: brightness by distance from the border, lit from the upper left.
+fn bevel(x: f32, y: f32, w: f32, h: f32, b: f32) -> f32 {
+    let (l, t, r, d) = (x, y, w - x, h - y);
+    let m = l.min(t).min(r).min(d);
+    if m >= b {
+        0.0
+    } else if m == l || m == t {
+        1.0 - m / b * 0.4
+    } else {
+        -(1.0 - m / b * 0.4)
+    }
+}
+
+/// Names, at tile width 128 and 64. All nine-slices share a 24-pixel border at
+/// double size.
+pub const PANELS: &[&str] =
+    &["panel", "wood", "inset", "button", "button_hover", "button_down", "button_off", "slot", "slot_on", "tip", "bar"];
+pub const BORDER: usize = 24;
+
+pub fn panel(kind: &str, k: f32) -> Picture {
+    let n = (96.0 * k) as usize;
+    let f = n as f32;
+    Picture::new(n, n, 0, 0, |px, py| {
+        let (x, y) = (px as f32 + 0.5, py as f32 + 0.5);
+        let edge = x.min(y).min(f - x).min(f - y) / k;
+        let b = |w: f32| bevel(x, y, f, f, w * k);
+        match kind {
+            // Papyrus in a cedar frame with a bronze fillet.
+            "panel" => {
+                if edge > 13.0 {
+                    let shade = ((18.0 - edge) / 5.0).clamp(0.0, 1.0);
+                    out(mul(papyrus(x, y, k), 1.0 - 0.3 * shade), 1.0)
+                } else if edge > 10.0 {
+                    out(add(hex(0xC79A45), [bevel(x - 10.0 * k, y - 10.0 * k, f - 20.0 * k, f - 20.0 * k, 3.0 * k) * 0.2; 3]), 1.0)
+                } else {
+                    let corner = (x.min(f - x) / k).max(y.min(f - y) / k) < 10.0;
+                    let c = if corner { add(hex(0xB8873A), [noise([x * 0.3, y * 0.3, 0.0]) * 0.1; 3]) } else { wood(x, y, k) };
+                    out(add(c, [b(3.0) * 0.2; 3]), 1.0)
+                }
+            }
+            "wood" | "bar" => {
+                let c = wood(x, y, k);
+                let line = (edge - 7.0).abs() < 0.8;
+                out(if line { mix(c, hex(0xD9AE57), 0.75) } else { add(c, [b(3.0) * 0.16; 3]) }, 1.0)
+            }
+            "inset" => out(add(mul(wood(x, y, k), 0.42), [-b(3.0) * 0.12; 3]), 1.0),
+            "tip" => out(if edge < 1.5 { hex(0x5B3820) } else { papyrus(x, y, k) }, 1.0),
+            "slot" | "slot_on" => {
+                let on = kind == "slot_on";
+                let c = if on { mix(papyrus(x, y, k), hex(0xF3C766), 0.45) } else { mul(papyrus(x, y, k), 0.88) };
+                let rim = if on { hex(0xE9B443) } else { hex(0x7A5230) };
+                out(if edge < 3.0 { add(rim, [b(3.0) * if on { 0.15 } else { -0.18 }; 3]) } else { c }, 1.0)
+            }
+            _ => {
+                let (base, lift) = match kind {
+                    "button" => (hex(0xC9A766), 1.0),
+                    "button_hover" => (hex(0xE2C078), 1.0),
+                    "button_down" => (hex(0xB08C4C), -1.0),
+                    _ => (hex(0x9E9078), 0.35),
+                };
+                let g = fbm([x * 0.05 / k, y * 0.05 / k, 5.0]) - 0.5;
+                let c = add(base, [g * 0.12 + b(5.0) * 0.2 * lift + (0.5 - y / f) * 0.09 * lift; 3]);
+                out(if edge < 1.4 { hex(0x4A2D18) } else { c }, 1.0)
+            }
+        }
+    })
+}
+
+pub const SYMBOLS: &[&str] = &[
+    "pause", "play", "fast", "faster", "undo", "clear", "road", "close", "check", "warn", "plus", "minus", "gear", "coin",
+    "person", "sun", "rain", "wind", "up", "down", "left", "right", "scroll", "eye", "mood_good", "mood_fair", "mood_bad",
+];
+
+/// Signs drawn from distance fields in a unit square, -1..1.
+pub fn symbol(name: &str, k: f32) -> Picture {
+    let n = (44.0 * k) as usize;
+    let seg = |p: [f32; 2], a: [f32; 2], b: [f32; 2]| {
+        let (pa, ba) = ([p[0] - a[0], p[1] - a[1]], [b[0] - a[0], b[1] - a[1]]);
+        let h = ((pa[0] * ba[0] + pa[1] * ba[1]) / (ba[0] * ba[0] + ba[1] * ba[1])).clamp(0.0, 1.0);
+        (pa[0] - ba[0] * h).hypot(pa[1] - ba[1] * h)
+    };
+    let boxd = |p: [f32; 2], c: [f32; 2], r: [f32; 2]| {
+        let q = [(p[0] - c[0]).abs() - r[0], (p[1] - c[1]).abs() - r[1]];
+        q[0].max(0.0).hypot(q[1].max(0.0)) + q[0].max(q[1]).min(0.0)
+    };
+    // A triangle pointing right, centred at x.
+    let tri = move |p: [f32; 2], x: f32| ((p[0] - x) * 0.6 + p[1].abs() * 0.8 - 0.3).max(-(p[0] - x) - 0.35);
+    let ink = hex(0x3B2314);
+    let bronze = hex(0xD9A441);
+    let shape = move |p: [f32; 2]| -> (f32, V) {
+        let r = p[0].hypot(p[1]);
+        let line = |v: f32, w: f32| v - w;
+        match name {
+            "pause" => (boxd(p, [-0.28, 0.0], [0.14, 0.5]).min(boxd(p, [0.28, 0.0], [0.14, 0.5])), ink),
+            "play" => (tri(p, -0.05), ink),
+            "fast" => (tri(p, -0.35).min(tri(p, 0.3)), ink),
+            "faster" => (tri(p, -0.55).min(tri(p, 0.0)).min(tri(p, 0.55)), ink),
+            "undo" => {
+                let arc = if p[1] > -0.1 || p[0] > 0.0 { ((p[0] - 0.05).hypot(p[1] - 0.05) - 0.42).abs() - 0.10 } else { 9.0 };
+                let head = tri([-(p[0] + 0.36), p[1] + 0.32], -0.05);
+                (arc.min(head), ink)
+            }
+            "clear" => {
+                let handle = line(seg(p, [-0.6, 0.6], [0.25, -0.25]), 0.09);
+                let head = line(seg(p, [-0.05, -0.62], [0.62, 0.05]), 0.13 - (p[0] + p[1]).abs() * 0.05);
+                if head < handle { (head, hex(0x707A80)) } else { (handle, hex(0x8A5A34)) }
+            }
+            "road" => {
+                let d = boxd([p[0] + p[1] * 0.45, p[1]], [0.0, 0.0], [0.36, 0.72]);
+                let mark = (p[0] + p[1] * 0.45).abs() < 0.06 && (p[1] * 2.6).fract().abs() < 0.55;
+                (d, if mark { hex(0x9A7A4C) } else { hex(0xE0C592) })
+            }
+            "close" => (line(seg(p, [-0.45, -0.45], [0.45, 0.45]).min(seg(p, [0.45, -0.45], [-0.45, 0.45])), 0.13), hex(0x8E2F20)),
+            "check" => (line(seg(p, [-0.5, 0.05], [-0.12, 0.42]).min(seg(p, [-0.12, 0.42], [0.55, -0.42])), 0.13), hex(0x3F7A36)),
+            "warn" => {
+                let t = (p[0].abs() * 0.88 - p[1] * 0.48 - 0.36).max(p[1] - 0.62);
+                let bang = line(seg(p, [0.0, -0.28], [0.0, 0.18]), 0.09).min((p[0]).hypot(p[1] - 0.42) - 0.1);
+                (t, if bang < 0.0 { ink } else { hex(0xF0B030) })
+            }
+            "plus" => (boxd(p, [0.0, 0.0], [0.5, 0.12]).min(boxd(p, [0.0, 0.0], [0.12, 0.5])), ink),
+            "minus" => (boxd(p, [0.0, 0.0], [0.5, 0.12]), ink),
+            "gear" => {
+                let a = p[1].atan2(p[0]);
+                ((r - 0.5 - 0.12 * (a * 8.0).cos().signum() * 0.8).max(0.2 - r), ink)
+            }
+            "coin" => {
+                // Weighed silver: a cut ingot with a stamp.
+                let d = r - 0.62 + noise([p[0] * 3.0, p[1] * 3.0, 0.0]) * 0.12;
+                let stamp = (r - 0.3).abs() < 0.05 || seg(p, [-0.2, 0.0], [0.2, 0.0]) < 0.05;
+                (d, if stamp { hex(0x8C949A) } else { mix(hex(0xDDE3E6), hex(0xA9B2B8), (p[0] + p[1]) * 0.5 + 0.5) })
+            }
+            "person" => ((p[0].hypot(p[1] + 0.36) - 0.24).min(boxd(p, [0.0, 0.34], [0.2, 0.18]) - 0.16), hex(0xB5532F)),
+            "sun" => {
+                let a = p[1].atan2(p[0]);
+                (r - 0.36 - 0.22 * (a * 8.0).cos().max(0.0).powi(3), hex(0xF2B632))
+            }
+            "rain" => {
+                let cloud = (p[0] + 0.25).hypot(p[1] + 0.2).min((p[0] - 0.2).hypot(p[1] + 0.28) - 0.05) - 0.3;
+                let drops = [-0.35, 0.0, 0.35].iter().map(|x| line(seg(p, [*x, 0.25], [x - 0.12, 0.6]), 0.06)).fold(9.0, f32::min);
+                if cloud < drops { (cloud, hex(0xE8EEF2)) } else { (drops, hex(0x5BA5D6)) }
+            }
+            "wind" => {
+                let d = [-0.35f32, 0.0, 0.35].iter().enumerate().map(|(i, y)| {
+                    line((p[1] - y - 0.09 * (p[0] * 5.0 + i as f32).sin()).abs().max(p[0].abs() - 0.62 + 0.12 * i as f32), 0.055)
+                }).fold(9.0, f32::min);
+                (d, hex(0xE8EEF2))
+            }
+            "up" => (tri([-p[1], p[0]], 0.0), ink),
+            "down" => (tri([p[1], p[0]], 0.0), ink),
+            "left" => (tri([-p[0], p[1]], 0.0), ink),
+            "right" => (tri(p, 0.0), ink),
+            "scroll" => {
+                let d = boxd(p, [0.0, 0.0], [0.4, 0.56]);
+                let text = (p[1] * 3.6).fract().abs() < 0.3 && p[0].abs() < 0.28 && p[1].abs() < 0.42;
+                let roll = boxd(p, [0.0, -0.58], [0.52, 0.09]).min(boxd(p, [0.0, 0.58], [0.52, 0.09]));
+                if roll < 0.0 { (roll, bronze) } else { (d.min(roll), if text { ink } else { hex(0xF0E2BD) }) }
+            }
+            "eye" => {
+                let lid = (p[0].hypot(p[1] + 0.42) - 0.78).max(p[0].hypot(p[1] - 0.42) - 0.78);
+                (lid, if r < 0.12 { ink } else if r < 0.27 { hex(0x2D6C9A) } else { hex(0xF6F0E0) })
+            }
+            face => {
+                let (c, curve) = match face {
+                    "mood_good" => (hex(0x86B04A), 0.5),
+                    "mood_fair" => (hex(0xE6BD48), 0.0),
+                    _ => (hex(0xCC5A3C), -0.5),
+                };
+                let eyes = (p[0].abs() - 0.22).hypot(p[1] + 0.16) < 0.085;
+                let m = p[1] - 0.26 - curve * (0.12 - p[0] * p[0] * 1.6);
+                let mouth = m.abs() < 0.05 && p[0].abs() < 0.32;
+                (r - 0.62, if eyes || mouth { ink } else { c })
+            }
+        }
+    };
+    Picture::new(n, n, 0, 0, |px, py| {
+        let (mut c, mut a) = ([0.0; 3], 0.0);
+        for s in 0..16 {
+            let x = (px as f32 + ((s % 4) as f32 + 0.5) / 4.0) / n as f32 * 2.0 - 1.0;
+            let y = (py as f32 + ((s / 4) as f32 + 0.5) / 4.0) / n as f32 * 2.0 - 1.0;
+            let (d, col) = shape([x, y]);
+            if d < 0.0 {
+                // Coloured signs get a dark rim so they read on any ground.
+                let rim = d > -0.06 && col != ink;
+                c = add(c, if rim { mul(col, 0.45) } else { col });
+                a += 1.0;
+            }
+        }
+        if a > 0.0 { out(mul(c, 1.0 / a), a / 16.0) } else { [0.0; 4] }
+    })
+}
+
+/// Shrink a sprite into a square icon, centred.
+pub fn icon(p: &Picture, size: usize) -> Picture {
+    let k = (p.w as f32 / size as f32).max(p.h as f32 / size as f32);
+    let (ox, oy) = ((size as f32 - p.w as f32 / k) / 2.0, (size as f32 - p.h as f32 / k) / 2.0);
+    let mut o = Picture::new(size, size, 0, 0, |x, y| {
+        let (x0, y0) = ((x as f32 - ox) * k, (y as f32 - oy) * k);
+        let (mut c, mut a, mut n) = ([0.0; 3], 0.0, 0.0);
+        let steps = (k.ceil() as i32 * 2).max(2);
+        for j in 0..steps {
+            for i in 0..steps {
+                let (sx, sy) = (x0 + k * (i as f32 + 0.5) / steps as f32, y0 + k * (j as f32 + 0.5) / steps as f32);
+                n += 1.0;
+                if sx >= 0.0 && sy >= 0.0 && (sx as usize) < p.w && (sy as usize) < p.h {
+                    let q = p.px[sy as usize * p.w + sx as usize];
+                    c = add(c, mul([q[0], q[1], q[2]], q[3]));
+                    a += q[3];
+                }
+            }
+        }
+        if a > 0.0 { out(mul(c, 1.0 / a), a / n) } else { [0.0; 4] }
+    });
+    o.sharpen(0.4);
+    o
+}

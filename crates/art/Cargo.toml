@@ -6,3 +6,5 @@ license.workspace = true
 [lints]
 workspace = true
 [dependencies]
+rayon.workspace = true
+image.workspace = true
