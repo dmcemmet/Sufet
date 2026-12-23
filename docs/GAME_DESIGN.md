@@ -1,6 +1,8 @@
 # Game design
 
-Working title: **SHOFET**. Status: draft 1, nothing implemented yet.
+Working title: **SHOFET**. This is the whole intended game. A
+[prototype](#22-the-prototype) of its core is playable; §22 lists what is in it
+and where it differs.
 
 Contents:
 [1 Vision](#1-vision) ·
@@ -23,12 +25,13 @@ Contents:
 [18 Interface](#18-interface) ·
 [19 Graphics](#19-graphics) ·
 [20 Sound](#20-sound) ·
-[21 Scope](#21-scope)
+[21 Scope](#21-scope) ·
+[22 The prototype](#22-the-prototype)
 
 Every number here is a starting value for tuning. They were chosen to be
 consistent with each other (see [the worked example](#worked-example-a-city-of-2000)),
-but none has been playtested. Once code exists, the data files are the
-authority, not this document.
+but no person has playtested them yet. For everything already built, the files in
+`data/` are the authority, not this document.
 
 ---
 
@@ -739,29 +742,33 @@ maps and a map editor.
 
 ## 19. Graphics
 
-**Direction:** crisp pre-rendered sprites in the spirit of the late 1990s,
-warm limestone and plaster against deep blue sea, with purple reserved for
-things that matter.
+**Direction:** the look of *Pharaoh* and *Zeus*, redrawn for today's screens.
+From them we take the 2:1 view, rich pre-rendered buildings full of small
+objects, warm stone against green land and blue sea, and carved wood and
+parchment around the city. What we change:
+
+| Then | Now |
+|---|---|
+| One size of tile, about 58×30 pixels | Three: 32×16, 64×32 and 128×64, each rendered on its own, never stretched |
+| 640×480 to 1024×768, fixed panels | Any size of window from 1024×720; interface scale 1 to 3 |
+| 256 to 65,000 colours, hard edges | Full colour, smooth edges, soft shadows on a separate layer |
+| Bitmap type | Two free typefaces, Cinzel for titles and Alegreya Sans for text |
+| Stiff steps between tiles | Walkers move smoothly between ticks |
 
 | Item | Specification |
 |---|---|
-| Projection | 2:1 dimetric |
-| Tile | 64×32 pixels at 1× zoom; art made at 128×64 |
-| Zoom | 0.5×, 1×, 2× |
-| Light | From upper left, baked in; shadows on a separate layer |
-| Walkers | About 40 pixels tall at 2×; 8 directions; 12-frame walk; 5 drawn and 3 mirrored |
-| Building animation | 8–16 frame overlays: smoke, potters, sails |
-| Tall houses | Stacked from ground, middle and roof pieces, with 4 variants |
-| Seasons | Tinted ground, rain overlay, sea state |
-| Construction | Shared scaffolding; monuments have their own stages |
+| Light | Sun from the lower left, so the face towards the player is bright; blue sky light in the shade |
+| Palette | Limestone, lime plaster, mudbrick and cedar. Blue doors and pools. Awnings give strong colour. Purple is kept for things that matter |
+| Houses | Each tier is a new building: reed, driftwood, mudbrick, plaster, then courtyards, storeys and roof gardens. The state of a street is readable from afar |
+| Shoreline | Blended from corner masks, so coasts are rounded and never show the grid |
+| Walkers | About 40 pixels tall at the closest zoom, known by their dress and what they carry |
+| Life | Smoke, sails, fires, waves, rain in winter |
+| Interface | Cedar frame, parchment panels, gold lettering |
 
-**Pipeline:** model in Blender, render by script, trim, pack into atlases.
-Sources, scripts and results are versioned; the pack step is reproducible.
-
-**Placeholders first.** A tool generates a coloured, labelled prism for every
-building in the data files, and a coloured figure for each walker kind. The
-whole game must be playable with these. Final art then replaces them one by
-one, and nobody waits for art.
+**Pipeline.** All pictures are made by us, by program: models are described in
+Rust and drawn by a small ray tracer (`crates/art`). Nothing is painted by hand,
+downloaded or taken from other games, and one command renders everything again.
+See [ASSETS.md](ASSETS.md).
 
 **Approximate asset count for 1.0:** 65 building types, 12 house tiers with 4
 variants, 28 walker types, 5 vessels, 200 terrain tiles, 4 monuments, 120
@@ -783,6 +790,8 @@ footprints. Selected walkers are outlined through walls.
 | Interface | Place, demolish, error, coin, message |
 | Events | Horn for ships, bell for fire, drum for attack |
 
+- Music and effects are also made by us, by program: plucked strings, reed pipe,
+  drums, cymbals and horn are synthesised in `crates/synth`.
 - No Phoenician music survives. The style is an informed invention based on
   instruments seen in regional art, and the codex says so.
 - Ambience mixes the 6 strongest sources within the view and pans them.
@@ -808,14 +817,18 @@ order, map editor in the shipped game, own-ship discovery, games ground.
 **Never cut:** predictable walkers, seasonal water, stench, the "Why?" panel,
 the headless test harness.
 
+### Decisions made
+
+- **Licence:** MIT for everything, pictures and music included.
+- **Art and music:** made for this project, by program, from source kept here.
+- **Look:** *Pharaoh* and *Zeus*, modernised (§19).
+
 ### Open decisions
 
 1. Final title. SHOFET is a working title and needs a trademark search.
    "Caesar", the repository name, belongs to an existing series and must not
    appear in the published name or art.
-2. Licence for the code, and separately for the art.
-3. Who makes the art and music, and whether generated assets are acceptable.
-4. Voice acting, or captions with short sounds.
+2. Voice acting, or captions with short sounds.
 
 ### Sources and confidence
 
@@ -831,3 +844,29 @@ the headless test harness.
 | Music, walker names, daily life details | – | Invented where no source is given |
 
 A historical reviewer should check the codex before release.
+
+---
+
+## 22. The prototype
+
+**Built:** roads, terrain, 25 kinds of building, house tiers 1–7, the walker
+rules of §5, labour by sector, seven goods (fish, barley, cheese, clay, pottery, olives, oil), granaries
+and storehouses with orders, sea trade, tax, wages and debt, wells, cisterns,
+fountains and dry years, fire, collapse, fever and theft, mood and migration,
+demands and favour with one ruler at a time, five missions, free play, saving,
+all interface pages, music and sound.
+
+**Not built:** tiers 8–12, gods and festivals, empires that compete, war, own
+ships, the sailing hazards, purple dye and its stench, monuments, the other
+materials and workshops, persistent colonies, the codex.
+
+**Different for now:**
+
+| Design | Prototype | Why |
+|---|---|---|
+| Channels join a cistern to its fountains | A fountain draws from any cistern within 14 tiles | One less network to learn; try channels when water is too easy |
+| Gateposts block chosen kinds of walker | They turn back all patrols | Simple and enough for small cities |
+| Fountains, markets and others all range 40 tiles | 36 to 44, by kind | As in the originals |
+| Mood is one number for the city | Each house has its own, and the city's is the average | How the originals did it, and it says *where* people are unhappy |
+| Wells reach 3 tiles | 4 | 3 left gaps between ordinary blocks |
+| Messages are kept | They are lost when a save is loaded | To be fixed |

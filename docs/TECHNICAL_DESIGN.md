@@ -1,7 +1,6 @@
 # Technical design
 
-Status: draft 1, nothing implemented yet. Commands and formats below are
-specifications, not existing features.
+How the prototype is built. Plans that are not built yet are marked **planned**.
 
 Contents:
 [1 Principles](#1-principles) ·
@@ -10,13 +9,12 @@ Contents:
 [4 Simulation](#4-simulation) ·
 [5 Data files](#5-data-files) ·
 [6 Rendering](#6-rendering) ·
-[7 Interface and audio](#7-interface-and-audio) ·
-[8 Headless harness](#8-headless-harness) ·
-[9 Instrumentation](#9-instrumentation) ·
-[10 Testing](#10-testing) ·
-[11 Saves and replays](#11-saves-and-replays) ·
-[12 Performance](#12-performance) ·
-[13 Platforms and CI](#13-platforms-and-ci)
+[7 Interface](#7-interface) ·
+[8 Sound](#8-sound) ·
+[9 Testing](#9-testing) ·
+[10 Saves](#10-saves) ·
+[11 Speed](#11-speed) ·
+[12 Platforms](#12-platforms)
 
 ---
 
@@ -24,447 +22,222 @@ Contents:
 
 1. **The simulation is a library.** It knows nothing of windows, files, clocks,
    sound or drawing.
-2. **Same input, same result.** A seed plus a command list gives bit-identical
+2. **Same input, same result.** A seed and a list of orders give bit-identical
    state on every platform.
-3. **One way in.** The mouse, scripts, replays, the tutorial and the test
-   governor all change the city through the same `Command` type.
-4. **Pictures need no GPU.** Any state can be drawn to a PNG on a machine with
-   no display and no graphics driver.
+3. **One way in.** The mouse, scripts and the computer player all change the city
+   through the same `Command` type.
+4. **Pictures need no GPU.** Any state can be drawn to a PNG on a machine with no
+   display and no graphics driver.
 5. **Rules live in data.** Costs, chains and tiers are files, not code.
 
 ```
- mouse/keys --+
- script ------+--> Command --> [ sim ] --> events ----> audio, messages, trace
- replay ------+                   |
- test bot ----+                   +------> read-only view
-                                              |
-                                              v
-                                   scene + UI -> DrawList
+ mouse, keys --+
+ script -------+--> Command --> [ sim ] --> events --> messages, sound cues, trace
+ steward ------+                   |
+                                   v read only
+                           scene + ui --> DrawList
                                               |
                               +---------------+--------------+
                               v                              v
-                         GPU backend                    CPU backend
-                          (window)                 (PNG, no display)
+                             gpu                          raster
+                           (window)                  (PNG, or no GPU)
 ```
-
----
 
 ## 2. Workspace
 
-| Crate | Responsibility | May depend on |
+| Crate | Responsibility | Uses |
 |---|---|---|
-| `sim` | All rules and state | `serde`, small pure crates only |
-| `data` | Load and validate data files into `sim` definitions | `sim` |
-| `scene` | Camera, sprite choice, depth order → `DrawList` | `sim` |
-| `ui` | Panels, overlays, input → `Command`; also yields `DrawList` | `sim`, `scene` |
-| `raster` | CPU backend: `DrawList` → pixels | `scene` |
-| `gpu` | GPU backend: `DrawList` → window | `scene` |
-| `audio` | Events → sounds | `sim` |
-| `harness` | Script runner, queries, dumps, screenshots; library and `shofet-headless` binary | `data`, `ui`, `raster` |
-| `app` | The game: window, main loop, settings | everything above |
-| `xtask` | Atlas packing, placeholder art, balance report, release bundles | as needed |
+| `sim` | All rules and state | `serde`, `postcard`, `xxhash-rust` only |
+| `data` | Data files built in and checked; map generator | `sim` |
+| `scene` | Camera, choice of pictures, depth order, text → `DrawList` | `sim` |
+| `ui` | Menus, campaign, city screen, saves; input → `Command` | `scene`, `data` |
+| `raster` | `DrawList` → pixels, in memory | `scene` |
+| `gpu` | `DrawList` → window, with `wgpu` | `scene` |
+| `audio` | Cues, backgrounds and music → sound card | – |
+| `harness` | Scripts, pictures, metrics, computer player | `ui`, `raster` |
+| `app` | The game: window, main loop, folders | all above but `harness` |
+| `art`, `synth` | Make the pictures and sounds. Not part of the game | – |
+| `xtask` | Runs `art`, `synth` and the map generator | those |
 
-`harness` must never depend on `gpu`, `audio` or a windowing crate. CI checks
-this from `cargo tree`.
+`harness` never depends on `gpu`, `audio` or a window library, so it builds and
+runs anywhere.
 
-```
-assets/   sprites, atlases, sounds, fonts, language files
-data/     buildings, goods, houses, walkers, gods, empires, missions, maps
-tests/    scenarios, golden images, replays
-```
-
----
+In `ui`: `game.rs` holds the state and carries out actions, `input.rs` turns
+mouse and keys into actions, `frame.rs` puts a frame together, `side.rs`,
+`info.rs`, `advisors.rs` and `menus.rs` draw the panels, `pen.rs` has the
+controls, `save.rs` the files and `campaign.rs` the chart.
 
 ## 3. Libraries
 
-Versions are those published in December 2026. The graphics, core and audio sets
-were each compile-checked on Linux with Rust 1.97, as three separate builds.
-Windows and macOS have not been checked.
+| Need | Choice | Notes |
+|---|---|---|
+| Window, input | `winit` 0.30 | |
+| GPU | `wgpu` 30 | |
+| Window without GPU | `softbuffer` 0.4 | `--software`, or when no adapter is found |
+| Sound | `kira` 0.12 | Mixing, fades, loops |
+| Images | `image` 0.25 | PNG only |
+| Files | `serde`, `ron`, `postcard`, `serde_json` | RON for data, postcard for saves, JSON for the harness |
+| Compression | `zstd` | Saves |
+| State hash | `xxhash-rust` | xxh3 |
+| Command line | `clap` 4 | |
 
-| Need | Choice | Version | Notes |
-|---|---|---|---|
-| Window, input | `winit` | 0.30 | |
-| GPU | `wgpu` | **30** | Not 31: `egui-wgpu` 0.38 uses 30, and mixing compiles both copies. Upgrade them together |
-| GPU helpers | `bytemuck`, `pollster`, `glam` | 1, 1, 0.34 | `glam` never enters `sim` |
-| Text | `cosmic-text` | 0.19 | Shaping and fallback fonts. Bundle fonts; never use system fonts in tests |
-| Developer overlay | `egui`, `egui-wgpu`, `egui-winit` | 0.38 | Behind a `dev-ui` feature. Needs Rust 1.95 |
-| Audio | `kira` | 0.12 | Mixing, fades, streaming |
-| Images | `image` | 0.25 | PNG feature only |
-| Serialisation | `serde`, `ron`, `postcard`, `serde_json` | 1, 0.12, 1, 1 | RON for data, postcard for saves, JSON for the harness |
-| Compression | `zstd` | 0.14 | Saves and replays |
-| State hash | `xxhash-rust` | 0.8 | xxh3 |
-| Randomness | `rand_pcg`, `rand_core` | 0.10 | Range helpers are our own, so a library update cannot change results |
-| Language files | `fluent` | 0.17 | |
-| Command line | `clap` | 4 | |
-| Logs, spans | `tracing`, `tracing-subscriber` | 0.1, 0.3 | |
-| Errors | `thiserror` | 2 | |
-| User folders | `directories` | 6 | |
-| Tests | `proptest`, `insta`, `divan` | 1, 1, 0.1 | Properties, text snapshots, benchmarks |
+Text, layout, controls, random numbers and the map generator are our own.
 
-### Considered and not chosen
-
-| Option | Why not |
+| Considered | Why not |
 |---|---|
 | Bevy | Large and fast-moving. Its strengths are 3D and scheduling; we need a small deterministic core and our own headless path |
-| An ECS in `sim` | Rules here are about buildings, tiles and walkers with fixed shapes. Typed arrays are easier to save, hash and debug |
-| Godot with Rust | Splits logic between editor and code; harder to test headless |
-| `macroquad`, `ggez` | Good for small games, but both expect a graphics context |
-| `egui` for the game interface | Looks like a tool, and draws triangle meshes that the CPU backend would have to support |
-| Software Vulkan for screenshots | Works, but needs a driver on every machine and pixels vary by version. Useful only to smoke-test the GPU backend |
-
----
+| An ECS in `sim` | The rules concern buildings, tiles and walkers with fixed shapes. Typed arrays are easier to save, hash and debug |
+| `egui` for the interface | Looks like a tool, and draws triangles which the software renderer would have to support |
+| `cosmic-text` | We need two fonts at a few sizes. They are packed into the atlas like any other picture |
+| Software Vulkan for screenshots | Needs a driver on every machine, and pixels vary by version. Used only to test the GPU renderer |
 
 ## 4. Simulation
 
-### State
+`World` holds everything: tiles, buildings, walkers, the city's books, the random
+state and the scenario. `World::apply` takes an order, `World::step` moves one
+tick, and `World::hash` sums it all up. Buildings and walkers live in small
+generational arrays: iteration is in slot order, and the id of a dead walker
+never refers to a new one.
 
-```rust
-pub struct World {
-    pub tick: u64,
-    pub rng: Rng,                 // the only source of randomness
-    pub map: TileMap,             // struct of arrays, one entry per tile
-    pub buildings: Arena<Building>,
-    pub houses: Arena<House>,
-    pub walkers: Arena<Walker>,
-    pub ships: Arena<Ship>,
-    pub city: City,               // treasury, mood, labour, gods, statistics
-    pub foreign: Foreign,         // empires, routes, colonies
-}
+| Unit | Is |
+|---|---|
+| Tick | 1/20 second at normal speed |
+| Day | 40 ticks |
+| Month, year | 16 days, 192 days |
+| Load | 100 units |
 
-impl World {
-    pub fn new(defs: &Defs, scenario: &Scenario, seed: u64) -> World;
-    pub fn apply(&mut self, defs: &Defs, cmd: &Command) -> Result<(), Rejected>;
-    pub fn step(&mut self, defs: &Defs, events: &mut Vec<Event>);
-    pub fn hash(&self) -> u64;
-}
-```
+**Determinism**
 
-`Arena` is our own small generational array: iteration is in slot order, and
-an id held by a dead walker never refers to a new one.
+- No floating point in `sim`; a lint forbids it.
+- No hash maps. `BTreeMap` and arrays only.
+- No clock, thread, environment or file.
+- One thread is enough (§11).
 
-### Determinism rules
+**A tick:** walkers move and act, then a share of the buildings work, so the load
+is even. A new day brings meters, hazards, moods and movers; a new month wages,
+trade levels and demands; a new year quotas and accounts.
 
-- No floating point in `sim`. Rates are integers or fixed point (`i32`, 1/256).
-- No `HashMap` or `HashSet` iteration. Use arrays, `BTreeMap` or sorted lists.
-- No clock, thread, environment or file access.
-- Arithmetic on money and stock is checked; overflow is a bug, not a wrap.
-- One thread. The budget in §12 does not need more.
-- Lints: `clippy::disallowed_types`, `disallowed_methods` and
-  `float_arithmetic` are errors in this crate.
+**Derived data.** Road doors, links to housing, desirability and well coverage are
+caches. `rebuild` makes them after an order and after loading. They are not
+saved. The daily check compares desirability and wells with a full rebuild.
 
-### Order of one tick
+**Paths.** Floods over roads, land or water, with a fixed order of neighbours.
 
-1. Commands queued for this tick
-2. Walkers and ships move and act
-3. Building work, one fortieth of the buildings per tick
-4. On a new day: house meters, hazards, stores
-5. On a new month: migration, wages, tax, water, gods, requests
-6. On a new year: statistics, quotas, imperial tribute
-7. Win and loss checks
+**Explaining.** `explain(building)` returns typed reasons, such as `NoRoad` or
+`NoWorkersLinked`. The panel in the game, the warning signs, the harness and the
+computer player all use it. A rule without a reason is not finished.
 
-Staggering in step 3 is by slot number, so it is even and repeatable.
-
-### Derived data
-
-Road connectivity, desirability, stench and water networks are caches. They are
-rebuilt for the changed area after a command, excluded from saves and rebuilt
-on load. A debug check compares each cache with a full rebuild.
-
-### Pathfinding
-
-- Roads: breadth-first search with a reused buffer; results cached per pair
-  until a road changes.
-- Open land and water: A* with integer costs and a fixed tie-break.
-- Armies: one flow field per target.
-
-### Explaining
-
-```rust
-pub fn explain(world: &World, defs: &Defs, about: Subject) -> Vec<Reason>;
-```
-
-`Reason` is an enum such as `MissingGood { good, last_seen_day }` or
-`NoPatrolPassed { service, nearest }`. The "Why?" panel, walker lines, advisors
-and harness all use this one function.
-
----
+**Books.** Every unit made, bought, used, sold or lost is counted, and so is every
+shekel. The invariants in [HARNESS.md](HARNESS.md#invariants) add them up.
 
 ## 5. Data files
 
-RON files with typed identifiers. For example:
+| File | Holds |
+|---|---|
+| `data/buildings.ron` | Cost, size, workers, site, desirability, hazards, what it does |
+| `data/houses.ron` | The tiers and their needs |
+| `data/rules.ron` | Rates, prices, quotas |
+| `data/scenarios.ron` | Missions |
+| `data/maps/*.txt` | Maps as text, one letter a tile |
 
-```ron
-(
-    id: "dyeworks",
-    size: (3, 3),
-    cost: 250,
-    workers: 16,
-    makes: Some((
-        inputs: [("murex", 1200), ("cloth", 300)],  // units per year
-        output: ("purple_cloth", 300),
-    )),
-    desirability: (value: -12, step: 2, range: 6),
-    stench: Some((upwind: 2, downwind: 8)),
-)
-```
-
-Loading fails with file and line on: unknown names, a good with no source, a
-house need that no building meets, or a missing language key. A hash of all data
-is stored in saves and replays. In development builds, files reload on change.
-
----
+They are built into the program and checked when loaded: unknown names, needs
+nothing can meet, and maps without a road or sea entry are errors.
 
 ## 6. Rendering
 
-### DrawList
-
-`scene` and `ui` produce the same plain structure, with no graphics types:
-
-```rust
-pub enum Draw {
-    Sprite { id: SpriteId, x: i32, y: i32, tint: Rgba, flip: bool, zoom: Zoom },
-    NineSlice { id: SpriteId, rect: Rect, tint: Rgba },
-    Rect { rect: Rect, color: Rgba },
-    Glyph { atlas: GlyphId, x: i32, y: i32, color: Rgba },
-    Clip(Option<Rect>),
-}
-```
-
-Every item is an axis-aligned copy with a tint. That is all this game needs,
-and it is what makes the CPU backend small.
-
-### Backends
+`scene` and `ui` write one flat list of rectangles, each a part of an atlas page
+with a tint, or a plain colour. Both renderers draw exactly this list.
 
 | | `gpu` | `raster` |
 |---|---|---|
-| Used for | The game | Screenshots, golden tests, map thumbnails |
-| Method | Instanced quads, batched by atlas | Integer blending, row by row |
-| Exactness | Close match; small rounding differences | **Bit-identical on all platforms** |
+| Used for | The game | Screenshots, tests, computers without a GPU |
+| Method | Instanced quads, one texture array | Integer blending, in bands on several threads |
+| Exactness | A test allows small rounding differences | The same on every platform by construction |
 
-Zoom uses pre-scaled atlases at 0.5×, 1× and 2×, never filtering. So both
-backends copy pixels one to one. Glyphs are rasterised to coverage masks before
-either backend sees them; if masks prove to differ by platform, golden tests
-switch to a bundled bitmap font.
+- **No scaling.** The art is rendered three times, for tiles 32, 64 and 128 wide,
+  and copied pixel to pixel.
+- **Shores and fields** use the dual grid: each drawn tile looks at the four
+  corners around it, so 16 masks for each pair of grounds give rounded edges.
+- **Order:** ground, roads, shadows; then buildings and walkers by depth; then
+  effects, signs and the interface.
+- Walkers are drawn between their last tile and the next. Pictures taken by the
+  harness fall exactly on a tick.
 
-### Drawing order
+## 7. Interface
 
-Terrain, roads, flat overlays, shadows; then buildings and walkers sorted by
-tile depth; then effects, overlay markers and interface. Large buildings are cut
-into tile-wide strips, so walkers sort correctly beside them.
+An immediate-mode layer of our own. Each frame draws the panels and records every
+control with its rectangle, name, tip and action. A click looks up the topmost
+rectangle; a test presses a control by name. The interface never touches files
+directly. It is given a `Host`, which is a folder in the game and memory in tests.
 
-### Frame timing
+`Act` lists everything a control can do, so mouse, keys and scripts share a path.
 
-The simulation runs in fixed ticks. The window draws at display rate and
-interpolates walker positions between ticks. Screenshots always draw exactly
-on a tick.
+## 8. Sound
 
----
+The interface turns events into cues (`Cue::Coin`) and the view into an
+`Ambience`: how much sea, town and birdsong is near, and which music suits the
+city. `audio` plays them, fading between pieces. Tests check cues without a sound
+card. Without a device the game runs silently and says so once.
 
-## 7. Interface and audio
+## 9. Testing
 
-- `ui` is an immediate-mode layer written for this game: button, list, slider,
-  tab, tooltip, text. It takes input events and a view of the world, and
-  returns commands and draws.
-- It works headless, so a test can click "the Potter button" by name and then
-  take a picture. Widgets carry stable names for this purpose.
-- `audio` turns `sim` events and the visible area into a list of `SoundCue`s.
-  A thin part plays cues through `kira`. The harness records the list.
-- If no audio device exists, the game runs silent and logs one warning.
+Run everything with `cargo test --release --workspace`.
 
----
-
-## 8. Headless harness
-
-`shofet-headless` runs the whole game except the window and the speakers. It
-needs no display, GPU or sound device, and is meant for people, CI and coding
-agents alike.
-
-### Commands
-
-| Command | Purpose |
+| Crate | Tests |
 |---|---|
-| `run` | Play a scenario or script for some time, then write the requested output |
-| `serve` | Read JSON lines on stdin, answer on stdout |
-| `shot` | Draw a save file to PNG |
-| `replay` | Re-run a replay and verify its hashes |
-| `diff` | Compare two saves and report the first differences by field |
-| `bot` | Let the test governor play |
-| `check` | Validate data files and maps |
+| `sim` | Each refusal and order; growth and decline; labour; patrols against their preview; gateposts; stores; hazards; trade; mood; rain; demands; goals. A loaded city goes on as the saved one. Thousands of random orders never break the books |
+| `data` | Files are valid; maps match their generator; 216 generated maps offer what a city needs |
+| `scene`, `raster` | Every building, tier and sign has a picture; picking a tile; wrapping; clipping; the same picture twice |
+| `gpu` | A town drawn by both renderers, compared. Skipped without an adapter |
+| `ui` | A mission played with the mouse; every control pressed; layouts at three sizes; saving, loading, deleting; the campaign can be finished |
+| `harness` | The computer player wins every mission and lives well on every land; its orders replay to the same hash; a scripted town keeps its hash |
+| `synth`, `audio` | Loops have no seam, nothing clips; every file decodes |
 
-```sh
-shofet-headless run --scenario sarepta --seed 7 \
-    --script tests/scenarios/first_street.jsonl --until y2m1d1 \
-    --shot out/street.png --metrics out/metrics.csv --trace out/trace.jsonl
-```
+A change of rules changes the hash in `crates/harness/tests/cities.rs`. That is
+the test's purpose: update it only when you meant to change the game. Because CI
+checks that one hash on three systems, it also proves determinism.
 
-### Scripts
+**Definition of done** for a mechanic: data, rules, a reason in `explain`, a
+metric, a test, a view or panel, and art.
 
-One JSON object per line. The same lines work in a script file and in `serve`.
+**Planned:** stored reference pictures; fifty-year soaks; a balance report.
 
-```json
-{"do":"road","from":[10,20],"to":[30,20]}
-{"do":"build","kind":"house_plot","at":[12,21]}
-{"do":"build","kind":"well","at":[15,21]}
-{"run":"60d"}
-{"query":"house","at":[12,21]}
-{"assert":"house.tier >= 2","at":[12,21]}
-{"explain":"house","at":[12,21]}
-{"click":"build_menu/industry/potter"}
-{"shot":"after.png","center":[15,20],"size":[1280,720],"zoom":1}
-```
+## 10. Saves
 
-An example answer to `explain`:
+A header with a version, the name of the city and its date, then the world in
+`postcard`, compressed with `zstd`. Files are written beside the old one and then
+renamed. A damaged file gives a message, never a crash. The game saves itself
+when a city is left by closing the window.
 
-```json
-{"ok":true,"tick":2400,"reasons":[
-  {"kind":"missing_good","good":"any_food","last_seen_day":null},
-  {"kind":"no_bazaar_in_reach","nearest":[41,20],"road_tiles":58}]}
-```
+**Planned:** older versions converted on loading. Until then a new version of the
+game may refuse old saves, and says so.
 
-Rules for the protocol:
+## 11. Speed
 
-- Every line gets exactly one answer, holding `ok` and `tick`.
-- A refused command says why: `{"ok":false,"error":"not_enough_money",…}`.
-- Time moves only when told to. There is no real-time mode.
-- Exit codes: 0 success, 1 failed assertion, 2 bad input, 3 crash or broken
-  invariant.
-- `{"help":true}` lists all commands with their fields, generated from the code.
+Measured on a four-core cloud machine without a graphics card, with a city of
+1,346 people on an 80×80 map:
 
-### Screenshots on demand
-
-| Option | Meaning |
+| Item | Time |
 |---|---|
-| `center`, `size`, `zoom` | What to show |
-| `full_map` | The entire map at the chosen zoom |
-| `overlay` | Any in-game overlay, e.g. `water`, `stench` |
-| `ui` | Include panels, or map only |
-| `labels` | Print building ids, coordinates and walker states on the picture |
-| `every` | One picture per period, for a contact sheet |
+| One tick | 0.017 ms on average, so a year in about 0.13 s |
+| Picture of 1280×720, drawn in software and written as PNG | about 27 ms |
 
-Each PNG gets a `.json` file beside it with tick, seed, hash, camera, and the
-id and screen rectangle of everything visible. A failure can then be analysed
-from data as well as by looking.
+The goals are 60 frames a second at 1080p on integrated graphics, and 10,000
+people within 1 ms a tick. Neither has been measured. Worst ticks have not
+either.
 
-In the game itself, **F12** saves the picture, that JSON, a save file and the
-last 1,000 events in one folder: a complete bug report. The CPU backend draws
-it, so it matches what the harness will reproduce.
+## 12. Platforms
 
-### Text maps
-
-For quick checks without any picture, `{"map":"terrain"}` or
-`{"map":"desirability"}` returns the area as text:
-
-```
-. . ~ ~ ~        .  ground    ~  water
-= = = = ~        =  road      H  house (with tier)
-H2H2W . ~        W  well
-H2H2. . ~
-```
-
-The same notation defines small maps inside tests.
-
----
-
-## 9. Instrumentation
-
-| Output | Format | Content |
-|---|---|---|
-| Metrics | CSV, one row per month | People, housing by tier, treasury flows, stock per good, coverage per service, unemployment, mood, favour, walkers by kind |
-| Trace | JSON lines | Every event with tick, subject and cause. Filter by kind or id |
-| Hash log | Text | State hash each month, and a hash per subsystem, to locate a divergence |
-| Profile | JSON lines | Time per tick phase; counts of path searches |
-| Invariants | Failure | Checked daily in debug and test builds |
-
-Timing data stays outside the world state, so measuring never changes results.
-
-**Invariants**
-
-- Goods balance: made + imported = used + exported + stored + carried + lost.
-- Money balance: treasury change equals the sum of ledger entries.
-- Population equals the sum of residents.
-- Every walker has a living home building or is a traveller.
-- Reserved stock never exceeds stock held.
-- No walker stays in the same state and place for more than a set limit.
-- Caches equal a full rebuild.
-
----
-
-## 10. Testing
-
-| Level | What | Tool | When |
-|---|---|---|---|
-| Unit | Single rules, on text maps | `cargo test` | Every push |
-| Property | Random valid commands never break an invariant | `proptest` | Every push, longer at night |
-| Scenario | Scripts with assertions; at least one per mechanic | `harness` | Every push |
-| Replay | Recorded games end with the recorded hash | `harness` | Every push |
-| Cross-platform | The same replay hash on all systems | CI matrix | Every push |
-| Golden image | CPU pictures equal stored PNGs exactly | `raster` | Every push |
-| Interface | Named clicks lead to the right commands | `harness` | Every push |
-| GPU smoke | One frame on a software driver, compared with tolerance | `gpu` | Nightly |
-| Soak | Test governor plays 50 years on several seeds | `bot` | Nightly |
-| Balance | Bot results and chain profits stay in set bands | `xtask balance` | Nightly |
-| Speed | Tick and picture time | `divan` | Nightly, reports changes |
-
-Failed scenario or image tests upload the script, save, picture, difference
-image and trace. A golden image changes only by an explicit command
-(`xtask bless`), and the new picture is reviewed in the pull request.
-
-A mechanic is **done** when it has data, rules, an `explain` reason, a metric,
-a scenario test, an overlay or panel, and placeholder art.
-
----
-
-## 11. Saves and replays
-
-**Save:** a header (magic, format version, game version, data hash, map name,
-date, thumbnail) and then the world as `postcard`, compressed with `zstd`.
-postcard does not describe itself, so each format version keeps its own structs
-and a step that converts to the next. One save per released version stays in the
-tests forever. Writing goes to a temporary file which then replaces the old one.
-
-**Replay:** seed, scenario, data hash, and `(tick, Command)` pairs with monthly
-hashes. Replays are valid only for the same rules version. The game always
-records one; it is included in bug reports.
-
----
-
-## 12. Performance
-
-Targets on a four-core laptop from about 2020, for a 160×160 map with 10,000
-people and 2,000 walkers. **These are goals; nothing has been measured.**
-
-| Item | Target |
+| Platform | State |
 |---|---|
-| One tick, average | under 1 ms |
-| One tick, worst (new year) | under 5 ms |
-| Headless speed | at least 1,000 ticks per second, so a year in under 8 s |
-| Window frame | 60 per second at 1080p on integrated graphics |
-| CPU screenshot, 1280×720 | under 100 ms |
-| Memory | under 500 MB |
-| Save | under 1 s |
+| Linux | Built and tested in CI. The window was run under a virtual display |
+| macOS, Windows | Built and tested in CI. Nobody has yet played it there |
 
-8× speed is 160 ticks per second, so it fits comfortably if the tick target holds.
+CI (`.github/workflows/ci.yml`) checks format, lints and all tests on each push.
+Linux needs `libasound2-dev`, `libdbus-1-dev` and `pkg-config` to build `app`;
+`harness` needs none of them.
 
----
+**Planned:** packages, signing, and an application icon.
 
-## 13. Platforms and CI
-
-| Platform | Target | Package |
-|---|---|---|
-| Linux | `x86_64-unknown-linux-gnu` | tar.gz, AppImage; Flatpak later |
-| macOS | `aarch64` and `x86_64`, joined | Signed and notarised `.app` in a `.dmg` |
-| Windows | `x86_64-pc-windows-msvc` | zip and installer |
-
-Building `app` on Debian or Ubuntu needs `libasound2-dev`, `libdbus-1-dev` and
-`pkg-config`, because of the audio library. `harness` needs none of them, which
-keeps CI and agent environments simple.
-
-Signing on macOS needs a paid Apple developer account, and unsigned Windows
-builds show a warning. Both are decisions for the release milestone.
-
-**Every push, in parallel:** format and lint; tests on Linux, macOS and Windows;
-data check; dependency rule for `harness`; licence and advisory check with
-`cargo-deny`. **Nightly:** soak, balance, speed, GPU smoke.
-
-The toolchain is pinned in `rust-toolchain.toml`, and `Cargo.lock` is committed.
-`unsafe` is forbidden in all our crates except `gpu`, if it proves necessary there.
+The toolchain is pinned in `rust-toolchain.toml` and `Cargo.lock` is committed.
+`unsafe` is forbidden in all our crates.

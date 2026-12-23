@@ -1,0 +1,21 @@
+#!/bin/sh
+# Take every picture in this folder again. No display or graphics card needed,
+# only ffmpeg to turn them into JPEG.
+set -e
+cd "$(dirname "$0")/../.."
+cargo build --release -q -p harness
+bin=target/release/shofet-headless
+mkdir -p out/shots
+$bin run --script tests/scenarios/potters_town.jsonl --save out/town.world >/dev/null
+$bin run --load out/town.world --script docs/screenshots/town.jsonl &
+$bin run --scenario byblos --script docs/screenshots/menus.jsonl &
+# Cities built by the computer player.
+$bin steward --scenario carthage --save out/carthage.world >/dev/null
+printf '%s\n' '{"ui":"key","key":"1"}' \
+    '{"shot":"out/shots/carthage.png","size":[1920,1080],"zoom":1,"at":[46,50]}' \
+    '{"shot":"out/shots/carthage_far.png","zoom":0,"at":[42,42]}' >out/big.jsonl
+$bin run --load out/carthage.world --script out/big.jsonl
+wait
+for f in out/shots/*.png; do
+    ffmpeg -v error -y -i "$f" -q:v 3 -pix_fmt yuvj444p "docs/screenshots/$(basename "$f" .png).jpg"
+done

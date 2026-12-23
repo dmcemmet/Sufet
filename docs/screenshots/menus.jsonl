@@ -1,0 +1,13 @@
+{"ui":"press","key":"menu"}
+{"ui":"press","key":"pause:leave"}
+{"ui":"wait","seconds":1}
+{"ui":"press","key":"menu:campaign"}
+{"shot":"out/shots/campaign.png","size":[1600,900]}
+{"ui":"press","key":"site:byblos"}
+{"shot":"out/shots/briefing.png","size":[1280,720]}
+{"ui":"press","key":"brief:back"}
+{"ui":"press","key":"chart:back"}
+{"shot":"out/shots/menu.png","size":[1600,900]}
+{"ui":"press","key":"menu:free"}
+{"ui":"press","key":"land2"}
+{"shot":"out/shots/free_play.png","size":[1280,720]}

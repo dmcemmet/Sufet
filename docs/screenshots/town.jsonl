@@ -1,0 +1,11 @@
+{"ui":"key","key":"1"}
+{"shot":"out/shots/city.png","size":[1600,900],"at":[36,37],"zoom":1}
+{"shot":"out/shots/street.png","size":[1600,900],"at":[40,36],"zoom":2}
+{"shot":"out/shots/house.png","size":[1280,720],"at":[40,36],"zoom":1,"select":[37,35]}
+{"ui":"key","key":"escape"}
+{"shot":"out/shots/water.png","size":[1280,720],"at":[37,40],"zoom":1,"overlay":"water"}
+{"shot":"out/shots/appeal.png","size":[1280,720],"at":[37,40],"zoom":1,"overlay":"desirability"}
+{"ui":"press","key":"trade"}
+{"shot":"out/shots/trade.png","size":[1280,720],"overlay":"none"}
+{"ui":"press","key":"people"}
+{"shot":"out/shots/people.png","size":[1280,720]}

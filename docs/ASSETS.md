@@ -9,10 +9,14 @@ Font License kept beside them.
 | Output, committed | Source | Rebuild with |
 |---|---|---|
 | `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (about a minute on 4 cores) |
-| `assets/maps/*.txt` | `crates/xtask/src/mapgen.rs` | `cargo run -p xtask -- maps` |
+| `assets/audio/*.ogg` | `crates/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
+| `data/maps/*.txt` | `crates/data/src/mapgen.rs` | `cargo run --release -p xtask -- maps` |
+| `docs/screenshots/*.jpg` | `docs/screenshots/*.jsonl` | `docs/screenshots/make.sh` (needs `ffmpeg`) |
 
 The game reads only the committed output and never runs the art code. Rebuild
-after changing a source, and commit both together.
+after changing a source, and commit both together. `assets/atlas/list.rs` is
+written by the packer too, and tells the game which pages to build in. A test
+fails if a building, tier or button has no picture, or if a map is out of date.
 
 ## Where to change a picture
 
@@ -23,6 +27,7 @@ after changing a source, and commit both together.
 | `people.rs` | Walkers, carts, donkeys, boats and ships, with their walk cycles |
 | `tiles.rs` | Ground, water, coast masks, roads, fire and smoke |
 | `uiart.rs` | Frames, buttons, signs and icons |
+| `chart.rs` | The campaign chart of the Mediterranean, from hand-entered coastlines |
 | `pack.rs` | The list of all sprites, and the atlas packer |
 
 To see a model without rebuilding everything:
@@ -43,3 +48,17 @@ A number after the slash is the stage, such as how full a granary is.
 - Shadows are separate sprites named `shadow/...`, drawn on the ground first.
 - Three atlases hold the same names at tile widths 32, 64 and 128.
 - Colours use straight alpha.
+
+## Where to change a sound
+
+| File in `crates/synth/src` | What it holds |
+|---|---|
+| `instruments.rs` | Plucked lyre, reed pipe, frame drum, cymbal, horn, echo |
+| `music.rs` | The four pieces: menu, calm, lively, uneasy |
+| `effects.rs` | Clicks, building, fire, coins, ships; sea, birds, town and rain backgrounds |
+
+`cargo run --release -p xtask -- audio music_calm --wav` makes one sound only and
+keeps an uncompressed copy. Backgrounds and music loop without a seam, which a
+test checks.
+
+The scales and rhythms are invented. Nobody knows how Phoenician music sounded.

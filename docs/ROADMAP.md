@@ -5,7 +5,32 @@ are sized **S** (one sitting), **M** (a few) or **L** (split before starting).
 No calendar dates are given, since team size is not decided.
 
 A mechanic counts as done under the definition in the
-[technical design](TECHNICAL_DESIGN.md#10-testing).
+[technical design](TECHNICAL_DESIGN.md#9-testing).
+
+## Where we are
+
+The prototype was built across the milestones rather than through them: enough of
+each to play, with final-style art from the start.
+
+| Milestone | State |
+|---|---|
+| M0 Foundations | **Done**, with our own interface and text code instead of `cosmic-text`. No placeholder art was needed |
+| M1 First street | **Done**, except that no outside player has tested it |
+| M2 Economy | **Mostly.** Missing: most raw materials and workshops, school and games, tiers 8–9, save migration |
+| M3 Sea | **Begun:** cisterns, fountains, dry years, docks, quotas. Missing: water boats, routes, storms, own ships, purple |
+| M4 Power and faith | **Hardly.** Demands and favour from one ruler at a time |
+| M5 Campaign | **Begun:** mission format, chart, five missions, free play on generated maps. Missing: map editor, persistent colonies, codex |
+| M6 Art and sound | **In place for all that is built.** Missing: walkers' voices, illustrations |
+| M7, M8 | Not begun |
+
+**Next, in this order**
+
+1. Let people play it, and watch them. Nothing about feel or difficulty has been
+   judged by a person yet, nor has the music been judged by ear.
+2. Water routes with own ships, and purple with its stench. These make the game
+   its own (M3).
+3. Save migration, before the first public version.
+4. The remaining goods and house tiers.
 
 ```
 M0 --> M1 --> M2 --> M3 --> M4 --> M5 --> M7 --> M8
@@ -176,13 +201,6 @@ without help.
 | Water is tedious rather than tense | M3 playtests | Larger cisterns, better forecast; keep the rule simple |
 | Platforms give different results | Hash mismatch in CI | Hash per subsystem finds the cause; blocked from merging |
 | Bot-tuned balance is dull for people | Bot succeeds, players bored | Use the bot only for limits; people decide feel |
-| `wgpu`, `winit`, `egui` change often | Failed upgrade | All behind `gpu` and `app`; upgrade as one task |
+| `wgpu` and `winit` change often | Failed upgrade | All behind `gpu` and `app`; upgrade as one task |
 | Scope growth | A mechanic without a test or explanation | Use the cut list in the game design |
 | Too close to the originals | Any copied art, text or layout | Original assets only; reuse ideas, never content |
-
-## Next steps
-
-1. Settle the [open decisions](GAME_DESIGN.md#open-decisions), at least licence
-   and who makes the art.
-2. Start M0 with 0.1, 0.2 and 0.4. The CPU backend and the cross-platform hash
-   carry most of the technical risk.
