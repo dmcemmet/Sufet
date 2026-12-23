@@ -1,0 +1,454 @@
+//! The only way to change a city from outside.
+use crate::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(tag = "do", rename_all = "snake_case")]
+pub enum Command {
+    /// Lay road along the shortest free route.
+    Road {
+        from: Pos,
+        to: Pos,
+    },
+    Build {
+        kind: String,
+        at: Pos,
+    },
+    /// Fill a rectangle with as many as fit.
+    Fill {
+        kind: String,
+        from: Pos,
+        to: Pos,
+    },
+    Clear {
+        from: Pos,
+        to: Pos,
+    },
+    /// Place or remove a gatepost on a road tile.
+    Gatepost {
+        at: Pos,
+    },
+    Tax {
+        rate: i32,
+    },
+    /// Move a sector to a place in the queue for workers (0 is first).
+    Priority {
+        sector: Sector,
+        rank: usize,
+    },
+    Order {
+        at: Pos,
+        good: Good,
+        order: Order,
+    },
+    /// Shekels a year for ten workers.
+    Wage {
+        rate: i32,
+    },
+    Trade {
+        good: Good,
+        mode: Trade,
+        level: i32,
+    },
+    Undo,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Rejected {
+    UnknownBuilding,
+    OutsideMap,
+    Occupied,
+    NotBuildable,
+    NeedsFertileLand,
+    NeedsGroundwater,
+    NeedsShore,
+    NoRoute,
+    NotEnoughMoney,
+    NotARoad,
+    NothingThere,
+    NothingToUndo,
+    BadValue,
+    CityIsOver,
+}
+impl Rejected {
+    pub fn label(&self) -> &'static str {
+        use Rejected::*;
+        match self {
+            UnknownBuilding => "No such building",
+            OutsideMap => "Outside the map",
+            Occupied => "Something is in the way",
+            NotBuildable => "Cannot build on this ground",
+            NeedsFertileLand => "Needs fertile land",
+            NeedsGroundwater => "Needs groundwater, shown by damp grass",
+            NeedsShore => "Must stand on the shoreline",
+            NoRoute => "No free route",
+            NotEnoughMoney => "Not enough silver",
+            NotARoad => "Gateposts stand on roads",
+            NothingThere => "Nothing to clear",
+            NothingToUndo => "Nothing to undo",
+            BadValue => "Value out of range",
+            CityIsOver => "The city's story has ended",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub(crate) struct Undo {
+    roads: Vec<Pos>,
+    buildings: Vec<Id>,
+    cost: i32,
+    pub(crate) tick: u64,
+}
+
+/// What placing something would do, shown before the player commits.
+#[derive(Clone, Debug, Default)]
+pub struct Plan {
+    /// Top-left tile of each piece and whether it can go there.
+    pub pieces: Vec<(Pos, Result<(), Rejected>)>,
+    pub cost: i32,
+}
+
+impl World {
+    pub fn can_place(&self, d: &BuildingDef, at: Pos) -> Result<(), Rejected> {
+        let (mut fertile, mut damp, mut wet, mut dry) = (0, 0, 0, 0);
+        for p in footprint(at, d.size) {
+            if !self.map.inside(p) {
+                return Err(Rejected::OutsideMap);
+            }
+            let i = self.map.i(p);
+            if self.map.building[i].is_some() || self.map.road[i] {
+                return Err(Rejected::Occupied);
+            }
+            match self.map.terrain[i] {
+                Terrain::Rock | Terrain::Deep => return Err(Rejected::NotBuildable),
+                Terrain::Shallow if d.site != Site::Shore => return Err(Rejected::NotBuildable),
+                Terrain::Shallow => wet += 1,
+                t => {
+                    dry += 1;
+                    fertile += (t == Terrain::Fertile) as i32;
+                }
+            }
+            damp += self.map.groundwater[i] as i32;
+        }
+        match d.site {
+            Site::Land => Ok(()),
+            Site::Fertile if fertile * 2 >= (d.size * d.size) as i32 => Ok(()),
+            Site::Fertile => Err(Rejected::NeedsFertileLand),
+            Site::Groundwater if damp > 0 => Ok(()),
+            Site::Groundwater => Err(Rejected::NeedsGroundwater),
+            Site::Shore => {
+                let beside = ring(at, d.size, 1);
+                let water = wet + beside.iter().filter(|p| self.map.is_sailable(**p)).count();
+                let open = beside.iter().any(|p| self.map.is_sailable(*p));
+                let land = dry > 0 && beside.iter().any(|p| self.map.inside(*p) && !self.map.is_water(*p));
+                if water >= 2 && open && land { Ok(()) } else { Err(Rejected::NeedsShore) }
+            }
+        }
+    }
+
+    /// Tiles a road drag would cover, new and existing.
+    fn road_route(&self, from: Pos, to: Pos) -> Option<Vec<Pos>> {
+        let free = |p: Pos| {
+            self.map.inside(p) && {
+                let i = self.map.i(p);
+                self.map.road[i]
+                    || (self.map.building[i].is_none()
+                        && !self.map.terrain[i].is_water()
+                        && self.map.terrain[i] != Terrain::Rock)
+            }
+        };
+        if !free(from) || !free(to) {
+            return None;
+        }
+        // Prefer a clean bend: along x, then along y; search only if blocked.
+        let mut bend = vec![from];
+        let mut p = from;
+        while p.x != to.x {
+            p.x += (to.x - p.x).signum();
+            bend.push(p);
+        }
+        while p.y != to.y {
+            p.y += (to.y - p.y).signum();
+            bend.push(p);
+        }
+        if bend.iter().all(|p| free(*p)) {
+            return Some(bend);
+        }
+        let mut v = self.map.flood(from, false, free).path(&self.map, to)?;
+        v.push(from);
+        v.reverse();
+        Some(v)
+    }
+
+    pub fn plan(&self, defs: &Defs, cmd: &Command) -> Plan {
+        let mut plan = Plan::default();
+        match cmd {
+            Command::Road { from, to } => match self.road_route(*from, *to) {
+                Some(v) => {
+                    for p in v {
+                        if !self.map.is_road(p) {
+                            plan.cost += defs.rules.road_cost;
+                        }
+                        plan.pieces.push((p, Ok(())));
+                    }
+                }
+                None => plan.pieces.push((*to, Err(Rejected::NoRoute))),
+            },
+            Command::Build { kind, at } => {
+                if let Some(i) = defs.find(kind) {
+                    let d = &defs.buildings[i];
+                    plan.pieces.push((*at, self.can_place(d, *at)));
+                    plan.cost = d.cost;
+                }
+            }
+            Command::Fill { kind, from, to } => {
+                if let Some(i) = defs.find(kind) {
+                    let d = &defs.buildings[i];
+                    let s = d.size;
+                    let nx = (to.x - from.x).abs() / s + 1;
+                    let ny = (to.y - from.y).abs() / s + 1;
+                    for j in 0..ny {
+                        for i in 0..nx {
+                            let at = pos(
+                                from.x + i * s * if to.x < from.x { -1 } else { 1 },
+                                from.y + j * s * if to.y < from.y { -1 } else { 1 },
+                            );
+                            let r = self.can_place(d, at);
+                            if r.is_ok() {
+                                plan.cost += d.cost;
+                            }
+                            plan.pieces.push((at, r));
+                        }
+                    }
+                }
+            }
+            Command::Clear { from, to } => {
+                for y in from.y.min(to.y)..=from.y.max(to.y) {
+                    for x in from.x.min(to.x)..=from.x.max(to.x) {
+                        let p = pos(x, y);
+                        if self.clearable(p) {
+                            plan.cost += defs.rules.clear_cost;
+                            plan.pieces.push((p, Ok(())));
+                        } else {
+                            plan.pieces.push((p, Err(Rejected::NothingThere)));
+                        }
+                    }
+                }
+            }
+            Command::Gatepost { at } => {
+                plan.cost = defs.rules.gatepost_cost;
+                plan.pieces.push((*at, if self.map.is_road(*at) { Ok(()) } else { Err(Rejected::NotARoad) }));
+            }
+            _ => {}
+        }
+        if plan.cost > 0 && self.city.money - plan.cost < -defs.rules.debt_limit {
+            for p in &mut plan.pieces {
+                p.1 = Err(Rejected::NotEnoughMoney);
+            }
+        }
+        plan
+    }
+    fn clearable(&self, p: Pos) -> bool {
+        self.map.inside(p) && {
+            let i = self.map.i(p);
+            // The road where caravans and settlers enter must stay.
+            p != self.map.land_entry
+                && (self.map.building[i].is_some() || self.map.road[i] || self.map.tree[i] || self.map.rubble[i])
+        }
+    }
+
+    pub(crate) fn spend(&mut self, cost: i32) {
+        self.city.money -= cost;
+        self.city.this_year.building += cost;
+        self.city.all_time.building += cost;
+    }
+
+    pub fn apply(&mut self, defs: &Defs, cmd: &Command) -> Result<(), Rejected> {
+        if self.city.over {
+            return Err(Rejected::CityIsOver);
+        }
+        match cmd {
+            Command::Road { .. }
+            | Command::Build { .. }
+            | Command::Fill { .. }
+            | Command::Clear { .. }
+            | Command::Gatepost { .. } => {
+                if let Command::Build { kind, .. } | Command::Fill { kind, .. } = cmd
+                    && defs.find(kind).is_none()
+                {
+                    return Err(Rejected::UnknownBuilding);
+                }
+                let plan = self.plan(defs, cmd);
+                let good: Vec<Pos> = plan.pieces.iter().filter(|p| p.1.is_ok()).map(|p| p.0).collect();
+                if good.is_empty() {
+                    return Err(plan.pieces.into_iter().find_map(|p| p.1.err()).unwrap_or(Rejected::BadValue));
+                }
+                let mut undo = Undo { roads: vec![], buildings: vec![], cost: plan.cost, tick: self.tick };
+                match cmd {
+                    Command::Road { .. } => {
+                        for p in good {
+                            let i = self.map.i(p);
+                            if !self.map.road[i] {
+                                self.map.road[i] = true;
+                                self.map.tree[i] = false;
+                                self.map.rubble[i] = false;
+                                undo.roads.push(p);
+                            }
+                        }
+                        self.undo.push(undo);
+                    }
+                    Command::Build { kind, .. } | Command::Fill { kind, .. } => {
+                        let k = defs.find(kind).unwrap();
+                        for p in good {
+                            undo.buildings.push(self.place(defs, k as u16, p));
+                        }
+                        self.undo.push(undo);
+                        self.event(plan.pieces.first().map(|p| p.0), EventKind::Placed { kind: kind.clone() });
+                    }
+                    Command::Clear { .. } => {
+                        for p in good {
+                            self.clear(defs, p);
+                        }
+                        self.undo.clear();
+                        self.event(plan.pieces.first().map(|p| p.0), EventKind::Cleared);
+                    }
+                    Command::Gatepost { at } => {
+                        let i = self.map.i(*at);
+                        self.map.gate[i] = !self.map.gate[i];
+                    }
+                    _ => unreachable!(),
+                }
+                self.spend(plan.cost);
+                self.rebuild(defs);
+                Ok(())
+            }
+            Command::Tax { rate } => {
+                if !(0..=25).contains(rate) {
+                    return Err(Rejected::BadValue);
+                }
+                self.city.tax_rate = *rate;
+                Ok(())
+            }
+            Command::Priority { sector, rank } => {
+                if *rank >= Sector::N {
+                    return Err(Rejected::BadValue);
+                }
+                self.city.priorities.retain(|s| s != sector);
+                self.city.priorities.insert(*rank, *sector);
+                Ok(())
+            }
+            Command::Order { at, good, order } => {
+                let id = self.map.building_at(*at).ok_or(Rejected::NothingThere)?;
+                self.buildings.get_mut(id).ok_or(Rejected::NothingThere)?.orders[good.i()] = *order;
+                Ok(())
+            }
+            Command::Wage { rate } => {
+                if !(0..=120).contains(rate) {
+                    return Err(Rejected::BadValue);
+                }
+                self.city.wage = *rate;
+                Ok(())
+            }
+            Command::Trade { good, mode, level } => {
+                if !defs.rules.market.iter().any(|m| m.good == *good) || *level < 0 {
+                    return Err(Rejected::BadValue);
+                }
+                self.city.trade[good.i()] = *mode;
+                self.city.level[good.i()] = *level;
+                Ok(())
+            }
+            Command::Undo => {
+                let u = self.undo.pop().ok_or(Rejected::NothingToUndo)?;
+                for p in u.roads {
+                    let i = self.map.i(p);
+                    self.map.road[i] = false;
+                }
+                for id in u.buildings {
+                    self.demolish(defs, id, false);
+                }
+                self.spend(-u.cost);
+                self.rebuild(defs);
+                Ok(())
+            }
+        }
+    }
+
+    fn place(&mut self, defs: &Defs, def: u16, at: Pos) -> Id {
+        let d = defs.b(def);
+        // Stagger neighbours so that a street does not burn or patrol in step.
+        let jitter = self.rng.below(200) as i32;
+        let id = self.buildings.insert(Building {
+            def,
+            at,
+            size: d.size,
+            built: self.tick,
+            workers: 0,
+            burning: 0,
+            fire: jitter,
+            damage: 200 - jitter,
+            stock: [0; Good::N],
+            incoming: [0; Good::N],
+            promised: [0; Good::N],
+            orders: [Order::Accept; Good::N],
+            progress: 0,
+            water: if let Kind::Cistern { capacity, .. } = d.kind { capacity / 4 } else { 0 },
+            rest: 20 + jitter as u16 / 4,
+            roamer: None,
+            courier: None,
+            patrols: 0,
+            memory: Default::default(),
+            memory_clock: 0,
+            house: (d.kind == Kind::House).then(House::default),
+            door: None,
+            linked: false,
+        });
+        for p in footprint(at, d.size) {
+            let i = self.map.i(p);
+            self.map.building[i] = Some(id);
+            self.map.tree[i] = false;
+            self.map.rubble[i] = false;
+        }
+        id
+    }
+
+    fn clear(&mut self, defs: &Defs, p: Pos) {
+        if let Some(id) = self.map.building_at(p) {
+            self.demolish(defs, id, false);
+        }
+        let i = self.map.i(p);
+        self.map.road[i] = false;
+        self.map.gate[i] = false;
+        self.map.tree[i] = false;
+        self.map.rubble[i] = false;
+    }
+
+    /// Remove a building, keeping the books: residents leave, goods are lost,
+    /// its walkers vanish and promises made to it are cancelled.
+    pub(crate) fn demolish(&mut self, defs: &Defs, id: Id, rubble: bool) {
+        let Some(b) = self.buildings.remove(id) else { return };
+        for g in 0..Good::N {
+            self.city.lost[g] += b.stock[g];
+        }
+        if let Some(h) = &b.house {
+            for g in 0..Good::N {
+                self.city.lost[g] += h.stock[g];
+            }
+            self.city.people -= h.people;
+            self.city.left += h.people;
+            if h.people > 0 {
+                self.spawn_emigrants(b.at, h.people);
+            }
+        }
+        for p in footprint(b.at, b.size) {
+            let i = self.map.i(p);
+            self.map.building[i] = None;
+            self.map.rubble[i] = rubble && !self.map.terrain[i].is_water();
+        }
+        for w in self.walkers.ids() {
+            if self.walkers.get(w).is_some_and(|w| w.home == Some(id)) {
+                self.dismiss(defs, w);
+            }
+        }
+    }
+}

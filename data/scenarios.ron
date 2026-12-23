@@ -1,0 +1,11 @@
+[
+    (id: "sarepta", name: "Sarepta", year: 980,
+     briefing: "The king of Tyre has made you soken, his governor, of a bare headland and a good bay. Sarepta has clay in its hills and fish at its door. House the settlers, feed them, give them water, and keep them safe. Then make the potters' town he was promised.",
+     goals: (people: 500, houses: (8, 5), money: 2000)),
+    (id: "arwad", name: "Arwad", year: 870,
+     briefing: "An island of rock, with the sea on every side. There is little soil and less water: what you drink must fall from the sky. The king asks for a city here all the same.",
+     goals: (people: 800, houses: (12, 6))),
+    (id: "sandbox", name: "Open shore", year: 850,
+     briefing: "A long shore, a generous plain, and nobody to answer to. Build as you please.",
+     goals: ()),
+]

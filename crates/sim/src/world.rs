@@ -1,0 +1,558 @@
+//! The state of a city, and the caches derived from it.
+use crate::*;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Date {
+    pub year: u32,
+    /// 0 = January.
+    pub month: u8,
+    pub day: u8,
+}
+pub const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+impl Date {
+    pub fn is_rainy(self) -> bool {
+        self.month < 3 || self.month >= 10
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct House {
+    pub tier: u8,
+    pub people: i32,
+    /// Settlers walking here now.
+    pub incoming: i32,
+    /// Days until each service is forgotten.
+    pub services: [u8; Service::N],
+    pub stock: Goods,
+    /// Fractions of a unit eaten or used, in 1/192.
+    pub eaten: i32,
+    pub used: i32,
+    pub good_days: u8,
+    pub bad_days: u8,
+    /// Hundredths of a shekel waiting for the clerk.
+    pub tax_due: i32,
+    pub crime: i32,
+    pub sickness: i32,
+    pub hungry: bool,
+    /// How this household feels, from -100 to 100.
+    pub mood: i32,
+}
+
+/// What the dock does with one good.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Trade {
+    #[default]
+    None,
+    Export,
+    Import,
+}
+
+/// What a store does with one good.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Order {
+    #[default]
+    Accept,
+    Refuse,
+    /// Send a donkey to bring this good from other stores.
+    Fetch,
+    Empty,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Building {
+    pub def: u16,
+    pub at: Pos,
+    pub size: i16,
+    pub built: u64,
+    pub workers: i32,
+    /// Days left to burn; 0 when not on fire.
+    pub burning: u8,
+    pub fire: i32,
+    pub damage: i32,
+    pub stock: Goods,
+    /// Units on their way here, and units promised to someone on their way.
+    pub incoming: Goods,
+    pub promised: Goods,
+    pub orders: [Order; Good::N],
+    /// Work done, in worker-days, times the yearly output.
+    pub progress: i32,
+    /// Jars, for a cistern.
+    pub water: i32,
+    /// Ticks until the next patrol may leave.
+    pub rest: u16,
+    pub roamer: Option<Id>,
+    pub courier: Option<Id>,
+    pub patrols: u32,
+    /// Junction memory: when each of the four exits of a tile was last taken.
+    pub memory: BTreeMap<Pos, [u32; 4]>,
+    pub memory_clock: u32,
+    pub house: Option<House>,
+    /// Road tile used as the front door. A cache, rebuilt when the map changes.
+    #[serde(skip)]
+    pub door: Option<Pos>,
+    /// Whether that road leads to an inhabited house. Also a cache.
+    #[serde(skip)]
+    pub linked: bool,
+}
+
+simple_enum!(MoodCause {
+    Base = "Hopes for a new city", Tax = "Taxes", Wages = "Wages", Jobs = "Work", Hunger = "Hunger",
+    Envy = "Poor among the rich",
+    Food = "Varied food", Faith = "Faith and music", Housing = "Good houses",
+});
+
+/// Everything that changed the treasury, by cause.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
+pub struct Ledger {
+    pub taxes: i32,
+    pub exports: i32,
+    pub imports: i32,
+    pub wages: i32,
+    pub building: i32,
+    pub interest: i32,
+    pub theft: i32,
+}
+impl Ledger {
+    pub fn net(&self) -> i32 {
+        self.taxes + self.exports - self.imports - self.wages - self.building - self.interest - self.theft
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
+pub struct Month {
+    pub tick: u64,
+    pub people: i32,
+    pub money: i32,
+    pub mood: i32,
+    pub jobless: i32,
+    pub food: i32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct City {
+    pub name: String,
+    pub money: i32,
+    pub tax_rate: i32,
+    pub mood: i32,
+    pub causes: [i32; MoodCause::N],
+    pub people: i32,
+    pub workforce: i32,
+    pub jobs: i32,
+    pub employed: i32,
+    pub priorities: Vec<Sector>,
+    /// Shekels a year for ten workers.
+    pub wage: i32,
+    pub trade: [Trade; Good::N],
+    /// Units: exports keep this much back, imports stop at this much.
+    pub level: Goods,
+    /// Units traded this year, against the quota.
+    pub traded: Goods,
+    pub this_year: Ledger,
+    pub last_year: Ledger,
+    pub all_time: Ledger,
+    /// Hundredths of a shekel of wages not yet paid.
+    pub wage_part: i32,
+    pub debt_months: u8,
+    pub history: Vec<Month>,
+    pub made: Goods,
+    pub used: Goods,
+    pub imported: Goods,
+    pub exported: Goods,
+    pub lost: Goods,
+    pub arrived: i32,
+    pub left: i32,
+    pub won: bool,
+    pub over: bool,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Goals {
+    pub people: i32,
+    /// This many houses of at least this tier (1-based).
+    pub houses: (i32, u8),
+    pub money: i32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Scenario {
+    pub id: String,
+    pub name: String,
+    pub briefing: String,
+    /// Year BCE at the start.
+    pub year: u32,
+    pub goals: Goals,
+}
+
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+#[serde(tag = "event", rename_all = "snake_case")]
+pub enum EventKind {
+    Placed { kind: String },
+    Cleared,
+    Settled { people: i32 },
+    Left { people: i32 },
+    Upgraded { tier: u8 },
+    Declined { tier: u8 },
+    Fire { kind: String },
+    FireOut,
+    BurnedDown,
+    Collapsed { kind: String },
+    Theft { money: i32 },
+    Fever { people: i32 },
+    Harvest { good: Good, units: i32 },
+    ShipArrived,
+    ShipLeft { money: i32 },
+    Exported { good: Good, units: i32, money: i32 },
+    Imported { good: Good, units: i32, money: i32 },
+    TaxPaid { money: i32 },
+    Hungry,
+    CisternDry,
+    NewMonth,
+    NewYear,
+    Debt,
+    Won,
+    Lost,
+}
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub struct Event {
+    pub tick: u64,
+    pub at: Option<Pos>,
+    #[serde(flatten)]
+    pub kind: EventKind,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct World {
+    pub tick: u64,
+    pub rng: Rng,
+    pub scenario: Scenario,
+    pub map: TileMap,
+    pub buildings: Arena<Building>,
+    pub walkers: Arena<Walker>,
+    pub city: City,
+    pub(crate) undo: Vec<Undo>,
+    #[serde(skip)]
+    pub events: Vec<Event>,
+    /// Desirability per tile. A cache.
+    #[serde(skip)]
+    pub desire: Vec<i16>,
+    /// Tiles with basic water, and with a shrine in reach. Caches.
+    #[serde(skip)]
+    pub wells: Vec<bool>,
+    #[serde(skip)]
+    pub shrines: Vec<bool>,
+}
+
+impl World {
+    pub fn new(defs: &Defs, scenario: Scenario, map: TileMap, seed: u64) -> World {
+        let mut w = World {
+            tick: 0,
+            rng: Rng::new(seed),
+            city: City {
+                name: scenario.name.clone(),
+                money: defs.rules.start_money,
+                tax_rate: 10,
+                mood: 40,
+                causes: [0; MoodCause::N],
+                people: 0,
+                workforce: 0,
+                jobs: 0,
+                employed: 0,
+                priorities: Sector::ALL.to_vec(),
+                wage: defs.rules.wage,
+                trade: [Trade::None; Good::N],
+                level: [200; Good::N],
+                traded: [0; Good::N],
+                this_year: Ledger::default(),
+                last_year: Ledger::default(),
+                all_time: Ledger::default(),
+                wage_part: 0,
+                debt_months: 0,
+                history: vec![],
+                made: [0; Good::N],
+                used: [0; Good::N],
+                imported: [0; Good::N],
+                exported: [0; Good::N],
+                lost: [0; Good::N],
+                arrived: 0,
+                left: 0,
+                won: false,
+                over: false,
+            },
+            scenario,
+            map,
+            buildings: Arena::default(),
+            walkers: Arena::default(),
+            undo: vec![],
+            events: vec![],
+            desire: vec![],
+            wells: vec![],
+            shrines: vec![],
+        };
+        w.rebuild(defs);
+        w
+    }
+
+    pub fn date(&self) -> Date {
+        let d = self.tick / TICKS_PER_DAY;
+        Date {
+            year: (d / DAYS_PER_YEAR) as u32,
+            month: (d / DAYS_PER_MONTH % 12) as u8,
+            day: (d % DAYS_PER_MONTH) as u8,
+        }
+    }
+    pub fn day(&self) -> u64 {
+        self.tick / TICKS_PER_DAY
+    }
+
+    pub(crate) fn event(&mut self, at: Option<Pos>, kind: EventKind) {
+        self.events.push(Event { tick: self.tick, at, kind });
+    }
+
+    /// One tick: people move, then the day, month and year turn if it is time.
+    pub fn step(&mut self, defs: &Defs) {
+        if self.city.over {
+            return;
+        }
+        self.tick += 1;
+        // A placement can be undone for five seconds at normal speed.
+        let tick = self.tick;
+        self.undo.retain(|u| tick - u.tick < 100);
+        self.move_walkers(defs);
+        self.dispatch(defs);
+        if self.tick.is_multiple_of(TICKS_PER_DAY) {
+            self.new_day(defs);
+        }
+    }
+
+    /// Recompute every cache from the map and buildings.
+    pub fn rebuild(&mut self, defs: &Defs) {
+        // Label road networks, and note which have people beside them.
+        let n = self.map.terrain.len();
+        let mut net = vec![0u32; n];
+        let mut size = vec![0u32];
+        for i in 0..n {
+            if self.map.road[i] && net[i] == 0 {
+                let label = size.len() as u32;
+                size.push(0);
+                let mut stack = vec![self.map.at(i)];
+                net[i] = label;
+                while let Some(p) = stack.pop() {
+                    size[label as usize] += 1;
+                    for d in DIRS4 {
+                        let q = p.step(d);
+                        if self.map.is_road(q) && net[self.map.i(q)] == 0 {
+                            net[self.map.i(q)] = label;
+                            stack.push(q);
+                        }
+                    }
+                }
+            }
+        }
+        let mut peopled = vec![false; size.len()];
+        let mut doors = vec![];
+        for (id, b) in self.buildings.iter() {
+            // Prefer the largest network, then the first tile clockwise.
+            let reach = if b.house.is_some() { 2 } else { 1 };
+            let mut best: Option<(u32, Pos)> = None;
+            for r in 1..=reach {
+                for p in ring(b.at, b.size, r) {
+                    if self.map.is_road(p) {
+                        let s = size[net[self.map.i(p)] as usize];
+                        if best.is_none_or(|(bs, _)| s > bs) {
+                            best = Some((s, p));
+                        }
+                    }
+                }
+                if best.is_some() {
+                    break;
+                }
+            }
+            let door = best.map(|b| b.1);
+            if let (Some(h), Some(d)) = (&b.house, door)
+                && h.people > 0
+            {
+                peopled[net[self.map.i(d)] as usize] = true;
+            }
+            doors.push((id, door));
+        }
+        for (id, door) in doors {
+            let linked = door.is_some_and(|d| peopled[net[self.map.i(d)] as usize]);
+            let b = self.buildings.get_mut(id).unwrap();
+            b.door = door;
+            b.linked = linked;
+        }
+        // Desirability, wells and shrines.
+        self.desire = vec![0; n];
+        self.wells = vec![false; n];
+        self.shrines = vec![false; n];
+        for (_, b) in self.buildings.iter() {
+            let d = defs.b(b.def);
+            let (value, step, range) = d.desirability;
+            if value != 0 {
+                for p in area(&self.map, b.at, b.size, range) {
+                    let far = dist_to_rect(p, b.at, b.size);
+                    let v = value.abs() - step * (far - 1).max(0);
+                    if v > 0 {
+                        self.desire[self.map.i(p)] += (v * value.signum()) as i16;
+                    }
+                }
+            }
+            let (cover, radius) = match d.kind {
+                Kind::Well { radius } => (&mut self.wells, radius),
+                Kind::Shrine { radius } => (&mut self.shrines, radius),
+                _ => continue,
+            };
+            for p in area(&self.map, b.at, b.size, radius) {
+                cover[self.map.i(p)] = true;
+            }
+        }
+    }
+
+    pub fn save(&self) -> Vec<u8> {
+        postcard::to_stdvec(self).expect("world always serialises")
+    }
+    pub fn load(defs: &Defs, bytes: &[u8]) -> Result<World, String> {
+        let mut w: World = postcard::from_bytes(bytes).map_err(|e| e.to_string())?;
+        w.rebuild(defs);
+        Ok(w)
+    }
+    pub fn hash(&self) -> u64 {
+        xxhash_rust::xxh3::xxh3_64(&self.save())
+    }
+
+    pub fn house_desire(&self, b: &Building) -> i32 {
+        footprint(b.at, b.size).map(|p| self.desire[self.map.i(p)] as i32).max().unwrap_or(0)
+    }
+    /// The cistern that feeds a fountain house: the fullest within reach.
+    pub fn cistern_for(&self, defs: &Defs, at: Pos, size: i16, reach: i32) -> Option<Id> {
+        self.buildings
+            .iter()
+            .filter(|(_, c)| {
+                matches!(defs.b(c.def).kind, Kind::Cistern { .. })
+                    && footprint(c.at, c.size).any(|p| dist_to_rect(p, at, size) <= reach)
+            })
+            .max_by_key(|(id, c)| (c.water, std::cmp::Reverse(*id)))
+            .map(|(id, _)| id)
+    }
+    /// Roofed, paved or road tiles nearest to this cistern.
+    pub fn catchment(&self, defs: &Defs, id: Id) -> Vec<Pos> {
+        let Some(c) = self.buildings.get(id) else { return vec![] };
+        let Kind::Cistern { area: reach, .. } = defs.b(c.def).kind else { return vec![] };
+        let others: Vec<(Id, Pos, i16)> = self
+            .buildings
+            .iter()
+            .filter(|(i, b)| *i != id && matches!(defs.b(b.def).kind, Kind::Cistern { .. }))
+            .map(|(i, b)| (i, b.at, b.size))
+            .collect();
+        area(&self.map, c.at, c.size, reach)
+            .filter(|p| {
+                let i = self.map.i(*p);
+                let roofed = self.map.road[i]
+                    || self.map.building[i].and_then(|b| self.buildings.get(b)).is_some_and(|b| {
+                        let d = defs.b(b.def);
+                        d.kind != Kind::Decor || d.id == "paving"
+                    });
+                roofed && {
+                    let mine = (dist_to_rect(*p, c.at, c.size), id);
+                    others.iter().all(|(o, at, s)| mine <= (dist_to_rect(*p, *at, *s), *o))
+                }
+            })
+            .collect()
+    }
+    /// Units of a good held in all stores.
+    pub fn stored(&self, defs: &Defs, g: Good) -> i32 {
+        self.buildings
+            .iter()
+            .filter(|(_, b)| matches!(defs.b(b.def).kind, Kind::Store { .. }))
+            .map(|(_, b)| b.stock[g.i()])
+            .sum()
+    }
+
+    /// Statements that must always hold. Returns the first few that do not.
+    pub fn broken_invariants(&self, defs: &Defs) -> Vec<String> {
+        let mut out = vec![];
+        for g in Good::ALL {
+            let i = g.i();
+            let held: i32 = self
+                .buildings
+                .iter()
+                .map(|(_, b)| b.stock[i] + b.house.as_ref().map_or(0, |h| h.stock[i]))
+                .sum::<i32>()
+                + self.walkers.iter().filter_map(|(_, w)| w.cargo).filter(|c| c.0 == *g).map(|c| c.1).sum::<i32>();
+            let c = &self.city;
+            if c.made[i] + c.imported[i] != c.used[i] + c.exported[i] + c.lost[i] + held {
+                out.push(format!(
+                    "{g:?}: made {} but used {} + exported {} + lost {} + held {held}",
+                    c.made[i], c.used[i], c.exported[i], c.lost[i]
+                ));
+            }
+        }
+        if self.city.money != defs.rules.start_money + self.city.all_time.net() {
+            out.push(format!("treasury {} differs from the ledger", self.city.money));
+        }
+        let people: i32 = self.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).map(|h| h.people).sum();
+        if people != self.city.people || people != self.city.arrived - self.city.left {
+            out.push(format!("people {} but houses hold {people}", self.city.people));
+        }
+        for (id, b) in self.buildings.iter() {
+            for g in Good::ALL {
+                let i = g.i();
+                if b.stock[i] < 0 || b.promised[i] < 0 || b.incoming[i] < 0 || b.promised[i] > b.stock[i] {
+                    out.push(format!(
+                        "{} {id:?} {g:?}: stock {} promised {} incoming {}",
+                        defs.b(b.def).id,
+                        b.stock[i],
+                        b.promised[i],
+                        b.incoming[i]
+                    ));
+                }
+            }
+            for p in footprint(b.at, b.size) {
+                if self.map.building_at(p) != Some(id) {
+                    out.push(format!("tile {p:?} forgot its building"));
+                }
+            }
+        }
+        for (id, w) in self.walkers.iter() {
+            if let Some(h) = w.home
+                && self.buildings.get(h).is_none()
+            {
+                out.push(format!("walker {id:?} {:?} has no home", w.kind));
+            }
+        }
+        let mut fresh = self.clone();
+        fresh.rebuild(defs);
+        if fresh.desire != self.desire || fresh.wells != self.wells {
+            out.push("a cache is stale".into());
+        }
+        out
+    }
+}
+
+pub fn footprint(at: Pos, size: i16) -> impl Iterator<Item = Pos> {
+    (0..size).flat_map(move |y| (0..size).map(move |x| pos(at.x + x, at.y + y)))
+}
+/// Tiles within `r` of a footprint, inside the map.
+pub fn area(m: &TileMap, at: Pos, size: i16, r: i32) -> impl Iterator<Item = Pos> + use<> {
+    let r = r as i16;
+    let (x0, y0) = ((at.x - r).max(0), (at.y - r).max(0));
+    let (x1, y1) = ((at.x + size + r).min(m.w), (at.y + size + r).min(m.h));
+    (y0..y1).flat_map(move |y| (x0..x1).map(move |x| pos(x, y)))
+}
+/// The square ring at distance `r` around a footprint, without its corners
+/// when `r` is 1: those tiles touch only diagonally.
+pub fn ring(at: Pos, size: i16, r: i16) -> Vec<Pos> {
+    let mut v = vec![];
+    let (a, b) = (-r, size + r - 1);
+    let c = if r == 1 { 0 } else { r };
+    v.extend((-c..size + c).map(|i| pos(at.x + i, at.y + a)));
+    v.extend((-c..size + c).map(|i| pos(at.x + b, at.y + i)));
+    v.extend((-c..size + c).map(|i| pos(at.x + i, at.y + b)));
+    v.extend((-c..size + c).map(|i| pos(at.x + a, at.y + i)));
+    v
+}

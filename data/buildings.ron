@@ -1,0 +1,99 @@
+// Every building in the game. See docs/GAME_DESIGN.md for the reasoning.
+// desirability: (value beside it, loss per tile, range)
+// fire, damage: points per day towards the 1000 that end in a fire or collapse
+[
+    // Housing and roads
+    (id: "house", name: "House plot", category: housing, size: 2, cost: 15, damage: 2, kind: House,
+     text: "Settlers build here if a road is within two tiles. The house improves by itself as its needs are met."),
+
+    // Food
+    (id: "fishing_quay", name: "Fishing quay", category: food, size: 2, cost: 60, workers: 8, sector: Some(food),
+     site: Shore, desirability: (-4, 1, 4), fire: 2, damage: 3,
+     kind: Producer(input: None, output: (fish, 1400), harvest: None, boat: true),
+     text: "Sends a boat to the shoals. The catch goes to a granary."),
+    (id: "barley_farm", name: "Barley farm", category: food, size: 3, cost: 50, workers: 10, sector: Some(food),
+     site: Fertile, desirability: (-2, 1, 2),
+     kind: Producer(input: None, output: (barley, 1200), harvest: Some(4), boat: false),
+     text: "Grows all year and is harvested once, in May. Needs fertile land."),
+    (id: "goat_fold", name: "Goat fold", category: food, size: 2, cost: 50, workers: 6, sector: Some(food),
+     desirability: (-4, 1, 3), damage: 2,
+     kind: Producer(input: None, output: (cheese, 800), harvest: None, boat: false),
+     text: "A small, steady supply of cheese from any dry ground."),
+
+    // Water
+    (id: "well", name: "Well", category: water, size: 1, cost: 15, site: Groundwater, desirability: (1, 1, 2),
+     kind: Well(radius: 4),
+     text: "Plain water for the houses around it. Needs groundwater, shown by damp green grass."),
+    (id: "cistern", name: "Rain cistern", category: water, size: 3, cost: 150, workers: 2, sector: Some(water),
+     desirability: (3, 1, 3), kind: Cistern(capacity: 3500, area: 7),
+     text: "Collects winter rain from every roof and road around it, and keeps it through the dry summer."),
+    (id: "fountain", name: "Fountain house", category: water, size: 2, cost: 60, workers: 4, sector: Some(water),
+     desirability: (4, 1, 4), damage: 2, kind: Fountain(reach: 14, range: 36),
+     text: "Sends carriers through the streets with sweet water from a cistern within 14 tiles."),
+
+    // Industry
+    (id: "clay_pit", name: "Clay pit", category: industry, size: 2, cost: 40, workers: 10, sector: Some(industry),
+     desirability: (-6, 1, 4), damage: 3,
+     kind: Producer(input: None, output: (clay, 2400), harvest: None, boat: false),
+     text: "Digs clay for potters. One pit feeds two potters."),
+    (id: "potter", name: "Potter", category: industry, size: 2, cost: 70, workers: 12, sector: Some(industry),
+     desirability: (-4, 1, 4), fire: 6, damage: 2,
+     kind: Producer(input: Some((clay, 1200)), output: (pottery, 1200), harvest: None, boat: false),
+     text: "Turns clay into pottery, for homes and for export."),
+    (id: "olive_grove", name: "Olive grove", category: industry, size: 3, cost: 60, workers: 8, sector: Some(industry),
+     site: Fertile, desirability: (1, 1, 2),
+     kind: Producer(input: None, output: (olives, 2400), harvest: Some(9), boat: false),
+     text: "Olives ripen for October. Needs fertile land."),
+    (id: "oil_press", name: "Oil press", category: industry, size: 2, cost: 80, workers: 10, sector: Some(industry),
+     desirability: (-3, 1, 3), fire: 4, damage: 2,
+     kind: Producer(input: Some((olives, 1200)), output: (oil, 1200), harvest: None, boat: false),
+     text: "Presses olives into oil, the finest cargo a small town can sell."),
+
+    // Storage and trade
+    (id: "granary", name: "Granary", category: storage, size: 3, cost: 100, workers: 6, sector: Some(storage),
+     desirability: (-3, 1, 3), damage: 2, kind: Store(food: true, capacity: 2400),
+     text: "Holds 24 loads of food. Bazaar buyers collect from here."),
+    (id: "storehouse", name: "Storehouse", category: storage, size: 3, cost: 100, workers: 6, sector: Some(storage),
+     desirability: (-4, 1, 3), fire: 2, damage: 2, kind: Store(food: false, capacity: 3200),
+     text: "Eight bays of four loads. A bay holds one kind of goods at a time."),
+    (id: "bazaar", name: "Bazaar", category: storage, size: 2, cost: 60, workers: 6, sector: Some(storage),
+     desirability: (-1, 1, 3), fire: 2, kind: Bazaar(range: 36),
+     text: "A buyer fetches food and wares from the stores; a seller takes them round the houses."),
+    (id: "dock", name: "Trade dock", category: storage, size: 3, cost: 150, workers: 12, sector: Some(trade),
+     site: Shore, desirability: (-5, 1, 4), damage: 2, kind: Dock,
+     text: "Merchant ships call from April to October. Choose what to trade on the trade advisor's page."),
+
+    // Safety and health
+    (id: "watchpost", name: "Watch-post", category: safety, size: 1, cost: 30, workers: 6, sector: Some(safety),
+     desirability: (-1, 1, 1), kind: Watch(range: 44),
+     text: "A watchman patrols against fire and thieves, and runs to any fire within 40 tiles."),
+    (id: "mason", name: "Mason's yard", category: safety, size: 1, cost: 30, workers: 5, sector: Some(safety),
+     desirability: (-1, 1, 1), kind: Mason(range: 44),
+     text: "A mason inspects walls and beams, so that buildings do not collapse."),
+    (id: "healer", name: "Healer", category: safety, size: 2, cost: 80, workers: 5, sector: Some(services),
+     desirability: (2, 1, 3), fire: 2, damage: 2, kind: Service(service: healer, walker: healer, range: 36),
+     text: "Keeps fever from crowded streets."),
+
+    // Religion
+    (id: "shrine", name: "Shrine", category: faith, size: 1, cost: 25, desirability: (4, 1, 4), kind: Shrine(radius: 4),
+     text: "Serves the faith of the houses around it, and pleases the eye."),
+    (id: "temple", name: "Temple of Melqart", category: faith, size: 3, cost: 180, workers: 6, sector: Some(faith),
+     desirability: (10, 2, 5), damage: 1, kind: Service(service: faith, walker: priest, range: 40),
+     text: "Sends a priestess through the city. A fine sight on any street."),
+
+    // Culture and government
+    (id: "stage", name: "Music stage", category: culture, size: 2, cost: 70, workers: 6, sector: Some(services),
+     desirability: (3, 1, 3), fire: 2, damage: 2, kind: Service(service: music, walker: musician, range: 36),
+     text: "Musicians play in the streets around it."),
+    (id: "counting_house", name: "Counting house", category: culture, size: 2, cost: 100, workers: 6,
+     sector: Some(services), desirability: (1, 1, 2), fire: 2, damage: 2, kind: Tax(range: 40),
+     text: "A clerk collects tax from the houses he passes. A house he never visits never pays."),
+
+    // Beautification
+    (id: "garden", name: "Garden", category: beauty, size: 1, cost: 10, desirability: (4, 1, 3), kind: Decor,
+     text: "Palms and flowers make a street pleasanter."),
+    (id: "paving", name: "Paved court", category: beauty, size: 1, cost: 12, desirability: (3, 1, 2), kind: Decor,
+     text: "Pleasant, and sheds rain into a nearby cistern."),
+    (id: "statue", name: "Statue", category: beauty, size: 1, cost: 40, desirability: (8, 2, 4), kind: Decor,
+     text: "A stone lion for a proud street."),
+]

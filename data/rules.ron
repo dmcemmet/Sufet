@@ -1,0 +1,15 @@
+(
+    start_money: 5000, debt_limit: 3000,
+    road_cost: 4, clear_cost: 3, gatepost_cost: 20,
+    workforce: 40, wage: 60, food_use: 6, goods_use: 2,
+    water_use: 12, rain_yield: 30,
+    upgrade_days: 8, decline_days: 32, service_days: 96,
+    ship_loads: 12,
+    market: [
+        (good: pottery, sell: 110, buy: 140, quota: 25),
+        (good: oil,     sell: 120, buy: 155, quota: 25),
+        (good: barley,  sell: 30,  buy: 40,  quota: 40),
+        (good: olives,  sell: 45,  buy: 60,  quota: 25),
+        (good: clay,    sell: 20,  buy: 30,  quota: 40),
+    ],
+)
