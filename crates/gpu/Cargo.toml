@@ -6,3 +6,11 @@ license.workspace = true
 [lints]
 workspace = true
 [dependencies]
+scene.workspace = true
+wgpu.workspace = true
+pollster.workspace = true
+
+[dev-dependencies]
+raster.workspace = true
+data.workspace = true
+sim.workspace = true

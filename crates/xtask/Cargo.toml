@@ -10,3 +10,5 @@ clap.workspace = true
 art.workspace = true
 image.workspace = true
 rayon.workspace = true
+data.workspace = true
+synth.workspace = true

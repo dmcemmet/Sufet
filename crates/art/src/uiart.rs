@@ -7,15 +7,28 @@ fn hex(v: u32) -> V {
 fn out(c: V, a: f32) -> [f32; 4] {
     [c[0].clamp(0.0, 1.0), c[1].clamp(0.0, 1.0), c[2].clamp(0.0, 1.0), a]
 }
+/// Noise that repeats every `CENTRE` units, with this many cells along each axis,
+/// so that the middle of a frame can be tiled without a seam.
+fn cells(x: f32, y: f32, nx: i32, ny: i32, seed: i32) -> f32 {
+    let (u, v) = ((x - BORDER as f32) / CENTRE as f32 * nx as f32, (y - BORDER as f32) / CENTRE as f32 * ny as f32);
+    let (i, j) = (u.floor(), v.floor());
+    let f = |t: f32| t * t * (3.0 - 2.0 * t);
+    let (a, b) = (f(u - i), f(v - j));
+    let h = |di: i32, dj: i32| hash((i as i32 + di).rem_euclid(nx), (j as i32 + dj).rem_euclid(ny), seed);
+    let l = |p: f32, q: f32, t: f32| p + (q - p) * t;
+    l(l(h(0, 0), h(1, 0), a), l(h(0, 1), h(1, 1), a), b)
+}
 fn wood(x: f32, y: f32, k: f32) -> V {
-    let g = noise([x * 0.012 / k, y * 0.16 / k, 1.0]) * 0.6 + noise([x * 0.05 / k, y * 0.5 / k, 7.0]) * 0.4;
-    let ring = ((y / k * 0.10 + noise([x * 0.01 / k, y * 0.02 / k, 3.0]) * 5.0).sin() * 0.5 + 0.5) * 0.25;
+    let (x, y) = (x / k, y / k);
+    let g = cells(x, y, 2, 21, 1) * 0.6 + cells(x, y, 7, 64, 7) * 0.4;
+    let ring = ((cells(x, y, 1, 4, 3) * 16.0).sin() * 0.5 + 0.5) * 0.25;
     mix(hex(0x5B3820), hex(0x8A5A34), (g * 0.8 + ring).clamp(0.0, 1.0))
 }
 fn papyrus(x: f32, y: f32, k: f32) -> V {
-    let weave = (noise([x * 0.5 / k, y * 0.03 / k, 2.0]) + noise([x * 0.03 / k, y * 0.5 / k, 4.0])) * 0.5;
-    let stain = fbm([x * 0.02 / k, y * 0.02 / k, 9.0]);
-    mix(hex(0xDCC796), hex(0xF0E2BD), (weave * 0.7 + stain * 0.5).clamp(0.0, 1.0))
+    let (x, y) = (x / k, y / k);
+    let weave = (cells(x, y, 48, 3, 2) + cells(x, y, 3, 48, 4)) * 0.5;
+    let stain = cells(x, y, 2, 2, 9) * 0.6 + cells(x, y, 5, 5, 10) * 0.4;
+    mix(hex(0xE2CF9F), hex(0xF1E4C1), (weave * 0.6 + stain * 0.4).clamp(0.0, 1.0))
 }
 /// A bevelled edge: brightness by distance from the border, lit from the upper left.
 fn bevel(x: f32, y: f32, w: f32, h: f32, b: f32) -> f32 {
@@ -35,9 +48,10 @@ fn bevel(x: f32, y: f32, w: f32, h: f32, b: f32) -> f32 {
 pub const PANELS: &[&str] =
     &["panel", "wood", "inset", "button", "button_hover", "button_down", "button_off", "slot", "slot_on", "tip", "bar"];
 pub const BORDER: usize = 24;
+pub const CENTRE: usize = 128;
 
 pub fn panel(kind: &str, k: f32) -> Picture {
-    let n = (96.0 * k) as usize;
+    let n = ((2 * BORDER + CENTRE) as f32 * k) as usize;
     let f = n as f32;
     Picture::new(n, n, 0, 0, |px, py| {
         let (x, y) = (px as f32 + 0.5, py as f32 + 0.5);
@@ -50,10 +64,20 @@ pub fn panel(kind: &str, k: f32) -> Picture {
                     let shade = ((18.0 - edge) / 5.0).clamp(0.0, 1.0);
                     out(mul(papyrus(x, y, k), 1.0 - 0.3 * shade), 1.0)
                 } else if edge > 10.0 {
-                    out(add(hex(0xC79A45), [bevel(x - 10.0 * k, y - 10.0 * k, f - 20.0 * k, f - 20.0 * k, 3.0 * k) * 0.2; 3]), 1.0)
+                    out(
+                        add(
+                            hex(0xC79A45),
+                            [bevel(x - 10.0 * k, y - 10.0 * k, f - 20.0 * k, f - 20.0 * k, 3.0 * k) * 0.2; 3],
+                        ),
+                        1.0,
+                    )
                 } else {
                     let corner = (x.min(f - x) / k).max(y.min(f - y) / k) < 10.0;
-                    let c = if corner { add(hex(0xB8873A), [noise([x * 0.3, y * 0.3, 0.0]) * 0.1; 3]) } else { wood(x, y, k) };
+                    let c = if corner {
+                        add(hex(0xB8873A), [noise([x * 0.3, y * 0.3, 0.0]) * 0.1; 3])
+                    } else {
+                        wood(x, y, k)
+                    };
                     out(add(c, [b(3.0) * 0.2; 3]), 1.0)
                 }
             }
@@ -77,8 +101,8 @@ pub fn panel(kind: &str, k: f32) -> Picture {
                     "button_down" => (hex(0xB08C4C), -1.0),
                     _ => (hex(0x9E9078), 0.35),
                 };
-                let g = fbm([x * 0.05 / k, y * 0.05 / k, 5.0]) - 0.5;
-                let c = add(base, [g * 0.12 + b(5.0) * 0.2 * lift + (0.5 - y / f) * 0.09 * lift; 3]);
+                let g = cells(x / k, y / k, 6, 6, 5) - 0.5;
+                let c = add(base, [g * 0.12 + b(5.0) * 0.2 * lift; 3]);
                 out(if edge < 1.4 { hex(0x4A2D18) } else { c }, 1.0)
             }
         }
@@ -86,8 +110,35 @@ pub fn panel(kind: &str, k: f32) -> Picture {
 }
 
 pub const SYMBOLS: &[&str] = &[
-    "pause", "play", "fast", "faster", "undo", "clear", "road", "close", "check", "warn", "plus", "minus", "gear", "coin",
-    "person", "sun", "rain", "wind", "up", "down", "left", "right", "scroll", "eye", "mood_good", "mood_fair", "mood_bad",
+    "pause",
+    "play",
+    "fast",
+    "faster",
+    "undo",
+    "clear",
+    "road",
+    "close",
+    "check",
+    "warn",
+    "plus",
+    "minus",
+    "gear",
+    "coin",
+    "person",
+    "sun",
+    "rain",
+    "wind",
+    "up",
+    "down",
+    "left",
+    "right",
+    "scroll",
+    "eye",
+    "ship",
+    "jar",
+    "mood_good",
+    "mood_fair",
+    "mood_bad",
 ];
 
 /// Signs drawn from distance fields in a unit square, -1..1.
@@ -115,7 +166,11 @@ pub fn symbol(name: &str, k: f32) -> Picture {
             "fast" => (tri(p, -0.35).min(tri(p, 0.3)), ink),
             "faster" => (tri(p, -0.55).min(tri(p, 0.0)).min(tri(p, 0.55)), ink),
             "undo" => {
-                let arc = if p[1] > -0.1 || p[0] > 0.0 { ((p[0] - 0.05).hypot(p[1] - 0.05) - 0.42).abs() - 0.10 } else { 9.0 };
+                let arc = if p[1] > -0.1 || p[0] > 0.0 {
+                    ((p[0] - 0.05).hypot(p[1] - 0.05) - 0.42).abs() - 0.10
+                } else {
+                    9.0
+                };
                 let head = tri([-(p[0] + 0.36), p[1] + 0.32], -0.05);
                 (arc.min(head), ink)
             }
@@ -129,8 +184,14 @@ pub fn symbol(name: &str, k: f32) -> Picture {
                 let mark = (p[0] + p[1] * 0.45).abs() < 0.06 && (p[1] * 2.6).fract().abs() < 0.55;
                 (d, if mark { hex(0x9A7A4C) } else { hex(0xE0C592) })
             }
-            "close" => (line(seg(p, [-0.45, -0.45], [0.45, 0.45]).min(seg(p, [0.45, -0.45], [-0.45, 0.45])), 0.13), hex(0x8E2F20)),
-            "check" => (line(seg(p, [-0.5, 0.05], [-0.12, 0.42]).min(seg(p, [-0.12, 0.42], [0.55, -0.42])), 0.13), hex(0x3F7A36)),
+            "close" => (
+                line(seg(p, [-0.45, -0.45], [0.45, 0.45]).min(seg(p, [0.45, -0.45], [-0.45, 0.45])), 0.13),
+                hex(0x8E2F20),
+            ),
+            "check" => (
+                line(seg(p, [-0.5, 0.05], [-0.12, 0.42]).min(seg(p, [-0.12, 0.42], [0.55, -0.42])), 0.13),
+                hex(0x3F7A36),
+            ),
             "warn" => {
                 let t = (p[0].abs() * 0.88 - p[1] * 0.48 - 0.36).max(p[1] - 0.62);
                 let bang = line(seg(p, [0.0, -0.28], [0.0, 0.18]), 0.09).min((p[0]).hypot(p[1] - 0.42) - 0.1);
@@ -155,13 +216,25 @@ pub fn symbol(name: &str, k: f32) -> Picture {
             }
             "rain" => {
                 let cloud = (p[0] + 0.25).hypot(p[1] + 0.2).min((p[0] - 0.2).hypot(p[1] + 0.28) - 0.05) - 0.3;
-                let drops = [-0.35, 0.0, 0.35].iter().map(|x| line(seg(p, [*x, 0.25], [x - 0.12, 0.6]), 0.06)).fold(9.0, f32::min);
+                let drops = [-0.35, 0.0, 0.35]
+                    .iter()
+                    .map(|x| line(seg(p, [*x, 0.25], [x - 0.12, 0.6]), 0.06))
+                    .fold(9.0, f32::min);
                 if cloud < drops { (cloud, hex(0xE8EEF2)) } else { (drops, hex(0x5BA5D6)) }
             }
             "wind" => {
-                let d = [-0.35f32, 0.0, 0.35].iter().enumerate().map(|(i, y)| {
-                    line((p[1] - y - 0.09 * (p[0] * 5.0 + i as f32).sin()).abs().max(p[0].abs() - 0.62 + 0.12 * i as f32), 0.055)
-                }).fold(9.0, f32::min);
+                let d = [-0.35f32, 0.0, 0.35]
+                    .iter()
+                    .enumerate()
+                    .map(|(i, y)| {
+                        line(
+                            (p[1] - y - 0.09 * (p[0] * 5.0 + i as f32).sin())
+                                .abs()
+                                .max(p[0].abs() - 0.62 + 0.12 * i as f32),
+                            0.055,
+                        )
+                    })
+                    .fold(9.0, f32::min);
                 (d, hex(0xE8EEF2))
             }
             "up" => (tri([-p[1], p[0]], 0.0), ink),
@@ -176,7 +249,34 @@ pub fn symbol(name: &str, k: f32) -> Picture {
             }
             "eye" => {
                 let lid = (p[0].hypot(p[1] + 0.42) - 0.78).max(p[0].hypot(p[1] - 0.42) - 0.78);
-                (lid, if r < 0.12 { ink } else if r < 0.27 { hex(0x2D6C9A) } else { hex(0xF6F0E0) })
+                (
+                    lid,
+                    if r < 0.12 {
+                        ink
+                    } else if r < 0.27 {
+                        hex(0x2D6C9A)
+                    } else {
+                        hex(0xF6F0E0)
+                    },
+                )
+            }
+            "ship" => {
+                let hull = (p[0].hypot(p[1] + 0.35) - 0.9).max(0.22 - p[1]).max(p[0].abs() - 0.72);
+                let prow = line(seg(p, [0.62, 0.3], [0.74, -0.02]).min(seg(p, [-0.62, 0.3], [-0.74, 0.02])), 0.07);
+                let sail = boxd(p, [0.0, -0.28], [0.42 - (p[1] + 0.28).abs() * 0.12, 0.33]);
+                let mast = line(seg(p, [0.0, -0.75], [0.0, 0.3]), 0.045);
+                if sail < 0.0 {
+                    (sail, if (p[0] * 4.0).rem_euclid(1.0) < 0.5 { hex(0x8E3A80) } else { hex(0xF4ECDC) })
+                } else {
+                    (hull.min(prow).min(mast), hex(0x7A4A28))
+                }
+            }
+            "jar" => {
+                let body = (p[0] / 0.40).hypot((p[1] - 0.08) / 0.56) - 1.0;
+                let neck = boxd(p, [0.0, -0.52], [0.13, 0.16]).min(boxd(p, [0.0, -0.68], [0.2, 0.05]));
+                let grip = ((p[0].abs() - 0.24).hypot(p[1] + 0.42) - 0.17).abs() - 0.05;
+                let band = (p[1] - 0.02).abs() < 0.06 || (p[1] - 0.22).abs() < 0.03;
+                ((body * 0.4).min(neck).min(grip), if band { hex(0x5A2A1A) } else { hex(0xC0683C) })
             }
             face => {
                 let (c, curve) = match face {

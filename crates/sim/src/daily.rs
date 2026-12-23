@@ -109,7 +109,7 @@ impl World {
             let Kind::Cistern { capacity, .. } = defs.b(b.def).kind else { continue };
             if self.date().is_rainy() && b.workers > 0 {
                 // A year's rain falls in 80 days. Rounding is spread by the day number.
-                let yearly = self.catchment(defs, id).len() as i32 * defs.rules.rain_yield;
+                let yearly = self.catchment(defs, id).len() as i32 * defs.rules.rain_yield * self.rainfall() / 100;
                 let day = (self.day() % 80) as i32;
                 let today = yearly * (day + 1) / 80 - yearly * day / 80;
                 let b = self.buildings.get_mut(id).unwrap();
@@ -476,7 +476,39 @@ impl World {
         }
     }
 
+    /// Winters are numbered by the year in which they end.
+    pub fn rainfall(&self) -> i32 {
+        let d = self.date();
+        let winter = d.year + (d.month >= 6) as u32;
+        self.scenario.rain.iter().find(|r| r.0 == winter).map_or(100, |r| r.1)
+    }
+
+    fn requests(&mut self) {
+        let d = self.date();
+        for i in 0..self.scenario.demands.len() {
+            let r = &self.scenario.demands[i];
+            if r.year == d.year && r.month == d.month {
+                let kind = EventKind::Demanded { from: r.from.clone(), good: r.good, loads: r.loads };
+                let due = self.tick + r.months as u64 * DAYS_PER_MONTH * TICKS_PER_DAY;
+                self.city.asked.push(Asked { demand: i as u16, due });
+                self.event(None, kind);
+            }
+        }
+        let tick = self.tick;
+        let late: Vec<Asked> = self.city.asked.iter().filter(|a| a.due <= tick).copied().collect();
+        self.city.asked.retain(|a| a.due > tick);
+        for a in late {
+            self.city.favour -= 20;
+            let from = self.scenario.demands[a.demand as usize].from.clone();
+            self.event(None, EventKind::DemandFailed { from });
+        }
+        if d.month == 10 && self.rainfall() < 80 {
+            self.event(None, EventKind::Drought);
+        }
+    }
+
     fn new_month(&mut self, defs: &Defs) {
+        self.requests();
         let c = &mut self.city;
         c.wage_part += c.employed * c.wage * 10 / 12;
         let wages = c.wage_part / 100;
@@ -528,33 +560,22 @@ impl World {
     }
 
     /// Current progress towards each goal: name, have, want.
-    pub fn progress(&self) -> Vec<(String, i32, i32)> {
-        let g = &self.scenario.goals;
-        let mut v = vec![];
-        if g.people > 0 {
-            v.push(("People".into(), self.city.people, g.people));
-        }
-        if g.houses.0 > 0 {
-            let n = self
-                .buildings
-                .iter()
-                .filter(|(_, b)| b.house.as_ref().is_some_and(|h| h.people > 0 && h.tier + 1 >= g.houses.1))
-                .count();
-            v.push((format!("Houses of tier {} or better", g.houses.1), n as i32, g.houses.0));
-        }
-        if g.money > 0 {
-            v.push(("Shekels in the treasury".into(), self.city.money, g.money));
-        }
-        v
+    pub fn progress(&self, defs: &Defs) -> Vec<(String, i64, i64)> {
+        let have = |g: &Goal| (g.text.clone(), self.metric(defs, &g.metric, None).unwrap_or(0), g.want);
+        self.scenario.goals.iter().map(have).collect()
+    }
+    /// The first lesson not yet learnt, and its number.
+    pub fn lesson(&self, defs: &Defs) -> Option<(usize, &Goal)> {
+        self.scenario.lessons.iter().enumerate().find(|(_, g)| self.metric(defs, &g.metric, None).unwrap_or(0) < g.want)
     }
 
     fn judge(&mut self, defs: &Defs) {
-        let p = self.progress();
+        let p = self.progress(defs);
         if !self.city.won && !p.is_empty() && p.iter().all(|(_, have, want)| have >= want) {
             self.city.won = true;
             self.event(None, EventKind::Won);
         }
-        if self.city.debt_months >= 12 && defs.rules.debt_limit > 0 {
+        if self.city.debt_months >= 12 || self.city.favour <= 0 {
             self.city.over = true;
             self.event(None, EventKind::Lost);
         }

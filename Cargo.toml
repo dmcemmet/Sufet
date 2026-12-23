@@ -16,6 +16,7 @@ scene = { path = "crates/scene" }
 ui = { path = "crates/ui" }
 raster = { path = "crates/raster" }
 gpu = { path = "crates/gpu" }
+synth = { path = "crates/synth" }
 audio = { path = "crates/audio" }
 harness = { path = "crates/harness" }
 serde = { version = "1", features = ["derive"] }
@@ -28,6 +29,11 @@ rayon = "1"
 clap = { version = "4", features = ["derive"] }
 ab_glyph = "0.2"
 zstd = "0.14"
+wgpu = "30"
+winit = "0.30"
+pollster = "1"
+softbuffer = "0.4"
+kira = "0.12"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -139,6 +139,10 @@ pub struct City {
     pub tax_rate: i32,
     pub mood: i32,
     pub causes: [i32; MoodCause::N],
+    /// What the kings think of the governor, 0 to 100.
+    pub favour: i32,
+    pub asked: Vec<Asked>,
+    pub start_money: i32,
     pub people: i32,
     pub workforce: i32,
     pub jobs: i32,
@@ -169,13 +173,36 @@ pub struct City {
     pub over: bool,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Goals {
-    pub people: i32,
-    /// This many houses of at least this tier (1-based).
-    pub houses: (i32, u8),
-    pub money: i32,
+/// Something to reach: a metric (see `metrics.rs`) and its target.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Goal {
+    pub text: String,
+    pub metric: String,
+    pub want: i64,
+}
+
+/// A request from a king or a city, made on a given date.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Demand {
+    /// Years after the start, and the month (0 = January).
+    pub year: u32,
+    pub month: u8,
+    pub from: String,
+    pub good: Good,
+    pub loads: i32,
+    /// Months allowed.
+    pub months: u32,
+    /// Shekels paid on delivery; 0 for tribute.
+    pub pay: i32,
+    pub text: String,
+}
+
+/// A demand that has been made and not yet settled.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+pub struct Asked {
+    /// Index into the scenario's demands.
+    pub demand: u16,
+    pub due: u64,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -185,7 +212,22 @@ pub struct Scenario {
     pub briefing: String,
     /// Year BCE at the start.
     pub year: u32,
-    pub goals: Goals,
+    pub goals: Vec<Goal>,
+    /// Steps of a guided start. Each is done when its metric reaches its target.
+    #[serde(default)]
+    pub lessons: Vec<Goal>,
+    /// Buildings the governor may use. Empty means all.
+    #[serde(default)]
+    pub buildings: Vec<String>,
+    /// Shekels in hand; 0 for the usual sum.
+    #[serde(default)]
+    pub money: i32,
+    #[serde(default)]
+    pub demands: Vec<Demand>,
+    /// Rainfall in given winters, in percent of the usual. Winters are numbered
+    /// by the year in which they end.
+    #[serde(default)]
+    pub rain: Vec<(u32, i32)>,
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -214,6 +256,10 @@ pub enum EventKind {
     NewMonth,
     NewYear,
     Debt,
+    Drought,
+    Demanded { from: String, good: Good, loads: i32 },
+    DemandMet { from: String },
+    DemandFailed { from: String },
     Won,
     Lost,
 }
@@ -249,12 +295,16 @@ pub struct World {
 
 impl World {
     pub fn new(defs: &Defs, scenario: Scenario, map: TileMap, seed: u64) -> World {
+        let start_money = if scenario.money > 0 { scenario.money } else { defs.rules.start_money };
         let mut w = World {
             tick: 0,
             rng: Rng::new(seed),
             city: City {
                 name: scenario.name.clone(),
-                money: defs.rules.start_money,
+                money: start_money,
+                start_money,
+                favour: 50,
+                asked: vec![],
                 tax_rate: 10,
                 mood: 40,
                 causes: [0; MoodCause::N],
@@ -464,6 +514,10 @@ impl World {
             })
             .collect()
     }
+    pub fn may_build(&self, id: &str) -> bool {
+        let list = &self.scenario.buildings;
+        list.is_empty() || list.iter().any(|b| b == id)
+    }
     /// Units of a good held in all stores.
     pub fn stored(&self, defs: &Defs, g: Good) -> i32 {
         self.buildings
@@ -492,7 +546,7 @@ impl World {
                 ));
             }
         }
-        if self.city.money != defs.rules.start_money + self.city.all_time.net() {
+        if self.city.money != self.city.start_money + self.city.all_time.net() {
             out.push(format!("treasury {} differs from the ledger", self.city.money));
         }
         let people: i32 = self.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).map(|h| h.people).sum();

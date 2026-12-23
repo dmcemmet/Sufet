@@ -6,3 +6,15 @@ license.workspace = true
 [lints]
 workspace = true
 [dependencies]
+audio.workspace = true
+clap.workspace = true
+gpu.workspace = true
+raster.workspace = true
+scene.workspace = true
+softbuffer.workspace = true
+ui.workspace = true
+winit.workspace = true
+
+[[bin]]
+name = "shofet"
+path = "src/main.rs"

@@ -1,0 +1,189 @@
+//! The panel about one building or one person.
+use crate::*;
+use scene::*;
+use sim::*;
+
+impl Game {
+    pub(crate) fn draw_info(&self, pen: &mut Pen, w: &World) {
+        if self.page.is_some() {
+            return;
+        }
+        if let Some(x) = self.walker.and_then(|id| w.walkers.get(id)) {
+            self.draw_walker(pen, w, x);
+        } else if let Some((id, b)) = self.selected.and_then(|id| Some((id, w.buildings.get(id)?))) {
+            self.draw_building(pen, w, id, b);
+        }
+    }
+
+    fn frame(&self, pen: &mut Pen, h: i32, title: &str) -> Rect {
+        let r = rect(12, self.units().1 - h - 12, 396, h);
+        pen.panel(r, title);
+        pen.sign(rect(r.x + r.w - 40, r.y + 14, 26, 24), "close", Act::Deselect, "info:close", "Close (Esc)", false);
+        r
+    }
+
+    fn draw_walker(&self, pen: &mut Pen, w: &World, x: &Walker) {
+        let r = self.frame(pen, 176, x.full_name());
+        let (tx, wide) = (r.x + 24, r.w - 48);
+        let mut y = r.y + 56;
+        let from = x
+            .home
+            .and_then(|h| w.buildings.get(h))
+            .map(|b| format!(", from the {}", self.defs.b(b.def).name.to_lowercase()));
+        pen.p.text(Style::Bold, tx, y, FADED, &format!("{}{}", x.kind.label(), from.unwrap_or_default()));
+        y += 26;
+        y += pen.p.paragraph(Style::Body, tx, y, wide, INK, &format!("“{}”", w.walker_line(&self.defs, x)));
+        if let Some((g, n)) = x.cargo {
+            pen.p.text(Style::Bold, tx, y + 6, INK, &format!("Carrying {n} {}", g.label().to_lowercase()));
+        } else if x.kind.is_roamer() {
+            pen.p.text(Style::Small, tx, y + 6, FADED, &format!("Houses served on this round: {}", x.served));
+        }
+    }
+
+    fn draw_building(&self, pen: &mut Pen, w: &World, id: Id, b: &Building) {
+        let d = self.defs.b(b.def);
+        let reasons = w.explain(&self.defs, id);
+        let texts: Vec<(String, Rgba)> = reasons
+            .iter()
+            .take(4)
+            .map(|r| {
+                (
+                    r.text(),
+                    if r.is_problem() {
+                        RED
+                    } else if *r == Reason::Working {
+                        GREEN
+                    } else {
+                        INK
+                    },
+                )
+            })
+            .collect();
+        let wide = 348;
+        let lines: i32 = texts.iter().map(|t| pen.p.wrap(Style::Body, wide - 14, &t.0).len() as i32).sum();
+        let house = b.house.as_ref().filter(|h| h.people > 0);
+        let goods: Vec<Good> = match &d.kind {
+            Kind::Store { food, .. } => Good::ALL.iter().copied().filter(|g| g.is_food() == *food).collect(),
+            _ => vec![],
+        };
+        let held: Vec<Good> =
+            if goods.is_empty() { Good::ALL.iter().copied().filter(|g| b.stock[g.i()] > 0).collect() } else { vec![] };
+        let about = pen.p.wrap(Style::Small, wide, &d.text).len() as i32 * Style::Small.line();
+        let water = matches!(d.kind, Kind::Cistern { .. }) as i32;
+        let h = 72
+            + lines * Style::Body.line()
+            + if house.is_some() { 134 } else { about + 12 }
+            + (d.workers > 0) as i32 * 26
+            + goods.len() as i32 * 28
+            + held.len() as i32 * 22
+            + water * 26
+            + (d.kind == Kind::Dock) as i32 * 36;
+        let title = match house {
+            Some(h) => &self.defs.tiers[h.tier as usize].name,
+            None => &d.name,
+        };
+        let r = self.frame(pen, h, title);
+        let x = r.x + 24;
+        let mut y = r.y + 56;
+        for (t, c) in &texts {
+            pen.p.text(Style::Body, x, y, *c, "•");
+            y += pen.p.paragraph(Style::Body, x + 14, y, wide - 14, *c, t);
+        }
+        y += 6;
+        if let Some(h) = house {
+            let t = &self.defs.tiers[h.tier as usize];
+            pen.row(x, y, 160, "People", &format!("{} of {}", h.people, t.people), INK);
+            let c = if h.mood >= 0 { GREEN } else { RED };
+            pen.row(x + 188, y, 160, "Mood", &format!("{:+}", h.mood), c);
+            y += 22;
+            let desire = w.house_desire(b);
+            pen.row(x, y, 160, "Desirability", &desire.to_string(), if desire < 0 { RED } else { INK });
+            pen.row(
+                x + 188,
+                y,
+                160,
+                "Tax a year",
+                &(t.tax * w.city.tax_rate / 10 * h.people / t.people).to_string(),
+                INK,
+            );
+            y += 26;
+            let larder: Vec<String> = Good::ALL
+                .iter()
+                .filter(|g| h.stock[g.i()] > 0)
+                .map(|g| format!("{} {}", h.stock[g.i()], g.label().to_lowercase()))
+                .collect();
+            let larder = if larder.is_empty() {
+                "Nothing in the larder.".into()
+            } else {
+                format!("In the larder: {}.", larder.join(", "))
+            };
+            y += pen.p.paragraph(Style::Small, x, y, wide, FADED, &larder) + 4;
+            let well = w.has_well(b);
+            let faith = footprint(b.at, b.size).any(|p| w.shrines[w.map.i(p)]);
+            for (i, s) in Service::ALL.iter().enumerate() {
+                let near = *s == Service::Sweet && well || *s == Service::Faith && faith;
+                let on = h.services[s.i()] > 0 || near;
+                let name = match s {
+                    Service::Sweet if h.services[s.i()] == 0 && well => "Well",
+                    Service::Faith => "Faith",
+                    s => s.label(),
+                };
+                let cx = x + i as i32 * 90;
+                pen.p.image(
+                    if on { "sign/check" } else { "sign/close" },
+                    cx,
+                    y,
+                    if on { WHITE } else { [255, 255, 255, 110] },
+                );
+                pen.p.text(Style::Small, cx + 23, y + 3, if on { INK } else { FADED }, name);
+            }
+            return;
+        }
+        if d.workers > 0 {
+            let c = if b.workers >= d.workers { GREEN } else { RED };
+            pen.row(x, y, 160, "Workers", &format!("{} of {}", b.workers, d.workers), c);
+            y += 26;
+        }
+        if let Kind::Cistern { capacity, .. } = d.kind {
+            pen.p.text(Style::Body, x, y, INK, "Water");
+            pen.bar(rect(x + 70, y + 4, 180, 14), b.water * 100 / capacity, [70, 150, 200, 255]);
+            pen.p.text_right(Style::Bold, x + wide, y, INK, &format!("{}/{}", b.water, capacity));
+            y += 26;
+        }
+        for g in held {
+            pen.row(x, y, 200, g.label(), &b.stock[g.i()].to_string(), INK);
+            y += 22;
+        }
+        for g in goods {
+            pen.p.text(Style::Body, x, y + 2, INK, g.label());
+            pen.p.text_right(Style::Bold, x + 116, y + 2, INK, &b.stock[g.i()].to_string());
+            for (i, (o, name, tip)) in [
+                (Order::Accept, "Accept", "Take what is brought"),
+                (Order::Refuse, "Refuse", "Take no more"),
+                (Order::Fetch, "Fetch", "Send a donkey to bring it from other stores"),
+                (Order::Empty, "Empty", "Send it away to other stores"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let act = Act::Do(Command::Order { at: b.at, good: g, order: o });
+                let key = format!("order:{g:?}:{name}").to_lowercase();
+                pen.button(rect(x + 128 + i as i32 * 56, y, 54, 25), name, act, &key, tip, b.orders[g.i()] == o, true);
+            }
+            y += 28;
+        }
+        if d.kind == Kind::Dock {
+            pen.button(
+                rect(x, y, 180, 28),
+                "Trade…",
+                Act::Open(Page::Trade),
+                "info:trade",
+                "Choose what to buy and sell",
+                false,
+                true,
+            );
+            y += 36;
+        }
+        pen.p.paragraph(Style::Small, x, y + 2, wide, FADED, &d.text);
+    }
+}

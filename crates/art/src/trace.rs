@@ -4,18 +4,32 @@ use rayon::prelude::*;
 use std::f32::consts::PI;
 
 pub type V = [f32; 3];
-pub fn add(a: V, b: V) -> V { [a[0] + b[0], a[1] + b[1], a[2] + b[2]] }
-pub fn sub(a: V, b: V) -> V { [a[0] - b[0], a[1] - b[1], a[2] - b[2]] }
-pub fn mul(a: V, k: f32) -> V { [a[0] * k, a[1] * k, a[2] * k] }
-pub fn dot(a: V, b: V) -> f32 { a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
+pub fn add(a: V, b: V) -> V {
+    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+pub fn sub(a: V, b: V) -> V {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+pub fn mul(a: V, k: f32) -> V {
+    [a[0] * k, a[1] * k, a[2] * k]
+}
+pub fn dot(a: V, b: V) -> f32 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
 pub fn cross(a: V, b: V) -> V {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
-pub fn norm(a: V) -> V { mul(a, 1.0 / dot(a, a).sqrt().max(1e-9)) }
-pub fn mix(a: V, b: V, t: f32) -> V { add(mul(a, 1.0 - t), mul(b, t)) }
+pub fn norm(a: V) -> V {
+    mul(a, 1.0 / dot(a, a).sqrt().max(1e-9))
+}
+pub fn mix(a: V, b: V, t: f32) -> V {
+    add(mul(a, 1.0 - t), mul(b, t))
+}
 
 pub fn hash(x: i32, y: i32, z: i32) -> f32 {
-    let mut h = (x as u32).wrapping_mul(0x9E37_79B1) ^ (y as u32).wrapping_mul(0x85EB_CA77) ^ (z as u32).wrapping_mul(0xC2B2_AE3D);
+    let mut h = (x as u32).wrapping_mul(0x9E37_79B1)
+        ^ (y as u32).wrapping_mul(0x85EB_CA77)
+        ^ (z as u32).wrapping_mul(0xC2B2_AE3D);
     h = (h ^ (h >> 15)).wrapping_mul(0x2C1B_3C6D);
     h = (h ^ (h >> 12)).wrapping_mul(0x297A_2D39);
     ((h ^ (h >> 15)) & 0xFF_FFFF) as f32 / 16_777_215.0
@@ -89,10 +103,18 @@ impl Xf {
     pub fn new(angle: f32, t: V, k: f32) -> Xf {
         Xf { c: angle.cos(), s: angle.sin(), t, k }
     }
-    fn rot(&self, v: V) -> V { [v[0] * self.c - v[1] * self.s, v[0] * self.s + v[1] * self.c, v[2]] }
-    fn unrot(&self, v: V) -> V { [v[0] * self.c + v[1] * self.s, -v[0] * self.s + v[1] * self.c, v[2]] }
-    fn point(&self, p: V) -> V { add(self.rot(mul(p, self.k)), self.t) }
-    fn inv_point(&self, p: V) -> V { mul(self.unrot(sub(p, self.t)), 1.0 / self.k) }
+    fn rot(&self, v: V) -> V {
+        [v[0] * self.c - v[1] * self.s, v[0] * self.s + v[1] * self.c, v[2]]
+    }
+    fn unrot(&self, v: V) -> V {
+        [v[0] * self.c + v[1] * self.s, -v[0] * self.s + v[1] * self.c, v[2]]
+    }
+    fn point(&self, p: V) -> V {
+        add(self.rot(mul(p, self.k)), self.t)
+    }
+    fn inv_point(&self, p: V) -> V {
+        mul(self.unrot(sub(p, self.t)), 1.0 / self.k)
+    }
     fn then(&self, inner: Xf) -> Xf {
         Xf {
             c: self.c * inner.c - self.s * inner.s,
@@ -136,9 +158,17 @@ fn slab(o: V, d: V, lo: V, hi: V) -> Option<(f32, f32, usize, usize)> {
     for i in 0..3 {
         let inv = 1.0 / if d[i].abs() < 1e-9 { 1e-9 } else { d[i] };
         let (mut t0, mut t1) = ((lo[i] - o[i]) * inv, (hi[i] - o[i]) * inv);
-        if t0 > t1 { std::mem::swap(&mut t0, &mut t1); }
-        if t0 > a { a = t0; ax = i; }
-        if t1 < b { b = t1; bx = i; }
+        if t0 > t1 {
+            std::mem::swap(&mut t0, &mut t1);
+        }
+        if t0 > a {
+            a = t0;
+            ax = i;
+        }
+        if t1 < b {
+            b = t1;
+            bx = i;
+        }
     }
     (a <= b).then_some((a, b, ax, bx))
 }
@@ -147,16 +177,18 @@ impl Prim {
     fn bounds(&self) -> (V, V) {
         match *self {
             Prim::Box(a, b) => (a, b),
-            Prim::Cone(x, y, z0, z1, r0, r1) => { let r = r0.max(r1); ([x - r, y - r, z0], [x + r, y + r, z1]) }
+            Prim::Cone(x, y, z0, z1, r0, r1) => {
+                let r = r0.max(r1);
+                ([x - r, y - r, z0], [x + r, y + r, z1])
+            }
             Prim::Ell(c, r) => (sub(c, r), add(c, r)),
             Prim::Cap(a, b, r) => (
                 [a[0].min(b[0]) - r, a[1].min(b[1]) - r, a[2].min(b[2]) - r],
                 [a[0].max(b[0]) + r, a[1].max(b[1]) + r, a[2].max(b[2]) + r],
             ),
-            Prim::Tri(a, b, c) => (
-                [0, 1, 2].map(|i| a[i].min(b[i]).min(c[i]) - 1e-3),
-                [0, 1, 2].map(|i| a[i].max(b[i]).max(c[i]) + 1e-3),
-            ),
+            Prim::Tri(a, b, c) => {
+                ([0, 1, 2].map(|i| a[i].min(b[i]).min(c[i]) - 1e-3), [0, 1, 2].map(|i| a[i].max(b[i]).max(c[i]) + 1e-3))
+            }
             Prim::Ground(n) => ([0.0, 0.0, -0.01], [n, n, 0.012]),
         }
     }
@@ -165,14 +197,22 @@ impl Prim {
         match *self {
             Prim::Box(lo, hi) => {
                 let (a, b, ax, bx) = slab(o, d, lo, hi)?;
-                let (t, i, s) = if a > min { (a, ax, -1.0) } else if b > min { (b, bx, 1.0) } else { return None };
+                let (t, i, s) = if a > min {
+                    (a, ax, -1.0)
+                } else if b > min {
+                    (b, bx, 1.0)
+                } else {
+                    return None;
+                };
                 let mut n = [0.0; 3];
                 n[i] = s * d[i].signum();
                 Some((t, n))
             }
             Prim::Ground(n) => {
                 let t = (0.012 - o[2]) / d[2];
-                if t <= min { return None; }
+                if t <= min {
+                    return None;
+                }
                 let p = add(o, mul(d, t));
                 let edge = p[0].min(p[1]).min(n - p[0]).min(n - p[1]);
                 let rag = fbm([p[0] * 5.0, p[1] * 5.0, 3.0]) * 0.22 - 0.05;
@@ -183,7 +223,9 @@ impl Prim {
                 let (p, q) = ([oc[0] / r[0], oc[1] / r[1], oc[2] / r[2]], [d[0] / r[0], d[1] / r[1], d[2] / r[2]]);
                 let (a, b, k) = (dot(q, q), dot(p, q), dot(p, p) - 1.0);
                 let h = b * b - a * k;
-                if h < 0.0 { return None; }
+                if h < 0.0 {
+                    return None;
+                }
                 let h = h.sqrt();
                 let t = [(-b - h) / a, (-b + h) / a].into_iter().find(|t| *t > min)?;
                 let s = add(p, mul(q, t));
@@ -199,7 +241,9 @@ impl Prim {
                 let c = ox * ox + oy * oy - ro * ro;
                 let mut best: Option<(f32, V)> = None;
                 let mut take = |t: f32, n: V| {
-                    if t > min && best.is_none_or(|b| t < b.0) { best = Some((t, n)); }
+                    if t > min && best.is_none_or(|b| t < b.0) {
+                        best = Some((t, n));
+                    }
                 };
                 let h = b * b - a * c;
                 if h >= 0.0 && a.abs() > 1e-9 {
@@ -213,7 +257,9 @@ impl Prim {
                 for (z, r, s) in [(z0, r0, -1.0), (z1, r1, 1.0)] {
                     let t = (z - o[2]) / d[2];
                     let (x, y) = (ox + d[0] * t, oy + d[1] * t);
-                    if x * x + y * y <= r * r { take(t, [0.0, 0.0, s]); }
+                    if x * x + y * y <= r * r {
+                        take(t, [0.0, 0.0, s]);
+                    }
                 }
                 best
             }
@@ -221,9 +267,12 @@ impl Prim {
                 let ba = sub(b, a);
                 let oa = sub(o, a);
                 let (baba, bard, baoa, rdoa, oaoa) = (dot(ba, ba), dot(ba, d), dot(ba, oa), dot(d, oa), dot(oa, oa));
-                let (qa, qb, qc) = (baba - bard * bard, baba * rdoa - baoa * bard, baba * oaoa - baoa * baoa - r * r * baba);
+                let (qa, qb, qc) =
+                    (baba - bard * bard, baba * rdoa - baoa * bard, baba * oaoa - baoa * baoa - r * r * baba);
                 let h = qb * qb - qa * qc;
-                if h < 0.0 { return None; }
+                if h < 0.0 {
+                    return None;
+                }
                 let t = (-qb - h.sqrt()) / qa;
                 let y = baoa + t * bard;
                 if y > 0.0 && y < baba && t > min {
@@ -237,13 +286,17 @@ impl Prim {
                 let (e1, e2) = (sub(b, a), sub(c, a));
                 let p = cross(d, e2);
                 let det = dot(e1, p);
-                if det.abs() < 1e-9 { return None; }
+                if det.abs() < 1e-9 {
+                    return None;
+                }
                 let s = sub(o, a);
                 let u = dot(s, p) / det;
                 let q = cross(s, e1);
                 let v = dot(d, q) / det;
                 let t = dot(e2, q) / det;
-                if u < 0.0 || v < 0.0 || u + v > 1.0 || t <= min { return None; }
+                if u < 0.0 || v < 0.0 || u + v > 1.0 || t <= min {
+                    return None;
+                }
                 let n = norm(cross(e1, e2));
                 Some((t, if dot(n, d) > 0.0 { mul(n, -1.0) } else { n }))
             }
@@ -282,11 +335,21 @@ impl Scene {
         f(self);
         self.xf = old;
     }
-    pub fn bx(&mut self, a: V, b: V, m: Mat) { self.push(Prim::Box(a, b), m); }
-    pub fn cyl(&mut self, x: f32, y: f32, z0: f32, z1: f32, r: f32, m: Mat) { self.push(Prim::Cone(x, y, z0, z1, r, r), m); }
-    pub fn cone(&mut self, x: f32, y: f32, z0: f32, z1: f32, r0: f32, r1: f32, m: Mat) { self.push(Prim::Cone(x, y, z0, z1, r0, r1), m); }
-    pub fn ell(&mut self, c: V, r: V, m: Mat) { self.push(Prim::Ell(c, r), m); }
-    pub fn cap(&mut self, a: V, b: V, r: f32, m: Mat) { self.push(Prim::Cap(a, b, r), m); }
+    pub fn bx(&mut self, a: V, b: V, m: Mat) {
+        self.push(Prim::Box(a, b), m);
+    }
+    pub fn cyl(&mut self, x: f32, y: f32, z0: f32, z1: f32, r: f32, m: Mat) {
+        self.push(Prim::Cone(x, y, z0, z1, r, r), m);
+    }
+    pub fn cone(&mut self, x: f32, y: f32, z0: f32, z1: f32, r0: f32, r1: f32, m: Mat) {
+        self.push(Prim::Cone(x, y, z0, z1, r0, r1), m);
+    }
+    pub fn ell(&mut self, c: V, r: V, m: Mat) {
+        self.push(Prim::Ell(c, r), m);
+    }
+    pub fn cap(&mut self, a: V, b: V, r: f32, m: Mat) {
+        self.push(Prim::Cap(a, b, r), m);
+    }
     pub fn quad(&mut self, a: V, b: V, c: V, d: V, m: Mat) {
         self.push(Prim::Tri(a, b, c), m);
         self.push(Prim::Tri(a, c, d), m);
@@ -308,8 +371,16 @@ impl Scene {
             s.nodes.push((lo, hi, base, order.len() as u32));
             if order.len() > 4 {
                 let e = sub(hi, lo);
-                let k = if e[0] > e[1] && e[0] > e[2] { 0 } else if e[1] > e[2] { 1 } else { 2 };
-                order.sort_by(|a, b| (s.objs[*a].lo[k] + s.objs[*a].hi[k]).total_cmp(&(s.objs[*b].lo[k] + s.objs[*b].hi[k])));
+                let k = if e[0] > e[1] && e[0] > e[2] {
+                    0
+                } else if e[1] > e[2] {
+                    1
+                } else {
+                    2
+                };
+                order.sort_by(|a, b| {
+                    (s.objs[*a].lo[k] + s.objs[*a].hi[k]).total_cmp(&(s.objs[*b].lo[k] + s.objs[*b].hi[k]))
+                });
                 let mid = order.len() / 2;
                 let (l, r) = order.split_at_mut(mid);
                 split(s, l, base);
@@ -320,14 +391,18 @@ impl Scene {
             }
             me
         }
-        if order.is_empty() { return; }
+        if order.is_empty() {
+            return;
+        }
         split(self, &mut order, 0);
         let mut old: Vec<Option<Obj>> = std::mem::take(&mut self.objs).into_iter().map(Some).collect();
         self.objs = order.iter().map(|i| old[*i].take().unwrap()).collect();
     }
 
     fn cast(&self, o: V, d: V, max: f32, any: bool) -> Option<Hit> {
-        if self.nodes.is_empty() { return None; }
+        if self.nodes.is_empty() {
+            return None;
+        }
         let mut best: Option<Hit> = None;
         let mut far = max;
         let mut stack = [0u32; 48];
@@ -360,7 +435,9 @@ impl Scene {
                     if world < far {
                         far = world;
                         best = Some(Hit { t: world, n: ob.xf.rot(ln), obj: k, local: add(lo, mul(ld, t)), ln });
-                        if any { return best; }
+                        if any {
+                            return best;
+                        }
                     }
                 }
             }
@@ -373,10 +450,15 @@ impl Scene {
         let mut n = h.n;
         let p = add(add(o, mul(d, h.t)), mul(n, 2e-3));
         let (albedo, bump, glow) = texture(ob.mat, h.local, h.ln, self.seed);
-        if glow { return albedo; }
+        if glow {
+            return albedo;
+        }
         if bump > 0.0 {
             let w = mul(p, 9.0);
-            n = norm(add(n, mul([noise(w) - 0.5, noise(add(w, [31.0; 3])) - 0.5, noise(add(w, [77.0; 3])) - 0.5], bump)));
+            n = norm(add(
+                n,
+                mul([noise(w) - 0.5, noise(add(w, [31.0; 3])) - 0.5, noise(add(w, [77.0; 3])) - 0.5], bump),
+            ));
         }
         let mut light = [0.0; 3];
         let ndl = dot(n, SUN);
@@ -426,7 +508,10 @@ impl Scene {
                     if c & 4 == 0 { o.lo[2] } else { o.hi[2] },
                 ];
                 let (sx, sy) = ((p[0] - p[1]) * 64.0 * k, (p[0] + p[1]) * 32.0 * k - p[2] * Z_PX * k);
-                x0 = x0.min(sx); x1 = x1.max(sx); y0 = y0.min(sy); y1 = y1.max(sy);
+                x0 = x0.min(sx);
+                x1 = x1.max(sx);
+                y0 = y0.min(sy);
+                y1 = y1.max(sy);
             }
         }
         let (ox, oy) = (x0.floor() as i32 - 1, y0.floor() as i32 - 1);
@@ -519,7 +604,13 @@ pub const fn rgb(hex: u32) -> V {
 fn texture(m: Mat, p: V, n: V, seed: f32) -> (V, f32, bool) {
     let q = add(p, [seed * 3.7, seed * 1.9, 0.0]);
     // Coordinates along a wall: u sideways, v up; on flat faces, x and y.
-    let (u, v) = if n[2].abs() > 0.7 { (q[0], q[1]) } else if n[0].abs() > n[1].abs() { (q[1], q[2]) } else { (q[0], q[2]) };
+    let (u, v) = if n[2].abs() > 0.7 {
+        (q[0], q[1])
+    } else if n[0].abs() > n[1].abs() {
+        (q[1], q[2])
+    } else {
+        (q[0], q[2])
+    };
     let grain = fbm(mul(q, 14.0));
     let broad = fbm(mul(q, 2.6));
     match m {
@@ -660,12 +751,19 @@ impl Picture {
         for y in 0..self.h {
             for x in 0..self.w {
                 if self.px[y * self.w + x][3] > 0.004 {
-                    x0 = x0.min(x); y0 = y0.min(y); x1 = x1.max(x + 1); y1 = y1.max(y + 1);
+                    x0 = x0.min(x);
+                    y0 = y0.min(y);
+                    x1 = x1.max(x + 1);
+                    y1 = y1.max(y + 1);
                 }
             }
         }
-        if x0 >= x1 { return Picture { w: 1, h: 1, ox: 0, oy: 0, px: vec![[0.0; 4]] }; }
-        Picture::new(x1 - x0, y1 - y0, self.ox + x0 as i32, self.oy + y0 as i32, |x, y| self.px[(y + y0) * self.w + x + x0])
+        if x0 >= x1 {
+            return Picture { w: 1, h: 1, ox: 0, oy: 0, px: vec![[0.0; 4]] };
+        }
+        Picture::new(x1 - x0, y1 - y0, self.ox + x0 as i32, self.oy + y0 as i32, |x, y| {
+            self.px[(y + y0) * self.w + x + x0]
+        })
     }
     pub fn bytes(&self) -> Vec<u8> {
         self.px.iter().flat_map(|p| p.map(|v| (v * 255.0 + 0.5) as u8)).collect()

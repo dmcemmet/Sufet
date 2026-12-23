@@ -1,0 +1,238 @@
+//! The draw list.
+use crate::*;
+
+pub type Rgba = [u8; 4];
+pub const WHITE: Rgba = [255; 4];
+
+/// How a rectangle's alpha is made.
+pub const PLAIN: u8 = 0;
+/// Keep the picture where the mask is deep inside its region.
+pub const CUT: u8 = 1;
+/// A band of surf along the mask's border; 2 to 9 are eight steps of a wave.
+pub const SURF: u8 = 2;
+
+/// One rectangle. Source and destination sizes may differ; both renderers
+/// then repeat whole pixels, so results do not depend on a filter.
+#[derive(Clone, Copy, Debug)]
+pub struct Quad {
+    pub dst: [i16; 4],
+    pub src: [u16; 4],
+    pub mask: [u16; 2],
+    pub layer: u8,
+    pub mask_layer: u8,
+    pub mode: u8,
+    pub tint: Rgba,
+}
+impl Quad {
+    pub const BYTES: usize = 28;
+    /// The layout the shader reads.
+    pub fn write(&self, out: &mut Vec<u8>) {
+        for v in self.dst {
+            out.extend(v.to_le_bytes());
+        }
+        for v in self.src {
+            out.extend(v.to_le_bytes());
+        }
+        for v in self.mask {
+            out.extend(v.to_le_bytes());
+        }
+        out.extend([self.layer, self.mask_layer, self.mode, 0]);
+        out.extend(self.tint);
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Rect {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+}
+pub const fn rect(x: i32, y: i32, w: i32, h: i32) -> Rect {
+    Rect { x, y, w, h }
+}
+impl Rect {
+    pub fn has(&self, x: i32, y: i32) -> bool {
+        x >= self.x && y >= self.y && x < self.x + self.w && y < self.y + self.h
+    }
+    pub fn inset(&self, d: i32) -> Rect {
+        rect(self.x + d, self.y + d, self.w - 2 * d, self.h - 2 * d)
+    }
+    fn times(&self, k: i32) -> Rect {
+        rect(self.x * k, self.y * k, self.w * k, self.h * k)
+    }
+}
+
+pub struct DrawList {
+    pub quads: Vec<Quad>,
+    /// Real pixels.
+    pub size: (i32, i32),
+    clip: Rect,
+}
+
+impl DrawList {
+    pub fn new(w: i32, h: i32) -> DrawList {
+        DrawList { quads: vec![], size: (w, h), clip: rect(0, 0, w, h) }
+    }
+    /// Limit drawing to a rectangle in real pixels; `None` lifts the limit.
+    pub fn clip(&mut self, r: Option<Rect>) {
+        self.clip = r.unwrap_or(rect(0, 0, self.size.0, self.size.1));
+    }
+
+    /// Draw part of a sprite, unscaled, cropped to the clip rectangle.
+    #[allow(clippy::too_many_arguments)]
+    fn piece(
+        &mut self,
+        s: Sprite,
+        sx: i32,
+        sy: i32,
+        w: i32,
+        h: i32,
+        x: i32,
+        y: i32,
+        tint: Rgba,
+        m: Option<(Sprite, u8)>,
+    ) {
+        let c = self.clip;
+        let (x0, y0) = (x.max(c.x), y.max(c.y));
+        let (x1, y1) = ((x + w).min(c.x + c.w), (y + h).min(c.y + c.h));
+        if x0 >= x1 || y0 >= y1 || tint[3] == 0 {
+            return;
+        }
+        let (dx, dy) = ((sx + x0 - x) as u16, (sy + y0 - y) as u16);
+        let (w, h) = (x1 - x0, y1 - y0);
+        self.quads.push(Quad {
+            dst: [x0 as i16, y0 as i16, w as i16, h as i16],
+            src: [s.x + dx, s.y + dy, w as u16, h as u16],
+            mask: m.map_or([0, 0], |(m, _)| [m.x + dx, m.y + dy]),
+            layer: s.layer,
+            mask_layer: m.map_or(0, |m| m.0.layer),
+            mode: m.map_or(PLAIN, |m| m.1),
+            tint,
+        });
+    }
+    /// Draw a sprite with its origin at a point.
+    pub fn sprite(&mut self, s: Sprite, x: i32, y: i32, tint: Rgba) {
+        self.piece(s, 0, 0, s.w as i32, s.h as i32, x + s.ox as i32, y + s.oy as i32, tint, None);
+    }
+    pub(crate) fn masked(&mut self, s: Sprite, mask: Sprite, mode: u8, x: i32, y: i32, tint: Rgba) {
+        self.piece(s, 0, 0, s.w as i32, s.h as i32, x + s.ox as i32, y + s.oy as i32, tint, Some((mask, mode)));
+    }
+    /// Draw the part of a sprite between two screen columns.
+    pub(crate) fn strip(&mut self, s: Sprite, x: i32, y: i32, from: i32, to: i32, tint: Rgba) {
+        let left = x + s.ox as i32;
+        let a = (from - left).clamp(0, s.w as i32);
+        let b = (to - left).clamp(0, s.w as i32);
+        self.piece(s, a, 0, b - a, s.h as i32, left + a, y + s.oy as i32, tint, None);
+    }
+    /// A plain rectangle in real pixels.
+    pub fn fill(&mut self, r: Rect, c: Rgba) {
+        let k = self.clip;
+        let (x0, y0) = (r.x.max(k.x), r.y.max(k.y));
+        let (x1, y1) = ((r.x + r.w).min(k.x + k.w), (r.y + r.h).min(k.y + k.h));
+        if x0 < x1 && y0 < y1 && c[3] > 0 {
+            self.quads.push(Quad {
+                dst: [x0 as i16, y0 as i16, (x1 - x0) as i16, (y1 - y0) as i16],
+                src: [0, 0, 1, 1],
+                mask: [0, 0],
+                layer: 0,
+                mask_layer: 0,
+                mode: PLAIN,
+                tint: c,
+            });
+        }
+    }
+}
+
+/// Draws interface parts in units that do not depend on the display's density.
+pub struct Painter<'a> {
+    pub list: &'a mut DrawList,
+    pub assets: &'a Assets,
+    /// Real pixels per unit: 1 or 2.
+    pub scale: i32,
+}
+impl Painter<'_> {
+    pub fn clip(&mut self, r: Option<Rect>) {
+        let k = self.scale;
+        self.list.clip(r.map(|r| r.times(k)));
+    }
+    pub fn fill(&mut self, r: Rect, c: Rgba) {
+        self.list.fill(r.times(self.scale), c);
+    }
+    pub fn outline(&mut self, r: Rect, c: Rgba) {
+        self.fill(rect(r.x, r.y, r.w, 1), c);
+        self.fill(rect(r.x, r.y + r.h - 1, r.w, 1), c);
+        self.fill(rect(r.x, r.y + 1, 1, r.h - 2), c);
+        self.fill(rect(r.x + r.w - 1, r.y + 1, 1, r.h - 2), c);
+    }
+    pub fn image(&mut self, name: &str, x: i32, y: i32, tint: Rgba) {
+        if let Some(s) = self.assets.sprite(self.scale as usize, name) {
+            self.list.sprite(s, x * self.scale, y * self.scale, tint);
+        }
+    }
+    /// A frame from nine pieces, whose middle repeats.
+    pub fn frame(&mut self, name: &str, r: Rect) {
+        let s = self.assets.sprite(self.scale as usize, &format!("ui/{name}")).expect("frame exists");
+        let r = r.times(self.scale);
+        let (n, b) = (s.w as i32, 12 * self.scale);
+        // Source start, target start and length of each run along one axis.
+        let runs = |from: i32, len: i32| {
+            let e = b.min((len + 1) / 2);
+            let mut v = vec![(0, from, e)];
+            let (mut at, end) = (from + e, from + len - e.min(len - e));
+            while at < end {
+                let l = (n - 2 * b).min(end - at);
+                v.push((b, at, l));
+                at += l;
+            }
+            v.push((n - (from + len - end), end, from + len - end));
+            v
+        };
+        let (cols, rows) = (runs(r.x, r.w), runs(r.y, r.h));
+        for (sy, y, h) in &rows {
+            for (sx, x, w) in &cols {
+                self.list.piece(s, *sx, *sy, *w, *h, *x, *y, WHITE, None);
+            }
+        }
+    }
+    pub fn width(&self, style: Style, text: &str) -> i32 {
+        (self.assets.width(style, self.scale, text) + self.scale - 1) / self.scale
+    }
+    pub fn text(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
+        let k = self.scale;
+        let list = &mut *self.list;
+        self.assets.shape(style, k, text, |g, dx| list.sprite(g, x * k + dx, y * k, color));
+    }
+    pub fn text_right(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
+        let w = self.width(style, text);
+        self.text(style, x - w, y, color, text);
+    }
+    pub fn text_mid(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
+        let w = self.width(style, text);
+        self.text(style, x - w / 2, y, color, text);
+    }
+    pub fn wrap(&self, style: Style, width: i32, text: &str) -> Vec<String> {
+        let mut out = vec![];
+        for para in text.split('\n') {
+            let mut line = String::new();
+            for word in para.split(' ') {
+                let longer = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
+                if !line.is_empty() && self.width(style, &longer) > width {
+                    out.push(std::mem::replace(&mut line, word.to_string()));
+                } else {
+                    line = longer;
+                }
+            }
+            out.push(line);
+        }
+        out
+    }
+    /// Wrapped text. Returns the height it took.
+    pub fn paragraph(&mut self, style: Style, x: i32, y: i32, width: i32, color: Rgba, text: &str) -> i32 {
+        let lines = self.wrap(style, width, text);
+        for (i, l) in lines.iter().enumerate() {
+            self.text(style, x, y + i as i32 * style.line(), color, l);
+        }
+        lines.len() as i32 * style.line()
+    }
+}

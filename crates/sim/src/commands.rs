@@ -50,6 +50,10 @@ pub enum Command {
         mode: Trade,
         level: i32,
     },
+    /// Send the goods asked for in one of the open demands.
+    Send {
+        demand: usize,
+    },
     Undo,
 }
 
@@ -70,6 +74,8 @@ pub enum Rejected {
     NothingToUndo,
     BadValue,
     CityIsOver,
+    NotAvailable,
+    NotEnoughGoods,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -89,6 +95,8 @@ impl Rejected {
             NothingToUndo => "Nothing to undo",
             BadValue => "Value out of range",
             CityIsOver => "The city's story has ended",
+            NotAvailable => "Not known in this city",
+            NotEnoughGoods => "The storehouses do not hold enough",
         }
     }
 }
@@ -279,6 +287,11 @@ impl World {
                 {
                     return Err(Rejected::UnknownBuilding);
                 }
+                if let Command::Build { kind, .. } | Command::Fill { kind, .. } = cmd
+                    && !self.may_build(kind)
+                {
+                    return Err(Rejected::NotAvailable);
+                }
                 let plan = self.plan(defs, cmd);
                 let good: Vec<Pos> = plan.pieces.iter().filter(|p| p.1.is_ok()).map(|p| p.0).collect();
                 if good.is_empty() {
@@ -356,6 +369,31 @@ impl World {
                 }
                 self.city.trade[good.i()] = *mode;
                 self.city.level[good.i()] = *level;
+                Ok(())
+            }
+            Command::Send { demand } => {
+                let asked = *self.city.asked.get(*demand).ok_or(Rejected::NothingThere)?;
+                let d = self.scenario.demands[asked.demand as usize].clone();
+                let (g, want) = (d.good.i(), d.loads * LOAD);
+                let free = |b: &Building| b.stock[g] - b.promised[g];
+                let store = |b: &Building| matches!(defs.b(b.def).kind, Kind::Store { .. });
+                let have: i32 = self.buildings.iter().filter(|(_, b)| store(b)).map(|(_, b)| free(b)).sum();
+                if have < want {
+                    return Err(Rejected::NotEnoughGoods);
+                }
+                let mut left = want;
+                for (_, b) in self.buildings.iter_mut().filter(|(_, b)| store(b)) {
+                    let n = free(b).min(left);
+                    b.stock[g] -= n;
+                    left -= n;
+                }
+                self.city.exported[g] += want;
+                self.city.money += d.pay;
+                self.city.this_year.exports += d.pay;
+                self.city.all_time.exports += d.pay;
+                self.city.favour = (self.city.favour + 12).min(100);
+                self.city.asked.remove(*demand);
+                self.event(None, EventKind::DemandMet { from: d.from });
                 Ok(())
             }
             Command::Undo => {

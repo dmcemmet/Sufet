@@ -102,7 +102,11 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
                 s.cone(0.0, 0.0, hz + 0.045, hz + 0.1, 0.06, 0.095, Reed(STRAW, 2));
                 for i in 0..5 {
                     let t = i as f32 * 1.26;
-                    s.ell([0.045 * t.cos(), 0.045 * t.sin(), hz + 0.11], [0.035, 0.035, 0.03], Clay([OCHRE, RED, rgb(0xEFE3B8)][i % 3]));
+                    s.ell(
+                        [0.045 * t.cos(), 0.045 * t.sin(), hz + 0.11],
+                        [0.035, 0.035, 0.03],
+                        Clay([OCHRE, RED, rgb(0xEFE3B8)][i % 3]),
+                    );
                 }
                 reach(s, l, [0.02, -0.06, hz + 0.07]);
                 free(s, r);
@@ -123,7 +127,9 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
             "musician" => {
                 let c = [0.1, 0.0, 0.37 + bob];
                 s.ell([c[0], 0.0, c[2] - 0.02], [0.022, 0.06, 0.035], Wood(CEDAR, 1));
-                for y in [-0.05, 0.05] { s.cap([c[0], y, c[2]], [c[0], y * 1.5, c[2] + 0.14], 0.01, Wood(GOLD, 2)); }
+                for y in [-0.05, 0.05] {
+                    s.cap([c[0], y, c[2]], [c[0], y * 1.5, c[2] + 0.14], 0.01, Wood(GOLD, 2));
+                }
                 s.cap([c[0], -0.08, c[2] + 0.13], [c[0], 0.08, c[2] + 0.13], 0.009, Wood(GOLD, 2));
                 reach(s, l, [0.1, -0.04, 0.4]);
                 reach(s, r, [0.12, 0.03, 0.42]);
@@ -148,15 +154,24 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
                 s.ell([0.0, 0.1, 0.25], [0.035, 0.03, 0.045], Clay(rgb(0x8A6A3A)));
             }
             "settler" | "homeless" | "emigrant" | "thief" => {
-                s.ell([-0.09, 0.0, 0.46], [0.07, 0.08, 0.09], Clay(if kind == "settler" { rgb(0xC98B4B) } else { rgb(0x7E6B52) }));
+                s.ell(
+                    [-0.09, 0.0, 0.46],
+                    [0.07, 0.08, 0.09],
+                    Clay(if kind == "settler" { rgb(0xC98B4B) } else { rgb(0x7E6B52) }),
+                );
                 s.cap([-0.06, 0.03, 0.52], [0.05, 0.05, 0.44], 0.01, Clay(rgb(0x6B4326)));
                 reach(s, r, [0.06, 0.05, 0.44]);
                 if kind == "settler" {
                     s.cap([0.12, -0.1, 0.02], [0.13, -0.1, 0.55], 0.01, Wood(CEDAR, 2));
                     reach(s, l, [0.12, -0.1, 0.38]);
-                } else { free(s, l); }
+                } else {
+                    free(s, l);
+                }
             }
-            _ => { reach(s, l, [0.12, -0.075, 0.3]); reach(s, r, [0.12, 0.075, 0.3]); }
+            _ => {
+                reach(s, l, [0.12, -0.075, 0.3]);
+                reach(s, r, [0.12, 0.075, 0.3]);
+            }
         }
     });
 }
@@ -164,9 +179,13 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
 /// The two-wheeled handcart pushed in front, empty or loaded.
 pub fn cart(s: &mut Scene, dir: usize, phase: f32, load: &str) {
     s.at(dir as f32 * PI / 4.0, [0.5, 0.5, 0.0], 1.12, |s| {
-        for y in [-0.085, 0.085] { s.cap([0.1, y, 0.3], [0.62, y * 1.2, 0.2], 0.012, Wood(CEDAR, 2)); }
+        for y in [-0.085, 0.085] {
+            s.cap([0.1, y, 0.3], [0.62, y * 1.2, 0.2], 0.012, Wood(CEDAR, 2));
+        }
         s.bx([0.24, -0.13, 0.19], [0.62, 0.13, 0.215], Wood(rgb(0xA97A48), 1));
-        for y in [-0.13, 0.115] { s.bx([0.24, y, 0.2], [0.62, y + 0.015, 0.27], Wood(rgb(0xA97A48), 2)); }
+        for y in [-0.13, 0.115] {
+            s.bx([0.24, y, 0.2], [0.62, y + 0.015, 0.27], Wood(rgb(0xA97A48), 2));
+        }
         for y in [-0.165, 0.165] {
             let n = 14;
             for i in 0..n {
@@ -176,7 +195,12 @@ pub fn cart(s: &mut Scene, dir: usize, phase: f32, load: &str) {
             }
             for i in 0..3 {
                 let t = i as f32 * PI / 3.0 - phase * 2.0 * PI * 0.8;
-                s.cap([0.44 + 0.12 * t.cos(), y, 0.135 + 0.12 * t.sin()], [0.44 - 0.12 * t.cos(), y, 0.135 - 0.12 * t.sin()], 0.009, Wood(CEDAR, 2));
+                s.cap(
+                    [0.44 + 0.12 * t.cos(), y, 0.135 + 0.12 * t.sin()],
+                    [0.44 - 0.12 * t.cos(), y, 0.135 - 0.12 * t.sin()],
+                    0.009,
+                    Wood(CEDAR, 2),
+                );
             }
         }
         load_on(s, load, 0.215);
@@ -188,7 +212,15 @@ fn load_on(s: &mut Scene, load: &str, z: f32) {
         match load {
             "pottery" | "oil" => amphora(s, x, y, z, 0.85, if load == "oil" { rgb(0xC98B4B) } else { TERRA }),
             "clay" => s.ell([x, y, z + 0.05], [0.075, 0.07, 0.06], Clay(rgb(0xAE6A45))),
-            "fish" => { for j in 0..3 { s.ell([x, y + j as f32 * 0.03 - 0.03, z + 0.03 + 0.02 * (j % 2) as f32], [0.06, 0.018, 0.02], Metal(rgb(0xA9B4B4))); } }
+            "fish" => {
+                for j in 0..3 {
+                    s.ell(
+                        [x, y + j as f32 * 0.03 - 0.03, z + 0.03 + 0.02 * (j % 2) as f32],
+                        [0.06, 0.018, 0.02],
+                        Metal(rgb(0xA9B4B4)),
+                    );
+                }
+            }
             "barley" => s.ell([x, y, z + 0.05], [0.07, 0.065, 0.06], Clay(rgb(0xE2BC5E))),
             "cheese" => s.ell([x, y, z + 0.04], [0.055, 0.055, 0.04], Clay(rgb(0xEFE3B8))),
             "olives" => s.ell([x, y, z + 0.04], [0.07, 0.065, 0.05], Leaf(rgb(0x55602C))),
@@ -206,16 +238,25 @@ pub fn donkey(s: &mut Scene, dir: usize, phase: f32, load: &str) {
             s.cap([0.15, 0.0, 0.31], [0.25, 0.0, 0.43], 0.045, c);
             s.ell([0.31, 0.0, 0.43], [0.075, 0.038, 0.042], c);
             s.ell([0.365, 0.0, 0.415], [0.03, 0.03, 0.03], Clay(rgb(0xD5CABB)));
-            for y in [-0.022, 0.022] { s.cap([0.25, y, 0.46], [0.235, y * 2.0, 0.56], 0.014, c); }
+            for y in [-0.022, 0.022] {
+                s.cap([0.25, y, 0.46], [0.235, y * 2.0, 0.56], 0.014, c);
+            }
             s.cap([-0.19, 0.0, 0.31], [-0.23, 0.0, 0.17], 0.01, c);
-            for (i, (x, y)) in [(0.12, 0.045), (0.12, -0.045), (-0.12, 0.045), (-0.12, -0.045)].into_iter().enumerate() {
+            for (i, (x, y)) in [(0.12, 0.045), (0.12, -0.045), (-0.12, 0.045), (-0.12, -0.045)].into_iter().enumerate()
+            {
                 let f = (a + if i == 0 || i == 3 { 0.0 } else { PI }).sin() * 0.055;
                 s.cap([x, y, 0.23], [x + f, y, 0.015], 0.02, c);
             }
             s.bx([-0.1, -0.1, 0.33], [0.1, 0.1, 0.37], Cloth(RED, OCHRE, 0.06));
-            for y in [-0.13, 0.13] { s.ell([0.0, y, 0.28], [0.095, 0.05, 0.085], Reed(STRAW, 2)); }
-            s.at(0.0, [-0.215, 0.0, 0.0], 0.5, |s| { let _ = &s; });
-            if !load.is_empty() { s.at(0.0, [-0.2, 0.0, 0.2], 0.48, |s| load_on(s, load, 0.33)); }
+            for y in [-0.13, 0.13] {
+                s.ell([0.0, y, 0.28], [0.095, 0.05, 0.085], Reed(STRAW, 2));
+            }
+            s.at(0.0, [-0.215, 0.0, 0.0], 0.5, |s| {
+                let _ = &s;
+            });
+            if !load.is_empty() {
+                s.at(0.0, [-0.2, 0.0, 0.2], 0.48, |s| load_on(s, load, 0.33));
+            }
         });
         s.cap([0.05, 0.09, 0.3], [-0.2, 0.0, 0.4], 0.006, Clay(rgb(0x6B4326)));
     });
@@ -236,11 +277,23 @@ pub fn ship(s: &mut Scene, big: bool, dir: usize, sail: bool) {
             let ((x0, w0, h0, b0), (x1, w1, h1, b1)) = (sec(i), sec(i + 1));
             for sg in [-1.0f32, 1.0] {
                 let mid = |x: f32, w: f32, h: f32| [x, sg * w * 0.95, h * 0.55];
-                s.quad([x0, sg * w0 * 0.5, b0 - 0.06], [x1, sg * w1 * 0.5, b1 - 0.06], mid(x1, w1, h1), mid(x0, w0, h0), Wood(mul(hull, 0.8), 2));
+                s.quad(
+                    [x0, sg * w0 * 0.5, b0 - 0.06],
+                    [x1, sg * w1 * 0.5, b1 - 0.06],
+                    mid(x1, w1, h1),
+                    mid(x0, w0, h0),
+                    Wood(mul(hull, 0.8), 2),
+                );
                 s.quad(mid(x0, w0, h0), mid(x1, w1, h1), [x1, sg * w1, h1], [x0, sg * w0, h0], Wood(hull, 2));
                 s.cap([x0, sg * w0, h0], [x1, sg * w1, h1], 0.014, Flat(if big { PURPLE } else { TERRA }));
             }
-            s.quad([x0, -w0 * 0.9, h0 * 0.62], [x1, -w1 * 0.9, h1 * 0.62], [x1, w1 * 0.9, h1 * 0.62], [x0, w0 * 0.9, h0 * 0.62], Wood(rgb(0xC29A64), 1));
+            s.quad(
+                [x0, -w0 * 0.9, h0 * 0.62],
+                [x1, -w1 * 0.9, h1 * 0.62],
+                [x1, w1 * 0.9, h1 * 0.62],
+                [x0, w0 * 0.9, h0 * 0.62],
+                Wood(rgb(0xC29A64), 1),
+            );
         }
         // Prow and curling stern.
         s.cap([0.76, 0.0, 0.3], [0.86, 0.0, 0.52], 0.034, Wood(hull, 2));
@@ -248,7 +301,9 @@ pub fn ship(s: &mut Scene, big: bool, dir: usize, sail: bool) {
         s.cap([0.855, 0.0, 0.55], [0.8, 0.0, 0.42], 0.018, Clay(RED));
         s.cap([-0.76, 0.0, 0.3], [-0.88, 0.0, 0.52], 0.03, Wood(hull, 2));
         s.cap([-0.88, 0.0, 0.52], [-0.8, 0.0, 0.62], 0.024, Wood(hull, 2));
-        for y in [-0.19, 0.19] { s.cap([-0.6, y, 0.28], [-0.74, y * 1.3, -0.04], 0.016, Wood(CEDAR, 2)); }
+        for y in [-0.19, 0.19] {
+            s.cap([-0.6, y, 0.28], [-0.74, y * 1.3, -0.04], 0.016, Wood(CEDAR, 2));
+        }
         s.cap([0.02, 0.0, 0.05], [0.02, 0.0, 1.12], 0.022, Wood(CEDAR, 2));
         let yard = if sail { 1.02 } else { 0.98 };
         s.cap([0.05, -0.46, yard], [0.05, 0.46, yard], 0.018, Wood(CEDAR, 2));
@@ -257,16 +312,31 @@ pub fn ship(s: &mut Scene, big: bool, dir: usize, sail: bool) {
             const M: usize = 6;
             let p = |i: usize, j: usize| {
                 let (u, v) = (i as f32 / M as f32, j as f32 / M as f32);
-                [0.06 + 0.2 * (u * PI).sin() * (v * PI * 0.8 + 0.3).sin(), (u - 0.5) * (0.9 - 0.08 * v), yard - v * 0.66]
+                [
+                    0.06 + 0.2 * (u * PI).sin() * (v * PI * 0.8 + 0.3).sin(),
+                    (u - 0.5) * (0.9 - 0.08 * v),
+                    yard - v * 0.66,
+                ]
             };
-            for i in 0..M { for j in 0..M { s.quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), Cloth(c1, c2, 0.22)); } }
+            for i in 0..M {
+                for j in 0..M {
+                    s.quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), Cloth(c1, c2, 0.22));
+                }
+            }
         } else {
-            s.cap([0.07, -0.42, yard + 0.02], [0.07, 0.42, yard + 0.02], 0.034, Clay(if big { PURPLE } else { rgb(0xE4D3AC) }));
+            s.cap(
+                [0.07, -0.42, yard + 0.02],
+                [0.07, 0.42, yard + 0.02],
+                0.034,
+                Clay(if big { PURPLE } else { rgb(0xE4D3AC) }),
+            );
         }
         s.cap([0.02, 0.0, 1.1], [0.78, 0.0, 0.34], 0.004, Flat(STRAW));
         s.cap([0.02, 0.0, 1.1], [-0.78, 0.0, 0.36], 0.004, Flat(STRAW));
         if big {
-            for i in 0..8 { amphora(s, -0.48 + (i % 4) as f32 * 0.09, -0.06 + (i / 4) as f32 * 0.11, 0.11, 0.7, TERRA); }
+            for i in 0..8 {
+                amphora(s, -0.48 + (i % 4) as f32 * 0.09, -0.06 + (i / 4) as f32 * 0.11, 0.11, 0.7, TERRA);
+            }
             s.bx([0.3, -0.09, 0.1], [0.5, 0.09, 0.24], Wood(rgb(0xA97A48), 0));
         } else {
             s.ell([-0.3, 0.0, 0.17], [0.13, 0.09, 0.05], Reed(rgb(0x8B7B5C), 0));

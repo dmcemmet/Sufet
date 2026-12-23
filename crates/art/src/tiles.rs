@@ -56,63 +56,69 @@ fn aa(tw: usize, f: impl Fn(f32, f32) -> [f32; 4]) -> impl Fn(f32, f32) -> [f32;
 
 pub fn ground(kind: &str, phase: usize, tw: usize) -> Picture {
     let (px, py) = ((phase % PERIOD) as f32, (phase / PERIOD) as f32);
-    diamond(tw, aa(tw, |x, y| {
-        let (x, y) = (x + px, y + py);
-        let (s, g) = (soft(x, y, 10), grain(x, y, 30));
-        // Light comes from the left, so slopes facing it are paler.
-        let lit = (soft(x + 0.05, y - 0.05, 10) - s) * 1.6 + (grain(x + 0.02, y - 0.02, 30) - g) * 0.35;
-        let mut c = match kind {
-            "sand" => {
-                let ripple = ((x - y) * 26.0 + wrap(x, y, 3, 77) * 9.0).sin() * 0.018;
-                let c = mix(hex(0xD9BF8B), hex(0xE9D5A8), s);
-                add(c, [ripple + (g - 0.5) * 0.09; 3])
-            }
-            "grass" => {
-                let blades = wrap(x, y, 36, 50);
-                let dry = smooth(0.50, 0.78, wrap(x, y, 2, 60) * 0.6 + wrap(x, y, 6, 61) * 0.4);
-                let c = mix(hex(0x7E8F45), hex(0x98A455), s);
-                let c = mix(c, hex(0xB9A864), dry * 0.55);
-                add(c, [(blades - 0.5) * 0.13 + (g - 0.5) * 0.08; 3])
-            }
-            "fertile" => {
-                let blades = wrap(x, y, 40, 51);
-                let c = mix(hex(0x5E7F33), hex(0x7DA041), s);
-                let bloom = wrap(x, y, 22, 71) > 0.90;
-                let c = add(c, [(blades - 0.5) * 0.17 + (g - 0.5) * 0.07; 3]);
-                if bloom { mix(c, hex(0xE3D77A), 0.6) } else { c }
-            }
-            "damp" => {
-                let c = mix(hex(0x5D8A4A), hex(0x4E7C4C), s);
-                let glint = smooth(0.74, 0.86, wrap(x, y, 9, 72));
-                mix(add(c, [(g - 0.5) * 0.14; 3]), hex(0x7FB0A0), glint * 0.5)
-            }
-            "stone" => {
-                let crack = (wrap(x, y, 6, 73) - 0.5).abs() < 0.025;
-                let c = mix(hex(0xA3937B), hex(0xC2B296), s);
-                mul(add(c, [(g - 0.5) * 0.16; 3]), if crack { 0.8 } else { 1.0 })
-            }
-            _ => panic!("no ground '{kind}'"),
-        };
-        c = add(c, [lit * 0.42; 3]).map(|v| v.clamp(0.0, 1.0));
-        [c[0], c[1], c[2], 1.0]
-    }))
+    diamond(
+        tw,
+        aa(tw, |x, y| {
+            let (x, y) = (x + px, y + py);
+            let (s, g) = (soft(x, y, 10), grain(x, y, 30));
+            // Light comes from the left, so slopes facing it are paler.
+            let lit = (soft(x + 0.05, y - 0.05, 10) - s) * 1.6 + (grain(x + 0.02, y - 0.02, 30) - g) * 0.35;
+            let mut c = match kind {
+                "sand" => {
+                    let ripple = ((x - y) * 26.0 + wrap(x, y, 3, 77) * 9.0).sin() * 0.018;
+                    let c = mix(hex(0xD9BF8B), hex(0xE9D5A8), s);
+                    add(c, [ripple + (g - 0.5) * 0.09; 3])
+                }
+                "grass" => {
+                    let blades = wrap(x, y, 36, 50);
+                    let dry = smooth(0.50, 0.78, wrap(x, y, 2, 60) * 0.6 + wrap(x, y, 6, 61) * 0.4);
+                    let c = mix(hex(0x7E8F45), hex(0x98A455), s);
+                    let c = mix(c, hex(0xB9A864), dry * 0.55);
+                    add(c, [(blades - 0.5) * 0.13 + (g - 0.5) * 0.08; 3])
+                }
+                "fertile" => {
+                    let blades = wrap(x, y, 40, 51);
+                    let c = mix(hex(0x5E7F33), hex(0x7DA041), s);
+                    let bloom = wrap(x, y, 22, 71) > 0.90;
+                    let c = add(c, [(blades - 0.5) * 0.17 + (g - 0.5) * 0.07; 3]);
+                    if bloom { mix(c, hex(0xE3D77A), 0.6) } else { c }
+                }
+                "damp" => {
+                    let c = mix(hex(0x5D8A4A), hex(0x4E7C4C), s);
+                    let glint = smooth(0.74, 0.86, wrap(x, y, 9, 72));
+                    mix(add(c, [(g - 0.5) * 0.14; 3]), hex(0x7FB0A0), glint * 0.5)
+                }
+                "stone" => {
+                    let crack = (wrap(x, y, 6, 73) - 0.5).abs() < 0.025;
+                    let c = mix(hex(0xA3937B), hex(0xC2B296), s);
+                    mul(add(c, [(g - 0.5) * 0.16; 3]), if crack { 0.8 } else { 1.0 })
+                }
+                _ => panic!("no ground '{kind}'"),
+            };
+            c = add(c, [lit * 0.42; 3]).map(|v| v.clamp(0.0, 1.0));
+            [c[0], c[1], c[2], 1.0]
+        }),
+    )
 }
 
 /// Eight frames of open water, or of the paler shallows.
 pub fn water(shallow: bool, phase: usize, frame: usize, tw: usize) -> Picture {
     let (px, py) = ((phase % PERIOD) as f32, (phase / PERIOD) as f32);
     let t = frame as f32 / 8.0 * 2.0 * PI;
-    diamond(tw, aa(tw, |x, y| {
-        let (x, y) = (x + px, y + py);
-        // Ripples whose phase varies over the surface, so the loop has no seam.
-        let r = |f: i32, k: i32| (t + wrap(x, y, f, k) * 4.0 * PI).sin();
-        let swell = (soft(x, y, 80) - 0.5) * 0.6 + r(2, 81) * 0.10;
-        let crest = smooth(0.62, 1.0, r(5, 82) * 0.55 + r(9, 83) * 0.45);
-        let (a, b) = if shallow { (hex(0x3E93A0), hex(0x66B5B1)) } else { (hex(0x1D5E80), hex(0x2F7C98)) };
-        let c = mix(a, b, (0.5 + swell).clamp(0.0, 1.0));
-        let c = mix(c, hex(0xD5F0EA), crest * if shallow { 0.32 } else { 0.24 });
-        [c[0], c[1], c[2], 1.0]
-    }))
+    diamond(
+        tw,
+        aa(tw, |x, y| {
+            let (x, y) = (x + px, y + py);
+            // Ripples whose phase varies over the surface, so the loop has no seam.
+            let r = |f: i32, k: i32| (t + wrap(x, y, f, k) * 4.0 * PI).sin();
+            let swell = (soft(x, y, 80) - 0.5) * 0.6 + r(2, 81) * 0.10;
+            let crest = smooth(0.62, 1.0, r(5, 82) * 0.55 + r(9, 83) * 0.45);
+            let (a, b) = if shallow { (hex(0x3E93A0), hex(0x66B5B1)) } else { (hex(0x1D5E80), hex(0x2F7C98)) };
+            let c = mix(a, b, (0.5 + swell).clamp(0.0, 1.0));
+            let c = mix(c, hex(0xD5F0EA), crest * if shallow { 0.32 } else { 0.24 });
+            [c[0], c[1], c[2], 1.0]
+        }),
+    )
 }
 
 /// How deep inside a region a point lies: 0.5 on its ragged border. `corners`
@@ -125,7 +131,8 @@ pub fn mask(corners: usize, phase: usize, tw: usize) -> Picture {
         let f = (c(0) * (1.0 - ex) + c(1) * ex) * (1.0 - ey) + (c(3) * (1.0 - ex) + c(2) * ex) * ey;
         // Ragged only where there is a border, so that full tiles stay full.
         let edge = (f * (1.0 - f) * 4.0).clamp(0.0, 1.0);
-        let n = wrap(x + px, y + py, 2, 90) * 0.5 + wrap(x + px, y + py, 5, 91) * 0.3 + wrap(x + px, y + py, 11, 92) * 0.2;
+        let n =
+            wrap(x + px, y + py, 2, 90) * 0.5 + wrap(x + px, y + py, 5, 91) * 0.3 + wrap(x + px, y + py, 11, 92) * 0.2;
         let v = (f + (n - 0.5) * 0.75 * edge).clamp(0.0, 1.0);
         [v, v, v, 1.0]
     })
@@ -134,45 +141,58 @@ pub fn mask(corners: usize, phase: usize, tw: usize) -> Picture {
 /// Road pieces. `links` has a bit per neighbour (north, east, south, west).
 pub fn road(paved: bool, links: usize, phase: usize, tw: usize) -> Picture {
     let (px, py) = ((phase % 2) as f32, (phase / 2) as f32);
-    diamond(tw, aa(tw, |x, y| {
-        let (u, v) = (x - 0.5, y - 0.5);
-        let half = 0.40;
-        // Distance outside the union of the middle and each arm.
-        let arm = |on: bool, along: f32, across: f32| if on && along > 0.0 { across.abs() - half } else { 9.0 };
-        let mid = (u.abs().max(v.abs()) - half).max((u * u + v * v).sqrt() - half * 1.22);
-        let d = mid.min(arm(links & 1 > 0, -v, u)).min(arm(links & 2 > 0, u, v)).min(arm(links & 4 > 0, v, u)).min(arm(links & 8 > 0, -u, v));
-        let (wx, wy) = (x + px, y + py);
-        let n = wrap(wx, wy, 6, 95) * 0.6 + wrap(wx, wy, 13, 96) * 0.4;
-        let edge = d + (n - 0.5) * if paved { 0.03 } else { 0.10 };
-        let a = 1.0 - smooth(-0.02, 0.025, edge);
-        let g = grain(wx, wy, 97);
-        let c = if paved {
-            // Irregular flagstones: nearest of a jittered lattice that wraps.
-            let k = 5.0;
-            let (gx, gy) = (wx * k, wy * k);
-            let (mut d1, mut d2, mut id) = (9.0f32, 9.0f32, 0.0);
-            for i in -1..=1 {
-                for j in -1..=1 {
-                    let (cx, cy) = (gx.floor() as i32 + i, gy.floor() as i32 + j);
-                    let (hx, hy) = (cx.rem_euclid(20), cy.rem_euclid(20));
-                    let q = [cx as f32 + 0.2 + 0.6 * hash(hx, hy, 1), cy as f32 + 0.2 + 0.6 * hash(hx, hy, 2)];
-                    let e = (q[0] - gx).hypot(q[1] - gy);
-                    if e < d1 { d2 = d1; d1 = e; id = hash(hx, hy, 3); } else if e < d2 { d2 = e; }
+    diamond(
+        tw,
+        aa(tw, |x, y| {
+            let (u, v) = (x - 0.5, y - 0.5);
+            let half = 0.40;
+            // Distance outside the union of the middle and each arm.
+            let arm = |on: bool, along: f32, across: f32| if on && along > 0.0 { across.abs() - half } else { 9.0 };
+            let mid = (u.abs().max(v.abs()) - half).max((u * u + v * v).sqrt() - half * 1.22);
+            let d = mid
+                .min(arm(links & 1 > 0, -v, u))
+                .min(arm(links & 2 > 0, u, v))
+                .min(arm(links & 4 > 0, v, u))
+                .min(arm(links & 8 > 0, -u, v));
+            let (wx, wy) = (x + px, y + py);
+            let n = wrap(wx, wy, 6, 95) * 0.6 + wrap(wx, wy, 13, 96) * 0.4;
+            let edge = d + (n - 0.5) * if paved { 0.03 } else { 0.10 };
+            let a = 1.0 - smooth(-0.02, 0.025, edge);
+            let g = grain(wx, wy, 97);
+            let c = if paved {
+                // Irregular flagstones: nearest of a jittered lattice that wraps.
+                let k = 5.0;
+                let (gx, gy) = (wx * k, wy * k);
+                let (mut d1, mut d2, mut id) = (9.0f32, 9.0f32, 0.0);
+                for i in -1..=1 {
+                    for j in -1..=1 {
+                        let (cx, cy) = (gx.floor() as i32 + i, gy.floor() as i32 + j);
+                        let (hx, hy) = (cx.rem_euclid(20), cy.rem_euclid(20));
+                        let q = [cx as f32 + 0.2 + 0.6 * hash(hx, hy, 1), cy as f32 + 0.2 + 0.6 * hash(hx, hy, 2)];
+                        let e = (q[0] - gx).hypot(q[1] - gy);
+                        if e < d1 {
+                            d2 = d1;
+                            d1 = e;
+                            id = hash(hx, hy, 3);
+                        } else if e < d2 {
+                            d2 = e;
+                        }
+                    }
                 }
-            }
-            let joint = 1.0 - smooth(0.04, 0.14, d2 - d1);
-            let c = mix(hex(0xC9BA9A), hex(0xE2D6BA), id);
-            mix(add(c, [(g - 0.5) * 0.12 + (0.35 - d1) * 0.08; 3]), hex(0x8A7A5E), joint * 0.75)
-        } else {
-            let c = mix(hex(0xC9A873), hex(0xDCC08E), soft(wx, wy, 98));
-            let pebble = wrap(wx, wy, 26, 99) > 0.88;
-            let rut = (1.0 - ((d + 0.24).abs() * 14.0).min(1.0)) * 0.07;
-            add(c, [(g - 0.5) * 0.12 - rut + if pebble { 0.09 } else { 0.0 }; 3])
-        };
-        let rim = smooth(-0.10, 0.0, edge) * 0.16;
-        let c = sub(c, [rim; 3]).map(|v| v.clamp(0.0, 1.0));
-        [c[0], c[1], c[2], a]
-    }))
+                let joint = 1.0 - smooth(0.04, 0.14, d2 - d1);
+                let c = mix(hex(0xC9BA9A), hex(0xE2D6BA), id);
+                mix(add(c, [(g - 0.5) * 0.12 + (0.35 - d1) * 0.08; 3]), hex(0x8A7A5E), joint * 0.75)
+            } else {
+                let c = mix(hex(0xC9A873), hex(0xDCC08E), soft(wx, wy, 98));
+                let pebble = wrap(wx, wy, 26, 99) > 0.88;
+                let rut = (1.0 - ((d + 0.24).abs() * 14.0).min(1.0)) * 0.07;
+                add(c, [(g - 0.5) * 0.12 - rut + if pebble { 0.09 } else { 0.0 }; 3])
+            };
+            let rim = smooth(-0.10, 0.0, edge) * 0.16;
+            let c = sub(c, [rim; 3]).map(|v| v.clamp(0.0, 1.0));
+            [c[0], c[1], c[2], a]
+        }),
+    )
 }
 
 /// A plain white tile, tinted at run time for overlays and placement.
@@ -195,7 +215,8 @@ pub fn flame(frame: usize) -> Picture {
             wrap(u, (y * 1.4 - t * 4.0 / if f == 2 { 1.0 } else { 1.0 }).rem_euclid(4.0), f, k)
         };
         let tongue = n(2, 5) * 0.6 + n(5, 6) * 0.4;
-        let body = (1.0 - x * x * (1.2 + y * 2.4)).max(0.0) * (1.0 - y).powf(0.7) + (tongue - 0.5) * 0.9 * (0.3 + y) - 0.12;
+        let body =
+            (1.0 - x * x * (1.2 + y * 2.4)).max(0.0) * (1.0 - y).powf(0.7) + (tongue - 0.5) * 0.9 * (0.3 + y) - 0.12;
         let a = smooth(0.08, 0.3, body) * smooth(0.0, 0.05, y);
         let c = mix(hex(0xD8431C), hex(0xF9A02B), smooth(0.2, 0.5, body));
         let c = mix(c, hex(0xFFF0A8), smooth(0.5, 0.8, body));

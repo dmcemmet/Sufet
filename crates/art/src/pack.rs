@@ -28,11 +28,32 @@ pub fn entries() -> Vec<Entry> {
         }
     }
     let staged: &[(&'static str, usize, usize)] = &[
-        ("well", 1, 0), ("cistern", 4, 3), ("fountain", 1, 0), ("fishing_quay", 1, 0), ("barley_farm", 5, 4),
-        ("olive_grove", 1, 0), ("goat_fold", 1, 0), ("clay_pit", 1, 0), ("potter", 1, 0), ("oil_press", 1, 0),
-        ("granary", 4, 3), ("storehouse", 9, 6), ("bazaar", 1, 0), ("dock", 1, 0), ("watchpost", 1, 0), ("mason", 1, 0),
-        ("healer", 1, 0), ("shrine", 1, 0), ("temple", 1, 0), ("stage", 1, 0), ("counting_house", 1, 0), ("garden", 3, 0),
-        ("paving", 2, 1), ("statue", 1, 0), ("gatepost", 1, 0), ("rubble", 3, 0),
+        ("well", 1, 0),
+        ("cistern", 4, 3),
+        ("fountain", 1, 0),
+        ("fishing_quay", 1, 0),
+        ("barley_farm", 5, 4),
+        ("olive_grove", 1, 0),
+        ("goat_fold", 1, 0),
+        ("clay_pit", 1, 0),
+        ("potter", 1, 0),
+        ("oil_press", 1, 0),
+        ("granary", 4, 3),
+        ("storehouse", 9, 6),
+        ("bazaar", 1, 0),
+        ("dock", 1, 0),
+        ("watchpost", 1, 0),
+        ("mason", 1, 0),
+        ("healer", 1, 0),
+        ("shrine", 1, 0),
+        ("temple", 1, 0),
+        ("stage", 1, 0),
+        ("counting_house", 1, 0),
+        ("garden", 3, 0),
+        ("paving", 2, 1),
+        ("statue", 1, 0),
+        ("gatepost", 1, 0),
+        ("rubble", 3, 0),
     ];
     for (id, stages, icon) in staged {
         for g in 0..*stages {
@@ -41,30 +62,70 @@ pub fn entries() -> Vec<Entry> {
         }
     }
     for i in 0..7usize {
-        add(format!("tree/{i}"), false, Box::new(move |s| {
-            s.seed = i as f32;
-            match i {
-                0..3 => models::cedar(s, 0.5, 0.5, 1.15 + 0.2 * i as f32, i),
-                3..5 => models::olive(s, 0.5, 0.5, 1.2 + 0.2 * (i - 3) as f32, i),
-                _ => models::palm(s, 0.5, 0.5, 1.0 + 0.25 * (i - 5) as f32, i),
-            }
-        }));
+        add(
+            format!("tree/{i}"),
+            false,
+            Box::new(move |s| {
+                s.seed = i as f32;
+                match i {
+                    0..3 => models::cedar(s, 0.5, 0.5, 1.15 + 0.2 * i as f32, i),
+                    3..5 => models::olive(s, 0.5, 0.5, 1.2 + 0.2 * (i - 3) as f32, i),
+                    _ => models::palm(s, 0.5, 0.5, 1.0 + 0.25 * (i - 5) as f32, i),
+                }
+            }),
+        );
     }
     for i in 0..5usize {
-        add(format!("rock/{i}"), false, Box::new(move |s| { s.seed = i as f32; models::rock(s, i) }));
+        add(
+            format!("rock/{i}"),
+            false,
+            Box::new(move |s| {
+                s.seed = i as f32;
+                models::rock(s, i)
+            }),
+        );
     }
     for i in 0..6usize {
-        add(format!("tuft/{i}"), false, Box::new(move |s| {
-            for j in 0..7 + i % 3 {
-                let h = |k: usize| hash(i as i32, j as i32, k as i32);
-                let (x, y) = (0.5 + (h(1) - 0.5) * 0.3, 0.5 + (h(2) - 0.5) * 0.3);
-                if i == 5 { s.ell([x, y, 0.0], [0.05 * (0.6 + h(3)), 0.05, 0.035], Mat::Rock(rgb(0xB5A78E))); }
-                else { s.cone(x, y, 0.0, 0.1 + 0.1 * h(4), 0.014, 0.002, Mat::Flat(if i % 2 == 0 { rgb(0x8E9C48) } else { rgb(0xB9A85C) })); }
-            }
-        }));
+        add(
+            format!("tuft/{i}"),
+            false,
+            Box::new(move |s| {
+                for j in 0..7 + i % 3 {
+                    let h = |k: usize| hash(i as i32, j as i32, k as i32);
+                    let (x, y) = (0.5 + (h(1) - 0.5) * 0.3, 0.5 + (h(2) - 0.5) * 0.3);
+                    if i == 5 {
+                        s.ell([x, y, 0.0], [0.05 * (0.6 + h(3)), 0.05, 0.035], Mat::Rock(rgb(0xB5A78E)));
+                    } else {
+                        s.cone(
+                            x,
+                            y,
+                            0.0,
+                            0.1 + 0.1 * h(4),
+                            0.014,
+                            0.002,
+                            Mat::Flat(if i % 2 == 0 { rgb(0x8E9C48) } else { rgb(0xB9A85C) }),
+                        );
+                    }
+                }
+            }),
+        );
     }
-    const KINDS: [&str; 14] = ["settler", "homeless", "emigrant", "water_carrier", "priest", "healer", "musician", "watchman",
-        "mason", "tax_clerk", "seller", "buyer", "cart", "thief"];
+    const KINDS: [&str; 14] = [
+        "settler",
+        "homeless",
+        "emigrant",
+        "water_carrier",
+        "priest",
+        "healer",
+        "musician",
+        "watchman",
+        "mason",
+        "tax_clerk",
+        "seller",
+        "buyer",
+        "cart",
+        "thief",
+    ];
     for k in KINDS {
         for d in 0..8 {
             for f in 0..8 {
@@ -83,9 +144,13 @@ pub fn entries() -> Vec<Entry> {
     for d in 0..8 {
         for f in 0..4 {
             for (n, load) in [("empty", ""), ("full", "x")] {
-                add(format!("donkey/{n}/{d}/{f}"), false, Box::new(move |s| {
-                    people::donkey(s, d, f as f32 / 4.0, if load.is_empty() { "" } else { "barley" })
-                }));
+                add(
+                    format!("donkey/{n}/{d}/{f}"),
+                    false,
+                    Box::new(move |s| {
+                        people::donkey(s, d, f as f32 / 4.0, if load.is_empty() { "" } else { "barley" })
+                    }),
+                );
             }
         }
         for sail in [true, false] {
@@ -135,6 +200,8 @@ pub fn entries() -> Vec<Entry> {
         out.push(world(format!("flame/{f}"), tiles::flame(f)));
         out.push(world(format!("smoke/{f}"), tiles::smoke(f)));
     }
+    let chart = crate::chart::draw();
+    out.push(("chart".into(), [None, Some(chart.half()), Some(chart)]));
     for n in uiart::PANELS {
         out.push((format!("ui/{n}"), [None, Some(uiart::panel(n, 0.5)), Some(uiart::panel(n, 1.0))]));
     }

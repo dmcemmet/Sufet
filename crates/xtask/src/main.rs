@@ -1,6 +1,5 @@
 //! Offline jobs: maps, art and music. Everything they make is committed.
 use clap::Parser;
-mod mapgen;
 
 #[derive(Parser)]
 enum Task {
@@ -8,6 +7,13 @@ enum Task {
     Maps,
     /// Render every sprite and pack the atlases in assets/atlas.
     Art,
+    /// Render the music and effects into assets/audio. Needs ffmpeg to encode
+    /// them. Give names to render only some, and --wav to keep plain WAV in out/.
+    Audio {
+        names: Vec<String>,
+        #[arg(long)]
+        wav: bool,
+    },
 }
 fn main() {
     match Task::parse() {
@@ -15,6 +21,7 @@ fn main() {
             let entries = art::pack::entries();
             let _ = std::fs::remove_dir_all("assets/atlas");
             std::fs::create_dir_all("assets/atlas").expect("create assets/atlas");
+            let mut list = String::from("// Written by `cargo xtask art`.\n[\n");
             for (zoom, tile) in art::pack::TILES.iter().enumerate() {
                 let a = art::pack::pack(&entries, zoom);
                 std::fs::write(format!("assets/atlas/{tile}.txt"), &a.index).expect("write index");
@@ -29,12 +36,41 @@ fn main() {
                     );
                     image::ImageEncoder::write_image(e, p, n, n, image::ExtendedColorType::Rgba8).expect("write page");
                 });
+                list += &format!("    (include_str!(\"{tile}.txt\"), &[\n");
+                for i in 0..a.pages.len() {
+                    list += &format!("        include_bytes!(\"{tile}-{i}.png\") as &[u8],\n");
+                }
+                list += "    ]),\n";
                 println!("tile {tile}: {} sprites on {} pages", a.index.lines().count(), a.pages.len());
             }
+            std::fs::write("assets/atlas/list.rs", list + "]\n").expect("write list");
+        }
+        Task::Audio { names, wav } => {
+            use rayon::prelude::*;
+            std::fs::create_dir_all("assets/audio").expect("create assets/audio");
+            std::fs::create_dir_all("out").expect("create out");
+            synth::ALL.par_iter().filter(|(n, _)| names.is_empty() || names.iter().any(|x| x == n)).for_each(
+                |(name, make)| {
+                    let from = format!("out/{name}.wav");
+                    std::fs::write(&from, make().wav()).expect("write WAV");
+                    let quality = if name.starts_with("music") { "5" } else { "3" };
+                    let ok = std::process::Command::new("ffmpeg")
+                        .args(["-y", "-loglevel", "error", "-i", &from, "-c:a", "libvorbis", "-q:a", quality])
+                        // No encoder name or date, so that equal sound gives equal files.
+                        .args(["-fflags", "+bitexact", "-flags:a", "+bitexact", &format!("assets/audio/{name}.ogg")])
+                        .status()
+                        .expect("run ffmpeg");
+                    assert!(ok.success(), "ffmpeg failed on {name}");
+                    if !wav {
+                        let _ = std::fs::remove_file(from);
+                    }
+                    println!("{name}");
+                },
+            );
         }
         Task::Maps => {
-            for id in ["sarepta", "arwad", "sandbox"] {
-                std::fs::write(format!("data/maps/{id}.txt"), mapgen::generate(id)).expect("write map");
+            for id in ["sarepta", "arwad", "byblos", "kition", "carthage", "sandbox"] {
+                std::fs::write(format!("data/maps/{id}.txt"), data::mapgen::campaign(id)).expect("write map");
             }
         }
     }

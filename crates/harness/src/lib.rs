@@ -3,6 +3,7 @@ use serde_json::{Value, json};
 use sim::*;
 use std::io::Write;
 
+mod eyes;
 pub mod textmap;
 
 pub struct Session {
@@ -16,6 +17,9 @@ pub struct Session {
     /// Check invariants every day. On by default; turn off to measure speed.
     pub check: bool,
     pub last_events: Vec<Event>,
+    /// The full game, for pictures and clicks. Made when first needed, because
+    /// loading the art takes a moment.
+    pub game: Option<ui::Game>,
 }
 
 /// A script line that failed: 1 for a false assertion, 2 for bad input, 3 for a
@@ -43,6 +47,7 @@ impl Session {
             commands: vec![],
             check: true,
             last_events: vec![],
+            game: None,
         })
     }
 
@@ -75,7 +80,7 @@ impl Session {
                         let _ = writeln!(m, "{}", METRICS.join(","));
                     }
                     let row: Vec<String> =
-                        METRICS.iter().map(|n| metric(&self.defs, &self.world, n, None).unwrap().to_string()).collect();
+                        METRICS.iter().map(|n| self.world.metric(&self.defs, n, None).unwrap().to_string()).collect();
                     let _ = writeln!(m, "{}", row.join(","));
                 }
             }
@@ -137,11 +142,14 @@ impl Session {
         if let Some(q) = v.get("query").and_then(Value::as_str) {
             return Ok(tick(self, self.query(q, at)?));
         }
+        if let Some(r) = self.look(&v)? {
+            return Ok(tick(self, r));
+        }
         if v.get("help").is_some() {
             return Ok(tick(
                 self,
                 json!({
-                "lines": ["do", "run", "assert", "explain", "map", "query", "help"],
+                "lines": ["do", "run", "assert", "explain", "map", "query", "shot", "ui", "help"],
                 "metrics": METRICS, "queries": ["city", "building", "walkers", "houses", "problems", "patrols", "events"],
                 "buildings": self.defs.buildings.iter().map(|b| b.id.clone()).collect::<Vec<_>>()}),
             ));
@@ -154,7 +162,7 @@ impl Session {
         let (Some(name), Some(op), Some(n)) = (w.next(), w.next(), w.next().and_then(|n| n.parse::<i64>().ok())) else {
             return Err(bad("an assertion looks like 'people >= 300'"));
         };
-        let have = metric(&self.defs, &self.world, name, at).ok_or_else(|| bad(format!("unknown metric '{name}'")))?;
+        let have = self.world.metric(&self.defs, name, at).ok_or_else(|| bad(format!("unknown metric '{name}'")))?;
         let ok = match op {
             ">=" => have >= n,
             "<=" => have <= n,
@@ -170,7 +178,7 @@ impl Session {
     fn query(&self, q: &str, at: Option<Pos>) -> Result<Value, Failure> {
         let (w, d) = (&self.world, &self.defs);
         Ok(match q {
-            "city" => json!({"date": w.date(), "city": w.city, "goals": w.progress()}),
+            "city" => json!({"date": w.date(), "city": w.city, "goals": w.progress(d)}),
             "building" => {
                 let id = at.and_then(|p| w.map.building_at(p)).ok_or_else(|| bad("nothing at that tile"))?;
                 let b = w.buildings.get(id).unwrap();
@@ -243,85 +251,4 @@ pub fn duration(s: &str) -> Option<u64> {
         };
     }
     n.is_empty().then_some(total)
-}
-
-/// Columns of the monthly metrics file. All of them also work in assertions.
-pub const METRICS: &[&str] = &[
-    "day",
-    "people",
-    "workforce",
-    "jobs",
-    "jobless",
-    "money",
-    "taxes",
-    "exports",
-    "imports",
-    "wages",
-    "mood",
-    "food",
-    "pottery",
-    "water",
-    "houses",
-    "tier1",
-    "tier2",
-    "tier3",
-    "tier4",
-    "tier5",
-    "tier6",
-    "tier7",
-    "hungry",
-    "burning",
-    "walkers",
-    "arrived",
-    "left",
-];
-
-/// A number describing the city, or the building at `at` for names with a dot.
-pub fn metric(d: &Defs, w: &World, name: &str, at: Option<Pos>) -> Option<i64> {
-    let c = &w.city;
-    let houses = || w.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).filter(|h| h.people > 0);
-    if let Some(kind) = name.strip_prefix("count.") {
-        let k = d.find(kind)? as u16;
-        return Some(w.buildings.iter().filter(|(_, b)| b.def == k).count() as i64);
-    }
-    if name.contains('.') {
-        let b = w.buildings.get(w.map.building_at(at?)?)?;
-        let h = b.house.as_ref();
-        return Some(match name {
-            "house.tier" => h?.tier as i64 + 1,
-            "house.people" => h?.people as i64,
-            "house.mood" => h?.mood as i64,
-            "building.workers" => b.workers as i64,
-            "building.water" => b.water as i64,
-            "building.stock" => b.stock.iter().sum::<i32>() as i64,
-            _ => return None,
-        });
-    }
-    Some(match name {
-        "day" => w.day() as i64,
-        "people" => c.people as i64,
-        "workforce" => c.workforce as i64,
-        "jobs" => c.jobs as i64,
-        "jobless" => w.jobless_percent() as i64,
-        "money" => c.money as i64,
-        "taxes" => c.all_time.taxes as i64,
-        "exports" => c.all_time.exports as i64,
-        "imports" => c.all_time.imports as i64,
-        "wages" => c.all_time.wages as i64,
-        "mood" => c.mood as i64,
-        "food" => Good::ALL.iter().filter(|g| g.is_food()).map(|g| w.stored(d, *g) as i64).sum(),
-        "pottery" => w.stored(d, Good::Pottery) as i64,
-        "water" => w.buildings.iter().map(|(_, b)| b.water as i64).sum(),
-        "houses" => houses().count() as i64,
-        "hungry" => houses().filter(|h| h.hungry).count() as i64,
-        "burning" => w.buildings.iter().filter(|(_, b)| b.burning > 0).count() as i64,
-        "walkers" => w.walkers.len() as i64,
-        "arrived" => c.arrived as i64,
-        "left" => c.left as i64,
-        "won" => c.won as i64,
-        t => {
-            let t: u8 = t.strip_prefix("tier")?.parse().ok()?;
-            houses().filter(|h| h.tier + 1 == t).count() as i64
-        }
-    })
 }

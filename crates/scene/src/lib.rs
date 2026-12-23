@@ -1,1 +1,8 @@
-
+//! Turns a city and an interface into one flat list of textured rectangles.
+//! Both renderers, software and GPU, draw exactly this list.
+mod assets;
+mod city;
+mod draw;
+pub use assets::*;
+pub use city::*;
+pub use draw::*;

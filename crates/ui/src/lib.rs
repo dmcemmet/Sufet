@@ -1,1 +1,15 @@
+//! The whole player-facing game: menus, campaign map, city screen, saving.
+//! It knows nothing of windows. A host feeds it input and time, shows its draw
+//! list and stores its files, so the harness can play it exactly as a person does.
+mod advisors;
+pub mod campaign;
+mod game;
+mod info;
+mod menus;
+mod pen;
+pub mod save;
+mod side;
 
+pub use game::*;
+pub use pen::*;
+pub use save::{Folder, Host, Memory};

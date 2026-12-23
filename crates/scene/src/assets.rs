@@ -1,0 +1,226 @@
+//! Atlases and fonts, built into the program.
+use ab_glyph::{Font, FontRef, ScaleFont};
+use rayon::prelude::*;
+use std::collections::HashMap;
+
+pub const PAGE: usize = 2048;
+const ATLAS: [(&str, &[&[u8]]); 3] = include!("../../../assets/atlas/list.rs");
+
+/// A picture on one page, and where to draw it relative to its origin.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Sprite {
+    pub layer: u8,
+    pub x: u16,
+    pub y: u16,
+    pub w: u16,
+    pub h: u16,
+    pub ox: i16,
+    pub oy: i16,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Style {
+    Small,
+    Body,
+    Bold,
+    Head,
+    Title,
+    Huge,
+}
+impl Style {
+    pub const ALL: [Style; 6] = [Style::Small, Style::Body, Style::Bold, Style::Head, Style::Title, Style::Huge];
+    fn px(self) -> f32 {
+        match self {
+            Style::Small => 14.0,
+            Style::Body | Style::Bold => 16.5,
+            Style::Head => 17.0,
+            Style::Title => 26.0,
+            Style::Huge => 72.0,
+        }
+    }
+    /// Distance between lines at interface scale 1.
+    pub fn line(self) -> i32 {
+        match self {
+            Style::Small => 17,
+            Style::Body | Style::Bold => 20,
+            Style::Head => 23,
+            Style::Title => 34,
+            Style::Huge => 84,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct Glyph {
+    sprite: Sprite,
+    advance: f32,
+}
+
+/// Sprites the city view needs every frame, looked up once.
+pub(crate) struct Tiles {
+    /// shallow and deep: [phase][frame]
+    pub sea: Vec<[Sprite; 8]>,
+    pub shallow: Vec<[Sprite; 8]>,
+    /// sand, grass, damp, fertile, stone: [kind][phase]
+    pub ground: Vec<Vec<Sprite>>,
+    /// [corners][phase]
+    pub mask: Vec<Vec<Sprite>>,
+    /// [links][phase]
+    pub road: Vec<Vec<Sprite>>,
+    pub paved: Vec<Vec<Sprite>>,
+    pub blank: Sprite,
+}
+
+pub struct Assets {
+    /// Every page is `PAGE` pixels square, RGBA. Page 0 holds text and white.
+    pub pages: Vec<Vec<u8>>,
+    sprites: [HashMap<String, Sprite>; 3],
+    pub(crate) tiles: Vec<Tiles>,
+    glyphs: HashMap<(Style, u8, char), Glyph>,
+}
+
+/// Characters beyond ASCII that the game writes.
+const EXTRA: &str = "–—’‘“”×·•…½→←éā";
+
+impl Assets {
+    pub fn load() -> Assets {
+        let jobs: Vec<&[u8]> = ATLAS.iter().flat_map(|a| a.1.iter().copied()).collect();
+        let mut pages = vec![vec![0u8; PAGE * PAGE * 4]];
+        pages.par_extend(jobs.par_iter().map(|png| {
+            image::load_from_memory_with_format(png, image::ImageFormat::Png)
+                .expect("atlas page")
+                .into_rgba8()
+                .into_raw()
+        }));
+        let mut first = 1u8;
+        let sprites = ATLAS.map(|(index, list)| {
+            let base = first;
+            first += list.len() as u8;
+            index
+                .lines()
+                .map(|l| {
+                    let mut f = l.split(' ');
+                    let name = f.next().unwrap().to_string();
+                    let n: Vec<i32> = f.map(|v| v.parse().expect("atlas index")).collect();
+                    (
+                        name,
+                        Sprite {
+                            layer: base + n[0] as u8,
+                            x: n[1] as u16,
+                            y: n[2] as u16,
+                            w: n[3] as u16,
+                            h: n[4] as u16,
+                            ox: n[5] as i16,
+                            oy: n[6] as i16,
+                        },
+                    )
+                })
+                .collect::<HashMap<_, _>>()
+        });
+        let tiles = sprites.iter().map(Tiles::find).collect();
+        let mut a = Assets { pages, sprites, tiles, glyphs: HashMap::new() };
+        a.set_type();
+        a
+    }
+
+    /// Draw every glyph at every size into page 0.
+    fn set_type(&mut self) {
+        let load = |b: &'static [u8]| FontRef::try_from_slice(b).expect("font");
+        let cinzel = load(include_bytes!("../../../assets/fonts/Cinzel-Bold.ttf"));
+        let medium = load(include_bytes!("../../../assets/fonts/AlegreyaSans-Medium.ttf"));
+        let bold = load(include_bytes!("../../../assets/fonts/AlegreyaSans-Bold.ttf"));
+        let page = &mut self.pages[0];
+        // A white block for plain rectangles.
+        for y in 0..4 {
+            page[y * PAGE * 4..y * PAGE * 4 + 16].fill(255);
+        }
+        let (mut x, mut y, mut row) = (6usize, 0usize, 6usize);
+        for scale in 1..=2u8 {
+            for style in Style::ALL {
+                let font = match style {
+                    Style::Head | Style::Title | Style::Huge => &cinzel,
+                    Style::Bold => &bold,
+                    _ => &medium,
+                };
+                let f = font.as_scaled(style.px() * scale as f32);
+                let base = f.ascent();
+                for c in (' '..='~').chain(EXTRA.chars()) {
+                    let id = f.glyph_id(c);
+                    let mut g = Glyph { advance: f.h_advance(id), ..Default::default() };
+                    if let Some(o) = font.outline_glyph(id.with_scale(f.scale())) {
+                        let b = o.px_bounds();
+                        let (w, h) = (b.width().ceil() as usize + 1, b.height().ceil() as usize + 1);
+                        if x + w + 1 > PAGE {
+                            (x, y, row) = (0, y + row, 0);
+                        }
+                        row = row.max(h + 1);
+                        assert!(y + h < PAGE, "text page is full");
+                        o.draw(|px, py, v| {
+                            let i = ((y + py as usize) * PAGE + x + px as usize) * 4;
+                            page[i..i + 3].fill(255);
+                            page[i + 3] = (v.clamp(0.0, 1.0) * 255.0) as u8;
+                        });
+                        g.sprite = Sprite {
+                            layer: 0,
+                            x: x as u16,
+                            y: y as u16,
+                            w: w as u16,
+                            h: h as u16,
+                            ox: b.min.x.floor() as i16,
+                            oy: (base + b.min.y).floor() as i16,
+                        };
+                        x += w + 1;
+                    }
+                    self.glyphs.insert((style, scale, c), g);
+                }
+            }
+        }
+    }
+
+    /// `zoom` is 0, 1 or 2 for tiles 32, 64 or 128 pixels wide.
+    pub fn sprite(&self, zoom: usize, name: &str) -> Option<Sprite> {
+        self.sprites[zoom].get(name).copied()
+    }
+    fn glyph(&self, style: Style, scale: i32, c: char) -> Glyph {
+        let k = (style, scale as u8, c);
+        *self.glyphs.get(&k).unwrap_or_else(|| &self.glyphs[&(style, scale as u8, '?')])
+    }
+    /// Width in real pixels.
+    pub fn width(&self, style: Style, scale: i32, text: &str) -> i32 {
+        text.chars().map(|c| self.glyph(style, scale, c).advance).sum::<f32>().ceil() as i32
+    }
+    pub(crate) fn shape(&self, style: Style, scale: i32, text: &str, mut put: impl FnMut(Sprite, i32)) {
+        let mut x = 0.0;
+        for c in text.chars() {
+            let g = self.glyph(style, scale, c);
+            if g.sprite.w > 0 {
+                put(g.sprite, x as i32);
+            }
+            x += g.advance;
+        }
+    }
+}
+
+impl Tiles {
+    fn find(m: &HashMap<String, Sprite>) -> Tiles {
+        let get = |n: String| *m.get(&n).unwrap_or_else(|| panic!("atlas lacks {n}"));
+        let water = |k: &str| (0..16).map(|p| std::array::from_fn(|f| get(format!("{k}/{p}/{f}")))).collect();
+        let road = |k: &str| (0..16).map(|l| (0..4).map(|p| get(format!("{k}/{l}/{p}"))).collect()).collect();
+        Tiles {
+            sea: water("sea"),
+            shallow: water("shallow"),
+            ground: ["sand", "grass", "damp", "fertile", "stone"]
+                .iter()
+                .map(|k| (0..16).map(|p| get(format!("ground/{k}/{p}"))).collect())
+                .collect(),
+            mask: (0..15)
+                .map(|m| {
+                    (0..16).map(|p| if m == 0 { Sprite::default() } else { get(format!("mask/{m}/{p}")) }).collect()
+                })
+                .collect(),
+            road: road("road"),
+            paved: road("paved"),
+            blank: get("blank".into()),
+        }
+    }
+}

@@ -76,7 +76,12 @@ fn main() {
                 for (n, l) in text.lines().enumerate().filter(|(_, l)| l.starts_with('{')) {
                     match s.line(l) {
                         Ok(v) => {
-                            if verbose || v["ok"] == false || l.contains("query") || l.contains("map") {
+                            if verbose
+                                || v["ok"] == false
+                                || l.contains("query")
+                                || l.contains("\"shot\"")
+                                || l.contains("map")
+                            {
                                 println!("{}: {v}", n + 1);
                             }
                         }
