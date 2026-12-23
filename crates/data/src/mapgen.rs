@@ -175,6 +175,15 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
                 g[y][x] = '^';
                 continue;
             }
+            // Woods, with a few trees standing alone at their edges.
+            let dice = hash(x as i32, y as i32, 9);
+            let trees = (wood > 0.62 && dice < 0.72 && h > 4.0) || (wood > 0.45 && dice < 0.05);
+            // Arwad has a single spring.
+            let damp = if id == "arwad" {
+                (fx - c * 0.42).hypot(fy - c * 0.45) < 3.5
+            } else {
+                (0.30..if island { 0.36 } else { 0.44 }).contains(&wet)
+            };
             g[y][x] = if h < -4.0 {
                 '~'
             } else if h < 0.0 {
@@ -185,13 +194,9 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
                 '^'
             } else if wet > fertile && h > 5.0 && h < 42.0 {
                 ';'
-            } else if wood > 0.62 && hash(x as i32, y as i32, 9) < 0.72 && h > 4.0 {
+            } else if trees && h > 3.0 {
                 'T'
-            } else if wood > 0.45 && hash(x as i32, y as i32, 9) < 0.05 && h > 3.0 {
-                'T'
-            } else if (0.30..if island { 0.36 } else { 0.44 }).contains(&wet) && h > 5.0 && id != "arwad" {
-                ':'
-            } else if id == "arwad" && (fx - c * 0.42).hypot(fy - c * 0.45) < 3.5 {
+            } else if damp && h > 5.0 {
                 ':'
             } else {
                 ','

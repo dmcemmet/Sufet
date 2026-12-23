@@ -4,6 +4,7 @@ use sim::*;
 use std::io::Write;
 
 mod eyes;
+pub mod steward;
 pub mod textmap;
 
 pub struct Session {
@@ -37,7 +38,19 @@ impl Session {
     pub fn new(scenario: &str, seed: u64) -> Result<Session, String> {
         let defs = data::defs()?;
         let world = data::start(&defs, scenario, seed)?;
-        Ok(Session {
+        Ok(Session::of(defs, world, seed))
+    }
+    /// A free city on a new map. `land` is a name from `Land`, in any case.
+    pub fn free(land: &str, size: usize, seed: u64) -> Result<Session, String> {
+        use data::mapgen::{Land, Plan};
+        let find = |l: &Land| format!("{l:?}").eq_ignore_ascii_case(land);
+        let land = Land::ALL.into_iter().find(find).ok_or_else(|| format!("no land '{land}'"))?;
+        let defs = data::defs()?;
+        let world = data::free(&defs, Plan { land, size, seed: seed as u32 }, 6000)?;
+        Ok(Session::of(defs, world, seed))
+    }
+    fn of(defs: Defs, world: World, seed: u64) -> Session {
+        Session {
             defs,
             world,
             seed,
@@ -48,7 +61,24 @@ impl Session {
             check: true,
             last_events: vec![],
             game: None,
-        })
+        }
+    }
+
+    /// Everything ordered so far, as a script.
+    pub fn script(&self) -> String {
+        let (mut out, mut tick) = (String::new(), 0);
+        for (t, c) in &self.commands {
+            if *t > tick {
+                out += &format!("{}\n", json!({"run": format!("{}t", t - tick)}));
+                tick = *t;
+            }
+            out += &serde_json::to_string(c).unwrap();
+            out.push('\n');
+        }
+        if self.world.tick > tick {
+            out += &format!("{}\n", json!({"run": format!("{}t", self.world.tick - tick)}));
+        }
+        out
     }
 
     pub fn run(&mut self, ticks: u64) -> Result<(), Failure> {

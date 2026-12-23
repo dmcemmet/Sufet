@@ -10,3 +10,6 @@ sim.workspace = true
 image.workspace = true
 rayon.workspace = true
 ab_glyph.workspace = true
+
+[dev-dependencies]
+data.workspace = true

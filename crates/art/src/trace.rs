@@ -533,7 +533,7 @@ impl Scene {
                     if let Some(hit) = self.cast(o, VIEW, 100.0, false) {
                         let col = self.shade(o, VIEW, &hit, (s + x * 7 + y * 13) as u32);
                         // Tone map each sample so bright ones do not swamp a pixel.
-                        c = add(c, col.map(|v| tone(v)));
+                        c = add(c, col.map(tone));
                         a += 1.0;
                         if first == usize::MAX {
                             first = hit.obj;

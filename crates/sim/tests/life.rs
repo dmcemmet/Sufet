@@ -1,0 +1,233 @@
+//! Homes, work, patrols, goods, risk and mood, each on a plain map.
+mod common;
+use common::*;
+use sim::*;
+
+#[test]
+fn settlers_come_and_houses_grow_with_water_and_food() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 8);
+    days(&d, &mut w, 60);
+    assert_eq!(metric(&d, &w, "atleast2"), 8, "huts need water alone");
+    assert_eq!(metric(&d, &w, "atleast3"), 0, "cabins need food");
+    build(&d, &mut w, "watchpost", 9, 9);
+    build(&d, &mut w, "mason", 11, 9);
+    road(&d, &mut w, (20, 11), (20, 38));
+    build(&d, &mut w, "fishing_quay", 20, 39);
+    build(&d, &mut w, "granary", 21, 14);
+    build(&d, &mut w, "bazaar", 18, 8);
+    days(&d, &mut w, 192);
+    assert!(metric(&d, &w, "atleast3") >= 6, "fed houses become cabins");
+}
+#[test]
+fn a_house_without_a_road_stays_empty() {
+    let (d, mut w) = plain();
+    let id = build(&d, &mut w, "house", 5, 20);
+    days(&d, &mut w, 40);
+    assert_eq!(w.city.people, 0);
+    assert_eq!(w.explain(&d, id)[0], Reason::NoRoad);
+}
+#[test]
+fn houses_decline_when_their_water_goes() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 4);
+    days(&d, &mut w, 60);
+    assert_eq!(metric(&d, &w, "atleast2"), 4);
+    for x in [3, 9] {
+        w.apply(&d, &Command::Clear { from: pos(x, 13), to: pos(x, 13) }).unwrap();
+    }
+    days(&d, &mut w, 60);
+    assert_eq!(metric(&d, &w, "atleast2"), 0);
+}
+#[test]
+fn workers_come_only_by_road_and_by_priority() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 4);
+    let near = build(&d, &mut w, "watchpost", 20, 11);
+    let apart = build(&d, &mut w, "watchpost", 40, 30);
+    days(&d, &mut w, 60);
+    assert_eq!(w.buildings.get(near).unwrap().workers, 6);
+    assert_eq!(w.buildings.get(apart).unwrap().workers, 0);
+    // More posts than people: the first sector is served in full.
+    for i in 0..3 {
+        build(&d, &mut w, "clay_pit", 26 + i * 3, 11);
+    }
+    let first = |w: &World, s: Sector| w.city.priorities[0] == s;
+    w.apply(&d, &Command::Priority { sector: Sector::Industry, rank: 0 }).unwrap();
+    days(&d, &mut w, 2);
+    assert!(first(&w, Sector::Industry));
+    assert_eq!(w.buildings.get(near).unwrap().workers, 0, "industry has taken everyone");
+    w.apply(&d, &Command::Priority { sector: Sector::Safety, rank: 0 }).unwrap();
+    days(&d, &mut w, 2);
+    assert_eq!(w.buildings.get(near).unwrap().workers, 6);
+}
+#[test]
+fn patrols_take_the_least_used_way_and_the_preview_is_true() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 4);
+    road(&d, &mut w, (20, 11), (20, 20));
+    let id = build(&d, &mut w, "watchpost", 15, 9);
+    days(&d, &mut w, 20);
+    // Every street is walked within a few rounds.
+    let seen: std::collections::BTreeSet<Pos> = w.preview_patrols(&d, id, 4).concat().into_iter().collect();
+    assert!(seen.contains(&pos(20, 18)) && seen.contains(&pos(2, 10)) && seen.contains(&pos(40, 10)));
+    // Wait for the next patrol to leave, then compare its path with the preview.
+    while w.buildings.get(id).unwrap().roamer.is_some() {
+        w.step(&d);
+    }
+    let promised = w.preview_patrols(&d, id, 1).remove(0);
+    let mut walked = vec![];
+    while walked.len() < 25 {
+        w.step(&d);
+        if let Some(x) = w.buildings.get(id).unwrap().roamer.and_then(|r| w.walkers.get(r))
+            && walked.last() != Some(&x.tile)
+        {
+            walked.push(x.tile);
+        }
+    }
+    let skip = promised.iter().position(|p| *p == walked[0]).unwrap();
+    assert_eq!(walked, promised[skip..skip + 25]);
+}
+#[test]
+fn a_gatepost_turns_patrols_but_not_travellers() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 4);
+    let id = build(&d, &mut w, "watchpost", 9, 9);
+    w.apply(&d, &Command::Gatepost { at: pos(12, 10) }).unwrap();
+    let far = w.preview_patrols(&d, id, 6).concat().into_iter().map(|p| p.x).max().unwrap();
+    assert_eq!(far, 11);
+    days(&d, &mut w, 30);
+    assert!(w.city.people > 0, "settlers came through the gate");
+}
+#[test]
+fn a_store_keeps_its_orders() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 6);
+    build(&d, &mut w, "clay_pit", 20, 11);
+    let s = build(&d, &mut w, "storehouse", 24, 11);
+    let refuse = Command::Order { at: pos(24, 11), good: Good::Clay, order: Order::Refuse };
+    w.apply(&d, &refuse).unwrap();
+    days(&d, &mut w, 80);
+    assert_eq!(w.buildings.get(s).unwrap().stock[Good::Clay.i()], 0);
+    w.apply(&d, &Command::Order { at: pos(24, 11), good: Good::Clay, order: Order::Accept }).unwrap();
+    days(&d, &mut w, 40);
+    assert!(w.buildings.get(s).unwrap().stock[Good::Clay.i()] > 0);
+}
+#[test]
+fn a_storehouse_bay_holds_one_good() {
+    let (d, mut w) = plain();
+    let id = build(&d, &mut w, "storehouse", 5, 5);
+    let b = w.buildings.get_mut(id).unwrap();
+    b.stock[Good::Clay.i()] = 1;
+    // One unit takes a whole bay: seven are left, and the rest of its own.
+    assert_eq!(store_room(b, false, 3200, Good::Oil), 7 * BAY);
+    assert_eq!(store_room(b, false, 3200, Good::Clay), 8 * BAY - 1);
+    b.stock[Good::Oil.i()] = 7 * BAY;
+    assert_eq!(store_room(b, false, 3200, Good::Pottery), 0);
+}
+#[test]
+fn unwatched_streets_burn_and_watched_ones_do_not() {
+    let fires = |watched: bool| {
+        let (d, mut w) = plain();
+        hamlet(&d, &mut w, 8);
+        if watched {
+            build(&d, &mut w, "watchpost", 9, 9);
+            build(&d, &mut w, "mason", 11, 9);
+        }
+        let mut n = 0;
+        for _ in 0..400 * TICKS_PER_DAY {
+            w.step(&d);
+            n += w
+                .events
+                .iter()
+                .filter(|e| matches!(e.kind, EventKind::Fire { .. } | EventKind::Collapsed { .. }))
+                .count();
+            w.events.clear();
+        }
+        n
+    };
+    assert!(fires(false) > 0);
+    assert_eq!(fires(true), 0);
+}
+#[test]
+fn exports_leave_by_ship_and_only_above_the_level() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 10);
+    road(&d, &mut w, (22, 11), (22, 38));
+    build(&d, &mut w, "dock", 21, 39);
+    let s = build(&d, &mut w, "storehouse", 23, 30);
+    let g = Good::Pottery.i();
+    w.buildings.get_mut(s).unwrap().stock[g] = 1000;
+    w.city.made[g] = 1000;
+    w.apply(&d, &Command::Trade { good: Good::Pottery, mode: Trade::Export, level: 400 }).unwrap();
+    days(&d, &mut w, 192);
+    assert_eq!((w.city.exported[g], w.buildings.get(s).unwrap().stock[g]), (600, 400));
+    assert_eq!(w.city.all_time.exports, 660);
+}
+#[test]
+fn harsh_rule_empties_the_city() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 10);
+    days(&d, &mut w, 100);
+    let people = w.city.people;
+    assert!(people > 60 && w.attraction() == 100);
+    w.apply(&d, &Command::Tax { rate: 25 }).unwrap();
+    w.apply(&d, &Command::Wage { rate: 0 }).unwrap();
+    days(&d, &mut w, 500);
+    assert!(w.city.mood < -20 && w.attraction() == 0);
+    assert!(w.city.people < people / 2, "{} of {people} stayed", w.city.people);
+}
+#[test]
+fn cisterns_fill_in_winter_only_and_less_in_a_drought() {
+    let stored = |rain: Vec<(u32, i32)>| {
+        let (d, mut w) = plain();
+        w.scenario.rain = rain;
+        hamlet(&d, &mut w, 4);
+        let c = build(&d, &mut w, "cistern", 12, 11);
+        // From June to the last day of October, then on to April.
+        days(&d, &mut w, 5 * 16);
+        let before = w.buildings.get(c).unwrap().water;
+        days(&d, &mut w, 5 * 16 - 1);
+        assert_eq!(w.buildings.get(c).unwrap().water, before, "rain in summer");
+        days(&d, &mut w, 6 * 16);
+        w.buildings.get(c).unwrap().water - before
+    };
+    let (full, dry) = (stored(vec![]), stored(vec![(1, 50)]));
+    assert!(full > 200 && dry * 3 < full * 2, "{full} and {dry}");
+}
+#[test]
+fn late_demands_cost_favour_and_end_in_dismissal() {
+    let (d, mut w) = plain();
+    let ask = |year, month| Demand {
+        year,
+        month,
+        from: "Assyria".into(),
+        good: Good::Oil,
+        loads: 5,
+        months: 2,
+        pay: 0,
+        text: String::new(),
+    };
+    w.scenario.demands = vec![ask(0, 2), ask(0, 5), ask(0, 8)];
+    days(&d, &mut w, 6 * 16);
+    assert_eq!(w.city.favour, 30);
+    days(&d, &mut w, 80);
+    assert!(w.city.over, "favour {}", w.city.favour);
+    assert_eq!(w.apply(&d, &Command::Tax { rate: 5 }), Err(Rejected::CityIsOver));
+}
+#[test]
+fn goals_win_once_and_lessons_follow_in_order() {
+    let (d, mut w) = plain();
+    let goal = |metric: &str, want| Goal { text: metric.into(), metric: metric.into(), want };
+    w.scenario.goals = vec![goal("people", 8)];
+    w.scenario.lessons = vec![goal("count.house", 1), goal("count.well", 1)];
+    assert_eq!(w.lesson(&d).unwrap().0, 0);
+    build(&d, &mut w, "house", 5, 11);
+    assert_eq!(w.lesson(&d).unwrap().0, 1);
+    let mut wins = 0;
+    for _ in 0..60 * TICKS_PER_DAY {
+        w.step(&d);
+        wins += w.events.drain(..).filter(|e| e.kind == EventKind::Won).count();
+    }
+    assert_eq!(wins, 1);
+}

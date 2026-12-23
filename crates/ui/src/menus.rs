@@ -282,8 +282,7 @@ impl Game {
                     ("Leave the city", Act::LeaveCity, "pause:leave"),
                 ];
                 for (i, (t, a, k)) in items.into_iter().enumerate() {
-                    let tip =
-                        if i == 5 { "Anything not saved is lost. The game saves by itself each New Year." } else { "" };
+                    let tip = if i == 5 { "The game also saves by itself each New Year." } else { "" };
                     pen.button(rect(r.x + 40, r.y + 62 + i as i32 * 42, 240, 36), t, a, k, tip, false, true);
                 }
             }

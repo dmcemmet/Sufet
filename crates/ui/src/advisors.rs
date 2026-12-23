@@ -509,7 +509,7 @@ impl Game {
         let mut y = r.y;
         for m in self.messages.iter().rev().take((r.h / 27) as usize) {
             let day = m.tick / TICKS_PER_DAY;
-            let year = w.scenario.year as u64 - day / DAYS_PER_YEAR;
+            let year = (w.scenario.year as u64).saturating_sub(day / DAYS_PER_YEAR);
             let when = format!("{} {year}", MONTHS[(day / DAYS_PER_MONTH % 12) as usize]);
             let line = rect(r.x - 6, y - 3, r.w + 12, 26);
             if m.at.is_some() && pen.over(line) {

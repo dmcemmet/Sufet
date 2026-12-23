@@ -174,14 +174,18 @@ pub struct Game {
     pub weather: bool,
     pub time: f32,
     pub note: Option<(String, f32)>,
+    /// A control that loses something acts only when pressed twice.
+    pub(crate) sure: Option<String>,
+    /// The tick of the last save, so that leaving can warn of what would be lost.
+    saved: u64,
     pub(crate) size: (i32, i32),
     pub(crate) mouse: (i32, i32),
     pub(crate) drag: Option<Pos>,
-    pan: Option<(i32, i32, bool)>,
-    left_down: bool,
-    on_minimap: bool,
-    held: BTreeSet<String>,
-    acc: f32,
+    pub(crate) pan: Option<(i32, i32, bool)>,
+    pub(crate) left_down: bool,
+    pub(crate) on_minimap: bool,
+    pub(crate) held: BTreeSet<String>,
+    pub(crate) acc: f32,
 }
 
 /// Ticks per second at each speed.
@@ -242,6 +246,8 @@ impl Game {
             weather: true,
             time: 0.0,
             note: None,
+            sure: None,
+            saved: 0,
             size: (1280, 720),
             mouse: (0, 0),
             drag: None,
@@ -266,7 +272,7 @@ impl Game {
     pub fn size(&self) -> (i32, i32) {
         self.size
     }
-    fn paused(&self) -> bool {
+    pub(crate) fn paused(&self) -> bool {
         self.speed == 0 || self.dialog.is_some()
     }
 
@@ -394,6 +400,22 @@ impl Game {
     pub(crate) fn keep(&mut self) {
         let _ = self.host.write(PROFILE, &postcard::to_stdvec(&self.profile).expect("plain data"));
     }
+    /// True the second time in a row that the same thing is asked.
+    fn certain(&mut self, what: &str, warning: &str) -> bool {
+        if self.sure.as_deref() == Some(what) {
+            self.sure = None;
+            return true;
+        }
+        self.sure = Some(what.into());
+        self.say(warning);
+        false
+    }
+    /// Keep the city if the program is closing.
+    pub fn closing(&mut self) {
+        if let Some(w) = self.world.as_ref().filter(|w| w.tick > self.saved && self.profile.settings.autosave) {
+            let _ = self.host.write("Autosave.shofet", &pack(w, self.voyage));
+        }
+    }
     pub(crate) fn say(&mut self, text: impl Into<String>) {
         self.note = Some((text.into(), 4.0));
     }
@@ -404,11 +426,13 @@ impl Game {
 
     /// Enter a scenario.
     pub fn start(&mut self, id: &str) -> Result<(), String> {
+        self.saved = 0;
         let w = data::start(&self.defs, id, 7 + self.time as u64)?;
         self.enter(w);
         Ok(())
     }
     pub fn enter(&mut self, w: World) {
+        self.saved = self.saved.min(w.tick);
         // Look at the town, or at the middle of the land if there is none.
         let busy = w.buildings.iter().next().map(|(_, b)| b.at);
         let m = &w.map;
@@ -440,7 +464,10 @@ impl Game {
         let Some(w) = &self.world else { return };
         let bytes = pack(w, self.voyage);
         match self.host.write(&format!("{name}.shofet"), &bytes) {
-            Ok(()) => self.say(format!("Saved as “{name}”.")),
+            Ok(()) => {
+                self.saved = self.world.as_ref().map_or(0, |w| w.tick);
+                self.say(format!("Saved as “{name}”."))
+            }
             Err(e) => self.say(format!("Could not save: {e}")),
         }
     }
@@ -449,6 +476,7 @@ impl Game {
         match unpack(&self.defs, &bytes) {
             Ok((m, w)) => {
                 self.voyage = m.campaign;
+                self.saved = w.tick;
                 self.enter(w);
                 self.speed = 0;
                 self.say("Loaded. The clock is stopped: press Space to go on.");
@@ -467,6 +495,9 @@ impl Game {
     pub fn act(&mut self, a: Act) {
         if !matches!(a, Act::Nothing | Act::Do(_) | Act::Minimap) {
             self.cues.push(Cue::Click);
+        }
+        if !matches!(a, Act::Delete(_) | Act::LeaveCity) {
+            self.sure = None;
         }
         match a {
             Act::Nothing => {}
@@ -543,8 +574,10 @@ impl Game {
             }
             Act::LoadFrom(n) => self.load(&n),
             Act::Delete(n) => {
-                self.host.delete(&n);
-                self.list_saves();
+                if self.certain(&n, "Press again to delete this save.") {
+                    self.host.delete(&n);
+                    self.list_saves();
+                }
             }
             Act::Minimap => self.jump(),
             Act::Deselect => (self.selected, self.walker) = (None, None),
@@ -554,6 +587,13 @@ impl Game {
             }
             Act::PlayOn => self.dialog = None,
             Act::LeaveCity => {
+                let new = self.world.as_ref().is_some_and(|w| w.tick > self.saved && !w.city.over);
+                if new
+                    && self.dialog == Some(Dialog::Pause)
+                    && !self.certain("leave", "Not saved. Press again to leave anyway.")
+                {
+                    return;
+                }
                 self.world = None;
                 self.dialog = None;
                 self.screen = if self.voyage { Screen::Chart } else { Screen::Menu };
@@ -562,7 +602,7 @@ impl Game {
         }
     }
 
-    fn back(&mut self) {
+    pub(crate) fn back(&mut self) {
         if let Some(d) = self.dialog {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);
             self.dialog = if inner && self.screen == Screen::City {
@@ -630,342 +670,6 @@ impl Game {
                 }
             }
         })
-    }
-
-    /// The tile under the pointer, unless a control is in the way.
-    pub(crate) fn tile(&self) -> Option<Pos> {
-        let k = self.scale();
-        let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
-        if self.screen != Screen::City || self.hits.iter().any(|h| h.r.has(x, y)) {
-            return None;
-        }
-        Some(self.cam.pick(self.size, self.mouse.0, self.mouse.1))
-    }
-
-    fn jump(&mut self) {
-        let Some(w) = &self.world else { return };
-        let r = self.minimap_rect();
-        let k = self.scale();
-        let (mx, my) = (self.mouse.0 as f32 / k as f32 - r.x as f32, self.mouse.1 as f32 / k as f32 - r.y as f32);
-        let n = w.map.w as f32;
-        let (a, b) = ((mx / r.w as f32 - 0.5) * 2.0 * n, my / r.h as f32 * 2.0 * n);
-        let p = pos(((a + b) / 2.0).clamp(0.0, n - 1.0) as i16, ((b - a) / 2.0).clamp(0.0, n - 1.0) as i16);
-        self.cam = Camera::at(p, self.cam.zoom);
-    }
-
-    fn zoom(&mut self, by: i32) {
-        let Some(w) = &self.world else { return };
-        let z = (self.cam.zoom as i32 + by).clamp(0, 2) as usize;
-        if z == self.cam.zoom {
-            return;
-        }
-        // Keep the ground under the pointer still.
-        let (dx, dy) = ((self.mouse.0 - self.size.0 / 2) as f64, (self.mouse.1 - self.size.1 / 2) as f64);
-        self.cam.pan(&w.map, dx, dy);
-        self.cam.zoom = z;
-        self.cam.pan(&w.map, -dx, -dy);
-    }
-
-    pub fn input(&mut self, i: Input) {
-        match i {
-            Input::Resize(w, h) => self.size = (w.max(320), h.max(240)),
-            Input::Move(x, y) => {
-                self.mouse = (x, y);
-                if let Some((px, py, _)) = self.pan
-                    && let Some(w) = &self.world
-                {
-                    if (x - px).abs() + (y - py).abs() > 0 {
-                        self.cam.pan(&w.map, (px - x) as f64, (py - y) as f64);
-                        self.pan = Some((x, y, true));
-                    }
-                } else if self.on_minimap {
-                    self.jump();
-                }
-            }
-            Input::Down(Button::Left) => {
-                self.left_down = true;
-                let k = self.scale();
-                let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
-                if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
-                    if matches!(h.act, Act::Minimap) {
-                        self.on_minimap = true;
-                        self.jump();
-                    }
-                } else if self.dialog.is_none() {
-                    self.drag = self.tile();
-                }
-            }
-            Input::Up(Button::Left) => {
-                self.left_down = false;
-                if std::mem::take(&mut self.on_minimap) {
-                    return;
-                }
-                let k = self.scale();
-                let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
-                let drag = self.drag.take();
-                if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
-                    // A drag that began on the map does not press buttons.
-                    if drag.is_none() {
-                        let a = h.act.clone();
-                        self.act(a);
-                    }
-                } else if let (Some(from), Some(to)) = (drag, self.tile()) {
-                    if let Some(c) = self.intent(from, to) {
-                        self.command(c);
-                    } else {
-                        self.pick(to);
-                    }
-                }
-            }
-            Input::Down(_) if self.screen == Screen::City && self.dialog.is_none() => {
-                self.pan = Some((self.mouse.0, self.mouse.1, false))
-            }
-            Input::Up(b) => {
-                // A right click that did not pan means "enough of this".
-                if let Some((_, _, false)) = self.pan.take()
-                    && b == Button::Right
-                {
-                    if self.tool.is_some()
-                        || self.page.is_some()
-                        || self.shelf.is_some()
-                        || self.selected.is_some()
-                        || self.walker.is_some()
-                    {
-                        self.back();
-                    }
-                }
-            }
-            Input::Down(_) => {}
-            Input::Wheel(n) => {
-                if self.screen == Screen::City && self.dialog.is_none() && self.page.is_none() {
-                    self.zoom(n.signum())
-                }
-            }
-            Input::Key(k, false) => {
-                self.held.remove(&k);
-            }
-            Input::Key(k, true) => {
-                if self.held.insert(k.clone()) {
-                    self.key(&k);
-                }
-            }
-        }
-    }
-
-    /// The window lost the keyboard: let go of everything.
-    pub fn release(&mut self) {
-        self.held.clear();
-        (self.pan, self.drag, self.left_down, self.on_minimap) = (None, None, false, false);
-    }
-
-    fn key(&mut self, k: &str) {
-        if k == "escape" {
-            return self.act(Act::Back);
-        }
-        if self.screen != Screen::City || self.dialog.is_some() {
-            if k == "enter" && self.screen == Screen::Briefing && self.dialog.is_none() {
-                self.act(Act::Start);
-            }
-            return;
-        }
-        match k {
-            "space" | "p" => self.speed = if self.speed == 0 { 1 } else { 0 },
-            "1" | "2" | "3" => self.speed = k.parse().unwrap(),
-            "+" | "=" => self.zoom(1),
-            "-" => self.zoom(-1),
-            "r" => self.act(Act::Tool(Tool::Road)),
-            "h" => self.act(Act::Tool(Tool::Build("house".into()))),
-            "x" => self.act(Act::Tool(Tool::Clear)),
-            "u" | "z" => self.act(Act::Do(Command::Undo)),
-            "tab" => self.act(Act::Views),
-            "f1" => self.act(Act::Open(Page::Help)),
-            "f5" => self.save("Quick save"),
-            "f9" => self.load("Quick save.shofet"),
-            _ => {}
-        }
-    }
-
-    fn pick(&mut self, p: Pos) {
-        let Some(w) = &self.world else { return };
-        let marks = Marks::default();
-        let hit = self.view(w, &marks).walker_at(self.size, self.mouse.0, self.mouse.1);
-        self.walker = hit;
-        self.selected = if hit.is_some() { None } else { w.map.building_at(p) };
-        if self.walker.is_some() || self.selected.is_some() {
-            self.cues.push(Cue::Click);
-            (self.page, self.shelf, self.views) = (None, None, false);
-        }
-    }
-
-    pub(crate) fn view<'a>(&'a self, w: &'a World, marks: &'a Marks) -> View<'a> {
-        View {
-            world: w,
-            defs: &self.defs,
-            cam: self.cam,
-            overlay: self.overlay,
-            time: self.time,
-            between: if self.paused() { 0.0 } else { self.acc.min(1.0) },
-            marks,
-            weather: self.weather,
-        }
-    }
-
-    /// What to show over the city, and the price of the thing in hand.
-    fn marks(&self, w: &World) -> (Marks, Option<(i32, Option<Rejected>)>) {
-        let mut m = Marks { selected: self.selected, walker: self.walker, ..Default::default() };
-        let mut price = None;
-        let here = if self.dialog.is_none() { self.tile() } else { None };
-        if let (Some(p), Some(tool)) = (here, &self.tool)
-            && let Some(c) = self.intent(self.drag.unwrap_or(p), p)
-        {
-            let plan = w.plan(&self.defs, &c);
-            let (name, size) = match tool {
-                Tool::Road => ("road".into(), 1),
-                Tool::Clear => ("clear".into(), 1),
-                Tool::Gate => ("gatepost".into(), 1),
-                Tool::Build(k) => (k.clone(), self.defs.buildings[self.defs.find(k).unwrap()].size),
-            };
-            let ok = plan.pieces.iter().any(|p| p.1.is_ok());
-            let why = if ok { None } else { plan.pieces.iter().find_map(|p| p.1.clone().err()) };
-            price = Some((plan.cost, why));
-            // Clearing leaves empty ground alone; do not paint it red.
-            let clear = *tool == Tool::Clear;
-            let pieces = plan
-                .pieces
-                .into_iter()
-                .filter(|p| !clear || p.1.is_ok())
-                .map(|(p, r)| (p, r.is_ok() && !clear))
-                .collect();
-            if let Tool::Build(k) = tool {
-                let d = &self.defs.buildings[self.defs.find(k).unwrap()];
-                let at = if let Command::Build { at, .. } = c { at } else { p };
-                m.area = match d.kind {
-                    Kind::Well { radius } | Kind::Shrine { radius } => area(&w.map, at, size, radius).collect(),
-                    Kind::Cistern { area: r, .. } => area(&w.map, at, size, r).collect(),
-                    Kind::Fountain { reach, .. } => match w.cistern_for(&self.defs, at, size, reach) {
-                        Some(id) => w.buildings.get(id).map(|c| footprint(c.at, c.size).collect()).unwrap_or_default(),
-                        None => vec![],
-                    },
-                    _ => vec![],
-                };
-            }
-            m.ghost = Some((name, size, pieces));
-        } else if self.tool.is_none() {
-            m.hover = here.filter(|_| self.selected.is_none());
-        }
-        if let Some(id) = self.selected
-            && let Some(b) = w.buildings.get(id)
-        {
-            m.patrols = w.preview_patrols(&self.defs, id, 2);
-            match self.defs.b(b.def).kind {
-                Kind::Cistern { .. } => m.area = w.catchment(&self.defs, id),
-                Kind::Well { radius } | Kind::Shrine { radius } => {
-                    m.area = area(&w.map, b.at, b.size, radius).collect()
-                }
-                _ => {}
-            }
-        }
-        (m, price)
-    }
-
-    pub fn draw(&mut self) -> DrawList {
-        // Forget what no longer exists.
-        if let Some(w) = &self.world {
-            self.selected = self.selected.filter(|i| w.buildings.get(*i).is_some());
-            self.walker = self.walker.filter(|i| w.walkers.get(*i).is_some());
-        }
-        let assets = self.assets.clone();
-        let mut list = DrawList::new(self.size.0, self.size.1);
-        let mut price = None;
-        match (&self.world, self.screen) {
-            (Some(w), Screen::City) => {
-                let (marks, p) = self.marks(w);
-                price = p;
-                self.view(w, &marks).draw(&mut list, &assets);
-            }
-            _ => self.draw_backdrop(&mut list, &assets),
-        }
-        let scale = self.scale();
-        let mut pen = Pen {
-            p: Painter { list: &mut list, assets: &assets, scale },
-            hits: vec![],
-            mouse: (self.mouse.0 / scale, self.mouse.1 / scale),
-            down: self.left_down,
-        };
-        match self.screen {
-            Screen::Menu => self.draw_menu(&mut pen),
-            Screen::Chart => self.draw_chart(&mut pen),
-            Screen::Free => self.draw_free(&mut pen),
-            Screen::Briefing => self.draw_briefing(&mut pen),
-            Screen::City => {
-                if let Some(w) = &self.world {
-                    self.draw_news(&mut pen, w);
-                    self.draw_info(&mut pen, w);
-                    self.draw_side(&mut pen, w);
-                    self.draw_top(&mut pen, w);
-                    if let Some(p) = self.page {
-                        self.draw_page(&mut pen, w, p);
-                    }
-                }
-            }
-        }
-        if let Some(d) = self.dialog {
-            self.draw_dialog(&mut pen, d);
-        }
-        self.draw_pointer(&mut pen, price);
-        self.hits = pen.hits;
-        list
-    }
-
-    fn draw_backdrop(&self, list: &mut DrawList, assets: &Assets) {
-        let marks = Marks::default();
-        let mut v = self.view(&self.backdrop, &marks);
-        // Drift slowly round the town.
-        let t = self.time as f64 * 0.02;
-        let zoom = if self.scale() == 2 { 2 } else { 1 };
-        v.cam = Camera::at(pos(37, 40), zoom);
-        v.cam.x += t.sin() * 420.0;
-        v.cam.y += (t * 0.7).cos() * 260.0;
-        v.between = self.acc.min(1.0);
-        v.overlay = Overlay::None;
-        v.weather = false;
-        v.draw(list, assets);
-    }
-
-    /// The price beside the pointer, tooltips and passing notes.
-    fn draw_pointer(&self, pen: &mut Pen, price: Option<(i32, Option<Rejected>)>) {
-        let (sw, sh) = self.units();
-        let (mx, my) = pen.mouse;
-        if let Some((cost, why)) = price {
-            let (text, c) = match why {
-                Some(r) => (r.label().to_string(), RED),
-                None => (format!("{cost} shekels"), INK),
-            };
-            let w = pen.p.width(Style::Bold, &text) + 16;
-            let r = rect((mx + 18).min(sw - SIDE - w), my + 18, w, 26);
-            pen.p.frame("tip", r);
-            pen.p.text(Style::Bold, r.x + 8, r.y + 3, c, &text);
-        }
-        let tip = pen.hits.iter().rev().find(|h| h.r.has(mx, my)).map(|h| h.tip.clone()).unwrap_or_default();
-        if !tip.is_empty() && !self.left_down {
-            let lines = pen.p.wrap(Style::Small, 260, &tip);
-            let w = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
-            let h = lines.len() as i32 * Style::Small.line() + 12;
-            let x = if mx + 16 + w > sw { mx - w - 8 } else { mx + 16 };
-            let r = rect(x, (my + 20).min(sh - h - 2), w, h);
-            pen.p.fill(rect(r.x + 3, r.y + 3, r.w, r.h), [0, 0, 0, 80]);
-            pen.p.frame("tip", r);
-            for (i, l) in lines.iter().enumerate() {
-                pen.p.text(Style::Small, r.x + 8, r.y + 6 + i as i32 * Style::Small.line(), INK, l);
-            }
-        }
-        if let Some((n, _)) = &self.note {
-            let w = pen.p.width(Style::Bold, n) + 32;
-            let mid = if self.screen == Screen::City { (sw - SIDE) / 2 } else { sw / 2 };
-            let r = rect(mid - w / 2, sh - 60, w, 34);
-            pen.p.frame("tip", r);
-            pen.p.text(Style::Bold, r.x + 16, r.y + 7, INK, n);
-        }
     }
 
     /// Background sound for what is on screen.

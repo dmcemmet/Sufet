@@ -75,6 +75,18 @@ mod tests {
     use crate::mapgen::*;
     use sim::{Terrain, footprint, pos};
 
+    /// The committed maps are what the generator draws today.
+    #[test]
+    fn campaign_maps_are_up_to_date() {
+        for f in std::fs::read_dir("../../data/maps").unwrap() {
+            let f = f.unwrap().path();
+            let id = f.file_stem().unwrap().to_str().unwrap();
+            // Windows checkouts may change the line ends.
+            let kept = std::fs::read_to_string(&f).unwrap().replace('\r', "");
+            assert!(kept == campaign(id), "{id} differs: run `cargo run -p xtask -- maps`");
+        }
+    }
+
     /// Every free map must offer what a city needs, on the ground settlers reach.
     #[test]
     fn free_maps_are_playable() {

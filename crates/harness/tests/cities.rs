@@ -1,0 +1,101 @@
+//! Whole cities, played from end to end.
+use harness::{Session, duration, steward::Steward};
+
+fn win(id: &str, years: u64) {
+    let mut s = Session::new(id, 7).unwrap();
+    let won = Steward::new(&s).play(&mut s, years).unwrap_or_else(|f| panic!("{id}: {}", f.message));
+    assert!(won, "{id} was not won in {years} years: {:?}", s.world.progress(&s.defs));
+    // The orders given, replayed as a script, lead to the same city.
+    let mut again = Session::new(id, 7).unwrap();
+    again.check = false;
+    for l in s.script().lines() {
+        again.line(l).unwrap();
+    }
+    assert_eq!(again.world.hash(), s.world.hash(), "{id} replayed differently");
+}
+#[test]
+fn byblos_can_be_won() {
+    win("byblos", 6);
+}
+#[test]
+fn sarepta_can_be_won() {
+    win("sarepta", 10);
+}
+#[test]
+fn arwad_can_be_won() {
+    win("arwad", 10);
+}
+#[test]
+fn kition_can_be_won() {
+    win("kition", 12);
+}
+#[test]
+fn carthage_can_be_won() {
+    win("carthage", 14);
+}
+#[test]
+fn a_town_thrives_on_every_land() {
+    for land in ["coast", "bay", "island", "peninsula", "valley", "archipelago"] {
+        for seed in [3, 21] {
+            let mut s = Session::free(land, 64 + 16 * (seed as usize % 3), seed).unwrap();
+            Steward::new(&s).play(&mut s, 4).unwrap_or_else(|f| panic!("{land} {seed}: {}", f.message));
+            let c = &s.world.city;
+            assert!(
+                c.people >= 350 && c.money > 0 && c.mood >= 0,
+                "{land} {seed}: {} people, {} money, mood {}",
+                c.people,
+                c.money,
+                c.mood
+            );
+        }
+    }
+}
+/// The hash changes whenever a rule or number does. That is fine, but it must
+/// be on purpose: run the script with the harness and put the new value here.
+#[test]
+fn the_reference_town_is_as_it_was() {
+    let mut s = Session::new("sarepta", 7).unwrap();
+    for l in std::fs::read_to_string("../../tests/scenarios/potters_town.jsonl")
+        .unwrap()
+        .lines()
+        .filter(|l| l.starts_with('{'))
+    {
+        let r = s.line(l).unwrap_or_else(|f| panic!("{l}: {}", f.message));
+        assert_eq!(r["ok"], true, "{l}: {r}");
+    }
+    assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
+    assert_eq!(format!("{:016x}", s.world.hash()), "3647c95b8888b3b7");
+}
+#[test]
+fn scripts_answer_and_fail_as_documented() {
+    let mut s = Session::new("sarepta", 7).unwrap();
+    assert_eq!(s.line(r#"{"assert":"money >= 5000"}"#).unwrap()["value"], 5000);
+    assert_eq!(s.line(r#"{"assert":"money < 1"}"#).unwrap_err().code, 1);
+    for bad in [
+        "{",
+        r#"{"run":"3w"}"#,
+        r#"{"assert":"luck > 1"}"#,
+        r#"{"do":"fly"}"#,
+        r#"{"shot":"x.png","overlay":"none such"}"#,
+    ] {
+        assert_eq!(s.line(bad).unwrap_err().code, 2, "{bad}");
+    }
+    assert!(s.line(r#"{"do":"build","kind":"house","at":[0,0]}"#).unwrap()["ok"].as_bool().is_some());
+    assert_eq!(
+        (duration("1y6m"), duration("2d"), duration("5"), duration("x")),
+        (Some(7680 + 3840), Some(80), None, None)
+    );
+}
+#[test]
+fn the_window_can_be_worked_and_photographed() {
+    let mut s = Session::new("byblos", 7).unwrap();
+    let file = std::env::temp_dir().join(format!("shofet-{}.png", std::process::id()));
+    s.line(r#"{"ui":"press","key":"tool:road"}"#).unwrap();
+    let before = s.world.map.road.iter().filter(|r| **r).count();
+    s.line(r#"{"ui":"drag","tile":[40,33],"to_tile":[40,36]}"#).unwrap();
+    assert!(s.world.map.road.iter().filter(|r| **r).count() > before, "a drag in the window reaches the city");
+    let r = s.line(&format!(r#"{{"shot":{file:?},"size":[1100,730]}}"#)).unwrap();
+    assert_eq!(r["size"][0], 1100);
+    assert!(std::fs::metadata(&file).unwrap().len() > 100_000);
+    std::fs::remove_file(file).unwrap();
+}

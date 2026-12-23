@@ -161,16 +161,16 @@ pub struct Rng(u64);
 impl Rng {
     pub fn new(seed: u64) -> Self {
         let mut r = Rng(seed.wrapping_add(0x9E37_79B9_7F4A_7C15));
-        r.next();
+        r.next_u32();
         r
     }
-    pub fn next(&mut self) -> u32 {
+    pub fn next_u32(&mut self) -> u32 {
         let s = self.0;
         self.0 = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
         ((((s >> 18) ^ s) >> 27) as u32).rotate_right((s >> 59) as u32)
     }
     /// Uniform in `0..n`.
     pub fn below(&mut self, n: u32) -> u32 {
-        ((self.next() as u64 * n as u64) >> 32) as u32
+        ((self.next_u32() as u64 * n as u64) >> 32) as u32
     }
 }

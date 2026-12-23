@@ -167,7 +167,10 @@ impl ApplicationHandler for App {
 
     fn window_event(&mut self, el: &ActiveEventLoop, _: WindowId, e: WindowEvent) {
         match e {
-            WindowEvent::CloseRequested => el.exit(),
+            WindowEvent::CloseRequested => {
+                self.game.closing();
+                el.exit()
+            }
             WindowEvent::Resized(s) => {
                 if s.width > 0 && s.height > 0 {
                     self.game.input(Input::Resize(s.width as i32, s.height as i32));

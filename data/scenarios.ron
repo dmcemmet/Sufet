@@ -57,7 +57,7 @@
      ],
      goals: [
         (text: "People", metric: "people", want: 600),
-        (text: "Loads of oil sent abroad (in units)", metric: "exported.oil", want: 2500),
+        (text: "Measures of oil sold abroad", metric: "exported.oil", want: 2500),
         (text: "A temple", metric: "count.temple", want: 1),
         (text: "Favour", metric: "favour", want: 60),
      ]),

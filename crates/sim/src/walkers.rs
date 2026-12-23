@@ -17,7 +17,7 @@ const DONKEY: i32 = 400;
 pub const BAY: i32 = 400;
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-#[serde(tag = "job", rename_all = "snake_case")]
+#[serde(rename_all = "snake_case")]
 pub enum Job {
     /// Patrolling, with this many tiles left before turning home.
     Roam {

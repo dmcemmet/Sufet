@@ -1,0 +1,169 @@
+//! What the mouse and the keyboard do.
+use crate::*;
+use scene::*;
+use sim::*;
+
+impl Game {
+    /// The tile under the pointer, unless a control is in the way.
+    pub(crate) fn tile(&self) -> Option<Pos> {
+        let k = self.scale();
+        let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
+        if self.screen != Screen::City || self.hits.iter().any(|h| h.r.has(x, y)) {
+            return None;
+        }
+        Some(self.cam.pick(self.size, self.mouse.0, self.mouse.1))
+    }
+
+    pub(crate) fn jump(&mut self) {
+        let Some(w) = &self.world else { return };
+        let r = self.minimap_rect();
+        let k = self.scale();
+        let (mx, my) = (self.mouse.0 as f32 / k as f32 - r.x as f32, self.mouse.1 as f32 / k as f32 - r.y as f32);
+        let n = w.map.w as f32;
+        let (a, b) = ((mx / r.w as f32 - 0.5) * 2.0 * n, my / r.h as f32 * 2.0 * n);
+        let p = pos(((a + b) / 2.0).clamp(0.0, n - 1.0) as i16, ((b - a) / 2.0).clamp(0.0, n - 1.0) as i16);
+        self.cam = Camera::at(p, self.cam.zoom);
+    }
+
+    fn zoom(&mut self, by: i32) {
+        let Some(w) = &self.world else { return };
+        let z = (self.cam.zoom as i32 + by).clamp(0, 2) as usize;
+        if z == self.cam.zoom {
+            return;
+        }
+        // Keep the ground under the pointer still.
+        let (dx, dy) = ((self.mouse.0 - self.size.0 / 2) as f64, (self.mouse.1 - self.size.1 / 2) as f64);
+        self.cam.pan(&w.map, dx, dy);
+        self.cam.zoom = z;
+        self.cam.pan(&w.map, -dx, -dy);
+    }
+
+    pub fn input(&mut self, i: Input) {
+        match i {
+            Input::Resize(w, h) => self.size = (w.max(320), h.max(240)),
+            Input::Move(x, y) => {
+                self.mouse = (x, y);
+                if let Some((px, py, _)) = self.pan
+                    && let Some(w) = &self.world
+                {
+                    if (x - px).abs() + (y - py).abs() > 0 {
+                        self.cam.pan(&w.map, (px - x) as f64, (py - y) as f64);
+                        self.pan = Some((x, y, true));
+                    }
+                } else if self.on_minimap {
+                    self.jump();
+                }
+            }
+            Input::Down(Button::Left) => {
+                self.left_down = true;
+                let k = self.scale();
+                let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
+                if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
+                    if matches!(h.act, Act::Minimap) {
+                        self.on_minimap = true;
+                        self.jump();
+                    }
+                } else if self.dialog.is_none() {
+                    self.drag = self.tile();
+                }
+            }
+            Input::Up(Button::Left) => {
+                self.left_down = false;
+                if std::mem::take(&mut self.on_minimap) {
+                    return;
+                }
+                let k = self.scale();
+                let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
+                let drag = self.drag.take();
+                if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
+                    // A drag that began on the map does not press buttons.
+                    if drag.is_none() {
+                        let a = h.act.clone();
+                        self.act(a);
+                    }
+                } else if let (Some(from), Some(to)) = (drag, self.tile()) {
+                    if let Some(c) = self.intent(from, to) {
+                        self.command(c);
+                    } else {
+                        self.pick(to);
+                    }
+                }
+            }
+            Input::Down(_) if self.screen == Screen::City && self.dialog.is_none() => {
+                self.pan = Some((self.mouse.0, self.mouse.1, false))
+            }
+            Input::Up(b) => {
+                // A right click that did not pan means "enough of this".
+                if let Some((_, _, false)) = self.pan.take()
+                    && b == Button::Right
+                    && (self.tool.is_some()
+                        || self.page.is_some()
+                        || self.shelf.is_some()
+                        || self.selected.is_some()
+                        || self.walker.is_some())
+                {
+                    self.back();
+                }
+            }
+            Input::Down(_) => {}
+            Input::Wheel(n) => {
+                if self.screen == Screen::City && self.dialog.is_none() && self.page.is_none() {
+                    self.zoom(n.signum())
+                }
+            }
+            Input::Key(k, false) => {
+                self.held.remove(&k);
+            }
+            Input::Key(k, true) => {
+                if self.held.insert(k.clone()) {
+                    self.key(&k);
+                }
+            }
+        }
+    }
+
+    /// The window lost the keyboard: let go of everything.
+    pub fn release(&mut self) {
+        self.held.clear();
+        (self.pan, self.drag, self.left_down, self.on_minimap) = (None, None, false, false);
+    }
+
+    fn key(&mut self, k: &str) {
+        if k == "escape" {
+            return self.act(Act::Back);
+        }
+        if self.screen != Screen::City || self.dialog.is_some() {
+            if k == "enter" && self.screen == Screen::Briefing && self.dialog.is_none() {
+                self.act(Act::Start);
+            }
+            return;
+        }
+        match k {
+            "space" | "p" => self.speed = if self.speed == 0 { 1 } else { 0 },
+            "1" | "2" | "3" => self.speed = k.parse().unwrap(),
+            "+" | "=" => self.zoom(1),
+            "-" => self.zoom(-1),
+            "r" => self.act(Act::Tool(Tool::Road)),
+            "h" => self.act(Act::Tool(Tool::Build("house".into()))),
+            "x" => self.act(Act::Tool(Tool::Clear)),
+            "u" | "z" => self.act(Act::Do(Command::Undo)),
+            "tab" => self.act(Act::Views),
+            "f1" => self.act(Act::Open(Page::Help)),
+            "f5" => self.save("Quick save"),
+            "f9" => self.load("Quick save.shofet"),
+            _ => {}
+        }
+    }
+
+    fn pick(&mut self, p: Pos) {
+        let Some(w) = &self.world else { return };
+        let marks = Marks::default();
+        let hit = self.view(w, &marks).walker_at(self.size, self.mouse.0, self.mouse.1);
+        self.walker = hit;
+        self.selected = if hit.is_some() { None } else { w.map.building_at(p) };
+        if self.walker.is_some() || self.selected.is_some() {
+            self.cues.push(Cue::Click);
+            (self.page, self.shelf, self.views) = (None, None, false);
+        }
+    }
+}

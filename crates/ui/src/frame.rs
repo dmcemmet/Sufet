@@ -1,0 +1,177 @@
+//! One frame: the city, what lies over it, and the order of the panels.
+use crate::*;
+use scene::*;
+use sim::*;
+
+impl Game {
+    pub(crate) fn view<'a>(&'a self, w: &'a World, marks: &'a Marks) -> View<'a> {
+        View {
+            world: w,
+            defs: &self.defs,
+            cam: self.cam,
+            overlay: self.overlay,
+            time: self.time,
+            between: if self.paused() { 0.0 } else { self.acc.min(1.0) },
+            marks,
+            weather: self.weather,
+        }
+    }
+
+    /// What to show over the city, and the price of the thing in hand.
+    fn marks(&self, w: &World) -> (Marks, Option<(i32, Option<Rejected>)>) {
+        let mut m = Marks { selected: self.selected, walker: self.walker, ..Default::default() };
+        let mut price = None;
+        let here = if self.dialog.is_none() { self.tile() } else { None };
+        if let (Some(p), Some(tool)) = (here, &self.tool)
+            && let Some(c) = self.intent(self.drag.unwrap_or(p), p)
+        {
+            let plan = w.plan(&self.defs, &c);
+            let (name, size) = match tool {
+                Tool::Road => ("road".into(), 1),
+                Tool::Clear => ("clear".into(), 1),
+                Tool::Gate => ("gatepost".into(), 1),
+                Tool::Build(k) => (k.clone(), self.defs.buildings[self.defs.find(k).unwrap()].size),
+            };
+            let ok = plan.pieces.iter().any(|p| p.1.is_ok());
+            let why = if ok { None } else { plan.pieces.iter().find_map(|p| p.1.clone().err()) };
+            price = Some((plan.cost, why));
+            // Clearing leaves empty ground alone; do not paint it red.
+            let clear = *tool == Tool::Clear;
+            let pieces = plan
+                .pieces
+                .into_iter()
+                .filter(|p| !clear || p.1.is_ok())
+                .map(|(p, r)| (p, r.is_ok() && !clear))
+                .collect();
+            if let Tool::Build(k) = tool {
+                let d = &self.defs.buildings[self.defs.find(k).unwrap()];
+                let at = if let Command::Build { at, .. } = c { at } else { p };
+                m.area = match d.kind {
+                    Kind::Well { radius } | Kind::Shrine { radius } => area(&w.map, at, size, radius).collect(),
+                    Kind::Cistern { area: r, .. } => area(&w.map, at, size, r).collect(),
+                    Kind::Fountain { reach, .. } => match w.cistern_for(&self.defs, at, size, reach) {
+                        Some(id) => w.buildings.get(id).map(|c| footprint(c.at, c.size).collect()).unwrap_or_default(),
+                        None => vec![],
+                    },
+                    _ => vec![],
+                };
+            }
+            m.ghost = Some((name, size, pieces));
+        } else if self.tool.is_none() {
+            m.hover = here.filter(|_| self.selected.is_none());
+        }
+        if let Some(id) = self.selected
+            && let Some(b) = w.buildings.get(id)
+        {
+            m.patrols = w.preview_patrols(&self.defs, id, 2);
+            match self.defs.b(b.def).kind {
+                Kind::Cistern { .. } => m.area = w.catchment(&self.defs, id),
+                Kind::Well { radius } | Kind::Shrine { radius } => {
+                    m.area = area(&w.map, b.at, b.size, radius).collect()
+                }
+                _ => {}
+            }
+        }
+        (m, price)
+    }
+
+    pub fn draw(&mut self) -> DrawList {
+        // Forget what no longer exists.
+        if let Some(w) = &self.world {
+            self.selected = self.selected.filter(|i| w.buildings.get(*i).is_some());
+            self.walker = self.walker.filter(|i| w.walkers.get(*i).is_some());
+        }
+        let assets = self.assets.clone();
+        let mut list = DrawList::new(self.size.0, self.size.1);
+        let mut price = None;
+        match (&self.world, self.screen) {
+            (Some(w), Screen::City) => {
+                let (marks, p) = self.marks(w);
+                price = p;
+                self.view(w, &marks).draw(&mut list, &assets);
+            }
+            _ => self.draw_backdrop(&mut list, &assets),
+        }
+        let scale = self.scale();
+        let mut pen = Pen {
+            p: Painter { list: &mut list, assets: &assets, scale },
+            hits: vec![],
+            mouse: (self.mouse.0 / scale, self.mouse.1 / scale),
+            down: self.left_down,
+        };
+        match self.screen {
+            Screen::Menu => self.draw_menu(&mut pen),
+            Screen::Chart => self.draw_chart(&mut pen),
+            Screen::Free => self.draw_free(&mut pen),
+            Screen::Briefing => self.draw_briefing(&mut pen),
+            Screen::City => {
+                if let Some(w) = &self.world {
+                    self.draw_news(&mut pen, w);
+                    self.draw_info(&mut pen, w);
+                    self.draw_side(&mut pen, w);
+                    self.draw_top(&mut pen, w);
+                    if let Some(p) = self.page {
+                        self.draw_page(&mut pen, w, p);
+                    }
+                }
+            }
+        }
+        if let Some(d) = self.dialog {
+            self.draw_dialog(&mut pen, d);
+        }
+        self.draw_pointer(&mut pen, price);
+        self.hits = pen.hits;
+        list
+    }
+
+    fn draw_backdrop(&self, list: &mut DrawList, assets: &Assets) {
+        let marks = Marks::default();
+        let mut v = self.view(&self.backdrop, &marks);
+        // Drift slowly round the town.
+        let t = self.time as f64 * 0.02;
+        let zoom = if self.scale() == 2 { 2 } else { 1 };
+        v.cam = Camera::at(pos(37, 40), zoom);
+        v.cam.x += t.sin() * 420.0;
+        v.cam.y += (t * 0.7).cos() * 260.0;
+        v.between = self.acc.min(1.0);
+        v.overlay = Overlay::None;
+        v.weather = false;
+        v.draw(list, assets);
+    }
+
+    /// The price beside the pointer, tooltips and passing notes.
+    fn draw_pointer(&self, pen: &mut Pen, price: Option<(i32, Option<Rejected>)>) {
+        let (sw, sh) = self.units();
+        let (mx, my) = pen.mouse;
+        if let Some((cost, why)) = price {
+            let (text, c) = match why {
+                Some(r) => (r.label().to_string(), RED),
+                None => (format!("{cost} shekels"), INK),
+            };
+            let w = pen.p.width(Style::Bold, &text) + 16;
+            let r = rect((mx + 18).min(sw - SIDE - w), my + 18, w, 26);
+            pen.p.frame("tip", r);
+            pen.p.text(Style::Bold, r.x + 8, r.y + 3, c, &text);
+        }
+        let tip = pen.hits.iter().rev().find(|h| h.r.has(mx, my)).map(|h| h.tip.clone()).unwrap_or_default();
+        if !tip.is_empty() && !self.left_down {
+            let lines = pen.p.wrap(Style::Small, 260, &tip);
+            let w = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
+            let h = lines.len() as i32 * Style::Small.line() + 12;
+            let x = if mx + 16 + w > sw { mx - w - 8 } else { mx + 16 };
+            let r = rect(x, (my + 20).min(sh - h - 2), w, h);
+            pen.p.fill(rect(r.x + 3, r.y + 3, r.w, r.h), [0, 0, 0, 80]);
+            pen.p.frame("tip", r);
+            for (i, l) in lines.iter().enumerate() {
+                pen.p.text(Style::Small, r.x + 8, r.y + 6 + i as i32 * Style::Small.line(), INK, l);
+            }
+        }
+        if let Some((n, _)) = &self.note {
+            let w = pen.p.width(Style::Bold, n) + 32;
+            let mid = if self.screen == Screen::City { (sw - SIDE) / 2 } else { sw / 2 };
+            let r = rect(mid - w / 2, sh - 60, w, 34);
+            pen.p.frame("tip", r);
+            pen.p.text(Style::Bold, r.x + 16, r.y + 7, INK, n);
+        }
+    }
+}

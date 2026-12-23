@@ -38,6 +38,10 @@ kira = "0.12"
 [workspace.lints.rust]
 unsafe_code = "forbid"
 
+# Maps are walked by coordinates, which this lint would rather hide.
+[workspace.lints.clippy]
+needless_range_loop = "allow"
+
 # The simulation and the software renderer are far too slow unoptimised.
 [profile.dev]
 opt-level = 1

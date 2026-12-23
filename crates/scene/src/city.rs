@@ -121,11 +121,15 @@ impl Camera {
     }
 }
 
+/// What is about to be placed: its name, its size, and where, with whether
+/// each piece can go there.
+pub type Ghost = (String, i16, Vec<(Pos, bool)>);
+
 /// Things drawn on top of the city: a placement, a selection, a patrol.
 #[derive(Default)]
 pub struct Marks {
     /// Building or tool to place, its pieces, and whether each fits.
-    pub ghost: Option<(String, i16, Vec<(Pos, bool)>)>,
+    pub ghost: Option<Ghost>,
     pub selected: Option<Id>,
     pub walker: Option<Id>,
     pub hover: Option<Pos>,

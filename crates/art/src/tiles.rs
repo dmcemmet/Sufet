@@ -212,7 +212,7 @@ pub fn flame(frame: usize) -> Picture {
         // The noise scrolls up one full period in eight frames.
         let n = |f: i32, k: i32| {
             let u = x * 1.2 + 2.0;
-            wrap(u, (y * 1.4 - t * 4.0 / if f == 2 { 1.0 } else { 1.0 }).rem_euclid(4.0), f, k)
+            wrap(u, (y * 1.4 - t * 4.0).rem_euclid(4.0), f, k)
         };
         let tongue = n(2, 5) * 0.6 + n(5, 6) * 0.4;
         let body =

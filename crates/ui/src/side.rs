@@ -14,7 +14,7 @@ impl Game {
         pen.p.frame("bar", r);
         pen.block(r);
         let c = &w.city;
-        pen.p.text(Style::Head, 14, 4, GOLD, &c.name);
+        pen.p.text(Style::Head, 14, 7, GOLD, &c.name);
         let mut x = 14 + pen.p.width(Style::Head, &c.name) + 26;
         let mut item = |pen: &mut Pen, sign: &str, text: String, color: Rgba, page: Page, key: &str, tip: &str| {
             pen.p.image(&format!("sign/{sign}"), x, 5, WHITE);

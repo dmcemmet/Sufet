@@ -8,3 +8,7 @@ workspace = true
 [dependencies]
 scene.workspace = true
 rayon.workspace = true
+
+[dev-dependencies]
+data.workspace = true
+sim.workspace = true
