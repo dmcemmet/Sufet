@@ -33,7 +33,7 @@ One JSON object to a line, the same in a script and in `serve`.
 {"do":"build","kind":"well","at":[33,30]}
 {"do":"fill","kind":"house","from":[31,29],"to":[34,38]}
 {"do":"tax","rate":8}
-{"run":"1y6m"}
+{"run":"6m"}
 {"assert":"people >= 300"}
 {"assert":"house.tier >= 3","at":[31,29]}
 {"explain":"house","at":[31,29]}

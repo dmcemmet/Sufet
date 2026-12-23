@@ -25,7 +25,7 @@ fn a_house_without_a_road_stays_empty() {
     let id = build(&d, &mut w, "house", 5, 20);
     days(&d, &mut w, 40);
     assert_eq!(w.city.people, 0);
-    assert_eq!(w.explain(&d, id)[0], Reason::NoRoad);
+    assert_eq!(w.explain(&d, id), [Reason::NoRoad]);
 }
 #[test]
 fn houses_decline_when_their_water_goes() {

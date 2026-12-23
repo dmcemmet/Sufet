@@ -123,7 +123,10 @@ impl World {
                 out.push(Reason::NoRoad);
             }
             if h.people == 0 {
-                out.push(Reason::NobodyHome);
+                // Nobody can come without a road, so do not promise it.
+                if b.door.is_some() {
+                    out.push(Reason::NobodyHome);
+                }
                 return out;
             }
             for need in self.lacks(defs, b, h.tier as usize) {
