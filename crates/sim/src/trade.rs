@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 pub struct Route {
     pub open: bool,
     /// Units traded this year, in either direction.
+    #[serde(with = "crate::saves::list")]
     pub traded: Goods,
     /// The city's own ships that sail this route.
     pub ships: i32,

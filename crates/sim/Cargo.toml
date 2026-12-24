@@ -9,6 +9,7 @@ workspace = true
 words.workspace = true
 serde.workspace = true
 postcard.workspace = true
+rmp-serde.workspace = true
 xxhash-rust.workspace = true
 
 [dev-dependencies]

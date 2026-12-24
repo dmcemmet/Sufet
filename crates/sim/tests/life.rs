@@ -232,14 +232,6 @@ fn a_gift_to_the_king_wins_back_favour_twice_a_year() {
     assert_eq!(w.apply(&d, &Command::Homage), Err(Rejected::NotEnoughMoney));
 }
 #[test]
-fn saves_from_before_gifts_to_the_king_still_open() {
-    let (d, mut w) = plain();
-    days(&d, &mut w, 3);
-    let new = w.save();
-    let old = &new[..new.len() - 1];
-    assert_eq!(World::load(&d, old).unwrap().save(), new);
-}
-#[test]
 fn goals_win_once_and_lessons_follow_in_order() {
     let (d, mut w) = plain();
     let goal = |metric: &str, want| Goal { text: metric.into(), metric: metric.into(), want };

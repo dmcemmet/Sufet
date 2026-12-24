@@ -310,7 +310,7 @@ fn a_damaged_save_is_reported() {
     g.load("Bad.sufet");
     assert!(g.note.is_some() && g.world.is_none());
     begin(&mut g, "byblos");
-    let mut bytes = save::pack(world(&g), true, [None; 3]);
+    let mut bytes = save::pack(&g.defs, world(&g), true, [None; 3]);
     let n = bytes.len();
     bytes.truncate(n / 2);
     assert!(save::unpack(&g.defs, &bytes).is_err());
@@ -331,7 +331,7 @@ fn winning_opens_the_next_missions_and_is_remembered() {
     press(&mut g, "site:sarepta");
     assert_eq!(g.screen, Screen::Briefing);
     // The profile is on disk, not only in memory.
-    let p: save::Profile = postcard::from_bytes(&g.host.read(save::PROFILE).unwrap()).unwrap();
+    let p: save::Profile = save::Profile::read(&g.host.read(save::PROFILE).unwrap()).unwrap();
     assert!(p.done.contains("byblos"));
 }
 #[test]

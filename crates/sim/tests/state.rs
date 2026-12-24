@@ -11,7 +11,7 @@ fn a_loaded_city_goes_on_identically() {
     let mut a = data::demo_town(&d);
     for part in [1, 333, 2000] {
         (0..part).for_each(|_| a.step(&d));
-        let mut b = World::load(&d, &a.save()).unwrap();
+        let mut b = World::load(&d, &a.save(&d)).unwrap();
         assert_eq!(a.hash(), b.hash());
         (0..1500).for_each(|_| {
             a.step(&d);
@@ -29,7 +29,7 @@ fn the_same_seed_and_orders_give_the_same_city() {
 #[test]
 fn damaged_saves_are_refused_without_a_panic() {
     let (d, w) = plain();
-    let good = w.save();
+    let good = w.save(&d);
     assert!(World::load(&d, &good[..good.len() / 2]).is_err());
     assert!(World::load(&d, &[]).is_err());
 }
@@ -132,6 +132,6 @@ fn random_orders_never_break_the_city() {
             }
         }
         assert!(done > 200, "only {done} orders were taken");
-        assert_eq!(World::load(&d, &w.save()).unwrap().hash(), w.hash());
+        assert_eq!(World::load(&d, &w.save(&d)).unwrap().hash(), w.hash());
     }
 }

@@ -554,7 +554,7 @@ impl Game {
                     (tr("Robbers have opened the royal tomb, curse or no curse.").into_owned(), true, Cue::Crash)
                 }
                 NewYear if self.profile.settings.autosave => {
-                    let bytes = pack(w, self.voyage, self.places);
+                    let bytes = pack(&self.defs, w, self.voyage, self.places);
                     let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
                     continue;
                 }
@@ -570,7 +570,7 @@ impl Game {
     }
 
     pub(crate) fn keep(&mut self) {
-        let _ = self.host.write(PROFILE, &postcard::to_stdvec(&self.profile).expect("plain data"));
+        let _ = self.host.write(PROFILE, &self.profile.write());
     }
     /// True the second time in a row that the same thing is asked.
     fn certain(&mut self, what: &str, warning: &str) -> bool {
@@ -585,7 +585,7 @@ impl Game {
     /// Keep the city if the program is closing.
     pub fn closing(&mut self) {
         if let Some(w) = self.world.as_ref().filter(|w| w.tick > self.saved && self.profile.settings.autosave) {
-            let _ = self.host.write("Autosave.sufet", &pack(w, self.voyage, self.places));
+            let _ = self.host.write("Autosave.sufet", &pack(&self.defs, w, self.voyage, self.places));
         }
     }
     pub(crate) fn say(&mut self, text: impl Into<String>) {
@@ -656,7 +656,7 @@ impl Game {
     }
     pub fn save(&mut self, name: &str) {
         let Some(w) = &self.world else { return };
-        let bytes = pack(w, self.voyage, self.places);
+        let bytes = pack(&self.defs, w, self.voyage, self.places);
         match self.host.write(&format!("{name}.sufet"), &bytes) {
             Ok(()) => {
                 self.saved = self.world.as_ref().map_or(0, |w| w.tick);

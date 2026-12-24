@@ -166,7 +166,7 @@ fn main() {
                 }
             }
             if let Some(p) = save {
-                input(std::fs::write(&p, s.world.save()).map_err(|e| format!("{p}: {e}")));
+                input(std::fs::write(&p, s.world.save(&s.defs)).map_err(|e| format!("{p}: {e}")));
             }
             println!("tick {} hash {:016x}", s.world.tick, s.world.hash());
         }
@@ -279,7 +279,7 @@ fn main() {
                 input(std::fs::write(&p, s.script()).map_err(|e| format!("{p}: {e}")));
             }
             if let Some(p) = save {
-                input(std::fs::write(&p, s.world.save()).map_err(|e| format!("{p}: {e}")));
+                input(std::fs::write(&p, s.world.save(&s.defs)).map_err(|e| format!("{p}: {e}")));
             }
             println!("tick {} hash {:016x}", s.world.tick, s.world.hash());
         }

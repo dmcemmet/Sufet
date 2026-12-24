@@ -210,5 +210,5 @@ fn main() {
     let homes: Vec<_> = w.city.companies.iter().map(|c| c.id).collect();
     println!("quarter at {x0},{y0}; companies {homes:?}");
     neighbours(&defs, &mut w, at(20, 11));
-    std::fs::write(std::env::args().nth(1).unwrap(), w.save()).unwrap();
+    std::fs::write(std::env::args().nth(1).unwrap(), w.save(&defs)).unwrap();
 }

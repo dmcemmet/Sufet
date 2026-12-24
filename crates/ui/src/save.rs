@@ -82,9 +82,11 @@ pub struct Meta {
     pub places: [Option<Pos>; 3],
 }
 
-const MAGIC: &[u8; 8] = b"SUFET\x00\x00\x05";
+const MAGIC: &[u8; 8] = b"SUFET\x00\x00\x06";
+/// The last form in which the city's fields had no names.
+const OLDER: &[u8; 8] = b"SUFET\x00\x00\x05";
 
-pub fn pack(w: &World, campaign: bool, places: [Option<Pos>; 3]) -> Vec<u8> {
+pub fn pack(defs: &Defs, w: &World, campaign: bool, places: [Option<Pos>; 3]) -> Vec<u8> {
     let meta = Meta {
         city: w.city.name.clone(),
         scenario: w.scenario.id.clone(),
@@ -94,20 +96,22 @@ pub fn pack(w: &World, campaign: bool, places: [Option<Pos>; 3]) -> Vec<u8> {
         campaign,
         places,
     };
-    let head = postcard::to_stdvec(&meta).expect("plain data");
+    let head = rmp_serde::to_vec_named(&meta).expect("plain data");
     let mut out = MAGIC.to_vec();
     out.extend((head.len() as u32).to_le_bytes());
     out.extend(head);
-    out.extend(zstd::encode_all(w.save().as_slice(), 6).expect("in memory"));
+    out.extend(zstd::encode_all(w.save(defs).as_slice(), 6).expect("in memory"));
     out
 }
 fn split(bytes: &[u8]) -> Result<(Meta, &[u8]), String> {
-    let rest = bytes.strip_prefix(MAGIC).ok_or("This is not a save from this version of the game.")?;
+    let older = bytes.strip_prefix(OLDER);
+    let rest = older.or(bytes.strip_prefix(MAGIC)).ok_or("This is not a save from this version of the game.")?;
     let bad = "The file is damaged.";
     let (n, rest) = rest.split_at_checked(4).ok_or(bad)?;
     let n = u32::from_le_bytes(n.try_into().unwrap()) as usize;
     let (head, body) = rest.split_at_checked(n).ok_or(bad)?;
-    Ok((postcard::from_bytes(head).map_err(|_| bad)?, body))
+    let meta = if older.is_some() { postcard::from_bytes(head).ok() } else { rmp_serde::from_slice(head).ok() };
+    Ok((meta.ok_or(bad)?, body))
 }
 pub fn meta(bytes: &[u8]) -> Result<Meta, String> {
     split(bytes).map(|s| s.0)
@@ -119,6 +123,7 @@ pub fn unpack(defs: &Defs, bytes: &[u8]) -> Result<(Meta, World), String> {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Settings {
     /// 0 chooses by the size of the screen.
     pub scale: i32,
@@ -149,6 +154,7 @@ impl Default for Settings {
     }
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Profile {
     /// Missions won.
     pub done: BTreeSet<String>,
@@ -159,7 +165,13 @@ pub struct Profile {
     pub regard: BTreeMap<String, i32>,
 }
 impl Profile {
+    pub fn write(&self) -> Vec<u8> {
+        [NAMED, &rmp_serde::to_vec_named(self).expect("plain data")].concat()
+    }
     pub fn read(bytes: &[u8]) -> Option<Profile> {
+        if let Some(body) = bytes.strip_prefix(NAMED) {
+            return rmp_serde::from_slice(body).ok();
+        }
         // Older profiles end sooner: first came the language, then the touchpad,
         // the level and two empty lists.
         let since = [Swipe::Auto as u8, Level::Fair as u8, 0, 0];
@@ -189,4 +201,6 @@ impl Profile {
     }
 }
 pub const PROFILE: &str = "profile";
+/// Begins a profile whose fields have names.
+const NAMED: &[u8] = b"sufet profile\n";
 pub const AUTOSAVE: &str = "Autosave";

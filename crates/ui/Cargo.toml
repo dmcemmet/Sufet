@@ -14,5 +14,6 @@ kit.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 postcard.workspace = true
+rmp-serde.workspace = true
 zstd.workspace = true
 sys-locale.workspace = true

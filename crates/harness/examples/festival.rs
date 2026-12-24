@@ -123,5 +123,5 @@ fn main() {
     w.city.ships = 2;
     w.city.galleys = 1;
     println!("square at {:?}, ferry at {:?}", at(16, 13), at(26, 10));
-    std::fs::write(std::env::args().nth(1).unwrap(), w.save()).unwrap();
+    std::fs::write(std::env::args().nth(1).unwrap(), w.save(&defs)).unwrap();
 }

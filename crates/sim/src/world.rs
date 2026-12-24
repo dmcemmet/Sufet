@@ -24,7 +24,9 @@ pub struct House {
     /// Settlers walking here now.
     pub incoming: i32,
     /// Days until each service is forgotten.
+    #[serde(with = "crate::saves::list")]
     pub services: [u8; Service::N],
+    #[serde(with = "crate::saves::list")]
     pub stock: Goods,
     /// Fractions of a unit eaten or used, in 1/192.
     pub eaten: i32,
@@ -80,10 +82,14 @@ pub struct Building {
     pub burning: u8,
     pub fire: i32,
     pub damage: i32,
+    #[serde(with = "crate::saves::list")]
     pub stock: Goods,
     /// Units on their way here, and units promised to someone on their way.
+    #[serde(with = "crate::saves::list")]
     pub incoming: Goods,
+    #[serde(with = "crate::saves::list")]
     pub promised: Goods,
+    #[serde(with = "crate::saves::list")]
     pub orders: [Order; Good::N],
     /// Shut by the governor: it has no posts and does no work.
     pub closed: bool,
@@ -168,6 +174,7 @@ pub struct City {
     pub money: i32,
     pub tax_rate: i32,
     pub mood: i32,
+    #[serde(with = "crate::saves::list")]
     pub causes: [i32; MoodCause::N],
     /// What the kings think of the governor, 0 to 100.
     pub favour: i32,
@@ -180,8 +187,10 @@ pub struct City {
     pub priorities: Vec<Sector>,
     /// Shekels a year for ten workers.
     pub wage: i32,
+    #[serde(with = "crate::saves::list")]
     pub trade: [Trade; Good::N],
     /// Units: exports keep this much back, imports stop at this much.
+    #[serde(with = "crate::saves::list")]
     pub level: Goods,
     pub routes: Vec<Route>,
     /// The city's own ships that wait for a route.
@@ -189,7 +198,9 @@ pub struct City {
     /// The most people the city has ever had.
     pub peak: i32,
     /// What each god thinks of the city, 0 to 100, and whether that is enough.
+    #[serde(with = "crate::saves::list")]
     pub devotion: [i32; God::N],
+    #[serde(with = "crate::saves::list")]
     pub blessed_by: [bool; God::N],
     pub feast_after: u64,
     pub feast_until: u64,
@@ -232,10 +243,15 @@ pub struct City {
     pub wage_part: i32,
     pub debt_months: u8,
     pub history: Vec<Month>,
+    #[serde(with = "crate::saves::list")]
     pub made: Goods,
+    #[serde(with = "crate::saves::list")]
     pub used: Goods,
+    #[serde(with = "crate::saves::list")]
     pub imported: Goods,
+    #[serde(with = "crate::saves::list")]
     pub exported: Goods,
+    #[serde(with = "crate::saves::list")]
     pub lost: Goods,
     pub arrived: i32,
     pub left: i32,
@@ -244,6 +260,29 @@ pub struct City {
 }
 
 impl City {
+    /// How each nation stands to a city that nobody has heard of yet.
+    pub(crate) fn strangers(defs: &Defs, scenario: &Scenario) -> (Vec<Relation>, Vec<Route>) {
+        let relations = defs
+            .partners
+            .iter()
+            .map(|p| {
+                let stance = scenario.stances.iter().find(|s| s.0 == p.id).map_or(p.stance, |s| s.1);
+                let regard = if stance == Stance::Rival { 35 } else { 50 };
+                Relation {
+                    stance,
+                    regard,
+                    gifts: 0,
+                    ask_after: 0,
+                    owed: 0,
+                    beaten: 0,
+                    hurt: 0,
+                    revolt: false,
+                    provoked: false,
+                }
+            })
+            .collect();
+        (relations, defs.partners.iter().map(|p| Route { open: p.cost == 0, ..Default::default() }).collect())
+    }
     /// Enter a change of the treasury in both ledgers.
     pub(crate) fn book(&mut self, f: impl Fn(&mut Ledger)) {
         f(&mut self.this_year);
@@ -541,25 +580,7 @@ pub struct World {
 impl World {
     pub fn new(defs: &Defs, scenario: Scenario, map: TileMap, seed: u64) -> World {
         let start_money = if scenario.money > 0 { scenario.money } else { defs.rules.start_money };
-        let relations = defs
-            .partners
-            .iter()
-            .map(|p| {
-                let stance = scenario.stances.iter().find(|s| s.0 == p.id).map_or(p.stance, |s| s.1);
-                let regard = if stance == Stance::Rival { 35 } else { 50 };
-                Relation {
-                    stance,
-                    regard,
-                    gifts: 0,
-                    ask_after: 0,
-                    owed: 0,
-                    beaten: 0,
-                    hurt: 0,
-                    revolt: false,
-                    provoked: false,
-                }
-            })
-            .collect();
+        let (relations, routes) = City::strangers(defs, &scenario);
         let mut w = World {
             tick: 0,
             rng: Rng::new(seed),
@@ -580,7 +601,7 @@ impl World {
                 wage: defs.rules.wage,
                 trade: [Trade::None; Good::N],
                 level: [200; Good::N],
-                routes: defs.partners.iter().map(|p| Route { open: p.cost == 0, ..Default::default() }).collect(),
+                routes,
                 ships: 0,
                 peak: 0,
                 devotion: [0; God::N],
@@ -817,19 +838,6 @@ impl World {
         let Some(start) = footprint(b.at, b.size).find(|p| self.map.is_crossing(*p)) else { return vec![] };
         let flood = self.map.flood(start, false, |p| self.map.is_crossing(p));
         (0..self.map.terrain.len()).map(|i| self.map.at(i)).filter(|p| flood.dist(&self.map, *p).is_some()).collect()
-    }
-
-    pub fn save(&self) -> Vec<u8> {
-        postcard::to_stdvec(self).expect("world always serialises")
-    }
-    pub fn load(defs: &Defs, bytes: &[u8]) -> Result<World, String> {
-        let older = || postcard::from_bytes(&[bytes, &[0]].concat());
-        let mut w: World = postcard::from_bytes(bytes).or_else(|_| older()).map_err(|e| e.to_string())?;
-        w.rebuild(defs);
-        Ok(w)
-    }
-    pub fn hash(&self) -> u64 {
-        xxhash_rust::xxh3::xxh3_64(&self.save())
     }
 
     pub fn house_desire(&self, b: &Building) -> i32 {
