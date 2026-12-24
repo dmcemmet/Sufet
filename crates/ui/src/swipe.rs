@@ -36,11 +36,20 @@ pub(crate) struct Hand {
     pinch: f32,
     /// Parts of a pixel.
     rest: (f32, f32),
+    /// Parts of a unit of a page that scrolls.
+    roll: f32,
 }
 
 impl Game {
     /// Scrolling, in lines or in exact pixels. Positive moves the picture right and down.
     pub(crate) fn scrolled(&mut self, x: f32, y: f32, exact: bool) {
+        let k = self.scale();
+        let at = (self.mouse.0 / k, self.mouse.1 / k);
+        let by = self.hand.roll - y * if exact { 1.0 / k as f32 } else { LINE };
+        if self.rolls.wheel(at, by.trunc() as i32) {
+            self.hand.roll = by.fract();
+            return;
+        }
         if self.screen != Screen::City || self.dialog.is_some() || self.page.is_some() {
             return;
         }

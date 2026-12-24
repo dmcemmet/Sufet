@@ -8,7 +8,6 @@ mod game;
 mod info;
 mod input;
 mod menus;
-mod pen;
 mod realm;
 pub mod save;
 mod side;
@@ -16,6 +15,13 @@ mod swipe;
 mod ventures;
 
 pub use game::*;
-pub use pen::*;
+pub(crate) use kit::{
+    BLUE, CREAM, FADED, GOLD, GREEN, INK, RED, Sheet, bar, button, col, fact, grid, line, mark, paint, picture, row,
+    scroll, sign, slot, space, spring, stepper, table, words,
+};
+pub use kit::{Roll, Rolls};
+pub type Pen<'a> = kit::Pen<'a, Act>;
+pub type Hit = kit::Hit<Act>;
+pub(crate) type Node<'a> = kit::Node<'a, Act>;
 pub use save::{Folder, Host, Memory};
 pub use swipe::Swipe;

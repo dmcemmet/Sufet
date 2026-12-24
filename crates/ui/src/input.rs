@@ -50,7 +50,9 @@ impl Game {
             Input::Resize(w, h) => self.size = (w.max(320), h.max(240)),
             Input::Move(x, y) => {
                 self.mouse = (x, y);
-                if let Some((px, py, _)) = self.pan
+                let k = self.scale();
+                if self.rolls.drag((x / k, y / k)) {
+                } else if let Some((px, py, _)) = self.pan
                     && let Some(w) = &self.world
                 {
                     if (x - px).abs() + (y - py).abs() > 0 {
@@ -65,7 +67,8 @@ impl Game {
                 self.left_down = true;
                 let k = self.scale();
                 let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
-                if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
+                if self.rolls.grab((x, y)) {
+                } else if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
                     if matches!(h.act, Act::Minimap) {
                         self.on_minimap = true;
                         self.jump();
@@ -76,7 +79,7 @@ impl Game {
             }
             Input::Up(Button::Left) => {
                 self.left_down = false;
-                if std::mem::take(&mut self.on_minimap) {
+                if self.rolls.drop() || std::mem::take(&mut self.on_minimap) {
                     return;
                 }
                 let k = self.scale();
@@ -129,6 +132,7 @@ impl Game {
     /// The window lost the keyboard: let go of everything.
     pub fn release(&mut self) {
         self.held.clear();
+        self.rolls.drop();
         (self.pan, self.drag, self.left_down, self.on_minimap) = (None, None, false, false);
     }
 

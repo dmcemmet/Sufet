@@ -1,0 +1,5 @@
+[
+    (name: "Hut of reeds",    people: 6,  desirability: -99, tax: 0,  fire: 6, water: 0, foods: 0),
+    (name: "House of mud",    people: 12, desirability: -10, tax: 6,  fire: 4, water: 1, foods: 1),
+    (name: "House of a scribe", people: 18, desirability: 1, tax: 20, fire: 3, water: 1, foods: 1, services: [faith], goods: [pottery]),
+]

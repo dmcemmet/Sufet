@@ -1,6 +1,7 @@
 //! The state around a city, what input does to it, and the order of drawing.
 use crate::save::*;
 use crate::*;
+use data::Pack;
 use data::mapgen::{Land, Plan};
 use scene::*;
 use sim::*;
@@ -61,8 +62,9 @@ pub enum Tool {
 }
 
 /// Everything a control can do.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub enum Act {
+    #[default]
     Nothing,
     /// Closer to the middle of the view, or farther away.
     Zoom(i32),
@@ -176,9 +178,9 @@ pub struct Wish {
 
 pub struct Game {
     pub defs: Defs,
+    pub pack: Pack,
     pub assets: Arc<Assets>,
     pub host: Box<dyn Host>,
-    pub scenarios: Vec<Scenario>,
     pub profile: Profile,
     pub world: Option<World>,
     /// The living town behind the menus.
@@ -208,6 +210,8 @@ pub struct Game {
     pub speed: usize,
     pub messages: Vec<Message>,
     pub hits: Vec<Hit>,
+    /// What scrolls on the pages, and how far it is.
+    pub rolls: Rolls,
     pub cues: Vec<Cue>,
     pub saves: Vec<(String, Meta)>,
     pub brief: String,
@@ -251,17 +255,21 @@ pub use words::number;
 
 impl Game {
     pub fn new(assets: Arc<Assets>, host: Box<dyn Host>) -> Result<Game, String> {
-        let defs = data::defs()?;
-        let backdrop = data::demo_town(&defs);
+        let pack = Pack::ours()?;
+        let backdrop = data::demo_town(&pack.defs);
+        Ok(Game::of(pack, backdrop, assets, host))
+    }
+    /// Another game than ours, with this city behind its menus.
+    pub fn of(pack: Pack, backdrop: World, assets: Arc<Assets>, host: Box<dyn Host>) -> Game {
         let profile = host.read(PROFILE).and_then(|b| Profile::read(&b)).unwrap_or_else(|| {
             let mut fresh = Profile::default();
             fresh.settings.language = host.language();
             fresh
         });
         words::speak(profile.settings.language);
-        Ok(Game {
-            scenarios: data::scenarios()?,
-            defs,
+        Game {
+            defs: pack.defs.clone(),
+            pack,
             assets,
             host,
             profile,
@@ -288,6 +296,7 @@ impl Game {
             speed: 1,
             messages: vec![],
             hits: vec![],
+            rolls: Rolls::default(),
             cues: vec![],
             saves: vec![],
             brief: String::new(),
@@ -308,7 +317,7 @@ impl Game {
             on_minimap: false,
             held: BTreeSet::new(),
             acc: 0.0,
-        })
+        }
     }
 
     pub fn scale(&self) -> i32 {
@@ -590,7 +599,7 @@ impl Game {
     /// Enter a scenario.
     pub fn start(&mut self, id: &str) -> Result<(), String> {
         self.saved = 0;
-        let mut w = data::start(&self.defs, id, 7 + self.time as u64)?;
+        let mut w = self.pack.start(id, 7 + self.time as u64)?;
         self.profile.bequeath(&self.defs, &mut w);
         self.set_level(&mut w);
         self.enter(w);
@@ -750,7 +759,7 @@ impl Game {
                 self.wish = w;
                 self.survey();
             }
-            Act::Settle => match data::free(&self.defs, self.wish.plan, self.wish.money, self.wish.lively) {
+            Act::Settle => match self.pack.free(self.wish.plan, self.wish.money, self.wish.lively) {
                 Ok(mut w) => {
                     self.voyage = false;
                     self.set_level(&mut w);
@@ -802,6 +811,9 @@ impl Game {
                 }
                 self.world = None;
                 self.dialog = None;
+                // Nothing of the city stays open behind the menus.
+                (self.page, self.shelf, self.tool, self.views) = (None, None, None, false);
+                (self.selected, self.walker, self.overlay) = (None, None, Overlay::None);
                 self.screen = if self.voyage { Screen::Chart } else { Screen::Menu };
             }
             Act::Quit => self.quit = true,

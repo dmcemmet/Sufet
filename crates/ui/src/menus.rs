@@ -1,10 +1,11 @@
 //! The main menu, the campaign chart, briefings and dialogs.
+use crate::advisors::*;
 use crate::campaign::*;
 use crate::save::Settings;
 use crate::*;
 use data::mapgen::{Land, Plan};
 use scene::*;
-use sim::TICKS_PER_YEAR;
+use sim::{TICKS_PER_YEAR, World};
 use words::{Lang, t, tr};
 
 /// Some other place: a walk through the plans that looks like chance.
@@ -20,6 +21,10 @@ const SIZES: [(&str, usize); 6] =
 const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Fair", 6000), ("Rich", 15000)];
 
 const CREDITS: &str = "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, Metamorphous, by James Grieshaber, and Gabriela, by Eduardo Tunni.\n\nFree software under the MIT licence.";
+
+fn part<'a>(title: &str, cols: usize, items: Vec<Node<'a>>) -> Node<'a> {
+    col(vec![head(title), grid(cols, items).gap(4).grow(1)]).gap(2)
+}
 
 impl Game {
     fn dim(&self, pen: &mut Pen, a: u8) {
@@ -171,409 +176,293 @@ impl Game {
         };
         let foot = (oy + ch + 24).min(sh - 40);
         pen.p.text_mid(Style::Bold, sw / 2 - 70, foot + 4, CREAM, text);
-        pen.button(
-            rect(ox + cw - 126, foot, 140, 30),
-            "Main menu",
-            Act::Go(Screen::Menu),
-            "chart:back",
-            "",
-            false,
-            true,
-        );
+        button("Main menu", Act::Go(Screen::Menu), "chart:back").put(pen, rect(ox + cw - 126, foot, 140, 30));
+    }
+
+    fn whole(&self) -> Rect {
+        let (w, h) = self.units();
+        rect(0, 0, w, h)
     }
 
     /// Choose the land for a free city.
     pub(crate) fn draw_free(&self, pen: &mut Pen) {
-        let (sw, sh) = self.units();
         self.dim(pen, 130);
-        let r = rect((sw - 860) / 2, (sh - 660) / 2, 860, 660);
-        pen.panel(r, "Free play");
         let w = self.wish;
-        let x = r.x + 28;
-        let mut y = r.y + 66;
-        pen.p.text(Style::Head, x, y, INK, "The land");
-        y += 28;
         let shape = |plan: Plan| Act::Shape(Wish { plan, ..w });
-        for (i, land) in Land::ALL.into_iter().enumerate() {
-            let b = rect(x + i as i32 % 2 * 170, y + i as i32 / 2 * 36, 162, 32);
-            pen.button(
-                b,
-                land.label(),
-                shape(Plan { land, ..w.plan }),
-                &format!("land{i}"),
-                land.text(),
-                w.plan.land == land,
-                true,
-            );
-        }
-        y += 118;
-        pen.p.text(Style::Head, x, y, INK, "Its size");
-        y += 28;
-        for (i, (name, size)) in SIZES.into_iter().enumerate() {
-            let tip = t!("{size} × {size} tiles", size);
-            pen.button(
-                rect(x + i as i32 % 3 * 112, y + i as i32 / 3 * 36, 108, 32),
-                name,
-                shape(Plan { size, ..w.plan }),
-                &format!("size{i}"),
-                &tip,
-                w.plan.size == size,
-                true,
-            );
-        }
-        y += 84;
-        pen.p.text(Style::Head, x, y, INK, "Silver in hand");
-        y += 28;
-        for (i, (name, money)) in PURSES.into_iter().enumerate() {
-            let act = Act::Shape(Wish { money, ..w });
-            pen.button(
-                rect(x + i as i32 * 112, y, 108, 32),
-                name,
-                act,
-                &format!("purse{i}"),
-                &t!("{n} {n|shekel|shekels}", n = money),
-                w.money == money,
-                true,
-            );
-        }
-        y += 48;
-        pen.p.text(Style::Head, x, y, INK, "The map");
-        let less = shape(Plan { seed: (w.plan.seed + 9997) % 9999 + 1, ..w.plan });
-        let more = shape(Plan { seed: w.plan.seed % 9999 + 1, ..w.plan });
-        pen.stepper(x + 112, y - 2, 220, &t!("Number {n}", n = w.plan.seed.to_string()), less, more, "seed");
-        pen.button(
-            rect(r.x + 520, r.y + 424, 200, 34),
-            "Surprise me",
-            shape(chance(w.plan)),
-            "surprise",
-            "Another land, of any size, somewhere on this sea",
-            false,
-            true,
-        );
-        y += 38;
-        pen.p.text(Style::Head, x, y, INK, "The neighbours");
-        y += 28;
-        for (i, (name, lively, tip)) in [
+        let lands = Land::ALL.into_iter().enumerate().map(|(i, land)| {
+            button(land.label(), shape(Plan { land, ..w.plan }), format!("land{i}"))
+                .tip(land.text())
+                .on(w.plan.land == land)
+                .tall(32)
+        });
+        let sizes = SIZES.into_iter().enumerate().map(|(i, (name, size))| {
+            button(name, shape(Plan { size, ..w.plan }), format!("size{i}"))
+                .tip(t!("{size} × {size} tiles", size))
+                .on(w.plan.size == size)
+                .tall(32)
+        });
+        let purses = PURSES.into_iter().enumerate().map(|(i, (name, money))| {
+            button(name, Act::Shape(Wish { money, ..w }), format!("purse{i}"))
+                .tip(t!("{n} {n|shekel|shekels}", n = money))
+                .on(w.money == money)
+                .tall(32)
+        });
+        let moods = [
             ("Quiet", false, "They trade, and leave you alone unless you wrong them"),
             ("Lively", true, "They ask for help, and rivals who dislike you come with an army"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            let act = Act::Shape(Wish { lively, ..w });
-            pen.button(
-                rect(x + i as i32 * 112, y, 108, 32),
-                name,
-                act,
-                &format!("lively{i}"),
-                tip,
-                w.lively == lively,
-                true,
-            );
-        }
-        y += 48;
-        pen.p.text(Style::Head, x, y, INK, "Difficulty");
-        self.level_row(pen, x, y + 28, 80);
-        let m = rect(r.x + 410, r.y + 84, 420, 210);
-        if let Some(t) = &self.sketch {
-            self.draw_land(pen, m, t, |_| None);
-        }
-        pen.p.paragraph(Style::Body, m.x, m.y + m.h + 20, m.w, INK, w.plan.land.text());
-        pen.p.paragraph(
-            Style::Small,
-            m.x,
-            m.y + m.h + 66,
-            m.w,
-            FADED,
-            "There are no goals, and no king to please. The same land, size and number always give the same map.",
-        );
-        let by = r.y + r.h - 54;
-        pen.button(rect(x, by, 140, 34), "Back", Act::Back, "free:back", "", false, true);
-        pen.button(rect(r.x + r.w - 228, by, 200, 34), "Found the city", Act::Settle, "free:start", "", false, true);
+        ];
+        let moods = moods.into_iter().enumerate().map(|(i, (name, lively, tip))| {
+            button(name, Act::Shape(Wish { lively, ..w }), format!("lively{i}"))
+                .tip(tip)
+                .on(w.lively == lively)
+                .tall(32)
+        });
+        let less = shape(Plan { seed: (w.plan.seed + 9997) % 9999 + 1, ..w.plan });
+        let more = shape(Plan { seed: w.plan.seed % 9999 + 1, ..w.plan });
+        let number = stepper(t!("Number {n}", n = w.plan.seed.to_string()), less, more, "seed").wide(200);
+        let choices = col(vec![
+            part("The land", 2, lands.collect()),
+            part("Its size", 3, sizes.collect()),
+            part("Silver in hand", 3, purses.collect()),
+            row(vec![head("The map"), spring(), number]),
+            part("The neighbours", 3, moods.collect()),
+            col(vec![head("Difficulty"), self.levels()]).gap(2),
+        ])
+        .gap(10);
+        let map = paint(420, 222, |pen, r| {
+            if let Some(t) = &self.sketch {
+                self.draw_land(pen, rect(r.x + (r.w - 408) / 2, r.y + 6, 408, 204), t, |_| None);
+            }
+        });
+        let surprise = button("Surprise me", shape(chance(w.plan)), "surprise")
+            .tip("Another land, of any size, somewhere on this sea")
+            .tall(34);
+        let about = col(vec![
+            map,
+            words(Style::Body, INK, w.plan.land.text()),
+            words(
+                Style::Small,
+                FADED,
+                "There are no goals, and no king to please. The same land, size and number always give the same map.",
+            ),
+            row(vec![spring(), surprise.wide(200), spring()]),
+        ])
+        .gap(12);
+        let sheet = Sheet {
+            title: "Free play".into(),
+            wide: 860,
+            tall: 0,
+            body: row(vec![choices.grow(1), about.wide(420)]).gap(32).top(),
+            foot: vec![
+                button("Back", Act::Back, "free:back").wide(140).tall(34),
+                spring(),
+                button("Found the city", Act::Settle, "free:start").wide(200).tall(34),
+            ],
+        };
+        sheet.put(pen, self.whole());
     }
 
     pub(crate) fn draw_briefing(&self, pen: &mut Pen) {
-        let (sw, sh) = self.units();
         self.dim(pen, 130);
-        let Some(s) = self.scenarios.iter().find(|s| s.id == self.brief) else { return };
-        let lines = pen.p.wrap(Style::Body, 604, &s.briefing).len() as i32;
-        let half = (s.goals.len() as i32 + 1) / 2;
-        let h = 226 + lines * Style::Body.line() + if half > 0 { 36 + half * 24 } else { 0 };
-        let r = rect((sw - 660) / 2, (sh - h) / 2, 660, h);
-        pen.panel(r, &s.name);
-        let x = r.x + 28;
-        let mut y = r.y + 58;
-        pen.p.text_mid(Style::Bold, r.x + r.w / 2, y, FADED, &t!("{year} BCE", year = s.year.to_string()));
-        y += 28;
-        y += pen.p.paragraph(Style::Body, x, y, 604, INK, &s.briefing) + 12;
-        if half > 0 {
-            pen.p.text(Style::Head, x, y, INK, "Your charge");
-            y += 28;
-            for (i, g) in s.goals.iter().enumerate() {
-                let (cx, cy) = (x + (i as i32 % 2) * 310, y + i as i32 / 2 * 24);
-                pen.row(cx, cy, 290, &g.text, &number(g.want), RED);
-            }
+        let Some(s) = self.pack.scenarios.iter().find(|s| s.id == self.brief) else { return };
+        let mut parts = vec![
+            line(Style::Bold, FADED, t!("{year} BCE", year = s.year.to_string())).mid(),
+            words(Style::Body, INK, &s.briefing),
+        ];
+        if !s.goals.is_empty() {
+            let goals = s.goals.iter().map(|g| fact(&g.text, number(g.want), RED)).collect();
+            parts.push(col(vec![head("Your charge"), grid(2, goals).gap(28).grow(1)]));
         }
-        let by = r.y + r.h - 54;
-        pen.p.text(Style::Head, x, by - 44, INK, "Difficulty");
-        self.level_row(pen, x + 208, by - 48, 96);
-        pen.button(rect(x, by, 140, 34), "Back", Act::Back, "brief:back", "", false, true);
-        pen.button(rect(r.x + r.w - 28 - 200, by, 200, 34), "To the city", Act::Start, "brief:start", "", false, true);
+        parts.push(row(vec![head("Difficulty"), spring(), self.levels()]));
+        let sheet = Sheet {
+            title: s.name.clone(),
+            wide: 660,
+            tall: 0,
+            body: col(parts).gap(12),
+            foot: vec![
+                button("Back", Act::Back, "brief:back").wide(140).tall(34),
+                spring(),
+                button("To the city", Act::Start, "brief:start").wide(200).tall(34),
+            ],
+        };
+        sheet.put(pen, self.whole());
+    }
+
+    fn pause<'a>(&self) -> Node<'a> {
+        let again = Act::Brief(self.world.as_ref().map_or(String::new(), |w| w.scenario.id.clone()));
+        let items = [
+            ("Return to the city", Act::PlayOn, "pause:resume", ""),
+            ("Save", Act::Dialog(Dialog::Save), "pause:save", ""),
+            ("Load", Act::Dialog(Dialog::Load), "pause:load", ""),
+            ("Options", Act::Dialog(Dialog::Options), "pause:options", ""),
+            ("Begin again", again, "pause:again", ""),
+            ("Leave the city", Act::LeaveCity, "pause:leave", "The game also saves by itself each New Year."),
+        ];
+        col(items.map(|(name, act, key, tip)| button(name, act, key).tip(tip).tall(36)).into()).gap(6).pad(12, 0)
+    }
+
+    fn files<'a>(&self, saving: bool) -> Node<'a> {
+        let mut parts = vec![];
+        if saving {
+            let name = self.fresh_name();
+            parts.push(button(t!("New save: {name}", name), Act::SaveAs(name.clone()), "save:new").tall(34));
+        }
+        if self.saves.is_empty() {
+            parts.push(line(Style::Body, FADED, "There are no saved cities yet.").mid().tall(60));
+        }
+        for (i, (file, m)) in self.saves.iter().enumerate() {
+            let name = file.trim_end_matches(".sufet");
+            let text = t!(
+                "{city}, {date} · People: {people} · Shekels: {money}",
+                city = m.city,
+                date = m.date,
+                people = m.people,
+                money = m.money
+            );
+            let (act, tip) = if saving {
+                (Act::SaveAs(name.into()), "Overwrite this save")
+            } else {
+                (Act::LoadFrom(file.clone()), "")
+            };
+            let about = col(vec![line(Style::Bold, INK, name), line(Style::Small, FADED, text)]).gap(0);
+            let delete = sign("close", Act::Delete(file.clone()), format!("delete{i}")).tip("Delete this save");
+            parts.push(row(vec![
+                about.pad(12, 3).face("slot").press(act, format!("slot{i}"), tip).grow(1),
+                delete.wide(34).tall(32),
+            ]));
+        }
+        col(parts)
+    }
+
+    fn options<'a>(&self) -> Node<'a> {
+        let s = &self.profile.settings;
+        let with = |f: &dyn Fn(&mut Settings)| {
+            let mut n = s.clone();
+            f(&mut n);
+            Act::Set(n)
+        };
+        let volume = |v: i32, key: &str, set: &dyn Fn(&mut Settings, i32)| {
+            let to = |d: i32| with(&|n| set(n, (v + d).clamp(0, 10)));
+            row(vec![stepper(v.to_string(), to(-1), to(1), &format!("opt:{key}")).wide(200)])
+        };
+        let scales = ["Auto", "Small", "Large"].into_iter().enumerate().map(|(i, name)| {
+            button(name, with(&|n| n.scale = i as i32), format!("opt:scale{i}"))
+                .tip("Large needs a screen of at least 2048 × 1400.")
+                .on(s.scale == i as i32)
+        });
+        let langs = Lang::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(i, l)| button(l.name(), with(&|n| n.language = l), format!("opt:lang{i}")).on(s.language == l));
+        let swipes = [
+            (
+                Swipe::Auto,
+                "Auto",
+                "Two fingers move the view, and a wheel zooms. Some touchpads look like a wheel to the game: then choose Move.",
+            ),
+            (Swipe::Move, "Move", "Scrolling always moves the view. Hold Ctrl to zoom."),
+            (Swipe::Zoom, "Zoom", "Scrolling always zooms"),
+        ];
+        let swipes = swipes.into_iter().enumerate().map(|(i, (k, name, tip))| {
+            button(name, with(&|n| n.swipe = k), format!("opt:swipe{i}")).tip(tip).on(s.swipe == k)
+        });
+        let toggle =
+            |on: bool, act: Act, key: &str| row(vec![button(if on { "Yes" } else { "No" }, act, key).on(on).wide(80)]);
+        let choices = |v: Vec<Node<'a>>| grid(4, v).gap(4);
+        let rows: Vec<(&str, Node)> = vec![
+            ("Music", volume(s.music, "music", &|n, v| n.music = v)),
+            ("Sounds", volume(s.sound, "sound", &|n, v| n.sound = v)),
+            ("Size of the interface", choices(scales.collect())),
+            ("Language", choices(langs.collect())),
+            ("Difficulty", self.levels()),
+            ("Touchpad and wheel", choices(swipes.collect())),
+            ("Full screen", toggle(s.fullscreen, with(&|n| n.fullscreen = !n.fullscreen), "opt:full")),
+            (
+                "Scroll at the screen's edge",
+                toggle(s.edge_scroll, with(&|n| n.edge_scroll = !n.edge_scroll), "opt:edge"),
+            ),
+            ("Save every New Year", toggle(s.autosave, with(&|n| n.autosave = !n.autosave), "opt:auto")),
+        ];
+        let one = |(name, control)| row(vec![line(Style::Bold, INK, name), control]).pad(0, 5);
+        table(rows.into_iter().map(one).collect()).gap(24)
+    }
+
+    /// The end of a mission, for better or worse.
+    fn ending<'a>(&self, w: &World, won: bool) -> Node<'a> {
+        let text = if !won && w.city.favour <= 0 {
+            "You have disappointed too many, too often. A messenger has come with a new governor behind him."
+        } else if !won {
+            "A year of debt has ended the king's patience. Another will govern here."
+        } else {
+            match w.scenario.id.as_str() {
+                "byblos" => {
+                    "Smoke rises from the hearths of Gebal again. When the next envoy comes from Egypt, he will find the harbour busy and the price fixed."
+                }
+                "sarepta" => {
+                    "The kilns of Sarepta burn day and night, and jars with your potters' marks are drying on every shore from here to the pillars of Melqart."
+                }
+                "arwad" => {
+                    "The Assyrian has his silver and his jars, and has gone home. Arwad keeps its walls, its ships and its name."
+                }
+                "kition" => {
+                    "Kition sends oil to Tyre and keeps the best for itself. The temple on the old ruins will be used for five hundred years."
+                }
+                "sidon" => {
+                    "Water runs through the terraces of Eshmun, and the merchants of the whole sea count out coins with a galley of Sidon on them."
+                }
+                "carthage" => {
+                    "The New City has outgrown the oxhide many times over. In years to come Tyre will be glad to call it daughter."
+                }
+                _ => "The city has become all it was meant to be.",
+            }
+        };
+        let sums = t!(
+            "People: {people} · Shekels: {money} · Years: {years}",
+            people = w.city.people,
+            money = w.city.money,
+            years = w.tick / TICKS_PER_YEAR
+        );
+        let mut parts = vec![words(Style::Body, INK, text), words(Style::Bold, FADED, sums)];
+        if won {
+            let level = t!("Difficulty: {level}", level = tr(w.city.easiest.label()));
+            parts.extend([line(Style::Small, FADED, level), self.score(w)]);
+        }
+        col(parts).gap(8)
     }
 
     pub(crate) fn draw_dialog(&self, pen: &mut Pen, d: Dialog) {
-        let (sw, sh) = self.units();
         self.dim(pen, 110);
-        pen.block(rect(0, 0, sw + 1, sh + 1));
-        let centre = |w: i32, h: i32| rect((sw - w) / 2, (sh - h) / 2, w, h);
-        match d {
-            Dialog::Pause => {
-                let r = centre(320, 344);
-                pen.panel(r, "Menu");
-                let items = [
-                    ("Return to the city", Act::PlayOn, "pause:resume"),
-                    ("Save", Act::Dialog(Dialog::Save), "pause:save"),
-                    ("Load", Act::Dialog(Dialog::Load), "pause:load"),
-                    ("Options", Act::Dialog(Dialog::Options), "pause:options"),
-                    (
-                        "Begin again",
-                        Act::Brief(self.world.as_ref().map_or(String::new(), |w| w.scenario.id.clone())),
-                        "pause:again",
-                    ),
-                    ("Leave the city", Act::LeaveCity, "pause:leave"),
-                ];
-                for (i, (t, a, k)) in items.into_iter().enumerate() {
-                    let tip = if i == 5 { "The game also saves by itself each New Year." } else { "" };
-                    pen.button(rect(r.x + 40, r.y + 62 + i as i32 * 42, 240, 36), t, a, k, tip, false, true);
-                }
-            }
-            Dialog::Save | Dialog::Load => {
-                let saving = d == Dialog::Save;
-                let r = centre(620, 480);
-                pen.panel(r, if saving { "Save the city" } else { "Load a city" });
-                let mut y = r.y + 62;
-                if saving {
-                    let name = self.fresh_name();
-                    pen.button(
-                        rect(r.x + 28, y, r.w - 56, 34),
-                        &t!("New save: {name}", name),
-                        Act::SaveAs(name.clone()),
-                        "save:new",
-                        "",
-                        false,
-                        true,
-                    );
-                    y += 44;
-                }
-                if self.saves.is_empty() {
-                    pen.p.text_mid(Style::Body, r.x + r.w / 2, y + 20, FADED, "There are no saved cities yet.");
-                }
-                let rows = (r.y + r.h - 64 - y) / 44;
-                for (i, (file, m)) in self.saves.iter().take(rows as usize).enumerate() {
-                    let name = file.trim_end_matches(".sufet");
-                    let b = rect(r.x + 28, y, r.w - 100, 40);
-                    pen.p.frame(if pen.over(b) { "slot_on" } else { "slot" }, b);
-                    pen.p.text(Style::Bold, b.x + 12, b.y + 3, INK, name);
-                    let line = t!(
-                        "{city}, {date} · People: {people} · Shekels: {money}",
-                        city = m.city,
-                        date = m.date,
-                        people = m.people,
-                        money = m.money
-                    );
-                    pen.p.text(Style::Small, b.x + 12, b.y + 21, FADED, &line);
-                    let (act, tip) = if saving {
-                        (Act::SaveAs(name.into()), "Overwrite this save")
-                    } else {
-                        (Act::LoadFrom(file.clone()), "")
-                    };
-                    pen.hit(b, act, &format!("slot{i}"), tip);
-                    pen.sign(
-                        rect(b.x + b.w + 8, y + 4, 34, 32),
-                        "close",
-                        Act::Delete(file.clone()),
-                        &format!("delete{i}"),
-                        "Delete this save",
-                        false,
-                    );
-                    y += 44;
-                }
-                pen.button(rect(r.x + 28, r.y + r.h - 54, 140, 34), "Back", Act::Back, "dialog:back", "", false, true);
-            }
-            Dialog::Options => {
-                let r = centre(520, 490);
-                pen.panel(r, "Options");
-                let s = &self.profile.settings;
-                let x = r.x + 40;
-                let mut y = r.y + 66;
-                let with = |f: &dyn Fn(&mut Settings)| {
-                    let mut n = s.clone();
-                    f(&mut n);
-                    Act::Set(n)
-                };
-                for (t, v, key) in [("Music", s.music, "music"), ("Sounds", s.sound, "sound")] {
-                    pen.p.text(Style::Bold, x, y + 2, INK, t);
-                    let set = |d: i32| {
-                        with(&|n| {
-                            let v = if key == "music" { &mut n.music } else { &mut n.sound };
-                            *v = (*v + d).clamp(0, 10);
-                        })
-                    };
-                    let (less, more) = (set(-1), set(1));
-                    pen.stepper(x + 230, y, 200, &v.to_string(), less, more, &format!("opt:{key}"));
-                    y += 38;
-                }
-                pen.p.text(Style::Bold, x, y + 2, INK, "Size of the interface");
-                for (i, t) in ["Auto", "Small", "Large"].into_iter().enumerate() {
-                    pen.button(
-                        rect(x + 230 + i as i32 * 68, y, 64, 26),
-                        t,
-                        with(&|n| n.scale = i as i32),
-                        &format!("opt:scale{i}"),
-                        "Large needs a screen of at least 2048 × 1400.",
-                        s.scale == i as i32,
-                        true,
-                    );
-                }
-                y += 38;
-                pen.p.text(Style::Bold, x, y + 2, INK, "Language");
-                for (i, l) in Lang::ALL.into_iter().enumerate() {
-                    let r = rect(x + 230 + i as i32 * 102, y, 98, 26);
-                    let act = with(&|n| n.language = l);
-                    pen.button(r, l.name(), act, &format!("opt:lang{i}"), "", s.language == l, true);
-                }
-                y += 38;
-                pen.p.text(Style::Bold, x, y + 2, INK, "Difficulty");
-                self.level_row(pen, x + 122, y - 1, 74);
-                y += 38;
-                pen.p.text(Style::Bold, x, y + 2, INK, "Touchpad and wheel");
-                for (i, (k, name, tip)) in [
-                    (Swipe::Auto, "Auto", "Two fingers move the view, and a wheel zooms. Some touchpads look like a wheel to the game: then choose Move."),
-                    (Swipe::Move, "Move", "Scrolling always moves the view. Hold Ctrl to zoom."),
-                    (Swipe::Zoom, "Zoom", "Scrolling always zooms"),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    let at = rect(x + 230 + i as i32 * 68, y, 64, 26);
-                    pen.button(at, name, with(&|n| n.swipe = k), &format!("opt:swipe{i}"), tip, s.swipe == k, true);
-                }
-                y += 38;
-                let mut toggle = |t: &str, on: bool, a: Act, key: &str, tip: &str| {
-                    pen.p.text(Style::Bold, x, y + 2, INK, t);
-                    pen.button(rect(x + 230, y, 80, 26), if on { "Yes" } else { "No" }, a, key, tip, on, true);
-                    y += 38;
-                };
-                toggle("Full screen", s.fullscreen, with(&|n| n.fullscreen = !n.fullscreen), "opt:full", "");
-                toggle(
-                    "Scroll at the screen's edge",
-                    s.edge_scroll,
-                    with(&|n| n.edge_scroll = !n.edge_scroll),
-                    "opt:edge",
-                    "",
-                );
-                toggle("Save every New Year", s.autosave, with(&|n| n.autosave = !n.autosave), "opt:auto", "");
-                pen.button(rect(x, r.y + r.h - 54, 140, 34), "Back", Act::Back, "dialog:back", "", false, true);
-            }
-            Dialog::Credits => {
-                let r = centre(560, 370);
-                pen.panel(r, "About");
-                pen.p.paragraph(Style::Body, r.x + 32, r.y + 66, r.w - 64, INK, CREDITS);
-                pen.button(rect(r.x + 32, r.y + r.h - 54, 140, 34), "Back", Act::Back, "dialog:back", "", false, true);
-            }
+        let all = self.whole();
+        pen.block(rect(0, 0, all.w + 1, all.h + 1));
+        // What lies under the dialog keeps still.
+        pen.rolls.seen.clear();
+        let back = || vec![button("Back", Act::Back, "dialog:back").wide(140).tall(34)];
+        let end = |a: (&str, Act, &str, &str), b: (&str, Act, &str)| {
+            vec![button(a.0, a.1, a.2).tip(a.3).wide(200).tall(36), spring(), button(b.0, b.1, b.2).wide(200).tall(36)]
+        };
+        let (title, wide, tall, body, foot) = match d {
+            Dialog::Pause => ("Menu", 320, 0, self.pause(), vec![]),
+            Dialog::Save => ("Save the city", 620, 480, self.files(true), back()),
+            Dialog::Load => ("Load a city", 620, 480, self.files(false), back()),
+            Dialog::Options => ("Options", 620, 0, self.options(), back()),
+            Dialog::Credits => ("About", 560, 0, words(Style::Body, INK, CREDITS), back()),
             Dialog::Won | Dialog::Lost => {
                 let Some(w) = &self.world else { return };
-                let won = d == Dialog::Won;
-                let r = centre(560, if won { 440 } else { 310 });
-                pen.panel(r, if won { "The city stands" } else { "Dismissed" });
-                let text = if !won && w.city.favour <= 0 {
-                    "You have disappointed too many, too often. A messenger has come with a new governor behind him."
-                } else if !won {
-                    "A year of debt has ended the king's patience. Another will govern here."
+                let foot = if d == Dialog::Won {
+                    end(
+                        ("Stay a while", Act::PlayOn, "won:stay", "Go on building here"),
+                        (if self.voyage { "Sail on" } else { "Main menu" }, Act::LeaveCity, "won:leave"),
+                    )
                 } else {
-                    match w.scenario.id.as_str() {
-                        "byblos" => {
-                            "Smoke rises from the hearths of Gebal again. When the next envoy comes from Egypt, he will find the harbour busy and the price fixed."
-                        }
-                        "sarepta" => {
-                            "The kilns of Sarepta burn day and night, and jars with your potters' marks are drying on every shore from here to the pillars of Melqart."
-                        }
-                        "arwad" => {
-                            "The Assyrian has his silver and his jars, and has gone home. Arwad keeps its walls, its ships and its name."
-                        }
-                        "kition" => {
-                            "Kition sends oil to Tyre and keeps the best for itself. The temple on the old ruins will be used for five hundred years."
-                        }
-                        "sidon" => {
-                            "Water runs through the terraces of Eshmun, and the merchants of the whole sea count out coins with a galley of Sidon on them."
-                        }
-                        "carthage" => {
-                            "The New City has outgrown the oxhide many times over. In years to come Tyre will be glad to call it daughter."
-                        }
-                        _ => "The city has become all it was meant to be.",
-                    }
+                    end(
+                        ("Begin again", Act::Brief(w.scenario.id.clone()), "lost:again", ""),
+                        ("Leave", Act::LeaveCity, "lost:leave"),
+                    )
                 };
-                let mut y = r.y + 66;
-                y += pen.p.paragraph(Style::Body, r.x + 32, y, r.w - 64, INK, text) + 16;
-                let years = w.tick / TICKS_PER_YEAR;
-                pen.p.text(
-                    Style::Bold,
-                    r.x + 32,
-                    y,
-                    FADED,
-                    &t!(
-                        "People: {people} · Shekels: {money} · Years: {years}",
-                        people = w.city.people,
-                        money = w.city.money,
-                        years
-                    ),
-                );
-                if won {
-                    let level = t!("Difficulty: {level}", level = tr(w.city.easiest.label()));
-                    pen.p.text(Style::Small, r.x + 32, y + 22, FADED, &level);
-                    self.score_lines(pen, w, r.x + 32, y + 46, r.w - 64);
-                }
-                let by = r.y + r.h - 56;
-                if won {
-                    pen.button(
-                        rect(r.x + 32, by, 200, 36),
-                        "Stay a while",
-                        Act::PlayOn,
-                        "won:stay",
-                        "Go on building here",
-                        false,
-                        true,
-                    );
-                    pen.button(
-                        rect(r.x + r.w - 232, by, 200, 36),
-                        if self.voyage { "Sail on" } else { "Main menu" },
-                        Act::LeaveCity,
-                        "won:leave",
-                        "",
-                        false,
-                        true,
-                    );
-                } else {
-                    pen.button(
-                        rect(r.x + 32, by, 200, 36),
-                        "Begin again",
-                        Act::Brief(w.scenario.id.clone()),
-                        "lost:again",
-                        "",
-                        false,
-                        true,
-                    );
-                    pen.button(
-                        rect(r.x + r.w - 232, by, 200, 36),
-                        "Leave",
-                        Act::LeaveCity,
-                        "lost:leave",
-                        "",
-                        false,
-                        true,
-                    );
-                }
+                let title = if d == Dialog::Won { "The city stands" } else { "Dismissed" };
+                (title, 560, 0, self.ending(w, d == Dialog::Won), foot)
             }
-        }
+        };
+        Sheet { title: title.into(), wide, tall, body, foot }.put(pen, all);
     }
 }

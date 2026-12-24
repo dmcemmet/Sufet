@@ -71,107 +71,96 @@ const HELP: &[(&str, &str)] = &[
     ),
 ];
 
+/// The colour of a bar that is good, or on its way.
+pub(crate) const FULL: Rgba = [92, 150, 60, 255];
+pub(crate) const PART: Rgba = [206, 150, 50, 255];
+pub(crate) const LOW: Rgba = [200, 90, 50, 255];
+
+pub(crate) fn head<'a>(text: impl Into<String>) -> Node<'a> {
+    line(Style::Head, INK, text).tall(26)
+}
+/// Two columns of equal width.
+pub(crate) fn halves<'a>(left: Vec<Node<'a>>, right: Vec<Node<'a>>) -> Node<'a> {
+    grid(2, vec![col(left), col(right)]).gap(30).grow(1)
+}
+
 impl Game {
+    /// The space left of the sidebar and under the top bar.
+    pub(crate) fn field(&self) -> Rect {
+        let (w, h) = self.units();
+        rect(0, TOP, w - SIDE, h - TOP)
+    }
+
     pub(crate) fn draw_page(&self, pen: &mut Pen, w: &World, page: Page) {
-        let (sw, sh) = self.units();
-        let (pw, ph) = ((sw - SIDE - 24).min(764), (sh - TOP - 24).min(620));
-        let r = rect((sw - SIDE - pw) / 2, TOP + (sh - TOP - ph) / 2, pw, ph);
-        let title = match page {
-            Page::Overview => "Overview",
-            Page::Labour => "Labour",
-            Page::People => "People",
-            Page::Treasury => "Treasury",
-            Page::Trade => "Trade",
-            Page::Routes => "The known world",
-            Page::Voyages => "Voyages and games",
-            Page::Gods => "The gods",
-            Page::Army => "The army",
-            Page::Stores => "Stores",
-            Page::Messages => "Messages",
-            Page::Help => "How a city works",
+        let (title, body) = match page {
+            Page::Overview => ("Overview", self.page_overview(w)),
+            Page::Labour => ("Labour", self.page_labour(w)),
+            Page::People => ("People", self.page_people(w)),
+            Page::Treasury => ("Treasury", self.page_treasury(w)),
+            Page::Trade => ("Trade", self.page_trade(w)),
+            Page::Routes => ("The known world", self.page_routes(w)),
+            Page::Voyages => ("Voyages and games", self.page_voyages(w)),
+            Page::Gods => ("The gods", self.page_gods(w)),
+            Page::Army => ("The army", self.page_army(w)),
+            Page::Stores => ("Stores", self.page_stores(w)),
+            Page::Messages => ("Messages", self.page_messages(w)),
+            Page::Help => ("How a city works", self.page_help()),
         };
-        pen.panel(r, title);
+        let r = Sheet { title: title.into(), wide: 764, tall: 480, body, foot: vec![] }.put(pen, self.field());
         pen.sign(rect(r.x + r.w - 44, r.y + 14, 28, 26), "close", Act::Back, "page:close", "Close (Esc)", false);
-        let b = rect(r.x + 28, r.y + 62, r.w - 56, r.h - 84);
         if matches!(page, Page::Routes | Page::Voyages) {
-            for (i, (p, name, key)) in
-                [(Page::Routes, "Nations", "world:nations"), (Page::Voyages, "Voyages", "world:voyages")]
-                    .into_iter()
-                    .enumerate()
-            {
-                let at = rect(r.x + 28 + i as i32 * 108, r.y + 14, 104, 26);
-                let act = if p == page { Act::Nothing } else { Act::Open(p) };
-                pen.button(at, name, act, key, "", p == page, true);
-            }
-        }
-        match page {
-            Page::Overview => self.page_overview(pen, w, b),
-            Page::Labour => self.page_labour(pen, w, b),
-            Page::People => self.page_people(pen, w, b),
-            Page::Treasury => self.page_treasury(pen, w, b),
-            Page::Trade => self.page_trade(pen, w, b),
-            Page::Routes => self.page_routes(pen, w, b),
-            Page::Voyages => self.page_voyages(pen, w, b),
-            Page::Gods => self.page_gods(pen, w, b),
-            Page::Army => self.page_army(pen, w, b),
-            Page::Stores => self.page_stores(pen, w, b),
-            Page::Messages => self.page_messages(pen, w, b),
-            Page::Help => {
-                let wide = (b.w - 28) / 2;
-                let half = HELP.len().div_ceil(2);
-                for (i, name) in ["The city", "The world"].into_iter().enumerate() {
-                    let r = rect(b.x + i as i32 * 168, b.y, 160, 28);
-                    pen.button(r, name, Act::Leaf(i), &format!("leaf{i}"), "", self.leaf == i, true);
-                }
-                let leaf = HELP.chunks(half).nth(self.leaf).unwrap_or(&[]);
-                for (i, col) in leaf.chunks(half.div_ceil(2)).enumerate() {
-                    let (x, mut y) = (b.x + i as i32 * (wide + 28), b.y + 44);
-                    for (h, t) in col {
-                        pen.p.text(Style::Bold, x, y, RED, h);
-                        y += 21 + pen.p.paragraph(Style::Small, x, y + 21, wide, INK, t) + 10;
-                    }
-                }
-            }
+            let tab = |p, name, key| {
+                button(name, if p == page { Act::Nothing } else { Act::Open(p) }, key).on(p == page).tall(26)
+            };
+            let tabs =
+                vec![tab(Page::Routes, "Nations", "world:nations"), tab(Page::Voyages, "Voyages", "world:voyages")];
+            row(tabs).gap(4).put(pen, rect(r.x + 24, r.y + 14, 230, 26));
         }
     }
 
-    fn page_overview(&self, pen: &mut Pen, w: &World, r: Rect) {
-        let mut y = r.y;
-        let half = (r.w - 30) / 2;
-        // Left: goals. Right: demands.
-        pen.p.text(Style::Head, r.x, y, INK, "Goals");
-        pen.p.text(Style::Head, r.x + half + 30, y, INK, "Demands");
-        y += 28;
-        let mut gy = y;
-        let goals = w.progress(&self.defs);
-        if goals.is_empty() {
-            pen.p.text(Style::Body, r.x, gy, FADED, "None but your own.");
-            gy += 24;
+    fn page_help<'a>(&self) -> Node<'a> {
+        let half = HELP.len().div_ceil(2);
+        let tabs = ["The city", "The world"].into_iter().enumerate();
+        let tabs = tabs.map(|(i, n)| button(n, Act::Leaf(i), format!("leaf{i}")).on(self.leaf == i)).collect();
+        let leaf = HELP.chunks(half).nth(self.leaf).unwrap_or(&[]);
+        let part = |(h, t): &(&str, &str)| col(vec![line(Style::Bold, RED, *h), words(Style::Small, INK, *t)]).gap(0);
+        let mut sides = leaf.chunks(half.div_ceil(2)).map(|c| c.iter().map(part).collect::<Vec<_>>());
+        let (left, right) = (sides.next().unwrap_or_default(), sides.next().unwrap_or_default());
+        let sides = grid(2, vec![col(left).gap(10), col(right).gap(10)]).gap(28).grow(1);
+        col(vec![grid(2, tabs), sides]).gap(14)
+    }
+
+    /// A goal with how much of it is done.
+    fn goal<'a>(&self, (text, have, want): (String, i64, i64)) -> Node<'a> {
+        let done = have >= want;
+        let value = format!("{} / {}", number(have), number(want));
+        let part = (have * 100 / want.max(1)) as i32;
+        col(vec![
+            fact(text, value, if done { GREEN } else { INK }),
+            bar(part, if done { FULL } else { PART }).tall(10),
+            space(0, 2),
+        ])
+        .gap(2)
+    }
+
+    fn page_overview<'a>(&self, w: &World) -> Node<'a> {
+        let mut goals = vec![head("Goals")];
+        let list = w.progress(&self.defs);
+        if list.is_empty() {
+            goals.push(line(Style::Body, FADED, "None but your own."));
         }
-        for (t, have, want) in goals {
-            let done = have >= want;
-            pen.row(r.x, gy, half, &t, &format!("{} / {}", number(have), number(want)), if done { GREEN } else { INK });
-            pen.bar(
-                rect(r.x, gy + 22, half, 10),
-                (have * 100 / want.max(1)) as i32,
-                if done { [92, 150, 60, 255] } else { [206, 150, 50, 255] },
-            );
-            gy += 38;
-        }
-        let dx = r.x + half + 30;
-        let mut dy = y;
+        goals.extend(list.into_iter().map(|g| self.goal(g)));
+
+        let mut asked = vec![head("Demands")];
         if w.city.asked.is_empty() {
-            pen.p.text(Style::Body, dx, dy, FADED, "Nobody is waiting on you.");
-            dy += 24;
+            asked.push(line(Style::Body, FADED, "Nobody is waiting on you."));
         }
         for (i, a) in w.city.asked.iter().enumerate() {
             let d = &w.scenario.demands[a.demand as usize];
-            pen.p.text(Style::Bold, dx, dy, INK, &d.from);
-            dy += 20 + pen.p.paragraph(Style::Small, dx, dy + 20, half, INK, &d.text);
             let months = (a.due.saturating_sub(w.tick)).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
             let have = w.stored(&self.defs, d.good);
             let (want, good) = (d.loads * LOAD, d.good.label());
-            let mut line = t!(
+            let mut text = t!(
                 "{have} of {want} {good:low} · {n} {n|month|months} left",
                 have = have.min(want),
                 want,
@@ -179,39 +168,35 @@ impl Game {
                 n = months
             );
             if d.pay > 0 {
-                line += &t!(" · pays {pay}", pay = d.pay);
+                text += &t!(" · pays {pay}", pay = d.pay);
             }
-            pen.p.text(Style::Small, dx, dy + 2, FADED, &line);
-            pen.button(
-                rect(dx, dy + 22, 130, 26),
-                "Send it",
-                Act::Do(Command::Send { demand: i }),
-                &format!("send{i}"),
-                "Goods leave from the storehouses",
-                false,
-                have >= d.loads * LOAD,
+            let send = button("Send it", Act::Do(Command::Send { demand: i }), format!("send{i}"));
+            asked.push(
+                col(vec![
+                    line(Style::Bold, INK, &d.from),
+                    words(Style::Small, INK, &d.text),
+                    words(Style::Small, FADED, text),
+                    row(vec![send.wide(130).tip("Goods leave from the storehouses").able(have >= want)]),
+                    space(0, 4),
+                ])
+                .gap(2),
             );
-            dy += 58;
         }
         if w.has_king() {
             let favour = w.city.favour;
-            pen.row(dx, dy, half, "The king's favour", &favour.to_string(), if favour < 30 { RED } else { INK });
-            pen.bar(rect(dx, dy + 22, half, 10), favour, [206, 150, 50, 255]);
             let waits = w.tick < w.homage_after;
-            pen.button(
-                rect(dx, dy + 38, 270, 26),
-                &t!("Gift to the king, {n} {n|shekel|shekels}", n = HOMAGE),
-                Act::Do(Command::Homage),
-                "homage",
-                if waits { "He has had a gift this half-year" } else { "Makes up for a demand you missed" },
-                false,
-                !waits && w.city.money >= HOMAGE,
-            );
-            dy += 74;
+            let gift = t!("Gift to the king, {n} {n|shekel|shekels}", n = HOMAGE);
+            let tip = if waits { "He has had a gift this half-year" } else { "Makes up for a demand you missed" };
+            asked.extend([
+                fact("The king's favour", favour.to_string(), if favour < 30 { RED } else { INK }),
+                bar(favour, PART).tall(10),
+                space(0, 2),
+                row(vec![
+                    button(gift, Act::Do(Command::Homage), "homage").tip(tip).able(!waits && w.city.money >= HOMAGE),
+                ]),
+            ]);
         }
-        y = gy.max(dy) + 10;
-        pen.p.text(Style::Head, r.x, y, INK, "Troubles");
-        y += 28;
+
         // Group equal complaints: one line for ten thirsty houses.
         let mut found: Vec<(String, String, i32, Pos, bool)> = vec![];
         for (id, b) in w.buildings.iter() {
@@ -230,181 +215,149 @@ impl Game {
             }
         }
         found.sort_by_key(|f| (!f.4, -f.2));
-        if found.is_empty() {
-            pen.p.text(Style::Body, r.x, y, GREEN, "None that anyone will admit to.");
-        }
-        let rows = ((r.y + r.h - y) / 26).max(0) as usize;
-        for (name, text, n, at, _) in found.into_iter().take(rows) {
-            let line = rect(r.x - 6, y - 2, r.w + 12, 25);
-            if pen.over(line) {
-                pen.p.fill(line, [200, 150, 60, 70]);
-            }
-            pen.p.text(Style::Bold, r.x, y, INK, &if n > 1 { format!("{} × {n}", tr(&name)) } else { name });
-            pen.p.text(Style::Body, r.x + 170, y, RED, &text);
-            pen.hit(line, Act::Center(at), "trouble", "Click to look there");
-            y += 26;
-        }
+        let troubles = if found.is_empty() {
+            line(Style::Body, GREEN, "None that anyone will admit to.")
+        } else {
+            let one = |(name, text, n, at, _): (String, String, i32, Pos, bool)| {
+                let name = if n > 1 { format!("{} × {n}", tr(&name)) } else { name };
+                row(vec![line(Style::Bold, INK, name), words(Style::Body, RED, text)]).pad(0, 2).press(
+                    Act::Center(at),
+                    "trouble",
+                    "Click to look there",
+                )
+            };
+            table(found.into_iter().map(one).collect()).gap(20)
+        };
+        col(vec![halves(goals, asked), space(0, 4), head("Troubles"), troubles])
     }
 
-    fn page_labour(&self, pen: &mut Pen, w: &World, r: Rect) {
+    fn page_labour<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
-        let mut y = r.y;
-        let line = t!(
+        let text = t!(
             "People who can work: {hands}. Posts open: {jobs}, and {filled} are filled. {idle}% have no work.",
             hands = c.workforce,
             jobs = c.jobs,
             filled = c.employed,
             idle = w.jobless_percent()
         );
-        y += pen.p.paragraph(Style::Body, r.x, y, r.w, INK, &line) + 4;
-        y += pen.p.paragraph(
-            Style::Small,
-            r.x,
-            y,
-            r.w,
-            FADED,
-            "Sectors at the top are staffed first. Move the ones the city cannot do without upwards.",
-        ) + 10;
-        for (i, s) in c.priorities.iter().enumerate() {
+        let sector = |(i, s): (usize, &Sector)| {
             let (mut have, mut need) = (0, 0);
             for (_, b) in w.buildings.iter().filter(|(_, b)| self.defs.b(b.def).sector == Some(*s)) {
                 have += b.workers;
                 need += w.posts(&self.defs, b);
             }
-            pen.p.text(Style::Bold, r.x, y + 3, INK, &format!("{}. {}", i + 1, tr(s.label())));
             let short = have < need;
-            pen.bar(
-                rect(r.x + 230, y + 7, 200, 14),
-                if need > 0 { have * 100 / need } else { 0 },
-                if short { [200, 90, 50, 255] } else { [110, 150, 70, 255] },
-            );
-            pen.p.text_right(
-                Style::Body,
-                r.x + 510,
-                y + 3,
-                if short { RED } else { INK },
-                &t!("{have} of {all}", have, all = need),
-            );
-            for (j, (sign, rank, tip)) in
-                [("up", i.wrapping_sub(1), "Staff this sooner"), ("down", i + 1, "Staff this later")]
-                    .into_iter()
-                    .enumerate()
-            {
-                if rank < Sector::N {
-                    let act = Act::Do(Command::Priority { sector: *s, rank });
-                    pen.sign(
-                        rect(r.x + 540 + j as i32 * 36, y, 32, 26),
-                        sign,
-                        act,
-                        &format!("{sign}:{s:?}").to_lowercase(),
-                        tip,
-                        false,
-                    );
+            let step = |sign_: &str, rank: usize, tip: &str| {
+                if rank >= Sector::N {
+                    return space(32, 26);
                 }
-            }
-            y += 34;
-        }
-        y += 12;
-        pen.p.text(Style::Bold, r.x, y + 2, INK, "Wages");
-        let set = |d: i32| Act::Do(Command::Wage { rate: c.wage + d });
-        pen.stepper(r.x + 230, y, 200, &t!("{n} a year", n = c.wage), set(-5), set(5), "wage");
-        pen.p.text(
-            Style::Small,
-            r.x + 450,
-            y + 4,
-            FADED,
-            &t!("for ten workers. The king pays {n}.", n = self.defs.rules.wage),
-        );
+                let act = Act::Do(Command::Priority { sector: *s, rank });
+                sign(sign_, act, format!("{sign_}:{s:?}").to_lowercase()).tip(tip)
+            };
+            row(vec![
+                line(Style::Bold, INK, format!("{}. {}", i + 1, tr(s.label()))),
+                bar(if need > 0 { have * 100 / need } else { 0 }, if short { LOW } else { FULL }).tall(14),
+                line(Style::Body, if short { RED } else { INK }, t!("{have} of {all}", have, all = need)).right(),
+                row(vec![step("up", i.wrapping_sub(1), "Staff this sooner"), step("down", i + 1, "Staff this later")])
+                    .gap(4),
+            ])
+            .pad(0, 4)
+        };
+        let king = t!("for ten workers. The king pays {n}.", n = self.defs.rules.wage);
+        col(vec![
+            words(Style::Body, INK, text),
+            words(
+                Style::Small,
+                FADED,
+                "Sectors at the top are staffed first. Move the ones the city cannot do without upwards.",
+            ),
+            table(c.priorities.iter().enumerate().map(sector).collect()).gap(20),
+            space(0, 4),
+            row(vec![
+                line(Style::Bold, INK, "Wages"),
+                space(8, 0),
+                self.wages(w, t!("{n} a year", n = c.wage)),
+                words(Style::Small, FADED, king),
+            ]),
+        ])
+        .gap(6)
+    }
+    fn wages<'a>(&self, w: &World, text: String) -> Node<'a> {
+        let set = |d: i32| Act::Do(Command::Wage { rate: w.city.wage + d });
+        stepper(text, set(-5), set(5), "wage").wide(200)
     }
 
     /// A line of history with its scale.
-    fn chart(&self, pen: &mut Pen, r: Rect, title: &str, values: &[i32], c: Rgba) {
-        pen.p.text(Style::Bold, r.x, r.y, INK, title);
-        let g = rect(r.x, r.y + 22, r.w, r.h - 22);
-        pen.p.fill(g, [226, 208, 164, 255]);
-        pen.p.outline(g, [150, 112, 62, 255]);
+    fn chart<'a>(&self, tall: i32, title: &'a str, values: Vec<i32>, c: Rgba) -> Node<'a> {
         let lo = values.iter().copied().min().unwrap_or(0).min(0);
         let hi = values.iter().copied().max().unwrap_or(1).max(lo + 10);
-        let y = |v: i32| g.y + g.h - 3 - ((v - lo) as i64 * (g.h - 6) as i64 / (hi - lo) as i64) as i32;
-        pen.p.fill(rect(g.x + 1, y(0), g.w - 2, 1), [150, 112, 62, 160]);
-        let n = values.len();
-        for px in 0..g.w - 2 {
-            if n < 2 {
-                break;
+        let draw = move |pen: &mut Pen, g: Rect| {
+            pen.p.fill(g, [226, 208, 164, 255]);
+            pen.p.outline(g, [150, 112, 62, 255]);
+            let y = |v: i32| g.y + g.h - 3 - ((v - lo) as i64 * (g.h - 6) as i64 / (hi - lo) as i64) as i32;
+            pen.p.fill(rect(g.x + 1, y(0), g.w - 2, 1), [150, 112, 62, 160]);
+            let n = values.len();
+            for px in 0..g.w - 2 {
+                if n < 2 {
+                    break;
+                }
+                let v = |px: i32| values[px as usize * (n - 1) / (g.w - 3) as usize];
+                let (a, b) = (y(v(px)), y(v((px + 1).min(g.w - 3))));
+                pen.p.fill(rect(g.x + 1 + px, a.min(b), 1, (a - b).abs().max(1) + 1), c);
             }
-            let v = |px: i32| values[px as usize * (n - 1) / (g.w - 3) as usize];
-            let (a, b) = (y(v(px)), y(v((px + 1).min(g.w - 3))));
-            pen.p.fill(rect(g.x + 1 + px, a.min(b), 1, (a - b).abs().max(1) + 1), c);
-        }
-        pen.p.text_right(Style::Small, r.x + r.w, r.y + 2, FADED, &t!("{low} to {high}", low = lo, high = hi));
+        };
+        let scale = t!("{low} to {high}", low = lo, high = hi);
+        col(vec![
+            row(vec![line(Style::Bold, INK, title), spring(), line(Style::Small, FADED, scale)]),
+            paint(200, tall, draw),
+        ])
+        .gap(2)
     }
 
-    fn page_people(&self, pen: &mut Pen, w: &World, r: Rect) {
+    fn page_people<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
-        let half = (r.w - 34) / 2;
-        let h = &c.history;
-        let recent = &h[h.len().saturating_sub(120)..];
-        self.chart(
-            pen,
-            rect(r.x, r.y, half, 130),
-            "People",
-            &recent.iter().map(|m| m.people).collect::<Vec<_>>(),
-            BLUE,
+        let recent = &c.history[c.history.len().saturating_sub(120)..];
+        let charts = halves(
+            vec![self.chart(108, "People", recent.iter().map(|m| m.people).collect(), BLUE)],
+            vec![self.chart(108, "Mood", recent.iter().map(|m| m.mood).collect(), RED)],
         );
-        self.chart(
-            pen,
-            rect(r.x + half + 34, r.y, half, 130),
-            "Mood",
-            &recent.iter().map(|m| m.mood).collect::<Vec<_>>(),
-            RED,
-        );
-        let mut y = r.y + 144;
         let draw = match w.attraction() {
             0 => tr("The city has a bad name. Nobody new will come.").into_owned(),
             100 => tr("The city has a good name. Settlers come as fast as there are homes for them.").into_owned(),
             n => t!("Word of the city is mixed. {n}% of the settlers who might come do.", n),
         };
-        y += pen.p.paragraph(Style::Body, r.x, y, r.w, INK, &draw) + 10;
-        pen.p.text(Style::Head, r.x, y, INK, "Homes");
-        pen.p.text(Style::Head, r.x + half + 34, y, INK, "What moves the mood");
-        y += 28;
-        let mut hy = y;
+        let homes = || w.buildings.iter().filter_map(|(_, b)| b.house.as_ref());
+        let mut tiers: Vec<Node> = vec![];
         for (i, t) in self.defs.tiers.iter().enumerate() {
-            let homes = || {
-                w.buildings
-                    .iter()
-                    .filter_map(|(_, b)| b.house.as_ref())
-                    .filter(|h| h.people > 0 && h.tier as usize == i)
-            };
-            pen.row(r.x, hy, half - 60, &t.name, &homes().count().to_string(), INK);
-            pen.p.text_right(Style::Small, r.x + half, hy + 2, FADED, &number(homes().map(|h| h.people as i64).sum()));
-            hy += 23;
+            let of = || homes().filter(|h| h.people > 0 && h.tier as usize == i);
+            tiers.push(row(vec![
+                line(Style::Body, INK, &t.name).grow(1),
+                line(Style::Bold, INK, of().count().to_string()).right(),
+                line(Style::Small, FADED, number(of().map(|h| h.people as i64).sum())).right().wide(50),
+            ]));
         }
-        let empty = w.buildings.iter().filter(|(_, b)| b.house.as_ref().is_some_and(|h| h.people == 0)).count();
-        pen.row(r.x, hy, half - 60, "Empty plots", &empty.to_string(), FADED);
+        tiers.push(row(vec![
+            line(Style::Body, INK, "Empty plots"),
+            line(Style::Bold, FADED, homes().filter(|h| h.people == 0).count().to_string()).right(),
+        ]));
+        let mut moves = vec![head("What moves the mood")];
         for m in MoodCause::ALL {
             let v = c.causes[m.i()];
             if v != 0 {
-                pen.row(r.x + half + 34, y, half, m.label(), &format!("{v:+}"), if v > 0 { GREEN } else { RED });
-                y += 23;
+                moves.push(fact(m.label(), format!("{v:+}"), if v > 0 { GREEN } else { RED }));
             }
         }
+        col(vec![charts, words(Style::Body, INK, draw), halves(vec![head("Homes"), table(tiers)], moves)]).gap(10)
     }
 
-    fn page_treasury(&self, pen: &mut Pen, w: &World, r: Rect) {
+    fn page_treasury<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
-        let (a, b) = (r.x + 330, r.x + 460);
-        let mut y = r.y;
-        pen.p.text_right(Style::Bold, a, y, FADED, "Last year");
-        pen.p.text_right(Style::Bold, b, y, FADED, "This year");
-        y += 26;
-        let row = |pen: &mut Pen, y: i32, name: &str, l: i32, t: i32, bold: bool| {
-            let s = if bold { Style::Bold } else { Style::Body };
-            pen.p.text(s, r.x, y, INK, name);
-            for (x, v) in [(a, l), (b, t)] {
-                pen.p.text_right(s, x, y, if v < 0 { RED } else { INK }, &number(v as i64));
-            }
+        let cells = |s: Style, name: &str, v: [i32; 2]| {
+            let sum = |v: i32| line(s, if v < 0 { RED } else { INK }, number(v as i64)).right().wide(120);
+            row(vec![line(s, INK, name).wide(200), sum(v[0]), sum(v[1])])
         };
+        let year = |name: &str| line(Style::Bold, FADED, name).right();
+        let mut rows = vec![row(vec![space(0, 0), year("Last year"), year("This year")])];
         let (l, t) = (&c.last_year, &c.this_year);
         for (n, l, t) in [
             ("Taxes", l.taxes, t.taxes),
@@ -418,79 +371,62 @@ impl Game {
             ("Interest on debt", -l.interest, -t.interest),
             ("Stolen", -l.theft, -t.theft),
         ] {
-            row(pen, y, n, l, t, false);
-            y += 23;
+            rows.push(cells(Style::Body, n, [l, t]));
         }
-        pen.p.fill(rect(r.x, y + 1, b - r.x, 1), FADED);
-        row(pen, y + 5, "Balance", l.net(), t.net(), true);
-        y += 46;
-        pen.p.text(Style::Bold, r.x, y + 2, INK, "Tax");
-        let set = |d: i32| Act::Do(Command::Tax { rate: c.tax_rate + d });
-        pen.stepper(r.x + 130, y, 200, &format!("{}%", c.tax_rate), set(-1), set(1), "tax");
+        rows.push(paint(0, 7, |pen, r| pen.p.fill(rect(r.x, r.y + 3, r.w, 1), FADED)));
+        rows.push(cells(Style::Bold, "Balance", [l.net(), t.net()]));
         let homes = || w.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).filter(|h| h.people > 0);
         let due: i32 = homes().map(|h| h.tax_due).sum::<i32>() / 100;
-        pen.p.text(
-            Style::Small,
-            r.x + 350,
-            y + 4,
-            FADED,
-            &t!("{n} {n|shekel waits|shekels wait} to be collected.", n = due),
-        );
-        y += 34;
-        pen.p.text(Style::Bold, r.x, y + 2, INK, "Wages");
-        let set = |d: i32| Act::Do(Command::Wage { rate: c.wage + d });
-        pen.stepper(r.x + 130, y, 200, &c.wage.to_string(), set(-5), set(5), "wage");
         let bill = c.employed * c.wage / 10;
-        pen.p.text(Style::Small, r.x + 350, y + 4, FADED, &t!("{n} {n|shekel|shekels} a year at this rate.", n = bill));
-        y += 42;
-        let h = &c.history;
-        let recent: Vec<i32> = h[h.len().saturating_sub(120)..].iter().map(|m| m.money).collect();
-        self.chart(
-            pen,
-            rect(r.x, y, r.w, (r.y + r.h - y).clamp(60, 160)),
-            if self.coins(w) { "Silver over ten years" } else { "Silver over ten years, by weight" },
-            &recent,
-            [150, 104, 30, 255],
-        );
+        let set = |d: i32| Act::Do(Command::Tax { rate: c.tax_rate + d });
+        let rates = table(vec![
+            row(vec![
+                line(Style::Bold, INK, "Tax"),
+                stepper(format!("{}%", c.tax_rate), set(-1), set(1), "tax").wide(200),
+                words(Style::Small, FADED, t!("{n} {n|shekel waits|shekels wait} to be collected.", n = due)),
+            ])
+            .pad(0, 3),
+            row(vec![
+                line(Style::Bold, INK, "Wages"),
+                self.wages(w, c.wage.to_string()),
+                words(Style::Small, FADED, t!("{n} {n|shekel|shekels} a year at this rate.", n = bill)),
+            ])
+            .pad(0, 3),
+        ])
+        .gap(24);
+        let recent: Vec<i32> = c.history[c.history.len().saturating_sub(120)..].iter().map(|m| m.money).collect();
+        let title = if self.coins(w) { "Silver over ten years" } else { "Silver over ten years, by weight" };
+        let accounts = row(vec![table(rows), spring()]);
+        col(vec![accounts, rates, self.chart(90, title, recent, [150, 104, 30, 255])]).gap(8)
     }
 
-    fn page_stores(&self, pen: &mut Pen, w: &World, r: Rect) {
+    fn page_stores<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let years = (w.tick / TICKS_PER_DAY) as i64;
         let year = |n: i32| number(n as i64 * DAYS_PER_YEAR as i64 / years.max(1));
-        let mut y = r.y;
-        let cols = [220, 340, 460, 580, 700];
-        for (x, t) in cols.iter().zip(["In store", "Made a year", "Used a year", "Sold", "Bought"]) {
-            pen.p.text_right(Style::Small, r.x + x, y, FADED, t);
-        }
-        y += 19;
+        let top = |t: &str| line(Style::Small, FADED, t).right().grow(1);
+        let titles = ["In store", "Made a year", "Used a year", "Sold", "Bought"];
+        let mut rows = vec![row([vec![space(0, 0)], titles.map(top).into()].into_iter().flatten().collect())];
         // Goods the city has never seen are left out.
         let seen = |g: &&Good| {
             let i = g.i();
             w.stored(&self.defs, **g) + c.made[i] + c.used[i] + c.imported[i] + c.exported[i] > 0
         };
-        let goods: Vec<Good> = Good::ALL.iter().filter(seen).copied().collect();
-        if goods.is_empty() {
-            pen.p.text(Style::Body, r.x, y, FADED, "Nothing has been made or stored yet.");
-            y += 24;
-        }
-        for (n, g) in goods.into_iter().enumerate() {
+        for g in Good::ALL.iter().filter(seen) {
             let i = g.i();
-            if n % 2 == 0 {
-                pen.p.fill(rect(r.x - 4, y, r.w + 8, 20), [180, 130, 60, 26]);
-            }
-            pen.p.text(Style::Body, r.x, y - 1, INK, g.label());
             let v = [
-                number(w.stored(&self.defs, g) as i64),
+                number(w.stored(&self.defs, *g) as i64),
                 year(c.made[i]),
                 year(c.used[i]),
                 number(c.exported[i] as i64),
                 number(c.imported[i] as i64),
             ];
-            for (x, v) in cols.iter().zip(v) {
-                pen.p.text_right(Style::Body, r.x + x, y - 1, INK, &v);
-            }
-            y += 20;
+            let mut cells = vec![line(Style::Body, INK, g.label()).wide(130)];
+            cells.extend(v.map(|v| line(Style::Body, INK, v).right()));
+            rows.push(row(cells));
+        }
+        if rows.len() == 1 {
+            rows.push(line(Style::Body, FADED, "Nothing has been made or stored yet."));
         }
         let food: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| w.stored(&self.defs, *g)).sum();
         let eaters: i32 = w
@@ -501,56 +437,43 @@ impl Game {
             .map(|h| h.people)
             .sum();
         let months = food * 12 / (eaters * self.defs.rules.food_use).max(1);
-        y += 6;
-        let line = if eaters == 0 {
+        let text = if eaters == 0 {
             tr("Nobody here depends on the bazaar for food yet.").into_owned()
         } else {
             t!("The granaries hold food for {n} {n|month|months}.", n = months)
         };
-        pen.p.text(Style::Bold, r.x, y, if eaters > 0 && months < 3 { RED } else { INK }, &line);
-        y += 26;
-        let rows = ((r.y + r.h - y) / 25).max(0) as usize;
-        for (_, b) in
-            w.buildings.iter().filter(|(_, b)| matches!(self.defs.b(b.def).kind, Kind::Store { .. })).take(rows)
-        {
+        let mut stores = vec![];
+        for (_, b) in w.buildings.iter() {
             let d = self.defs.b(b.def);
             let Kind::Store { capacity, .. } = d.kind else { continue };
-            let sum: i32 = b.stock.iter().sum();
-            pen.p.text(Style::Body, r.x, y, INK, &d.name);
-            pen.bar(rect(r.x + 110, y + 4, 140, 14), sum * 100 / capacity, [206, 150, 50, 255]);
-            let list: Vec<String> = Good::ALL
-                .iter()
-                .filter(|g| b.stock[g.i()] > 0)
-                .map(|g| format!("{} {}", tr(g.label()), b.stock[g.i()]))
-                .collect();
-            let text = list.join(", ");
-            let lines = pen.p.wrap(Style::Small, r.w - 262, &text);
-            let more = if lines.len() > 1 { " …" } else { "" };
-            pen.p.text(Style::Small, r.x + 262, y + 2, FADED, &format!("{}{more}", lines[0]));
-            pen.hit(rect(r.x, y - 2, r.w, 25), Act::Center(b.at), "store", &text);
-            y += 25;
+            let held = Good::ALL.iter().filter(|g| b.stock[g.i()] > 0);
+            let held: Vec<String> = held.map(|g| format!("{} {}", tr(g.label()), b.stock[g.i()])).collect();
+            let cells = vec![
+                line(Style::Body, INK, &d.name),
+                bar(b.stock.iter().sum::<i32>() * 100 / capacity, PART).tall(14).wide(140).grow(0),
+                words(Style::Small, FADED, held.join(", ")),
+            ];
+            stores.push(row(cells).pad(0, 2).press(Act::Center(b.at), "store", "Click to look there"));
         }
+        let short = eaters > 0 && months < 3;
+        col(vec![table(rows).striped(), words(Style::Bold, if short { RED } else { INK }, text), table(stores)]).gap(8)
     }
 
-    fn page_messages(&self, pen: &mut Pen, w: &World, r: Rect) {
+    fn page_messages<'a>(&self, w: &World) -> Node<'a> {
         if self.messages.is_empty() {
-            pen.p.text(Style::Body, r.x, r.y, FADED, "No news yet.");
+            return line(Style::Body, FADED, "No news yet.");
         }
-        let mut y = r.y;
-        for m in self.messages.iter().rev().take((r.h / 27) as usize) {
+        let one = |m: &Message| {
             let day = m.tick / TICKS_PER_DAY;
             let year = (w.scenario.year as u64).saturating_sub(day / DAYS_PER_YEAR);
             let when = format!("{} {year}", tr(MONTHS[(day / DAYS_PER_MONTH % 12) as usize]));
-            let line = rect(r.x - 6, y - 3, r.w + 12, 26);
-            if m.at.is_some() && pen.over(line) {
-                pen.p.fill(line, [200, 150, 60, 70]);
+            let text = words(Style::Body, if m.bad { RED } else { INK }, &m.text);
+            let r = row(vec![line(Style::Small, FADED, when), text]).pad(0, 3);
+            match m.at {
+                Some(p) => r.press(Act::Center(p), "message", "Click to look there"),
+                None => r,
             }
-            pen.p.text(Style::Small, r.x, y + 2, FADED, &when);
-            pen.p.text(Style::Body, r.x + 90, y, if m.bad { RED } else { INK }, &m.text);
-            if let Some(p) = m.at {
-                pen.hit(line, Act::Center(p), "message", "Click to look there");
-            }
-            y += 27;
-        }
+        };
+        table(self.messages.iter().rev().map(one).collect()).gap(20)
     }
 }

@@ -1,4 +1,5 @@
 //! Pages about the world beyond the houses: trade, routes, the gods and the army.
+use crate::advisors::*;
 use crate::*;
 use scene::*;
 use sim::*;
@@ -8,12 +9,11 @@ use words::{t, tr};
 const MAP: (i32, i32) = (700, 350);
 
 impl Game {
-    pub(crate) fn page_trade(&self, pen: &mut Pen, w: &World, r: Rect) {
+    pub(crate) fn page_trade<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let defs = &self.defs;
         let docks = w.buildings.iter().any(|(_, b)| defs.b(b.def).kind == Kind::Dock);
         let stores = w.buildings.iter().any(|(_, b)| matches!(defs.b(b.def).kind, Kind::Store { food: false, .. }));
-        let mut y = r.y;
         let (intro, bad) = if !stores {
             ("Trade goods leave from storehouses. Build one, and a trade dock for the ships.", true)
         } else if !docks {
@@ -24,75 +24,77 @@ impl Game {
                 false,
             )
         };
-        let deep = pen.p.paragraph(Style::Small, r.x, y, r.w - 146, if bad { RED } else { FADED }, intro);
-        pen.button(
-            rect(r.x + r.w - 130, y - 4, 130, 26),
-            "Trade routes…",
-            Act::Open(Page::Routes),
-            "trade:routes",
-            "Partners abroad, and your own ships",
-            false,
-            true,
-        );
-        y += deep.max(18) + 10;
-        for (x, t) in [(0, "Goods"), (152, "In store"), (204, "Pays"), (256, "Asks"), (318, "This year")] {
-            if x == 0 {
-                pen.p.text(Style::Small, r.x, y, FADED, t);
-            } else {
-                pen.p.text_right(Style::Small, r.x + x + 8, y, FADED, t);
-            }
-        }
-        y += 20;
-        let mut any = false;
-        for (n, g) in Good::ALL.iter().copied().enumerate() {
+        let routes =
+            button("Trade routes…", Act::Open(Page::Routes), "trade:routes").tip("Partners abroad, and your own ships");
+        let top = row(vec![words(Style::Small, if bad { RED } else { FADED }, intro), routes]).gap(16);
+        let title = |t: &str| line(Style::Small, FADED, t);
+        let mut rows = vec![row(vec![
+            title("Goods"),
+            title("In store").right(),
+            title("Pays").right(),
+            title("Asks").right(),
+            title("This year").right(),
+        ])];
+        for g in Good::ALL.iter().copied() {
             let i = g.i();
             let (pay, ask) = (w.offers(defs, g, true, None), w.offers(defs, g, false, None));
             if pay.is_empty() && ask.is_empty() {
                 continue;
             }
-            any = true;
-            if n % 2 == 0 {
-                pen.p.fill(rect(r.x - 4, y - 1, r.w + 8, 26), [180, 130, 60, 26]);
-            }
-            pen.p.text(Style::Bold, r.x, y + 2, INK, g.label());
             let price = |o: &[(usize, i32, i32)]| o.first().map_or("–".into(), |o| o.1.to_string());
             let done: i32 = c.routes.iter().map(|r| r.traded[i] / LOAD).sum();
             let side = if c.trade[i] == Trade::Import || pay.is_empty() { &ask } else { &pay };
             let left: i32 = side.iter().map(|o| o.2.max(0)).sum();
             let values =
                 [number(w.stored(defs, g) as i64), price(&pay), price(&ask), format!("{done}/{}", done + left)];
-            for (x, v) in [160, 212, 264, 326].iter().zip(values) {
-                pen.p.text_right(Style::Body, r.x + x, y + 2, INK, &v);
-            }
-            for (j, (mode, name, tip, can)) in [
+            let mut cells = vec![line(Style::Bold, INK, g.label())];
+            cells.extend(values.map(|v| line(Style::Body, INK, v).right()));
+            let modes = [
                 (Trade::None, "Neither", "Do not trade", true),
                 (Trade::Export, "Sell", "Sell whatever is above the level kept", !pay.is_empty()),
                 (Trade::Import, "Buy", "Buy up to the level kept", !ask.is_empty()),
-            ]
-            .into_iter()
-            .enumerate()
-            {
+            ];
+            let modes = modes.into_iter().map(|(mode, name, tip, can)| {
                 let act = Act::Do(Command::Trade { good: g, mode, level: c.level[i] });
                 let key = format!("trade:{g:?}:{name}").to_lowercase();
-                pen.button(rect(r.x + 334 + j as i32 * 66, y, 64, 24), name, act, &key, tip, c.trade[i] == mode, can);
-            }
-            if c.trade[i] != Trade::None {
-                let set =
-                    |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (c.level[i] + d).max(0) });
-                let n = c.level[i];
-                let text = if c.trade[i] == Trade::Export { t!("keep {n}", n) } else { t!("up to {n}", n) };
-                pen.stepper(r.x + 540, y, 160, &text, set(-100), set(100), &format!("level:{g:?}").to_lowercase());
-            }
-            y += 26;
+                button(name, act, key).tip(tip).on(c.trade[i] == mode).able(can).tall(24)
+            });
+            cells.push(grid(3, modes.collect()).gap(2));
+            let n = c.level[i];
+            let set = |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (n + d).max(0) });
+            let text = match c.trade[i] {
+                Trade::Export => t!("keep {n}", n),
+                _ => t!("up to {n}", n),
+            };
+            // Its place is kept, so that nothing moves when trade begins.
+            cells.push(if c.trade[i] == Trade::None {
+                space(150, 24)
+            } else {
+                stepper(text, set(-100), set(100), &format!("level:{g:?}").to_lowercase()).wide(150)
+            });
+            rows.push(row(cells).pad(0, 1));
         }
-        if !any {
-            pen.p.text(Style::Body, r.x, y + 8, RED, "No route is open. Nobody buys or sells here.");
-        }
+        let none = rows.len() == 1;
+        let goods = table(rows).striped();
+        col(if none {
+            vec![top, goods, words(Style::Body, RED, "No route is open. Nobody buys or sells here.")]
+        } else {
+            vec![top, goods]
+        })
+        .gap(10)
     }
 
-    pub(crate) fn page_routes(&self, pen: &mut Pen, w: &World, r: Rect) {
+    pub(crate) fn page_routes<'a>(&'a self, w: &'a World) -> Node<'a> {
+        let known: Vec<usize> = (0..self.defs.partners.len()).filter(|i| w.knows(&self.defs, *i)).collect();
+        let chosen = known.iter().copied().find(|i| *i == self.partner).or(known.first().copied());
+        let map = paint(MAP.0 + 12, MAP.1 + 12, move |pen, r| self.map(pen, w, r, &known, chosen));
+        col([Some(map), chosen.map(|i| self.nation(w, i))].into_iter().flatten().collect()).gap(8)
+    }
+
+    /// The known world, with everyone who lives there.
+    fn map(&self, pen: &mut Pen, w: &World, r: Rect, known: &[usize], chosen: Option<usize>) {
         let defs = &self.defs;
-        let o = (r.x + (r.w - MAP.0) / 2, r.y + 4);
+        let o = (r.x + (r.w - MAP.0) / 2, r.y + 6);
         let frame = rect(o.0 - 6, o.1 - 6, MAP.0 + 12, MAP.1 + 12);
         pen.p.frame("inset", frame);
         pen.p.image("map", o.0, o.1, WHITE);
@@ -104,8 +106,7 @@ impl Game {
         };
         let home = campaign::SITES.iter().find(|s| s.id == w.scenario.id).map_or((35.9, 35.0), |s| (s.lon, s.lat));
         let (hx, hy, ..) = on_map(home.0, home.1);
-        let known: Vec<usize> = (0..defs.partners.len()).filter(|i| w.knows(defs, *i)).collect();
-        for i in &known {
+        for i in known {
             let p = &defs.partners[*i];
             let (x, y, ..) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
             let route = &w.city.routes[*i];
@@ -114,9 +115,8 @@ impl Game {
                 pen.route((hx, hy), (x, y), if (x - hx).abs() > 200 { 34.0 } else { 0.0 }, c);
             }
         }
-        let chosen = known.iter().copied().find(|i| *i == self.partner).or(known.first().copied());
         let mut taken = vec![rect(hx - 12, hy - 14, 24, 28)];
-        for i in &known {
+        for i in known {
             let p = &defs.partners[*i];
             let (x, y, ..) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
             pen.p.image(&format!("ornament/nation/{}", p.mark), x - 20, y - 16, WHITE);
@@ -135,7 +135,7 @@ impl Game {
             taken.push(rect(x - 19, y - 14, 38, 28));
         }
         pen.city(hx, hy, "home");
-        for i in &known {
+        for i in known {
             let p = &defs.partners[*i];
             let (x, y, west, east) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
             let name = format!("{}{}{}", if west { "‹ " } else { "" }, tr(&p.name), if east { " ›" } else { "" });
@@ -169,34 +169,25 @@ impl Game {
             pen.route((hx, hy), (x, y), 0.0, RED);
             pen.p.image(mark, at(hx, x) - 12, at(hy, y) - 12, WHITE);
         }
-        if let Some(i) = chosen {
-            self.nation(pen, w, i, rect(r.x, o.1 + MAP.1 + 12, r.w, r.y + r.h - o.1 - MAP.1 - 12));
-        }
     }
 
     /// Everything about one nation, below the map.
-    fn nation(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+    fn nation<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let (p, k) = (&self.defs.partners[i], w.relation(i));
-        pen.p.text(Style::Head, r.x, r.y, INK, &p.name);
-        let mut x = r.x + pen.p.width(Style::Head, &p.name) + 12;
+        let mut top = vec![line(Style::Head, INK, &p.name)];
         for (n, pip, tip) in [
             (p.wealth, "ornament/pip/coin", "How rich they are"),
             ((w.might(&self.defs, i) + 29) / 30, "ornament/pip/shield", "How strong their army is"),
         ] {
-            let from = x;
-            for _ in 0..n.min(6) {
-                pen.p.image(pip, x, r.y + 5, WHITE);
-                x += 14;
-            }
-            pen.tip(rect(from, r.y, x - from, 24), tip);
-            x += 8;
+            let pips = (0..n.min(6)).map(|_| picture(pip, 14, 14)).collect();
+            top.push(row(pips).gap(0).tip(tip));
         }
+        top.push(spring());
         let tabs = [(Affair::Trade, "Trade"), (Affair::Favours, "Favours"), (Affair::War, "War")];
-        for (n, (a, name)) in tabs.into_iter().enumerate() {
-            let at = rect(r.x + r.w - 264 + n as i32 * 88, r.y - 2, 86, 26);
-            let key = format!("affair:{name}").to_lowercase();
-            pen.button(at, name, Act::Affair(a), &key, "", self.affair == a, true);
-        }
+        let tabs = tabs.into_iter().map(|(a, name)| {
+            button(name, Act::Affair(a), format!("affair:{name}").to_lowercase()).on(self.affair == a).tall(26)
+        });
+        top.push(grid(3, tabs.collect()).gap(2));
         let (state, colour) = match k.stance {
             Stance::Friend if w.is_colony(i) => ("A city of your own founding, and a friend", GREEN),
             Stance::Friend => ("A friend of the city", GREEN),
@@ -208,110 +199,105 @@ impl Game {
             Stance::Lord => ("Our overlord. Expects tribute each year.", RED),
             Stance::Distant => ("Too far away for anything but trade", FADED),
         };
-        let y = r.y + 27;
-        pen.p.text(Style::Bold, r.x, y, colour, state);
+        let mut below = vec![words(Style::Bold, colour, state)];
         if k.stance != Stance::Distant {
-            let x = r.x + r.w - 264;
-            pen.p.text(Style::Small, x, y + 1, FADED, "Regard");
-            let bar = rect(x + 88, y + 3, 174, 11);
-            pen.bar(bar, k.regard, if k.regard < 30 { [200, 90, 50, 255] } else { [92, 150, 60, 255] });
-            pen.tip(rect(x, y, 264, 18), "What they think of the city. Gifts and kept promises raise it.");
+            let regard = vec![
+                line(Style::Small, FADED, "Regard"),
+                bar(k.regard, if k.regard < 30 { LOW } else { FULL }).tall(11).wide(174),
+            ];
+            let tip = "What they think of the city. Gifts and kept promises raise it.";
+            below.push(row(regard).wide(240).tip(tip));
         }
-        let body = rect(r.x, y + 24, r.w, r.y + r.h - y - 24);
-        match self.affair {
-            Affair::Trade => self.nation_trade(pen, w, i, body),
-            Affair::Favours => self.nation_favours(pen, w, i, body),
-            Affair::War => self.nation_war(pen, w, i, body),
-        }
+        let body = match self.affair {
+            Affair::Trade => self.nation_trade(w, i),
+            Affair::Favours => self.nation_favours(w, i),
+            Affair::War => self.nation_war(w, i),
+        };
+        col(vec![row(top), row(below), body])
     }
 
-    fn nation_trade(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+    fn nation_trade<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let (p, route) = (&self.defs.partners[i], &w.city.routes[i]);
-        let wide = r.w - 210;
-        let mut y = r.y;
-        y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &p.text) + 3;
+        let mut about = vec![words(Style::Small, INK, &p.text)];
         for (buys, list) in [(true, &p.buys), (false, &p.sells)] {
             let one = |x: &Offer| {
                 let done = route.traded[x.good.i()] / LOAD;
                 format!("{} {} ({done}/{})", words::low(&tr(x.good.label())), x.price, w.quota(&self.defs, x))
             };
             let list = list.iter().map(one).collect::<Vec<_>>().join(", ");
-            let line = if buys { t!("Buys: {list}.", list) } else { t!("Sells: {list}.", list) };
-            y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &line) + 2;
+            about.push(words(
+                Style::Small,
+                INK,
+                if buys { t!("Buys: {list}.", list) } else { t!("Sells: {list}.", list) },
+            ));
         }
-        let bx = r.x + r.w - 190;
-        let by = if p.sea { "By ship, April to October" } else { "By caravan, all year" };
-        if !route.open {
-            pen.button(
-                rect(bx, r.y, 190, 30),
-                &t!("Open for {cost}", cost = p.cost),
-                Act::Do(Command::Route { partner: p.id.clone() }),
-                "route:open",
-                "Paid once, in gifts and promises",
-                false,
-                w.trades(i) && w.city.money >= p.cost,
-            );
-            pen.p.paragraph(Style::Small, bx, r.y + 36, 190, FADED, by);
+        let side = if !route.open {
+            let act = Act::Do(Command::Route { partner: p.id.clone() });
+            vec![
+                button(t!("Open for {cost}", cost = p.cost), act, "route:open")
+                    .tip("Paid once, in gifts and promises")
+                    .able(w.trades(i) && w.city.money >= p.cost),
+                words(Style::Small, FADED, if p.sea { "By ship, April to October" } else { "By caravan, all year" }),
+            ]
         } else if !w.trades(i) {
-            pen.p.paragraph(Style::Small, bx, r.y, 190, RED, "The route is closed until they think better of us.");
+            vec![words(Style::Small, RED, "The route is closed until they think better of us.")]
         } else if p.sea {
             let set = |add: bool| Act::Do(Command::Ship { partner: p.id.clone(), add });
-            let ships = t!("our ships: {n}", n = route.ships);
-            pen.stepper(bx, r.y, 190, &ships, set(false), set(true), "ships");
-            let free = t!("{n} waiting in port. They sell a third dearer and buy a fifth cheaper.", n = w.city.ships);
-            pen.p.paragraph(Style::Small, bx, r.y + 30, 190, FADED, &free);
+            vec![
+                stepper(t!("our ships: {n}", n = route.ships), set(false), set(true), "ships"),
+                words(
+                    Style::Small,
+                    FADED,
+                    t!("{n} waiting in port. They sell a third dearer and buy a fifth cheaper.", n = w.city.ships),
+                ),
+            ]
         } else {
-            let text = "Caravans call at a storehouse with room beside a road.";
-            pen.p.paragraph(Style::Small, bx, r.y, 190, FADED, text);
-        }
+            vec![words(Style::Small, FADED, "Caravans call at a storehouse with room beside a road.")]
+        };
+        // The offers take two thirds, and the route the rest.
+        row(vec![col(about).gap(2).grow(3), col(side).grow(1)]).gap(20).top()
     }
 
-    fn nation_favours(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+    fn nation_favours<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let (p, k) = (&self.defs.partners[i], w.relation(i));
         if k.stance == Stance::Distant {
             let text = "They know us only by our merchants. No gift or army would reach them.";
-            pen.p.text(Style::Body, r.x, r.y, FADED, text);
-            return;
+            return words(Style::Body, FADED, text);
         }
         let nation = || p.id.clone();
-        let mut x = r.x;
-        let mut put = |pen: &mut Pen, wide: i32, name: &str, c: Command, key: &str, tip: &str, can: bool| {
-            pen.button(rect(x, r.y, wide, 28), name, Act::Do(c), key, tip, false, can);
-            x += wide + 8;
-        };
-        let gift = t!("Gift, {n} {n|shekel|shekels}", n = GIFT);
-        let tip = "Each gift in a year is worth less than the one before";
-        put(pen, 170, &gift, Command::Gift { nation: nation() }, "gift", tip, k.gifts < 4 && w.city.money >= GIFT);
-        let danger = !w.city.threats.is_empty() || w.city.fighting;
-        let can = danger && w.grants(i, GIVES_AID).is_ok();
-        let tip = "Twelve men, when the city is threatened. You need a barracks.";
-        put(pen, 170, "Ask for soldiers", Command::Aid { nation: nation() }, "aid", tip, can);
+        let mut deeds = vec![
+            button(t!("Gift, {n} {n|shekel|shekels}", n = GIFT), Act::Do(Command::Gift { nation: nation() }), "gift")
+                .tip("Each gift in a year is worth less than the one before")
+                .able(k.gifts < 4 && w.city.money >= GIFT),
+            button("Ask for soldiers", Act::Do(Command::Aid { nation: nation() }), "aid")
+                .tip("Twelve men, when the city is threatened. You need a barracks.")
+                .able((!w.city.threats.is_empty() || w.city.fighting) && w.grants(i, GIVES_AID).is_ok()),
+        ];
         if k.stance == Stance::Lord && k.owed > 0 {
             let pay = t!("Pay tribute, {n} {n|shekel|shekels}", n = k.owed);
-            let tip = "Half a year late, and they lose patience";
-            put(pen, 220, &pay, Command::Tribute { nation: nation() }, "tribute", tip, w.city.money >= k.owed);
+            deeds.push(
+                button(pay, Act::Do(Command::Tribute { nation: nation() }), "tribute")
+                    .tip("Half a year late, and they lose patience")
+                    .able(w.city.money >= k.owed),
+            );
         }
-        let y = r.y + 36;
-        pen.p.text(Style::Small, r.x, y + 5, INK, "Ask for four loads of");
-        let mut x = r.x + pen.p.width(Style::Small, "Ask for four loads of") + 10;
+        let mut goods = vec![line(Style::Small, INK, "Ask for four loads of")];
         for o in &p.sells {
-            let name = words::low(&tr(o.good.label()));
-            let wide = pen.p.width(Style::Bold, &name) + 24;
             let act = Act::Do(Command::Ask { nation: nation(), good: o.good });
             let need = if o.good.is_food() { GIVES_FOOD } else { GIVES_GOODS };
             let key = format!("ask:{:?}", o.good).to_lowercase();
-            pen.button(rect(x, y, wide, 26), &name, act, &key, "Once a year", false, w.grants(i, need).is_ok());
-            x += wide + 6;
+            let name = words::low(&tr(o.good.label()));
+            goods.push(button(name, act, key).tip("Once a year").able(w.grants(i, need).is_ok()).tall(26));
         }
         let text = match w.grants(i, GIVES_FOOD) {
             Err(Rejected::AskedLately) => "They granted us something less than a year ago.",
             Ok(()) => "Friends share food readily, goods if they like us well, and soldiers if they love us.",
             Err(_) => "They do not think well enough of us to grant anything. Gifts would help.",
         };
-        pen.p.text(Style::Small, r.x, y + 32, FADED, text);
+        col(vec![row(deeds), row(goods), words(Style::Small, FADED, text)]).gap(6)
     }
 
-    fn nation_war(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+    fn nation_war<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let defs = &self.defs;
         let (p, k) = (&defs.partners[i], w.relation(i));
         if let Some(c) = w.city.campaigns.iter().find(|c| c.nation as usize == i) {
@@ -321,8 +307,7 @@ impl Game {
             } else {
                 t!("Our army is on the way. It will be there in {n} {n|month|months}.", n)
             };
-            pen.p.text(Style::Bold, r.x, r.y, INK, &text);
-            return;
+            return words(Style::Bold, INK, text);
         }
         let why = match k.stance {
             Stance::Distant => Some("They know us only by our merchants. No gift or army would reach them."),
@@ -331,25 +316,23 @@ impl Game {
             _ => None,
         };
         if let Some(why) = why {
-            pen.p.text(Style::Body, r.x, r.y, FADED, why);
-            return;
+            return words(Style::Body, FADED, why);
         }
-        pen.p.text(Style::Small, r.x, r.y + 5, INK, "Send");
-        let mut x = r.x + 58;
         let picked: Vec<u16> = w.ready().map(|c| c.id).filter(|c| self.picked.contains(c)).collect();
+        let mut send = vec![line(Style::Small, INK, "Send")];
         for c in w.ready() {
             let name = format!("{} {}", c.men, words::low(&tr(c.troop.label())));
-            let key = format!("pick{}", c.id);
-            let on = picked.contains(&c.id);
-            pen.button(rect(x, r.y, 104, 26), &name, Act::Pick(c.id), &key, "Click to pick this company", on, true);
-            x += 108;
+            send.push(
+                button(name, Act::Pick(c.id), format!("pick{}", c.id))
+                    .tip("Click to pick this company")
+                    .on(picked.contains(&c.id))
+                    .tall(26),
+            );
         }
         let galleys = if p.sea { picked.len() as i32 } else { 0 };
         let closed = p.sea && w.date().is_rainy();
         let can = !picked.is_empty() && !w.city.fighting && w.city.galleys >= galleys && !closed;
-        let y = r.y + 32;
-        pen.p.text(Style::Small, r.x, y + 5, INK, "in order to");
-        let mut x = r.x + pen.p.width(Style::Small, "in order to").max(50) + 8;
+        let mut goals = vec![line(Style::Small, INK, "in order to")];
         let aims =
             std::iter::once((Aim::Conquer, tr("conquer").into_owned(), "They will pay tribute every year".to_string()))
                 .chain(p.sells.iter().map(|o| {
@@ -366,17 +349,14 @@ impl Game {
                 Odds::Even => [176, 116, 20, 255],
                 Odds::Poor => RED,
             };
-            let wide = pen.p.width(Style::Bold, &name) + 24;
             let act = Act::Do(Command::March { nation: p.id.clone(), aim, companies: picked.clone() });
             let key = match aim {
                 Aim::Conquer => "conquer".into(),
                 Aim::Plunder(g) => format!("plunder:{g:?}").to_lowercase(),
             };
-            pen.button(rect(x, y, wide, 26), &name, act, &key, &tip, false, can);
-            pen.p.fill(rect(x + 8, y + 27, wide - 16, 3), colour);
-            x += wide + 6;
+            let under = paint(0, 3, move |pen, r| pen.p.fill(rect(r.x + 8, r.y, r.w - 16, r.h), colour));
+            goals.push(col(vec![button(name, act, key).tip(tip).able(can).tall(26), under]).gap(1));
         }
-        let y = y + 36;
         let n = p.months;
         let text = if p.sea && closed {
             tr("No fleet sails before April.").into_owned()
@@ -389,16 +369,19 @@ impl Game {
         } else {
             t!("{n} {n|month|months} on foot.", n)
         };
-        pen.p.text(Style::Small, r.x, y, if closed || w.city.galleys < galleys { RED } else { FADED }, &text);
-        let text = "Under each aim: green, we should win; amber, it could go either way; red, we should not.";
-        pen.p.text(Style::Small, r.x, y + 17, FADED, text);
+        let key = "Under each aim: green, we should win; amber, it could go either way; red, we should not.";
+        col(vec![
+            row(send),
+            row(goals),
+            words(Style::Small, if closed || w.city.galleys < galleys { RED } else { FADED }, text),
+            words(Style::Small, FADED, key),
+        ])
     }
 
-    pub(crate) fn page_gods(&self, pen: &mut Pen, w: &World, r: Rect) {
-        let mut y = r.y;
-        y += pen.p.paragraph(Style::Small, r.x, y, r.w, FADED, "A temple serves four hundred people. A god who is honoured well enough gives the city a blessing; a god without a temple takes no interest, and no offence.") + 14;
+    pub(crate) fn page_gods<'a>(&self, w: &World) -> Node<'a> {
         let square = w.square(&self.defs).is_some();
-        for (i, s) in Scale::ALL.iter().enumerate() {
+        let mut rites: Vec<Node> = vec![];
+        for s in Scale::ALL {
             let tip = match s {
                 Scale::Common => "Held at once. It needs a temple and nothing more.",
                 Scale::Great => "Two months of preparation, and a procession to the festival square.",
@@ -406,11 +389,9 @@ impl Game {
                     "Three months of preparation, food and lamps for everyone, and a name that is heard abroad."
                 }
             };
-            let at = rect(r.x + i as i32 * 172, y, 166, 28);
             let key = format!("rite:{s:?}").to_lowercase();
-            pen.button(at, s.label(), Act::Rite(*s), &key, tip, self.rite == *s, true);
+            rites.push(button(s.label(), Act::Rite(*s), key).tip(tip).on(self.rite == *s));
         }
-        let x = r.x + 3 * 172 + 8;
         let one = |(g, n): &(Good, i32)| format!("{n} {}", words::low(&tr(g.label())));
         let needs = w.feast_goods(self.rite).iter().map(one).collect::<Vec<_>>().join(", ");
         let (need, bad) = if self.rite != Scale::Common && !square {
@@ -420,14 +401,17 @@ impl Game {
         } else {
             (String::new(), false)
         };
-        pen.p.paragraph(Style::Small, x, y - 1, r.w - 3 * 172 - 8, if bad { RED } else { FADED }, &need);
-        y += 40;
+        let mut parts = vec![
+            words(
+                Style::Small,
+                FADED,
+                "A temple serves four hundred people. A god who is honoured well enough gives the city a blessing; a god without a temple takes no interest, and no offence.",
+            ),
+            row(vec![grid(3, rites), words(Style::Small, if bad { RED } else { FADED }, need)]).tall(32).gap(14),
+        ];
         for g in God::ALL {
             let i = g.i();
             let (d, goal, blessed) = (w.city.devotion[i], w.devotion_goal(&self.defs, *g), w.blessed(*g));
-            pen.p.frame(if blessed { "slot_on" } else { "slot" }, rect(r.x, y, r.w, 82));
-            pen.p.image(&format!("sign/{}", ["pillar", "star", "serpent", "storm"][i]), r.x + 16, y + 12, WHITE);
-            pen.p.text(Style::Head, r.x + 50, y + 10, INK, g.label());
             let state = if goal == 0 {
                 "has no temple here"
             } else if blessed {
@@ -437,95 +421,93 @@ impl Game {
             } else {
                 "wants another temple"
             };
-            pen.p.text(Style::Small, r.x + 200, y + 14, if blessed { GREEN } else { FADED }, state);
-            pen.p.text(Style::Body, r.x + 50, y + 34, INK, g.gift());
-            let bar = rect(r.x + 50, y + 62, 420, 12);
-            pen.bar(bar, d, if blessed { [92, 150, 60, 255] } else { [150, 80, 140, 255] });
-            pen.p.fill(rect(bar.x + bar.w * BLESSING / 100, bar.y - 3, 2, bar.h + 6), INK);
-            let act = Act::Do(Command::Feast { god: *g, scale: self.rite });
             let ready = goal > 0
                 && w.tick >= w.city.feast_after
                 && w.city.festival.is_none()
                 && (self.rite == Scale::Common || square);
-            pen.button(
-                rect(r.x + r.w - 176, y + 28, 160, 30),
-                &t!("Feast, {n} {n|shekel|shekels}", n = w.feast_cost(self.rite)),
-                act,
-                &format!("feast:{g:?}").to_lowercase(),
-                "Pleases the god at once, and the people for a season. Twice a year at most.",
-                false,
-                ready,
-            );
-            y += 88;
+            let about = col(vec![
+                row(vec![
+                    line(Style::Head, INK, g.label()),
+                    line(Style::Small, if blessed { GREEN } else { FADED }, state),
+                ])
+                .gap(16),
+                words(Style::Body, INK, g.gift()),
+                bar(d, if blessed { FULL } else { [150, 80, 140, 255] }).goal(BLESSING),
+            ]);
+            let cost = t!("Feast, {n} {n|shekel|shekels}", n = w.feast_cost(self.rite));
+            let feast = button(
+                cost,
+                Act::Do(Command::Feast { god: *g, scale: self.rite }),
+                format!("feast:{g:?}").to_lowercase(),
+            )
+            .tip("Pleases the god at once, and the people for a season. Twice a year at most.")
+            .able(ready);
+            let sign = picture(format!("sign/{}", ["pillar", "star", "serpent", "storm"][i]), 24, 24);
+            parts.push(row(vec![sign, about.grow(1), feast]).gap(16).pad(14, 8).face(if blessed {
+                "slot_on"
+            } else {
+                "slot"
+            }));
         }
         if let Some(f) = w.city.festival {
             let n = f.due.saturating_sub(w.tick).div_ceil(TICKS_PER_DAY);
             let god = f.god.label();
-            let line = t!("The city is getting ready for the festival of {god}: {n} {n|day|days}.", god, n);
-            pen.p.text(Style::Bold, r.x, y + 2, INK, &line);
+            let text = t!("The city is getting ready for the festival of {god}: {n} {n|day|days}.", god, n);
+            parts.push(words(Style::Bold, INK, text));
         } else if w.tick < w.city.feast_until {
-            pen.p.text(Style::Bold, r.x, y + 2, GREEN, "The city is still talking of the feast.");
+            parts.push(words(Style::Bold, GREEN, "The city is still talking of the feast."));
         }
+        col(parts).gap(8)
     }
 
-    pub(crate) fn page_army(&self, pen: &mut Pen, w: &World, r: Rect) {
+    pub(crate) fn page_army<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let defs = &self.defs;
-        let mut y = r.y;
+        let mut parts = vec![];
         for (at, t) in c.threats.iter().enumerate() {
             let raid = &w.scenario.raids[t.raid as usize];
             let days = t.due.saturating_sub(w.tick) / TICKS_PER_DAY;
-            let nation = w.foe_of(defs, t.raid);
-            pen.p.frame("slot", rect(r.x, y, r.w, 74));
-            pen.p.image("mark/problems", r.x + 10, y + 8, WHITE);
             let (from, men, n) = (&raid.from, raid.men, days.div_ceil(DAYS_PER_MONTH));
-            let line = if days == 0 {
+            let text = if days == 0 {
                 t!("{from}: {men} {men|man is|men are} here", from, men)
             } else {
                 t!("{from}: {men} {men|man|men} in {n} {n|month|months}", from, men, n)
             };
-            pen.p.text(Style::Bold, r.x + 44, y + 8, RED, &line);
-            pen.p.paragraph(Style::Small, r.x + 44, y + 30, r.w - 230, INK, &raid.text);
+            let mut ways: Vec<Node> = vec![];
             if raid.ransom > 0 {
-                let act = Act::Do(Command::Ransom { threat: at });
-                pen.button(
-                    rect(r.x + r.w - 170, y + if nation.is_some() { 9 } else { 24 }, 156, 26),
-                    &t!("Pay {n} {n|shekel|shekels}", n = raid.ransom),
-                    act,
-                    &format!("ransom{at}"),
-                    "They will take it and go home",
-                    false,
-                    c.money >= raid.ransom,
+                let pay = t!("Pay {n} {n|shekel|shekels}", n = raid.ransom);
+                ways.push(
+                    button(pay, Act::Do(Command::Ransom { threat: at }), format!("ransom{at}"))
+                        .tip("They will take it and go home")
+                        .able(c.money >= raid.ransom)
+                        .tall(26),
                 );
             }
-            if nation.is_some() {
-                pen.button(
-                    rect(r.x + r.w - 170, y + 40, 156, 26),
-                    "Submit",
-                    Act::Do(Command::Submit { threat: at }),
-                    &format!("submit{at}"),
-                    "Bow to them, and pay tribute every year",
-                    false,
-                    true,
+            if w.foe_of(defs, t.raid).is_some() {
+                ways.push(
+                    button("Submit", Act::Do(Command::Submit { threat: at }), format!("submit{at}"))
+                        .tip("Bow to them, and pay tribute every year")
+                        .tall(26),
                 );
             }
-            y += 82;
+            let about = col(vec![words(Style::Bold, RED, text), words(Style::Small, INK, &raid.text)]).grow(1);
+            let entry = vec![picture("mark/problems", 28, 28), about, col(ways).wide(156)];
+            parts.push(row(entry).gap(10).pad(12, 7).face("slot"));
         }
         if c.threats.is_empty() {
-            let text = if w.raiders() > 0 { "Raiders are in the city!" } else { "No enemy has been seen." };
-            pen.p.text(Style::Body, r.x, y, if w.raiders() > 0 { RED } else { GREEN }, text);
-            y += 28;
+            let here = w.raiders() > 0;
+            let text = if here { "Raiders are in the city!" } else { "No enemy has been seen." };
+            parts.push(words(Style::Body, if here { RED } else { GREEN }, text));
         }
-        let weapons = w.stored(defs, Good::Weapons);
-        let line = t!(
+        let text = t!(
             "Soldiers: {men} · Loads of weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}",
             men = w.soldiers(),
-            loads = weapons / LOAD,
+            loads = w.stored(defs, Good::Weapons) / LOAD,
             raids = c.raids_met,
             slain = c.slain
         );
-        pen.p.text(Style::Small, r.x, y, FADED, &line);
-        y += 28;
+        parts.push(words(Style::Small, FADED, text));
+        let mut rows = vec![];
         for (n, k) in c.companies.iter().enumerate() {
             let name = match k.guests {
                 Some((i, _)) => t!("Men of {nation}", nation = tr(&defs.partners[i as usize].name)),
@@ -535,13 +517,6 @@ impl Game {
                     t!("{which} {troop:low}", which, troop = k.troop.label())
                 }
             };
-            pen.p.text(Style::Bold, r.x, y + 3, INK, &name);
-            pen.p.text_right(Style::Body, r.x + 200, y + 3, INK, &t!("{have} of {all}", have = k.men, all = COMPANY));
-            pen.bar(
-                rect(r.x + 216, y + 7, 100, 12),
-                k.morale,
-                if k.morale < 40 { [200, 90, 50, 255] } else { [92, 150, 60, 255] },
-            );
             let at = if k.away {
                 "on campaign"
             } else if k.broken {
@@ -551,37 +526,29 @@ impl Game {
             } else {
                 "at the barracks"
             };
-            pen.p.text(Style::Small, r.x + 326, y + 4, if k.broken { RED } else { FADED }, at);
-            let ready = k.men > 0 && !k.broken && !k.away;
-            pen.button(
-                rect(r.x + 434, y, 90, 26),
-                "Send…",
-                Act::Tool(Tool::Muster(k.id)),
-                &format!("muster{n}"),
-                "Then click where they should stand",
-                false,
-                ready,
+            let orders = vec![
+                button("Send…", Act::Tool(Tool::Muster(k.id)), format!("muster{n}"))
+                    .tip("Then click where they should stand")
+                    .able(k.men > 0 && !k.broken && !k.away),
+                button("Home", Act::Do(Command::Muster { company: k.id, at: None }), format!("home{n}"))
+                    .tip("Back to the barracks")
+                    .able(k.post.is_some()),
+                button("Disband", Act::Do(Command::Disband { company: k.id }), format!("disband{n}"))
+                    .tip("The men go back to their trades")
+                    .able(!k.away),
+            ];
+            rows.push(
+                row(vec![
+                    line(Style::Bold, INK, name),
+                    line(Style::Body, INK, t!("{have} of {all}", have = k.men, all = COMPANY)).right(),
+                    bar(k.morale, if k.morale < 40 { LOW } else { FULL }),
+                    line(Style::Small, if k.broken { RED } else { FADED }, at),
+                    grid(3, orders.into_iter().map(|b| b.tall(26)).collect()).gap(4),
+                ])
+                .pad(0, 3),
             );
-            pen.button(
-                rect(r.x + 528, y, 80, 26),
-                "Home",
-                Act::Do(Command::Muster { company: k.id, at: None }),
-                &format!("home{n}"),
-                "Back to the barracks",
-                false,
-                k.post.is_some(),
-            );
-            pen.button(
-                rect(r.x + 612, y, 92, 26),
-                "Disband",
-                Act::Do(Command::Disband { company: k.id }),
-                &format!("disband{n}"),
-                "The men go back to their trades",
-                false,
-                !k.away,
-            );
-            y += 34;
         }
+        parts.push(table(rows));
         let barracks = w.buildings.iter().any(|(_, b)| defs.b(b.def).kind == Kind::Barracks);
         if c.companies.is_empty() {
             let text = if barracks {
@@ -589,22 +556,21 @@ impl Game {
             } else {
                 "A city without a barracks can only pay, or hide."
             };
-            pen.p.text(Style::Body, r.x, y, FADED, text);
-            y += 30;
+            parts.push(words(Style::Body, FADED, text));
         }
-        y += 6;
-        for (n, (t, tip)) in [
+        let raise = [
             (Troop::Spearmen, "Shield and spear. Each man needs a load of weapons. A second company needs a great house to lead it, and so on."),
             (Troop::Archers, "They bring their own bows, and shoot over five tiles. They do not like to be reached."),
         ]
-        .into_iter()
-        .enumerate()
-        {
-            let act = Act::Do(Command::Raise { troop: t });
-            let label = t!("Raise {troop:low}", troop = t.label());
-            pen.button(rect(r.x + n as i32 * 186, y, 178, 30), &label, act, &format!("raise:{t:?}").to_lowercase(), tip, false, barracks);
-        }
-        y += 44;
-        pen.p.paragraph(Style::Small, r.x, y, r.w, FADED, "A barracks houses two companies. Recruits come from the people, one in eight at most, and are paid by the treasury. The dead are not replaced for free: the city is smaller without them.");
+        .map(|(t, tip)| {
+            let key = format!("raise:{t:?}").to_lowercase();
+            button(t!("Raise {troop:low}", troop = t.label()), Act::Do(Command::Raise { troop: t }), key)
+                .tip(tip)
+                .able(barracks)
+                .tall(30)
+        });
+        parts.push(grid(2, raise.into()));
+        parts.push(words(Style::Small, FADED, "A barracks houses two companies. Recruits come from the people, one in eight at most, and are paid by the treasury. The dead are not replaced for free: the city is smaller without them."));
+        col(parts).gap(10)
     }
 }

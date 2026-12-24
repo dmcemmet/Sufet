@@ -143,6 +143,10 @@ impl Steward {
     fn count(&self, s: &Session, kind: &str) -> i32 {
         s.world.metric(&s.defs, &format!("count.{kind}"), None).unwrap_or(0) as i32
     }
+    /// A building of this game that the scenario allows.
+    fn known(s: &Session, kind: &str) -> Option<BuildingDef> {
+        s.world.may_build(kind).then(|| s.defs.find(kind).map(|i| s.defs.buildings[i].clone())).flatten()
+    }
     fn waited(&self, s: &Session, kind: &str, days: u64) -> bool {
         self.last.get(kind).is_none_or(|d| s.world.day() >= d + days)
     }
@@ -280,10 +284,7 @@ impl Steward {
 
     /// Build near a place, and join it to the streets.
     fn build(&mut self, s: &mut Session, kind: &str, near: Pos, apart: i32) -> bool {
-        if !s.world.may_build(kind) {
-            return false;
-        }
-        let d = s.defs.buildings[s.defs.find(kind).unwrap()].clone();
+        let Some(d) = Self::known(s, kind) else { return false };
         if self.manner == Manner::Thorough && !self.hands(s, &d) {
             return false;
         }
@@ -391,7 +392,7 @@ impl Steward {
         let Some(at) = Self::crowd(&dry, 4) else { return false };
         // The well has to stand within its reach of the thirsty.
         let w = &s.world;
-        let def = &s.defs.buildings[s.defs.find("well").unwrap()];
+        let Some(def) = &Self::known(s, "well") else { return false };
         let spot = area(&w.map, at, 2, 4).find(|p| w.can_place(def, *p).is_ok() && !self.streets.contains(p));
         if let Some(p) = spot {
             return self.give(s, Command::Build { kind: "well".into(), at: p });
@@ -736,7 +737,7 @@ impl Steward {
                 Need::MoreFood => self.waited(s, "farm", 60) && self.farm(s),
                 Need::Visit(Service::Faith) => {
                     let w = &s.world;
-                    let def = &s.defs.buildings[s.defs.find("shrine").unwrap()];
+                    let Some(def) = &Self::known(s, "shrine") else { continue };
                     let p = area(&w.map, at, 2, 4)
                         .filter(|p| w.can_place(def, *p).is_ok() && !self.streets.contains(p))
                         .min_by_key(|p| self.homes.contains(p));
@@ -784,7 +785,7 @@ impl Steward {
             let w = &s.world;
             let statue = w.may_build("statue") && w.city.money > 1500 && w.city.people > 300;
             let kind = if statue { "statue" } else { "garden" };
-            let def = &s.defs.buildings[s.defs.find(kind).unwrap()];
+            let Some(def) = &Self::known(s, kind) else { return };
             let spot = area(&w.map, at, 2, 3)
                 .filter(|p| w.can_place(def, *p).is_ok() && !self.streets.contains(p))
                 .min_by_key(|p| (self.homes.contains(p), p.dist(at)));

@@ -29,6 +29,8 @@ pub struct Session {
     /// The full game, for pictures and clicks. Made when first needed, because
     /// loading the art takes a moment.
     pub game: Option<ui::Game>,
+    /// The game that is played, if it is not ours.
+    pack: Option<data::Pack>,
 }
 
 /// A script line that failed: 1 for a false assertion, 2 for bad input, 3 for a
@@ -70,6 +72,14 @@ impl Session {
         let world = data::missions::start(&defs, plan(land, size, seed)?, None)?;
         Ok(Session::of(defs, world, seed))
     }
+    /// Another game, read from a folder (see docs/ENGINE.md).
+    pub fn pack(dir: &std::path::Path, scenario: &str, seed: u64) -> Result<Session, String> {
+        let pack = data::Pack::read(dir)?;
+        let world = pack.start(scenario, seed)?;
+        let mut s = Session::of(pack.defs.clone(), world, seed);
+        s.pack = Some(pack);
+        Ok(s)
+    }
     fn of(defs: Defs, world: World, seed: u64) -> Session {
         Session {
             defs,
@@ -83,6 +93,7 @@ impl Session {
             last_events: vec![],
             coverage: Default::default(),
             game: None,
+            pack: None,
         }
     }
 

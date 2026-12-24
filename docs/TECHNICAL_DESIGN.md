@@ -51,7 +51,8 @@ Contents:
 | `sim` | All rules and state | `serde`, `postcard`, `xxhash-rust` only |
 | `data` | Data files built in and checked; map generator | `sim` |
 | `scene` | Camera, choice of pictures, depth order, text → `DrawList` | `sim` |
-| `ui` | Menus, campaign, city screen, saves; input → `Command` | `scene`, `data`, `words` |
+| `kit` | Widgets, layout and scrolling, for any game | `scene`, `words` |
+| `ui` | Menus, campaign, city screen, saves; input → `Command` | `kit`, `scene`, `data`, `words` |
 | `raster` | `DrawList` → pixels, in memory | `scene` |
 | `gpu` | `DrawList` → window, with `wgpu` | `scene` |
 | `audio` | Cues, backgrounds and music → sound card | – |
@@ -176,6 +177,9 @@ with a tint, or a plain colour. Both renderers draw exactly this list.
   harness fall exactly on a tick.
 
 ## 7. Interface
+
+Screens are trees of nodes from `kit`, which finds the places by itself. How to
+write one, and how to make another game, is in [ENGINE.md](ENGINE.md).
 
 An immediate-mode layer of our own. Each frame draws the panels and records every
 control with its rectangle, name, tip and action. A click looks up the topmost

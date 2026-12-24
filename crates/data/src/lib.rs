@@ -1,66 +1,136 @@
 //! The rules, scenarios and maps, built into the program and checked on load.
-use sim::{
-    BuildingDef, Command, DAYS_PER_MONTH, DAYS_PER_YEAR, Defs, Partner, Rules, Scenario, TICKS_PER_DAY, TierDef,
-    TileMap, Venture, World,
-};
+use sim::{Command, DAYS_PER_MONTH, DAYS_PER_YEAR, Defs, Scenario, TICKS_PER_DAY, TileMap, World};
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::sync::OnceLock;
 
 mod land;
 pub mod mapgen;
 pub mod missions;
 pub mod survey;
 
-fn options() -> ron::Options {
-    ron::Options::default()
+/// A game made with this engine: its rules, its missions and their maps. The
+/// one built in is ours; another can be read from a folder (see docs/ENGINE.md).
+#[derive(Clone)]
+pub struct Pack {
+    pub defs: Defs,
+    pub scenarios: Vec<Scenario>,
+    maps: BTreeMap<String, String>,
 }
-
-/// Read the rules. Any mistake in the data files is reported here.
-pub fn defs() -> Result<Defs, String> {
-    let o = options();
-    let buildings: Vec<BuildingDef> =
-        o.from_str(include_str!("../../../data/buildings.ron")).map_err(|e| format!("buildings.ron: {e}"))?;
-    let tiers: Vec<TierDef> =
-        o.from_str(include_str!("../../../data/houses.ron")).map_err(|e| format!("houses.ron: {e}"))?;
-    let rules: Rules = o.from_str(include_str!("../../../data/rules.ron")).map_err(|e| format!("rules.ron: {e}"))?;
-    let partners: Vec<Partner> =
-        o.from_str(include_str!("../../../data/partners.ron")).map_err(|e| format!("partners.ron: {e}"))?;
-    let ventures: Vec<Venture> =
-        o.from_str(include_str!("../../../data/ventures.ron")).map_err(|e| format!("ventures.ron: {e}"))?;
-    let defs = Defs { buildings, tiers, rules, partners, ventures };
-    let problems = defs.problems();
-    if problems.is_empty() { Ok(defs) } else { Err(problems.join("\n")) }
-}
-
-pub fn scenarios() -> Result<Vec<Scenario>, String> {
-    options().from_str(include_str!("../../../data/scenarios.ron")).map_err(|e| format!("scenarios.ron: {e}"))
-}
-
-pub fn map(id: &str) -> Result<TileMap, String> {
-    let text = match id {
-        "sarepta" => include_str!("../../../data/maps/sarepta.txt"),
-        "arwad" => include_str!("../../../data/maps/arwad.txt"),
-        "byblos" => include_str!("../../../data/maps/byblos.txt"),
-        "kition" => include_str!("../../../data/maps/kition.txt"),
-        "carthage" => include_str!("../../../data/maps/carthage.txt"),
-        "sidon" => include_str!("../../../data/maps/sidon.txt"),
-        "sandbox" => include_str!("../../../data/maps/sandbox.txt"),
-        _ => return Err(format!("no map called '{id}'")),
+macro_rules! file {
+    ($name:literal) => {
+        include_str!(concat!("../../../data/", $name))
     };
-    TileMap::parse(text).map_err(|e| format!("{id}: {e}"))
+}
+const FILES: [(&str, &str); 6] = [
+    ("buildings.ron", file!("buildings.ron")),
+    ("houses.ron", file!("houses.ron")),
+    ("rules.ron", file!("rules.ron")),
+    ("partners.ron", file!("partners.ron")),
+    ("ventures.ron", file!("ventures.ron")),
+    ("scenarios.ron", file!("scenarios.ron")),
+];
+const MAPS: [(&str, &str); 7] = [
+    ("sarepta", file!("maps/sarepta.txt")),
+    ("arwad", file!("maps/arwad.txt")),
+    ("byblos", file!("maps/byblos.txt")),
+    ("kition", file!("maps/kition.txt")),
+    ("carthage", file!("maps/carthage.txt")),
+    ("sidon", file!("maps/sidon.txt")),
+    ("sandbox", file!("maps/sandbox.txt")),
+];
+
+impl Pack {
+    /// Read once, and kept.
+    fn kept() -> Result<&'static Pack, String> {
+        static OURS: OnceLock<Result<Pack, String>> = OnceLock::new();
+        OURS.get_or_init(Pack::ours).as_ref().map_err(String::clone)
+    }
+    pub fn ours() -> Result<Pack, String> {
+        let text = |name: &str| Ok(FILES.iter().find(|f| f.0 == name).expect("it is listed").1.to_string());
+        Pack::parse(&text, MAPS.iter().map(|(id, m)| (id.to_string(), m.to_string())).collect())
+    }
+    /// Read a folder with the same files as ours, and a folder `maps` in it.
+    pub fn read(dir: &Path) -> Result<Pack, String> {
+        let text = |p: &Path| std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()));
+        let mut maps = BTreeMap::new();
+        let folder = dir.join("maps");
+        for f in std::fs::read_dir(&folder).map_err(|e| format!("{}: {e}", folder.display()))? {
+            let p = f.map_err(|e| e.to_string())?.path();
+            if let Some(id) = p.file_stem().and_then(|s| s.to_str()) {
+                maps.insert(id.to_string(), text(&p)?);
+            }
+        }
+        Pack::parse(&|name| text(&dir.join(name)), maps)
+    }
+    /// Any mistake in the files is reported here, and not in the middle of a game.
+    fn parse(text: &dyn Fn(&str) -> Result<String, String>, maps: BTreeMap<String, String>) -> Result<Pack, String> {
+        fn part<T: serde::de::DeserializeOwned>(
+            text: &dyn Fn(&str) -> Result<String, String>,
+            name: &str,
+        ) -> Result<T, String> {
+            ron::from_str(&text(name)?).map_err(|e| format!("{name}: {e}"))
+        }
+        let defs = Defs {
+            buildings: part(text, "buildings.ron")?,
+            tiers: part(text, "houses.ron")?,
+            rules: part(text, "rules.ron")?,
+            partners: part(text, "partners.ron")?,
+            ventures: part(text, "ventures.ron")?,
+        };
+        let pack = Pack { defs, scenarios: part(text, "scenarios.ron")?, maps };
+        let mut problems = pack.defs.problems();
+        for s in &pack.scenarios {
+            problems.extend(pack.map(&s.id).err());
+            for b in s.buildings.iter().filter(|b| pack.defs.find(b).is_none()) {
+                problems.push(format!("{} allows '{b}', which is no building", s.id));
+            }
+            for p in s.partners.iter().filter(|p| !pack.defs.partners.iter().any(|q| q.id == **p)) {
+                problems.push(format!("{} knows '{p}', who is nobody", s.id));
+            }
+        }
+        if problems.is_empty() { Ok(pack) } else { Err(problems.join("\n")) }
+    }
+    pub fn map(&self, id: &str) -> Result<TileMap, String> {
+        TileMap::parse(self.maps.get(id).ok_or(format!("no map called '{id}'"))?).map_err(|e| format!("{id}: {e}"))
+    }
+    fn scenario(&self, id: &str) -> Result<Scenario, String> {
+        self.scenarios.iter().find(|s| s.id == id).cloned().ok_or(format!("no scenario called '{id}'"))
+    }
+    /// Start a scenario from its id.
+    pub fn start(&self, id: &str, seed: u64) -> Result<World, String> {
+        Ok(World::new(&self.defs, self.scenario(id)?, self.map(id)?, seed))
+    }
+    /// Start a free city on a new map, among neighbours who act by themselves or not.
+    pub fn free(&self, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
+        let mut s = self.scenario("sandbox")?;
+        (s.money, s.lively) = (money, lively);
+        Ok(World::new(&self.defs, s, TileMap::parse(&mapgen::free(plan))?, plan.seed as u64))
+    }
 }
 
-/// Start a scenario from its id.
+/// Read our own rules.
+pub fn defs() -> Result<Defs, String> {
+    Pack::kept().map(|p| p.defs.clone())
+}
+pub fn scenarios() -> Result<Vec<Scenario>, String> {
+    Pack::kept().map(|p| p.scenarios.clone())
+}
+pub fn map(id: &str) -> Result<TileMap, String> {
+    Pack::kept()?.map(id)
+}
+/// Start one of our scenarios from its id.
 pub fn start(defs: &Defs, id: &str, seed: u64) -> Result<World, String> {
-    let s = scenarios()?.into_iter().find(|s| s.id == id).ok_or(format!("no scenario called '{id}'"))?;
-    Ok(World::new(defs, s, map(id)?, seed))
+    let p = Pack::kept()?;
+    Ok(World::new(defs, p.scenario(id)?, p.map(id)?, seed))
 }
-
-/// Start a free city on a new map, among neighbours who act by themselves or not.
+/// Start a free city on a new map.
 pub fn free(defs: &Defs, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
     free_on(defs, &mapgen::free(plan), plan.seed as u64, money, lively)
 }
 /// The same on a map of one's own, as text.
 pub fn free_on(defs: &Defs, map: &str, seed: u64, money: i32, lively: bool) -> Result<World, String> {
-    let mut s = scenarios()?.into_iter().find(|s| s.id == "sandbox").ok_or("no sandbox")?;
+    let mut s = Pack::kept()?.scenario("sandbox")?;
     (s.money, s.lively) = (money, lively);
     Ok(World::new(defs, s, TileMap::parse(map)?, seed))
 }

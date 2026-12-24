@@ -16,75 +16,58 @@ impl Game {
         }
     }
 
-    fn frame(&self, pen: &mut Pen, h: i32, title: &str) -> Rect {
-        let r = rect(12, self.units().1 - h - 12, 396, h);
+    /// A paper in the lower left corner, as high as what is on it.
+    fn corner(&self, pen: &mut Pen, title: &str, body: Vec<Node>) {
+        let body = col(body).gap(6);
+        let wide = 396.max(body.least(&pen.p) + 48);
+        let sh = self.units().1;
+        let h = (body.high(&pen.p, wide - 48) + 74).min(sh - TOP - 24);
+        let r = rect(12, sh - h - 12, wide, h);
         pen.panel(r, title);
         pen.sign(rect(r.x + r.w - 40, r.y + 14, 26, 24), "close", Act::Deselect, "info:close", "Close (Esc)", false);
-        r
+        scroll("info", body).put(pen, rect(r.x + 24, r.y + 56, r.w - 48, h - 74));
     }
 
     fn draw_walker(&self, pen: &mut Pen, w: &World, x: &Walker) {
-        let r = self.frame(pen, 176, x.full_name());
-        let (tx, wide) = (r.x + 24, r.w - 48);
-        let mut y = r.y + 56;
         let from = x
             .home
             .and_then(|h| w.buildings.get(h))
             .map(|b| t!("{who}, from the {house:low}", who = x.kind.label(), house = self.defs.b(b.def).name));
-        pen.p.text(Style::Bold, tx, y, FADED, from.as_deref().unwrap_or(x.kind.label()));
-        y += 26;
-        y += pen.p.paragraph(Style::Body, tx, y, wide, INK, &t!("“{line}”", line = w.walker_line(&self.defs, x)));
+        let from = from.unwrap_or_else(|| tr(x.kind.label()).into_owned());
+        let said = t!("“{line}”", line = w.walker_line(&self.defs, x));
+        let mut body = vec![words(Style::Bold, FADED, from), words(Style::Body, INK, said)];
         if let Some((g, n)) = x.cargo {
-            pen.p.text(Style::Bold, tx, y + 6, INK, &t!("Carrying {n} {good:low}", n, good = g.label()));
+            body.push(words(Style::Bold, INK, t!("Carrying {n} {good:low}", n, good = g.label())));
         } else if let Some(k) = x.company.and_then(|c| w.company(c)) {
-            let ready = !k.broken;
-            pen.button(
-                rect(tx, y + 4, 120, 26),
-                "Send…",
-                Act::Tool(Tool::Muster(k.id)),
-                "info:muster",
-                "Then click where they should stand",
-                false,
-                ready,
-            );
-            pen.button(
-                rect(tx + 126, y + 4, 90, 26),
-                "Home",
-                Act::Do(Command::Muster { company: k.id, at: None }),
-                "info:home",
-                "",
-                false,
-                true,
-            );
+            body.push(row(vec![
+                button("Send…", Act::Tool(Tool::Muster(k.id)), "info:muster")
+                    .tip("Then click where they should stand")
+                    .able(!k.broken)
+                    .wide(120),
+                button("Home", Act::Do(Command::Muster { company: k.id, at: None }), "info:home"),
+            ]));
         } else if x.kind.is_roamer() {
-            pen.p.text(Style::Small, tx, y + 6, FADED, &t!("Houses served on this round: {n}", n = x.served));
+            body.push(words(Style::Small, FADED, t!("Houses served on this round: {n}", n = x.served)));
         }
+        self.corner(pen, x.full_name(), body);
     }
 
     fn draw_building(&self, pen: &mut Pen, w: &World, id: Id, b: &Building) {
         let d = self.defs.b(b.def);
-        let reasons = w.explain(&self.defs, id);
-        let mut texts: Vec<(String, Rgba)> = reasons
-            .iter()
-            .take(4)
-            .map(|r| {
-                (
-                    r.text(),
-                    if r.is_problem() {
-                        RED
-                    } else if *r == Reason::Working {
-                        GREEN
-                    } else {
-                        INK
-                    },
-                )
-            })
-            .collect();
+        let mut texts: Vec<(String, Rgba)> = vec![];
+        for r in w.explain(&self.defs, id).iter().take(4) {
+            let c = match r {
+                r if r.is_problem() => RED,
+                Reason::Working => GREEN,
+                _ => INK,
+            };
+            texts.push((r.text(), c));
+        }
         if b.house.is_some() && w.house_stench(b) > 0 {
             texts.push(("The wind brings a stench here.".into(), RED));
         }
-        let wide = 348;
-        let lines: i32 = texts.iter().map(|t| pen.p.wrap(Style::Body, wide - 14, &t.0).len() as i32).sum();
+        let point = |(t, c)| row(vec![line(Style::Body, c, "•"), words(Style::Body, c, t)]).top();
+        let mut body = vec![col(texts.into_iter().map(point).collect()).gap(0)];
         let house = b.house.as_ref().filter(|h| h.people > 0);
         let goods: Vec<Good> = match &d.kind {
             Kind::Store { food, .. } => Good::ALL.iter().copied().filter(|g| g.is_food() == *food).collect(),
@@ -92,7 +75,6 @@ impl Game {
         };
         let held: Vec<Good> =
             if goods.is_empty() { Good::ALL.iter().copied().filter(|g| b.stock[g.i()] > 0).collect() } else { vec![] };
-        let about = pen.p.wrap(Style::Small, wide, &d.text).len() as i32 * Style::Small.line();
         let posts = w.posts(&self.defs, b);
         // Workers are asked for here, unless the governor has closed the place.
         let work = posts > 0 || b.closed;
@@ -118,127 +100,101 @@ impl Game {
         } else {
             None
         };
-        let water = matches!(d.kind, Kind::Cistern { .. }) as i32;
-        let h = 72
-            + lines * Style::Body.line()
-            + if house.is_some() { 158 } else { about + 12 }
-            + work as i32 * 30
-            + goods.len() as i32 * 24
-            + held.len() as i32 * 22
-            + water * 26
-            + (link.is_some()) as i32 * 36
-            + works.is_some() as i32 * 26;
-        let title = match house {
-            Some(h) => &self.defs.tiers[h.tier as usize].name,
-            None => self.called(w, d),
-        };
-        let r = self.frame(pen, h, title);
-        let x = r.x + 24;
-        let mut y = r.y + 56;
-        for (t, c) in &texts {
-            pen.p.text(Style::Body, x, y, *c, "•");
-            y += pen.p.paragraph(Style::Body, x + 14, y, wide - 14, *c, t);
-        }
-        y += 6;
         if let Some(h) = house {
-            let t = &self.defs.tiers[h.tier as usize];
-            pen.row(x, y, 160, "People", &t!("{have} of {all}", have = h.people, all = t.people), INK);
-            let c = if h.mood >= 0 { GREEN } else { RED };
-            pen.row(x + 188, y, 160, "Mood", &format!("{:+}", h.mood), c);
-            y += 22;
-            let desire = w.house_desire(b);
-            pen.row(x, y, 160, "Desirability", &desire.to_string(), if desire < 0 { RED } else { INK });
-            pen.row(
-                x + 188,
-                y,
-                160,
-                "Tax a year",
-                &(t.tax * w.city.tax_rate / 10 * h.people / t.people).to_string(),
-                INK,
-            );
-            y += 26;
-            let larder: Vec<String> = Good::ALL
-                .iter()
-                .filter(|g| h.stock[g.i()] > 0)
-                .map(|g| format!("{} {}", h.stock[g.i()], words::low(&tr(g.label()))))
-                .collect();
-            let larder = if larder.is_empty() {
-                "Nothing in the larder.".into()
-            } else {
-                t!("In the larder: {list}.", list = larder.join(", "))
-            };
-            y += pen.p.paragraph(Style::Small, x, y, wide, FADED, &larder) + 4;
-            let well = w.has_well(b);
-            let faith = footprint(b.at, b.size).any(|p| w.shrines[w.map.i(p)]);
-            for (i, s) in Service::ALL.iter().enumerate() {
-                let near = *s == Service::Sweet && well || *s == Service::Faith && faith;
-                let on = h.services[s.i()] > 0 || near;
-                let name = match s {
-                    Service::Sweet if h.services[s.i()] == 0 && well => "Well",
-                    Service::Faith => "Faith",
-                    s => s.label(),
-                };
-                let (cx, y) = (x + i as i32 % 4 * 90, y + i as i32 / 4 * 24);
-                pen.p.image(
-                    if on { "sign/check" } else { "sign/close" },
-                    cx,
-                    y,
-                    if on { WHITE } else { [255, 255, 255, 110] },
-                );
-                pen.p.text(Style::Small, cx + 23, y + 3, if on { INK } else { FADED }, name);
-            }
-            return;
+            body.extend(self.home(w, b, h));
+            return self.corner(pen, &self.defs.tiers[h.tier as usize].name, body);
         }
         if work {
             let c = if b.workers >= posts { GREEN } else { RED };
-            pen.row(x, y + 3, 160, "Workers", &t!("{have} of {all}", have = b.workers, all = posts), c);
             let (name, tip) = if b.closed {
                 ("Open again", "Let people work here")
             } else {
                 ("Close down", "Stop the work and free its workers for other posts")
             };
             let act = Act::Do(Command::Close { at: b.at, closed: !b.closed });
-            pen.button(rect(x + 188, y, 160, 26), name, act, "info:shut", tip, b.closed, true);
-            y += 30;
+            body.push(row(vec![
+                fact("Workers", t!("{have} of {all}", have = b.workers, all = posts), c).grow(1),
+                space(8, 0),
+                button(name, act, "info:shut").tip(tip).on(b.closed).tall(26).wide(150),
+            ]));
         }
+        let gauge = |name: &str, have: i32, all: i32, c: Rgba| {
+            row(vec![
+                line(Style::Body, INK, name).wide(70),
+                bar(have * 100 / all, c).tall(14),
+                line(Style::Bold, INK, format!("{have}/{all}")).right(),
+            ])
+        };
         if let Some((have, all)) = works {
-            pen.p.text(Style::Body, x, y, INK, "Stages");
-            pen.bar(rect(x + 70, y + 4, 180, 14), have * 100 / all, [150, 80, 140, 255]);
-            pen.p.text_right(Style::Bold, x + wide, y, INK, &format!("{have}/{all}"));
-            y += 26;
+            body.push(gauge("Stages", have, all, [150, 80, 140, 255]));
         }
         if let Kind::Cistern { capacity, .. } = d.kind {
-            pen.p.text(Style::Body, x, y, INK, "Water");
-            pen.bar(rect(x + 70, y + 4, 180, 14), b.water * 100 / capacity, [70, 150, 200, 255]);
-            pen.p.text_right(Style::Bold, x + wide, y, INK, &format!("{}/{}", b.water, capacity));
-            y += 26;
+            body.push(gauge("Water", b.water, capacity, [70, 150, 200, 255]));
         }
-        for g in held {
-            pen.row(x, y, 200, g.label(), &b.stock[g.i()].to_string(), INK);
-            y += 22;
-        }
-        for g in goods {
-            pen.p.text(Style::Small, x, y + 2, INK, g.label());
-            pen.p.text_right(Style::Bold, x + 114, y + 1, INK, &b.stock[g.i()].to_string());
-            for (i, (o, name, tip)) in [
+        body.extend(held.iter().map(|g| fact(g.label(), b.stock[g.i()].to_string(), INK)));
+        let orders = goods.iter().map(|g| {
+            let one = |(o, name, tip): (Order, &str, &str)| {
+                let act = Act::Do(Command::Order { at: b.at, good: *g, order: o });
+                let key = format!("order:{g:?}:{name}").to_lowercase();
+                button(name, act, key).tip(tip).on(b.orders[g.i()] == o).tall(22)
+            };
+            let orders = [
                 (Order::Accept, "Accept", "Take what is brought"),
                 (Order::Refuse, "Refuse", "Take no more"),
                 (Order::Fetch, "Fetch", "Send a donkey to bring it from other stores"),
                 (Order::Empty, "Empty", "Send it away to other stores"),
-            ]
-            .into_iter()
-            .enumerate()
-            {
-                let act = Act::Do(Command::Order { at: b.at, good: g, order: o });
-                let key = format!("order:{g:?}:{name}").to_lowercase();
-                pen.button(rect(x + 120 + i as i32 * 59, y, 58, 22), name, act, &key, tip, b.orders[g.i()] == o, true);
-            }
-            y += 24;
+            ];
+            let cells =
+                vec![line(Style::Small, INK, g.label()), line(Style::Bold, INK, b.stock[g.i()].to_string()).right()];
+            row(cells.into_iter().chain(orders.map(one)).collect()).pad(0, 1)
+        });
+        if !goods.is_empty() {
+            body.push(table(orders.collect()).gap(2));
         }
         if let Some((name, page, key, tip)) = link {
-            pen.button(rect(x, y, 180, 28), name, Act::Open(page), key, tip, false, true);
-            y += 36;
+            body.push(row(vec![button(name, Act::Open(page), key).tip(tip).wide(180)]));
         }
-        pen.p.paragraph(Style::Small, x, y + 2, wide, FADED, &d.text);
+        body.push(words(Style::Small, FADED, &d.text));
+        self.corner(pen, self.called(w, d), body);
+    }
+
+    /// What there is to say about a house that people live in.
+    fn home<'a>(&self, w: &World, b: &Building, h: &House) -> Vec<Node<'a>> {
+        let t = &self.defs.tiers[h.tier as usize];
+        let desire = w.house_desire(b);
+        let tax = t.tax * w.city.tax_rate / 10 * h.people / t.people;
+        let facts = vec![
+            fact("People", t!("{have} of {all}", have = h.people, all = t.people), INK),
+            fact("Mood", format!("{:+}", h.mood), if h.mood >= 0 { GREEN } else { RED }),
+            fact("Desirability", desire.to_string(), if desire < 0 { RED } else { INK }),
+            fact("Tax a year", tax.to_string(), INK),
+        ];
+        let larder = Good::ALL.iter().filter(|g| h.stock[g.i()] > 0);
+        let larder: Vec<String> =
+            larder.map(|g| format!("{} {}", h.stock[g.i()], words::low(&tr(g.label())))).collect();
+        let larder = if larder.is_empty() {
+            "Nothing in the larder.".into()
+        } else {
+            t!("In the larder: {list}.", list = larder.join(", "))
+        };
+        let well = w.has_well(b);
+        let faith = footprint(b.at, b.size).any(|p| w.shrines[w.map.i(p)]);
+        let one = |s: &Service| {
+            let near = *s == Service::Sweet && well || *s == Service::Faith && faith;
+            let on = h.services[s.i()] > 0 || near;
+            let name = match s {
+                Service::Sweet if h.services[s.i()] == 0 && well => "Well",
+                Service::Faith => "Faith",
+                s => s.label(),
+            };
+            let mark = picture(if on { "sign/check" } else { "sign/close" }, 22, 22);
+            let mark = mark.tint(if on { WHITE } else { [255, 255, 255, 110] });
+            row(vec![mark, line(Style::Small, if on { INK } else { FADED }, name)]).gap(2)
+        };
+        vec![
+            grid(2, facts).gap(24).grow(1),
+            words(Style::Small, FADED, larder),
+            grid(4, Service::ALL.iter().map(one).collect()).gap(4).grow(1),
+        ]
     }
 }

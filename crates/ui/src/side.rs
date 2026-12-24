@@ -1,4 +1,5 @@
 //! The sidebar, the top bar and the news.
+use crate::advisors::*;
 use crate::*;
 use scene::*;
 use sim::*;
@@ -38,18 +39,17 @@ impl Game {
         pen.p.frame("bar", r);
         pen.block(r);
         let c = &w.city;
-        pen.p.text(Style::Head, 14, 7, GOLD, &c.name);
-        let mut x = 14 + pen.p.width(Style::Head, &c.name) + 26;
-        let mut item = |pen: &mut Pen, sign: &str, text: String, color: Rgba, page: Page, key: &str, tip: &str| {
-            pen.p.image(&format!("mark/{sign}"), x - 3, 3, WHITE);
-            pen.p.text(Style::Bold, x + 26, 6, color, &text);
-            let wide = 26 + pen.p.width(Style::Bold, &text) + 22;
-            pen.hit(rect(x - 4, 2, wide - 8, TOP - 4), Act::Open(page), key, tip);
-            x += wide;
+        let mut parts = vec![line(Style::Head, GOLD, &c.name).pad(2, 0)];
+        let mut item = |sign: &str, text: String, color: Rgba, page: Page, key: &str, tip: &str| {
+            let text = line(Style::Bold, color, text);
+            parts.push(row(vec![picture(format!("mark/{sign}"), 26, 26), text]).gap(3).press(
+                Act::Open(page),
+                key,
+                tip,
+            ));
         };
         let money = if c.money < 0 { [255, 140, 110, 255] } else { CREAM };
         item(
-            pen,
             if self.coins(w) { "coins" } else { "treasury" },
             number(c.money as i64),
             money,
@@ -61,7 +61,7 @@ impl Game {
                 "Silver in the treasury. A shekel is a weight, not a coin: silver is cut and weighed on the scale. The first Phoenician coins come about 450 BCE."
             },
         );
-        item(pen, "people", number(c.people as i64), CREAM, Page::People, "top:people", "People living in the city");
+        item("people", number(c.people as i64), CREAM, Page::People, "top:people", "People living in the city");
         let mood = if c.mood >= 20 {
             "mood_good"
         } else if c.mood >= 0 {
@@ -70,7 +70,6 @@ impl Game {
             "mood_bad"
         };
         item(
-            pen,
             mood,
             format!("{:+}", c.mood),
             CREAM,
@@ -80,7 +79,6 @@ impl Game {
         );
         if w.has_king() {
             item(
-                pen,
                 "favour",
                 c.favour.to_string(),
                 CREAM,
@@ -91,27 +89,16 @@ impl Game {
         }
         if let Some(t) = w.city.threats.first() {
             let men = w.scenario.raids[t.raid as usize].men;
-            item(
-                pen,
-                "army",
-                men.to_string(),
-                [255, 140, 110, 255],
-                Page::Army,
-                "top:raid",
-                "Raiders are on their way.",
-            );
+            item("army", men.to_string(), [255, 140, 110, 255], Page::Army, "top:raid", "Raiders are on their way.");
         }
-        let date = date_text(w);
-        let dw = pen.p.width(Style::Bold, &date);
-        let dx = sw - SIDE - 14 - dw;
-        pen.p.text(Style::Bold, dx, 6, CREAM, &date);
-        pen.p.image(if w.date().is_rainy() { "sign/rain" } else { "sign/sun" }, dx - 28, 5, WHITE);
-        let tip = if w.date().is_rainy() {
-            "The rains: cisterns fill, and ships stay in port."
+        let (sky, tip) = if w.date().is_rainy() {
+            ("sign/rain", "The rains: cisterns fill, and ships stay in port.")
         } else {
-            "The dry season: ships sail, and cisterns only empty."
+            ("sign/sun", "The dry season: ships sail, and cisterns only empty.")
         };
-        pen.hit(rect(dx - 28, 2, dw + 28, TOP - 4), Act::Nothing, "", tip);
+        parts.push(spring());
+        parts.push(row(vec![picture(sky, 22, 22), line(Style::Bold, CREAM, date_text(w))]).tip(tip));
+        row(parts).gap(20).put(pen, rect(12, 2, r.w - 24, TOP - 4));
         if self.speed == 0 && self.dialog.is_none() && self.page.is_none() {
             pen.p.text_mid(Style::Title, (sw - SIDE) / 2, TOP + 10, [40, 24, 12, 200], "Paused");
             pen.p.text_mid(Style::Title, (sw - SIDE) / 2 - 1, TOP + 9, GOLD, "Paused");
@@ -210,25 +197,13 @@ impl Game {
         pen.block(side);
         self.draw_minimap(pen, w);
 
-        let y = 126;
         let label = t!("View: {name}", name = self.overlay.label());
-        pen.mark(
-            rect(x0 + 10, y, 174, 28),
-            view_mark(self.overlay),
-            &label,
-            Act::Views,
-            "views",
-            "Look at the city another way (Tab)",
-            self.views,
-        );
-        pen.sign(
-            rect(x0 + 188, y, 38, 28),
-            "gear",
-            Act::Dialog(Dialog::Pause),
-            "menu",
-            "Menu: save, load, options (Esc)",
-            false,
-        );
+        let views = mark(view_mark(self.overlay), &label, Act::Views, "views").tall(28).grow(1);
+        let menu = sign("gear", Act::Dialog(Dialog::Pause), "menu").wide(38).tall(28);
+        let top = vec![
+            views.tip("Look at the city another way (Tab)").on(self.views),
+            menu.tip("Menu: save, load, options (Esc)"),
+        ];
 
         let pages = [
             ("overview", Page::Overview, "overview", "Overview: goals, demands and troubles"),
@@ -247,14 +222,10 @@ impl Game {
             ("army", Page::Army, "army", "The army: companies and raiders"),
             ("messages", Page::Messages, "messages", "Messages"),
         ];
-        for (i, (sign, p, key, tip)) in pages.into_iter().enumerate() {
-            let (cx, cy) = (i as i32 % 5, i as i32 / 5);
-            let r = rect(x0 + 10 + cx * 43, y + 32 + cy * 34, 42, 32);
-            pen.mark(r, sign, "", Act::Open(p), key, tip, self.page == Some(p));
-        }
+        let pages = pages
+            .map(|(sign, p, key, tip)| mark(sign, "", Act::Open(p), key).tip(tip).on(self.page == Some(p)).tall(32));
 
         // Sixteen squares: tools and plots, the shelves, and the gatepost.
-        let y = y + 104;
         let tool = |t: &Tool| self.tool.as_ref() == Some(t);
         let house = Tool::Build("house".into());
         let great = Tool::Build("great_house".into());
@@ -303,53 +274,53 @@ impl Game {
             "Gatepost, 20 shekels. Patrols turn back here; carts and travellers pass.",
             tool(&Tool::Gate),
         ));
-        for (i, (icon, act, key, tip, on)) in cells.into_iter().enumerate() {
-            let (cx, cy) = (i as i32 % 4, i as i32 / 4);
-            pen.slot(rect(x0 + 10 + cx * 54, y + cy * 53, 52, 50), icon, act, key, tip, on);
-        }
-
-        let y = y + 4 * 53 + 4;
-        pen.sign(rect(x0 + 10, y, 40, 30), "undo", Act::Do(Command::Undo), "undo", "Undo the last building (U)", false);
-        for (i, (sign, tip)) in [
+        let cells = cells.into_iter().map(|(icon, act, key, tip, on)| slot(icon, act, key).tip(tip).on(on));
+        let speeds = [
             ("pause", "Stop the clock (Space)"),
             ("play", "Normal speed (1)"),
             ("fast", "Fast (2)"),
             ("faster", "Fastest (3)"),
-        ]
-        .into_iter()
-        .enumerate()
-        {
-            pen.sign(
-                rect(x0 + 54 + i as i32 * 43, y, 42, 30),
-                sign,
-                Act::Speed(i),
-                &format!("speed{i}"),
-                tip,
-                self.speed == i,
-            );
-        }
+        ];
+        let undo = sign("undo", Act::Do(Command::Undo), "undo").tip("Undo the last building (U)");
+        let mut clock = vec![undo.wide(40).tall(30)];
+        clock.extend(speeds.into_iter().enumerate().map(|(i, (name, tip))| {
+            sign(name, Act::Speed(i), format!("speed{i}")).tip(tip).on(self.speed == i).wide(40).tall(30)
+        }));
+        let board = col(vec![
+            row(top).gap(4),
+            grid(5, pages.into()).gap(2).grow(1),
+            grid(4, cells.collect()).gap(2).grow(1),
+            grid(5, clock).gap(2).grow(1),
+        ])
+        .gap(5);
+        let y = 126 + board.high(&pen.p, SIDE - 20);
+        board.put(pen, rect(x0 + 10, 126, SIDE - 20, y - 126));
 
-        self.draw_card(pen, w, rect(x0 + 10, y + 38, SIDE - 20, sh - y - 48));
+        self.draw_card(pen, w, rect(x0 + 10, y + 8, SIDE - 20, sh - y - 18));
         if let Some(c) = self.shelf {
             self.draw_shelf(pen, w, c, x0);
         }
         if self.views {
-            let n = Overlay::ALL.len() as i32;
-            let r = rect(x0 - 216, 120, 212, n * 30 + 22);
-            pen.panel(r, "");
-            for (i, o) in Overlay::ALL.into_iter().enumerate() {
-                let b = rect(r.x + 14, r.y + 12 + i as i32 * 30, r.w - 28, 29);
-                pen.mark(
-                    b,
-                    view_mark(o),
-                    o.label(),
-                    Act::View(o),
-                    &format!("view:{}", o.label()),
-                    o.legend(),
-                    self.overlay == o,
-                );
-            }
+            let one = |o: Overlay| {
+                let key = format!("view:{}", o.label());
+                mark(view_mark(o), o.label(), Act::View(o), key).tip(o.legend()).on(self.overlay == o)
+            };
+            let list = col(Overlay::ALL.into_iter().map(one).collect()).gap(1);
+            self.drawer(pen, x0, 120, 212, "", list);
         }
+    }
+    /// A panel that opens beside the sidebar, near the height `y`.
+    fn drawer(&self, pen: &mut Pen, x0: i32, y: i32, wide: i32, title: &str, body: Node) {
+        let sh = self.units().1;
+        let wide = wide.max(body.wish(&pen.p) + 28);
+        let head = if title.is_empty() { 12 } else { 42 };
+        let h = (body.high(&pen.p, wide - 28) + head + 14).min(sh - TOP - 10);
+        let r = rect(x0 - wide - 4, y.min(sh - h - 6).max(TOP + 2), wide, h);
+        pen.panel(r, "");
+        line(Style::Head, INK, title)
+            .mid()
+            .put(pen, rect(r.x + 14, r.y + 12, wide - 28, if title.is_empty() { 0 } else { 26 }));
+        scroll("drawer", body).put(pen, rect(r.x + 14, r.y + head, wide - 28, h - head - 14));
     }
 
     /// Below the controls: the thing in hand, the legend, the lesson, or the goals.
@@ -358,97 +329,65 @@ impl Game {
             return;
         }
         pen.p.frame("tip", r);
-        let (x, wide) = (r.x + 10, r.w - 20);
-        let mut y = r.y + 8;
-        let k = pen.p.scale;
-        pen.p.list.clip(Some(rect(r.x * k, r.y * k, r.w * k, r.h * k)));
-        if let Some(Tool::Build(id)) = &self.tool {
+        let small = |t: &str| words(Style::Small, INK, t);
+        let parts = if let Some(Tool::Build(id)) = &self.tool {
             let d = &self.defs.buildings[self.defs.find(id).unwrap()];
-            pen.p.text(Style::Head, x, y, INK, self.called(w, d));
-            y += 26;
-            let mut line = t!("{n} {n|shekel|shekels}", n = d.cost);
+            let mut cost = t!("{n} {n|shekel|shekels}", n = d.cost);
             if d.workers > 0 {
-                line += &t!(" · {n} {n|worker|workers}", n = d.workers);
+                cost += &t!(" · {n} {n|worker|workers}", n = d.workers);
             }
-            pen.p.text(Style::Bold, x, y, RED, &line);
-            pen.p.paragraph(Style::Small, x, y + 24, wide, INK, &d.text);
+            vec![head(self.called(w, d)), words(Style::Bold, RED, cost), small(&d.text)]
         } else if self.tool == Some(Tool::Avenue) {
-            pen.p.text(Style::Head, x, y, INK, "Avenue");
-            let line = t!("{n} {n|shekel|shekels} a tile", n = self.defs.rules.avenue_cost);
-            pen.p.text(Style::Bold, x, y + 26, RED, &line);
-            pen.p.paragraph(Style::Small, x, y + 50, wide, INK, AVENUE);
+            let cost = t!("{n} {n|shekel|shekels} a tile", n = self.defs.rules.avenue_cost);
+            vec![head("Avenue"), words(Style::Bold, RED, cost), small(AVENUE)]
         } else if let Some(Tool::Muster(_)) = &self.tool {
-            pen.p.text(Style::Head, x, y, INK, "Send the company");
-            pen.p.paragraph(
-                Style::Small,
-                x,
-                y + 26,
-                wide,
-                INK,
-                "Click where they should stand. They fight whoever comes within reach.",
-            );
+            let text = "Click where they should stand. They fight whoever comes within reach.";
+            vec![head("Send the company"), small(text)]
         } else if self.overlay != Overlay::None {
-            pen.p.text(Style::Head, x, y, INK, self.overlay.label());
-            pen.p.paragraph(Style::Small, x, y + 26, wide, INK, self.overlay.legend());
+            vec![head(self.overlay.label()), small(self.overlay.legend())]
         } else if let Some((n, l)) = w.lesson(&self.defs) {
-            pen.p.text(Style::Head, x, y, INK, &t!("Step {n} of {all}", n = n + 1, all = w.scenario.lessons.len()));
-            pen.p.paragraph(Style::Body, x, y + 28, wide, INK, &l.text);
+            let step = t!("Step {n} of {all}", n = n + 1, all = w.scenario.lessons.len());
+            vec![head(step), words(Style::Body, INK, &l.text)]
         } else {
-            pen.p.text(Style::Head, x, y, INK, if w.city.won { "Goals reached" } else { "Goals" });
-            y += 28;
-            let p = w.progress(&self.defs);
-            if p.is_empty() {
-                pen.p.paragraph(Style::Small, x, y, wide, INK, "None but your own.");
+            let mut parts = vec![head(if w.city.won { "Goals reached" } else { "Goals" })];
+            let list = w.progress(&self.defs);
+            if list.is_empty() {
+                parts.push(small("None but your own."));
             }
-            for (text, have, want) in p {
-                y += pen.p.paragraph(Style::Small, x, y, wide, INK, &text);
+            for (text, have, want) in list {
                 let done = have >= want;
-                pen.bar(
-                    rect(x, y + 1, wide - 84, 12),
-                    (have * 100 / want.max(1)) as i32,
-                    if done { [92, 150, 60, 255] } else { [206, 150, 50, 255] },
-                );
-                pen.p.text_right(
-                    Style::Small,
-                    x + wide,
-                    y - 2,
-                    if done { GREEN } else { INK },
-                    &format!("{}/{}", number(have), number(want)),
-                );
-                y += 20;
+                let part = bar((have * 100 / want.max(1)) as i32, if done { FULL } else { PART });
+                let sum = format!("{}/{}", number(have), number(want));
+                parts.push(small(&text));
+                parts.push(row(vec![part, line(Style::Small, if done { GREEN } else { INK }, sum)]));
             }
-        }
-        pen.p.clip(None);
+            parts
+        };
+        scroll("card", col(parts).gap(1)).put(pen, rect(r.x + 10, r.y + 8, r.w - 20, r.h - 16));
     }
 
     fn draw_shelf(&self, pen: &mut Pen, w: &World, c: Category, x0: i32) {
-        let items: Vec<&BuildingDef> = self.defs.buildings.iter().filter(|b| b.category == c).collect();
-        let first = (c == Category::Beauty) as i32;
-        let h = (items.len() as i32 + first) * 54 + 58;
-        // Wide enough for the longest name, whatever the language.
-        let names = items.iter().map(|d| pen.p.width(Style::Bold, self.called(w, d))).max().unwrap_or(0);
-        let wide = (names + 94).max(264);
-        let r = rect(x0 - wide - 4, 180.min(self.units().1 - h - 6).max(TOP + 2), wide, h);
-        pen.panel(r, "");
-        pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, INK, c.label());
-        if first > 0 {
-            let b = rect(r.x + 14, r.y + 42, r.w - 28, 52);
-            pen.p.frame(if self.tool == Some(Tool::Avenue) || pen.over(b) { "slot_on" } else { "slot" }, b);
-            pen.p.image("icon/avenue", b.x + 4, b.y + 4, WHITE);
-            pen.p.text(Style::Bold, b.x + 54, b.y + 7, INK, "Avenue");
-            pen.p.text(Style::Small, b.x + 54, b.y + 27, FADED, "Along a road (V)");
-            let cost = self.defs.rules.avenue_cost.to_string();
-            pen.p.text_right(Style::Bold, b.x + b.w - 8, b.y + 26, INK, &cost);
-            pen.hit(b, Act::Tool(Tool::Avenue), "tool:avenue", AVENUE);
+        let mut rows = vec![];
+        let one = |icon: &str, tint: Rgba, name: Node<'static>, under: &str, cost: Node<'static>| {
+            let text = col(vec![name, line(Style::Small, FADED, under)]).gap(0).grow(1);
+            row(vec![picture(format!("icon/{icon}"), 44, 44).tint(tint), text, cost]).gap(6).pad(7, 4)
+        };
+        let face = |on: bool| if on { "slot_on" } else { "slot" };
+        if c == Category::Beauty {
+            let cost = line(Style::Bold, INK, self.defs.rules.avenue_cost.to_string());
+            let on = self.tool == Some(Tool::Avenue);
+            rows.push(
+                one("avenue", WHITE, line(Style::Bold, INK, "Avenue"), "Along a road (V)", cost).face(face(on)).press(
+                    Act::Tool(Tool::Avenue),
+                    "tool:avenue",
+                    AVENUE,
+                ),
+            );
         }
-        for (i, d) in items.into_iter().enumerate() {
-            let b = rect(r.x + 14, r.y + 42 + (i as i32 + first) * 54, r.w - 28, 52);
+        for d in self.defs.buildings.iter().filter(|b| b.category == c) {
             let known = w.may_build(&d.id);
             let tool = Tool::Build(d.id.clone());
             let on = self.tool.as_ref() == Some(&tool);
-            pen.p.frame(if known && (on || pen.over(b)) { "slot_on" } else { "slot" }, b);
-            pen.p.image(&format!("icon/{}", d.id), b.x + 4, b.y + 4, if known { WHITE } else { [120, 110, 100, 130] });
-            pen.p.text(Style::Bold, b.x + 54, b.y + 7, if known { INK } else { FADED }, self.called(w, d));
             let under = if !known {
                 tr("Not known in this city").into_owned()
             } else if d.granted {
@@ -458,32 +397,38 @@ impl Game {
             } else {
                 tr("No workers").into_owned()
             };
-            pen.p.text(Style::Small, b.x + 54, b.y + 27, FADED, &under);
-            if known {
-                let c = if w.city.money >= d.cost { INK } else { RED };
-                pen.p.text_right(Style::Bold, b.x + b.w - 8, b.y + 26, c, &d.cost.to_string());
-            }
-            let known = known
-                && !(d.granted
-                    && w.honours() as i64 <= w.metric(&self.defs, &format!("count.{}", d.id), None).unwrap_or(0));
-            pen.hit(b, if known { Act::Tool(tool) } else { Act::Nothing }, &format!("build:{}", d.id), &d.text);
+            let cost = if known {
+                line(Style::Bold, if w.city.money >= d.cost { INK } else { RED }, d.cost.to_string())
+            } else {
+                space(0, 0)
+            };
+            let name = line(Style::Bold, if known { INK } else { FADED }, self.called(w, d));
+            let tint = if known { WHITE } else { [120, 110, 100, 130] };
+            let free =
+                !d.granted || w.honours() as i64 > w.metric(&self.defs, &format!("count.{}", d.id), None).unwrap_or(0);
+            let entry = one(&d.id, tint, name, &under, cost).face(face(known && on));
+            let key = format!("build:{}", d.id);
+            rows.push(if known && free {
+                entry.press(Act::Tool(tool), key, &d.text)
+            } else {
+                entry.press(Act::Nothing, key, &d.text).still()
+            });
         }
+        self.drawer(pen, x0, 180, 264, c.label(), col(rows).gap(2));
     }
 
     pub(crate) fn draw_news(&self, pen: &mut Pen, _: &World) {
         let mut y = TOP + 8;
         for m in self.messages.iter().rev().filter(|m| m.left > 0.0).take(4) {
-            let w = pen.p.width(Style::Body, &m.text) + 44;
-            let r = rect(10, y, w, 28);
-            pen.p.frame("tip", r);
-            pen.p.image(if m.bad { "mark/problems" } else { "mark/messages" }, r.x + 4, r.y + 1, WHITE);
-            pen.p.text(Style::Body, r.x + 34, r.y + 4, if m.bad { RED } else { INK }, &m.text);
-            let (act, tip) = if let Some(p) = m.at {
-                (Act::Center(p), "Click to look there")
-            } else {
-                (Act::Open(Page::Messages), "")
+            let (act, tip) = match m.at {
+                Some(p) => (Act::Center(p), "Click to look there"),
+                None => (Act::Open(Page::Messages), ""),
             };
-            pen.hit(r, act, "news", tip);
+            let mark = picture(if m.bad { "mark/problems" } else { "mark/messages" }, 28, 26);
+            let text = line(Style::Body, if m.bad { RED } else { INK }, &m.text);
+            let note = row(vec![mark, text]).gap(4).pad(5, 1).tall(28).face("tip").press(act, "news", tip);
+            let wide = note.wish(&pen.p).min(self.field().w - 20);
+            note.put(pen, rect(10, y, wide, 28));
             y += 32;
         }
     }

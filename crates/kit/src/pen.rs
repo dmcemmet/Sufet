@@ -2,7 +2,6 @@
 //! does; a click then looks up the last frame. A control's `key` lets scripts
 //! press it by name.
 use crate::*;
-use scene::*;
 
 pub const INK: Rgba = [58, 34, 20, 255];
 pub const FADED: Rgba = [112, 84, 56, 255];
@@ -13,35 +12,67 @@ pub const GREEN: Rgba = [52, 108, 40, 255];
 pub const BLUE: Rgba = [36, 88, 134, 255];
 
 #[derive(Clone, Debug)]
-pub struct Hit {
+pub struct Hit<A> {
     pub r: Rect,
-    pub act: Act,
+    pub act: A,
     pub key: String,
     pub tip: String,
 }
 
-pub struct Pen<'a> {
+pub struct Pen<'a, A> {
     pub p: Painter<'a>,
-    pub hits: Vec<Hit>,
+    pub hits: Vec<Hit<A>>,
+    /// The parts that scroll, and how far they are.
+    pub rolls: Rolls,
     /// The pointer in interface units.
     pub mouse: (i32, i32),
     pub down: bool,
 }
 
-impl Pen<'_> {
+impl<A: Clone + Default + PartialEq> Pen<'_, A> {
     pub fn over(&self, r: Rect) -> bool {
         r.has(self.mouse.0, self.mouse.1)
     }
     /// An area that swallows clicks, so they do not reach the city.
     pub fn block(&mut self, r: Rect) {
-        self.hit(r, Act::Nothing, "", "");
+        self.hit(r, A::default(), "", "");
     }
-    pub fn hit(&mut self, r: Rect, act: Act, key: &str, tip: &str) {
+    pub fn hit(&mut self, r: Rect, act: A, key: &str, tip: &str) {
         self.hits.push(Hit { r, act, key: key.into(), tip: tip.into() });
     }
     /// Words that appear when the pointer rests here.
     pub fn tip(&mut self, r: Rect, tip: &str) {
-        self.hit(r, Act::Nothing, "", tip);
+        self.hit(r, A::default(), "", tip);
+    }
+    /// Draw something of which only the part inside `r` may be seen or pressed.
+    pub fn within(&mut self, r: Rect, draw: impl FnOnce(&mut Self)) {
+        let (hits, texts, faces) = (
+            self.hits.len(),
+            self.p.audit.as_ref().map_or(0, |a| a.texts.len()),
+            self.p.audit.as_ref().map_or(0, |a| a.faces.len()),
+        );
+        self.p.clip(Some(r));
+        draw(self);
+        self.p.clip(None);
+        for h in &mut self.hits[hits..] {
+            let (x, y) = (h.r.x.max(r.x), h.r.y.max(r.y));
+            let (w, high) = ((h.r.x + h.r.w).min(r.x + r.w) - x, (h.r.y + h.r.h).min(r.y + r.h) - y);
+            // What is out of sight can still be called by its key.
+            h.r = if w > 0 && high > 0 { rect(x, y, w, high) } else { rect(r.x, r.y, 0, 0) };
+        }
+        if let Some(a) = &mut self.p.audit {
+            let seen = |t: &Rect| t.y >= r.y && t.y + t.h <= r.y + r.h;
+            let mut n = 0;
+            a.texts.retain(|(t, _)| {
+                n += 1;
+                n <= texts || seen(t)
+            });
+            n = 0;
+            a.faces.retain(|t| {
+                n += 1;
+                n <= faces || seen(t)
+            });
+        }
     }
     pub fn panel(&mut self, r: Rect, title: &str) {
         self.p.fill(rect(r.x + 5, r.y + 5, r.w, r.h), [0, 0, 0, 70]);
@@ -103,7 +134,7 @@ impl Pen<'_> {
         self.rimmed(name, r);
         (over && self.down) as i32
     }
-    pub fn button(&mut self, r: Rect, label: &str, act: Act, key: &str, tip: &str, on: bool, enabled: bool) {
+    pub fn button(&mut self, r: Rect, label: &str, act: A, key: &str, tip: &str, on: bool, enabled: bool) {
         let d = self.face(r, on, enabled);
         let style = if self.p.width(Style::Bold, label) > r.w - 14 { Style::Small } else { Style::Bold };
         let c = if enabled { INK } else { [90, 78, 64, 255] };
@@ -112,10 +143,10 @@ impl Pen<'_> {
         if enabled && r.w >= 150 && wide + 64 < r.w {
             self.buds(r, d);
         }
-        self.hit(r, if enabled { act } else { Act::Nothing }, key, tip);
+        self.hit(r, if enabled { act } else { A::default() }, key, tip);
     }
     /// A name on a map: a slip of papyrus that can be clicked.
-    pub fn plate(&mut self, r: Rect, name: &str, act: Act, key: &str, tip: &str, on: bool) {
+    pub fn plate(&mut self, r: Rect, name: &str, act: A, key: &str, tip: &str, on: bool) {
         let paper = if on || self.over(r) { [248, 214, 128, 255] } else { [236, 220, 178, 240] };
         self.p.fill(rect(r.x + 1, r.y + 2, r.w, r.h), [0, 0, 0, 60]);
         self.p.fill(r, paper);
@@ -129,13 +160,13 @@ impl Pen<'_> {
         self.p.image("ornament/bud_l", r.x + 13, y, WHITE);
         self.p.image("ornament/bud_r", r.x + r.w - 29, y, WHITE);
     }
-    pub fn sign(&mut self, r: Rect, sign: &str, act: Act, key: &str, tip: &str, on: bool) {
+    pub fn sign(&mut self, r: Rect, sign: &str, act: A, key: &str, tip: &str, on: bool) {
         let d = self.face(r, on, true);
         self.p.image(&format!("sign/{sign}"), r.x + (r.w - 22) / 2, r.y + (r.h - 22) / 2 + d, WHITE);
         self.hit(r, act, key, tip);
     }
     /// A button with a small painted picture, and a label beside it if there is one.
-    pub fn mark(&mut self, r: Rect, mark: &str, label: &str, act: Act, key: &str, tip: &str, on: bool) {
+    pub fn mark(&mut self, r: Rect, mark: &str, label: &str, act: A, key: &str, tip: &str, on: bool) {
         let d = self.face(r, on, true);
         let x = if label.is_empty() { r.x + (r.w - 26) / 2 } else { r.x + 5 };
         self.p.image(&format!("mark/{mark}"), x, r.y + (r.h - 26) / 2 + d, WHITE);
@@ -144,7 +175,7 @@ impl Pen<'_> {
         self.hit(r, act, key, tip);
     }
     /// A papyrus square with a picture.
-    pub fn slot(&mut self, r: Rect, picture: &str, act: Act, key: &str, tip: &str, on: bool) {
+    pub fn slot(&mut self, r: Rect, picture: &str, act: A, key: &str, tip: &str, on: bool) {
         let over = self.over(r);
         self.rimmed(if on || over { "slot_on" } else { "slot" }, r);
         let k = match picture.split('/').next() {
@@ -153,7 +184,7 @@ impl Pen<'_> {
             _ => 44,
         };
         // What this city cannot have is a shadow of itself.
-        let tint = if matches!(act, Act::Nothing) { [120, 110, 100, 110] } else { WHITE };
+        let tint = if act == A::default() { [120, 110, 100, 110] } else { WHITE };
         self.p.image(picture, r.x + (r.w - k) / 2, r.y + (r.h - k) / 2, tint);
         self.hit(r, act, key, tip);
     }
@@ -164,16 +195,5 @@ impl Pen<'_> {
         let w = (r.w - 2) * percent.clamp(0, 100) / 100;
         self.p.fill(rect(r.x + 1, r.y + 1, w, r.h - 2), c);
         self.p.fill(rect(r.x + 1, r.y + 1, w, 1), [255, 255, 255, 70]);
-    }
-    /// A label on the left and a value on the right.
-    pub fn row(&mut self, x: i32, y: i32, w: i32, label: &str, value: &str, c: Rgba) {
-        self.p.text(Style::Body, x, y, INK, label);
-        self.p.text_right(Style::Bold, x + w, y, c, value);
-    }
-    /// Minus, value, plus.
-    pub fn stepper(&mut self, x: i32, y: i32, w: i32, value: &str, less: Act, more: Act, key: &str) {
-        self.sign(rect(x, y, 26, 24), "minus", less, &format!("{key}-"), "", false);
-        self.p.text_mid(Style::Bold, x + w / 2, y + 2, INK, value);
-        self.sign(rect(x + w - 26, y, 26, 24), "plus", more, &format!("{key}+"), "", false);
     }
 }

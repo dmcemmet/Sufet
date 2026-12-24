@@ -182,7 +182,7 @@ impl Steward {
         }
         let people = s.world.city.people;
         for (kind, n, from, apart) in PLAN {
-            let cost = s.defs.buildings[s.defs.find(kind).unwrap()].cost;
+            let Some(cost) = Self::known(s, kind).map(|d| d.cost) else { continue };
             let due = people >= *from && self.count(s, kind) < *n && s.world.city.money > cost + 900;
             if due && self.waited(s, kind, 40) {
                 // Towers look the way that raiders come.
@@ -211,7 +211,7 @@ impl Steward {
         let first = s.seed as usize % GREAT_WORKS.len();
         for kind in GREAT_WORKS.iter().cycle().skip(first).take(GREAT_WORKS.len()) {
             if self.count(s, kind) == 0 {
-                let cost = s.defs.buildings[s.defs.find(kind).unwrap()].cost;
+                let Some(cost) = Self::known(s, kind).map(|d| d.cost) else { continue };
                 if s.world.city.money > cost + 1500 && self.attempt(s, kind, self.middle(), 4) {
                     self.give(s, Command::Priority { sector: Sector::Works, rank: 3 });
                     return true;
@@ -282,7 +282,7 @@ impl Steward {
     fn rampart(&mut self, s: &mut Session) -> bool {
         let tower = s.world.buildings.iter().find(|(_, b)| s.defs.b(b.def).id == "tower").map(|b| b.1.at);
         let Some(tower) = tower.filter(|_| self.count(s, "wall") < 5) else { return false };
-        let wall = s.defs.buildings[s.defs.find("wall").unwrap()].clone();
+        let Some(wall) = Self::known(s, "wall") else { return false };
         let free =
             |p: Pos| s.world.can_place(&wall, p).is_ok() && !self.homes.contains(&p) && !self.streets.contains(&p);
         let run = |a: Pos, d: (i16, i16)| (0..5).all(|i| free(pos(a.x + d.0 * i, a.y + d.1 * i)));
@@ -303,7 +303,7 @@ impl Steward {
         self.last.insert("ferry".into(), s.world.day());
         let (dist, _) = self.distances(s);
         let m = &s.world.map;
-        let def = s.defs.buildings[s.defs.find("ferry").unwrap()].clone();
+        let Some(def) = Self::known(s, "ferry") else { return false };
         let open = |p: Pos| m.is_open(p) && !m.is_road(p) && !self.homes.contains(&p) && !self.streets.contains(&p);
         let landings: Vec<Pos> =
             (0..m.terrain.len()).map(|i| m.at(i)).filter(|p| s.world.can_place(&def, *p).is_ok()).collect();
@@ -335,7 +335,7 @@ impl Steward {
         }
         self.give(s, Command::Build { kind: "ferry".into(), at: b });
         // Something to fetch from over there.
-        let fold = s.defs.buildings[s.defs.find("goat_fold").unwrap()].clone();
+        let Some(fold) = Self::known(s, "goat_fold") else { return false };
         let beside = area(&s.world.map, road, 1, 3)
             .find(|p| s.world.can_place(&fold, *p).is_ok() && ring(*p, 2, 1).contains(&road));
         beside.is_some_and(|at| self.give(s, Command::Build { kind: "goat_fold".into(), at }))

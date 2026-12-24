@@ -20,6 +20,9 @@ struct Args {
     /// Keep saves and settings in this directory.
     #[arg(long)]
     data: Option<PathBuf>,
+    /// Play another game: a folder with the files that docs/ENGINE.md describes.
+    #[arg(long)]
+    game: Option<PathBuf>,
     /// Do not open a sound device.
     #[arg(long)]
     silent: bool,
@@ -228,7 +231,16 @@ impl ApplicationHandler for App {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Args = clap::Parser::parse();
     let folder = args.data.clone().unwrap_or_else(data_dir);
-    let game = Game::new(Arc::new(scene::Assets::load()), Box::new(ui::Folder(folder)))?;
+    let (art, host) = (Arc::new(scene::Assets::load()), Box::new(ui::Folder(folder)));
+    let game = match &args.game {
+        Some(dir) => {
+            let pack = data::Pack::read(dir)?;
+            let first = pack.scenarios.first().ok_or("the game has no scenario")?.id.clone();
+            let backdrop = pack.start(&first, 1)?;
+            Game::of(pack, backdrop, art, host)
+        }
+        None => Game::new(art, host)?,
+    };
     let sound = if args.silent { None } else { audio::Player::new().inspect_err(|e| eprintln!("No sound: {e}")).ok() };
     let mut app =
         App { args, game, sound, window: None, painter: None, last: Instant::now(), full: false, failed: None };

@@ -340,7 +340,7 @@ fn the_campaign_has_a_way_through() {
     let mut done = BTreeSet::new();
     for _ in 0..campaign::SITES.len() {
         for s in campaign::SITES {
-            assert!(g.scenarios.iter().any(|x| x.id == s.id), "{} has no scenario", s.id);
+            assert!(g.pack.scenarios.iter().any(|x| x.id == s.id), "{} has no scenario", s.id);
             if campaign::open(s, &done) {
                 done.insert(s.id.to_string());
             }
@@ -453,7 +453,7 @@ fn tidy(g: &Game, what: &str) -> Vec<String> {
         a.x + a.w + 2 <= b.x || b.x + b.w + 2 <= a.x || a.y + a.h <= b.y + 4 || b.y + b.h <= a.y + 4
     };
     let within = |t: &Rect, r: &Rect| t.x >= r.x && t.x + t.w <= r.x + r.w && t.y >= r.y && t.y + t.h <= r.y + r.h + 3;
-    let mut out = vec![];
+    let mut out: Vec<String> = a.cut.iter().map(|t| format!("{what}: '{t}' was cut short")).collect();
     for (i, (r, t)) in a.texts.iter().enumerate() {
         if t.trim().is_empty() {
             continue;
@@ -740,6 +740,42 @@ fn a_ship_sails_from_the_page_of_voyages() {
     assert_eq!((world(&g).city.voyages.len(), world(&g).city.ships), (1, 0));
 }
 
+#[test]
+fn nothing_of_a_city_stays_open_behind_the_menus() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    press(&mut g, "tool:road");
+    press(&mut g, "shelf:water");
+    press(&mut g, "menu");
+    press(&mut g, "pause:leave");
+    press(&mut g, "site:byblos");
+    press(&mut g, "brief:back");
+    assert_eq!(g.screen, Screen::Chart);
+}
+#[test]
+fn a_long_page_scrolls_with_the_wheel_and_its_bar() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    let text = "A ship has come in.".to_string();
+    let one = Message { text, at: None, bad: false, tick: 0, left: 0.0 };
+    g.messages = vec![one; 60];
+    press(&mut g, "messages");
+    let (zoom, roll) = (g.cam.zoom, g.rolls.seen[0].clone());
+    let (r, k) = (roll.r, g.scale());
+    g.input(Input::Move((r.x + 40) * k, (r.y + 40) * k));
+    g.input(Input::Scroll { x: 0.0, y: -2.0, exact: false });
+    g.draw();
+    assert_eq!((g.rolls.at(&roll.key), g.cam.zoom), (120, zoom));
+    // To the end, by the bar.
+    let bar = (r.x + r.w - 4) * k;
+    g.input(Input::Move(bar, (r.y + 5) * k));
+    g.input(Input::Down(Button::Left));
+    g.input(Input::Move(bar, (r.y + r.h) * k));
+    g.input(Input::Up(Button::Left));
+    g.draw();
+    assert_eq!(g.rolls.at(&roll.key), roll.most);
+    assert_eq!(g.page, Some(Page::Messages));
+}
 #[test]
 fn buttons_zoom_about_the_middle_of_the_view() {
     let mut g = game();

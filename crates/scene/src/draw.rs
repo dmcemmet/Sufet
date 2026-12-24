@@ -152,6 +152,8 @@ pub struct Audit {
     pub papers: Vec<Rect>,
     /// The faces of buttons.
     pub faces: Vec<Rect>,
+    /// Lines that had to be cut short.
+    pub cut: Vec<String>,
 }
 impl Audit {
     /// A new paper hides what was under it.

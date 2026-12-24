@@ -1,0 +1,11 @@
+[
+    (id: "village", name: "The bend in the river", year: 1250,
+     briefing: "The flood has gone down and left the fields black. Bring families, feed them, and fill the king's jars.",
+     money: 5000,
+     buildings: ["house", "well", "barley_farm", "goat_fold", "clay_pit", "potter", "granary", "storehouse", "bazaar", "shrine"],
+     partners: ["memphis"],
+     goals: [
+        (text: "People", metric: "people", want: 200),
+        (text: "Measures of pottery in store", metric: "stored.pottery", want: 600),
+     ]),
+]

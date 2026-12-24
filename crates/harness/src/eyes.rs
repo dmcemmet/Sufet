@@ -16,7 +16,11 @@ impl Session {
     pub fn game(&mut self) -> &mut Game {
         if self.game.is_none() {
             let assets = std::sync::Arc::new(scene::Assets::load());
-            let mut g = Game::new(assets, Box::new(ui::Memory::default())).expect("the data files are valid");
+            let host = Box::new(ui::Memory::default());
+            let mut g = match self.pack.clone() {
+                Some(p) => Game::of(p, self.world.clone(), assets, host),
+                None => Game::new(assets, host).expect("the data files are valid"),
+            };
             g.weather = false;
             g.enter(self.world.clone());
             g.speed = 0;

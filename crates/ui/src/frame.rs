@@ -108,8 +108,8 @@ impl Game {
         let scale = self.scale();
         let mut painter = Painter::new(&mut list, &assets, scale);
         painter.audit = self.audit.as_ref().map(|_| Audit::default());
-        let mut pen =
-            Pen { p: painter, hits: vec![], mouse: (self.mouse.0 / scale, self.mouse.1 / scale), down: self.left_down };
+        let mouse = (self.mouse.0 / scale, self.mouse.1 / scale);
+        let mut pen = Pen { p: painter, hits: vec![], rolls: self.rolls.fresh(), mouse, down: self.left_down };
         match self.screen {
             Screen::Menu => self.draw_menu(&mut pen),
             Screen::Chart => self.draw_chart(&mut pen),
@@ -132,6 +132,7 @@ impl Game {
         }
         self.draw_pointer(&mut pen, price);
         self.hits = pen.hits;
+        self.rolls = pen.rolls;
         self.audit = pen.p.audit;
         list
     }

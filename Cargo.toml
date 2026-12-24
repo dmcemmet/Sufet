@@ -13,6 +13,7 @@ sim = { path = "crates/sim" }
 data = { path = "crates/data" }
 art = { path = "crates/art" }
 scene = { path = "crates/scene" }
+kit = { path = "crates/kit" }
 ui = { path = "crates/ui" }
 raster = { path = "crates/raster" }
 gpu = { path = "crates/gpu" }

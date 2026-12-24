@@ -1,0 +1,7 @@
+[
+    (id: "memphis", name: "Memphis", sea: true, cost: 100, since: 9999, until: 0, at: (312, 298),
+     mark: "egypt", dress: "raider", might: 90, wealth: 5, months: 1, stance: friend,
+     text: "The White Wall, where the two lands meet.",
+     buys: [(good: pottery, price: 80, loads: 20), (good: barley, price: 40, loads: 40)],
+     sells: [(good: cedar, price: 160, loads: 6)]),
+]

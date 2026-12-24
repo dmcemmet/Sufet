@@ -59,6 +59,7 @@ army and Polish pictures come from the same arranged city.
 | [How the originals worked](docs/ORIGINALS.md) | Walkers, mood, economy and storage in the Sierra games, with sources |
 | [Campaign](docs/CAMPAIGN.md) | The missions and the history behind them |
 | [Technical design](docs/TECHNICAL_DESIGN.md) | How the code is built, and the rules it keeps |
+| [Engine](docs/ENGINE.md) | How screens lay themselves out, and how to make another game with this engine |
 | [Test harness](docs/HARNESS.md) | Scripts, screenshots, metrics and the computer player |
 | [Assets](docs/ASSETS.md) | How every picture and sound is made from source |
 | [Translating](docs/TRANSLATING.md) | How to improve the Polish or add a language |

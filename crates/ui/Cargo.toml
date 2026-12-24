@@ -10,6 +10,7 @@ words.workspace = true
 sim.workspace = true
 data.workspace = true
 scene.workspace = true
+kit.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 postcard.workspace = true
