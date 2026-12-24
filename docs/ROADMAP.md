@@ -16,21 +16,22 @@ each to play, with final-style art from the start.
 |---|---|
 | M0 Foundations | **Done**, with our own interface and text code instead of `cosmic-text`. No placeholder art was needed |
 | M1 First street | **Done**, except that no outside player has tested it |
-| M2 Economy | **Mostly.** Missing: most raw materials and workshops, school and games, tiers 8–9, save migration |
-| M3 Sea | **Begun:** cisterns, fountains, dry years, docks, quotas. Missing: water boats, routes, storms, own ships, purple |
-| M4 Power and faith | **Hardly.** Demands and favour from one ruler at a time |
-| M5 Campaign | **Begun:** mission format, chart, five missions, free play on generated maps. Missing: map editor, persistent colonies, codex |
+| M2 Economy | **Done for the goods we kept**, with schools, wrestling and all twelve kinds of house. Missing: wine, glass, furniture; save migration |
+| M3 Sea | **Mostly:** cisterns, dry years, world map, routes, own ships, harbour mole, purple and its stench. Missing: water boats, storms, discovery |
+| M4 Power and faith | **Mostly:** four gods, feasts, nations, tribute, four great works, walls, companies, galleys, wars abroad. Missing: pirates, blockade and siege, embargoes |
+| M5 Campaign | **Begun:** mission format, chart, six missions, free play on generated maps. Missing: map editor, persistent colonies, codex |
 | M6 Art and sound | **In place for all that is built.** Missing: walkers' voices, illustrations |
-| M7, M8 | Not begun |
+| M7 Beta | **Only 7.5:** the text can be translated, and Polish is in |
+| M8 | Not begun |
 
 **Next, in this order**
 
 1. Let people play it, and watch them. Nothing about feel or difficulty has been
    judged by a person yet, nor has the music been judged by ear.
-2. Water routes with own ships, and purple with its stench. These make the game
-   its own (M3).
-3. Save migration, before the first public version.
-4. The remaining goods and house tiers.
+2. Tune by what they say. The computer player proves only that missions can be won.
+3. Have a Polish speaker read the Polish, and a historian the history.
+4. Save migration, before the first public version.
+5. Storms, pirates and sieges, so that the sea is a danger as well as a road.
 
 ```
 M0 --> M1 --> M2 --> M3 --> M4 --> M5 --> M7 --> M8

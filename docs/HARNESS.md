@@ -88,6 +88,16 @@ Every control has a name, so a script plays as a person does.
 
 `keys` lists every control now on screen.
 
+To see another language, press `opt:lang1` in the options.
+
+## A city to look at
+
+    cargo run --release -p harness --example showcase out/quarter.world
+    sufet-headless run --load out/quarter.world --script docs/screenshots/realm.jsonl
+
+The first line arranges a quarter with every kind of building, an army abroad
+and an Egyptian fleet ten days away. It is for looking at art, not for balance.
+
 ## The steward
 
 A computer player that sees what a person sees and gives the same orders.
@@ -98,7 +108,9 @@ sufet-headless steward --land island --size 128 --seed 5 --years 6
 ```
 
 It prints a line a year. `--script` writes its orders as a script which leads to
-exactly the same city. It proves that a mission can be won, not that it is fun.
+exactly the same city. It also
+sends gifts and pays tribute, but starts no wars. It proves that a mission can be
+won, not that it is fun.
 
 ## Invariants
 

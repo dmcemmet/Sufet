@@ -57,6 +57,57 @@ We kept these. Our quotas are 25 for finished goods and 40 for bulk.
 
 We kept these too. When a cart is stuck, the building says why.
 
+## Trade routes
+
+From the *Caesar III* manual: a route is paid for once; each partner has yearly
+quotas; land merchants deal at warehouses and ships at docks; a ship carries
+about twice as much as a caravan; you cannot import and export the same good.
+We kept it all, and added ships of your own.
+
+## Houses, culture and beauty in *Zeus*
+
+From its manual [8], pp. 29–37, 105–113 and 152–157.
+
+| In *Zeus* | In SUFET |
+|---|---|
+| Common houses climb by food, water, culture, fleece, more culture, oil | The same idea with our goods: water, food, faith, pottery, culture, oil, cloth |
+| Elite housing is a separate plot. Its people do not work; they pay and fight | Great houses. They pay, and each lets one more company of spearmen serve |
+| Schools train performers, who go to venues | Two of our four kinds of culture work so |
+| Houses count how many kinds of culture reach them | The same, one to four |
+| Beauty raises tax and is needed by the best houses; industry spoils it | It is needed to climb, and moves the mood of the house. Stench on the wind is ours |
+| Commemorative monuments must be earned | Steles, one for each great deed |
+
+## Gods and monuments
+
+*Zeus* gave each god a sanctuary and made no enemies of gods without one. So do
+we: neglect costs only the blessing. *Pharaoh*'s monuments need workers' camps,
+crafts and material by the cartload over years [9]. Ours take stone, timber and
+fine goods stage by stage, but need no separate guilds.
+
+## Nations and war in *Zeus*
+
+From the manual [8], pp. 135–147 and 161–179.
+
+| In *Zeus* | In SUFET |
+|---|---|
+| Cities are allies, rivals, vassals, colonies, a parent city, or distant and trade only | Friend, rival, vassal, overlord, distant. No colonies |
+| Coins and shields by a city show its wealth and strength; a torch means revolt | The same marks on the World page |
+| You may request goods, ask for defensive aid, send gifts. Too many gifts count for less | The same; each gift in a year is worth less |
+| Ill-treated allies stop trading | A friend below 10 becomes a rival |
+| Conquer a rival to make a vassal who pays yearly, or raid for one good | The same two aims, with the odds shown |
+| Attacking an ally angers all allies; attacking a rival earns rivals' respect | The same |
+| Vassals watch your army and may rebel | The same |
+| When invaded you may surrender, bribe or fight | The same three |
+| If the palace falls you owe tribute. Beaten twice by the same rival, you lose | The same, with the counting house |
+| You throw off an overlord by conquering him, or beating him on your soil | The same |
+| Troops overseas need triremes, built of wood and armour | Galleys of timber and weapons, one a company |
+| Common people fight as rabble, elites as hoplites and horsemen | Spearmen under the great houses, archers without. No horsemen |
+| You can ask allies to strike a rival | Left out |
+
+From *Caesar III* we took companies of 16, a morale that breaks, towers, and up
+to six companies. Battles abroad are decided by numbers and up to 15% of luck,
+as far as we can tell much as in the originals; their formulas are not published.
+
 ## Sources
 
 1. StephAmon, *Predicting Roaming Walks*, and the "Ambulomancy" thread:
@@ -72,3 +123,6 @@ We kept these too. When a cart is stuck, the building says why.
    <https://caesar3.heavengames.com/cgi-bin/caeforumscgi/display.cgi?action=st&fn=25&tn=7552>
 7. More on mood:
    <https://caesar3.heavengames.com/cgi-bin/caeforumscgi/display.cgi?action=st&fn=2&tn=7572>
+8. *Zeus: Master of Olympus* manual: <https://archive.org/details/Zeus_-_Manual>
+9. *Pharaoh* monuments: <https://pharaoh.heavengames.com/faqs/monuments/> and
+   <https://strategywiki.org/wiki/Pharaoh/Monuments>

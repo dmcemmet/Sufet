@@ -8,7 +8,7 @@ Font License kept beside them.
 
 | Output, committed | Source | Rebuild with |
 |---|---|---|
-| `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (about a minute on 4 cores) |
+| `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (three to four minutes on 4 cores) |
 | `assets/audio/*.ogg` | `crates/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
 | `data/maps/*.txt` | `crates/data/src/mapgen.rs` | `cargo run --release -p xtask -- maps` |
 | `docs/screenshots/*.jpg` | `docs/screenshots/*.jsonl` | `docs/screenshots/make.sh` (needs `ffmpeg`) |
@@ -22,12 +22,15 @@ fails if a building, tier or button has no picture, or if a map is out of date.
 
 | File in `crates/art/src` | What it holds |
 |---|---|
+| `brush.rs` | Brush and ink lines for the maps |
+| `ornament.rs` | Phoenician borders, palmettes and winged discs |
 | `trace.rs` | The ray tracer: shapes, materials, sun and sky light, shadows |
 | `models.rs` | Buildings, house tiers, trees, rocks; the shared palette is at the top |
 | `people.rs` | Walkers, carts, donkeys, boats and ships, with their walk cycles |
 | `tiles.rs` | Ground, water, coast masks, roads, fire and smoke |
 | `uiart.rs` | Frames, buttons, signs and icons |
-| `chart.rs` | The campaign chart of the Mediterranean, from hand-entered coastlines |
+| `chart.rs` | The chart of the Mediterranean, from hand-entered coastlines and rivers |
+| `realm.rs` | Marks, flags and badges of the nations |
 | `pack.rs` | The list of all sprites, and the atlas packer |
 
 To see a model without rebuilding everything:
@@ -35,6 +38,8 @@ To see a model without rebuilding everything:
     cargo run --release -p art --example sheet -- temple,granary/3 out/look.png
     cargo run --release -p art --example sheet -- houses out/houses.png
     cargo run --release -p art --example sheet -- people out/people.png
+    cargo run --release -p art --example sheet -- ships out/ships.png
+    cargo run --release -p art --example chart out/chart.png
 
 A number after the slash is the stage, such as how full a granary is.
 
@@ -54,7 +59,7 @@ A number after the slash is the stage, such as how full a granary is.
 | File in `crates/synth/src` | What it holds |
 |---|---|
 | `instruments.rs` | Plucked lyre, reed pipe, frame drum, cymbal, horn, echo |
-| `music.rs` | The four pieces: menu, calm, lively, uneasy |
+| `music.rs` | Eight pieces: menu, calm, lively, uneasy, war, and three slow ones: incense, rains, still |
 | `effects.rs` | Clicks, building, fire, coins, ships; sea, birds, town and rain backgrounds |
 
 `cargo run --release -p xtask -- audio music_calm --wav` makes one sound only and

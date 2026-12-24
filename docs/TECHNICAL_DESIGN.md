@@ -47,10 +47,11 @@ Contents:
 
 | Crate | Responsibility | Uses |
 |---|---|---|
+| `words` | Languages: the catalogue, plurals, numbers | – |
 | `sim` | All rules and state | `serde`, `postcard`, `xxhash-rust` only |
 | `data` | Data files built in and checked; map generator | `sim` |
 | `scene` | Camera, choice of pictures, depth order, text → `DrawList` | `sim` |
-| `ui` | Menus, campaign, city screen, saves; input → `Command` | `scene`, `data` |
+| `ui` | Menus, campaign, city screen, saves; input → `Command` | `scene`, `data`, `words` |
 | `raster` | `DrawList` → pixels, in memory | `scene` |
 | `gpu` | `DrawList` → window, with `wgpu` | `scene` |
 | `audio` | Cues, backgrounds and music → sound card | – |
@@ -64,7 +65,7 @@ runs anywhere.
 
 In `ui`: `game.rs` holds the state and carries out actions, `input.rs` turns
 mouse and keys into actions, `frame.rs` puts a frame together, `side.rs`,
-`info.rs`, `advisors.rs` and `menus.rs` draw the panels, `pen.rs` has the
+`info.rs`, `advisors.rs`, `realm.rs` and `menus.rs` draw the panels, `pen.rs` has the
 controls, `save.rs` the files and `campaign.rs` the chart.
 
 ## 3. Libraries
@@ -80,6 +81,7 @@ controls, `save.rs` the files and `campaign.rs` the chart.
 | Compression | `zstd` | Saves |
 | State hash | `xxhash-rust` | xxh3 |
 | Command line | `clap` 4 | |
+| Language of the computer | `sys-locale` 0.3 | First run only |
 
 Text, layout, controls, random numbers and the map generator are our own.
 
@@ -138,6 +140,8 @@ shekel. The invariants in [HARNESS.md](HARNESS.md#invariants) add them up.
 | `data/houses.ron` | The tiers and their needs |
 | `data/rules.ron` | Rates, prices, quotas |
 | `data/scenarios.ron` | Missions |
+| `data/partners.ron` | Nations: goods, prices, strength, wealth, dates |
+| `data/words/pl.po` | Polish |
 | `data/maps/*.txt` | Maps as text, one letter a tile |
 
 They are built into the program and checked when loaded: unknown names, needs
@@ -172,6 +176,16 @@ directly. It is given a `Host`, which is a folder in the game and memory in test
 
 `Act` lists everything a control can do, so mouse, keys and scripts share a path.
 
+**Languages.** English text in the source is the key into a gettext catalogue
+built into the program. `tr("Sell")` looks a text up; `t!("{n} {n|day|days}", n)`
+fills in values and picks the plural. The simulation knows no language: its
+events and refusals carry data, and `ui` turns them into sentences. See
+[TRANSLATING.md](TRANSLATING.md).
+
+**Layout audit.** On request the painter notes where each text and each sheet of
+parchment lies. A test walks through every screen in every language and fails
+if words run off their panel, out of their button or into each other.
+
 ## 8. Sound
 
 The interface turns events into cues (`Cue::Coin`) and the view into an
@@ -185,12 +199,13 @@ Run everything with `cargo test --release --workspace`.
 
 | Crate | Tests |
 |---|---|
-| `sim` | Each refusal and order; growth and decline; labour; patrols against their preview; gateposts; stores; hazards; trade; mood; rain; demands; goals. A loaded city goes on as the saved one. Thousands of random orders never break the books |
+| `sim` | Each refusal and order; growth and decline; labour; patrols against their preview; gateposts; stores; hazards; trade; mood; rain; demands; goals; gods, monuments, armies, nations and wars. A loaded city goes on as the saved one. Thousands of random orders never break the books |
 | `data` | Files are valid; maps match their generator; 216 generated maps offer what a city needs |
 | `scene`, `raster` | Every building, tier and sign has a picture; picking a tile; wrapping; clipping; the same picture twice |
 | `gpu` | A town drawn by both renderers, compared. Skipped without an adapter |
-| `ui` | A mission played with the mouse; every control pressed; layouts at three sizes; saving, loading, deleting; the campaign can be finished |
+| `ui` | A mission played with the mouse; every control pressed; layouts at three sizes; every screen in both languages; saving, loading, deleting; the campaign can be finished |
 | `harness` | The computer player wins every mission and lives well on every land; its orders replay to the same hash; a scripted town keeps its hash |
+| `words` | Nothing untranslated or left over; values and plurals match |
 | `synth`, `audio` | Loops have no seam, nothing clips; every file decodes |
 
 A change of rules changes the hash in `crates/harness/tests/cities.rs`. That is

@@ -736,7 +736,7 @@ maps and a map editor.
   changed.
 - **Accessibility:** interface scale 1–3×, overlays that do not rely on colour
   alone, captions for speech, and no flashing.
-- All text comes from language files. English first; layouts allow 40% growth.
+- All text can be translated; English and Polish are in ([how](TRANSLATING.md)).
 
 ---
 
@@ -825,7 +825,7 @@ the headless test harness.
 
 ### Open decisions
 
-1. Final title. SUFET is a working title and needs a trademark search.
+1. Final title. *SUFET: Cities of the Purple Dye* is a working title and needs a trademark search.
    "Caesar", the repository name, belongs to an existing series and must not
    appear in the published name or art.
 2. Voice acting, or captions with short sounds.
@@ -849,21 +849,32 @@ A historical reviewer should check the codex before release.
 
 ## 22. The prototype
 
-**Built:** roads, terrain, 25 kinds of building, house tiers 1–7, the walker
-rules of §5, labour by sector, seven goods (fish, barley, cheese, clay, pottery, olives, oil), granaries
-and storehouses with orders, sea trade, tax, wages and debt, wells, cisterns,
-fountains and dry years, fire, collapse, fever and theft, mood and migration,
-demands and favour with one ruler at a time, five missions, free play, saving,
-all interface pages, music and sound.
+§1–§21 are the plan as first written. Where the two differ, this section and the
+data files are right.
 
-**Not built:** tiers 8–12, gods and festivals, empires that compete, war, own
-ships, the sailing hazards, purple dye and its stench, monuments, the other
-materials and workshops, persistent colonies, the codex.
+**Built:** 63 kinds of building; eight tiers of common houses and four of great
+houses; the walker rules of §5; twenty goods from fish to purple; granaries and
+storehouses with orders; trade by sea and land over routes with seventeen
+nations; ships of your own; gifts, tribute, vassals, overlords and wars abroad;
+raids by land and sea, companies, towers, walls and galleys; four gods with
+feasts; four great works; culture of four kinds; beauty, stench and wind; tax,
+wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
+mood and migration; six missions, free play, saving, English and Polish.
+
+**Not built:** wine, glass, furniture, figs and imported wheat; water boats and
+channels; storms, pirates, blockades and sieges; embargoes; persistent colonies;
+the map editor; the codex; walkers' voices.
 
 **Different for now:**
 
 | Design | Prototype | Why |
 |---|---|---|
+| Twelve tiers in one ladder | Eight common, and four for the rich on plots of their own | *Zeus* does it, and a street no longer loses its workers by success |
+| Five gods who can be angry | Four who only bless | As in *Zeus*: neglect costs the blessing and nothing else. Reshef is left out |
+| Up to three empires with favour | Seventeen nations with regard, and favour for the ruler of the mission | One rule for all neighbours |
+| Hired spearmen and three formations | Citizens, led by the great houses, who stand where they are sent | Losses should be felt |
+| A games ground | Wrestling, letters, music and banquets | Four small venues spread better through a city |
+| Silver mined into the treasury | Ore goes to a mint, and before 450 BCE that means weighed silver | True to the age |
 | Channels join a cistern to its fountains | A fountain draws from any cistern within 14 tiles | One less network to learn; try channels when water is too easy |
 | Gateposts block chosen kinds of walker | They turn back all patrols | Simple and enough for small cities |
 | Fountains, markets and others all range 40 tiles | 36 to 44, by kind | As in the originals |

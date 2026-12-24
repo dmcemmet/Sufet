@@ -14,7 +14,15 @@ $bin steward --scenario carthage --save out/carthage.world >/dev/null
 printf '%s\n' '{"ui":"key","key":"1"}' \
     '{"shot":"out/shots/carthage.png","size":[1920,1080],"zoom":1,"at":[46,50]}' \
     '{"shot":"out/shots/carthage_far.png","zoom":0,"at":[42,42]}' >out/big.jsonl
-$bin run --load out/carthage.world --script out/big.jsonl
+$bin run --load out/carthage.world --script out/big.jsonl &
+$bin steward --scenario sidon --save out/sidon.world >/dev/null
+printf '%s\n' '{"ui":"key","key":"1"}' \
+    '{"shot":"out/shots/sidon.png","size":[1920,1080],"zoom":1,"at":[40,40]}' >out/sidon.jsonl
+$bin run --load out/sidon.world --script out/sidon.jsonl &
+# A quarter put together by hand to show every kind of building at once. It was
+# arranged, not played.
+cargo run --release -q -p harness --example showcase out/quarter.world
+$bin run --load out/quarter.world --script docs/screenshots/realm.jsonl
 wait
 for f in out/shots/*.png; do
     ffmpeg -v error -y -i "$f" -q:v 3 -pix_fmt yuvj444p "docs/screenshots/$(basename "$f" .png).jpg"

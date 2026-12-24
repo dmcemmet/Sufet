@@ -8,9 +8,12 @@ Windows. The title is a working title.
 
 **Status: playable prototype.** You can lay streets, house and feed settlers,
 give them water, safety, faith and music, run workshops, store goods and sell
-them by sea. There is a campaign of five missions, free play on generated maps,
-saving and loading, music and sound. Gods, empires, war and your own ships are
-designed but not built. The [roadmap](docs/ROADMAP.md) says exactly what is done.
+them by sea. You can mine and smelt copper, iron and silver, dye cloth purple,
+raise temples and great monuments, build your own ships, and befriend, serve or
+fight seventeen nations. There is a campaign of six missions, free play on
+generated maps, saving and loading, music and sound, in **English and Polish**.
+No person has tested the balance yet. The [roadmap](docs/ROADMAP.md) says
+exactly what is done.
 
 ## Play
 
@@ -30,9 +33,15 @@ with *Begin the voyage*; the [player's guide](docs/PLAYING.md) explains the rest
 | ![A street close by](docs/screenshots/street.jpg) A street, at the closest zoom | ![Asking a house what it wants](docs/screenshots/house.jpg) Any house tells you what it wants |
 | ![Trade](docs/screenshots/trade.jpg) The trade advisor | ![People and mood](docs/screenshots/people.jpg) Who lives here, and what moves their mood |
 | ![Water overlay](docs/screenshots/water.jpg) Where the water reaches | ![Desirability overlay](docs/screenshots/appeal.jpg) Where people like to live |
-| ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land, four sizes | ![Carthage](docs/screenshots/carthage.jpg) Carthage, built by the computer player |
+| ![The known world](docs/screenshots/world.jpg) The world: trade, favours and war | ![The gods](docs/screenshots/gods.jpg) The gods and their blessings |
+| ![An Egyptian fleet lands](docs/screenshots/landing.jpg) An Egyptian fleet lands by the ship sheds * | ![The army](docs/screenshots/army.jpg) The army |
+| ![A quarter with every kind of building](docs/screenshots/quarter.jpg) Every kind of building in one quarter * | ![Polish](docs/screenshots/polish.jpg) The same game in Polish |
+| ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land, four sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
+| ![Carthage from afar](docs/screenshots/carthage_far.jpg) Carthage from afar | ![Carthage](docs/screenshots/carthage.jpg) Carthage, built by the computer player |
 
 Every picture was taken by `docs/screenshots/make.sh`, without a window.
+\* Arranged by hand to show the art; the city was not played. The world, gods,
+army and Polish pictures come from the same arranged city.
 
 ## Work on it
 
@@ -49,6 +58,7 @@ Every picture was taken by `docs/screenshots/make.sh`, without a window.
 | [Technical design](docs/TECHNICAL_DESIGN.md) | How the code is built, and the rules it keeps |
 | [Test harness](docs/HARNESS.md) | Scripts, screenshots, metrics and the computer player |
 | [Assets](docs/ASSETS.md) | How every picture and sound is made from source |
+| [Translating](docs/TRANSLATING.md) | How to improve the Polish or add a language |
 | [Roadmap](docs/ROADMAP.md) | What is done and what comes next |
 
 ## Licence
