@@ -1118,8 +1118,8 @@ fn water_boats(s: &mut Scene) {
 /// A landing with a shelter for those who wait, and a horn to call the boat.
 fn ferry(s: &mut Scene) {
     pier(s, 2.0);
-    for (x, y) in [(0.2, 0.2), (1.2, 0.2), (0.2, 0.95), (1.2, 0.95)] {
-        s.cyl(x, y, 0.1, 0.74, 0.032, Wood(CEDAR, 2));
+    for (x, y, top) in [(0.2, 0.2, 0.81), (1.2, 0.2, 0.81), (0.2, 0.95, 0.72), (1.2, 0.95, 0.72)] {
+        s.cyl(x, y, 0.1, top, 0.032, Wood(CEDAR, 2));
     }
     s.bx([0.16, 0.14, 0.1], [1.24, 0.22, 0.6], Wood(rgb(0xA98B66), 0));
     s.bx([0.3, 0.3, 0.12], [1.1, 0.44, 0.24], Wood(rgb(0x8E6A44), 0));
@@ -1527,7 +1527,7 @@ fn palace(s: &mut Scene, stage: usize) {
         s.bx([x - 0.2, 3.35, 0.1], [x + 0.2, 3.75, 0.27], Ashlar(WHITE, 0.24));
         s.at(PI / 2.0, [x, 3.53, 0.27], 1.05, |s| sphinx(s, Rock(rgb(0xE0CDA2)), BLUE));
     }
-    shade(s, [1.6, 0.35], [2.7, 1.0], 1.88, 0.03, PURPLE, WHITE);
+    canopy(s, [1.6, 0.35], [2.7, 1.0], 1.88, 0.03, PURPLE, WHITE);
     for i in 0..4 {
         flowers(s, 1.55, 2.2 + i as f32 * 0.25, [RED, OCHRE][i % 2], 170 + i);
     }
@@ -1621,7 +1621,7 @@ pub fn mansion_of(s: &mut Scene, tier: usize, v: usize) {
             amphora(s, 0.85 + i as f32 * 0.17, 1.42, 0.03, 0.95, if i % 2 == 0 { TERRA } else { OCHRE });
         }
         let x = if v == 0 { 1.25 } else { 0.18 };
-        shade(s, [x, 0.2], [x + 0.55, 1.0], 1.08, 0.03, RED, WHITE);
+        canopy(s, [x, 0.2], [x + 0.55, 1.0], 1.08, 0.03, RED, WHITE);
         palm(s, 0.25, 1.75, 1.1, 180 + v);
         flowers(s, 1.75, 1.8, RED, 181 + v);
         return;
@@ -1681,9 +1681,9 @@ pub fn mansion_of(s: &mut Scene, tier: usize, v: usize) {
     }
     let sail = if flip { [0.2, 2.2] } else { [2.0, 0.2] };
     if !flip {
-        shade(s, sail, [2.8, 0.95], h1 + 0.42, 0.03, paint, WHITE);
+        canopy(s, sail, [2.8, 0.95], h1 + 0.42, 0.03, paint, WHITE);
     } else if rank < 2 {
-        shade(s, [0.2, 1.2], [0.95, 2.0], h1 + 0.42, 0.03, paint, WHITE);
+        canopy(s, [0.2, 1.2], [0.95, 2.0], h1 + 0.42, 0.03, paint, WHITE);
     }
     palm(s, 2.62, 1.75, 1.2 + 0.08 * rank as f32, 190 + v);
     if rank >= 2 {

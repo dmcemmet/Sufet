@@ -68,7 +68,7 @@ pub(crate) fn win_r(s: &mut Scene, x: f32, y: f32, z: f32) {
     s.bx([x - 0.03, y - 0.018, z - 0.018], [x + 0.014, y + 0.108, z + 0.138], Wood(CEDAR, 1));
     s.bx([x - 0.03, y, z], [x + 0.018, y + 0.09, z + 0.12], Flat(HOLE));
 }
-/// A cloth shade on posts, sloping towards +y.
+/// A cloth shade that hangs from a wall behind it, on two posts, sloping towards +y.
 pub(crate) fn shade(s: &mut Scene, a: [f32; 2], b: [f32; 2], z: f32, drop: f32, c1: V, c2: V) {
     const N: usize = 5;
     let y = |i: usize| a[1] + (b[1] - a[1]) * i as f32 / N as f32;
@@ -87,6 +87,13 @@ pub(crate) fn shade(s: &mut Scene, a: [f32; 2], b: [f32; 2], z: f32, drop: f32, 
     }
     for x in [a[0] + 0.02, b[0] - 0.02] {
         s.cyl(x, b[1] - 0.02, 0.0, z - drop, 0.014, Wood(CEDAR, 2));
+    }
+}
+/// A shade that stands free, on four posts.
+pub(crate) fn canopy(s: &mut Scene, a: [f32; 2], b: [f32; 2], z: f32, drop: f32, c1: V, c2: V) {
+    shade(s, a, b, z, drop, c1, c2);
+    for x in [a[0] + 0.02, b[0] - 0.02] {
+        s.cyl(x, a[1] + 0.02, 0.0, z - 0.035, 0.014, Wood(CEDAR, 2));
     }
 }
 pub fn amphora(s: &mut Scene, x: f32, y: f32, z: f32, k: f32, c: V) {
@@ -633,7 +640,7 @@ fn tier_5(s: &mut Scene, v: usize, wild: usize) {
         win_l(s, 0.45, 0.85, 0.78);
         win_r(s, 1.5, 0.5, 0.3);
         win_r(s, 0.95, 0.4, 0.78);
-        shade(s, [1.0, 0.25], [1.45, 1.2], 0.98, 0.04, BLUE, WHITE);
+        canopy(s, [1.0, 0.25], [1.45, 1.2], 0.98, 0.04, BLUE, WHITE);
         palm(s, 1.75, 1.7, 1.05, wild);
         flowers(s, 0.4, 1.65, RED, 3);
     } else {
@@ -647,7 +654,7 @@ fn tier_5(s: &mut Scene, v: usize, wild: usize) {
         win_r(s, 1.82, 0.85, 0.3);
         win_r(s, 1.82, 0.4, 0.8);
         win_l(s, 1.3, 0.85, 0.78);
-        shade(s, [0.55, 0.25], [1.0, 1.25], 0.98, 0.04, OCHRE, WHITE);
+        canopy(s, [0.55, 0.25], [1.0, 1.25], 0.98, 0.04, OCHRE, WHITE);
         bush(s, 0.28, 0.6, 1.6, LEAF, 4);
         flowers(s, 0.35, 1.6, rgb(0xE7C6D8), 5);
     }
@@ -668,12 +675,12 @@ fn tier_6(s: &mut Scene, v: usize) {
     if v == 0 {
         block(s, [0.12, 0.12], [0.95, 0.85], 0.62, 1.14, w);
         win_r(s, 0.95, 0.4, 0.82);
-        shade(s, [1.0, 0.18], [1.8, 0.8], 1.02, 0.03, PURPLE, WHITE);
+        canopy(s, [1.0, 0.18], [1.8, 0.8], 1.02, 0.03, PURPLE, WHITE);
     } else {
         block(s, [1.0, 0.12], [1.88, 0.85], 0.62, 1.14, w);
         win_r(s, 1.88, 0.4, 0.82);
         win_l(s, 1.35, 0.85, 0.84);
-        shade(s, [0.18, 0.95], [0.7, 1.8], 1.02, 0.03, RED, WHITE);
+        canopy(s, [0.18, 0.95], [0.7, 1.8], 1.02, 0.03, RED, WHITE);
     }
     door_l(s, 1.1, 0.85, 0.035, 0.22, 0.42, BLUE);
     door_r(s, 0.75, 1.2, 0.035, 0.2, 0.4, BLUE);
@@ -1047,7 +1054,7 @@ fn clay_pit(s: &mut Scene) {
         s.bx([x, y, z], [x + 0.135, y + 0.1, z + 0.08], Clay(mix(bands[1], bands[2], 0.6 * r(i, 14))));
     }
     s.bx([1.5, 0.12, 0.0], [1.9, 0.5, 0.03], Wood(rgb(0xA98B66), 0));
-    shade(s, [1.45, 0.1], [1.92, 0.56], 0.5, 0.06, rgb(0xC9A15A), WHITE);
+    canopy(s, [1.45, 0.1], [1.92, 0.56], 0.5, 0.06, rgb(0xC9A15A), WHITE);
     basket(s, 1.6, 0.3, 0.03, bands[1]);
     basket(s, 1.78, 0.36, 0.03, bands[1]);
     basket(s, 1.72, 1.2, 0.0, bands[1]);
