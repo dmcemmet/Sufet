@@ -59,6 +59,14 @@ Nothing reaches a house unless somebody carries it past.
 - A **gatepost** on a road turns patrols back. Carts and travellers pass.
 - **Carts and buyers**, with their basket boys, go straight to their target, however far it is.
 
+## Ask them
+
+Click anybody in the street and they say what is on their mind. It is always
+true: somebody who speaks of thieves, fever, hunger or a bad smell stands where
+it is, and somebody who grumbles about tax, wages or debt has reason to. When
+nothing is wrong, they speak of their work. The same person says the same thing
+for a month.
+
 ## Houses
 
 Houses improve by themselves when their needs are met for eight days, and

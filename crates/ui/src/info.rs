@@ -32,7 +32,11 @@ impl Game {
         let from = x
             .home
             .and_then(|h| w.buildings.get(h))
-            .map(|b| t!("{who}, from the {house:low}", who = x.kind.label(), house = self.defs.b(b.def).name));
+            .map(|b| match &b.house {
+                Some(h) => &self.defs.tiers[h.tier as usize].name,
+                None => &self.defs.b(b.def).name,
+            })
+            .map(|house| t!("{who}, from the {house:low}", who = x.kind.label(), house));
         let from = from.unwrap_or_else(|| tr(x.kind.label()).into_owned());
         let said = t!("“{line}”", line = w.walker_line(&self.defs, x));
         let mut body = vec![words(Style::Bold, FADED, from), words(Style::Body, INK, said)];

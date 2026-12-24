@@ -25,7 +25,7 @@ fn the_computer_wins_a_game_that_is_not_ours() {
 fn mistakes_in_a_game_are_named_before_it_begins() {
     let dir = std::env::temp_dir().join(format!("sufet-engine-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("maps")).unwrap();
-    for f in ["buildings", "houses", "rules", "partners", "ventures", "scenarios"] {
+    for f in ["buildings", "houses", "rules", "partners", "ventures", "voices", "scenarios"] {
         let f = format!("{f}.ron");
         std::fs::copy(Path::new(NILE).join(&f), dir.join(&f)).unwrap();
     }

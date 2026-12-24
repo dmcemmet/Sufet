@@ -49,6 +49,9 @@ larger. Sarepta's is the one map that was edited as text.
 22. <https://cris.haifa.ac.il/en/publications/recent-holocene-paleo-environmental-evolution-and-coastline-chang/>
 23. <https://link.springer.com/article/10.1007/s11457-020-09258-w>
 
+| ![Tyre](screenshots/tyre.jpg) Tyre | ![Gadir](screenshots/gadir.jpg) Gadir |
+|---|---|
+
 ## History and invention
 
 | Mission | What is attested | What we made up |

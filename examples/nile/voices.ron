@@ -1,0 +1,7 @@
+[
+    (who: [], on: any, lines: [
+        "The river gives, and the river takes the fence.",
+        "Black land, green land, and then only red land. Stay near the river.",
+    ]),
+    (who: [], on: hunger, lines: ["The flood was low, and so are the jars."]),
+]

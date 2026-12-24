@@ -15,6 +15,7 @@ mod streets;
 mod trade;
 pub mod types;
 mod ventures;
+mod voices;
 mod walkers;
 mod works;
 mod world;
@@ -31,6 +32,7 @@ pub use nations::*;
 pub use trade::Route;
 pub use types::*;
 pub use ventures::*;
+pub use voices::{Topic, Voice};
 pub use walkers::{BAY, Job, TICKS_PER_TILE, Walker, roamer_of, store_room};
 pub use world::*;
 

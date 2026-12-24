@@ -149,6 +149,7 @@ shekel. The invariants in [HARNESS.md](HARNESS.md#invariants) add them up.
 | `data/rules.ron` | Rates, prices, quotas |
 | `data/scenarios.ron` | Missions |
 | `data/ventures.ron` | Voyages and colonies |
+| `data/voices.ron` | What people say, by who they are and what troubles them |
 | `data/partners.ron` | Nations: goods, prices, strength, wealth, dates |
 | `data/words/pl.po` | Polish |
 | `data/maps/*.txt` | Maps as text, one letter a tile |

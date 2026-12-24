@@ -328,6 +328,8 @@ pub struct Defs {
     pub rules: Rules,
     pub partners: Vec<Partner>,
     pub ventures: Vec<Venture>,
+    /// What people say.
+    pub voices: Vec<crate::Voice>,
 }
 impl Defs {
     /// Goods that bazaars fetch: food, and whatever some house wants.

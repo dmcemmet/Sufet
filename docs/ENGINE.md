@@ -23,7 +23,7 @@ the game supplies (`Act` in ours).
 A game is a folder:
 
 ```
-buildings.ron  houses.ron  rules.ron  partners.ron  ventures.ron  scenarios.ron
+buildings.ron  houses.ron  rules.ron  partners.ron  ventures.ron  voices.ron  scenarios.ron
 maps/<scenario id>.txt
 ```
 

@@ -1,0 +1,457 @@
+// What people say when they are asked, by who they are and what is going on. An
+// empty `who` is anybody of the town. `on` is a trouble or a mood: see `Topic` in
+// crates/sim/src/voices.rs. {goods} and {n} are what somebody carries.
+[
+    (who: [], on: hunger, lines: [
+        "The granary echoes when you shout into it.",
+        "We had one meal yesterday, and called it a feast.",
+        "Even the gulls have stopped begging here.",
+        "A city that cannot fill a bowl will not fill a street for long.",
+    ]),
+    (who: [], on: thirst, lines: [
+        "The well is a long walk, and longer back.",
+        "We wash in the sea and drink what is left in the jar.",
+        "There is water all round us, and none to drink.",
+    ]),
+    (who: [], on: stench, lines: [
+        "Phew! That purple may be fit for kings, but not the smell of it.",
+        "They say you stop noticing the dye vats after ten years.",
+        "Ask the governor to build his house here. Then we will see.",
+    ]),
+    (who: [], on: sick, lines: [
+        "There is fever behind that door. Do not lean on it.",
+        "We burn herbs all night. It helps the neighbours complain.",
+        "When did a healer last walk this street?",
+    ]),
+    (who: [], on: thieves, lines: [
+        "Count your rings after shaking hands on this street.",
+        "Somebody took my door. Not what was behind it. The door.",
+        "We bar the shutters at sunset now.",
+    ]),
+    (who: [], on: jobless, lines: [
+        "Too many of us have no work.",
+        "I have two good hands and nobody to hire them.",
+        "Half the street sits on the harbour wall and watches the other half.",
+        "Build something, governor. Anything. We will carry the stones.",
+    ]),
+    (who: [], on: short, lines: [
+        "More work than hands in this city. We could use new neighbours.",
+        "I do the work of three, and get the bread of one.",
+        "Workshops stand open with nobody in them.",
+    ]),
+    (who: [], on: taxes, lines: [
+        "They weigh your silver, and then they weigh your smile.",
+        "Tax on the door, tax on the roof. Soon we will live in the street for free.",
+        "My grandfather hid his silver from pirates. I hide mine from clerks.",
+    ]),
+    (who: [], on: wages, lines: [
+        "In the next city they pay more for less.",
+        "My wage and I are both getting thinner.",
+        "A day's work, and I can afford to watch others eat.",
+    ]),
+    (who: [], on: debt, lines: [
+        "They say the treasury has mice now, and nothing for them to eat.",
+        "The city owes money. I hope nobody comes to collect the city.",
+        "Is it true that the governor pays in promises?",
+    ]),
+    (who: [], on: raid, lines: [
+        "Have you heard? They are coming. My wife has buried the good jars.",
+        "Is the wall high enough? Tell me that the wall is high enough.",
+        "Every sail makes us jump these days.",
+        "I have a spear from my grandfather. It has a bend in it.",
+    ]),
+    (who: [], on: drought, lines: [
+        "Not a cloud since the olives were in flower.",
+        "Baal has forgotten his rain. Somebody should remind him.",
+        "You can see the bottom of the cistern, and it is not pretty.",
+    ]),
+    (who: [], on: feast, lines: [
+        "My best tunic is drying on the roof. Nobody works on the feast!",
+        "There will be roast lamb. There had better be roast lamb.",
+        "Have you seen the garlands? The whole square smells of myrtle.",
+    ]),
+    (who: [], on: works, lines: [
+        "Have you seen how high it is already?",
+        "My children will tell their children who built that.",
+        "All that stone, and my roof still leaks.",
+    ]),
+    (who: [], on: envy, lines: [
+        "Some eat from bronze, and some of us from our hands.",
+        "A palace makes a long shadow. We live in it.",
+        "I built that wall. I may not walk through its gate.",
+    ]),
+    (who: [citizen], on: glad, lines: [
+        "I would not trade this street for all of Tarshish.",
+        "My brother up the coast is green with envy. Good.",
+        "We are thinking of another child. That is how good things are.",
+    ]),
+    (who: [citizen], on: fair, lines: [
+        "A good day to you, governor.",
+        "Bread, oil, a roof. It could be worse, and it has been.",
+        "I am only going to the neighbour's. It may take all day.",
+    ]),
+    (who: [citizen], on: sour, lines: [
+        "We were promised a city. This is a camp with taxes.",
+        "I have a cousin with a boat. I think about that boat.",
+        "Do not ask me how I am. You might hear it.",
+    ]),
+    (who: [citizen], on: laden, lines: [
+        "Home before it gets heavy. There is a pot waiting.",
+        "Fish again. The children will sing about it.",
+        "I went for barley and came back with news. And barley.",
+    ]),
+    (who: [citizen], on: revel, lines: [
+        "Up to the square! Today nobody works and everybody eats.",
+        "Louder! The gods live a long way up!",
+        "One more cup, and I will dance for Astarte myself.",
+    ]),
+    (who: [basket_boy], on: glad, lines: [
+        "I know every door in this town, and every dog.",
+        "She gave me a fig! For nothing!",
+        "When I grow up I will have two donkeys and a boy.",
+    ]),
+    (who: [basket_boy], on: fair, lines: [
+        "The donkey gets the road, and I get the basket.",
+        "Is it true that ships fall off the edge past Gadir?",
+        "It is not heavy. It is only heavy uphill.",
+    ]),
+    (who: [basket_boy], on: sour, lines: [
+        "They shout at the seller, and the seller shouts at me.",
+        "Nobody gives figs on this street any more.",
+    ]),
+    (who: [water_carrier], on: glad, lines: [
+        "Sweet water! Fresh from the cistern!",
+        "They greet me before I knock. That is a good street.",
+        "Clear as a priest's conscience, and colder!",
+    ]),
+    (who: [water_carrier], on: fair, lines: [
+        "Two jars, one neck. Whoever thought of that never carried them.",
+        "Keep the lid on it, and boil it for the little ones.",
+        "Rain in winter, thirst in summer. I sell the one to the other.",
+    ]),
+    (who: [water_carrier], on: sour, lines: [
+        "They drink, they grumble, they hand me back the jar.",
+        "I bring water, and they ask me for wine and justice.",
+    ]),
+    (who: [water_carrier], on: drought, lines: [
+        "I scrape the bottom, and half of it is mud.",
+        "One jar for each door. No, not two. I am sorry.",
+    ]),
+    (who: [priest], on: glad, lines: [
+        "Astarte keep this house and all within it.",
+        "Doves on the temple roof at dawn. All is well above, too.",
+        "They bring more flowers than the altar can hold.",
+    ]),
+    (who: [priest], on: fair, lines: [
+        "The goddess hears everything. She answers when she likes.",
+        "A pinch of incense, a kind word. It need not be a bull.",
+        "Walk with the gods, and look out for the donkeys.",
+    ]),
+    (who: [priest], on: sour, lines: [
+        "They pray louder than they used to. That is never a good sign.",
+        "They ask me what they did wrong. I want to say: ask the governor.",
+    ]),
+    (who: [priest], on: raid, lines: [
+        "I have promised Melqart a great deal. Win, and we shall see to it.",
+        "We are carrying the silver bowls down to the crypt.",
+    ]),
+    (who: [priest], on: hunger, lines: [
+        "They leave bread for the goddess, and come back at night to take it. I look away.",
+    ]),
+    (who: [healer], on: glad, lines: [
+        "Eshmun's hand is on this city. Everyone looks well.",
+        "Nothing but a splinter all morning. I could grow fat.",
+        "Clean water, clean hands, a little luck. You see?",
+    ]),
+    (who: [healer], on: fair, lines: [
+        "Honey for the cut, willow for the ache, rest for the fool.",
+        "He says he fell. They always say they fell.",
+        "Show me your tongue. No, the other way is rude.",
+    ]),
+    (who: [healer], on: sour, lines: [
+        "I can mend a leg. I have no herb for a sour heart.",
+        "They do not sleep, and then they ask me why they ache.",
+    ]),
+    (who: [healer], on: sick, lines: [
+        "Fever is close on this street. I came none too soon.",
+        "Open the shutters, burn the straw, and do not share the cup.",
+        "Three doors with the same cough. I do not like that.",
+    ]),
+    (who: [musician], on: glad, lines: [
+        "A song for your supper? No, for theirs!",
+        "They sing the last line back to me. That is all I ask.",
+        "Today even the donkeys keep time.",
+    ]),
+    (who: [musician], on: fair, lines: [
+        "Seven strings, and one of them is always lying.",
+        "I know forty songs about the sea, and I get seasick.",
+        "The sad ones pay better.",
+    ]),
+    (who: [musician], on: sour, lines: [
+        "Nobody dances here. They stand and count my strings.",
+        "I played a wedding, and they wept. It was not that kind of song.",
+    ]),
+    (who: [watchman], on: glad, lines: [
+        "All quiet. No smoke but the cooking fires.",
+        "I have not run since the last new moon. My knees thank you.",
+        "They leave their doors open here. I tell them not to. They laugh.",
+    ]),
+    (who: [watchman], on: fair, lines: [
+        "Two eyes, one bucket, and the whole street.",
+        "Keep the lamp off the straw, and we shall both sleep.",
+        "A dry wind today. I walk faster in a dry wind.",
+    ]),
+    (who: [watchman], on: sour, lines: [
+        "They stop talking when I come by.",
+        "Sour faces after dark. I carry the big stick now.",
+    ]),
+    (who: [watchman], on: thieves, lines: [
+        "There are thieves about. Idle hands and sour faces.",
+        "I chased one as far as the well. He knows the roofs better than I do.",
+        "Give them work, and I will have less of it.",
+    ]),
+    (who: [watchman], on: fire, lines: [
+        "Fire! Make way there, bring water!",
+        "Wet the next roof! The next one!",
+        "Buckets! From hand to hand! Move!",
+    ]),
+    (who: [mason], on: glad, lines: [
+        "Sound walls, straight beams. I like this street.",
+        "Knock on that. Hear it? That will stand when we are dust.",
+        "They sweep their steps here. A swept house does not fall.",
+    ]),
+    (who: [mason], on: fair, lines: [
+        "A crack is a letter from the house. I can read.",
+        "Lime, sand and patience. Mostly patience.",
+        "Do not lean there. I have only just looked at it.",
+    ]),
+    (who: [mason], on: sour, lines: [
+        "They kick the walls when they are angry. I find the marks.",
+        "Nobody mends a house he means to leave.",
+    ]),
+    (who: [mason], on: works, lines: [
+        "Every good mason is at the great work. I got the drains.",
+    ]),
+    (who: [tax_clerk], on: glad, lines: [
+        "A fair rate, fairly weighed.",
+        "One of them thanked me today. I had to sit down.",
+        "They pay, they smile, they ask after my mother.",
+    ]),
+    (who: [tax_clerk], on: fair, lines: [
+        "The scales do not lie. People stand on them, though.",
+        "He says the silver is with his brother. His brother says the same.",
+        "Everybody is poor on the day I come.",
+    ]),
+    (who: [tax_clerk], on: sour, lines: [
+        "A child threw an olive at me. A good arm.",
+        "I knock, and the whole street stops breathing.",
+    ]),
+    (who: [tax_clerk], on: taxes, lines: [
+        "They pay, but you should hear what they say about you.",
+        "There is only so much wool on a sheep, governor.",
+    ]),
+    (who: [scribe], on: glad, lines: [
+        "Twenty-two letters. A child can learn them in a summer.",
+        "Three of my pupils can write their names. One can read them.",
+        "Somebody wrote a love letter on the bazaar wall. With no mistakes!",
+    ]),
+    (who: [scribe], on: fair, lines: [
+        "Egypt has seven hundred signs. That is why Egypt is always late.",
+        "Write it down, or it did not happen.",
+        "Yes, I can read what it says. No, you will not like it.",
+    ]),
+    (who: [scribe], on: sour, lines: [
+        "They pay me to write complaints. I am out of papyrus.",
+        "I taught them to write, and now I know what they think.",
+    ]),
+    (who: [athlete], on: glad, lines: [
+        "Wrestling at the ground today! Melqart loves a strong arm.",
+        "The children run beside me all the way to the harbour.",
+        "I could lift that donkey. Do you want to see?",
+    ]),
+    (who: [athlete], on: fair, lines: [
+        "Oil, sand, sweat. In that order.",
+        "Up before the sun. The sun is lazy.",
+        "It is not the arm. It is where you put your foot.",
+    ]),
+    (who: [athlete], on: sour, lines: [
+        "They come to watch us fall. It cheers them up.",
+        "Hard to wrestle for a crowd that will not clap.",
+    ]),
+    (who: [host], on: glad, lines: [
+        "The hall is swept and the wine is mixed. Come and sing!",
+        "Nine guests, eleven songs, and only one broken jar.",
+        "The poets are fighting over the couch again. A fine evening!",
+    ]),
+    (who: [host], on: fair, lines: [
+        "We drink to the dead first. They never argue.",
+        "One part wine, two parts water, three parts gossip.",
+        "Leave your quarrels at the door. Somebody will be watching them.",
+    ]),
+    (who: [host], on: sour, lines: [
+        "They come, they drink, and nobody sings.",
+        "I water the wine a little more each week. So would you.",
+    ]),
+    (who: [seller], on: glad, lines: [
+        "Fish, barley, cheese! Bring your own jar!",
+        "They buy without haggling. It takes the fun out of it.",
+        "Taste it! Go on! Did I lie?",
+    ]),
+    (who: [seller], on: fair, lines: [
+        "For you, a friend's price. For him too, but do not tell him.",
+        "It was swimming this morning. Look at its eye!",
+        "Squeeze it like that, and you have bought it.",
+    ]),
+    (who: [seller], on: sour, lines: [
+        "They hold it, they smell it, they put it back.",
+        "Everybody wants credit. I cannot eat credit.",
+    ]),
+    (who: [seller], on: hunger, lines: [
+        "Do not push! There is nothing under the cloth, I swear it!",
+        "I walk the street so that they can see that I have nothing.",
+    ]),
+    (who: [seller], on: pots, lines: [
+        "They keep asking me for good pottery, and I have none to sell.",
+        "Oil I could carry, but in what? Bring me jars!",
+    ]),
+    (who: [buyer, cart, porter], on: laden, lines: [
+        "{n} measures of {goods:low}, and my back feels each one.",
+        "Mind your feet! A load of {goods:low}, coming through!",
+        "Today it is {goods:low}. Yesterday it was {goods:low} too.",
+    ]),
+    (who: [buyer, cart, porter], on: empty, lines: [
+        "Empty-handed for now, but there is always another load.",
+        "The way back is the best part of the work.",
+        "Listen to that wheel. It says my name now.",
+    ]),
+    (who: [buyer, cart, porter], on: sour, lines: [
+        "They want it faster, and they pay slower.",
+        "If the storehouse is full again, I will leave it at the governor's door.",
+    ]),
+    (who: [buyer, cart, porter], on: glad, lines: [
+        "Good roads, full stores. I could do this singing.",
+        "Everybody makes way, and somebody gave me a cup of water.",
+    ]),
+    (who: [woodcutter], on: glad, lines: [
+        "Cedar smells sweeter than any temple. Mind your head!",
+        "This one will be a mast. It will see more than I ever shall.",
+    ]),
+    (who: [woodcutter], on: fair, lines: [
+        "Kings ask for them by name, you know. The trees.",
+        "You talk to it first. Then you use the axe.",
+        "A hundred years to grow, and a morning to fall.",
+    ]),
+    (who: [woodcutter], on: sour, lines: [
+        "The wood goes down to the ships, and I sleep under a leaking roof.",
+        "The axe is sharp, and so is my temper.",
+    ]),
+    (who: [settler], on: any, lines: [
+        "They say there is room here for honest hands.",
+        "Everything we own is on this back, and some of it is asleep.",
+        "Is it far? You said so yesterday as well.",
+        "Will there be a well near the house? She keeps asking.",
+    ]),
+    (who: [emigrant], on: taxes, lines: [
+        "The taxes here would strip a miser. We are leaving.",
+        "I have paid for this house three times over. We are leaving.",
+    ]),
+    (who: [emigrant], on: wages, lines: [
+        "They pay better elsewhere. We are leaving.",
+        "Work all day and owe at night? Not here. Not any more.",
+    ]),
+    (who: [emigrant], on: jobless, lines: [
+        "There is no work for me here. We are leaving.",
+        "I came to build a city, and sat on a wall for a year.",
+    ]),
+    (who: [emigrant], on: hunger, lines: [
+        "My children are hungry. We are leaving.",
+        "You cannot boil promises. We are leaving.",
+    ]),
+    (who: [emigrant], on: envy, lines: [
+        "Palaces for some, reeds for us. We are leaving.",
+        "They looked down from their roofs once too often.",
+    ]),
+    (who: [emigrant], on: any, lines: [
+        "There is no life for us here. We are leaving.",
+        "Turn round and look, child. You will want to remember it.",
+        "Tell the governor the house is swept. And empty.",
+    ]),
+    (who: [homeless], on: any, lines: [
+        "Our house went down in the world, and there was no room for us.",
+        "Any corner would do. We are quiet people.",
+        "Yesterday we had a door. You miss a door.",
+    ]),
+    (who: [thief], on: any, lines: [
+        "Nothing to see here. Good day!",
+        "This? It is my uncle's. He has a very large treasury.",
+        "I am only testing the locks. As a favour.",
+    ]),
+    (who: [raider], on: any, lines: [
+        "Take what shines, burn what does not!",
+        "Where is the treasury? Point, and you may keep the finger!",
+        "We came a long way for this. It had better be worth it!",
+    ]),
+    (who: [raider], on: empty, lines: [
+        "Run! We have enough!",
+        "Back! Back to the shore!",
+    ]),
+    (who: [caravan], on: any, lines: [
+        "Forty days of dust, and all for your fine goods.",
+        "The donkeys know the way. I only do the talking.",
+        "Is there shade? Is there water? Then we can talk about prices.",
+        "Every king on the road wants a gift. There are many kings on the road.",
+    ]),
+    (who: [merchantman, own_ship], on: any, lines: [
+        "Fair winds and full holds, if your storehouse can manage it.",
+        "We hug the shore by day and pray by night.",
+        "No sailing after the Pleiades set. I have daughters.",
+        "Your harbour smells of pitch and money. I like it.",
+    ]),
+    (who: [galley], on: any, lines: [
+        "Row! You can hate me in the harbour!",
+        "Two banks of oars and one drum. Nothing on this sea is faster.",
+        "Bronze on the beak, cedar in the ribs. Let them come.",
+    ]),
+    (who: [foe_ship], on: any, lines: [
+        "Ships of wood, walls of mud. This will not take long.",
+        "Steady! Beach her between the rocks!",
+        "Tonight we eat from their plates!",
+    ]),
+    (who: [fishing_boat], on: empty, lines: [
+        "The shoals are running. Melqart fill our nets!",
+        "Quiet. They can hear you.",
+        "My father fished here, and he never caught anything either.",
+    ]),
+    (who: [fishing_boat], on: laden, lines: [
+        "A fair catch today. Mind the gulls.",
+        "One of them was this long. No, longer. It got away.",
+        "Low in the water, and that is how I like her.",
+    ]),
+    (who: [water_boat], on: any, lines: [
+        "Lead funnel down, wait for the salt to clear, and there it is: sweet water from the sea bed.",
+        "Everyone laughs, until they taste it.",
+        "There is a river down there that never found the shore.",
+    ]),
+    (who: [spearman, archer], on: raid, lines: [
+        "Shields up. Let them come to us.",
+        "Hold the line, and think of your supper.",
+        "I am not afraid. My knees are cold.",
+    ]),
+    (who: [spearman, archer], on: glad, lines: [
+        "The girls at the well wave when we march past.",
+        "Good food, dry boots, no war. Do not change a thing.",
+    ]),
+    (who: [spearman, archer], on: fair, lines: [
+        "Back to the barracks, and to supper.",
+        "Left, right, left. Who builds a street on a hill?",
+        "They say there are armies that carry whole towers with them. They say.",
+    ]),
+    (who: [spearman, archer], on: sour, lines: [
+        "We guard their walls, and they grudge us the bread.",
+        "If it comes to a fight, I hope it is with somebody else.",
+    ]),
+    (who: [buyer, cart, porter], on: fair, lines: [
+        "Up one street, down the next. I could do it asleep, and I have.",
+        "The clerk counts it when it leaves, and counts it when it comes.",
+    ]),
+]

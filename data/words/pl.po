@@ -1356,6 +1356,1046 @@ msgstr "Wybrzeże płonącej góry"
 msgid "Hanno sailed south past rivers full of crocodiles to a mountain that burned to the sky, and turned back when the food ran out."
 msgstr "Hannon płynął na południe, mijając rzeki pełne krokodyli, aż do góry płonącej po niebo. Zawrócił, gdy skończyło się jedzenie."
 
+#: data/voices.ron
+msgid "The granary echoes when you shout into it."
+msgstr "W spichrzu odpowiada już tylko echo."
+
+#: data/voices.ron
+msgid "We had one meal yesterday, and called it a feast."
+msgstr "Wczoraj był jeden posiłek i nazwaliśmy go ucztą."
+
+#: data/voices.ron
+msgid "Even the gulls have stopped begging here."
+msgstr "Nawet mewy przestały tu żebrać."
+
+#: data/voices.ron
+msgid "A city that cannot fill a bowl will not fill a street for long."
+msgstr "Kto nie napełni misek, nie napełni i ulic."
+
+#: data/voices.ron
+msgid "The well is a long walk, and longer back."
+msgstr "Do studni daleko, a z powrotem jeszcze dalej."
+
+#: data/voices.ron
+msgid "We wash in the sea and drink what is left in the jar."
+msgstr "Myjemy się w morzu, a pijemy to, co zostało w dzbanie."
+
+#: data/voices.ron
+msgid "There is water all round us, and none to drink."
+msgstr "Dookoła pełno wody, a pić nie ma czego."
+
+#: data/voices.ron
+msgid "Phew! That purple may be fit for kings, but not the smell of it."
+msgstr "Fuj! Purpura może i godna królów, ale jej zapach nie."
+
+#: data/voices.ron
+msgid "They say you stop noticing the dye vats after ten years."
+msgstr "Podobno po dziesięciu latach nie czuć już kadzi z barwnikiem."
+
+#: data/voices.ron
+msgid "Ask the governor to build his house here. Then we will see."
+msgstr "Niech namiestnik postawi tu swój dom. Wtedy zobaczymy."
+
+#: data/voices.ron
+msgid "There is fever behind that door. Do not lean on it."
+msgstr "Za tymi drzwiami mają gorączkę. Lepiej się nie opierać."
+
+#: data/voices.ron
+msgid "We burn herbs all night. It helps the neighbours complain."
+msgstr "Całą noc palimy zioła. Sąsiedzi mają na co narzekać."
+
+#: data/voices.ron
+msgid "When did a healer last walk this street?"
+msgstr "Kiedy ostatnio szedł tą ulicą uzdrowiciel?"
+
+#: data/voices.ron
+msgid "Count your rings after shaking hands on this street."
+msgstr "Na tej ulicy po uścisku dłoni przelicz pierścienie."
+
+#: data/voices.ron
+msgid "Somebody took my door. Not what was behind it. The door."
+msgstr "Ktoś ukradł mi drzwi. Nie to, co za nimi. Drzwi."
+
+#: data/voices.ron
+msgid "We bar the shutters at sunset now."
+msgstr "Teraz o zachodzie słońca ryglujemy okiennice."
+
+#: data/voices.ron
+msgid "Too many of us have no work."
+msgstr "Zbyt wielu z nas nie ma pracy."
+
+#: data/voices.ron
+msgid "I have two good hands and nobody to hire them."
+msgstr "Mam dwie zdrowe ręce i nikogo, kto by je najął."
+
+#: data/voices.ron
+msgid "Half the street sits on the harbour wall and watches the other half."
+msgstr "Pół ulicy siedzi na murze w porcie i patrzy na drugie pół."
+
+#: data/voices.ron
+msgid "Build something, governor. Anything. We will carry the stones."
+msgstr "Zbuduj coś, namiestniku. Cokolwiek. My poniesiemy kamienie."
+
+#: data/voices.ron
+msgid "More work than hands in this city. We could use new neighbours."
+msgstr "W tym mieście jest więcej pracy niż rąk. Przydaliby się nowi sąsiedzi."
+
+#: data/voices.ron
+msgid "I do the work of three, and get the bread of one."
+msgstr "Robię za trzech, a chleb dostaję za jednego."
+
+#: data/voices.ron
+msgid "Workshops stand open with nobody in them."
+msgstr "Warsztaty stoją otworem, a w środku nikogo."
+
+#: data/voices.ron
+msgid "They weigh your silver, and then they weigh your smile."
+msgstr "Najpierw ważą ci srebro, a potem uśmiech."
+
+#: data/voices.ron
+msgid "Tax on the door, tax on the roof. Soon we will live in the street for free."
+msgstr "Podatek od drzwi, podatek od dachu. Niedługo za darmo zamieszkamy na ulicy."
+
+#: data/voices.ron
+msgid "My grandfather hid his silver from pirates. I hide mine from clerks."
+msgstr "Dziadek chował srebro przed piratami. Ja chowam przed poborcą."
+
+#: data/voices.ron
+msgid "In the next city they pay more for less."
+msgstr "W sąsiednim mieście płacą więcej za mniej."
+
+#: data/voices.ron
+msgid "My wage and I are both getting thinner."
+msgstr "Chudniemy oboje, ja i moja zapłata."
+
+#: data/voices.ron
+msgid "A day's work, and I can afford to watch others eat."
+msgstr "Po dniu pracy stać mnie na patrzenie, jak jedzą inni."
+
+#: data/voices.ron
+msgid "They say the treasury has mice now, and nothing for them to eat."
+msgstr "Podobno w skarbcu są już myszy i nie mają co jeść."
+
+#: data/voices.ron
+msgid "The city owes money. I hope nobody comes to collect the city."
+msgstr "Miasto ma długi. Oby nikt nie przyszedł zabrać miasta."
+
+#: data/voices.ron
+msgid "Is it true that the governor pays in promises?"
+msgstr "Czy to prawda, że namiestnik płaci obietnicami?"
+
+#: data/voices.ron
+msgid "Have you heard? They are coming. My wife has buried the good jars."
+msgstr "Słyszysz? Idą na nas. Dobre dzbany są już zakopane."
+
+#: data/voices.ron
+msgid "Is the wall high enough? Tell me that the wall is high enough."
+msgstr "Czy mur jest dość wysoki? Powiedz, że jest dość wysoki."
+
+#: data/voices.ron
+msgid "Every sail makes us jump these days."
+msgstr "Teraz podskakujemy na widok każdego żagla."
+
+#: data/voices.ron
+msgid "I have a spear from my grandfather. It has a bend in it."
+msgstr "Mam włócznię po dziadku. Trochę krzywa."
+
+#: data/voices.ron
+msgid "Not a cloud since the olives were in flower."
+msgstr "Ani chmurki, odkąd kwitły oliwki."
+
+#: data/voices.ron
+msgid "Baal has forgotten his rain. Somebody should remind him."
+msgstr "Baal zapomniał o deszczu. Ktoś powinien mu przypomnieć."
+
+#: data/voices.ron
+msgid "You can see the bottom of the cistern, and it is not pretty."
+msgstr "W cysternie widać dno, i to nieładne."
+
+#: data/voices.ron
+msgid "My best tunic is drying on the roof. Nobody works on the feast!"
+msgstr "Odświętna tunika schnie na dachu. W święto nikt nie pracuje!"
+
+#: data/voices.ron
+msgid "There will be roast lamb. There had better be roast lamb."
+msgstr "Będzie pieczone jagnię. Lepiej, żeby było pieczone jagnię."
+
+#: data/voices.ron
+msgid "Have you seen the garlands? The whole square smells of myrtle."
+msgstr "Widać girlandy? Cały plac pachnie mirtem."
+
+#: data/voices.ron
+msgid "Have you seen how high it is already?"
+msgstr "Widać, jak wysoko już sięga?"
+
+#: data/voices.ron
+msgid "My children will tell their children who built that."
+msgstr "Moje dzieci opowiedzą swoim, kto to zbudował."
+
+#: data/voices.ron
+msgid "All that stone, and my roof still leaks."
+msgstr "Tyle kamienia, a mój dach dalej przecieka."
+
+#: data/voices.ron
+msgid "Some eat from bronze, and some of us from our hands."
+msgstr "Jedni jedzą z brązu, a drudzy z ręki."
+
+#: data/voices.ron
+msgid "A palace makes a long shadow. We live in it."
+msgstr "Pałac rzuca długi cień. My w nim mieszkamy."
+
+#: data/voices.ron
+msgid "I built that wall. I may not walk through its gate."
+msgstr "Mur budowały moje ręce. Bramą wejść mi nie wolno."
+
+#: data/voices.ron
+msgid "I would not trade this street for all of Tarshish."
+msgstr "Tej ulicy nie oddam za całe Tarszisz."
+
+#: data/voices.ron
+msgid "My brother up the coast is green with envy. Good."
+msgstr "Brat z sąsiedniego miasta zielenieje z zazdrości. I dobrze."
+
+#: data/voices.ron
+msgid "We are thinking of another child. That is how good things are."
+msgstr "Myślimy o jeszcze jednym dziecku. Tak dobrze się tu żyje."
+
+#: data/voices.ron
+msgid "A good day to you, governor."
+msgstr "Dobrego dnia, namiestniku."
+
+#: data/voices.ron
+msgid "Bread, oil, a roof. It could be worse, and it has been."
+msgstr "Chleb, oliwa, dach. Bywało gorzej."
+
+#: data/voices.ron
+msgid "I am only going to the neighbour's. It may take all day."
+msgstr "Idę tylko do sąsiadów. Może mi to zająć cały dzień."
+
+#: data/voices.ron
+msgid "We were promised a city. This is a camp with taxes."
+msgstr "Obiecano nam miasto. To jest obóz z podatkami."
+
+#: data/voices.ron
+msgid "I have a cousin with a boat. I think about that boat."
+msgstr "Mam kuzyna z łodzią. Często myślę o tej łodzi."
+
+#: data/voices.ron
+msgid "Do not ask me how I am. You might hear it."
+msgstr "Lepiej nie pytać, co u mnie. Mogę odpowiedzieć."
+
+#: data/voices.ron
+msgid "Home before it gets heavy. There is a pot waiting."
+msgstr "Do domu, zanim ręce zmdleją. Garnek już czeka."
+
+#: data/voices.ron
+msgid "Fish again. The children will sing about it."
+msgstr "Znowu ryba. Dzieci zaśpiewają o tym pieśń."
+
+#: data/voices.ron
+msgid "I went for barley and came back with news. And barley."
+msgstr "Poszło się po jęczmień, wraca się z nowinami. I z jęczmieniem."
+
+#: data/voices.ron
+msgid "Up to the square! Today nobody works and everybody eats."
+msgstr "Na plac! Dziś nikt nie pracuje, a wszyscy jedzą."
+
+#: data/voices.ron
+msgid "Louder! The gods live a long way up!"
+msgstr "Głośniej! Bogowie mieszkają wysoko!"
+
+#: data/voices.ron
+msgid "One more cup, and I will dance for Astarte myself."
+msgstr "Jeszcze jeden kubek i sam taniec dla Asztarte nie będzie mi straszny."
+
+#: data/voices.ron
+msgid "I know every door in this town, and every dog."
+msgstr "Znam w mieście każde drzwi i każdego psa."
+
+#: data/voices.ron
+msgid "She gave me a fig! For nothing!"
+msgstr "Dostałem figę! Za nic!"
+
+#: data/voices.ron
+msgid "When I grow up I will have two donkeys and a boy."
+msgstr "Jak dorosnę, będę miał dwa osły i chłopca do koszyka."
+
+#: data/voices.ron
+msgid "The donkey gets the road, and I get the basket."
+msgstr "Osioł idzie przodem, a kosz dźwigam ja."
+
+#: data/voices.ron
+msgid "Is it true that ships fall off the edge past Gadir?"
+msgstr "Czy to prawda, że za Gadirem statki spadają z krawędzi?"
+
+#: data/voices.ron
+msgid "It is not heavy. It is only heavy uphill."
+msgstr "To nie jest ciężkie. Tylko pod górę jest ciężkie."
+
+#: data/voices.ron
+msgid "They shout at the seller, and the seller shouts at me."
+msgstr "Oni krzyczą na sprzedawcę, a sprzedawca na mnie."
+
+#: data/voices.ron
+msgid "Nobody gives figs on this street any more."
+msgstr "Na tej ulicy nikt już nie daje fig."
+
+#: data/voices.ron
+msgid "Sweet water! Fresh from the cistern!"
+msgstr "Słodka woda! Świeża, prosto z cysterny!"
+
+#: data/voices.ron
+msgid "They greet me before I knock. That is a good street."
+msgstr "Witają mnie, zanim zapukam. To dobra ulica."
+
+#: data/voices.ron
+msgid "Clear as a priest's conscience, and colder!"
+msgstr "Czysta jak sumienie kapłana, tylko chłodniejsza!"
+
+#: data/voices.ron
+msgid "Two jars, one neck. Whoever thought of that never carried them."
+msgstr "Dwa dzbany, jeden kark. Kto to wymyślił, nigdy ich nie nosił."
+
+#: data/voices.ron
+msgid "Keep the lid on it, and boil it for the little ones."
+msgstr "Trzymajcie pod przykryciem, a dla maluchów gotujcie."
+
+#: data/voices.ron
+msgid "Rain in winter, thirst in summer. I sell the one to the other."
+msgstr "Zimą deszcz, latem pragnienie. Z jednego żyje drugie."
+
+#: data/voices.ron
+msgid "They drink, they grumble, they hand me back the jar."
+msgstr "Piją, narzekają i oddają mi dzban."
+
+#: data/voices.ron
+msgid "I bring water, and they ask me for wine and justice."
+msgstr "Przynoszę wodę, a oni chcą wina i sprawiedliwości."
+
+#: data/voices.ron
+msgid "I scrape the bottom, and half of it is mud."
+msgstr "Zbieram z dna, a połowa to błoto."
+
+#: data/voices.ron
+msgid "One jar for each door. No, not two. I am sorry."
+msgstr "Jeden dzban na drzwi. Nie, nie dwa. Przykro mi."
+
+#: data/voices.ron
+msgid "Astarte keep this house and all within it."
+msgstr "Asztarte, strzeż tego domu i wszystkich, którzy w nim są."
+
+#: data/voices.ron
+msgid "Doves on the temple roof at dawn. All is well above, too."
+msgstr "O świcie na dachu świątyni gołębie. Na górze też wszystko dobrze."
+
+#: data/voices.ron
+msgid "They bring more flowers than the altar can hold."
+msgstr "Kwiatów przynoszą więcej, niż pomieści ołtarz."
+
+#: data/voices.ron
+msgid "The goddess hears everything. She answers when she likes."
+msgstr "Bogini słyszy wszystko. Odpowiada, kiedy zechce."
+
+#: data/voices.ron
+msgid "A pinch of incense, a kind word. It need not be a bull."
+msgstr "Szczypta kadzidła, dobre słowo. To nie musi być byk."
+
+#: data/voices.ron
+msgid "Walk with the gods, and look out for the donkeys."
+msgstr "Idźcie z bogami i uważajcie na osły."
+
+#: data/voices.ron
+msgid "They pray louder than they used to. That is never a good sign."
+msgstr "Modlą się głośniej niż dawniej. To nigdy nie jest dobry znak."
+
+#: data/voices.ron
+msgid "They ask me what they did wrong. I want to say: ask the governor."
+msgstr "Pytają mnie, w czym zawinili. Mam ochotę odesłać ich do namiestnika."
+
+#: data/voices.ron
+msgid "I have promised Melqart a great deal. Win, and we shall see to it."
+msgstr "Melkart dostał od nas wiele obietnic. Wygrajcie, a ich dotrzymamy."
+
+#: data/voices.ron
+msgid "We are carrying the silver bowls down to the crypt."
+msgstr "Znosimy srebrne misy do krypty."
+
+#: data/voices.ron
+msgid "They leave bread for the goddess, and come back at night to take it. I look away."
+msgstr "Zostawiają bogini chleb, a nocą po niego wracają. Udaję, że nie widzę."
+
+#: data/voices.ron
+msgid "Eshmun's hand is on this city. Everyone looks well."
+msgstr "Ręka Eszmuna jest nad tym miastem. Wszyscy wyglądają zdrowo."
+
+#: data/voices.ron
+msgid "Nothing but a splinter all morning. I could grow fat."
+msgstr "Cały ranek i tylko jedna drzazga. Można przytyć."
+
+#: data/voices.ron
+msgid "Clean water, clean hands, a little luck. You see?"
+msgstr "Czysta woda, czyste ręce, trochę szczęścia. I proszę."
+
+#: data/voices.ron
+msgid "Honey for the cut, willow for the ache, rest for the fool."
+msgstr "Miód na ranę, wierzba na ból, odpoczynek na głupotę."
+
+#: data/voices.ron
+msgid "He says he fell. They always say they fell."
+msgstr "Mówi, że upadł. Zawsze mówią, że upadli."
+
+#: data/voices.ron
+msgid "Show me your tongue. No, the other way is rude."
+msgstr "Pokaż język. Nie, tak to nieładnie."
+
+#: data/voices.ron
+msgid "I can mend a leg. I have no herb for a sour heart."
+msgstr "Nogę złożę. Na zgorzkniałe serce nie mam ziela."
+
+#: data/voices.ron
+msgid "They do not sleep, and then they ask me why they ache."
+msgstr "Nie śpią, a potem pytają, czemu ich boli."
+
+#: data/voices.ron
+msgid "Fever is close on this street. I came none too soon."
+msgstr "Na tej ulicy czai się gorączka. Zjawiam się w samą porę."
+
+#: data/voices.ron
+msgid "Open the shutters, burn the straw, and do not share the cup."
+msgstr "Otwórzcie okiennice, spalcie słomę i nie pijcie z jednego kubka."
+
+#: data/voices.ron
+msgid "Three doors with the same cough. I do not like that."
+msgstr "Troje drzwi i ten sam kaszel. Nie podoba mi się to."
+
+#: data/voices.ron
+msgid "A song for your supper? No, for theirs!"
+msgstr "Pieśń za kolację? Nie, do kolacji!"
+
+#: data/voices.ron
+msgid "They sing the last line back to me. That is all I ask."
+msgstr "Ostatni wers śpiewają ze mną. Niczego więcej mi nie trzeba."
+
+#: data/voices.ron
+msgid "Today even the donkeys keep time."
+msgstr "Dziś nawet osły trzymają rytm."
+
+#: data/voices.ron
+msgid "Seven strings, and one of them is always lying."
+msgstr "Siedem strun, a jedna zawsze kłamie."
+
+#: data/voices.ron
+msgid "I know forty songs about the sea, and I get seasick."
+msgstr "Znam czterdzieści pieśni o morzu i mam chorobę morską."
+
+#: data/voices.ron
+msgid "The sad ones pay better."
+msgstr "Za smutne lepiej płacą."
+
+#: data/voices.ron
+msgid "Nobody dances here. They stand and count my strings."
+msgstr "Nikt tu nie tańczy. Stoją i liczą mi struny."
+
+#: data/voices.ron
+msgid "I played a wedding, and they wept. It was not that kind of song."
+msgstr "Na weselu wszyscy płakali. A to nie była taka pieśń."
+
+#: data/voices.ron
+msgid "All quiet. No smoke but the cooking fires."
+msgstr "Spokój. Żadnego dymu prócz tego z kuchni."
+
+#: data/voices.ron
+msgid "I have not run since the last new moon. My knees thank you."
+msgstr "Od nowiu ani razu nie trzeba było biec. Kolana dziękują."
+
+#: data/voices.ron
+msgid "They leave their doors open here. I tell them not to. They laugh."
+msgstr "Zostawiają tu otwarte drzwi. Zwracam uwagę, a oni się śmieją."
+
+#: data/voices.ron
+msgid "Two eyes, one bucket, and the whole street."
+msgstr "Dwoje oczu, jedno wiadro i cała ulica."
+
+#: data/voices.ron
+msgid "Keep the lamp off the straw, and we shall both sleep."
+msgstr "Lampa z dala od słomy, a wyśpimy się i wy, i ja."
+
+#: data/voices.ron
+msgid "A dry wind today. I walk faster in a dry wind."
+msgstr "Suchy wiatr dzisiaj. Przy suchym wietrze chodzę szybciej."
+
+#: data/voices.ron
+msgid "They stop talking when I come by."
+msgstr "Milkną, kiedy przechodzę."
+
+#: data/voices.ron
+msgid "Sour faces after dark. I carry the big stick now."
+msgstr "Po zmroku same kwaśne miny. Biorę teraz grubszy kij."
+
+#: data/voices.ron
+msgid "There are thieves about. Idle hands and sour faces."
+msgstr "Kręcą się tu złodzieje. Próżne ręce i kwaśne miny."
+
+#: data/voices.ron
+msgid "I chased one as far as the well. He knows the roofs better than I do."
+msgstr "Pogoń skończyła się przy studni. Dachy zna lepiej niż ja."
+
+#: data/voices.ron
+msgid "Give them work, and I will have less of it."
+msgstr "Daj im pracę, a mnie jej ubędzie."
+
+#: data/voices.ron
+msgid "Fire! Make way there, bring water!"
+msgstr "Pożar! Z drogi, dajcie wody!"
+
+#: data/voices.ron
+msgid "Wet the next roof! The next one!"
+msgstr "Polewać sąsiedni dach! Sąsiedni!"
+
+#: data/voices.ron
+msgid "Buckets! From hand to hand! Move!"
+msgstr "Wiadra! Z rąk do rąk! Szybko!"
+
+#: data/voices.ron
+msgid "Sound walls, straight beams. I like this street."
+msgstr "Zdrowe mury, proste belki. Lubię tę ulicę."
+
+#: data/voices.ron
+msgid "Knock on that. Hear it? That will stand when we are dust."
+msgstr "Zapukaj w to. Słychać? To będzie stać, gdy my będziemy prochem."
+
+#: data/voices.ron
+msgid "They sweep their steps here. A swept house does not fall."
+msgstr "Zamiatają tu progi. Zamieciony dom się nie wali."
+
+#: data/voices.ron
+msgid "A crack is a letter from the house. I can read."
+msgstr "Pęknięcie to list od domu. Umiem czytać."
+
+#: data/voices.ron
+msgid "Lime, sand and patience. Mostly patience."
+msgstr "Wapno, piasek i cierpliwość. Głównie cierpliwość."
+
+#: data/voices.ron
+msgid "Do not lean there. I have only just looked at it."
+msgstr "Tam się nie opierać. Dopiero to oglądam."
+
+#: data/voices.ron
+msgid "They kick the walls when they are angry. I find the marks."
+msgstr "Ze złości kopią w ściany. Znajduję ślady."
+
+#: data/voices.ron
+msgid "Nobody mends a house he means to leave."
+msgstr "Nikt nie naprawia domu, z którego chce odejść."
+
+#: data/voices.ron
+msgid "Every good mason is at the great work. I got the drains."
+msgstr "Najlepsi murarze są przy wielkim dziele. Mnie zostały ścieki."
+
+#: data/voices.ron
+msgid "A fair rate, fairly weighed."
+msgstr "Uczciwa stawka, uczciwie zważona."
+
+#: data/voices.ron
+msgid "One of them thanked me today. I had to sit down."
+msgstr "Ktoś mi dziś podziękował. Aż trzeba było usiąść."
+
+#: data/voices.ron
+msgid "They pay, they smile, they ask after my mother."
+msgstr "Płacą, uśmiechają się i pytają o zdrowie mojej matki."
+
+#: data/voices.ron
+msgid "The scales do not lie. People stand on them, though."
+msgstr "Waga nie kłamie. Ludzie za to na niej przystają."
+
+#: data/voices.ron
+msgid "He says the silver is with his brother. His brother says the same."
+msgstr "Mówi, że srebro ma brat. Brat mówi to samo."
+
+#: data/voices.ron
+msgid "Everybody is poor on the day I come."
+msgstr "W dniu, w którym przychodzę, wszyscy są biedni."
+
+#: data/voices.ron
+msgid "A child threw an olive at me. A good arm."
+msgstr "Dziecko rzuciło we mnie oliwką. Celne."
+
+#: data/voices.ron
+msgid "I knock, and the whole street stops breathing."
+msgstr "Pukam, a cała ulica przestaje oddychać."
+
+#: data/voices.ron
+msgid "They pay, but you should hear what they say about you."
+msgstr "Płacą, ale żebyście słyszeli, co o was mówią."
+
+#: data/voices.ron
+msgid "There is only so much wool on a sheep, governor."
+msgstr "Z jednej owcy nie da się strzyc bez końca, namiestniku."
+
+#: data/voices.ron
+msgid "Twenty-two letters. A child can learn them in a summer."
+msgstr "Dwadzieścia dwie litery. Dziecko nauczy się ich w jedno lato."
+
+#: data/voices.ron
+msgid "Three of my pupils can write their names. One can read them."
+msgstr "Troje moich uczniów umie się podpisać. Jedno umie to przeczytać."
+
+#: data/voices.ron
+msgid "Somebody wrote a love letter on the bazaar wall. With no mistakes!"
+msgstr "Ktoś napisał na murze bazaru list miłosny. Bez błędów!"
+
+#: data/voices.ron
+msgid "Egypt has seven hundred signs. That is why Egypt is always late."
+msgstr "Egipt ma siedemset znaków. Dlatego Egipt zawsze się spóźnia."
+
+#: data/voices.ron
+msgid "Write it down, or it did not happen."
+msgstr "Zapisz, bo inaczej tego nie było."
+
+#: data/voices.ron
+msgid "Yes, I can read what it says. No, you will not like it."
+msgstr "Tak, umiem to przeczytać. Nie, nie spodoba ci się."
+
+#: data/voices.ron
+msgid "They pay me to write complaints. I am out of papyrus."
+msgstr "Płacą mi za pisanie skarg. Skończył mi się papirus."
+
+#: data/voices.ron
+msgid "I taught them to write, and now I know what they think."
+msgstr "Teraz, gdy umieją pisać, wiadomo, co myślą."
+
+#: data/voices.ron
+msgid "Wrestling at the ground today! Melqart loves a strong arm."
+msgstr "Dziś zapasy na placu! Melkart kocha silne ramię."
+
+#: data/voices.ron
+msgid "The children run beside me all the way to the harbour."
+msgstr "Dzieci biegną ze mną aż do portu."
+
+#: data/voices.ron
+msgid "I could lift that donkey. Do you want to see?"
+msgstr "Tego osła dałoby się podnieść. Pokazać?"
+
+#: data/voices.ron
+msgid "Oil, sand, sweat. In that order."
+msgstr "Oliwa, piasek, pot. W tej kolejności."
+
+#: data/voices.ron
+msgid "Up before the sun. The sun is lazy."
+msgstr "Wstaję przed słońcem. Słońce jest leniwe."
+
+#: data/voices.ron
+msgid "It is not the arm. It is where you put your foot."
+msgstr "Nie liczy się ramię. Liczy się, gdzie stawiasz stopę."
+
+#: data/voices.ron
+msgid "They come to watch us fall. It cheers them up."
+msgstr "Przychodzą popatrzeć, jak padamy. Poprawia im to humor."
+
+#: data/voices.ron
+msgid "Hard to wrestle for a crowd that will not clap."
+msgstr "Trudno walczyć dla ludzi, którzy nie klaszczą."
+
+#: data/voices.ron
+msgid "The hall is swept and the wine is mixed. Come and sing!"
+msgstr "Sala zamieciona, wino zmieszane. Chodźcie śpiewać!"
+
+#: data/voices.ron
+msgid "Nine guests, eleven songs, and only one broken jar."
+msgstr "Dziewięcioro gości, jedenaście pieśni i tylko jeden stłuczony dzban."
+
+#: data/voices.ron
+msgid "The poets are fighting over the couch again. A fine evening!"
+msgstr "Poeci znowu biją się o sofę. Piękny wieczór!"
+
+#: data/voices.ron
+msgid "We drink to the dead first. They never argue."
+msgstr "Najpierw pijemy za zmarłych. Oni nigdy się nie kłócą."
+
+#: data/voices.ron
+msgid "One part wine, two parts water, three parts gossip."
+msgstr "Jedna część wina, dwie wody, trzy plotek."
+
+#: data/voices.ron
+msgid "Leave your quarrels at the door. Somebody will be watching them."
+msgstr "Kłótnie zostawcie przy drzwiach. Ktoś ich popilnuje."
+
+#: data/voices.ron
+msgid "They come, they drink, and nobody sings."
+msgstr "Przychodzą, piją i nikt nie śpiewa."
+
+#: data/voices.ron
+msgid "I water the wine a little more each week. So would you."
+msgstr "Co tydzień leję do wina trochę więcej wody. Każdy by tak robił."
+
+#: data/voices.ron
+msgid "Fish, barley, cheese! Bring your own jar!"
+msgstr "Ryby, jęczmień, ser! Przynieście własny dzban!"
+
+#: data/voices.ron
+msgid "They buy without haggling. It takes the fun out of it."
+msgstr "Kupują bez targowania. Aż szkoda zabawy."
+
+#: data/voices.ron
+msgid "Taste it! Go on! Did I lie?"
+msgstr "Spróbuj! No, śmiało! Kłamię?"
+
+#: data/voices.ron
+msgid "For you, a friend's price. For him too, but do not tell him."
+msgstr "Dla ciebie cena jak dla przyjaciela. Dla niego też, ale mu nie mów."
+
+#: data/voices.ron
+msgid "It was swimming this morning. Look at its eye!"
+msgstr "Rano jeszcze pływała. Spójrz jej w oko!"
+
+#: data/voices.ron
+msgid "Squeeze it like that, and you have bought it."
+msgstr "Kto tak ściska, ten już kupił."
+
+#: data/voices.ron
+msgid "They hold it, they smell it, they put it back."
+msgstr "Biorą do ręki, wąchają i odkładają."
+
+#: data/voices.ron
+msgid "Everybody wants credit. I cannot eat credit."
+msgstr "Każdy chce na kredyt. Kredytu nie zjem."
+
+#: data/voices.ron
+msgid "Do not push! There is nothing under the cloth, I swear it!"
+msgstr "Nie pchać się! Pod płótnem nic nie ma, przysięgam!"
+
+#: data/voices.ron
+msgid "I walk the street so that they can see that I have nothing."
+msgstr "Chodzę po ulicy, żeby widzieli, że nic nie mam."
+
+#: data/voices.ron
+msgid "They keep asking me for good pottery, and I have none to sell."
+msgstr "Ciągle pytają mnie o dobrą ceramikę, a ja nie mam ani dzbana."
+
+#: data/voices.ron
+msgid "Oil I could carry, but in what? Bring me jars!"
+msgstr "Oliwę da się nosić, tylko w czym? Dajcie dzbany!"
+
+#: data/voices.ron
+msgid "{n} measures of {goods:low}, and my back feels each one."
+msgstr "Mój ładunek to {goods:low}: {n} miar, i każdą czuję w krzyżu."
+
+#: data/voices.ron
+msgid "Mind your feet! A load of {goods:low}, coming through!"
+msgstr "Uwaga na nogi! Jedzie towar: {goods:low}!"
+
+#: data/voices.ron
+msgid "Today it is {goods:low}. Yesterday it was {goods:low} too."
+msgstr "Dziś {goods:low}. Wczoraj też {goods:low}."
+
+#: data/voices.ron
+msgid "Empty-handed for now, but there is always another load."
+msgstr "Na razie z pustymi rękami, ale zawsze znajdzie się następny ładunek."
+
+#: data/voices.ron
+msgid "The way back is the best part of the work."
+msgstr "Droga powrotna to najlepsza część tej pracy."
+
+#: data/voices.ron
+msgid "Listen to that wheel. It says my name now."
+msgstr "Posłuchaj tego koła. Już zna moje imię."
+
+#: data/voices.ron
+msgid "They want it faster, and they pay slower."
+msgstr "Chcą szybciej, a płacą wolniej."
+
+#: data/voices.ron
+msgid "If the storehouse is full again, I will leave it at the governor's door."
+msgstr "Jeśli skład znowu będzie pełny, zostawię to pod drzwiami namiestnika."
+
+#: data/voices.ron
+msgid "Good roads, full stores. I could do this singing."
+msgstr "Dobre drogi, pełne składy. Można to robić ze śpiewem."
+
+#: data/voices.ron
+msgid "Everybody makes way, and somebody gave me a cup of water."
+msgstr "Wszyscy ustępują z drogi, a ktoś podał mi kubek wody."
+
+#: data/voices.ron
+msgid "Cedar smells sweeter than any temple. Mind your head!"
+msgstr "Cedr pachnie słodziej niż świątynia. Uwaga na głowę!"
+
+#: data/voices.ron
+msgid "This one will be a mast. It will see more than I ever shall."
+msgstr "Z tego będzie maszt. Zobaczy więcej niż ja kiedykolwiek."
+
+#: data/voices.ron
+msgid "Kings ask for them by name, you know. The trees."
+msgstr "Królowie proszą o nie po imieniu. O te drzewa."
+
+#: data/voices.ron
+msgid "You talk to it first. Then you use the axe."
+msgstr "Najpierw się z nim rozmawia. Potem bierze się siekierę."
+
+#: data/voices.ron
+msgid "A hundred years to grow, and a morning to fall."
+msgstr "Sto lat rośnie, a pada w jeden ranek."
+
+#: data/voices.ron
+msgid "The wood goes down to the ships, and I sleep under a leaking roof."
+msgstr "Drewno idzie na statki, a ja śpię pod dziurawym dachem."
+
+#: data/voices.ron
+msgid "The axe is sharp, and so is my temper."
+msgstr "Siekiera ostra, a i mnie dziś lepiej nie drażnić."
+
+#: data/voices.ron
+msgid "They say there is room here for honest hands."
+msgstr "Mówią, że jest tu miejsce dla uczciwych rąk."
+
+#: data/voices.ron
+msgid "Everything we own is on this back, and some of it is asleep."
+msgstr "Cały dobytek mam na plecach, a część właśnie zasnęła."
+
+#: data/voices.ron
+msgid "Is it far? You said so yesterday as well."
+msgstr "Daleko jeszcze? Wczoraj mówiłeś to samo."
+
+#: data/voices.ron
+msgid "Will there be a well near the house? She keeps asking."
+msgstr "Czy blisko domu będzie studnia? Ciągle mnie o to pytają."
+
+#: data/voices.ron
+msgid "The taxes here would strip a miser. We are leaving."
+msgstr "Tutejsze podatki zdarłyby skórę ze skąpca. Odchodzimy."
+
+#: data/voices.ron
+msgid "I have paid for this house three times over. We are leaving."
+msgstr "Ten dom jest już trzy razy spłacony w podatkach. Odchodzimy."
+
+#: data/voices.ron
+msgid "They pay better elsewhere. We are leaving."
+msgstr "Gdzie indziej płacą lepiej. Odchodzimy."
+
+#: data/voices.ron
+msgid "Work all day and owe at night? Not here. Not any more."
+msgstr "Cały dzień pracy, a wieczorem długi? Już nie tutaj."
+
+#: data/voices.ron
+msgid "There is no work for me here. We are leaving."
+msgstr "Nie ma tu dla mnie pracy. Odchodzimy."
+
+#: data/voices.ron
+msgid "I came to build a city, and sat on a wall for a year."
+msgstr "Miało się tu budować miasto, a był rok siedzenia na murze."
+
+#: data/voices.ron
+msgid "My children are hungry. We are leaving."
+msgstr "Moje dzieci są głodne. Odchodzimy."
+
+#: data/voices.ron
+msgid "You cannot boil promises. We are leaving."
+msgstr "Obietnic nie da się ugotować. Odchodzimy."
+
+#: data/voices.ron
+msgid "Palaces for some, reeds for us. We are leaving."
+msgstr "Dla jednych pałace, dla nas trzcina. Odchodzimy."
+
+#: data/voices.ron
+msgid "They looked down from their roofs once too often."
+msgstr "O jeden raz za dużo patrzyli na nas z góry."
+
+#: data/voices.ron
+msgid "There is no life for us here. We are leaving."
+msgstr "Nie ma tu dla nas życia. Odchodzimy."
+
+#: data/voices.ron
+msgid "Turn round and look, child. You will want to remember it."
+msgstr "Obejrzyj się, dziecko. Będziesz chciało to pamiętać."
+
+#: data/voices.ron
+msgid "Tell the governor the house is swept. And empty."
+msgstr "Powiedzcie namiestnikowi, że dom jest zamieciony. I pusty."
+
+#: data/voices.ron
+msgid "Our house went down in the world, and there was no room for us."
+msgstr "Nasz dom podupadł i zabrakło w nim dla nas miejsca."
+
+#: data/voices.ron
+msgid "Any corner would do. We are quiet people."
+msgstr "Wystarczy nam byle kąt. Jesteśmy spokojni."
+
+#: data/voices.ron
+msgid "Yesterday we had a door. You miss a door."
+msgstr "Wczoraj były jeszcze drzwi. Tęskni się za drzwiami."
+
+#: data/voices.ron
+msgid "Nothing to see here. Good day!"
+msgstr "Nie ma tu nic ciekawego. Miłego dnia!"
+
+#: data/voices.ron
+msgid "This? It is my uncle's. He has a very large treasury."
+msgstr "To? To mojego wuja. Ma bardzo duży skarbiec."
+
+#: data/voices.ron
+msgid "I am only testing the locks. As a favour."
+msgstr "Tylko sprawdzam zamki. Z uprzejmości."
+
+#: data/voices.ron
+msgid "Take what shines, burn what does not!"
+msgstr "Bierz, co błyszczy, pal, co nie błyszczy!"
+
+#: data/voices.ron
+msgid "Where is the treasury? Point, and you may keep the finger!"
+msgstr "Gdzie skarbiec? Pokaż palcem, a palec zachowasz!"
+
+#: data/voices.ron
+msgid "We came a long way for this. It had better be worth it!"
+msgstr "Tyle drogi przeszliśmy! Oby było warto!"
+
+#: data/voices.ron
+msgid "Run! We have enough!"
+msgstr "W nogi! Starczy nam!"
+
+#: data/voices.ron
+msgid "Back! Back to the shore!"
+msgstr "Z powrotem! Na brzeg!"
+
+#: data/voices.ron
+msgid "Forty days of dust, and all for your fine goods."
+msgstr "Czterdzieści dni kurzu, a wszystko dla waszych pięknych towarów."
+
+#: data/voices.ron
+msgid "The donkeys know the way. I only do the talking."
+msgstr "Osły znają drogę. Ja jestem tylko od gadania."
+
+#: data/voices.ron
+msgid "Is there shade? Is there water? Then we can talk about prices."
+msgstr "Jest cień? Jest woda? No to możemy rozmawiać o cenach."
+
+#: data/voices.ron
+msgid "Every king on the road wants a gift. There are many kings on the road."
+msgstr "Każdy król po drodze chce daru. A królów po drodze wielu."
+
+#: data/voices.ron
+msgid "Fair winds and full holds, if your storehouse can manage it."
+msgstr "Pomyślnych wiatrów i pełnych ładowni, jeśli tylko wasz magazyn nadąży."
+
+#: data/voices.ron
+msgid "We hug the shore by day and pray by night."
+msgstr "W dzień trzymamy się brzegu, w nocy modlitwy."
+
+#: data/voices.ron
+msgid "No sailing after the Pleiades set. I have daughters."
+msgstr "Gdy zajdą Plejady, nie wypływam. Mam córki."
+
+#: data/voices.ron
+msgid "Your harbour smells of pitch and money. I like it."
+msgstr "Wasz port pachnie smołą i pieniędzmi. Podoba mi się."
+
+#: data/voices.ron
+msgid "Row! You can hate me in the harbour!"
+msgstr "Wiosłować! Nienawidzić mnie możecie w porcie!"
+
+#: data/voices.ron
+msgid "Two banks of oars and one drum. Nothing on this sea is faster."
+msgstr "Dwa rzędy wioseł i jeden bęben. Nic na tym morzu nas nie dogoni."
+
+#: data/voices.ron
+msgid "Bronze on the beak, cedar in the ribs. Let them come."
+msgstr "Brąz na dziobie, cedr w żebrach. Niech przypłyną."
+
+#: data/voices.ron
+msgid "Ships of wood, walls of mud. This will not take long."
+msgstr "Drewniane łodzie, gliniane mury. To nie potrwa długo."
+
+#: data/voices.ron
+msgid "Steady! Beach her between the rocks!"
+msgstr "Spokojnie! Do brzegu, między skały!"
+
+#: data/voices.ron
+msgid "Tonight we eat from their plates!"
+msgstr "Dziś jemy z ich talerzy!"
+
+#: data/voices.ron
+msgid "The shoals are running. Melqart fill our nets!"
+msgstr "Ryba idzie ławicą. Melkarcie, napełnij nasze sieci!"
+
+#: data/voices.ron
+msgid "Quiet. They can hear you."
+msgstr "Cicho. One słyszą."
+
+#: data/voices.ron
+msgid "My father fished here, and he never caught anything either."
+msgstr "Mój ojciec też tu łowił i też nic nie złapał."
+
+#: data/voices.ron
+msgid "A fair catch today. Mind the gulls."
+msgstr "Niezły dziś połów. Uwaga na mewy."
+
+#: data/voices.ron
+msgid "One of them was this long. No, longer. It got away."
+msgstr "Jedna była o, taka. Nie, większa. Uciekła."
+
+#: data/voices.ron
+msgid "Low in the water, and that is how I like her."
+msgstr "Głęboko siedzi w wodzie, i taką ją lubię."
+
+#: data/voices.ron
+msgid "Lead funnel down, wait for the salt to clear, and there it is: sweet water from the sea bed."
+msgstr "Ołowiany lej w dół, poczekać, aż zejdzie sól, i jest: słodka woda z dna morza."
+
+#: data/voices.ron
+msgid "Everyone laughs, until they taste it."
+msgstr "Wszyscy się śmieją, dopóki nie spróbują."
+
+#: data/voices.ron
+msgid "There is a river down there that never found the shore."
+msgstr "Tam na dole jest rzeka, która nie trafiła na brzeg."
+
+#: data/voices.ron
+msgid "Shields up. Let them come to us."
+msgstr "Tarcze w górę. Niech sami przyjdą."
+
+#: data/voices.ron
+msgid "Hold the line, and think of your supper."
+msgstr "Trzymać szyk i myśleć o kolacji."
+
+#: data/voices.ron
+msgid "I am not afraid. My knees are cold."
+msgstr "Ja się nie boję. To kolana mi marzną."
+
+#: data/voices.ron
+msgid "The girls at the well wave when we march past."
+msgstr "Dziewczęta przy studni machają, kiedy maszerujemy."
+
+#: data/voices.ron
+msgid "Good food, dry boots, no war. Do not change a thing."
+msgstr "Dobre jedzenie, suche buty, żadnej wojny. Niczego nie zmieniać."
+
+#: data/voices.ron
+msgid "Back to the barracks, and to supper."
+msgstr "Do koszar i na wieczerzę."
+
+#: data/voices.ron
+msgid "Left, right, left. Who builds a street on a hill?"
+msgstr "Lewa, prawa, lewa. Kto buduje ulicę pod górę?"
+
+#: data/voices.ron
+msgid "They say there are armies that carry whole towers with them. They say."
+msgstr "Mówią, że są wojska, które wożą ze sobą całe wieże. Tak mówią."
+
+#: data/voices.ron
+msgid "We guard their walls, and they grudge us the bread."
+msgstr "Pilnujemy im murów, a żałują nam chleba."
+
+#: data/voices.ron
+msgid "If it comes to a fight, I hope it is with somebody else."
+msgstr "Jeśli dojdzie do bitwy, to oby z kimś innym."
+
+#: data/voices.ron
+msgid "Up one street, down the next. I could do it asleep, and I have."
+msgstr "Jedną ulicą w górę, drugą w dół. Mogę to robić przez sen, i już się zdarzało."
+
+#: data/voices.ron
+msgid "The clerk counts it when it leaves, and counts it when it comes."
+msgstr "Pisarz liczy towar, gdy wyjeżdża, i liczy, gdy przyjeżdża."
+
 #: crates/sim/src/types.rs
 msgid "Fish"
 msgstr "Ryby"
@@ -2283,186 +3323,6 @@ msgstr "Na pochylni stoi galera wojenna."
 #: crates/sim/src/explain.rs
 msgid "A merchant ship is on the slip."
 msgstr "Na pochylni stoi statek kupiecki."
-
-#: crates/sim/src/explain.rs
-msgid "Fire! Make way there, bring water!"
-msgstr "Pożar! Z drogi, dajcie wody!"
-
-#: crates/sim/src/explain.rs
-msgid "They say {city} has room for honest hands."
-msgstr "Podobno {city} ma miejsce dla uczciwych rąk."
-
-#: crates/sim/src/explain.rs
-msgid "Lead funnel down, wait for the salt to clear, and there it is: sweet water from the sea bed."
-msgstr "Ołowiany lej w dół, poczekać, aż zejdzie sól, i jest: słodka woda z dna morza."
-
-#: crates/sim/src/explain.rs
-msgid "Up to the square! Today nobody works and everybody eats."
-msgstr "Na plac! Dziś nikt nie pracuje, a wszyscy jedzą."
-
-#: crates/sim/src/explain.rs
-msgid "Home before it gets heavy. There is a pot waiting."
-msgstr "Do domu, zanim ręce zmdleją. Garnek już czeka."
-
-#: crates/sim/src/explain.rs
-msgid "The shoals are running. Melqart fill our nets!"
-msgstr "Ryba idzie ławicą. Melkarcie, napełnij nasze sieci!"
-
-#: crates/sim/src/explain.rs
-msgid "A fair catch today. Mind the gulls."
-msgstr "Niezły dziś połów. Uwaga na mewy."
-
-#: crates/sim/src/explain.rs
-msgid "Fair winds and full holds, if your storehouse can manage it."
-msgstr "Pomyślnych wiatrów i pełnych ładowni, jeśli tylko wasz magazyn nadąży."
-
-#: crates/sim/src/explain.rs
-msgid "Take what shines, burn what does not!"
-msgstr "Bierz, co błyszczy, pal, co nie błyszczy!"
-
-#: crates/sim/src/explain.rs
-msgid "Shields up. Let them come to us."
-msgstr "Tarcze w górę. Niech sami przyjdą."
-
-#: crates/sim/src/explain.rs
-msgid "Forty days of dust, and all for your fine goods."
-msgstr "Czterdzieści dni kurzu, a wszystko dla waszych pięknych towarów."
-
-#: crates/sim/src/explain.rs
-msgid "Run! We have enough!"
-msgstr "W nogi! Starczy nam!"
-
-#: crates/sim/src/explain.rs
-msgid "Back to the barracks, and to supper."
-msgstr "Do koszar i na wieczerzę."
-
-#: crates/sim/src/explain.rs
-msgid "Phew! That purple may be fit for kings, but not the smell of it."
-msgstr "Fuj! Purpura może i godna królów, ale jej zapach nie."
-
-#: crates/sim/src/explain.rs
-msgid "People on this street are going hungry, governor."
-msgstr "Ludzie na tej ulicy głodują, namiestniku."
-
-#: crates/sim/src/explain.rs
-msgid "Nothing to see here. Good day!"
-msgstr "Nie ma tu nic ciekawego. Miłego dnia!"
-
-#: crates/sim/src/explain.rs
-msgid "Our house went down in the world, and there was no room for us."
-msgstr "Nasz dom podupadł i zabrakło w nim dla nas miejsca."
-
-#: crates/sim/src/explain.rs
-msgid "The taxes here would strip a miser. We are leaving."
-msgstr "Tutejsze podatki zdarłyby skórę ze skąpca. Odchodzimy."
-
-#: crates/sim/src/explain.rs
-msgid "They pay better elsewhere. We are leaving."
-msgstr "Gdzie indziej płacą lepiej. Odchodzimy."
-
-#: crates/sim/src/explain.rs
-msgid "There is no work for me here. We are leaving."
-msgstr "Nie ma tu dla mnie pracy. Odchodzimy."
-
-#: crates/sim/src/explain.rs
-msgid "My children are hungry. We are leaving."
-msgstr "Moje dzieci są głodne. Odchodzimy."
-
-#: crates/sim/src/explain.rs
-msgid "Palaces for some, reeds for us. We are leaving."
-msgstr "Dla jednych pałace, dla nas trzcina. Odchodzimy."
-
-#: crates/sim/src/explain.rs
-msgid "There is no life for us here. We are leaving."
-msgstr "Nie ma tu dla nas życia. Odchodzimy."
-
-#: crates/sim/src/explain.rs
-msgid "The donkey gets the road, and I get the basket."
-msgstr "Osioł idzie przodem, a kosz dźwigam ja."
-
-#: crates/sim/src/explain.rs
-msgid "{n} measures of {good:low}, and my back feels each one."
-msgstr "{good}, {n} {n|miara|miary|miar}, a każdą czuję w krzyżach."
-
-#: crates/sim/src/explain.rs
-msgid "Empty-handed for now, but there is always another load."
-msgstr "Na razie z pustymi rękami, ale zawsze znajdzie się następny ładunek."
-
-#: crates/sim/src/explain.rs
-msgid "There are thieves about. Idle hands and sour faces."
-msgstr "Kręcą się tu złodzieje. Próżne ręce i kwaśne miny."
-
-#: crates/sim/src/explain.rs
-msgid "Fever is close on this street. I came none too soon."
-msgstr "Na tej ulicy czai się gorączka. Zjawiam się w samą porę."
-
-#: crates/sim/src/explain.rs
-msgid "They keep asking me for good pottery, and I have none to sell."
-msgstr "Ciągle pytają mnie o dobrą ceramikę, a ja nie mam ani dzbana."
-
-#: crates/sim/src/explain.rs
-msgid "They pay, but you should hear what they say about you."
-msgstr "Płacą, ale żebyście słyszeli, co o was mówią."
-
-#: crates/sim/src/explain.rs
-msgid "Too many of us have no work."
-msgstr "Zbyt wielu z nas nie ma pracy."
-
-#: crates/sim/src/explain.rs
-msgid "More work than hands in this city. We could use new neighbours."
-msgstr "W tym mieście jest więcej pracy niż rąk. Przydaliby się nowi sąsiedzi."
-
-#: crates/sim/src/explain.rs
-msgid "Sweet water! Fresh from the cistern!"
-msgstr "Słodka woda! Świeża, prosto z cysterny!"
-
-#: crates/sim/src/explain.rs
-msgid "Astarte keep this house and all within it."
-msgstr "Asztarte, strzeż tego domu i wszystkich, którzy w nim są."
-
-#: crates/sim/src/explain.rs
-msgid "Eshmun's hand is on this city. Everyone looks well."
-msgstr "Ręka Eszmuna jest nad tym miastem. Wszyscy wyglądają zdrowo."
-
-#: crates/sim/src/explain.rs
-msgid "A song for your supper? No, for theirs!"
-msgstr "Pieśń za kolację? Nie, do kolacji!"
-
-#: crates/sim/src/explain.rs
-msgid "Cedar smells sweeter than any temple. Mind your head!"
-msgstr "Cedr pachnie słodziej niż świątynia. Uwaga na głowę!"
-
-#: crates/sim/src/explain.rs
-msgid "Twenty-two letters. A child can learn them in a summer."
-msgstr "Dwadzieścia dwie litery. Dziecko nauczy się ich w jedno lato."
-
-#: crates/sim/src/explain.rs
-msgid "Wrestling at the ground today! Melqart loves a strong arm."
-msgstr "Dziś zapasy na placu! Melkart kocha silne ramię."
-
-#: crates/sim/src/explain.rs
-msgid "The hall is swept and the wine is mixed. Come and sing!"
-msgstr "Sala zamieciona, wino zmieszane. Chodźcie śpiewać!"
-
-#: crates/sim/src/explain.rs
-msgid "All quiet. No smoke but the cooking fires."
-msgstr "Spokój. Żadnego dymu prócz tego z kuchni."
-
-#: crates/sim/src/explain.rs
-msgid "Sound walls, straight beams. I like this street."
-msgstr "Zdrowe mury, proste belki. Lubię tę ulicę."
-
-#: crates/sim/src/explain.rs
-msgid "A fair rate, fairly weighed."
-msgstr "Uczciwa stawka, uczciwie zważona."
-
-#: crates/sim/src/explain.rs
-msgid "Fish, barley, cheese! Bring your own jar!"
-msgstr "Ryby, jęczmień, ser! Przynieście własny dzban!"
-
-#: crates/sim/src/explain.rs
-msgid "A good day to you, governor."
-msgstr "Dobrego dnia, namiestniku."
 
 #: crates/sim/src/faith.rs
 msgid "Common feast"

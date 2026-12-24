@@ -23,12 +23,13 @@ macro_rules! file {
         include_str!(concat!("../../../data/", $name))
     };
 }
-const FILES: [(&str, &str); 6] = [
+const FILES: [(&str, &str); 7] = [
     ("buildings.ron", file!("buildings.ron")),
     ("houses.ron", file!("houses.ron")),
     ("rules.ron", file!("rules.ron")),
     ("partners.ron", file!("partners.ron")),
     ("ventures.ron", file!("ventures.ron")),
+    ("voices.ron", file!("voices.ron")),
     ("scenarios.ron", file!("scenarios.ron")),
 ];
 const MAPS: [(&str, &str); 11] = [
@@ -82,6 +83,7 @@ impl Pack {
             rules: part(text, "rules.ron")?,
             partners: part(text, "partners.ron")?,
             ventures: part(text, "ventures.ron")?,
+            voices: part(text, "voices.ron")?,
         };
         let pack = Pack { defs, scenarios: part(text, "scenarios.ron")?, maps };
         let mut problems = pack.defs.problems();
