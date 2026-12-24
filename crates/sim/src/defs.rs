@@ -152,6 +152,14 @@ pub enum Kind {
     Wall,
 }
 
+simple_enum!(
+    /// Sounds of work and of life. Only the player's ear needs them, but the data
+    /// files name them. Each is `at_<name>.ogg`.
+    Noise {
+        Hammer = "hammer", Furnace = "furnace", Strike = "strike", Pick = "pick", Chisel = "chisel", Axe = "axe", Saw = "saw", Loom = "loom", Wheel = "wheel", Press = "press", Splash = "splash", Pour = "pour", Dig = "dig", Rustle = "rustle", Jars = "jars", Mortar = "mortar", Oars = "oars", Cart = "cart", March = "march", Clash = "clash", Crackle = "crackle", Thunder = "thunder", Man = "man", ManCross = "man_cross", Woman = "woman", WomanCross = "woman_cross", Child = "child", Market = "market", Pupils = "pupils", Cheer = "cheer", Chant = "chant", Strings = "strings", Goats = "goats", Sheep = "sheep", Donkey = "donkey", Dog = "dog", Gulls = "gulls"
+    }
+);
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BuildingDef {
     pub id: String,
@@ -182,6 +190,9 @@ pub struct BuildingDef {
     /// Cannot be bought: the city must earn each one.
     #[serde(default)]
     pub granted: bool,
+    /// What is heard there while it works. Nothing in the city depends on it.
+    #[serde(default)]
+    pub sound: Option<Noise>,
     pub kind: Kind,
     pub text: String,
 }

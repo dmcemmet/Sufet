@@ -203,8 +203,11 @@ if words run off their panel, out of their button or into each other.
 
 The interface turns events into cues (`Cue::Coin`) and the view into an
 `Ambience`: how much sea, town and birdsong is near, and which music suits the
-city. `audio` plays them, fading between pieces. Tests check cues without a sound
-card. Without a device the game runs silently and says so once.
+city. `ui::noise` listens to what is on screen: about every 0.7 seconds the kind of
+work, beast or voice that has been silent longest is heard from one of its
+places, louder near the middle and close by, from the left or the right
+(`Heard`). It has its own chance and never touches the city's. `audio` plays them
+all, fading between pieces. Tests check everything without a sound card. Without a device the game runs silently and says so once.
 
 ## 9. Testing
 

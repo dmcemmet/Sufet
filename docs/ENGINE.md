@@ -43,6 +43,7 @@ What data cannot change yet:
 - **Goods, gods, services and kinds of walkers** are lists in `sim`
   (`simple_enum!`). A building can use any of them, but a new one needs a line of
   code and a picture.
+- **Sounds** are a list too (`Noise`); a building may name any of them.
 - **Pictures are found by the id of a building.** Use an id that has a model, or
   add a model in `crates/art` and run `cargo run --release -p xtask -- art`.
 - **The menu's title and the two charts** are ours. A game with a `campaigns.ron`

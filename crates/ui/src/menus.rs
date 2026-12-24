@@ -409,6 +409,7 @@ impl Game {
         let rows: Vec<(&str, Node)> = vec![
             ("Music", volume(s.music, "music", &|n, v| n.music = v)),
             ("Sounds", volume(s.sound, "sound", &|n, v| n.sound = v)),
+            ("City sounds", volume(s.city, "city", &|n, v| n.city = v)),
             ("Size of the interface", choices(scales.collect())),
             ("Language", choices(langs.collect())),
             ("Difficulty", self.levels()),

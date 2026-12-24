@@ -3,6 +3,7 @@
 mod effects;
 mod instruments;
 mod music;
+mod places;
 
 pub const RATE: usize = 44100;
 
@@ -135,6 +136,11 @@ pub const ALL: &[(&str, Maker)] = &[
     ("music_rains", music::winter_rain),
     ("music_incense", music::incense),
     ("music_war", music::war),
+    ("music_orchard", music::orchard),
+    ("music_caravan", music::caravan),
+    ("music_feast", music::feast),
+    ("music_elders", music::elders),
+    ("music_voyage", music::voyage),
     ("sea", effects::sea),
     ("town", effects::town),
     ("birds", effects::birds),
@@ -153,6 +159,44 @@ pub const ALL: &[(&str, Maker)] = &[
     ("bell", effects::bell),
     ("won", effects::won),
     ("lost", effects::lost),
+    ("wind", places::gusts),
+    ("at_hammer", places::hammer),
+    ("at_furnace", places::furnace),
+    ("at_strike", places::strike),
+    ("at_pick", places::pick),
+    ("at_chisel", places::chisel),
+    ("at_axe", places::axe),
+    ("at_saw", places::saw),
+    ("at_loom", places::loom),
+    ("at_wheel", places::wheel),
+    ("at_press", places::press),
+    ("at_splash", places::splash),
+    ("at_pour", places::pour),
+    ("at_dig", places::dig),
+    ("at_rustle", places::rustle),
+    ("at_jars", places::jars),
+    ("at_mortar", places::mortar),
+    ("at_oars", places::oars),
+    ("at_cart", places::cart),
+    ("at_march", places::march),
+    ("at_clash", places::clash),
+    ("at_crackle", places::crackle),
+    ("at_thunder", places::thunder),
+    ("at_man", places::man),
+    ("at_man_cross", places::man_cross),
+    ("at_woman", places::woman),
+    ("at_woman_cross", places::woman_cross),
+    ("at_child", places::child),
+    ("at_market", places::market),
+    ("at_pupils", places::pupils),
+    ("at_cheer", places::cheer),
+    ("at_chant", places::chant),
+    ("at_strings", places::strings),
+    ("at_goats", places::goats),
+    ("at_sheep", places::sheep),
+    ("at_donkey", places::donkey),
+    ("at_dog", places::dog),
+    ("at_gulls", places::gulls),
 ];
 
 #[cfg(test)]

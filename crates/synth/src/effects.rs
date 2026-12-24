@@ -5,7 +5,7 @@ use std::f32::consts::TAU;
 
 const R: f32 = RATE as f32;
 /// Noise through a band filter whose centre and strength follow time.
-fn wind(seconds: f32, seed: u32, shape: impl Fn(f32) -> (f32, f32), narrow: f32) -> Vec<f32> {
+pub(crate) fn wind(seconds: f32, seed: u32, shape: impl Fn(f32) -> (f32, f32), narrow: f32) -> Vec<f32> {
     let mut g = Rng(seed | 1);
     let (mut lo, mut band) = (0.0f32, 0.0f32);
     (0..(seconds * R) as usize)
@@ -21,7 +21,7 @@ fn wind(seconds: f32, seed: u32, shape: impl Fn(f32) -> (f32, f32), narrow: f32)
         .collect()
 }
 /// A mono sound with a little room round it.
-fn one(seconds: f32, peak: f32, echo: f32, parts: &[(f32, Vec<f32>, f32, f32)]) -> Sound {
+pub(crate) fn one(seconds: f32, peak: f32, echo: f32, parts: &[(f32, Vec<f32>, f32, f32)]) -> Sound {
     let mut s = Sound::silent(seconds);
     for (at, v, gain, pan) in parts {
         s.add(*at, v, *gain, *pan);
@@ -39,7 +39,7 @@ fn one(seconds: f32, peak: f32, echo: f32, parts: &[(f32, Vec<f32>, f32, f32)]) 
     s.master(peak)
 }
 /// Join the end of a long noise to its start.
-fn looped(mut v: Vec<f32>, join: f32) -> Vec<f32> {
+pub(crate) fn looped(mut v: Vec<f32>, join: f32) -> Vec<f32> {
     let k = (join * R) as usize;
     let n = v.len() - k;
     for i in 0..k {

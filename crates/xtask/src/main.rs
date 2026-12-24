@@ -1,4 +1,5 @@
 //! Offline jobs: maps, art and music. Everything they make is committed.
+mod listen;
 use clap::Parser;
 
 #[derive(Parser)]
@@ -16,6 +17,21 @@ enum Task {
         names: Vec<String>,
         #[arg(long)]
         wav: bool,
+    },
+    /// Record what is heard in a city, the demonstration town or a saved one.
+    Listen {
+        file: Option<String>,
+        /// The tile in the middle of the screen, as x,y.
+        #[arg(long, default_value = "37,38")]
+        at: String,
+        #[arg(long, default_value_t = 1)]
+        zoom: usize,
+        #[arg(long, default_value_t = 45.0)]
+        seconds: f32,
+        #[arg(long)]
+        music: bool,
+        #[arg(long, default_value = "out/listen.wav")]
+        out: String,
     },
 }
 fn main() {
@@ -77,6 +93,12 @@ fn main() {
                     println!("{name}");
                 },
             );
+        }
+        Task::Listen { file, at, zoom, seconds, music, out } => {
+            let (x, y) = at.split_once(',').expect("--at x,y");
+            let at = (x.parse().expect("a number"), y.parse().expect("a number"));
+            let s = listen::record(&listen::Shot { file, at, zoom, seconds, music }).expect("a city to hear");
+            std::fs::write(&out, s.wav()).expect("write WAV");
         }
         Task::Maps => {
             for p in &data::places::places() {

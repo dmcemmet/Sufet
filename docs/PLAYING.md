@@ -51,6 +51,8 @@ some fine wheels look alike to it; then choose what scrolling does under
 not yet on Linux.
 
 Full screen, the size of the interface, volumes and the language are under *Options*.
+*City sounds* are the workshops, animals, voices, sea and birds of what is on the
+screen; a workshop you cannot hear may have nobody at work in it.
 
 ## How walkers go
 

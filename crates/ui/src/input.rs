@@ -174,7 +174,12 @@ impl Game {
         self.walker = hit;
         self.selected = if hit.is_some() { None } else { w.map.building_at(p) };
         if self.walker.is_some() || self.selected.is_some() {
-            self.cues.push(Cue::Click);
+            // It answers for itself, if it has a sound.
+            let own = self.walker.and_then(|id| self.noise_from(id));
+            match own.or_else(|| self.selected.and_then(|id| self.noise_of(id))) {
+                Some(n) => self.utter(n, 1.0, 0.0),
+                None => self.cues.push(Cue::Click),
+            }
             (self.page, self.shelf, self.views) = (None, None, false);
         }
     }

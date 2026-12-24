@@ -787,10 +787,10 @@ footprints. Selected walkers are outlined through walls.
 
 | Layer | Content |
 |---|---|
-| Music | 12–16 pieces for lyre, double pipe, frame drum and voice. Peace, prosperity, tension and siege sets, plus one theme |
+| Music | 13 pieces for lyre, double pipe, frame drum and voice. Quiet, busy, uneasy, feast and war, plus one theme. Where a mood has several they change every three months |
 | Ambience | Chosen from what is on screen: surf, gulls, market, workshops, wind, rain |
-| Buildings | One short loop each, heard when zoomed in |
-| Walkers | Spoken lines, 4–8 per type, with captions |
+| Buildings | A sound of their own, now and then while people work there; a smithy that stands idle is silent. A click on one makes it sound |
+| Walkers | Written lines when clicked, with a word in no language: men, women and children, content or cross. Carts, donkeys and oars |
 | Interface | Place, demolish, error, coin, message |
 | Events | Horn for ships, bell for fire, drum for attack |
 
@@ -798,9 +798,9 @@ footprints. Selected walkers are outlined through walls.
   drums, cymbals and horn are synthesised in `crates/synth`.
 - No Phoenician music survives. The style is an informed invention based on
   instruments seen in regional art, and the codex says so.
-- Ambience mixes the 6 strongest sources within the view and pans them.
-- At most 32 voices; the same sound restarts no sooner than 80 ms.
-- Separate volumes for music, ambience, effects and speech.
+- About one sound of the city every 0.7 seconds, whatever the speed of the clock,
+  panned to where it comes from. Silence while the game is paused.
+- Separate volumes for music, for the interface and news, and for the city.
 - The simulation never plays sound. It emits events which the audio layer maps
   to sounds, so tests can check that a sound *would* have played.
 

@@ -1,7 +1,7 @@
 //! The interface, worked as a player works it: by pointing and pressing.
 use scene::{Assets, Rect};
 use sim::*;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, LazyLock};
 use ui::*;
 
@@ -739,7 +739,13 @@ fn profiles_from_older_versions_can_still_be_read() {
         let s = &p.settings;
         assert_eq!((&p.done, s.music, s.edge_scroll, s.language), (&done, 3, true, lang));
         assert_eq!((s.swipe, s.level, p.best.len()), (Swipe::Auto, Level::Fair, 0));
+        assert_eq!((s.sound, s.city), (4, save::Settings::default().city));
     }
+    // The last profiles without names also held scores.
+    let best: BTreeMap<String, i32> = [("byblos".to_string(), 812)].into();
+    let last = (&old, words::Lang::Polish, Swipe::Auto, Level::Stern, &best, BTreeMap::from([("byblos", 70)]));
+    let p = save::Profile::read(&postcard::to_stdvec(&last).unwrap()).unwrap();
+    assert_eq!((&p.done, &p.best, p.regard["byblos"], p.settings.level), (&done, &best, 70, Level::Stern));
 }
 #[test]
 fn a_ship_sails_from_the_page_of_voyages() {

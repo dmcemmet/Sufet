@@ -129,6 +129,8 @@ pub struct Settings {
     pub scale: i32,
     pub music: i32,
     pub sound: i32,
+    /// Work, voices, sea and birds.
+    pub city: i32,
     pub edge_scroll: bool,
     pub fullscreen: bool,
     pub autosave: bool,
@@ -144,6 +146,7 @@ impl Default for Settings {
             scale: 0,
             music: 6,
             sound: 8,
+            city: 7,
             edge_scroll: false,
             fullscreen: false,
             autosave: true,
@@ -164,6 +167,40 @@ pub struct Profile {
     /// How each city won remembers its founder, 0 to 100.
     pub regard: BTreeMap<String, i32>,
 }
+/// A profile from before its fields had names. It is read by position, so this
+/// list never changes, whatever `Settings` gains.
+#[derive(Serialize, Deserialize)]
+struct Unnamed {
+    done: BTreeSet<String>,
+    scale: i32,
+    music: i32,
+    sound: i32,
+    edge_scroll: bool,
+    fullscreen: bool,
+    autosave: bool,
+    language: words::Lang,
+    swipe: Swipe,
+    level: Level,
+    best: BTreeMap<String, i32>,
+    regard: BTreeMap<String, i32>,
+}
+impl From<Unnamed> for Profile {
+    fn from(o: Unnamed) -> Profile {
+        let settings = Settings {
+            scale: o.scale,
+            music: o.music,
+            sound: o.sound,
+            edge_scroll: o.edge_scroll,
+            fullscreen: o.fullscreen,
+            autosave: o.autosave,
+            language: o.language,
+            swipe: o.swipe,
+            level: o.level,
+            ..Settings::default()
+        };
+        Profile { done: o.done, settings, best: o.best, regard: o.regard }
+    }
+}
 impl Profile {
     pub fn write(&self) -> Vec<u8> {
         [NAMED, &rmp_serde::to_vec_named(self).expect("plain data")].concat()
@@ -176,7 +213,7 @@ impl Profile {
         // the level and two empty lists.
         let since = [Swipe::Auto as u8, Level::Fair as u8, 0, 0];
         let older = [&[][..], &since, &[&[words::Lang::English as u8], &since[..]].concat()];
-        older.iter().find_map(|end| postcard::from_bytes(&[bytes, end].concat()).ok())
+        older.iter().find_map(|end| postcard::from_bytes::<Unnamed>(&[bytes, end].concat()).ok()).map(Profile::from)
     }
     /// Remember a city that has been won.
     pub fn won(&mut self, defs: &Defs, w: &World) {

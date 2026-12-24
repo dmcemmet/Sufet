@@ -133,10 +133,9 @@ impl App {
             }
             None => {}
         }
-        let cues = std::mem::take(&mut self.game.cues);
+        let (cues, heard) = (std::mem::take(&mut self.game.cues), std::mem::take(&mut self.game.heard));
         if let Some(p) = &mut self.sound {
-            let s = &self.game.profile.settings;
-            p.update(&cues, self.game.ambience(), s.music, s.sound);
+            p.update(&cues, &heard, self.game.ambience(), &self.game.profile.settings);
         }
         let full = self.game.profile.settings.fullscreen;
         if full != self.full

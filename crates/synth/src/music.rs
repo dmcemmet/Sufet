@@ -13,6 +13,8 @@ use crate::{Rng, Sound};
 type Mode = [i32; 7];
 const DORIAN: Mode = [0, 2, 3, 5, 7, 9, 10];
 const PHRYGIAN: Mode = [0, 1, 3, 5, 7, 8, 10];
+const AEOLIAN: Mode = [0, 2, 3, 5, 7, 8, 10];
+const LYDIAN: Mode = [0, 2, 4, 6, 7, 9, 11];
 const MIXOLYDIAN: Mode = [0, 2, 4, 5, 7, 9, 10];
 
 struct Note {
@@ -303,4 +305,111 @@ pub fn dry_well() -> Sound {
     }
     p.drums(32, 32 * 6, "D . . . . . . . | . . . . . . D t", 0.6);
     p.end(0.7)
+}
+
+/// Another quiet city: shade under the olives, in threes.
+pub fn orchard() -> Sound {
+    const A: &str = "5 - 3 5 - 6 | 5 - 3 1 - - | 2 - 3 5 - 3 | 2 - - - . .";
+    const B: &str = "1' - 7 6 - 5 | 6 - 5 3 - - | 2 - 3 6 - 5 | 3 - 2 1 - -";
+    const C: &str = "3 - 5 1' - 7 | 6 - 7 5 - - | 4 - 5 3 - 2 | 1 - - - . .";
+    const LOW: &str = "1 . 5 3 . 5 | 1 . 5 3 . 5 | 5, . 2 7, . 2 | 5, . 2 7, . 2";
+    const LOW_B: &str = "6, . 3 1 . 3 | 4, . 1 6, . 1 | 5, . 2 7, . 2 | 1 . 5 3 . 5";
+    let mut p = Piece::new(24 * 12, 0.29, 55, LYDIAN, 131);
+    for i in 0..12 {
+        p.lyre(i * 24, if i % 4 < 2 { LOW } else { LOW_B }, -1, 0.42, -0.35);
+    }
+    for (i, t) in [(1, A), (2, B), (4, A), (5, C), (8, B), (10, C)] {
+        p.lyre(i * 24, t, 0, 0.7, 0.2);
+    }
+    for (i, t) in [(3, C), (6, A), (7, B), (9, A), (11, C)] {
+        p.pipe(i * 24, t, 0, 0.25, 0.45);
+    }
+    p.drums(24 * 4, 24 * 6, "D . . t . .", 0.3);
+    for i in [2, 7, 10] {
+        p.drone(i * 24, 24, 1, -1, 0.13);
+    }
+    p.end(0.6)
+}
+
+/// Donkeys on the road from the hills: a tune with a long way to go.
+pub fn caravan() -> Sound {
+    const A: &str = "1 - 3 2 1 - 7, - | 1 - 2 3 5 - - - | 4 - 3 4 5 4 3 - | 2 - 3 1 - - . .";
+    const B: &str = "5 - 5 6 5 - 4 3 | 4 - 5 4 3 - - - | 3 - 4 3 2 - 1 7, | 1 - - - - - . .";
+    const C: &str = "1' - 7 1' 5 - 6 7 | 6 - 5 6 4 - - - | 5 - 4 3 4 3 2 1 | 7, - 2 - 1 - - -";
+    const LOW: &str = "1 . 1 5 . 5 1 . | 1 . 1 5 . 5 1 . | 4, . 4, 1 . 1 4, . | 5, . 5, 2 . 7, 1 .";
+    let mut p = Piece::new(32 * 10, 0.235, 57, AEOLIAN, 139);
+    for i in 0..10 {
+        p.lyre(i * 32, LOW, -1, 0.55, -0.3);
+    }
+    for (i, t) in [(1, A), (2, B), (4, C), (6, A), (8, C)] {
+        p.lyre(i * 32, t, 0, 0.7, 0.15);
+    }
+    for (i, t) in [(3, A), (5, B), (7, C), (8, B), (9, A)] {
+        p.pipe(i * 32, t, if i == 8 { 0 } else { 1 }, 0.24, 0.4);
+    }
+    p.drums(0, 32 * 10, "D . t . D t t .", 0.5);
+    // Bells on the harness, a step behind the drum.
+    p.drums(32, 32 * 9, ". . c . . . c .", 0.45);
+    p.drums(32 * 4, 32 * 5, "t t . t t . t t", 0.28);
+    p.end(0.35)
+}
+
+/// A feast day: everybody in the street, in fast threes.
+pub fn feast() -> Sound {
+    const A: &str = "1 - 1 3 - 5 | 6 - 5 3 - 1 | 2 - 2 4 - 6 | 5 - 3 2 - - | 1 - 1 3 - 5 | 1' - 6 5 - 3 | 4 3 2 3 2 7, | 1 - - 1 - .";
+    const B: &str = "1' - 1' 7 - 5 | 6 - 6 5 - 3 | 4 - 4 3 - 2 | 3 4 5 6 - 7 | 1' - 1' 2' - 7 | 1' - 6 5 - 3 | 4 3 2 3 2 7, | 1 - - 1 - .";
+    const LOW: &str = "1 . 5 1 . 5 | 4, . 1 4, . 1 | 5, . 2 5, . 2 | 1 . 5 5, . 7, | 1 . 5 1 . 5 | 4, . 1 4, . 1 | 5, . 2 5, . 2 | 1 . 5 1 . .";
+    let mut p = Piece::new(48 * 8, 0.172, 62, MIXOLYDIAN, 149);
+    for i in 0..8 {
+        p.lyre(i * 48, LOW, -1, 0.55, -0.3);
+    }
+    for (i, t) in [(0, A), (2, A), (3, B), (5, B), (6, A)] {
+        p.lyre(i * 48, t, 0, 0.6, 0.1);
+    }
+    for (i, t) in [(1, A), (3, B), (4, A), (5, B), (7, B)] {
+        p.pipe(i * 48, t, 0, 0.3, 0.35);
+    }
+    p.drums(0, 48 * 8, "D . t D t t", 0.65);
+    p.drums(48, 48 * 7, ". . . t . . ", 0.8);
+    p.drums(48 * 3, 48 * 5, "c . . . . c", 0.6);
+    for i in [3, 7] {
+        for (step, d) in [(0, 0), (6, 4), (12, 7)] {
+            let v = horn(hz(p.degree(d)), 0.7, 0.8);
+            p.s.add((i * 48 + step) as f32 * p.beat, &v, 0.22, -0.3);
+        }
+    }
+    p.end(0.35)
+}
+
+/// More trouble: old men who sit up late over bad accounts.
+pub fn elders() -> Sound {
+    let mut p = Piece::slow(104.0, 49, PHRYGIAN, 157);
+    p.breaths(&[[0, 4, 7], [-1, 3, 7], [1, 5, 8], [0, 4, 7], [-2, 2, 5], [0, 3, 7], [1, 3, 8], [0, 4, 7]], 0, 0.16);
+    p.wander(&[0, 1, 2, 4, 5, 7, 8], (2.6, 5.0), 0, 0.5);
+    for i in 0..26 {
+        let long = i % 2 == 0;
+        p.s.add(i as f32 * 4.0, &drum(true, if long { 0.55 } else { 0.35 }, i * 7 + 1), 0.4, 0.0);
+    }
+    p.calls(&[(20.0, 4, 3), (24.6, 1, 0), (58.0, 8, 7), (62.6, 5, 4), (90.0, 1, 0)], 0, 0.15);
+    p.s.echo(0.9, 3.5);
+    p.s.master(0.6)
+}
+
+/// A great city at ease: a ship out of sight of land, and stars.
+pub fn voyage() -> Sound {
+    let mut p = Piece::slow(116.0, 53, LYDIAN, 163);
+    p.breaths(&[[0, 4, 9], [1, 5, 8], [4, 8, 11], [2, 6, 9], [0, 4, 9], [5, 9, 12], [1, 5, 10], [4, 6, 11]], 0, 0.13);
+    // The swell: a chord that rolls up and down the strings, over and over.
+    let chords = [[0, 4, 7, 9], [1, 5, 8, 10], [4, 6, 8, 11], [2, 4, 6, 9]];
+    for i in 0..29usize {
+        let c = chords[i / 4 % 4];
+        for (k, d) in [c[0], c[1], c[2], c[3], c[2], c[1]].into_iter().enumerate() {
+            let at = i as f32 * 4.0 + k as f32 * 0.46 + p.g.range(0.0, 0.03);
+            let (f, force, seed) = (hz(p.degree(d)), p.g.range(0.35, 0.5), (p.g.unit() * 1e9) as u32);
+            p.s.add(at, &lyre(f, 3.0, force, seed), 0.42, k as f32 * 0.2 - 0.5);
+        }
+    }
+    p.calls(&[(16.0, 8, 11), (21.0, 9, 8), (50.0, 11, 9), (78.0, 7, 9), (84.0, 11, 8)], 0, 0.13);
+    p.s.echo(1.0, 4.5);
+    p.s.master(0.6)
 }

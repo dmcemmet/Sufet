@@ -157,8 +157,10 @@ pub struct Ambience {
     pub town: f32,
     pub birds: f32,
     pub rain: f32,
+    pub wind: f32,
     /// 0 menu, 1 calm, 2 lively, 3 uneasy, 4 late summer, 5 the rains,
-    /// 6 a city its gods love, 7 war.
+    /// 6 a city its gods love, 7 war. Then those that take turns: 8 calm, 9 lively,
+    /// 10 a feast, 11 uneasy, 12 a great city.
     pub music: usize,
 }
 
@@ -217,6 +219,9 @@ pub struct Game {
     /// What scrolls on the pages, and how far it is.
     pub rolls: Rolls,
     pub cues: Vec<Cue>,
+    /// Sounds of the city itself, for the host to play.
+    pub heard: Vec<crate::noise::Heard>,
+    pub(crate) ear: crate::noise::Ear,
     pub saves: Vec<(String, Meta)>,
     pub brief: String,
     pub wish: Wish,
@@ -306,6 +311,8 @@ impl Game {
             hits: vec![],
             rolls: Rolls::default(),
             cues: vec![],
+            heard: vec![],
+            ear: Default::default(),
             saves: vec![],
             brief: String::new(),
             wish: Wish { plan: Plan { land: Land::Coast, size: 96, seed: 1 }, money: 6000, lively: true },
@@ -370,6 +377,7 @@ impl Game {
             return;
         }
         self.scroll(dt);
+        self.listen();
         if !self.paused() {
             self.acc += dt * RATES[self.speed];
             // A slow machine slows the city down instead of falling behind.
@@ -822,10 +830,11 @@ impl Game {
             _ => return Ambience { sea: 0.25, birds: 0.1, ..Default::default() },
         };
         let c = cam.pick((2, 2), 1, 1);
-        let (mut sea, mut town, mut all) = (0, 0, 0);
+        let (mut sea, mut town, mut rock, mut all) = (0, 0, 0, 0);
         for p in area(&w.map, pos(c.x.clamp(0, w.map.w - 1), c.y.clamp(0, w.map.h - 1)), 1, 11 >> cam.zoom.min(1)) {
             all += 1;
             sea += w.map.is_water(p) as i32;
+            rock += (w.map.terrain[w.map.i(p)] == Terrain::Rock) as i32;
             town += w.map.building_at(p).is_some() as i32;
         }
         let share = |n: i32| n as f32 / all.max(1) as f32;
@@ -841,25 +850,32 @@ impl Game {
             } else {
                 0.0
             },
+            wind: (share(rock) * 1.8 + if w.storm() { 0.6 } else { 0.05 }).min(1.0),
             music: self.mood_music(w),
         }
     }
 
     /// Tunes in spring and early summer, slow music in late summer and winter.
+    /// Where a mood has several pieces they change every three months.
     fn mood_music(&self, w: &World) -> usize {
         let d = w.date();
+        let of = |pieces: &[usize]| pieces[(d.year as usize * 4 + d.month as usize / 3) % pieces.len()];
         if w.raiders() > 0 || w.fortunes.blockade.is_some() {
             7
         } else if w.city.mood < 0 || w.city.money < 0 {
-            3
+            of(&[3, 11])
+        } else if w.tick < w.city.feast_until {
+            10
         } else if d.is_rainy() {
             if w.city.blessed_by.contains(&true) { 6 } else { 5 }
         } else if d.month >= 7 {
-            4
+            of(&[4, 12, 4])
+        } else if w.city.people >= 1200 {
+            of(&[2, 12, 9])
         } else if w.city.people >= 300 {
-            2
+            of(&[2, 9, 8])
         } else {
-            1
+            of(&[1, 8])
         }
     }
 

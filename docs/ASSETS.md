@@ -68,11 +68,24 @@ fails if anything carried cuts through the body.
 | File in `crates/synth/src` | What it holds |
 |---|---|
 | `instruments.rs` | Plucked lyre, reed pipe, frame drum, cymbal, horn, echo |
-| `music.rs` | Eight pieces: menu, calm, lively, uneasy, war, and three slow ones: incense, rains, still |
+| `music.rs` | Thirteen pieces: menu; calm and orchard for a quiet city; lively and caravan for a busy one; feast; uneasy and elders for trouble; war; and slow ones: incense, rains, still, voyage |
 | `effects.rs` | Clicks, building, fire, coins, ships; sea, birds, town and rain backgrounds |
+| `places.rs` | 37 sounds of work and life, files `at_*.ogg`: hammer, loom, potter's wheel, goats, carts, voices; and the wind |
 
 `cargo run --release -p xtask -- audio music_calm --wav` makes one sound only and
 keeps an uncompressed copy. Backgrounds and music loop without a seam, which a
 test checks.
 
-The scales and rhythms are invented. Nobody knows how Phoenician music sounded.
+A building names its sound in `data/buildings.ron` (`sound: Some(hammer)`). The
+names are the list `Noise` in `crates/sim/src/defs.rs`; a new one needs a line
+there, one in `crates/audio` and a function in `places.rs`.
+
+To hear a city without playing it:
+
+    cargo run --release -p xtask -- listen --music --out out/town.wav
+    cargo run --release -p xtask -- listen out/city.world --at 40,40 --zoom 2
+
+This mixes what the game would play at that spot, at the same moments and
+levels, and prints what is heard and from where.
+
+The voices speak no language. The scales and rhythms are invented. Nobody knows how Phoenician music sounded.

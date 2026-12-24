@@ -5029,6 +5029,10 @@ msgid "Sounds"
 msgstr "Dźwięki"
 
 #: crates/ui/src/menus.rs
+msgid "City sounds"
+msgstr "Odgłosy miasta"
+
+#: crates/ui/src/menus.rs
 msgid "Size of the interface"
 msgstr "Rozmiar interfejsu"
 
