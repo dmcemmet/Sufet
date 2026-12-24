@@ -81,6 +81,24 @@ fn a_shelf_closes_when_something_else_is_taken() {
         assert_eq!(g.shelf, Some(Category::Water));
         press(&mut g, tool);
         assert!(g.shelf.is_none() && g.tool.is_some(), "{tool}");
+        // Putting it down again closes a shelf as well.
+        press(&mut g, "shelf:water");
+        press(&mut g, tool);
+        assert_eq!((g.shelf, &g.tool), (None, &None), "{tool} twice");
+    }
+    for other in ["undo", "speed0", "speed2", "zoom:in", "stores", "menu"] {
+        press(&mut g, "shelf:water");
+        press(&mut g, other);
+        assert_eq!(g.shelf, None, "{other}");
+        if other == "menu" {
+            key(&mut g, "escape");
+        }
+        press(&mut g, "views");
+        press(&mut g, other);
+        assert!(!g.views, "{other} and the views");
+        if other == "menu" {
+            key(&mut g, "escape");
+        }
     }
     for k in ["r", "h", "x"] {
         press(&mut g, "shelf:food");
@@ -1089,4 +1107,71 @@ fn a_town_that_stands_is_seen_from_its_middle() {
         let want = scene::Camera::at(homes.iter().copied().min_by_key(|p| p.dist(heart)).unwrap(), 1);
         assert_eq!((g.cam.x, g.cam.y), (want.x, want.y), "{id}");
     }
+}
+/// Pressed once or twice in quick succession while the city runs on behind it:
+/// the second press must not pick somebody in the street, which closed the page.
+#[test]
+fn a_press_on_a_panel_always_does_what_it_says() {
+    let base = data::demo_town(&game().defs);
+    let mut bad = vec![];
+    let mut done = 0;
+    for size in [(1280, 800), (1024, 720), (2880, 1800)] {
+        let mut g = game();
+        g.input(Input::Resize(size.0, size.1));
+        g.enter(base.clone());
+        let dock = g.defs.buildings.iter().position(|b| b.id == "dock").unwrap() as u16;
+        let dock = world(&g).buildings.iter().find(|(_, b)| b.def == dock).unwrap().0;
+        g.speed = 3;
+        for i in 0..150 {
+            for twice in [false, true] {
+                (g.page, g.walker, g.selected) = (None, None, Some(dock));
+                for _ in 0..5 {
+                    g.update(0.13);
+                }
+                g.draw();
+                let r = g.hits.iter().find(|h| h.key == "info:trade").unwrap().r;
+                let k = g.size().0 / g.units().0;
+                let at = ((r.x + r.w / 2) * k, (r.y + 2 + i % (r.h - 4)) * k);
+                for _ in 0..1 + twice as usize {
+                    g.input(Input::Move(at.0, at.1));
+                    g.input(Input::Down(Button::Left));
+                    g.update(0.1);
+                    g.draw();
+                    g.input(Input::Up(Button::Left));
+                    g.draw();
+                }
+                done += 1;
+                if g.page != Some(ui::Page::Trade) {
+                    bad.push((size, i, twice, r.y));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} of {done}: {:?}", bad.len(), &bad[..bad.len().min(12)]);
+}
+#[test]
+fn quick_presses_repeat_a_button_but_do_not_undo_a_page() {
+    let mut g = game();
+    g.start("arwad").unwrap();
+    g.draw();
+    let click = |g: &mut Game, key: &str, times: usize| {
+        g.update(1.0);
+        g.update(1.0);
+        g.draw();
+        let r = g.hits.iter().find(|h| h.key == key).unwrap_or_else(|| panic!("no {key}")).r;
+        let k = g.size().0 / g.units().0;
+        g.input(Input::Move((r.x + r.w / 2) * k, (r.y + r.h / 2) * k));
+        for _ in 0..times {
+            g.input(Input::Down(Button::Left));
+            g.input(Input::Up(Button::Left));
+            g.draw();
+        }
+    };
+    click(&mut g, "treasury", 2);
+    assert_eq!(g.page, Some(ui::Page::Treasury), "opened, and not closed again");
+    let tax = world(&g).city.tax_rate;
+    click(&mut g, "tax+", 3);
+    assert_eq!(world(&g).city.tax_rate, tax + 3, "each press counts");
+    click(&mut g, "treasury", 1);
+    assert_eq!(g.page, None, "a later press closes it");
 }

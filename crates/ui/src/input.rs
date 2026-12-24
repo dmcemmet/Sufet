@@ -3,6 +3,9 @@ use crate::*;
 use scene::*;
 use sim::*;
 
+/// Seconds in which a second press counts as part of a double click.
+const DOUBLE: f32 = 0.4;
+
 impl Game {
     /// The tile under the pointer, unless a control is in the way.
     pub(crate) fn tile(&self) -> Option<Pos> {
@@ -45,6 +48,18 @@ impl Game {
         self.cam.pan(&w.map, -dx, -dy);
     }
 
+    fn still(&self, at: (i32, i32)) -> bool {
+        let far = 6 * self.scale();
+        (self.mouse.0 - at.0).abs() <= far && (self.mouse.1 - at.1).abs() <= far
+    }
+    /// The second press of a double click, where the first has changed what lies
+    /// under the pointer or would now be undone. It means nothing new.
+    fn again(&self, hit: Option<(&str, &Act)>) -> bool {
+        let Some((key, at, when)) = &self.last else { return false };
+        let quick = self.time - when < DOUBLE && self.still(*at);
+        quick && !hit.is_some_and(|(k, a)| k == key && !matches!(a, Act::Open(_) | Act::Shelf(_) | Act::Views))
+    }
+
     pub fn input(&mut self, i: Input) {
         match i {
             Input::Resize(w, h) => self.size = (w.max(320), h.max(240)),
@@ -67,8 +82,11 @@ impl Game {
                 self.left_down = true;
                 let k = self.scale();
                 let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
-                if self.rolls.grab((x, y)) {
-                } else if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
+                (self.drag, self.pressed) = (None, None);
+                let hit = self.hits.iter().rev().find(|h| h.r.has(x, y));
+                if self.rolls.grab((x, y)) || self.again(hit.map(|h| (h.key.as_str(), &h.act))) {
+                } else if let Some(h) = hit {
+                    self.pressed = Some((h.key.clone(), h.act.clone(), self.mouse));
                     if matches!(h.act, Act::Minimap) {
                         self.on_minimap = true;
                         self.jump();
@@ -85,12 +103,16 @@ impl Game {
                 let k = self.scale();
                 let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
                 let drag = self.drag.take();
-                if let Some(h) = self.hits.iter().rev().find(|h| h.r.has(x, y)) {
-                    // A drag that began on the map does not press buttons.
-                    if drag.is_none() {
-                        let a = h.act.clone();
-                        self.act(a);
+                let hit = self.hits.iter().rev().find(|h| h.r.has(x, y));
+                // A press belongs to the button it began on, even if that has moved
+                // from under a pointer that kept still. A drag that began on the map
+                // presses nothing.
+                if let Some((key, act, at)) = self.pressed.take() {
+                    if hit.is_some_and(|h| h.key == key) || self.still(at) {
+                        self.last = Some((key, self.mouse, self.time));
+                        self.act(act);
                     }
+                } else if hit.is_some() {
                 } else if let (Some(from), Some(to)) = (drag, self.tile()) {
                     if let Some(c) = self.intent(from, to) {
                         self.command(c);
@@ -134,6 +156,7 @@ impl Game {
         self.held.clear();
         self.rolls.drop();
         (self.pan, self.drag, self.left_down, self.on_minimap) = (None, None, false, false);
+        self.pressed = None;
     }
 
     fn key(&mut self, k: &str) {

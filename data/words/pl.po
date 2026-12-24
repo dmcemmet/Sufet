@@ -853,24 +853,24 @@ msgid "890–145 BCE"
 msgstr "890–145 p.n.e."
 
 #: data/campaigns.ron
-msgid "No walls, no soldiers, no raiders. One family of merchants, seven hundred years, and a box of bronze weights that has never cheated anybody. Prices rise and fall. Live on the difference."
-msgstr "Bez murów, bez żołnierzy, bez najeźdźców. Jeden ród kupców, siedemset lat i skrzynka brązowych odważników, które nikogo jeszcze nie oszukały. Ceny rosną i spadają. Żyj z różnicy."
+msgid "A campaign of trade alone: no walls, no soldiers, no raiders. You govern the trading towns of one merchant family through seven hundred years. Prices rise and fall. Buy cheap, sell dear, and live on the difference."
+msgstr "Kampania o samym handlu: bez murów, bez żołnierzy, bez najeźdźców. Zarządzasz miastami handlowymi jednego kupieckiego rodu przez siedemset lat. Ceny rosną i spadają. Kupuj tanio, sprzedawaj drogo i żyj z różnicy."
 
 #: data/campaigns.ron
-msgid "The weights are worn smooth, and still true. After seven hundred years the account is closed, with something left over."
-msgstr "Odważniki wytarły się na gładko, ale wciąż mówią prawdę. Po siedmiuset latach rachunek zamknięto i jeszcze coś zostało."
+msgid "After seven hundred years the family closes its books with a profit. The bronze weights are worn smooth, and still true."
+msgstr "Po siedmiuset latach ród zamyka księgi z zyskiem. Brązowe odważniki wytarły się na gładko, ale wciąż ważą uczciwie."
 
 #: data/campaigns.ron
 msgid "Shiqmona"
 msgstr "Szikmona"
 
 #: data/campaigns.ron
-msgid "Old Arishat has bought a beach that nobody else wanted. Begin at Shiqmona, and hold your nose."
-msgstr "Stara Ariszat kupiła plażę, której nikt inny nie chciał. Zacznij w Szikmonie i zatkaj nos."
+msgid "Old Arishat, a merchant of Tyre, has bought a beach that nobody else wanted. Go to Shiqmona and make purple there."
+msgstr "Stara Ariszat, kupcowa z Tyru, kupiła plażę, której nikt inny nie chciał. Jedź do Szikmony i wyrabiaj tam purpurę."
 
 #: data/campaigns.ron
-msgid "They smell the place from the sea, and call all the same. Arishat has weighed the last bale herself, and given the box of weights to her grandson."
-msgstr "Czuć to miejsce już z morza, a statki i tak zawijają. Ariszat sama zważyła ostatnią belę i oddała skrzynkę z odważnikami wnukowi."
+msgid "The smell reaches far out to sea, and the ships call all the same. Arishat has weighed the last bale of purple herself, and has given the box of weights to her grandson."
+msgstr "Zapach niesie się daleko w morze, a statki i tak zawijają. Ariszat sama zważyła ostatnią belę purpury i oddała skrzynkę z odważnikami wnukowi."
 
 #: data/campaigns.ron
 msgid "Kommos"
@@ -917,8 +917,8 @@ msgid "Rome has forbidden anyone to take a toll at Delos. The whole sea is on it
 msgstr "Rzym zakazał pobierania ceł na Delos. Płynie tam już całe morze."
 
 #: data/campaigns.ron
-msgid "Come in, merchant, unload: everything is sold. The men of Berytos have built a fine house by the lake, and on a shelf by the door stands a box of old bronze weights."
-msgstr "Zawijaj, kupcze, wyładowuj: wszystko sprzedane. Ludzie z Berytos zbudowali piękny dom nad jeziorem, a na półce przy drzwiach stoi skrzynka starych brązowych odważników."
+msgid "“Merchant, sail in and unload: everything is sold.” So they say on Delos now. The men of Berytos have built a fine house by the lake, and on a shelf by its door stands a box of old bronze weights."
+msgstr "„Zawijaj, kupcze, i wyładowuj: wszystko sprzedane”. Tak się teraz mówi na Delos. Ludzie z Berytos zbudowali piękny dom nad jeziorem, a na półce przy drzwiach stoi skrzynka starych brązowych odważników."
 
 #: data/campaigns.ron
 msgid "The Flight of Elissa"
@@ -1945,16 +1945,16 @@ msgid "The palace of Kadmos"
 msgstr "Pałac Kadmosa"
 
 #: data/scenarios.ron
-msgid "The family owns a box of bronze weights, shaped like calves and lions. Old Arishat keeps the key. In her time, she says, not one of them has told a lie.\n\nNow she has bought a beach. It lies on a small cape under Mount Carmel, before a reef full of murex. No king has wanted it so far, and no enemy will come for it: there is nothing here but shells, and a smell that nobody visits twice.\n\nThe smell is money. Make purple, and learn the one thing that Arishat knows about trade. A price is only what somebody will pay today. Next year he will pay more, or less, and the trick is to have the goods in the storehouse when it is more."
-msgstr "Ród ma skrzynkę brązowych odważników w kształcie cieląt i lwów. Klucz trzyma stara Ariszat. Mówi, że za jej czasów żaden z nich nie skłamał.\n\nTeraz kupiła plażę. Leży na małym przylądku pod górą Karmel, a przed nią ciągnie się rafa pełna szkarłatników. Żaden król jak dotąd jej nie chciał i żaden wróg po nią nie przyjdzie: są tu tylko muszle i smród, którego nikt nie odwiedza dwa razy.\n\nTen smród to pieniądze. Wyrabiaj purpurę i naucz się jedynej rzeczy, którą Ariszat wie o handlu. Cena to tylko tyle, ile ktoś zapłaci dzisiaj. Za rok zapłaci więcej albo mniej, a cała sztuka w tym, by mieć towar w magazynie wtedy, gdy więcej."
+msgid "You work for Arishat, an old merchant of Tyre. She taught you the trade with a box of bronze weights shaped like calves and lions, and with one rule: weigh honestly, and they will come back.\n\nShe has bought a beach on a small cape under Mount Carmel, and sends you to build a town on it. No king wanted the place and no enemy will come for it, because it stinks. The reef in front of it is full of murex, the shellfish that purple dye is made of. Nothing at sea is worth more by weight.\n\nLand murex, dye cloth with it, and sell the purple to your neighbours. But do not sell it at any price. What a harbour pays changes from year to year. When purple is cheap, keep it in the storehouse. When it is dear, sell."
+msgstr "Pracujesz dla Ariszat, starej kupcowej z Tyru. Uczyła cię handlu na skrzynce brązowych odważników w kształcie cieląt i lwów, a zasadę miała jedną: waż uczciwie, to wrócą.\n\nTeraz kupiła plażę na małym przylądku pod górą Karmel i posyła cię, żeby stanęło tam miasto. Żaden król nie chciał tego miejsca i żaden wróg po nie nie przyjdzie, bo tu cuchnie. Rafa przed plażą jest pełna szkarłatników, ślimaków, z których robi się purpurę. Żaden towar na morzu nie jest wart więcej na wagę.\n\nPoławiaj szkarłatniki, farbuj nimi sukno i sprzedawaj purpurę sąsiadom. Ale nie za każdą cenę. To, ile płacą w porcie, zmienia się z roku na rok. Kiedy purpura jest tania, trzymaj ją w magazynie. Kiedy drożeje, sprzedawaj."
 
 #: data/scenarios.ron
 msgid "The king of Israel"
 msgstr "Król Izraela"
 
 #: data/scenarios.ron
-msgid "One load of purple, and no questions about what he paid last time. He has been looking at our beach through his fingers."
-msgstr "Jeden ładunek purpury i żadnych pytań o to, ile zapłacił poprzednio. Na naszą plażę patrzy dotąd przez palce."
+msgid "One load of purple for a royal robe. He pays well, and would rather his neighbours did not hear how much."
+msgstr "Jeden ładunek purpury na królewską szatę. Płaci dobrze i wolałby, żeby sąsiedzi nie dowiedzieli się ile."
 
 #: data/scenarios.ron
 msgid "Egypt has a new pharaoh, and every official wants a new robe."
@@ -1993,8 +1993,8 @@ msgid "Measures of purple sold abroad"
 msgstr "Miary purpury sprzedane za granicę"
 
 #: data/scenarios.ron
-msgid "Arishat's great-grandson has counted sails. Every ship from Tyre to the silver countries follows the south of Crete, and every one of them puts in at the same beach, for the reef breaks the swell and there is a spring. The crews drink, sleep and leave. Nobody sells them anything.\n\nSomebody before us was thankful for this beach. In the small temple of the villagers stand three upright stones, set in a block as they are at home.\n\nThe land will feed a town, but it will not make one rich. Live from what passes. Buy where a thing is plentiful, sell where it is not, and build ships of your own, for they keep the merchant's share. The Greeks of Euboea are learning the same trade, and they learn fast."
-msgstr "Prawnuk Ariszat policzył żagle. Każdy statek z Tyru do krain srebra płynie wzdłuż południa Krety i każdy zawija na tę samą plażę, bo rafa łamie tu fale i jest źródło. Załogi piją, śpią i odpływają. Nikt im niczego nie sprzedaje.\n\nKtoś przed nami był już za tę plażę wdzięczny. W małej świątyni wieśniaków stoją trzy kamienie, osadzone w bloku tak jak u nas w domu.\n\nTa ziemia wyżywi miasto, ale go nie wzbogaci. Żyj z tego, co przepływa. Kupuj tam, gdzie czegoś jest w bród, sprzedawaj tam, gdzie tego brak, i buduj własne statki, bo wtedy zysk kupca zostaje u nas. Grecy z Eubei uczą się tego samego fachu, a uczą się szybko."
+msgid "Ninety years have passed. The weights now belong to Arishat's great-grandson, and he has noticed something. Every ship from Tyre to the silver countries of the west stops at the same beach in the south of Crete, because a reef breaks the waves there and there is a spring. The crews drink, sleep and sail on. Nobody sells them anything.\n\nHe sends you to build a town on that beach. Others from home have been here before you: in the small temple of the villagers stand three upright stones, set as we set them at home.\n\nThe land will feed the town but not make it rich. Profit has to come from what passes by. Buy goods where there is plenty of them, and sell them where they are scarce. Build ships of your own as well, for then no foreign merchant takes his share."
+msgstr "Minęło dziewięćdziesiąt lat. Odważniki należą teraz do prawnuka Ariszat, który coś zauważył. Każdy statek z Tyru do krain srebra na zachodzie staje przy tej samej plaży na południu Krety, bo rafa łamie tam fale i jest źródło. Załogi piją, śpią i płyną dalej. Nikt im niczego nie sprzedaje.\n\nPosyła cię, żeby na tej plaży stanęło miasto. Ktoś od nas już tu był: w małej świątyni wieśniaków stoją trzy kamienie, ustawione tak, jak ustawia się je u nas w domu.\n\nZiemia wyżywi miasto, ale go nie wzbogaci. Zysk musi przyjść z tego, co tędy przepływa. Kupuj towary tam, gdzie jest ich w bród, a sprzedawaj tam, gdzie ich brakuje. Buduj też własne statki, bo wtedy żaden obcy kupiec nie zabierze swojej części."
 
 #: data/scenarios.ron
 msgid "The Greeks of Euboea"
@@ -2029,24 +2029,24 @@ msgid "Open three routes, and look for something that one partner sells and anot
 msgstr "Otwórz trzy szlaki i poszukaj czegoś, co jeden partner sprzedaje, a drugi kupuje."
 
 #: data/scenarios.ron
-msgid "Build a shipyard and lay down a ship. On a route of its own it sells a third dearer."
-msgstr "Zbuduj stocznię i połóż stępkę pod statek. Na własnym szlaku sprzedaje o jedną trzecią drożej."
+msgid "Build a shipyard and lay down a ship, then give it a route. Your own ships sell for a third more."
+msgstr "Zbuduj stocznię i połóż stępkę pod statek, a potem daj mu szlak. Własne statki sprzedają o jedną trzecią drożej."
 
 #: data/scenarios.ron
 msgid "Ships of our own"
 msgstr "Własne statki"
 
 #: data/scenarios.ron
-msgid "Where the coast turns west, a strip of shore lies between the gulf and the wall of the Amanus. One road climbs over the pass, and on the other side is Assyria. It owns everything from here to the sunrise, and is always short of iron.\n\nThere is red rock in the mountain. The great-grandson's great-granddaughter, who has the box now, does not care for the men who will carry what is made of it. But a bar of iron, she says, does not know whether it will be a sword or a ploughshare, and neither does the merchant, unless he asks.\n\nCaravans come over the pass all year, whatever the sea does. Dig, smelt and sell. Watch what the great king is building and whom he is marching against: his plans are your prices. And leave the year with more than you began it, for a town that lives from one customer should have something put by."
-msgstr "Tam, gdzie wybrzeże skręca na zachód, między zatoką a ścianą gór Amanus leży wąski pas lądu. Przez przełęcz pnie się jedna droga, a po drugiej stronie jest Asyria. Należy do niej wszystko stąd aż po wschód słońca i wiecznie brakuje jej żelaza.\n\nW górze jest czerwona skała. Prawnuczka prawnuka, do której należy teraz skrzynka, nie przepada za ludźmi, którzy będą nosić to, co się z niej wykuje. Ale sztaba żelaza, powiada, nie wie, czy będzie mieczem, czy lemieszem, i kupiec też nie wie, dopóki nie zapyta.\n\nKarawany idą przez przełęcz cały rok, cokolwiek wyprawia morze. Kop, wytapiaj i sprzedawaj. Patrz, co wielki król buduje i na kogo rusza: jego plany to twoje ceny. I kończ rok bogatszy, niż go zaczynasz, bo miasto, które żyje z jednego klienta, powinno mieć coś odłożone."
+msgid "Another hundred years have passed. The family has a new customer: Assyria, which rules everything beyond the Amanus mountains and never has enough iron. You are to build a town on the narrow shore below those mountains, where the road over the pass begins.\n\nThere is iron ore in the red rock above the town. Much of what you sell will become swords. The woman who keeps the weights now does not like it, but she knows that a bar of iron may as well become a plough.\n\nMine the ore, smelt it, and sell the iron to the caravans, which cross the pass all year round. Listen to what the Great King is building and when he goes to war, for that decides what he pays. And end each year with more silver than you began it. A town that lives from one great customer needs savings."
+msgstr "Minęło kolejne sto lat. Ród ma nowego klienta: Asyrię, która włada wszystkim za górami Amanus i której wiecznie brakuje żelaza. Masz zbudować miasto na wąskim brzegu u stóp tych gór, tam gdzie zaczyna się droga przez przełęcz.\n\nW czerwonej skale nad miastem jest ruda żelaza. Wiele z tego, co sprzedasz, stanie się mieczami. Kobieta, która strzeże teraz odważników, nie jest z tego rada, ale wie, że ze sztaby żelaza równie dobrze może być pług.\n\nWydobywaj rudę, wytapiaj ją i sprzedawaj żelazo karawanom, które chodzą przez przełęcz cały rok. Słuchaj, co wielki król buduje i kiedy rusza na wojnę, bo od tego zależy, ile płaci. I kończ każdy rok z większą ilością srebra niż na początku. Miasto, które żyje z jednego wielkiego klienta, musi mieć oszczędności."
 
 #: data/scenarios.ron
 msgid "The Great King's governor in Que"
 msgstr "Namiestnik wielkiego króla w Que"
 
 #: data/scenarios.ron
-msgid "Five loads of jars. He has inherited a cellar, and wants to move it before his successor arrives."
-msgstr "Pięć ładunków dzbanów. Odziedziczył piwnicę i chce ją przenieść, zanim zjawi się jego następca."
+msgid "Five loads of jars. He is about to be replaced, and means to take the wine in the governor's cellar with him."
+msgstr "Pięć ładunków dzbanów. Niedługo go odwołają, a wino z piwnicy namiestnika zamierza zabrać ze sobą."
 
 #: data/scenarios.ron
 msgid "Sennacherib is building a palace at Nineveh, and wants it to have no rival. He has run out of beams."
@@ -2085,8 +2085,8 @@ msgid "Silver gained in the last year"
 msgstr "Srebro zyskane w ostatnim roku"
 
 #: data/scenarios.ron
-msgid "Ships go up the river for four days, past more villages than there are in all Phoenicia, and then tie up under the walls of Memphis. South of the temple of Ptah lies a piece of ground that the Egyptians call the Camp of the Tyrians. It is not a camp any more. It wants to be a town.\n\nThe soil here is black, and grows two harvests if you ask politely. Nothing else grows. Egypt has no timber, no silver and hardly any oil, and wants all three.\n\nPharaoh Amasis likes foreigners as long as they can be counted. His clerks write down every ship, its master and its cargo, and take a tenth. Now and then he sends for a present as well. Give it, and be on time: we live here because he allows it. And watch the river. When it rises too little, bread is dear in the whole world."
-msgstr "Statki płyną w górę rzeki cztery dni, mijają więcej wiosek, niż jest ich w całej Fenicji, i cumują pod murami Memfis. Na południe od świątyni Ptaha leży kawałek ziemi, który Egipcjanie nazywają Obozem Tyryjczyków. To już nie obóz. Chce być miastem.\n\nZiemia jest tu czarna i rodzi dwa razy do roku, jeśli ją grzecznie poprosić. Poza zbożem nie rośnie nic. Egipt nie ma drewna ani srebra, oliwy prawie wcale, a chce wszystkich trzech.\n\nFaraon Amazis lubi cudzoziemców, dopóki można ich policzyć. Jego pisarze notują każdy statek, szypra i ładunek i biorą dziesięcinę. Od czasu do czasu faraon przysyła też po podarek. Daj go, i to na czas: mieszkamy tu, bo on na to pozwala. I patrz na rzekę. Gdy wzbiera za mało, chleb drożeje na całym świecie."
+msgid "It is a hundred and forty years later, and Assyria is gone. The family trades with Egypt now. In Memphis, Pharaoh's greatest city, there is a quarter called the Camp of the Tyrians, and you are to make a proper town of it. Ships sail four days up the Nile to reach it.\n\nThe black soil gives more grain than you can eat. But Egypt has no timber, no silver and hardly any oil, and has to buy all three. Sell grain and bring in what is lacking.\n\nPharaoh Amasis lets foreigners live here as long as they are useful. Now and then his customs house will ask for goods and pay nothing for them. Send them, and in time, or you will lose his favour. And watch the river: in years when it rises too little, grain is dear everywhere."
+msgstr "Minęło sto czterdzieści lat i Asyrii już nie ma. Ród handluje teraz z Egiptem. W Memfis, największym mieście faraona, jest dzielnica zwana Obozem Tyryjczyków. Masz z niej zrobić prawdziwe miasto. Statki płyną tu cztery dni w górę Nilu.\n\nCzarna ziemia daje więcej zboża, niż zdołacie zjeść. Ale Egipt nie ma drewna ani srebra, a oliwy prawie wcale, i wszystko to musi kupować. Sprzedawaj zboże i sprowadzaj to, czego brakuje.\n\nFaraon Amazis pozwala cudzoziemcom tu mieszkać, dopóki są pożyteczni. Od czasu do czasu jego komora celna poprosi o towary i nic za nie nie zapłaci. Wysyłaj je, i to na czas, bo stracisz jego przychylność. I patrz na rzekę: w latach, gdy wzbiera za mało, zboże drożeje wszędzie."
 
 #: data/scenarios.ron
 msgid "The customs house of Pharaoh"
@@ -2101,8 +2101,8 @@ msgid "Five loads of cloth, for the temple of Neith at Sais. The goddess weaves,
 msgstr "Pięć ładunków sukna dla świątyni Neit w Sais. Bogini sama tka i obejrzy szwy."
 
 #: data/scenarios.ron
-msgid "Fifteen loads of barley, for a granary that ought to have been full. Nobody is to mention why."
-msgstr "Piętnaście ładunków jęczmienia do spichlerza, który powinien być pełny. Dlaczego nie jest, o tym proszę nie wspominać."
+msgid "Fifteen loads of barley for a royal granary. It ought to have been full. Nobody is to ask where the grain went."
+msgstr "Piętnaście ładunków jęczmienia do królewskiego spichlerza. Powinien być pełny. Proszę nie pytać, gdzie się podziało zboże."
 
 #: data/scenarios.ron
 msgid "The river has hardly risen. Half the fields of Egypt have not seen water."
@@ -2129,16 +2129,16 @@ msgid "Ships come up the river to a trade dock. Sell grain, and buy what Egypt l
 msgstr "Statki płyną w górę rzeki do przystani handlowej. Sprzedawaj zboże i kupuj to, czego brak Egiptowi."
 
 #: data/scenarios.ron
-msgid "It is a bad island. It has rock, wind, one good spring, and a law that nobody may be born or die on it. Apollo was born here, which cannot be helped.\n\nThen Rome quarrelled with Rhodes, and to spite it gave Delos to Athens on one condition: no ship shall ever pay a toll here. That was fifteen years ago. Now there are Romans, Greeks, Egyptians and Syrians on the quay, and the merchants, shippers and warehousemen of Berytos have a club of their own. They call it a brotherhood of Poseidon, which sounds better.\n\nThere is a market for people here too, the largest in the world. The family has never set foot in it. For whatever else is bought and sold, our weights are on the table.\n\nThe town is small, and must buy its bread, its wood and its water jars. It has nothing to sell but the fact that everybody comes. Make that enough."
-msgstr "To kiepska wyspa. Ma skały, wiatr, jedno dobre źródło i prawo, wedle którego nikomu nie wolno się tu rodzić ani umierać. Apollo się tu urodził, na to już nic się nie poradzi.\n\nPotem Rzym pokłócił się z Rodos i na złość mu oddał Delos Atenom pod jednym warunkiem: żaden statek nigdy nie zapłaci tu cła. Było to piętnaście lat temu. Teraz na nabrzeżu są Rzymianie, Grecy, Egipcjanie i Syryjczycy, a kupcy, armatorzy i składnicy z Berytos mają własny klub. Nazywają go bractwem Posejdona, co brzmi lepiej.\n\nJest tu i targ ludzi, największy na świecie. Nasz ród nigdy nie postawił na nim nogi. Do wszystkiego innego, co się tu kupuje i sprzedaje, nasze odważniki leżą na stole.\n\nMiasto jest małe i musi kupować chleb, drewno i dzbany na wodę. Nie ma do sprzedania nic poza tym, że wszyscy tu przypływają. Spraw, żeby to wystarczyło."
+msgid "Four hundred years after Memphis, Rome gives the orders at sea. To punish Rhodes, the great port of the Aegean, it has given the small island of Delos to Athens and forbidden anyone to charge a toll there. That was fifteen years ago. Now every merchant on the sea comes to Delos.\n\nThe family has come too. The merchants of Berytos were here before us, and now you are to govern the town that is growing round the harbour. One thing we leave alone: Delos has one of the greatest slave markets in the world, and the family has never bought or sold there.\n\nThe island itself is rock and wind. It grows almost no food, and has little wood and no clay to speak of. You will buy what the town needs and live by trade alone: many routes, ships of your own, and an eye on the prices."
+msgstr "Czterysta lat po Memfis na morzu rządzi Rzym. Żeby ukarać Rodos, wielki port Morza Egejskiego, oddał małą wyspę Delos Atenom i zakazał pobierać na niej cła. Było to piętnaście lat temu. Teraz na Delos przypływa każdy kupiec na morzu.\n\nPrzybył i nasz ród. Kupcy z Berytos byli tu przed nami, a teraz ty masz zarządzać miastem, które rośnie wokół portu. Jednego nie ruszamy: na Delos jest jeden z największych targów niewolników na świecie i nasz ród nigdy na nim nie kupował ani nie sprzedawał.\n\nSama wyspa to skały i wiatr. Prawie nic do jedzenia tu nie rośnie, drewna jest mało, a gliny właściwie wcale. To, czego miasto potrzebuje, trzeba kupić i żyć z samego handlu: z wielu szlaków, własnych statków i pilnowania cen."
 
 #: data/scenarios.ron
 msgid "A banker from Rome"
 msgstr "Bankier z Rzymu"
 
 #: data/scenarios.ron
-msgid "Two loads of purple. He has lent the brotherhood the money for its new house, and has asked for nothing else, twice."
-msgstr "Dwa ładunki purpury. Pożyczył bractwu pieniądze na nowy dom i o nic więcej nie prosił, już dwa razy."
+msgid "Two loads of purple. He lent the merchants of Berytos the money for their new house, and expects a good price."
+msgstr "Dwa ładunki purpury. Pożyczył kupcom z Berytos pieniądze na nowy dom i liczy na dobrą cenę."
 
 #: data/scenarios.ron
 msgid "The young men of Rome have seen the east, and want to wear it."
@@ -2165,8 +2165,8 @@ msgid "Look around first. What do the houses lack, and which workplaces stand em
 msgstr "Najpierw się rozejrzyj. Czego brakuje domom i które warsztaty stoją puste?"
 
 #: data/scenarios.ron
-msgid "Whoever sells barley comes first. Then find out what each harbour pays, and for what."
-msgstr "Najpierw ten, kto sprzedaje jęczmień. Potem sprawdź, ile i za co płaci każdy port."
+msgid "First open a route to a harbour that sells barley. Then find out what each of the others pays, and for what."
+msgstr "Najpierw otwórz szlak do portu, który sprzedaje jęczmień. Potem sprawdź, ile i za co płacą pozostałe."
 
 #: data/scenarios.ron
 msgid "Build the shipyard. Goods in our own ships are bought cheaper and sold dearer."

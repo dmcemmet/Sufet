@@ -247,6 +247,10 @@ pub struct Game {
     pub(crate) drag: Option<Pos>,
     pub(crate) pan: Option<(i32, i32, bool)>,
     pub(crate) left_down: bool,
+    /// The button being pressed, and where: its key and what it does.
+    pub(crate) pressed: Option<(String, Act, (i32, i32))>,
+    /// The button pressed last, where and when.
+    pub(crate) last: Option<(String, (i32, i32), f32)>,
     pub(crate) on_minimap: bool,
     /// How many pieces the last picture had: the next will have about as many.
     pub(crate) pieces: usize,
@@ -330,6 +334,8 @@ impl Game {
             drag: None,
             pan: None,
             left_down: false,
+            pressed: None,
+            last: None,
             on_minimap: false,
             pieces: 0,
             held: BTreeSet::new(),
@@ -574,12 +580,32 @@ impl Game {
         (1..).map(|i| if i == 1 { base.clone() } else { format!("{base} ({i})") }).find(|n| !taken(n)).unwrap()
     }
 
+    /// The shelf that a tool lies on. Roads, plots and the like lie on none.
+    fn shelf_of(&self, t: &Tool) -> Option<Category> {
+        match t {
+            Tool::Build(k) if k != "house" && k != "great_house" => {
+                self.defs.buildings.iter().find(|b| b.id == *k).map(|b| b.category)
+            }
+            Tool::Avenue => Some(Category::Beauty),
+            _ => None,
+        }
+    }
     pub fn act(&mut self, a: Act) {
         if !matches!(a, Act::Nothing | Act::Do(_) | Act::Minimap) {
             self.cues.push(Cue::Click);
         }
         if !matches!(a, Act::Delete(_) | Act::LeaveCity) {
             self.sure = None;
+        }
+        // Whatever is not a submenu closes the one that is open. A shelf stays while
+        // things are taken from it.
+        let stays = match &a {
+            Act::Nothing | Act::Minimap | Act::Shelf(_) | Act::Views => true,
+            Act::Tool(t) => self.shelf.is_some() && self.shelf == self.shelf_of(t),
+            _ => false,
+        };
+        if !stays {
+            (self.shelf, self.views) = (None, false);
         }
         match a {
             Act::Nothing => {}
@@ -687,16 +713,6 @@ impl Game {
     fn take(&mut self, t: Tool) {
         self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
         (self.page, self.selected, self.walker, self.views) = (None, None, None, false);
-        // A shelf stays open while something from it is in hand, for the next pick.
-        let from = match &self.tool {
-            Some(Tool::Build(k)) => self.defs.buildings.iter().find(|b| b.id == *k).map(|b| b.category),
-            Some(Tool::Avenue) => Some(Category::Beauty),
-            Some(_) => None,
-            None => self.shelf,
-        };
-        if self.shelf != from {
-            self.shelf = None;
-        }
         // Show what matters for the thing in hand.
         let near = match &self.tool {
             Some(Tool::Build(k)) if k == "well" => Overlay::Water,
