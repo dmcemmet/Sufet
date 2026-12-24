@@ -396,7 +396,7 @@
      ]),
 
     // The far west, and the last wars.
-    (id: "iberia", name: "The Iberians", sea: false, cost: 300, since: 9999, until: 0, at: (-20, 386), mark: "hillfort",
+    (id: "iberia", name: "Iberia", sea: false, cost: 300, since: 9999, until: 0, at: (-20, 386), mark: "hillfort",
      dress: "raider", might: 32, wealth: 3, months: 1, stance: rival,
      text: "Towns on hilltops, each with its own king. They bend their swords over their heads to try the iron.",
      buys: [

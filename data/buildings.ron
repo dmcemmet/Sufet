@@ -128,11 +128,11 @@
      text: "Two landings facing each other across the water, each beside a road, make a ferry. Carts cross while both have ferrymen. Settlers row themselves."),
     (id: "dock", name: "Trade dock", category: storage, size: 3, cost: 150, workers: 12, sector: Some(trade),
      site: Shore, desirability: (-5, 1, 4), damage: 2, kind: Dock,
-     text: "Merchant ships call from April to October. Choose what to trade on the trade advisor's page."),
+     text: "Merchant ships call from April to October. Choose what to buy and sell on the Trade page."),
 
     (id: "shipyard", name: "Shipyard", category: storage, size: 3, cost: 300, workers: 20, sector: Some(works),
      site: Shore, desirability: (-6, 1, 4), fire: 5, damage: 2, kind: Shipyard(needs: [(cedar, 600), (cloth, 200)], days: 96),
-     text: "Builds merchant ships of the city's own from cedar and sailcloth. Put them on a route from the trade page."),
+     text: "Builds merchant ships of the city's own from cedar and sailcloth. Put them on a route from the World page."),
 
     // Safety and health
     (id: "watchpost", name: "Watch-post", category: safety, size: 1, cost: 30, workers: 6, sector: Some(safety),
@@ -205,7 +205,7 @@
     (id: "pavilion", name: "Garden pavilion", category: beauty, size: 2, cost: 110, desirability: (12, 2, 6), kind: Decor,
      text: "A small columned kiosk among trees, where neighbours meet."),
     (id: "stele", name: "Stele of honour", category: beauty, size: 1, cost: 0, granted: true, desirability: (14, 2, 6), kind: Decor,
-     text: "The people's gift, one for each great deed: 500, 1000 and 2000 people, and every raid beaten off."),
+     text: "The people's gift, one for each great deed: 500, 1000 and 2000 people, every raid beaten off, and every first prize at the games."),
 
     // Army and walls
     (id: "barracks", name: "Barracks", category: army, size: 3, cost: 200, workers: 10, sector: Some(army),

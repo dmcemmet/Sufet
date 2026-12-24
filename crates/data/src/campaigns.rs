@@ -58,6 +58,9 @@ pub struct Site {
     pub seat: Option<Degrees>,
     /// What brings the governor here.
     pub call: String,
+    /// What has become of the place when the mission is won.
+    #[serde(default)]
+    pub won: String,
 }
 pub const HARDEST: u8 = 5;
 
@@ -200,6 +203,16 @@ mod tests {
         ];
         for (f, said) in all {
             assert!(spoil(f).contains(said), "{said}: {}", spoil(f));
+        }
+    }
+
+    #[test]
+    fn every_mission_of_ours_is_begun_and_ended_with_words_of_its_own() {
+        let all = ours();
+        let mut said = std::collections::BTreeSet::new();
+        for s in all.campaigns.iter().flat_map(|c| &c.sites) {
+            assert!(!s.call.is_empty() && !s.won.is_empty(), "{} says nothing", s.id);
+            assert!(said.insert(&s.call) && said.insert(&s.won), "{} repeats another", s.id);
         }
     }
 }

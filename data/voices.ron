@@ -77,7 +77,7 @@
     ]),
     (who: [], on: envy, lines: [
         "Some eat from bronze, and some of us from our hands.",
-        "A palace makes a long shadow. We live in it.",
+        "A palace casts a long shadow. We live in it.",
         "I built that wall. I may not walk through its gate.",
     ]),
     (who: [citizen], on: glad, lines: [

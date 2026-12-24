@@ -223,7 +223,7 @@ impl Rejected {
             NeedsIron => "Must be cut into red iron-bearing rock",
             NeedsSilver => "Must be cut into pale silver-bearing rock",
             NotEarned => {
-                "Granted for a great deed: 500 people, 1000 people, a raid beaten off, or a prize at the games"
+                "Granted for a great deed: 500, 1000 or 2000 people, a raid beaten off, or a first prize at the games"
             }
             NeedsTrees => "Needs a wood: four trees within three tiles",
             NeedsBeauty => "The great families want a finer neighbourhood (desirability 6)",

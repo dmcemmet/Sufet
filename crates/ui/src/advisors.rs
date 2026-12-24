@@ -185,10 +185,14 @@ impl Game {
         if w.has_king() {
             let favour = w.city.favour;
             let waits = w.tick < w.homage_after;
-            let gift = t!("Gift to the king, {n} {n|shekel|shekels}", n = HOMAGE);
-            let tip = if waits { "He has had a gift this half-year" } else { "Makes up for a demand you missed" };
+            let gift = t!("Send a gift, {n} {n|shekel|shekels}", n = HOMAGE);
+            let tip = if waits {
+                "There has been a gift this half-year"
+            } else {
+                "To those you answer to. It makes up for a demand you missed"
+            };
             asked.extend([
-                fact("The king's favour", favour.to_string(), if favour < 30 { RED } else { INK }),
+                fact("Favour", favour.to_string(), if favour < 30 { RED } else { INK }),
                 bar(favour, PART).tall(10),
                 space(0, 2),
                 row(vec![
@@ -263,7 +267,7 @@ impl Game {
             ])
             .pad(0, 4)
         };
-        let king = t!("for ten workers. The king pays {n}.", n = self.defs.rules.wage);
+        let king = t!("for ten workers. Other cities pay {n}.", n = self.defs.rules.wage);
         col(vec![
             words(Style::Body, INK, text),
             words(

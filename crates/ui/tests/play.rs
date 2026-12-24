@@ -926,6 +926,13 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 g.dialog = Some(d);
                 look(&mut g, &format!("{id} {d:?}"));
             }
+            // How every mission ends.
+            for site in all.iter().flat_map(|c| &c.sites).filter(|_| id == "lixus") {
+                g.dialog = Some(Dialog::Won);
+                let was = std::mem::replace(&mut g.world.as_mut().unwrap().scenario.id, site.id.clone());
+                look(&mut g, &format!("the end of {}", site.id));
+                g.world.as_mut().unwrap().scenario.id = was;
+            }
             g.dialog = None;
             press(&mut g, "routes");
             for i in 0..g.defs.partners.len() {

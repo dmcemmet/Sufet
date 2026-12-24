@@ -429,41 +429,12 @@ impl Game {
         let text = if !won && w.city.favour <= 0 {
             "You have disappointed too many, too often. A messenger has come with a new governor behind him."
         } else if !won {
-            "A year of debt has ended the king's patience. Another will govern here."
+            "After a year of debt nobody has any patience left. Another will govern here."
         } else {
-            match w.scenario.id.as_str() {
-                "byblos" => {
-                    "Smoke rises from the hearths of Gebal again. When the next envoy comes from Egypt, he will find the harbour busy and the price fixed."
-                }
-                "sarepta" => {
-                    "The kilns of Sarepta burn day and night, and jars with your potters' marks are drying on every shore from here to the pillars of Melqart."
-                }
-                "tyre" => {
-                    "Grain comes in and purple goes out, and the smoke of the new altar can be seen from Cyprus. Kings write to Tyre as to a brother."
-                }
-                "gadir" => {
-                    "Two pillars of bronze stand at the end of the world, with the price of everything written on them. The silver goes east on every tide."
-                }
-                "tyre_siege" => {
-                    "Babylon has made its peace and gone home, with nothing in its hands. The harbours never closed for a day."
-                }
-                "carthage_war" => {
-                    "Agathocles has fled by night and left his army and his sons on the shore. The harbour is full of ships, and for fifty years nobody will dare to land here again."
-                }
-                "arwad" => {
-                    "The Assyrian has his silver and his jars, and has gone home. Arwad keeps its walls, its ships and its name."
-                }
-                "kition" => {
-                    "Kition sends oil to Tyre and keeps the best for itself. The temple on the old ruins will be used for five hundred years."
-                }
-                "sidon" => {
-                    "Water runs through the terraces of Eshmun, and the merchants of the whole sea count out coins with a galley of Sidon on them."
-                }
-                "carthage" => {
-                    "The New City has outgrown the oxhide many times over. In years to come Tyre will be glad to call it daughter."
-                }
-                _ => "The city has become all it was meant to be.",
-            }
+            let site = self.pack.voyages.of(&w.scenario.id).and_then(|c| c.site(&w.scenario.id));
+            site.map(|s| s.won.as_str())
+                .filter(|t| !t.is_empty())
+                .unwrap_or("The city has become all it was meant to be.")
         };
         let sums = t!(
             "People: {people} · Shekels: {money} · Years: {years}",

@@ -148,7 +148,7 @@
         (text: "Shekels in the treasury", metric: "money", want: 3000),
      ]),
     (id: "sidon", name: "Sidon", year: 452,
-     briefing: "Three hundred and sixty years have passed. Assyria has fallen, Babylon has fallen, and the Great King of Persia rules from the Indus to the Nile. He rules the sea through Phoenician ships, and of all the kings who sail for him, the one he likes best is the king of Sidon.\n\nThe house of Eshmunazar has always built for the gods. Now you are to raise a terrace by the springs outside the city, and on it a great temple for Eshmun, the healer. And the king has seen the little silver owls of the Greeks. Buy ore from Tarshish and strike a coin of your own, with a galley on it. Within a few years no harbour will ask whose it is.\n\nThe Great King expects his tribute every spring. His enemies are yours too: Athens is at war with him, and her fleet is off Cyprus. Galleys may hold it off. So may gifts.",
+     briefing: "More than a hundred and twenty years have passed since the siege of Tyre. Assyria has fallen, Babylon has fallen, and the Great King of Persia rules from the Indus to the Nile. He rules the sea through Phoenician ships, and of all the kings who sail for him, the one he likes best is the king of Sidon.\n\nThe house of Eshmunazar has always built for the gods. Now you are to raise a terrace by the springs outside the city, and on it a great temple for Eshmun, the healer. And the king has seen the little silver owls of the Greeks. Buy ore from Tarshish and strike a coin of your own, with a galley on it. Within a few years no harbour will ask whose it is.\n\nThe Great King expects his tribute every spring. His enemies are yours too: Athens is at war with him, and her fleet is off Cyprus. Galleys may hold it off. So may gifts.",
      money: 7000,
      partners: ["tyre", "egypt", "cyprus", "damascus", "tarshish", "athens", "persia", "etruria"],
      stances: [("persia", lord), ("athens", rival)],
@@ -386,7 +386,7 @@
         (text: "Two-storey houses", metric: "atleast7", want: 10),
      ]),
     (id: "ybusim", name: "Ybusim", year: 654,
-     briefing: "Carthage is a hundred and sixty years old, and for the first time it is the mother. Ybusim, the island of pines, or perhaps of balsam, lies half way between Sardinia and the silver of Tarshish. There are no snakes on it. The very earth is said to kill them.\n\nSalt dries by itself in the southern bays. The wool is the softest anyone has touched. Everything else is work. The island is dry, the old settlers at the other end want to be asked first, and the slingers of the next islands, who take their wages in wine and women, rob whoever has not hired them.\n\nWeave. Sell. Make the harbour a place where every ship to the west wants to spend the night.",
+     briefing: "Carthage is a hundred and sixty years old, and for the first time it is the mother. Ybusim, the island of pines, or perhaps of balsam, lies halfway between Sardinia and the silver of Tarshish. There are no snakes on it. The very earth is said to kill them.\n\nSalt dries by itself in the southern bays. The wool is the softest anyone has touched. Everything else is work. The island is dry, the old settlers at the other end want to be asked first, and the slingers of the next islands, who take their wages in wine and women, rob whoever has not hired them.\n\nWeave. Sell. Make the harbour a place where every ship to the west wants to spend the night.",
      money: 5500,
      partners: ["qart", "tarshish", "sardinia", "etruria", "gadir", "iberia", "egypt", "tyre"],
      stances: [("iberia", friend)],
@@ -433,7 +433,7 @@
 
     // Under the Great Kings.
     (id: "akko", name: "Akko", year: 703,
-     briefing: "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that opened their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of corn. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either.",
+     briefing: "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of corn. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either.",
      money: 5000,
      partners: ["tyre", "egypt", "cyprus", "assyria", "damascus", "greece", "philistia", "que", "tarshish"],
      stances: [("assyria", lord)],
@@ -454,7 +454,7 @@
         (text: "Favour", metric: "favour", want: 60),
      ]),
     (id: "dor", name: "Dor", year: 500,
-     briefing: "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings gave him and his mother Dor and Joppa, \"the rich lands of Dagon in the plain of Sharon\", for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe king of kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats.",
+     briefing: "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings gave him and his mother Dor and Joppa, \"the rich lands of Dagon in the plain of Sharon\", for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats.",
      money: 5000,
      partners: ["tyre", "egypt", "cyprus", "athens", "greece", "persia", "damascus", "etruria"],
      stances: [("persia", lord), ("athens", rival)],
@@ -475,7 +475,7 @@
         (text: "Favour", metric: "favour", want: 60),
      ]),
     (id: "tripolis", name: "Tripolis", year: 351,
-     briefing: "Three towns within one wall's throw of each other, built by Arwad, Sidon and Tyre, and called simply the Three. Here the kings of the coast meet in council. Here too the governors of Persia have their houses, and treat the council like the staff.\n\nLast month they went too far. The council has voted, and Tennes of Sidon has already cut down the Great King's garden and burned the hay of his horses.\n\nArtaxerxes is coming from Babylon with more men than anyone has counted. Tennes says that he has four thousand Greeks and a plan. Do not rely on Tennes.\n\nFinish the council house, so that there is something to defend. Then defend it.",
+     briefing: "Three towns within a stone's throw of each other, built by Arwad, Sidon and Tyre, and called simply the Three. Here the kings of the coast meet in council. Here too the governors of Persia have their houses, and treat the council like the staff.\n\nLast month they went too far. The council has voted, and Tennes of Sidon has already cut down the Great King's garden and burned the hay of his horses.\n\nArtaxerxes is coming from Babylon with more men than anyone has counted. Tennes says that he has four thousand Greeks and a plan. Do not rely on Tennes.\n\nFinish the council house, so that there is something to defend. Then defend it.",
      money: 5500,
      partners: ["egypt", "cyprus", "athens", "que", "etruria", "tarshish", "sicily", "persia", "macedon"],
      stances: [("persia", rival), ("macedon", distant), ("sicily", friend)],
@@ -557,7 +557,7 @@
      raids: [
         (year: 3, month: 5, from: "The Oretani", men: 20, nation: Some("iberia"), ransom: 0, text: "Orissus, who drowned Hamilcar with oxcarts set on fire, has come to see the new town."),
         (year: 6, month: 6, from: "The Oretani", men: 28, nation: Some("iberia"), ransom: 0, text: "Everyone who did not swear, in one army."),
-        (year: 10, month: 5, from: "Young Scipio", men: 38, nation: Some("rome"), ransom: 0, text: "He is twenty-five, he has talked to the fishermen, and he knows how deep the lagoon is."),
+        (year: 10, month: 5, from: "Young Scipio", men: 38, nation: Some("rome"), ransom: 0, text: "He is very young, he has talked to the fishermen, and he knows how deep the lagoon is."),
      ],
      rain: [(5, 55)],
      goals: [

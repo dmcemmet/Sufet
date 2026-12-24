@@ -18,11 +18,13 @@ fn name<'a>(defs: &'a Defs, id: &str) -> &'a str {
 fn town(defs: &Defs, e: &EventKind) -> Option<News> {
     use EventKind::*;
     Some(match e {
-        Fire { kind } => (t!("Fire! A {what:low} is burning.", what = name(defs, kind)), true, Cue::Fire),
+        Fire { kind } => (t!("Fire! The {what:low} is burning.", what = name(defs, kind)), true, Cue::Fire),
         BurnedDown => (tr("A building has burned to the ground.").into_owned(), true, Cue::Crash),
-        Collapsed { kind } => {
-            (t!("A {what:low} has collapsed. A mason might have saved it.", what = name(defs, kind)), true, Cue::Crash)
-        }
+        Collapsed { kind } => (
+            t!("The {what:low} has collapsed. A mason might have saved it.", what = name(defs, kind)),
+            true,
+            Cue::Crash,
+        ),
         Theft { money } => (t!("Thieves have taken {money} {money|shekel|shekels}.", money), true, Cue::News),
         Fever { people } => (t!("Fever has carried off {people} {people|person|people}.", people), true, Cue::News),
         Harvest { good, units } => (
@@ -32,7 +34,11 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
         ),
         Hungry => (tr("People are going hungry.").into_owned(), true, Cue::News),
         CisternDry => (tr("A cistern has run dry.").into_owned(), true, Cue::News),
-        Debt => (tr("The treasury is deep in debt. The king will not wait a year.").into_owned(), true, Cue::News),
+        Debt => (
+            tr("The treasury is deep in debt. A year of this, and another will govern here.").into_owned(),
+            true,
+            Cue::News,
+        ),
         Drought => (tr("The rains have failed. Look to your cisterns.").into_owned(), true, Cue::News),
         StageDone { kind } => {
             (t!("Another stage of the {what:low} is finished.", what = name(defs, kind)), false, Cue::Bell)
@@ -66,12 +72,12 @@ fn trade(e: &EventKind) -> Option<News> {
             (t!("The merchants paid {money} {money|shekel|shekels}.", money), false, Cue::Coin)
         }
         Demanded { from, good, loads } => (
-            t!("{from} asks for {loads} {loads|load|loads} of {good:low}.", from, loads, good = good.label()),
+            t!("{from}: {loads} {loads|load|loads} of {good:low} wanted.", from, loads, good = good.label()),
             false,
             Cue::News,
         ),
-        DemandMet { from } => (t!("{from} is satisfied.", from), false, Cue::Coin),
-        DemandFailed { from } => (t!("{from} waited in vain, and is angry.", from), true, Cue::News),
+        DemandMet { from } => (t!("{from}: what they asked for has arrived.", from), false, Cue::Coin),
+        DemandFailed { from } => (t!("{from}: they waited in vain, and will remember it.", from), true, Cue::News),
         RouteOpened { partner } => (t!("{partner} will trade with us.", partner), false, Cue::Coin),
         ShipBuilt => (tr("A ship of our own has left the slip. Give it a route.").into_owned(), false, Cue::Ship),
         GalleyBuilt => (tr("A war galley has left the slip.").into_owned(), false, Cue::Ship),
@@ -179,9 +185,9 @@ fn war(defs: &Defs, e: &EventKind) -> Option<News> {
             true,
             Cue::Horn,
         ),
-        RaidBought { from } => (t!("{from} took the silver and went home.", from), false, Cue::Coin),
-        RaidLanded { from } => (t!("{from} are at the edge of the city!", from), true, Cue::Horn),
-        Sacked { kind } => (t!("Raiders have sacked a {what:low}.", what = name(defs, kind)), true, Cue::Crash),
+        RaidBought { from } => (t!("{from}: they took the silver and went home.", from), false, Cue::Coin),
+        RaidLanded { from } => (t!("{from}: they are at the edge of the city!", from), true, Cue::Horn),
+        Sacked { kind } => (t!("Raiders have sacked the {what:low}.", what = name(defs, kind)), true, Cue::Crash),
         Breach => (tr("The wall is breached!").into_owned(), true, Cue::Crash),
         Routed => (tr("A company has broken and run.").into_owned(), true, Cue::Horn),
         RaidOver => (tr("The raiders are gone.").into_owned(), false, Cue::Bell),

@@ -73,7 +73,7 @@ pub type Goods = [i32; Good::N];
 
 simple_enum!(
     /// Services delivered by a visiting walker and remembered by a house.
-    Service { Sweet = "Sweet water", Faith = "Priest", Healer = "Healer", Music = "Music",
+    Service { Sweet = "Sweet water", Faith = "Priestess", Healer = "Healer", Music = "Music",
               Letters = "Scribe", Games = "Athletes", Feast = "Banquet" }
 );
 impl Service {

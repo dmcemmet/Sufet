@@ -84,7 +84,7 @@ impl Game {
                 CREAM,
                 Page::Overview,
                 "top:favour",
-                "What the king thinks of you, from 0 to 100. At zero you are dismissed.",
+                "How you stand with those you answer to, from 0 to 100. At zero you are dismissed.",
             );
         }
         if let Some(t) = w.city.threats.first() {

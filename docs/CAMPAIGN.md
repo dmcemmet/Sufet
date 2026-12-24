@@ -287,7 +287,8 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 2. Draw a map in `data/maps/<id>.txt`, or add its shape to
    `data/places.ron` and run `cargo run --release -p xtask -- maps`.
 3. List the map in `MAPS` in `crates/data/src/lib.rs`.
-   Give it a place in its campaign in `data/campaigns.ron`.
+   Give it a place in its campaign in `data/campaigns.ron`, with a `call` that
+   leads there and a `won` that says what became of it.
 4. To begin with a town, let the steward build one and correct it by hand:
    `sufet-headless town --scenario <id> --people 400 --out data/towns/<id>.txt`.
    List it in `TOWNS`. The format is described in `crates/sim/src/town.rs`.
