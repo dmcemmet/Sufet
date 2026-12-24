@@ -251,6 +251,22 @@ impl<'a> Painter<'a> {
         let w = self.width(style, text);
         self.text(style, x - w / 2, y, color, text);
     }
+    /// A name in capitals, never translated, set apart to fill `width` round `mid`.
+    pub fn name_mid(&mut self, style: Style, mid: i32, y: i32, width: i32, color: Rgba, name: &str) {
+        let k = self.scale;
+        let letters: Vec<String> = name.chars().map(String::from).collect();
+        let wide = |l: &String| self.assets.width(style, k, l);
+        let gap = (width * k - letters.iter().map(wide).sum::<i32>()) / (letters.len() as i32 - 1).max(1);
+        let mut x = (mid - width / 2) * k;
+        for l in &letters {
+            let list = &mut *self.list;
+            self.assets.shape(style, k, l, |g, dx| list.sprite(g, x + dx, y * k, color));
+            x += self.assets.width(style, k, l) + gap;
+        }
+        // Capitals leave the lowest quarter of their line empty.
+        let r = rect(mid - width / 2, y, width, style.line() * 3 / 4);
+        self.audit.iter_mut().for_each(|a| a.texts.push((r, name.into())));
+    }
     pub fn wrap(&self, style: Style, width: i32, text: &str) -> Vec<String> {
         let mut out = vec![];
         for para in tr(text).split('\n') {

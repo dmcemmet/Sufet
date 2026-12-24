@@ -33,16 +33,9 @@ impl Game {
         let y = (sh / 2 - 322).max(4);
         // The name spans the shrine below and shares its axis.
         const BEAM: i32 = 400;
-        const NAME: [&str; 5] = ["S", "U", "F", "E", "T"];
         let mid = x + 140;
-        let letters: i32 = NAME.iter().map(|l| pen.p.width(Style::Huge, l)).sum();
-        let gap = (BEAM - 56 - letters) / (NAME.len() as i32 - 1);
         for (d, c) in [(5, [10, 5, 2, 110]), (3, [10, 5, 2, 210]), (0, [246, 214, 130, 255])] {
-            let mut lx = mid - (letters + gap * (NAME.len() as i32 - 1)) / 2;
-            for l in NAME {
-                pen.p.text(Style::Huge, lx + d, y + d, c, l);
-                lx += pen.p.width(Style::Huge, l) + gap;
-            }
+            pen.p.name_mid(Style::Huge, mid + d, y + d, BEAM - 56, c, "SUFET");
         }
         let under = "Cities of the Purple Dye";
         let half = pen.p.width(Style::Head, under) / 2 + 14;
