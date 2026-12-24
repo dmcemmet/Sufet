@@ -69,6 +69,28 @@ fn from_the_menu_to_a_street_of_houses() {
     press(&mut g, "undo");
     assert_eq!(world(&g).metric(&g.defs, "count.house", None).unwrap(), 0);
 }
+/// The tools beside the shelves close them; what lies on a shelf leaves it open.
+#[test]
+fn a_shelf_closes_when_something_else_is_taken() {
+    let mut g = game();
+    g.start("arwad").unwrap();
+    g.draw();
+    for tool in ["tool:road", "tool:clear", "tool:house", "tool:great", "tool:gate"] {
+        press(&mut g, "shelf:water");
+        press(&mut g, "build:well");
+        assert_eq!(g.shelf, Some(Category::Water));
+        press(&mut g, tool);
+        assert!(g.shelf.is_none() && g.tool.is_some(), "{tool}");
+    }
+    for k in ["r", "h", "x"] {
+        press(&mut g, "shelf:food");
+        key(&mut g, k);
+        assert_eq!(g.shelf, None, "key {k}");
+    }
+    press(&mut g, "shelf:beauty");
+    press(&mut g, "tool:avenue");
+    assert_eq!(g.shelf, Some(Category::Beauty));
+}
 #[test]
 fn a_refused_order_says_why() {
     let mut g = game();
@@ -1051,4 +1073,20 @@ fn corsairs_are_paid_on_the_army_page() {
     assert!(world(&g).city.money < had && world(&g).fortunes.blockade.is_none());
     g.draw();
     assert!(!g.press("top:blockade"));
+}
+#[test]
+fn a_town_that_stands_is_seen_from_its_middle() {
+    for id in ["tyre_siege", "carthage_war"] {
+        let mut g = game();
+        g.enter(data::start(id, 1).unwrap());
+        let w = g.world.as_ref().unwrap();
+        let homes: Vec<_> = w.buildings.iter().filter(|(_, b)| b.house.is_some()).map(|(_, b)| b.at).collect();
+        let near = |p: sim::Pos| homes.iter().filter(|q| q.dist(p) <= 14).count();
+        let (mx, my) = (homes.iter().map(|p| p.x as i32).sum::<i32>(), homes.iter().map(|p| p.y as i32).sum::<i32>());
+        let n = homes.len() as i32;
+        let heart = pos((mx / n) as i16, (my / n) as i16);
+        assert!(near(heart) * 2 > homes.len(), "{id}: the town is in one piece");
+        let want = scene::Camera::at(homes.iter().copied().min_by_key(|p| p.dist(heart)).unwrap(), 1);
+        assert_eq!((g.cam.x, g.cam.y), (want.x, want.y), "{id}");
+    }
 }

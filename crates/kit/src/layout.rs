@@ -63,6 +63,8 @@ pub struct Node<'a, A> {
     grow: i32,
     side: Side,
     top: bool,
+    /// A row whose parts never go on below.
+    whole: bool,
     wide: i32,
     tall: i32,
     pad: (i32, i32),
@@ -78,6 +80,7 @@ fn node<'a, A>(kind: Kind<'a, A>) -> Node<'a, A> {
         grow: 0,
         side: Side::Left,
         top: false,
+        whole: false,
         wide: 0,
         tall: 0,
         pad: (0, 0),
@@ -295,6 +298,7 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
             }
             Kind::Button(c) => p.width(Style::Small, &c.label) + 14,
             Kind::Mark(c) if !c.label.is_empty() => p.width(Style::Small, &c.label) + 42,
+            Kind::Row(v) if self.whole => v.iter().map(|n| n.least(p) + self.gap).sum::<i32>() - self.gap,
             Kind::Row(v) | Kind::Col(v) | Kind::Grid(v, _) => of(v),
             Kind::Table(..) => self.columns(p).iter().map(|c| c.1 + self.gap).sum::<i32>() - self.gap,
             Kind::Scroll(c, _) => c.least(p) + TRACK,
@@ -566,6 +570,11 @@ impl<'a, A> Node<'a, A> {
     /// The parts of a row begin at one height, in place of sharing a middle.
     pub fn top(mut self) -> Self {
         self.top = true;
+        self
+    }
+    /// The parts of a row stay beside each other: it asks for room for all of them.
+    pub fn whole(mut self) -> Self {
+        self.whole = true;
         self
     }
     /// At least this wide, if there is room.

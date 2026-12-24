@@ -44,6 +44,23 @@ fn a_row_shares_its_room_and_goes_on_below_when_there_is_none() {
     assert_eq!(high, 2 * 28 + 4, "three and three");
 }
 #[test]
+fn a_whole_row_makes_a_grid_take_fewer_columns_and_does_not_break() {
+    let long = ["Bread", "Wine", "A healer of the whole quarter", "Oil"];
+    let of = |whole: bool| {
+        let one = |t: &&str| {
+            let r = row(vec![picture("sign/check", 22, 22), line(Style::Small, INK, *t)]).gap(2);
+            if whole { r.whole() } else { r }
+        };
+        grid(4, long.iter().map(one).collect()).gap(4).grow(1)
+    };
+    let one = measure(|p| p.width(Style::Small, long[2]));
+    let high = |g: &Part, w: i32| measure(|p| g.high(p, w));
+    // Four times the text, but not the picture.
+    let w = 4 * one + 12;
+    assert!(high(&of(false), w) > 22 + 4, "the text goes below its picture");
+    assert_eq!(high(&of(true), w), 2 * 22 + 4, "three beside each other, and one below");
+}
+#[test]
 fn a_control_that_is_not_able_keeps_its_place_and_does_nothing() {
     let kinds = |able: bool| {
         let all = vec![

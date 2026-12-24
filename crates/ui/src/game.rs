@@ -509,7 +509,11 @@ impl Game {
     pub fn enter(&mut self, w: World) {
         self.saved = self.saved.min(w.tick);
         // Look at the town, or at the middle of the land if there is none.
-        let busy = w.buildings.iter().next().map(|(_, b)| b.at);
+        let homes = || w.buildings.iter().filter(|(_, b)| b.house.is_some()).map(|(_, b)| b.at);
+        let n = (homes().count() as i32).max(1);
+        let sum = homes().fold((0, 0), |s, p| (s.0 + p.x as i32, s.1 + p.y as i32));
+        let heart = pos((sum.0 / n) as i16, (sum.1 / n) as i16);
+        let busy = homes().min_by_key(|p| p.dist(heart)).or(w.buildings.iter().next().map(|(_, b)| b.at));
         let m = &w.map;
         let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
         // The open ground nearest to the middle of the map.
@@ -683,6 +687,16 @@ impl Game {
     fn take(&mut self, t: Tool) {
         self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
         (self.page, self.selected, self.walker, self.views) = (None, None, None, false);
+        // A shelf stays open while something from it is in hand, for the next pick.
+        let from = match &self.tool {
+            Some(Tool::Build(k)) => self.defs.buildings.iter().find(|b| b.id == *k).map(|b| b.category),
+            Some(Tool::Avenue) => Some(Category::Beauty),
+            Some(_) => None,
+            None => self.shelf,
+        };
+        if self.shelf != from {
+            self.shelf = None;
+        }
         // Show what matters for the thing in hand.
         let near = match &self.tool {
             Some(Tool::Build(k)) if k == "well" => Overlay::Water,

@@ -449,12 +449,14 @@ impl Game {
         let mut stores = vec![];
         for (_, b) in w.buildings.iter() {
             let d = self.defs.b(b.def);
-            let Kind::Store { capacity, .. } = d.kind else { continue };
+            let Kind::Store { food, capacity } = d.kind else { continue };
+            let (full, all) = shelves(b, food, capacity);
             let held = Good::ALL.iter().filter(|g| b.stock[g.i()] > 0);
             let held: Vec<String> = held.map(|g| format!("{} {}", tr(g.label()), b.stock[g.i()])).collect();
             let cells = vec![
                 line(Style::Body, INK, &d.name),
-                bar(b.stock.iter().sum::<i32>() * 100 / capacity, PART).tall(14).wide(140).grow(0),
+                bar(full * 100 / all, if full >= all { LOW } else { PART }).tall(14).wide(140).grow(0),
+                line(Style::Small, INK, format!("{full}/{all}")).wide(36).right(),
                 words(Style::Small, FADED, held.join(", ")),
             ];
             stores.push(row(cells).pad(0, 2).press(Act::Center(b.at), "store", "Click to look there"));

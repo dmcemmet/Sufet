@@ -12,7 +12,7 @@ weight, so `Assets::set_type` widens the strokes for bold text.
 |---|---|---|
 | `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (a minute or two on 4 cores, less when few models changed; the cache is in `target/sprites`) |
 | `assets/audio/*.ogg` | `crates/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
-| `data/maps/*.txt` | `data/places.ron`; Sarepta and the open shore were edited as text | `cargo run --release -p xtask -- maps` |
+| `data/maps/*.txt` | `data/places.ron`; the open shore was edited as text | `cargo run --release -p xtask -- maps` |
 | `docs/screenshots/*.jpg` | `docs/screenshots/*.jsonl` | `docs/screenshots/make.sh` (needs `ffmpeg`) |
 
 The game reads only the committed output and never runs the art code. Rebuild

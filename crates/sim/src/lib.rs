@@ -39,7 +39,7 @@ pub use trade::Route;
 pub use types::*;
 pub use ventures::*;
 pub use voices::{Topic, Voice};
-pub use walkers::{BAY, Job, TICKS_PER_TILE, Walker, roamer_of, store_room};
+pub use walkers::{BAY, Job, TICKS_PER_TILE, Walker, roamer_of, shelves, store_room};
 pub use world::*;
 
 pub const TICKS_PER_DAY: u64 = 40;

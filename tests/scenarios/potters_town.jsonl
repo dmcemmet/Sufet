@@ -6,7 +6,7 @@
 {"do":"road","from":[28,33],"to":[28,38]}
 {"do":"road","from":[46,33],"to":[46,38]}
 {"do":"fill","kind":"house","from":[29,34],"to":[35,37]}
-{"do":"build","kind":"well","at":[34,30]}
+{"do":"build","kind":"well","at":[32,30]}
 {"do":"build","kind":"well","at":[33,29]}
 {"do":"build","kind":"watchpost","at":[37,32]}
 {"do":"build","kind":"mason","at":[38,32]}

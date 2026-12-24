@@ -117,17 +117,19 @@ Each map is drawn from an outline of the real coast in
 [`data/places.ron`](../data/places.ron), by hand and from
 general knowledge of the sites, not traced from a survey. **Distances are wrong
 on purpose:** what a city needs lies closer together, and small islands are
-larger. Sarepta's is the one map that was edited as text.
+larger.
 
 | Map | From the real place | Changed for play |
 |---|---|---|
 | Gebal | A headland with a spring on it, a small cove to the north and a wide bay to the south, Lebanon close behind | Fields on a plain that is narrower in truth |
-| Sarepta | A headland south of a bay used as a harbour, and the plain behind | Rock and trees |
+| Sarepta | A headland south of a bay used as a harbour, the plain behind and a stream to the south. From general knowledge: no survey was at hand | The stream is wide. Rock and trees |
 | Tyre | An island of two joined reefs, 500 to 800 m off the coast [21], the Sidonian harbour in the north-east and the Egyptian in the south, and springs on the mainland | Wells, some soil and a small wood on the island |
+| Tyre besieged | The same island four hundred years on: more ground won from the sea in the east, reefs awash, the woods cut | Moles before both harbours, longer than any that are known |
 | Arwad | An oblong rock whose double harbour faces the mainland, with one spring | Two small fields. The mainland is out of sight |
 | Kition | A lagoon harbour behind a spit of pebbles [22], and the salt lake to the south-west | Copper hills that are a day's walk away |
 | Gadir | Small Erytheia, long Kotinoussa and the channel between them [23], the mainland across the bay | Erytheia was the town; here Kotinoussa has more room. The vein of silver |
 | Carthage | A headland between the Lake of Tunis and the gulf that is now the Sebkha of Ariana, Byrsa hill, Sidi Bou Said, and the isthmus | A vein of iron |
+| Carthage at war | The same cape five hundred years on: the lake silting up, the woods cut, and a channel dug in behind the beach. One 15 to 20 m wide has been excavated [43] | It is far wider here and still in use; the real one seems to have silted up before 310, and what it was for is debated. The round harbour came later |
 | Sidon | A headland, the reef that shelters its northern harbour, the round bay to the south, and the river by the temple of Eshmun | The river is wide and near |
 | Ialysos | The western tip of Rhodes with its mountain and the strait to Asia | Harbours in reach of the plain |
 | Kalliste | The ring of Thera, open to the west, with cliffs inside and fields outside | A spring, a beach that ships can use |
@@ -226,6 +228,8 @@ larger. Sarepta's is the one map that was edited as text.
 40. <https://en.wikipedia.org/wiki/Siege_of_Lilybaeum_(250%E2%80%93241_BC)>
 41. <https://dcc.dickinson.edu/node/4635>
 42. <https://en.wikipedia.org/wiki/Siege_of_Carthage_(Third_Punic_War)>
+43. <https://ancientportsantiques.com/?p=13317>,
+    <https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/NorthAfrica/Carthage-Hurst&Stager1978.pdf>
 
 ### Honest Weights
 

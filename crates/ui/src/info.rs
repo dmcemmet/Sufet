@@ -1,4 +1,5 @@
 //! The panel about one building or one person.
+use crate::advisors::{FULL, LOW};
 use crate::*;
 use scene::*;
 use sim::*;
@@ -132,6 +133,11 @@ impl Game {
         if let Some((have, all)) = works {
             body.push(gauge("Stages", have, all, [150, 80, 140, 255]));
         }
+        if let Kind::Store { food, capacity } = d.kind {
+            let (full, all) = shelves(b, food, capacity);
+            let c = if full >= all { LOW } else { FULL };
+            body.push(gauge(if food { "Loads" } else { "Bays" }, full, all, c));
+        }
         if let Kind::Cistern { capacity, .. } = d.kind {
             body.push(gauge("Water", b.water, capacity, [70, 150, 200, 255]));
         }
@@ -193,7 +199,7 @@ impl Game {
             };
             let mark = picture(if on { "sign/check" } else { "sign/close" }, 22, 22);
             let mark = mark.tint(if on { WHITE } else { [255, 255, 255, 110] });
-            row(vec![mark, line(Style::Small, if on { INK } else { FADED }, name)]).gap(2)
+            row(vec![mark, line(Style::Small, if on { INK } else { FADED }, name)]).gap(2).whole()
         };
         vec![
             grid(2, facts).gap(24).grow(1),

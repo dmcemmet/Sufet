@@ -232,6 +232,9 @@ Timber goes into ships, great works and iron.
 
 - A granary holds 24 loads of food. A storehouse has eight bays of four loads,
   and each bay holds one kind of goods, so scraps of many goods fill it early.
+  Its panel and the Stores page count the loads, or the bays, that are taken.
+- A cart that has to turn back and finds its shelf filled looks for another
+  store, and waits at the door if there is none.
 - For each good a store can **accept**, **refuse**, **fetch** from others, or
   **empty** itself.
 - A farm or workshop with nowhere to send its goods stops and says so.

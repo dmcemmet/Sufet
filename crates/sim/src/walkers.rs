@@ -172,6 +172,25 @@ pub fn store_room(b: &Building, food: bool, capacity: i32, g: Good) -> i32 {
     (capacity / BAY - used).max(0) * BAY + bays(due(g.i())) * BAY - due(g.i())
 }
 
+/// Units of a good a building can still hold, whatever its orders say.
+fn space(defs: &Defs, b: &Building, g: Good) -> i32 {
+    match defs.b(b.def).kind {
+        Kind::Store { food, capacity } => store_room(b, food, capacity, g).max(0),
+        _ => i32::MAX,
+    }
+}
+
+/// What is taken in a store and what there is: loads in a granary, bays in a
+/// storehouse. Goods still on their way are not counted.
+pub fn shelves(b: &Building, food: bool, capacity: i32) -> (i32, i32) {
+    let up = |n: i32, by: i32| (n + by - 1) / by;
+    if food {
+        (up(b.stock.iter().sum(), LOAD), capacity / LOAD)
+    } else {
+        (b.stock.iter().map(|n| up(*n, BAY)).sum(), capacity / BAY)
+    }
+}
+
 struct Yard {
     stock: Goods,
     promised: Goods,
@@ -312,11 +331,12 @@ impl World {
         self.release_shelf(defs, &w);
         let home = w.home.and_then(|h| self.buildings.get_mut(h));
         if let Some((g, n)) = w.cargo {
-            // Goods go back where they came from, or are booked as lost.
-            match home {
-                Some(b) => b.stock[g.i()] += n,
-                None => self.city.lost[g.i()] += n,
+            // Goods go back where they came from. What finds no place is booked as lost.
+            let back = home.as_ref().map_or(0, |b| n.min(space(defs, b, g)));
+            if let Some(b) = home {
+                b.stock[g.i()] += back;
             }
+            self.city.lost[g.i()] += n - back;
         }
         if let Some(b) = w.home.and_then(|h| self.buildings.get_mut(h)) {
             if b.roamer == Some(id) {
@@ -526,6 +546,19 @@ impl World {
             Job::Home => {
                 if w.kind == WalkerKind::BasketBoy {
                     return false;
+                }
+                // Others may have filled the shelf meanwhile. The cart looks for
+                // another store, or waits at the door.
+                if w.kind == WalkerKind::Cart
+                    && let Some((g, n)) = w.cargo
+                    && w.home.and_then(|h| self.buildings.get(h)).is_some_and(|b| space(defs, b, g) < n)
+                {
+                    if let Some(to) = self.destination_for(defs, w.tile, g, n, w.home) {
+                        self.buildings.get_mut(to).unwrap().incoming[g.i()] += n;
+                        return self.go(w, Job::Deliver { to });
+                    }
+                    w.wait = TICKS_PER_DAY as u16;
+                    return true;
                 }
                 if let Some(b) = w.home.and_then(|h| self.buildings.get_mut(h)) {
                     let need = defs.b(b.def).workers.max(1);

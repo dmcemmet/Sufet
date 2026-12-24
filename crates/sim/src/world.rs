@@ -999,6 +999,12 @@ impl World {
                     ));
                 }
             }
+            if let Kind::Store { food, capacity } = defs.b(b.def).kind {
+                let (full, all) = shelves(b, food, capacity);
+                if full > all {
+                    out.push(format!("{} {id:?} holds {full} of {all}", defs.b(b.def).id));
+                }
+            }
             for p in footprint(b.at, b.size) {
                 if self.map.building_at(p) != Some(id) {
                     out.push(format!("tile {p:?} forgot its building"));

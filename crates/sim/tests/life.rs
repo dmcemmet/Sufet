@@ -268,3 +268,55 @@ fn settlers_never_walk_across_a_plot() {
     }
     assert!(seen > 100 && w.city.people > 60, "{seen} sightings, {} people", w.city.people);
 }
+/// A cart that finds its goal gone brings its load home, where the shelf may
+/// have been filled in the meantime. No store may ever hold more than it can.
+#[test]
+fn a_cart_that_comes_back_does_not_overfill_its_store() {
+    for (kind, good, all) in [("granary", Good::Fish, 2400), ("storehouse", Good::Oil, 3200)] {
+        let (d, mut w) = plain();
+        hamlet(&d, &mut w, 6);
+        let from = build(&d, &mut w, kind, 20, 11);
+        let to = build(&d, &mut w, kind, 34, 11);
+        let i = good.i();
+        w.buildings.get_mut(from).unwrap().stock[i] = all;
+        w.city.made[i] += all;
+        w.apply(&d, &Command::Order { at: pos(20, 11), good, order: Order::Empty }).unwrap();
+        let out =
+            |w: &World| w.walkers.iter().any(|(_, x)| x.cargo.is_some_and(|c| c.0 == good) && x.home == Some(from));
+        for _ in 0..200 * TICKS_PER_DAY {
+            if out(&w) {
+                break;
+            }
+            w.step(&d);
+        }
+        assert!(out(&w), "{kind}: nobody carries anything away");
+        // The shelf is taken by others, and the goal is torn down.
+        let b = w.buildings.get_mut(from).unwrap();
+        let more = all - b.stock[i];
+        b.stock[i] = all;
+        w.city.made[i] += more;
+        let gone = w.buildings.get(to).unwrap().at;
+        w.apply(&d, &Command::Clear { from: gone, to: gone }).unwrap();
+        for _ in 0..60 {
+            days(&d, &mut w, 1);
+            let b = w.buildings.get(from).unwrap();
+            assert!(b.stock[i] <= all, "{kind}: {} of {all}", b.stock[i]);
+        }
+    }
+}
+#[test]
+fn the_shelves_are_counted_in_loads_and_in_bays() {
+    let (d, mut w) = plain();
+    let id = build(&d, &mut w, "granary", 5, 5);
+    let b = w.buildings.get_mut(id).unwrap();
+    assert_eq!(shelves(b, true, 2400), (0, 24));
+    (b.stock[Good::Fish.i()], b.stock[Good::Barley.i()]) = (250, 60);
+    assert_eq!(shelves(b, true, 2400), (4, 24), "310 units are four loads, the last one begun");
+    assert_eq!(store_room(b, true, 2400, Good::Fish), 2090);
+    // Scraps of three goods and a bay and a bit of a fourth: five bays.
+    b.stock = [0; Good::N];
+    for (g, n) in [(Good::Oil, 1), (Good::Clay, 100), (Good::Pottery, 400), (Good::Copper, 401)] {
+        b.stock[g.i()] = n;
+    }
+    assert_eq!(shelves(b, false, 3200), (5, 8));
+}

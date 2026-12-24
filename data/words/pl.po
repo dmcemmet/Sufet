@@ -5729,6 +5729,14 @@ msgid "Stages"
 msgstr "Etapy"
 
 #: crates/ui/src/info.rs
+msgid "Loads"
+msgstr "Ładunki"
+
+#: crates/ui/src/info.rs
+msgid "Bays"
+msgstr "Boksy"
+
+#: crates/ui/src/info.rs
 msgid "Accept"
 msgstr "Przyjmij"
 
