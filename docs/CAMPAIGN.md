@@ -182,7 +182,6 @@ claimed about the real ones.
 | Tyre besieged | Josephus alone gives thirteen years, some 650 years later; a recent study doubts a siege of that length [27]. Ezekiel 29:18 has the shoulders rubbed raw and no reward. It ended in terms | **Every landing.** No source has Babylon reach the island |
 | Sidon | The family of Eshmunazar built for Eshmun at the spring outside the city. Sidon served Persia with its fleet, and struck some of the first Phoenician coins about 450 [1][2] | Athens attacking the city itself. Its fleet did fight around Cyprus in those years (from memory, not looked up). The deserters, and every order of the king |
 | Carthage at war | Agathocles escaped the blockade of Syracuse in 310, landed in Africa, won at Tunis, and left his army behind in 307. Peace restored what had been before [28] | The size and dates of the attacks. Carthage's famous round harbour is usually dated later than this |
-
 | Ialysos to Kalliste | Greek myth: Kadmos, son of Agenor of Tyre or Sidon, sought Europa and brought the Greeks their letters [29]. His vow on Rhodes and his kinsman Membliaros on Thera are in Diodorus 5.58 and Herodotus 4.147 (from memory, not looked up) | All of it as history. The years, trade and prices. Thera's great eruption was centuries earlier than our date |
 | Thasos | Herodotus 6.47 saw Phoenician mines there, "a great mountain turned upside down in the search" [30], and a temple of Tyrian Herakles is known [31] | Its date, and the raids |
 | Thebes | The oracle, the cow, the dragon and the five Sown Men are myth. Writing did come from Phoenicia, but in the eighth century or somewhat before | That the Sown Men come back |
@@ -200,6 +199,14 @@ claimed about the real ones.
 | New Carthage | Hasdrubal founded it in the 220s; hills, lagoon, silver, and Scipio's attack of 209 through the shallows [38] | That Scipio fails, and the Oretani at the gate |
 | Hannibal sufet | Elected for 196, he ended the embezzlement and paid Rome without a new tax [41]. The olive trees are told by a much later writer. An offer to pay the whole debt early is from memory | Masinissa's raids on the city itself |
 | The last siege | 149–146: hostages, the arms given up, women's hair for the catapults, Scipio's wall and dam [42] | **That it stands** |
+
+The briefings explain names and customs in a few words as they come up. These
+short explanations are from memory, not looked up: Assyria's kingdom on the
+Tigris, the spring feast of Melqart, the later name Thera, the thousands of
+murex to a robe, the stone towers called nuraghi, the golden apples and
+Herakles, Hanno as one of two sufets, the battles of Issos and Zama, the two
+yearly consuls, the sacred chickens, Scipio's age, Rome taking Sardinia, and
+Cato's sentence.
 
 1. <https://www.coinweek.com/ancient-phoenician-coins/>
 2. <https://collections.ecu.edu/os/s/EarlyPhoenicianCoins>

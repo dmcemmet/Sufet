@@ -665,12 +665,12 @@ msgid "Gebal"
 msgstr "Gebal"
 
 #: data/campaigns.ron
-msgid "Egypt has gone home and the old palaces are ash. Begin at Gebal."
-msgstr "Egipt wrócił do siebie, a stare pałace to popiół. Zacznij w Gebal."
+msgid "Egypt no longer rules this coast, and the old palaces are ash. Begin at Gebal."
+msgstr "Egipt nie rządzi już tym wybrzeżem, a ze starych pałaców został popiół. Zacznij w Gebal."
 
 #: data/campaigns.ron
-msgid "Smoke rises from the hearths of Gebal again. When the next envoy comes from Egypt, he will find the harbour busy and the price fixed."
-msgstr "Nad domami Gebal znów unosi się dym. Gdy z Egiptu przybędzie następny poseł, zastanie ruchliwy port i ustaloną cenę."
+msgid "Smoke rises from the hearths of Gebal again. When the next envoy comes from Egypt, he will find a busy harbour, and Gebal will name the price."
+msgstr "Nad domami Gebal znów unosi się dym. Gdy z Egiptu przybędzie następny poseł, zastanie ruchliwy port, a cenę ustali Gebal."
 
 #: data/campaigns.ron
 msgid "Sarepta"
@@ -681,8 +681,8 @@ msgid "Gebal lives again. Tyre has heard of you."
 msgstr "Gebal znowu żyje. Tyr o tobie usłyszał."
 
 #: data/campaigns.ron
-msgid "The kilns of Sarepta burn day and night, and jars with your potters' marks are drying on every shore from here to the pillars of Melqart."
-msgstr "Piece Sarepty płoną dniem i nocą, a dzbany ze znakami twoich garncarzy schną na każdym brzegu stąd aż do słupów Melkarta."
+msgid "The kilns of Sarepta burn day and night, and jars with your potters' marks are in use on every shore from here to the pillars of Melqart, where the sea ends."
+msgstr "Piece Sarepty płoną dniem i nocą, a dzbany ze znakami twoich garncarzy trafiają na każdy brzeg stąd aż do słupów Melkarta, gdzie kończy się morze."
 
 #: data/campaigns.ron
 msgid "Tyre"
@@ -837,8 +837,8 @@ msgid "Thebes"
 msgstr "Teby"
 
 #: data/campaigns.ron
-msgid "The oracle says: forget the girl and follow a cow. Kadmos is to build where she lies down."
-msgstr "Wyrocznia rzekła: zapomnij o siostrze i idź za krową. Kadmos ma budować tam, gdzie się położy."
+msgid "The oracle says: forget your sister and follow a cow. Kadmos is to build a city where the cow lies down."
+msgstr "Wyrocznia rzekła: zapomnij o siostrze i idź za krową. Kadmos ma zbudować miasto tam, gdzie krowa się położy."
 
 #: data/campaigns.ron
 msgid "The Sown Men have laid down their spears and are learning to spell. Kadmos sits in his palace, and no longer asks strangers about his sister."
@@ -881,8 +881,8 @@ msgid "Every ship to the west stops at the same beach on Crete, and nobody sells
 msgstr "Każdy statek płynący na zachód staje przy tej samej plaży na Krecie i nikt mu tam niczego nie sprzedaje."
 
 #: data/campaigns.ron
-msgid "Oil from one side of the sea and tin from the other change hands on the beach, and a little of each stays here. Somebody has left a cup for the three stones."
-msgstr "Oliwa z jednego krańca morza i cyna z drugiego zmieniają na plaży właściciela, a po trochu jednej i drugiej zostaje tutaj. Ktoś postawił kubek przed trzema kamieniami."
+msgid "Oil from one side of the sea and tin from the other change hands on the beach, and a little of each stays here. Somebody has left a cup of wine before the three stones in the temple."
+msgstr "Oliwa z jednego krańca morza i cyna z drugiego zmieniają na plaży właściciela, a po trochu jednej i drugiej zostaje tutaj. Ktoś postawił kubek wina przed trzema kamieniami w świątyni."
 
 #: data/campaigns.ron
 msgid "Myriandos"
@@ -997,8 +997,8 @@ msgid "Small harbours at the end of long roads. There is never enough land, or w
 msgstr "Małe porty na końcu długich dróg. Zawsze brakuje ziemi, wody albo czasu, zanim zza przylądka wyłoni się następny żagiel, a nie każdy żagiel należy do przyjaciela."
 
 #: data/campaigns.ron
-msgid "From Sardinia to the ocean there is no coast without a Phoenician harbour. The west is ours to lose."
-msgstr "Od Sardynii po ocean nie ma brzegu bez fenickiego portu. Zachód jest nasz, chyba że sami go stracimy."
+msgid "From Sardinia to the ocean there is no coast without a Phoenician harbour. The west is ours, as long as we can hold it."
+msgstr "Od Sardynii po ocean nie ma brzegu bez fenickiego portu. Zachód jest nasz, póki umiemy go utrzymać."
 
 #: data/campaigns.ron
 msgid "Sulky"
@@ -1069,8 +1069,8 @@ msgid "Akko"
 msgstr "Akko"
 
 #: data/campaigns.ron
-msgid "Luli of Sidon has stopped paying Assyria. Hold Akko for him, or in spite of him."
-msgstr "Luli z Sydonu przestał płacić Asyrii. Utrzymaj Akko dla niego albo wbrew niemu."
+msgid "Luli of Sidon has stopped paying Assyria. A new Assyrian king will come to collect, and Akko must pay or fight."
+msgstr "Luli z Sydonu przestał płacić Asyrii. Nowy król Asyrii przyjdzie po swoje, a Akko musi zapłacić albo walczyć."
 
 #: data/campaigns.ron
 msgid "Sennacherib has put up a stone with the names of the cities he ruined. Akko is not on it."
@@ -1081,8 +1081,8 @@ msgid "Dor"
 msgstr "Dor"
 
 #: data/campaigns.ron
-msgid "The Lord of Kings gives Sidon the wheat lands of Sharon. Somebody has to plough them."
-msgstr "Pan Królów daje Sydonowi zbożne ziemie Szaronu. Ktoś musi je zaorać."
+msgid "The king of Persia gives Sidon the wheat lands of Sharon. Somebody has to plough them."
+msgstr "Król Persji daje Sydonowi żyzne ziemie Szaronu. Ktoś musi je zaorać."
 
 #: data/campaigns.ron
 msgid "Sidon eats the bread of Sharon. The Lord of Kings has had his barley, though not his victory. Nobody has asked for the land back."
@@ -1094,7 +1094,7 @@ msgstr "Trypolis"
 
 #: data/campaigns.ron
 msgid "Three cities sit in council at Tripolis, and the talk is of revolt."
-msgstr "W Trypolis radzą trzy miasta, a mowa jest o buncie."
+msgstr "W Trypolis radzą trzy miasta i coraz głośniej mówi się tam o buncie."
 
 #: data/campaigns.ron
 msgid "The council house has its roof, and the council has something to sit under while it quarrels. Artaxerxes has gone on to Egypt by another road."
@@ -1126,7 +1126,7 @@ msgstr "Trzy wojny z wrogiem, który traci floty i armie, a na wiosnę ma nowe. 
 
 #: data/campaigns.ron
 msgid "In truth Carthage burned for seventeen days. In your telling, it stands."
-msgstr "Naprawdę Kartagina płonęła siedemnaście dni. W twojej opowieści stoi."
+msgstr "W rzeczywistości Kartagina płonęła siedemnaście dni. W twojej opowieści stoi."
 
 #: data/campaigns.ron
 msgid "Lilybaeum"
@@ -1149,16 +1149,16 @@ msgid "Hasdrubal is building a city on five hills in Iberia. There is silver eno
 msgstr "Hazdrubal buduje w Iberii miasto na pięciu wzgórzach. Za nim leży dość srebra, by zapomnieć o Sycylii."
 
 #: data/campaigns.ron
-msgid "The Iberians have sworn, the silver is struck, and the palace fits. One morning the elephants are gone from their stables, and the road to the north is very wide."
-msgstr "Iberowie przysięgli, srebro jest wybite, a pałac pasuje jak ulał. Pewnego ranka stajnie słoni są puste, a droga na północ bardzo szeroka."
+msgid "The Iberians have sworn, the silver is struck, and Hasdrubal has his palace. One morning the elephants are gone from their stables. Hannibal has taken the road north, towards the Alps."
+msgstr "Iberowie przysięgli, srebro jest wybite, a Hazdrubal ma swój pałac. Pewnego ranka stajnie słoni są puste. Hannibal ruszył na północ, ku Alpom."
 
 #: data/campaigns.ron
 msgid "Hannibal sufet"
 msgstr "Sufet Hannibal"
 
 #: data/campaigns.ron
-msgid "The war is lost. Its general has been elected sufet, and he has asked to see the accounts."
-msgstr "Wojna przegrana. Jej wódz został wybrany sufetem i poprosił o księgi."
+msgid "The war is lost. Hannibal, who led it, has been elected sufet, the highest office in Carthage, and has asked to see the accounts."
+msgstr "Wojna przegrana. Jej wódz Hannibal objął najwyższy urząd w Kartaginie, został sufetem, i poprosił o księgi rachunkowe."
 
 #: data/campaigns.ron
 msgid "Hannibal has offered Rome the whole debt at once. Rome has refused, and sent three envoys to ask what else he is planning. The olive trees are in flower."
@@ -1441,8 +1441,8 @@ msgid "Philip gave them pikes three times as long as a man. His son is showing t
 msgstr "Filip dał im piki trzy razy dłuższe od człowieka. Jego syn pokazuje światu, do czego służą."
 
 #: data/scenarios.ron
-msgid "The great palaces of the age before ours are ash, and the ships that burned them are gone. Gebal, which the Greeks will call Byblos, still stands on its headland, but half its houses are empty.\n\nEgypt no longer commands here. Its envoy Wenamun has just been made to wait twenty-nine days on the shore for his cedar, and to pay for it. A town that can say no to Pharaoh will need people. Bring them home: give them water, fish and a safe street."
-msgstr "Wielkie pałace poprzedniego wieku obróciły się w popiół, a okręty, które je spaliły, zniknęły. Gebal, które Grecy nazwą Byblos, wciąż stoi na swoim przylądku, ale połowa domów jest pusta.\n\nEgipt już tu nie rozkazuje. Jego poseł Wenamun musiał właśnie czekać na brzegu dwadzieścia dziewięć dni na swój cedr i za niego zapłacić. Miasto, które umie odmówić faraonowi, potrzebuje ludzi. Sprowadź ich do domu: daj im wodę, ryby i bezpieczną ulicę."
+msgid "The great palaces of the age before ours are ash, and the raiders from the sea who burned them are gone. Gebal, which the Greeks will call Byblos, still stands on its headland, but half its houses are empty.\n\nEgypt no longer commands here. For more than a thousand years Gebal has sold Egypt the cedar of Lebanon. Lately Pharaoh's envoy Wenamun came for more, with little silver. Gebal kept him waiting on the shore for twenty-nine days, and then made him pay. A town that can say no to Pharaoh will need people. Bring them home: give them water, fish and a safe street."
+msgstr "Wielkie pałace minionej epoki obróciły się w popiół, a morscy najeźdźcy, którzy je spalili, zniknęli. Gebal, które Grecy nazwą Byblos, wciąż stoi na swoim przylądku, ale połowa domów jest pusta.\n\nEgipt już tu nie rozkazuje. Od ponad tysiąca lat Gebal sprzedaje Egiptowi cedr z Libanu. Niedawno poseł faraona, Wenamun, przypłynął po następny, a srebra miał niewiele. Gebal kazało mu czekać na brzegu dwadzieścia dziewięć dni, a potem zapłacić. Miasto, które umie odmówić faraonowi, potrzebuje ludzi. Sprowadź ich do domu: daj im wodę, ryby i bezpieczną ulicę."
 
 #: data/scenarios.ron
 msgid "Lay a street. Choose the road tool and drag from the coast road towards the sea."
@@ -1469,8 +1469,8 @@ msgid "Build a bazaar. Its buyer fetches food from the granary, and its seller w
 msgstr "Zbuduj bazar. Zaopatrzeniowiec przywozi żywność ze spichlerza, a przekupka roznosi ją po ulicach."
 
 #: data/scenarios.ron
-msgid "Add a watch-post and a mason's yard, before fire or a cracked beam finds you out."
-msgstr "Dodaj strażnicę i dwór murarza, zanim dosięgnie cię ogień albo pęknięta belka."
+msgid "Add a watch-post against fire, and a mason's yard to keep houses from falling down."
+msgstr "Dodaj strażnicę, która chroni przed ogniem, i dwór murarza, żeby domy się nie waliły."
 
 #: data/scenarios.ron
 msgid "Put a shrine among the houses. Click any house to read what it still wants."
@@ -1485,8 +1485,8 @@ msgid "Mudbrick cabins or better"
 msgstr "Co najmniej lepianki"
 
 #: data/scenarios.ron
-msgid "Tyre is rising. Its king has made you soken, his governor, of a bare headland and a good bay to the north. Sarepta has clay in its hills and fish at its door.\n\nHouse the settlers, feed them, give them water and keep them safe. Then build the potters' town the king was promised, with kilns whose jars will carry Phoenician oil and wine to every shore. A dock will bring merchants from April to October."
-msgstr "Tyr rośnie w siłę. Jego król uczynił cię sokenem, namiestnikiem nagiego przylądka i dobrej zatoki na północy. Sarepta ma glinę we wzgórzach i ryby u progu.\n\nDaj osadnikom domy, jedzenie i wodę i zadbaj o ich bezpieczeństwo. Potem zbuduj obiecane królowi miasto garncarzy, którego dzbany poniosą fenicką oliwę i wino na każdy brzeg. Przystań sprowadzi kupców od kwietnia do października."
+msgid "Tyre is rising. Its king has made you soken, his governor, of a bare headland and a good bay to the north. Sarepta has good clay in its soil, and plenty of fish close to the shore.\n\nHouse the settlers, feed them, give them water and keep them safe. Then build the potters' town the king was promised, with kilns whose jars will carry Phoenician oil and wine to every shore. A dock will bring merchants from April to October."
+msgstr "Tyr rośnie w siłę. Jego król uczynił cię sokenem, namiestnikiem nagiego przylądka i dobrej zatoki na północy. W ziemi Sarepty nie brakuje dobrej gliny, a tuż przy brzegu pełno jest ryb.\n\nDaj osadnikom domy, jedzenie i wodę i zadbaj o ich bezpieczeństwo. Potem zbuduj obiecane królowi miasto garncarzy, którego dzbany poniosą fenicką oliwę i wino na każdy brzeg. Przystań sprowadzi kupców od kwietnia do października."
 
 #: data/scenarios.ron
 msgid "Start as at Gebal: a street, house plots, wells and food."
@@ -1521,8 +1521,8 @@ msgid "Shekels in the treasury"
 msgstr "Szekle w skarbcu"
 
 #: data/scenarios.ron
-msgid "Hiram is king in Tyre. He has filled in the shallows between the reefs, so that there is one island now, half a mile out, with a harbour to the north for Sidon's ships and one to the south for Egypt's.\n\nA quarter of the houses are built, and their people already watch you from the doors. There is room here for more houses, workshops and gods, but not for fields. Tyre does not grow its bread, it buys it. In the hills behind the coast a new king is building a temple in Jerusalem. He has grain and oil, and no timber and no craftsmen. We have both.\n\nSell him what he needs, open the sea roads, and raise a temple to Melqart that sailors can see before they see the land."
-msgstr "W Tyrze panuje Hiram. Zasypał płycizny między rafami, więc jest teraz jedna wyspa, pół mili od brzegu, z portem od północy dla statków z Sydonu i drugim od południa dla egipskich.\n\nCzwarta część domów już stoi, a ich mieszkańcy przyglądają ci się z progów. Jest tu miejsce na kolejne domy, warsztaty i bogów, ale nie na pola. Tyr nie sieje swojego chleba, tylko go kupuje. Na wzgórzach za wybrzeżem nowy król wznosi świątynię w Jerozolimie. Ma zboże i oliwę, a nie ma drewna ani rzemieślników. My mamy jedno i drugie.\n\nSprzedaj mu, czego potrzebuje, otwórz szlaki morskie i wznieś Melkartowi świątynię, którą żeglarze zobaczą, zanim zobaczą ląd."
+msgid "Hiram is king in Tyre. He has filled in the shallows between the reefs, so that there is one island now, half a mile out, with a harbour to the north for Sidon's ships and one to the south for Egypt's.\n\nA quarter of the houses are built, and their people already watch you from the doors. There is room here for more houses, workshops and temples, but not for fields. Tyre does not grow its bread, it buys it. In the hills behind the coast a new king is building a temple in Jerusalem. He has grain and oil, and no timber and no craftsmen. We have both.\n\nSell him what he needs, open the sea roads, and raise a temple to Melqart, the god of Tyre and of its sailors, that ships can see before they see the land."
+msgstr "W Tyrze panuje Hiram. Zasypał płycizny między rafami, więc jest teraz jedna wyspa, pół mili od brzegu, z portem od północy dla statków z Sydonu i drugim od południa dla egipskich.\n\nCzwarta część domów już stoi, a ich mieszkańcy przyglądają ci się z progów. Jest tu miejsce na kolejne domy, warsztaty i świątynie, ale nie na pola. Tyr nie sieje swojego chleba, tylko go kupuje. Na wzgórzach za wybrzeżem nowy król wznosi świątynię w Jerozolimie. Ma zboże i oliwę, a nie ma drewna ani rzemieślników. My mamy jedno i drugie.\n\nSprzedaj mu, czego potrzebuje, otwórz szlaki morskie i wznieś świątynię Melkartowi, bogu Tyru i jego żeglarzy, tak wielką, by ze statków było ją widać wcześniej niż ląd."
 
 #: data/scenarios.ron
 msgid "Solomon of Israel"
@@ -1533,8 +1533,8 @@ msgid "Five loads of timber, brought down to the sea and floated in rafts to a p
 msgstr "Pięć ładunków drewna, spuszczonych nad morze i spławionych tratwami tam, gdzie wskaże."
 
 #: data/scenarios.ron
-msgid "Four loads of cloth for the hangings, and a man who understands purple."
-msgstr "Cztery ładunki tkanin na zasłony i człowiek, który zna się na purpurze."
+msgid "Four loads of cloth for the curtains of his temple, and a craftsman who understands purple."
+msgstr "Cztery ładunki tkanin na zasłony do jego świątyni i rzemieślnik, który zna się na purpurze."
 
 #: data/scenarios.ron
 msgid "People live here already. Click their houses and see what they lack, then make room for more. The mainland has better soil: two ferry landings, one on each shore, make a crossing."
@@ -1561,8 +1561,8 @@ msgid "A temple"
 msgstr "Świątynia"
 
 #: data/scenarios.ron
-msgid "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAshurnasirpal of Assyria has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and \"Arwad, which is in the midst of the sea\". He will send for it again. Pay him, and he stays on the shore."
-msgstr "Skalna wyspa dwie mile od brzegu. Ziemi tu mało, a wody jeszcze mniej: co Arwad ma wypić, musi spaść z nieba i dać się zatrzymać.\n\nAszurnasirpal z Asyrii doszedł do Wielkiego Morza i obmył w nim swój oręż. Pisze, że odebrał trybut od Tyru, Sydonu, Gebal i „Arwadu, który leży pośród morza”. Przyśle po niego znowu. Zapłać, a zostanie na brzegu."
+msgid "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAssyria, the kingdom on the Tigris, has the strongest army in the world. Its king Ashurnasirpal has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and \"Arwad, which is in the midst of the sea\". He will ask for it again. Pay him, and his army will stay on the mainland."
+msgstr "Skalna wyspa dwie mile od brzegu. Ziemi tu mało, a wody jeszcze mniej: wszystko, co Arwad pije, musi spaść z nieba i trafić do cystern.\n\nAsyria, królestwo nad Tygrysem, ma najsilniejsze wojsko na świecie. Jej król Aszurnasirpal doszedł do Wielkiego Morza i obmył w nim swój oręż. Pisze, że odebrał trybut od Tyru, Sydonu, Gebal i „Arwadu, który leży pośród morza”. Zażąda go znowu. Zapłać, a jego wojsko zostanie na stałym lądzie."
 
 #: data/scenarios.ron
 msgid "Ashurnasirpal of Assyria"
@@ -1581,8 +1581,8 @@ msgid "Shalmaneser of Assyria"
 msgstr "Salmanasar z Asyrii"
 
 #: data/scenarios.ron
-msgid "A new king, and the same road to the sea."
-msgstr "Nowy król i ta sama droga nad morze."
+msgid "Twelve loads. The king is new, but he takes the same road to the sea as the old one."
+msgstr "Dwanaście ładunków. Król jest nowy, ale nad morze prowadzi go ta sama droga co poprzedniego."
 
 #: data/scenarios.ron
 msgid "Courtyard houses or better"
@@ -1594,7 +1594,7 @@ msgstr "Łaska"
 
 #: data/scenarios.ron
 msgid "Copper made Cyprus rich before the palaces fell, and ships of Tyre have been calling at its harbours again. Now the king wants more than a mooring: a colony, with its own workshops, and a temple built over the ruins of an older one.\n\nThere is copper in the red hills, which shows green on the rock, and the plain behind the town is good olive country. Dig, press the oil, fill the jars, and pay the mother city what she asks. Not everyone on the island is glad to see you: keep silver for the hill chiefs, or a company of archers. A colony that sends nothing home is soon forgotten."
-msgstr "Miedź wzbogaciła Cypr, zanim upadły pałace, a dziś statki Tyru znów zawijają do jego portów. Król chce teraz czegoś więcej niż przystani: kolonii z własnymi warsztatami i świątyni na ruinach starszej.\n\nCzerwone wzgórza kryją miedź, widać ją zielenią na skale, a równina za miastem to dobra ziemia pod oliwki. Kop, tłocz oliwę, napełniaj dzbany i dawaj miastu-matce to, o co prosi. Nie każdy na wyspie cieszy się z twojego przybycia: miej srebro dla wodzów wzgórz albo kompanię łuczników. O kolonii, która nic nie przysyła, szybko się zapomina."
+msgstr "Miedź wzbogaciła Cypr, zanim upadły pałace, a dziś statki Tyru znów zawijają do jego portów. Król chce teraz czegoś więcej niż przystani: kolonii z własnymi warsztatami i świątyni na ruinach starszej.\n\nCzerwone wzgórza kryją miedź, którą zdradza zielony nalot na skale, a równina za miastem to dobra ziemia pod oliwki. Kop, tłocz oliwę, napełniaj dzbany i dawaj miastu-matce to, o co prosi. Nie każdy na wyspie cieszy się z twojego przybycia: miej srebro dla wodzów wzgórz albo kompanię łuczników. O kolonii, która nic nie przysyła, szybko się zapomina."
 
 #: data/scenarios.ron
 msgid "The king of Tyre"
@@ -1605,8 +1605,8 @@ msgid "Five loads of oil for the temple lamps of Melqart. The king will pay."
 msgstr "Pięć ładunków oliwy do lamp w świątyni Melkarta. Król zapłaci."
 
 #: data/scenarios.ron
-msgid "Eight loads of oil, for the feast of the god's awakening."
-msgstr "Osiem ładunków oliwy na święto przebudzenia boga."
+msgid "Eight loads of oil, for the spring feast at which Melqart rises from the dead."
+msgstr "Osiem ładunków oliwy na wiosenne święto, w które Melkart powstaje z martwych."
 
 #: data/scenarios.ron
 msgid "The people of Tyre"
@@ -1673,8 +1673,8 @@ msgid "The city's mood"
 msgstr "Nastrój miasta"
 
 #: data/scenarios.ron
-msgid "Sail to the end of the sea, between the two rocks, and on into the ocean. There, on islands so narrow that you can hear the surf from both shores, stands Gadir, the walled place. An oracle sent the first ships here. The third voyage found the spot.\n\nThe people of Tarshish across the bay dig silver, and think little of it. They will give a great deal of it for oil, for wine jars, for cloth. Old sailors say that the first merchants took home so much that they cast new anchors out of it.\n\nBuild the silver house, send the ingots home, and set up two pillars for Melqart, here where his road ends."
-msgstr "Płyń na kraniec morza, między dwiema skałami, i dalej na ocean. Tam, na wyspach tak wąskich, że słychać fale z obu brzegów, stoi Gadir, miejsce otoczone murem. Pierwsze statki przysłała tu wyrocznia. Dopiero trzecia wyprawa znalazła właściwe miejsce.\n\nLudzie z Tarszisz po drugiej stronie zatoki kopią srebro i niewiele o nie dbają. Dadzą go mnóstwo za oliwę, za dzbany, za tkaniny. Starzy żeglarze mówią, że pierwsi kupcy zabrali go tyle, że odlali sobie z niego nowe kotwice.\n\nZbuduj dom srebra, odsyłaj sztaby do ojczyzny i postaw Melkartowi dwa słupy, tu, gdzie kończy się jego droga."
+msgid "Sail to the end of the sea, between the two rocks that we call the pillars of Melqart, and on into the ocean. There, on islands so narrow that you can hear the surf from both shores, stands Gadir, the walled place. An oracle sent the first ships here. Two voyages missed the place, and the third found it.\n\nAcross the bay lies Tarshish, in the south of Iberia. Its people dig silver, and think little of it. They will give a great deal of it for oil, for wine jars, for cloth. Old sailors say that the first merchants took home so much that they cast new anchors out of it.\n\nBuild a mint, send silver home, and set up two pillars for Melqart, here where his road ends."
+msgstr "Płyń na kraniec morza, między dwiema skałami, które nazywamy słupami Melkarta, i dalej na ocean. Tam, na wyspach tak wąskich, że słychać fale z obu brzegów, stoi Gadir, miejsce otoczone murem. Pierwsze statki przysłała tu wyrocznia. Dwie wyprawy chybiły, dopiero trzecia znalazła właściwe miejsce.\n\nPo drugiej stronie zatoki, na południu Iberii, leży Tarszisz. Tamtejsi ludzie kopią srebro i niezbyt je cenią. Dadzą go mnóstwo za oliwę, za dzbany, za tkaniny. Starzy żeglarze mówią, że pierwsi kupcy zabrali go tyle, że odlali sobie z niego nowe kotwice.\n\nZbuduj mennicę, odsyłaj srebro do ojczyzny i postaw Melkartowi dwa słupy, tu, gdzie kończy się jego droga."
 
 #: data/scenarios.ron
 msgid "The temple of Melqart in Tyre"
@@ -1682,7 +1682,7 @@ msgstr "Świątynia Melkarta w Tyrze"
 
 #: data/scenarios.ron
 msgid "Four loads of ore for the god of the mother city. A tenth is his by right."
-msgstr "Cztery ładunki rudy dla boga miasta-matki. Dziesięcina należy mu się z prawa."
+msgstr "Cztery ładunki rudy dla boga miasta-matki. Należy mu się dziesięcina."
 
 #: data/scenarios.ron
 msgid "Six loads. Assyria has raised the tribute, and even gods must pay."
@@ -1725,8 +1725,8 @@ msgid "This time they have ships, taken from Sidon, and rowers who know the reef
 msgstr "Tym razem mają statki zabrane Sydonowi i wioślarzy, którzy znają rafę."
 
 #: data/scenarios.ron
-msgid "Every head was made bald, says a prophet, and every shoulder rubbed raw. They mean to end it."
-msgstr "Każda głowa wyłysiała, mówi prorok, i każde ramię otarte do krwi. Chcą z tym skończyć."
+msgid "They have worn helmets and hauled stones for years. Every head is bald, says a prophet, and every shoulder rubbed raw. They mean to end it."
+msgstr "Od lat noszą hełmy i dźwigają kamienie. Każda głowa wyłysiała, mówi prorok, a każde ramię jest otarte do krwi. Chcą to wreszcie zakończyć."
 
 #: data/scenarios.ron
 msgid "The town stands, but it cannot defend itself. Find it work and something to sell while the sea is quiet."
@@ -1745,8 +1745,8 @@ msgid "Attacks beaten off"
 msgstr "Odparte ataki"
 
 #: data/scenarios.ron
-msgid "More than a hundred and twenty years have passed since the siege of Tyre. Assyria has fallen, Babylon has fallen, and the Great King of Persia rules from the Indus to the Nile. He rules the sea through Phoenician ships, and of all the kings who sail for him, the one he likes best is the king of Sidon.\n\nThe house of Eshmunazar has always built for the gods. Now you are to raise a terrace by the springs outside the city, and on it a great temple for Eshmun, the healer. And the king has seen the little silver owls of the Greeks. Buy ore from Tarshish and strike a coin of your own, with a galley on it. Within a few years no harbour will ask whose it is.\n\nThe Great King expects his tribute every spring. His enemies are yours too: Athens is at war with him, and her fleet is off Cyprus. Galleys may hold it off. So may gifts."
-msgstr "Od oblężenia Tyru minęło ponad sto dwadzieścia lat. Upadła Asyria, upadł Babilon, a Wielki Król Persji włada od Indusu po Nil. Na morzu rządzi dzięki fenickim okrętom, a spośród królów, którzy dla niego pływają, najbardziej lubi króla Sydonu.\n\nRód Eszmunazara zawsze budował dla bogów. Teraz ty masz wznieść taras przy źródłach za miastem, a na nim wielką świątynię Eszmuna uzdrowiciela. Król widział też małe srebrne sowy Greków. Kup rudę w Tarszisz i bij własną monetę, z galerą. Za kilka lat żaden port nie zapyta, czyja to moneta.\n\nWielki Król co wiosnę czeka na trybut. Jego wrogowie są i twoimi: Ateny prowadzą z nim wojnę, a ich flota krąży koło Cypru. Mogą ją powstrzymać galery. Mogą i dary."
+msgid "More than a hundred and twenty years have passed since the siege of Tyre. Assyria has fallen, Babylon has fallen, and the Great King of Persia rules from the Indus to the Nile. He rules the sea through Phoenician ships, and of all the kings who sail for him, the one he likes best is the king of Sidon.\n\nThe house of Eshmunazar has always built for the gods. Now you are to raise a terrace by the springs outside the city, and on it a great temple for Eshmun, the healer. And the king has seen the little silver coins of Athens, with an owl on them. Buy ore from Tarshish and strike a coin of your own, with a galley on it. Within a few years no harbour will ask whose it is.\n\nThe Great King expects his tribute every spring. His enemies are yours too: Athens is at war with him, and her fleet is off Cyprus. Galleys may hold it off. So may gifts."
+msgstr "Od oblężenia Tyru minęło ponad sto dwadzieścia lat. Upadła Asyria, upadł Babilon, a Wielki Król Persji włada od Indusu po Nil. Na morzu rządzi dzięki fenickim okrętom, a spośród królów, którzy dla niego pływają, najbardziej lubi króla Sydonu.\n\nRód Eszmunazara zawsze budował dla bogów. Teraz ty masz wznieść taras przy źródłach za miastem, a na nim wielką świątynię Eszmuna uzdrowiciela. Król widział też małe srebrne monety Aten, z sową. Kup rudę w Tarszisz i bij własną monetę, z galerą. Za kilka lat żaden port nie zapyta, czyja to moneta.\n\nWielki Król co wiosnę czeka na trybut. Jego wrogowie są i twoimi: Ateny prowadzą z nim wojnę, a ich flota krąży koło Cypru. Mogą ją powstrzymać galery. Mogą i dary."
 
 #: data/scenarios.ron
 msgid "The Great King"
@@ -1774,7 +1774,7 @@ msgstr "Zbiegowie z floty"
 
 #: data/scenarios.ron
 msgid "Unpaid oarsmen and marines, camped above the coast road. They want their wages from somebody."
-msgstr "Nieopłaceni wioślarze i żołnierze, obozem nad nadmorską drogą. Od kogoś chcą dostać swój żołd."
+msgstr "Wioślarze i żołnierze, którym nie zapłacono. Rozbili obóz nad nadmorską drogą i od kogoś chcą dostać swój żołd."
 
 #: data/scenarios.ron
 msgid "The old quarter is yours. Look at what its houses lack, and what it could sell."
@@ -1801,8 +1801,8 @@ msgid "The great temple of Eshmun"
 msgstr "Wielka świątynia Eszmuna"
 
 #: data/scenarios.ron
-msgid "Tyre has fallen to a young man from Macedon, who built a road through the sea to reach it. The daughter is the great city now, and nobody is left to send her help.\n\nFor a hundred and seventy years we have fought the Greeks for Sicily. We had Syracuse shut up behind its walls when its tyrant Agathocles did what no one had thought of. He slipped out of the harbour, landed in Africa, and burned his ships behind him. He camps at Tunis. The Libyans are changing sides.\n\nBeat him on the shore. Bring the Libyans back. Then build a harbour worthy of the fleet that rules this sea, and let there be peace."
-msgstr "Tyr padł przed młodzieńcem z Macedonii, który zbudował drogę przez morze, żeby się do niego dostać. Teraz wielkim miastem jest córka i nie ma już kto przysłać jej pomocy.\n\nOd stu siedemdziesięciu lat walczymy z Grekami o Sycylię. Zamknęliśmy Syrakuzy w ich murach, a wtedy ich tyran Agatokles zrobił coś, co nikomu nie przyszło do głowy. Wymknął się z portu, wylądował w Afryce i spalił za sobą statki. Obozuje pod Tunisem. Libijczycy przechodzą na jego stronę.\n\nPobij go na brzegu. Odzyskaj Libijczyków. Potem zbuduj port godny floty, która rządzi tym morzem, i niech nastanie pokój."
+msgid "Tyre has fallen to a young man from Macedon, who built a road through the sea to reach it. Its daughter Carthage is the great city now, and has no mother city left to send her help.\n\nFor a hundred and seventy years we have fought the Greeks for Sicily. We had Syracuse shut up behind its walls when its tyrant Agathocles did what no one had thought of. He slipped out of the harbour, landed in Africa, and burned his ships behind him. He camps at Tunis. The Libyans are changing sides.\n\nBeat him on the shore. Bring the Libyans back. Then build a harbour worthy of the fleet that rules this sea, and let there be peace."
+msgstr "Tyr padł przed młodzieńcem z Macedonii, który zbudował drogę przez morze, żeby się do niego dostać. Teraz wielkim miastem jest jego córka Kartagina, a miasto-matka nie przyśle jej już pomocy.\n\nOd stu siedemdziesięciu lat walczymy z Grekami o Sycylię. Zamknęliśmy Syrakuzy w ich murach, a wtedy ich tyran Agatokles zrobił coś, co nikomu nie przyszło do głowy. Wymknął się z portu, wylądował w Afryce i spalił za sobą statki. Obozuje pod Tunisem. Libijczycy przechodzą na jego stronę.\n\nPobij go na brzegu. Odzyskaj Libijczyków. Potem zbuduj port godny floty, która rządzi tym morzem, i niech nastanie pokój."
 
 #: data/scenarios.ron
 msgid "Agathocles of Syracuse"
@@ -1869,8 +1869,8 @@ msgid "A temple of Baal Shamem"
 msgstr "Świątynia Baala Szamema"
 
 #: data/scenarios.ron
-msgid "They call it Kalliste, the Fairest. It was round once. Then the mountain in the middle blew itself into the sky, and the sea rushed in where it had been. What is left is a ring of black and red cliffs, and a bay so deep that no anchor finds the bottom.\n\nKadmos has asked the fishermen about a white bull. They have seen none. But he likes the place, or he is tired, and he is leaving his kinsman Membliaros here with some of the ships.\n\nVines love the ash. Water does not. There is one spring worth the name, and some winters it does not rain at all."
-msgstr "Zwą ją Kalliste, Najpiękniejsza. Kiedyś była okrągła. Potem góra pośrodku wyleciała w niebo, a w jej miejsce wdarło się morze. Został krąg czarnych i czerwonych urwisk oraz zatoka tak głęboka, że żadna kotwica nie sięga dna.\n\nKadmos pytał rybaków o białego byka. Żadnego nie widzieli. Ale miejsce mu się podoba, a może jest po prostu zmęczony, i zostawia tu krewnego, Membliarosa, z częścią statków.\n\nWinorośl kocha popiół. Woda nie. Jest jedno źródło warte tej nazwy, a bywają zimy bez kropli deszczu."
+msgid "They call it Kalliste, the Fairest. Later it will be called Thera. It was round once. Then the mountain in the middle blew itself into the sky, and the sea rushed in where it had been. What is left is a ring of black and red cliffs, and a bay so deep that no anchor finds the bottom.\n\nKadmos has asked the fishermen about a white bull. They have seen none. But he likes the place, or he is tired, and he is leaving his kinsman Membliaros here with some of the ships.\n\nVines love the ash, but water runs straight through it. There is one spring worth the name, and some winters it does not rain at all."
+msgstr "Zwą ją Kalliste, Najpiękniejsza. Później będą mówić: Thera. Kiedyś była okrągła. Potem góra pośrodku wyleciała w niebo, a w jej miejsce wdarło się morze. Został krąg czarnych i czerwonych urwisk oraz zatoka tak głęboka, że żadna kotwica nie sięga dna.\n\nKadmos pytał rybaków o białego byka. Żadnego nie widzieli. Ale miejsce mu się podoba, a może jest po prostu zmęczony, i zostawia tu krewnego, Membliarosa, z częścią statków.\n\nWinorośl kocha popiół, ale woda przez niego ucieka. Jest jedno źródło warte tej nazwy, a bywają zimy bez kropli deszczu."
 
 #: data/scenarios.ron
 msgid "Six loads of jars for water. He is sailing north, where the islands are fewer."
@@ -1881,8 +1881,8 @@ msgid "Five loads of oil for the palace. They have heard you ask about Europa, a
 msgstr "Pięć ładunków oliwy dla pałacu. Słyszeli, że pytasz o Europę, i żałują, że nie mogą pomóc."
 
 #: data/scenarios.ron
-msgid "North, and north again, until the pines come down to the water. There is no bull here, and no girl. But Kadmos's nephew Thasos picked up a stone on the eastern ridge, and it was heavier than a stone should be.\n\nThe whole mountain is being turned upside down, a visitor will write eight hundred years from now, in the search for metal. Be the first to turn it.\n\nMelqart must have his share: a great temple, for a god who also went a long way from home. And watch the coast across the strait. The Thracians think the mines are theirs."
-msgstr "Na północ i jeszcze dalej na północ, aż sosny schodzą do samej wody. Nie ma tu byka ani dziewczyny. Ale Tazos, bratanek Kadmosa, podniósł na wschodnim grzbiecie kamień, a był on cięższy, niż kamień być powinien.\n\nCałą górę przewrócono do góry nogami w poszukiwaniu kruszcu, napisze za osiemset lat pewien podróżny. Zacznij ją przewracać.\n\nMelkart musi dostać swoją część: wielką świątynię dla boga, który też zawędrował daleko od domu. I patrz na brzeg za cieśniną. Trakowie uważają kopalnie za swoje."
+msgid "North, and north again, until the pines come down to the water. There is no bull here, and no Europa. But Kadmos's nephew Thasos picked up a stone on the eastern ridge, and it was heavier than a stone should be.\n\nMore than eight hundred years from now the Greek traveller Herodotus will come here and write of a great mountain turned upside down in the search for metal. Be the first to dig.\n\nMelqart must have his share: a great temple, for a god who also went a long way from home. And watch the coast across the strait. The Thracians think the mines are theirs."
+msgstr "Na północ i jeszcze dalej na północ, aż sosny schodzą do samej wody. Nie ma tu ani byka, ani Europy. Ale Tazos, bratanek Kadmosa, podniósł na wschodnim grzbiecie kamień, a był on cięższy, niż kamień być powinien.\n\nZa ponad osiemset lat przyjedzie tu grecki podróżnik Herodot i napisze o wielkiej górze, całej zrytej w poszukiwaniu kruszcu. Zacznij kopać.\n\nMelkart musi dostać swoją część: wielką świątynię dla boga, który też zawędrował daleko od domu. I patrz na brzeg za cieśniną. Trakowie uważają kopalnie za swoje."
 
 #: data/scenarios.ron
 msgid "King Agenor of Tyre"
@@ -1905,8 +1905,8 @@ msgid "More boats this time. Somebody told them about the temple."
 msgstr "Tym razem łodzi jest więcej. Ktoś im powiedział o świątyni."
 
 #: data/scenarios.ron
-msgid "Kadmos went to Delphi and asked where his sister was. The oracle told him to stop looking. He should follow a cow with a white moon on each side, and build where she lay down.\n\nShe lay down here. He sent his men for water, and a dragon that lived by the spring killed them. He killed the dragon. A goddess told him to sow its teeth, and up out of the furrow came soldiers in bronze, spear points first. He threw a stone among them, and they fought each other until five were left. Those five are your first citizens. The others have brothers in the ground.\n\nBuild him a palace on the hill. Teach these people to write. And do not turn your back on a ploughed field."
-msgstr "Kadmos poszedł do Delf i spytał, gdzie jest siostra. Wyrocznia kazała mu przestać szukać. Miał iść za krową z białym księżycem na każdym boku i budować tam, gdzie się położy.\n\nPołożyła się tutaj. Posłał ludzi po wodę, a oni zginęli od smoka, który mieszkał przy źródle. Kadmos zabił smoka. Bogini kazała mu zasiać smocze zęby, a z bruzdy wyrośli wojownicy w brązie, najpierw groty włóczni. Rzucił między nich kamień i bili się ze sobą, aż zostało pięciu. Tych pięciu to twoi pierwsi obywatele. Pozostali mają braci w ziemi.\n\nZbuduj mu pałac na wzgórzu. Naucz tych ludzi pisać. I nie odwracaj się plecami do zaoranego pola."
+msgid "Kadmos went to Delphi and asked where his sister was. The oracle told him to stop looking. He should follow a cow with a white moon on each side, and build where she lay down.\n\nShe lay down here. He sent his men for water, and a dragon that lived by the spring killed them. He killed the dragon. A goddess told him to sow its teeth, and up out of the furrow came soldiers in bronze, spear points first. He threw a stone among them, and they fought each other until five were left. Those five are your first citizens. But more of their kind are still in the ground.\n\nBuild him a palace on the hill. Teach these people to write. And do not turn your back on a ploughed field."
+msgstr "Kadmos poszedł do Delf i spytał, gdzie jest siostra. Wyrocznia kazała mu przestać szukać. Miał iść za krową z białym księżycem na każdym boku i budować tam, gdzie się położy.\n\nPołożyła się tutaj. Posłał ludzi po wodę, a oni zginęli od smoka, który mieszkał przy źródle. Kadmos zabił smoka. Bogini kazała mu zasiać smocze zęby, a z bruzdy wyrośli wojownicy w brązie, najpierw groty włóczni. Rzucił między nich kamień i bili się ze sobą, aż zostało pięciu. Tych pięciu to twoi pierwsi obywatele. Ale w ziemi wciąż tkwią ich bracia.\n\nZbuduj mu pałac na wzgórzu. Naucz tych ludzi pisać. I nie odwracaj się plecami do zaoranego pola."
 
 #: data/scenarios.ron
 msgid "The Sown Men"
@@ -1921,8 +1921,8 @@ msgid "It has rained on the field of Ares, and everything in it has grown."
 msgstr "Na pole Aresa spadł deszcz i wszystko, co w nim było, wyrosło."
 
 #: data/scenarios.ron
-msgid "The last of the teeth. Ares wants his dragon paid for."
-msgstr "Ostatnie zęby. Ares żąda zapłaty za smoka."
+msgid "The last of the teeth. The dragon belonged to Ares, and he wants it paid for."
+msgstr "Ostatnie zęby. Smok należał do Aresa, a ten żąda za niego zapłaty."
 
 #: data/scenarios.ron
 msgid "The strait in the north-east is the only way to the sea. Build the dock there early."
@@ -1945,8 +1945,8 @@ msgid "The palace of Kadmos"
 msgstr "Pałac Kadmosa"
 
 #: data/scenarios.ron
-msgid "You work for Arishat, an old merchant of Tyre. She taught you the trade with a box of bronze weights shaped like calves and lions, and with one rule: weigh honestly, and they will come back.\n\nShe has bought a beach on a small cape under Mount Carmel, and sends you to build a town on it. No king wanted the place and no enemy will come for it, because it stinks. The reef in front of it is full of murex, the shellfish that purple dye is made of. Nothing at sea is worth more by weight.\n\nLand murex, dye cloth with it, and sell the purple to your neighbours. But do not sell it at any price. What a harbour pays changes from year to year. When purple is cheap, keep it in the storehouse. When it is dear, sell."
-msgstr "Pracujesz dla Ariszat, starej kupcowej z Tyru. Uczyła cię handlu na skrzynce brązowych odważników w kształcie cieląt i lwów, a zasadę miała jedną: waż uczciwie, to wrócą.\n\nTeraz kupiła plażę na małym przylądku pod górą Karmel i posyła cię, żeby stanęło tam miasto. Żaden król nie chciał tego miejsca i żaden wróg po nie nie przyjdzie, bo tu cuchnie. Rafa przed plażą jest pełna szkarłatników, ślimaków, z których robi się purpurę. Żaden towar na morzu nie jest wart więcej na wagę.\n\nPoławiaj szkarłatniki, farbuj nimi sukno i sprzedawaj purpurę sąsiadom. Ale nie za każdą cenę. To, ile płacą w porcie, zmienia się z roku na rok. Kiedy purpura jest tania, trzymaj ją w magazynie. Kiedy drożeje, sprzedawaj."
+msgid "You work for Arishat, an old merchant of Tyre. She taught you the trade with a box of bronze weights shaped like calves and lions, and with one rule: weigh honestly, and they will come back.\n\nShe has bought a beach on a small cape under Mount Carmel, and sends you to build a town on it. No king wanted the place and no enemy will come for it, because it stinks. The reef in front of it is full of murex, the shellfish that purple dye is made of. It takes thousands of them to dye one robe, so nothing at sea is worth more by weight.\n\nLand murex, dye cloth with it, and sell the purple to your neighbours. But do not sell it at any price. What a harbour pays changes from year to year. When purple is cheap, keep it in the storehouse. When it is dear, sell."
+msgstr "Pracujesz dla Ariszat, starej kupcowej z Tyru. Uczyła cię handlu na skrzynce brązowych odważników w kształcie cieląt i lwów, a zasadę miała jedną: waż uczciwie, to wrócą.\n\nTeraz kupiła plażę na małym przylądku pod górą Karmel i posyła cię, żeby stanęło tam miasto. Żaden król nie chciał tego miejsca i żaden wróg po nie nie przyjdzie, bo tu cuchnie. Rafa przed plażą jest pełna szkarłatników, ślimaków, z których robi się purpurę. Na jedną szatę potrzeba ich tysięcy, więc żaden towar na morzu nie jest wart więcej na wagę.\n\nPoławiaj szkarłatniki, farbuj nimi sukno i sprzedawaj purpurę sąsiadom. Ale nie za każdą cenę. To, ile płacą w porcie, zmienia się z roku na rok. Kiedy purpura jest tania, trzymaj ją w magazynie. Kiedy drożeje, sprzedawaj."
 
 #: data/scenarios.ron
 msgid "The king of Israel"
@@ -2017,8 +2017,8 @@ msgid "The harvest has failed from Egypt to the islands."
 msgstr "Od Egiptu po wyspy zawiodły żniwa."
 
 #: data/scenarios.ron
-msgid "They have taken to wine in the west, and have nothing to pour it from."
-msgstr "Na zachodzie zasmakowali w winie, a nie mają go z czego nalewać."
+msgid "They have taken to wine in the west, and have no jars to keep it in."
+msgstr "Na zachodzie zasmakowali w winie, a nie mają dzbanów, żeby go trzymać."
 
 #: data/scenarios.ron
 msgid "Feed the town from the plain, and build a dock behind the reef."
@@ -2113,8 +2113,8 @@ msgid "Amasis has given the Greeks a harbour of their own in the Delta, and they
 msgstr "Amazis dał Grekom własny port w Delcie i wszyscy się na tę okazję stroją."
 
 #: data/scenarios.ron
-msgid "The river has risen to the doorsteps and gone down again at the right time. There is bread for everybody, and no price for it."
-msgstr "Rzeka podeszła pod progi i opadła w samą porę. Chleba starczy dla wszystkich i nikt nie chce za niego płacić."
+msgid "The river has risen to the doorsteps and gone down again at the right time. There is bread for everybody, and it costs next to nothing."
+msgstr "Rzeka podeszła pod progi i opadła w samą porę. Chleba starczy dla wszystkich i kosztuje tyle co nic."
 
 #: data/scenarios.ron
 msgid "The presses of the Levant stand still. The king of Babylon has called up the pressers."
@@ -2130,7 +2130,7 @@ msgstr "Statki płyną w górę rzeki do przystani handlowej. Sprzedawaj zboże 
 
 #: data/scenarios.ron
 msgid "Four hundred years after Memphis, Rome gives the orders at sea. To punish Rhodes, the great port of the Aegean, it has given the small island of Delos to Athens and forbidden anyone to charge a toll there. That was fifteen years ago. Now every merchant on the sea comes to Delos.\n\nThe family has come too. The merchants of Berytos were here before us, and now you are to govern the town that is growing round the harbour. One thing we leave alone: Delos has one of the greatest slave markets in the world, and the family has never bought or sold there.\n\nThe island itself is rock and wind. It grows almost no food, and has little wood and only a patch or two of clay. You will buy what the town needs and live by trade alone: many routes, ships of your own, and an eye on the prices."
-msgstr "Czterysta lat po Memfis na morzu rządzi Rzym. Żeby ukarać Rodos, wielki port Morza Egejskiego, oddał małą wyspę Delos Atenom i zakazał pobierać na niej cła. Było to piętnaście lat temu. Teraz na Delos przypływa każdy kupiec na morzu.\n\nPrzybył i nasz ród. Kupcy z Berytos byli tu przed nami, a teraz ty masz zarządzać miastem, które rośnie wokół portu. Jednego nie ruszamy: na Delos jest jeden z największych targów niewolników na świecie i nasz ród nigdy na nim nie kupował ani nie sprzedawał.\n\nSama wyspa to skały i wiatr. Prawie nic do jedzenia tu nie rośnie, drewna jest mało, a gliny ledwie skrawek czy dwa. To, czego miasto potrzebuje, trzeba kupić i żyć z samego handlu: z wielu szlaków, własnych statków i pilnowania cen."
+msgstr "Czterysta lat po Memfis na morzu rządzi Rzym. Żeby ukarać Rodos, wielki port Morza Egejskiego, oddał małą wyspę Delos Atenom i zakazał pobierać na niej cła. Było to piętnaście lat temu. Teraz zawijają na Delos kupcy z całego morza.\n\nPrzybył i nasz ród. Kupcy z Berytos byli tu przed nami, a teraz ty masz zarządzać miastem, które rośnie wokół portu. Jednego nie ruszamy: na Delos jest jeden z największych targów niewolników na świecie i nasz ród nigdy na nim nie kupował ani nie sprzedawał.\n\nSama wyspa to skały i wiatr. Prawie nic do jedzenia tu nie rośnie, drewna jest mało, a gliny ledwie skrawek czy dwa. To, czego miasto potrzebuje, trzeba kupić i żyć z samego handlu: z wielu szlaków, własnych statków i pilnowania cen."
 
 #: data/scenarios.ron
 msgid "A banker from Rome"
@@ -2141,8 +2141,8 @@ msgid "Two loads of purple. He lent the merchants of Berytos the money for their
 msgstr "Dwa ładunki purpury. Pożyczył kupcom z Berytos pieniądze na nowy dom i liczy na dobrą cenę."
 
 #: data/scenarios.ron
-msgid "The young men of Rome have seen the east, and want to wear it."
-msgstr "Rzymska młodzież zobaczyła wschód i chce go nosić."
+msgid "The young men of Rome have seen the east, and now want to dress like its kings."
+msgstr "Rzymska młodzież zobaczyła wschód i chce się teraz ubierać jak tamtejsi królowie."
 
 #: data/scenarios.ron
 msgid "Every olive tree in the Aegean has borne at once."
@@ -2173,8 +2173,8 @@ msgid "Build the shipyard. Goods in our own ships are bought cheaper and sold de
 msgstr "Zbuduj stocznię. Własnymi statkami kupuje się taniej i sprzedaje drożej."
 
 #: data/scenarios.ron
-msgid "King Mattan left Tyre to his two children. The people chose only one of them, a boy called Pygmalion. His sister Elissa married Acerbas, priest of Melqart, who was rich and careful, and buried his gold.\n\nLast week the king had Acerbas killed. He has dug up the priest's house, his garden and his grave. There is no gold.\n\nElissa smiles at her brother across the table and says she would like to move to the mainland for a while, for her health. She has asked you to govern the old town on the beach. It needs trade enough to explain a great deal of silver, and ships enough for a great many friends. The king sends a man every year to ask how things are. Pay him."
-msgstr "Król Mattan zostawił Tyr dwojgu dzieciom. Lud wybrał tylko jedno, chłopca imieniem Pigmalion. Jego siostra Elissa wyszła za Acerbasa, kapłana Melkarta, który był bogaty i ostrożny, więc zakopał swoje złoto.\n\nW zeszłym tygodniu król kazał Acerbasa zabić. Przekopał jego dom, ogród i grób. Złota nie ma.\n\nElissa uśmiecha się do brata nad stołem i mówi, że chętnie przeniosłaby się na jakiś czas na stały ląd, dla zdrowia. Prosi, by stare miasto na plaży trafiło w twoje ręce. Trzeba mu dość handlu, by wytłumaczyć mnóstwo srebra, i dość statków dla mnóstwa przyjaciół. Król co roku przysyła człowieka z pytaniem, co słychać. Zapłać mu."
+msgid "King Mattan left Tyre to his two children. The people chose only one of them, a boy called Pygmalion. His sister Elissa married Acerbas, priest of Melqart, who was rich and careful, and buried his gold.\n\nLast week the king had Acerbas killed. He has dug up the priest's house, his garden and his grave. There is no gold.\n\nElissa smiles at her brother across the table and says she would like to move to the mainland for a while, for her health. She has asked you to govern the old town on the beach. But she has the gold, and in truth she means to flee with it and all her friends. The town must trade enough that nobody wonders where the silver comes from, and build ships for everyone. The king sends a man every year to ask how things are. Pay him."
+msgstr "Król Mattan zostawił Tyr dwojgu dzieciom. Lud wybrał tylko jedno, chłopca imieniem Pigmalion. Jego siostra Elissa wyszła za Acerbasa, kapłana Melkarta, który był bogaty i ostrożny, więc zakopał swoje złoto.\n\nW zeszłym tygodniu król kazał Acerbasa zabić. Przekopał jego dom, ogród i grób. Złota nie ma.\n\nElissa uśmiecha się do brata nad stołem i mówi, że chętnie przeniosłaby się na jakiś czas na stały ląd, dla zdrowia. Prosi, by stare miasto na plaży trafiło w twoje ręce. Ale złoto ma ona i w rzeczywistości chce z nim uciec, razem ze wszystkimi przyjaciółmi. Miasto musi tyle handlować, żeby nikt nie pytał, skąd to srebro, i zbudować statki dla wszystkich. Król co roku przysyła człowieka z pytaniem, co słychać. Zapłać mu."
 
 #: data/scenarios.ron
 msgid "King Pygmalion"
@@ -2197,8 +2197,8 @@ msgid "Build a shipyard. It needs cedar, and each ship takes a while."
 msgstr "Zbuduj stocznię. Potrzebuje cedru, a każdy statek trochę trwa."
 
 #: data/scenarios.ron
-msgid "Elissa told her brother she was coming home, and asked him for servants to carry her things. At sea she had them throw heavy sacks over the side, crying out to her husband to take back his gold. The sacks were full of sand. The servants, who now could not go home either, decided to come along.\n\nHere at Paphos the high priest of the goddess has offered to sail with her, if his family may keep the priesthood for ever. Eighty girls are coming too, for a city needs more than senators.\n\nThey cannot sail before the ships are mended and the holds are full. Copper pays for bread. Build the lady Astarte a house worth remembering. Pygmalion may yet come to fetch his sister. His mother is trying to talk him out of it."
-msgstr "Elissa napisała bratu, że wraca do domu, i poprosiła o sługi do noszenia rzeczy. Na morzu kazała im wyrzucić za burtę ciężkie worki i wołała do męża, by zabrał swoje złoto. W workach był piasek. Słudzy, którzy też nie mieli już dokąd wracać, postanowili płynąć z nią.\n\nTu, w Pafos, arcykapłan bogini gotów jest wyruszyć z nią, jeśli jego ród na zawsze zachowa kapłaństwo. Płynie też osiemdziesiąt dziewcząt, bo miastu nie wystarczą sami senatorowie.\n\nNie odpłyną, póki statki nie będą naprawione, a ładownie pełne. Za chleb płaci miedź. Zbuduj pani Asztarte dom, który się pamięta. Pigmalion może jeszcze przypłynąć po siostrę. Matka próbuje mu to wyperswadować."
+msgid "Elissa told her brother she was coming home, and asked him for servants to carry her things. At sea she had them throw heavy sacks over the side, crying out to her dead husband to take back his gold. The sacks were full of sand, but the servants did not know it. They dared not go back to the king without the gold, and decided to come along.\n\nHere at Paphos the high priest of the goddess has offered to sail with her, if his family may keep the priesthood for ever. Eighty girls are coming too, for a city needs families, not only senators.\n\nThey cannot sail before the ships are mended and the holds are full. Copper from the hills will pay for bread. Build the lady Astarte a house worth remembering. Pygmalion may yet come to fetch his sister. His mother is trying to talk him out of it."
+msgstr "Elissa napisała bratu, że wraca do domu, i poprosiła o sługi do noszenia rzeczy. Na morzu kazała im wyrzucić za burtę ciężkie worki i wołała do zmarłego męża, by zabrał swoje złoto. W workach był piasek, ale słudzy o tym nie wiedzieli. Bali się wrócić do króla bez złota, więc postanowili płynąć z nią.\n\nTu, w Pafos, arcykapłan bogini gotów jest wyruszyć z nią, jeśli jego ród na zawsze zachowa kapłaństwo. Płynie też osiemdziesiąt dziewcząt, bo miasto potrzebuje rodzin, a nie samych senatorów.\n\nNie odpłyną, póki statki nie będą naprawione, a ładownie pełne. Chleb kupisz za miedź ze wzgórz. Zbuduj pani Asztarte dom, który zapadnie w pamięć. Pigmalion może jeszcze przypłynąć po siostrę. Matka próbuje mu to wyperswadować."
 
 #: data/scenarios.ron
 msgid "The priest of Paphos"
@@ -2233,7 +2233,7 @@ msgid "Temples of Astarte"
 msgstr "Świątynie Asztarte"
 
 #: data/scenarios.ron
-msgid "Utica means the old one, and it is proud of that. Ships from Tyre were wintering here when Pygmalion's grandfather was a child. Its people have come down to the beach with presents, because the last thing they expected from the sea was family.\n\nThey have advice as well. The Libyans are good neighbours if they are paid, the river is a bad one whatever you do, and nobody should build a city before learning how one is fed.\n\nGovern Utica for a few years. Make it rich, and make it friends. Everything Elissa will need for her own city she must earn here first."
+msgid "Utica means the old one, and it is proud of that. Ships from Tyre were wintering here when Pygmalion's grandfather was a child. Its people have come down to the beach with presents, because the last thing they expected from the sea was family.\n\nThey have advice as well. The Libyans are good neighbours if they are paid, the river is a bad one whatever you do, and nobody should build a city before learning how to feed one.\n\nGovern Utica for a few years. Make it rich, and make it friends. Everything Elissa will need for her own city she must earn here first."
 msgstr "Utyka znaczy: stara, i jest z tego dumna. Statki z Tyru zimowały tu, gdy dziadek Pigmaliona był dzieckiem. Mieszkańcy zeszli na plażę z podarkami, bo ostatnim, czego spodziewali się od morza, była rodzina.\n\nMają też rady. Libijczycy to dobrzy sąsiedzi, jeśli im płacić, rzeka to zły sąsiad, cokolwiek zrobisz, a nikt nie powinien zakładać miasta, zanim się nauczy, jak je wykarmić.\n\nRządź Utyką przez kilka lat. Zadbaj, by była bogata i miała przyjaciół. Wszystko, czego Elissa będzie potrzebować dla własnego miasta, musi najpierw zarobić tutaj."
 
 #: data/scenarios.ron
@@ -2257,8 +2257,8 @@ msgid "Not our Libyans, say our Libyans. They are standing well back."
 msgstr "To nie nasi Libijczycy, mówią nasi Libijczycy. Stoją dość daleko."
 
 #: data/scenarios.ron
-msgid "As much land as an oxhide will cover: that was the bargain. The Libyans laughed, and then they saw the knife. Cut thin enough, one hide goes all the way round a hill.\n\nThe first spade turned up the head of an ox, which means work. They moved the trench, and turned up the head of a horse, which means war. Elissa told them to dig there.\n\nNow King Iarbas has sent for ten of her elders. He will marry the queen, or he will burn the city. She has asked for time. She is building something high on the edge of the town, out of dry wood. She says it is for a sacrifice, to be free of the vow she made to Acerbas.\n\nBuild quickly. When she has climbed it, there will be nobody left to send for."
-msgstr "Tyle ziemi, ile okryje skóra wołu: taka była umowa. Libijczycy śmiali się, póki nie zobaczyli noża. Jedna skóra, pocięta dość cienko, opasze całe wzgórze.\n\nPierwsza łopata odkryła głowę wołu, a to znaczy pracę. Przesunęli rów i odkryli głowę konia, a to znaczy wojnę. Elissa kazała kopać tam.\n\nTeraz król Jarbas wezwał dziesięciu jej starszych. Albo ożeni się z królową, albo spali miasto. Poprosiła o czas. Na skraju miasta buduje coś wysokiego, z suchego drewna. Mówi, że to na ofiarę, by uwolnić się od przysięgi danej Acerbasowi.\n\nBuduj szybko. Gdy ona tam wejdzie, nie będzie już po kogo posyłać."
+msgid "As much land as an oxhide will cover: that was the bargain. The Libyans laughed, and then they saw the knife. Cut into one long, thin strip, a hide goes all the way round a hill.\n\nThe first spade turned up the head of an ox, an omen of hard labour. They moved the trench, and turned up the head of a horse, an omen of war. Elissa chose to build there.\n\nNow King Iarbas of the Libyans has sent for ten of her elders and told them his terms. Either he marries the queen, or he burns the city. She has asked for time. She is building something high on the edge of the town, out of dry wood. She says it is for a sacrifice, to be free of the vow she made to Acerbas.\n\nThose who know her have guessed that it is a pyre, and that it is for herself. Build quickly, for soon the city must stand without her."
+msgstr "Tyle ziemi, ile okryje skóra wołu: taka była umowa. Libijczycy śmiali się, póki nie zobaczyli noża. Skóra pocięta na jeden długi, cienki pasek opasze całe wzgórze.\n\nPierwsza łopata odkryła głowę wołu, a to wróży znój. Przesunęli rów i odkryli głowę konia, a to wróży wojnę. Elissa kazała budować właśnie tam.\n\nTeraz Jarbas, król Libijczyków, wezwał dziesięciu jej starszych i postawił warunek: albo ożeni się z królową, albo spali miasto. Poprosiła o czas. Na skraju miasta buduje coś wysokiego, z suchego drewna. Mówi, że to na ofiarę, by uwolnić się od przysięgi danej Acerbasowi.\n\nKto ją zna, ten zgadł, że to stos i że buduje go dla siebie. Buduj szybko, bo wkrótce miasto będzie musiało radzić sobie bez niej."
 
 #: data/scenarios.ron
 msgid "Iarbas, king of the Libyans"
@@ -2285,8 +2285,8 @@ msgid "Iarbas comes along the isthmus. Build a barracks near the road, and tower
 msgstr "Jarbas idzie przesmykiem. Zbuduj koszary blisko drogi, a obok wieże."
 
 #: data/scenarios.ron
-msgid "The people of this island have built in stone for a thousand years. There is a tower on every hill, and nobody will say what they are for. What they do know is where the ore is: grey and heavy, half lead and the rest silver, in the hills behind the lagoon.\n\nSulky lies on its own small island, with one harbour for the north wind and one for the south, and a bar of sand that ties it to Sardinia. Greeks from Euboea share the quay with us, and so far they pay for their wine.\n\nCast silver. Keep the towers friendly. And build as if you meant to stay, for the ships that come after you will need the bread."
-msgstr "Lud tej wyspy od tysiąca lat buduje z kamienia. Na każdym wzgórzu stoi wieża i nikt nie chce powiedzieć, do czego służy. Wiedzą za to, gdzie jest ruda: szara i ciężka, pół na pół ołów i srebro, we wzgórzach za laguną.\n\nSulky leży na własnej małej wyspie, ma jeden port na wiatr z północy, drugi na wiatr z południa, a z Sardynią łączy je piaszczysta mierzeja. Grecy z Eubei dzielą z nami nabrzeże i jak dotąd płacą za wino.\n\nOdlewaj srebro. Żyj z wieżami w przyjaźni. I buduj tak, jakby to było na zawsze, bo statkom, które przypłyną po tobie, będzie potrzebny chleb."
+msgid "The people of this island have built in stone for a thousand years. There is a round tower on every hill, which they call a nuraghe, and nobody will say what it is for. What they do know is where the ore is: grey and heavy, lead with silver hidden in it, in the hills behind the lagoon.\n\nSulky lies on its own small island, with one harbour that is safe in a north wind and one that is safe in a south wind, and a bar of sand that ties it to Sardinia. Greeks from Euboea share the quay with us, and so far they pay for their wine.\n\nCast silver. Keep the people of the towers friendly. And build as if you meant to stay, for the ships that come after you will need the bread."
+msgstr "Lud tej wyspy od tysiąca lat buduje z kamienia. Na każdym wzgórzu stoi okrągła wieża, którą zwą nuragiem, i nikt nie chce powiedzieć, do czego służy. Wiedzą za to, gdzie jest ruda: szara i ciężka, ołów z ukrytym w środku srebrem, we wzgórzach za laguną.\n\nSulky leży na własnej małej wyspie, ma dwa porty, jeden bezpieczny przy wietrze z północy, drugi przy wietrze z południa, a z Sardynią łączy je piaszczysta mierzeja. Grecy z Eubei dzielą z nami nabrzeże i jak dotąd płacą za wino.\n\nOdlewaj srebro. Żyj w przyjaźni z ludem wież. I buduj tak, jakby to było na zawsze, bo statkom, które przypłyną po tobie, będzie potrzebny chleb."
 
 #: data/scenarios.ron
 msgid "The people of the towers"
@@ -2301,8 +2301,8 @@ msgid "Men from the hill towers"
 msgstr "Ludzie z wież na wzgórzach"
 
 #: data/scenarios.ron
-msgid "Not all the towers have been asked about the mine, it seems."
-msgstr "Najwyraźniej nie wszystkie wieże zapytano o kopalnię."
+msgid "Nobody asked these towers before digging the mine, and they have come to complain."
+msgstr "Tych wież nikt nie zapytał o zgodę na kopalnię, więc ludzie przyszli się poskarżyć."
 
 #: data/scenarios.ron
 msgid "They have little bronze horns on their helmets and are in earnest."
@@ -2314,7 +2314,7 @@ msgstr "Przyjazne narody"
 
 #: data/scenarios.ron
 msgid "Ten years ago there were Phoenicians on every headland of Sicily. Then the Greeks came, first with cups to sell, then with ploughs, wives and laws. Our people have given up the headlands and drawn together in the west, near friends, where it is only a day and a night to Carthage.\n\nMotya is an island you can walk round before breakfast, in a lagoon so shallow that strangers run aground within sight of the market. The sea floor is red with murex. A causeway goes to the shore, and it can be cut.\n\nThere is no room here for farms and dyeworks and temples and houses. Choose. Whatever does not fit must come by ship, and whatever comes by ship must be paid for in purple."
-msgstr "Dziesięć lat temu Fenicjanie siedzieli na każdym przylądku Sycylii. Potem przybyli Grecy, najpierw z czarami na sprzedaż, później z pługami, żonami i prawami. Nasi ludzie porzucili przylądki i skupili się na zachodzie, blisko przyjaciół, skąd do Kartaginy jest tylko dzień i noc drogi.\n\nMotię da się obejść przed śniadaniem, a leży w lagunie tak płytkiej, że obcy osiadają na dnie w zasięgu wzroku od targu. Dno jest czerwone od szkarłatników. Na brzeg prowadzi grobla, którą można przerwać.\n\nNie ma tu miejsca na pola, farbiarnie, świątynie i domy naraz. Wybieraj. Co się nie zmieści, musi przypłynąć statkiem, a co przypłynie, trzeba opłacić purpurą."
+msgstr "Dziesięć lat temu Fenicjanie siedzieli na każdym przylądku Sycylii. Potem przybyli Grecy, najpierw z kubkami na sprzedaż, później z pługami, żonami i prawami. Nasi ludzie porzucili przylądki i skupili się na zachodzie, blisko przyjaciół, skąd do Kartaginy jest tylko dzień i noc drogi.\n\nMotię da się obejść przed śniadaniem, a leży w lagunie tak płytkiej, że obcy osiadają na mieliźnie na oczach całego targu. Dno jest czerwone od szkarłatników. Na brzeg prowadzi grobla, którą można przerwać.\n\nNie ma tu miejsca na pola, farbiarnie, świątynie i domy naraz. Wybieraj. Co się nie zmieści, musi przypłynąć statkiem, a co przypłynie, trzeba opłacić purpurą."
 
 #: data/scenarios.ron
 msgid "Greeks from the east of the island"
@@ -2329,8 +2329,8 @@ msgid "Their leader says that his grandfather was Herakles, and that all this wa
 msgstr "Ich wódz twierdzi, że jego dziadkiem był Herakles i że wszystko to mu obiecano."
 
 #: data/scenarios.ron
-msgid "Carthage is a hundred and sixty years old, and for the first time it is the mother. Ybusim, the island of pines, or perhaps of balsam, lies halfway between Sardinia and the silver of Tarshish. There are no snakes on it. The very earth is said to kill them.\n\nSalt dries by itself in the southern bays. The wool is the softest anyone has touched. Everything else is work. The island is dry, the old settlers at the other end want to be asked first, and the slingers of the next islands, who take their wages in wine and women, rob whoever has not hired them.\n\nWeave. Sell. Make the harbour a place where every ship to the west wants to spend the night."
-msgstr "Kartagina ma sto sześćdziesiąt lat i po raz pierwszy sama jest matką. Ibusim, wyspa sosen, a może balsamu, leży w pół drogi między Sardynią a srebrem Tarszisz. Nie ma na niej węży. Podobno zabija je sama ziemia.\n\nW południowych zatokach sól schnie bez niczyjej pomocy. Wełna jest najmiększa, jakiej ktokolwiek dotykał. Cała reszta to praca. Wyspa jest sucha, starzy osadnicy z drugiego końca chcą, by najpierw ich pytać, a procarze z sąsiednich wysp, którzy biorą żołd w winie i kobietach, łupią każdego, kto ich nie najął.\n\nTkaj. Sprzedawaj. Niech każdy statek płynący na zachód chce nocować właśnie tutaj."
+msgid "Carthage is a hundred and sixty years old, and now founds a colony of its own for the first time. Ybusim, the island of pines, or perhaps of balsam, lies halfway between Sardinia and the silver of Tarshish. There are no snakes on it. The very earth is said to kill them.\n\nSalt dries by itself in the southern bays. The wool is the softest anyone has touched. Everything else is work. The island is dry, the old settlers at the other end want to be asked first, and the slingers of the next islands, who take their wages in wine and women, rob whoever has not hired them.\n\nWeave. Sell. Make the harbour a place where every ship to the west wants to spend the night."
+msgstr "Kartagina ma sto sześćdziesiąt lat i po raz pierwszy sama zakłada kolonię. Ibusim, wyspa sosen, a może balsamu, leży w pół drogi między Sardynią a srebrem Tarszisz. Nie ma na niej węży. Podobno zabija je sama ziemia.\n\nW południowych zatokach sól schnie bez niczyjej pomocy. Wełna jest najmiększa, jakiej ktokolwiek dotykał. Cała reszta to praca. Wyspa jest sucha, starzy osadnicy z drugiego końca chcą, by najpierw ich pytać, a procarze z sąsiednich wysp, którzy biorą żołd w winie i kobietach, łupią każdego, kto ich nie najął.\n\nTkaj. Sprzedawaj. Niech każdy statek płynący na zachód chce nocować właśnie tutaj."
 
 #: data/scenarios.ron
 msgid "The sufets of Carthage"
@@ -2361,8 +2361,8 @@ msgid "Measures of cloth sold abroad"
 msgstr "Miary sukna sprzedane za granicę"
 
 #: data/scenarios.ron
-msgid "Beyond the Pillars the water is another colour. It goes out twice a day, and comes back. On the first river of the African coast there is a hill, and on the hill an altar of Melqart which, they say, is older than the one at Gadir. In its garden grew the golden apples. All that is left of the garden is a few wild olives, but a story does not need more.\n\nAfter Lixus there is only the coast, and nobody can say how much of it.\n\nCarthage means to find out. Hanno, sufet and son of a sufet, is coming with ships to follow the shore south until it ends. He will need bread, water and men who speak to the river people. Give him all three. Build the god a house at the end of the world. And send your own ship after Hanno, or before him."
-msgstr "Za Słupami woda ma inny kolor. Dwa razy dziennie odchodzi i wraca. Nad pierwszą rzeką afrykańskiego brzegu jest wzgórze, a na nim ołtarz Melkarta, podobno starszy niż ten w Gadirze. W jego ogrodzie rosły złote jabłka. Zostało z niego kilka dzikich oliwek, ale opowieści więcej nie trzeba.\n\nZa Liksosem jest już tylko wybrzeże i nikt nie wie, ile go jeszcze jest.\n\nKartagina chce to sprawdzić. Hannon, sufet i syn sufeta, płynie ze statkami, by iść wzdłuż brzegu na południe, aż się skończy. Będzie potrzebował chleba, wody i ludzi, którzy dogadają się z ludem znad rzeki. Daj mu jedno, drugie i trzecie. Zbuduj bogu dom na końcu świata. I wyślij własny statek za Hannonem albo przed nim."
+msgid "Beyond the pillars of Melqart, where the ocean begins, the water is another colour. It goes out twice a day, and comes back. On the first river of the African coast there is a hill, and on the hill an altar of Melqart which, they say, is older than the one at Gadir. In its garden, the story says, grew the golden apples that Herakles came to steal. All that is left of the garden is a few wild olives, but a story does not need more.\n\nAfter Lixus there is only the coast, and nobody can say how much of it.\n\nCarthage means to find out. Hanno is one of the two sufets, who govern Carthage. He is coming with ships to follow the shore south until it ends. He will need bread, water and men who speak to the river people. Give him all three. Build the god a house at the end of the world. And send your own ship after Hanno, or before him."
+msgstr "Za słupami Melkarta, gdzie zaczyna się ocean, woda ma inny kolor. Dwa razy dziennie odchodzi i wraca. Nad pierwszą rzeką afrykańskiego brzegu jest wzgórze, a na nim ołtarz Melkarta, podobno starszy niż ten w Gadirze. W jego ogrodzie, jak głosi opowieść, rosły złote jabłka, po które przyszedł Herakles. Zostało z niego kilka dzikich oliwek, ale opowieści więcej nie trzeba.\n\nZa Liksusem jest już tylko wybrzeże i nikt nie wie, ile go jeszcze jest.\n\nKartagina chce to sprawdzić. Hannon, jeden z dwóch sufetów, którzy rządzą Kartaginą, rusza ze statkami na południe, wzdłuż brzegu, aż ten się skończy. Będzie potrzebował chleba, wody i ludzi, którzy dogadają się z ludem znad rzeki. Daj mu jedno, drugie i trzecie. Zbuduj bogu dom na końcu świata. I wyślij własny statek za Hannonem albo przed nim."
 
 #: data/scenarios.ron
 msgid "Hanno of Carthage"
@@ -2405,16 +2405,16 @@ msgid "Voyages of discovery"
 msgstr "Wyprawy odkrywcze"
 
 #: data/scenarios.ron
-msgid "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of corn. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either."
-msgstr "Sargon, król Asyrii, nie żyje. Zginął w małej wojnie w górach, a ciała nigdy nie znaleziono. Od Babilonu po Nil wszyscy wyciągnęli z tego ten sam wniosek. Luli, król Tyru i Sydonu, wstrzymał daninę.\n\nNowy król, Sennacheryb, będzie zajęty rok albo dwa. Potem zjedzie tym wybrzeżem na rydwanach i zapyta każde miasto po kolei, co sobie myślało. Lista tych, które otworzą bramy, jest już w połowie gotowa: Sydon, Sarepta, Uszu, Akzib, Akko.\n\nTwoje jest Akko, najlepszy port na południe od Tyru i równina pełna zboża. Bogać się, póki droga jest pusta. A gdy przestanie być, postanów, czy płacić, czy walczyć, i bądź w stanie zrobić jedno i drugie."
+msgid "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion: Assyria is weak. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of corn. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either."
+msgstr "Sargon, król Asyrii, nie żyje. Zginął w małej wojnie w górach, a ciała nigdy nie znaleziono. Od Babilonu po Nil wszyscy wyciągnęli z tego ten sam wniosek: Asyria jest słaba. Luli, król Tyru i Sydonu, wstrzymał daninę.\n\nNowy król, Sennacheryb, będzie zajęty rok albo dwa. Potem zjedzie tym wybrzeżem na rydwanach i zapyta każde miasto po kolei, co sobie myślało. Lista tych, które otworzą bramy, jest już w połowie gotowa: Sydon, Sarepta, Uszu, Akzib, Akko.\n\nTwoje jest Akko, najlepszy port na południe od Tyru i równina pełna zboża. Bogać się, póki droga jest pusta. A gdy przestanie być, postanów, czy płacić, czy walczyć, i bądź w stanie zrobić jedno i drugie."
 
 #: data/scenarios.ron
 msgid "Luli, king of Tyre and Sidon"
 msgstr "Luli, król Tyru i Sydonu"
 
 #: data/scenarios.ron
-msgid "Two loads of weapons. He is quite sure it will not come to that."
-msgstr "Dwa ładunki broni. Jest zupełnie pewien, że do tego nie dojdzie."
+msgid "Two loads of weapons. He is quite sure there will be no need to use them."
+msgstr "Dwa ładunki broni. Jest zupełnie pewien, że nie trzeba będzie jej użyć."
 
 #: data/scenarios.ron
 msgid "Sennacherib of Assyria"
@@ -2429,16 +2429,16 @@ msgid "The army of Sennacherib"
 msgstr "Armia Sennacheryba"
 
 #: data/scenarios.ron
-msgid "The terrifying splendour of his lordship has overwhelmed Luli, who is on a ship to Cyprus. Your name is next on the list."
-msgstr "Straszliwy blask jego majestatu powalił Lulego, który płynie już na Cypr. Następne na liście jest twoje imię."
+msgid "His scribes write that the terrifying splendour of his lordship has overwhelmed Luli. Luli is on a ship to Cyprus. Your city is next on the list."
+msgstr "Jego pisarze notują, że Lulego powalił straszliwy blask królewskiego majestatu. Luli płynie już na Cypr. Następne na liście jest twoje miasto."
 
 #: data/scenarios.ron
 msgid "He has shut up the king of Jerusalem like a bird in a cage, and is on his way home, past your gate."
 msgstr "Zamknął króla Jerozolimy jak ptaka w klatce i wraca do domu obok twojej bramy."
 
 #: data/scenarios.ron
-msgid "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings gave him and his mother Dor and Joppa, \"the rich lands of Dagon in the plain of Sharon\", for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats."
-msgstr "Król Sydonu Eszmunazar zmarł przedwcześnie, w czternastym roku panowania. Na wieku jego sarkofagu napisano, że Pan Królów dał jemu i jego matce Dor i Jafę, „bogate ziemie Dagona na równinie Szaron”, za wielkie rzeczy, których dokonali, i że należą one do Sydonu na zawsze.\n\nNa zawsze to długo, ale zaczyna się od żniw. Leży tu najszersza równina całego wybrzeża, czarna i głęboka, a przed nią mały port. Sydon nigdy nie umiał się sam wyżywić. Teraz może.\n\nPan Królów nie zapomniał o swoim darze. Prowadzi wojsko na Greków, a wojsko je."
+msgid "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings, as we call the king of Persia, gave him and his mother Dor and Joppa, \"the rich lands of Dagon in the plain of Sharon\", for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats."
+msgstr "Król Sydonu Eszmunazar zmarł przedwcześnie, w czternastym roku panowania. Na wieku jego sarkofagu napisano, że Pan Królów, jak nazywamy króla Persji, dał jemu i jego matce Dor i Jafę, „bogate ziemie Dagona na równinie Szaron”, za wielkie rzeczy, których dokonali, i że należą one do Sydonu na zawsze.\n\nNa zawsze to długo, ale zaczyna się od żniw. Leży tu najszersza równina całego wybrzeża, czarna i głęboka, a przed nią mały port. Sydon nigdy nie umiał się sam wyżywić. Teraz może.\n\nPan Królów nie zapomniał o swoim darze. Prowadzi wojsko na Greków, a wojsko je."
 
 #: data/scenarios.ron
 msgid "The queen mother in Sidon"
@@ -2461,16 +2461,16 @@ msgid "Bandits from Carmel"
 msgstr "Zbójcy z Karmelu"
 
 #: data/scenarios.ron
-msgid "Sixty caves, and somebody in each of them who has watched your barley go by."
-msgstr "Sześćdziesiąt jaskiń, a w każdej ktoś, kto patrzył, jak jedzie twój jęczmień."
+msgid "There are sixty caves in the mountain, and in each of them somebody has watched your barley go by."
+msgstr "W górze jest sześćdziesiąt jaskiń, a w każdej ktoś patrzył, jak przejeżdża twój jęczmień."
 
 #: data/scenarios.ron
 msgid "Greek pirates"
 msgstr "Greccy piraci"
 
 #: data/scenarios.ron
-msgid "Dionysios of Phokaia never robs a Greek, he says, and is proud of his principles."
-msgstr "Dionizjos z Fokai mówi, że Greków nie łupi nigdy, i jest dumny ze swoich zasad."
+msgid "Dionysios of Phokaia never robs a Greek, he says, and is proud of his principles. You are not a Greek."
+msgstr "Dionizjos z Fokai mówi, że Greków nie łupi nigdy, i jest dumny ze swoich zasad. Wy nie jesteście Grekami."
 
 #: data/scenarios.ron
 msgid "Measures of barley sold abroad"
@@ -2481,8 +2481,8 @@ msgid "Plots of great families"
 msgstr "Posiadłości wielkich rodów"
 
 #: data/scenarios.ron
-msgid "Three towns within a stone's throw of each other, built by Arwad, Sidon and Tyre, and called simply the Three. Here the kings of the coast meet in council. Here too the governors of Persia have their houses, and treat the council like the staff.\n\nLast month they went too far. The council has voted, and Tennes of Sidon has already cut down the Great King's garden and burned the hay of his horses.\n\nArtaxerxes is coming from Babylon with more men than anyone has counted. Tennes says that he has four thousand Greeks and a plan. Do not rely on Tennes.\n\nFinish the council house, so that there is something to defend. Then defend it."
-msgstr "Trzy miasta o rzut kamieniem od siebie, zbudowane przez Arwad, Sydon i Tyr, zwane po prostu Trzema Miastami. Tu radzą królowie wybrzeża. Tu też mają domy namiestnicy Persji i traktują radę jak służbę.\n\nW zeszłym miesiącu przebrali miarę. Rada zagłosowała, a Tennes z Sydonu wyciął już ogród Wielkiego Króla i spalił siano jego koni.\n\nArtakserkses idzie z Babilonu z wojskiem, którego nikt nie zliczył. Tennes mówi, że ma cztery tysiące Greków i plan. Nie licz na Tennesa.\n\nDokończ dom rady, żeby było czego bronić. A potem go broń."
+msgid "Three towns within a stone's throw of each other, built by Arwad, Sidon and Tyre, and called simply the Three Cities. Here the kings of the coast meet in council. Here too the governors of Persia have their houses, and treat the council like their servants.\n\nPersia has ruled this coast for nearly two hundred years. Last month its governors went too far. The council has voted for revolt, and Tennes of Sidon has already cut down the Great King's garden and burned the hay of his horses.\n\nThe Great King Artaxerxes is coming from Babylon with more men than anyone has counted. Tennes says that he has four thousand Greeks and a plan. Do not rely on Tennes.\n\nFinish the council house, so that there is something to defend. Then defend it."
+msgstr "Trzy miasta o rzut kamieniem od siebie, zbudowane przez Arwad, Sydon i Tyr, zwane po prostu Trzema Miastami. Tu radzą królowie wybrzeża. Tu też mają domy namiestnicy Persji i traktują królów jak służbę.\n\nPersja rządzi tym wybrzeżem od prawie dwustu lat. W zeszłym miesiącu jej namiestnicy przebrali miarę. Rada zagłosowała za buntem, a Tennes z Sydonu wyciął już ogród Wielkiego Króla i spalił siano jego koni.\n\nWielki Król Artakserkses idzie z Babilonu z wojskiem, którego nikt nie zliczył. Tennes mówi, że ma cztery tysiące Greków i plan. Nie licz na Tennesa.\n\nDokończ dom rady, żeby było czego bronić. A potem go broń."
 
 #: data/scenarios.ron
 msgid "Tennes of Sidon"
@@ -2505,8 +2505,8 @@ msgid "The army of Artaxerxes"
 msgstr "Armia Artakserksesa"
 
 #: data/scenarios.ron
-msgid "Tennes has opened the gates of Sidon. The people burned their ships so that nobody could leave, and then their houses. You are alone."
-msgstr "Tennes otworzył bramy Sydonu. Ludzie spalili statki, żeby nikt nie mógł odpłynąć, a potem domy. Jesteś bez sojuszników."
+msgid "Tennes has opened the gates of Sidon to him. The people burned their ships so that nobody could leave, and then their houses. You are alone."
+msgstr "Tennes otworzył mu bramy Sydonu. Ludzie spalili statki, żeby nikt nie mógł odpłynąć, a potem domy. Jesteś bez sojuszników."
 
 #: data/scenarios.ron
 msgid "Egypt is next, and he would rather not leave you behind his back."
@@ -2525,20 +2525,20 @@ msgid "The council house of the Three"
 msgstr "Dom rady Trzech Miast"
 
 #: data/scenarios.ron
-msgid "He is twenty-three and has never lost a battle. He would like to sacrifice to Herakles, his ancestor, whom you call Melqart, in the god's own temple on your island. You told him that there is an older temple on the mainland, and that he is welcome to it.\n\nHe has torn the mainland town down. He is building a road into the sea with it.\n\nThe water is shallow near the shore, and three fathoms deep under your walls. You have burned his towers once, with a ship full of pitch, and he has made the road wider. Arwad and Gebal have gone over to him, and their ships with them. Carthage sent thirty envoys and its warm wishes.\n\nThe road is finished. For the first time in its life, Tyre is not an island. In the seventh month, the histories say, it fell. They were written by the other side."
-msgstr "Ma dwadzieścia trzy lata i nie przegrał jeszcze żadnej bitwy. Chciałby złożyć ofiarę Heraklesowi, swemu przodkowi, którego zwiecie Melkartem, w jego własnej świątyni na waszej wyspie. Usłyszał, że na lądzie jest starsza świątynia i że serdecznie zapraszacie.\n\nZburzył miasto na lądzie. Buduje z niego drogę w morze.\n\nPrzy brzegu jest płytko, a pod waszymi murami głęboko na trzy sążnie. Raz spaliliście mu wieże statkiem pełnym smoły, więc poszerzył drogę. Arwad i Gebal przeszły na jego stronę, a z nimi ich statki. Kartagina przysłała trzydziestu posłów i serdeczne życzenia.\n\nDroga jest gotowa. Po raz pierwszy w życiu Tyr nie jest wyspą. W siódmym miesiącu, powiadają kroniki, padł. Pisała je druga strona."
+msgid "Alexander of Macedon is twenty-three and has never lost a battle. At Issos he has just beaten the king of Persia, whom Tyre serves. Now he would like to sacrifice to Herakles, his ancestor, whom you call Melqart, in the god's own temple on your island. You did not want his army inside, so you told him that there is an older temple on the mainland, and that he is welcome to it.\n\nHe took it as a refusal. He has torn down the mainland town, and is building a road through the sea with its stones.\n\nThe water is shallow near the shore, and three fathoms deep under your walls. You have burned his towers once, with a ship full of pitch, and he has made the road wider. Arwad and Gebal have gone over to him, and their ships with them. Carthage sent thirty envoys and its warm wishes.\n\nThe road is finished. For the first time in its life, Tyre is not an island. In the seventh month, the histories say, it fell. They were written by the other side."
+msgstr "Aleksander Macedoński ma dwadzieścia trzy lata i nie przegrał jeszcze żadnej bitwy. Pod Issos pobił właśnie króla Persji, któremu służy Tyr. Teraz chciałby złożyć ofiarę Heraklesowi, swemu przodkowi, którego zwiecie Melkartem, w jego własnej świątyni na waszej wyspie. Nie chcieliście wpuścić jego wojska, więc usłyszał, że na lądzie jest starsza świątynia i że tam może się modlić do woli.\n\nUznał to za odmowę. Zburzył miasto na lądzie i z jego kamieni buduje drogę przez morze.\n\nPrzy brzegu jest płytko, a pod waszymi murami głęboko na trzy sążnie. Raz spaliliście mu wieże statkiem pełnym smoły, więc poszerzył drogę. Arwad i Gebal przeszły na jego stronę, a z nimi ich statki. Kartagina przysłała trzydziestu posłów i serdeczne życzenia.\n\nDroga jest gotowa. Po raz pierwszy w życiu Tyr nie jest wyspą. W siódmym miesiącu, powiadają kroniki, padł. Pisała je druga strona."
 
 #: data/scenarios.ron
 msgid "Alexander of Macedon"
 msgstr "Aleksander Macedoński"
 
 #: data/scenarios.ron
-msgid "Hypaspists, on the mole, behind screens of raw hide. They are singing."
-msgstr "Hypaspiści na grobli, za osłonami z surowej skóry. Śpiewają."
+msgid "His guards are on the mole, behind screens of raw hide. They are singing."
+msgstr "Jego gwardia jest już na grobli, za osłonami z surowej skóry. Śpiewa."
 
 #: data/scenarios.ron
-msgid "He dreamed that a satyr danced round him and would not be caught. His prophets have divided the word: Sa Tyros. Tyre is yours."
-msgstr "Śnił mu się satyr, który tańczył wokół niego i nie dawał się złapać. Wróżbici podzielili słowo: Sa Tyros. Tyr jest twój."
+msgid "He dreamed that a satyr danced round him and would not be caught. His prophets have cut the word satyros in two: sa Tyros, Tyre is yours."
+msgstr "Śnił mu się satyr, który tańczył wokół niego i nie dawał się złapać. Wróżbici przecięli słowo satyros na dwoje: sa Tyros, Tyr jest twój."
 
 #: data/scenarios.ron
 msgid "He is on the first tower himself, in armour you can see from the temple steps."
@@ -2549,8 +2549,8 @@ msgid "Antigonos the One-Eyed"
 msgstr "Antygon Jednooki"
 
 #: data/scenarios.ron
-msgid "The young king died in Babylon, of a fever. One of his generals has only one eye, but it is on you."
-msgstr "Młody król umarł w Babilonie na gorączkę. Jeden z jego wodzów ma tylko jedno oko, ale patrzy nim na ciebie."
+msgid "Alexander has died of a fever in Babylon, and his generals are fighting over his empire. This one has only one eye, but it is on you."
+msgstr "Aleksander umarł w Babilonie na gorączkę, a jego wodzowie biją się o imperium. Ten ma tylko jedno oko, ale patrzy nim na ciebie."
 
 #: data/scenarios.ron
 msgid "The island is full of people and short of everything else. Keep the harbours busy while you can."
@@ -2561,16 +2561,16 @@ msgid "He will come over the mole. Stand where it meets the wall, with towers on
 msgstr "Przyjdzie groblą. Stań tam, gdzie dochodzi do muru, z wieżami po obu stronach."
 
 #: data/scenarios.ron
-msgid "Fourteen years ago some mercenaries in Messana asked Rome for help. Rome had never owned a ship. Since then it has built a fleet by copying one of ours that ran aground, beaten us with it, lost it in a storm, built another, lost that, and built another.\n\nAll we have left in Sicily is Drepana and this cape. The Romans have dug a ditch from sea to sea. They have filled the harbour mouth with stones, and the tide has carried them out again. Their rams stand forty paces from the wall.\n\nBut the sea is ours, if you know the shoals. A captain called Hannibal the Rhodian sails in and out by daylight, and stops to let them look at him.\n\nHold the cape. Keep ships of your own on the run. Carthage will send what it can, and it will not be enough."
-msgstr "Czternaście lat temu najemnicy z Messany poprosili Rzym o pomoc. Rzym nie miał wtedy ani jednego statku. Od tamtej pory zbudował flotę według naszego okrętu, który osiadł na mieliźnie, pobił nas nią, stracił ją w burzy, zbudował drugą, stracił i tę, i zbudował następną.\n\nNa Sycylii zostały nam Drepana i ten przylądek. Rzymianie wykopali rów od morza do morza. Zasypali kamieniami wejście do portu, a prądy je wyniosły. Ich tarany stoją czterdzieści kroków od muru.\n\nAle morze jest nasze, jeśli zna się mielizny. Kapitan Hannibal, zwany Rodyjczykiem, wpływa i wypływa w biały dzień i przystaje, żeby mogli mu się przyjrzeć.\n\nUtrzymaj przylądek. Niech kursują twoje własne statki. Kartagina przyśle, co może, i to nie wystarczy."
+msgid "Fourteen years ago some mercenaries in Messana asked Rome for help, and so the war for Sicily began. Rome had hardly a warship of its own. Since then it has built a fleet by copying one of ours that ran aground, beaten us with it, lost it in a storm, built another, lost that, and built another.\n\nAll we have left in Sicily is Drepana and this cape. The Romans have dug a ditch from sea to sea. They have filled the harbour mouth with stones, and the tide has carried them out again. Their rams stand forty paces from the wall.\n\nBut the sea is ours, if you know the shoals. A captain called Hannibal the Rhodian sails in and out by daylight, and stops to let them look at him.\n\nHold the cape. Send ships of your own through the blockade. Carthage will send what it can, and it will not be enough."
+msgstr "Czternaście lat temu najemnicy z Messany poprosili Rzym o pomoc i tak zaczęła się wojna o Sycylię. Rzym prawie nie miał wtedy okrętów. Od tamtej pory zbudował flotę według naszego okrętu, który osiadł na mieliźnie, pobił nas nią, stracił ją w burzy, zbudował drugą, stracił i tę, i zbudował następną.\n\nNa Sycylii zostały nam Drepana i ten przylądek. Rzymianie wykopali rów od morza do morza. Zasypali kamieniami wejście do portu, a prądy je wyniosły. Ich tarany stoją czterdzieści kroków od muru.\n\nAle morze jest nasze, jeśli zna się mielizny. Kapitan Hannibal, zwany Rodyjczykiem, wpływa i wypływa w biały dzień i przystaje, żeby mogli mu się przyjrzeć.\n\nUtrzymaj przylądek. Wysyłaj przez blokadę własne statki. Kartagina przyśle, co może, ale to nie wystarczy."
 
 #: data/scenarios.ron
 msgid "Adherbal at Drepana"
 msgstr "Adherbal w Drepanie"
 
 #: data/scenarios.ron
-msgid "Three loads of weapons. The consul has thrown the sacred chickens into the sea, and Adherbal thinks the moment is good."
-msgstr "Trzy ładunki broni. Konsul wrzucił święte kury do morza i Adherbal uważa, że to dobra chwila."
+msgid "Three loads of weapons. The sacred chickens gave the Roman consul a bad omen, and he threw them into the sea. Adherbal thinks this is a good moment for a battle."
+msgstr "Trzy ładunki broni. Święte kury dały rzymskiemu konsulowi złą wróżbę, więc wrzucił je do morza. Adherbal uważa, że to dobra chwila na bitwę."
 
 #: data/scenarios.ron
 msgid "Two Roman legions"
@@ -2581,12 +2581,12 @@ msgid "They come up the road in three lines, in no hurry, like people going to w
 msgstr "Nadchodzą drogą w trzech szeregach, bez pośpiechu, jak ludzie idący do pracy."
 
 #: data/scenarios.ron
-msgid "Last year's consuls are dead or in court. These are the new ones, and they want a triumph."
-msgstr "Zeszłoroczni konsulowie nie żyją albo stoją przed sądem. Ci są nowi i chcą triumfu."
+msgid "Rome elects two new consuls every year to lead its armies. Last year's are dead or on trial. These want a triumph."
+msgstr "Rzym co roku wybiera dwóch nowych konsulów, by prowadzili wojsko. Zeszłoroczni nie żyją albo stoją przed sądem. Ci chcą triumfu."
 
 #: data/scenarios.ron
-msgid "The wind has burned their rams for you once. It is blowing the other way today."
-msgstr "Raz wiatr spalił im tarany za ciebie. Dziś wieje w drugą stronę."
+msgid "Once the wind was with you, and a single torch burned all their rams. It is blowing the other way today."
+msgstr "Raz wiatr był po twojej stronie i jedna pochodnia spaliła im wszystkie tarany. Dziś wieje w drugą stronę."
 
 #: data/scenarios.ron
 msgid "Four Roman legions"
@@ -2605,12 +2605,12 @@ msgid "Two companies and towers by the road, before the second spring."
 msgstr "Dwie kompanie i wieże przy drodze, zanim przyjdzie druga wiosna."
 
 #: data/scenarios.ron
-msgid "Build a shipyard for blockade runners."
+msgid "Build a shipyard for the ships that will run the blockade."
 msgstr "Zbuduj stocznię dla statków, które przemkną przez blokadę."
 
 #: data/scenarios.ron
-msgid "We lost Sicily by treaty and Sardinia by theft. Hamilcar Barca took what was left, an army and three sons, and sailed to Iberia to begin again. He drowned there, in a river, covering a retreat. His son-in-law Hasdrubal prefers to talk.\n\nHe has talked himself into half of Spain, a second wife, and this place: a harbour like a bottle, five hills, a lagoon behind them, and behind that the richest silver in the world. He calls it Qart-hadasht, like the other one. The Romans, to avoid confusion, call it New Carthage.\n\nStrike the silver. Build the palace, for they say that Hasdrubal wants to be a king and would like to try it on. Make the Iberians swear. There is a boy of nineteen in the camp who swore something else, on an altar, when he was nine. His name is Hannibal, and he is going to need all of it."
-msgstr "Sycylię straciliśmy przez traktat, a Sardynię przez kradzież. Hamilkar Barkas wziął, co zostało, wojsko i trzech synów, i popłynął do Iberii zacząć od nowa. Utonął tam w rzece, osłaniając odwrót. Jego zięć Hazdrubal woli rozmawiać.\n\nWygadał już sobie pół Hiszpanii, drugą żonę i to miejsce: port jak butelka, pięć wzgórz, za nimi laguna, a dalej najbogatsze srebro świata. Nazywa je Kart-Hadaszt, jak tamto pierwsze. Rzymianie, żeby się nie myliło, mówią: Nowa Kartagina.\n\nBij srebro. Zbuduj pałac, bo Hazdrubal podobno chce być królem i chętnie by to przymierzył. Niech Iberowie złożą przysięgę. W obozie jest dziewiętnastolatek, który przysiągł co innego, przy ołtarzu, gdy miał dziewięć lat. Nazywa się Hannibal i będzie potrzebował tego wszystkiego."
+msgid "The war with Rome cost us Sicily. Three years later Rome took Sardinia as well, against its own treaty. The general Hamilcar Barca took what was left, an army and three sons, and sailed to Iberia to begin again. He drowned there, in a river, covering a retreat. His son-in-law Hasdrubal prefers to talk.\n\nHe has talked himself into half of Spain, a second wife, and this place: a harbour like a bottle, five hills, a lagoon behind them, and behind that the richest silver in the world. He calls it Qart-hadasht, like the other one. The Romans, to avoid confusion, call it New Carthage.\n\nStrike the silver. Build the palace, for they say that Hasdrubal would like to be a king. Make the Iberians swear loyalty. There is a boy of nineteen in the camp who swore another oath, on an altar, when he was nine: never to be a friend of Rome. His name is Hannibal, and one day he will need all that you build here."
+msgstr "Wojna z Rzymem kosztowała nas Sycylię. Trzy lata później Rzym zabrał też Sardynię, wbrew własnemu traktatowi. Wódz Hamilkar Barkas wziął, co zostało, wojsko i trzech synów, i popłynął do Iberii zacząć od nowa. Utonął tam w rzece, osłaniając odwrót. Jego zięć Hazdrubal woli rozmawiać.\n\nWygadał już sobie pół Hiszpanii, drugą żonę i to miejsce: port jak butelka, pięć wzgórz, za nimi laguna, a dalej najbogatsze srebro świata. Nazywa je Kart-Hadaszt, jak tamto pierwsze. Rzymianie, żeby się nie myliło, mówią: Nowa Kartagina.\n\nBij srebro. Zbuduj pałac, bo Hazdrubal podobno chciałby być królem. Niech Iberowie przysięgną wierność. W obozie jest dziewiętnastolatek, który gdy miał dziewięć lat, złożył przy ołtarzu inną przysięgę: że nigdy nie będzie przyjacielem Rzymu. Nazywa się Hannibal i kiedyś będzie potrzebował wszystkiego, co tu zbudujesz."
 
 #: data/scenarios.ron
 msgid "The Council of Carthage"
@@ -2633,7 +2633,7 @@ msgid "The Oretani"
 msgstr "Oretanie"
 
 #: data/scenarios.ron
-msgid "Orissus, who drowned Hamilcar with oxcarts set on fire, has come to see the new town."
+msgid "Orissus, whose burning oxcarts drove Hamilcar into the river, has come to see the new town."
 msgstr "Orissos, który płonącymi wozami zapędził Hamilkara do rzeki, przyszedł obejrzeć nowe miasto."
 
 #: data/scenarios.ron
@@ -2645,16 +2645,16 @@ msgid "Young Scipio"
 msgstr "Młody Scypion"
 
 #: data/scenarios.ron
-msgid "He is very young, he has talked to the fishermen, and he knows how deep the lagoon is."
-msgstr "Jest bardzo młody, rozmawiał z rybakami i wie, jak głęboka jest laguna."
+msgid "The new Roman general is only twenty-six. He has talked to the fishermen, and knows when the lagoon is shallow enough to wade."
+msgstr "Nowy rzymski wódz ma dopiero dwadzieścia sześć lat. Rozmawiał z rybakami i wie, kiedy lagunę da się przejść w bród."
 
 #: data/scenarios.ron
 msgid "The palace of Hasdrubal"
 msgstr "Pałac Hazdrubala"
 
 #: data/scenarios.ron
-msgid "He crossed the Alps, and for sixteen years no army in Italy could beat him. Then he was called home and lost one battle, and that was the war. Rome took the fleet, the elephants and Spain. It wants two hundred talents of silver a year, for fifty years, and it may stop us from defending ourselves against anyone at all.\n\nLast year the judges paid with bad silver, and proposed a tax to make it good. The people have elected Hannibal sufet instead. He has asked to see the books. It seems there was always enough money. It had only been sitting in the wrong houses.\n\nHe has put his veterans to planting olive trees.\n\nPay Rome every year and to the last grain, for it is waiting for an excuse. Then show it something it did not expect: a city that can pay the whole debt at once."
-msgstr "Przeszedł Alpy i przez szesnaście lat żadna armia w Italii nie mogła go pobić. Potem wezwano go do domu, przegrał jedną bitwę, a z nią wojnę. Rzym zabrał flotę, słonie i Hiszpanię. Chce dwustu talentów srebra rocznie przez pięćdziesiąt lat i może nam zabronić bronić się przed kimkolwiek.\n\nW zeszłym roku sędziowie zapłacili złym srebrem i chcieli pokryć brak nowym podatkiem. Lud wolał wybrać Hannibala na sufeta. Poprosił o księgi. Okazuje się, że pieniędzy zawsze było dość. Leżały tylko w niewłaściwych domach.\n\nSwoim weteranom kazał sadzić drzewa oliwne.\n\nPłać Rzymowi co roku, co do ziarna, bo czeka na pretekst. A potem pokaż mu coś, czego się nie spodziewał: miasto, które może spłacić cały dług naraz."
+msgid "Hannibal crossed the Alps, and for sixteen years no army in Italy could beat him. Then he was called home and lost one battle, at Zama, and that was the war. Rome took the fleet, the elephants and Spain. It wants two hundred talents of silver a year, for fifty years, and without its leave we may not fight anyone, not even to defend ourselves.\n\nLast year the judges, who run the city as they please, paid with bad silver, and proposed a tax to make it good. The people have elected Hannibal sufet instead. He has asked to see the accounts. It seems there was always enough money. It had only been sitting in the wrong houses.\n\nHe has put his veterans to planting olive trees.\n\nPay Rome every year and to the last shekel, for it is waiting for an excuse. Then show it something it did not expect: a city that can pay the whole debt at once."
+msgstr "Hannibal przeszedł Alpy i przez szesnaście lat żadna armia w Italii nie mogła go pobić. Potem wezwano go do domu, przegrał jedną bitwę, pod Zamą, a z nią wojnę. Rzym zabrał flotę, słonie i Hiszpanię. Chce dwustu talentów srebra rocznie przez pięćdziesiąt lat, a bez jego zgody nie wolno nam z nikim walczyć, nawet w obronie.\n\nW zeszłym roku sędziowie, którzy rządzą miastem, jak chcą, zapłacili marnym srebrem i chcieli pokryć brak nowym podatkiem. Lud wolał wybrać Hannibala na sufeta. Hannibal poprosił o księgi rachunkowe. Okazuje się, że pieniędzy zawsze było dość. Leżały tylko w niewłaściwych domach.\n\nSwoim weteranom kazał sadzić drzewa oliwne.\n\nPłać Rzymowi co roku, co do szekla, bo czeka na pretekst. A potem pokaż mu coś, czego się nie spodziewał: miasto, które może spłacić cały dług naraz."
 
 #: data/scenarios.ron
 msgid "The Senate and People of Rome"
@@ -2677,12 +2677,12 @@ msgid "Masinissa of Numidia"
 msgstr "Masynissa z Numidii"
 
 #: data/scenarios.ron
-msgid "The treaty gives him back whatever was ever his. He has remembered some more of it."
-msgstr "Traktat zwraca mu wszystko, co kiedykolwiek było jego. Właśnie przypomniał sobie coś jeszcze."
+msgid "He is the king next door, and Rome's friend. The treaty gives him back whatever land was ever his, and he has just remembered some more of it."
+msgstr "To król zza miedzy i przyjaciel Rzymu. Traktat zwraca mu każdą ziemię, która kiedykolwiek była jego, a on właśnie przypomniał sobie o następnej."
 
 #: data/scenarios.ron
-msgid "He rides bareback, like his men, and never seems to grow older. Rome will send a commission, and it will find for him."
-msgstr "Jeździ na oklep, jak jego ludzie, i zdaje się wcale nie starzeć. Rzym przyśle komisję, a ta przyzna mu rację."
+msgid "He rides bareback, like his men, and never seems to grow older. Rome will send a commission to judge the quarrel, and it will decide in his favour."
+msgstr "Jeździ na oklep, jak jego ludzie, i zdaje się wcale nie starzeć. Rzym przyśle komisję, żeby rozsądziła spór, a ta przyzna rację jemu."
 
 #: data/scenarios.ron
 msgid "The town is large, tired and poor. Rome will want its tribute within the year."
@@ -2693,16 +2693,16 @@ msgid "Plant olive groves. Oil sells everywhere, even to the people who beat us.
 msgstr "Sadź gaje oliwne. Oliwa sprzeda się wszędzie, nawet tym, którzy nas pobili."
 
 #: data/scenarios.ron
-msgid "Every speech that old Cato gave in the Senate, on any subject, ended with the same sentence. He has got his way.\n\nThe consuls asked for three hundred children as hostages. We sent them. They asked for our weapons, so that there would be peace. We sent two hundred thousand suits of armour and two thousand catapults, in wagons, in a line that took a day to pass. Then they told us the last thing. We were to leave the city, and build another one ten miles from the sea.\n\nNobody slept that night. The temples are workshops now, and work in shifts. The women have cut off their hair to make ropes for the catapults. There is not one spear in the city that was not made this week.\n\nIt will be three years. You know how the story ends. Tell it differently."
-msgstr "Każda mowa starego Katona w senacie, na jakikolwiek temat, kończyła się tym samym zdaniem. Dopiął swego.\n\nKonsulowie zażądali trzystu dzieci jako zakładników. Posłaliśmy. Zażądali broni, żeby był pokój. Posłaliśmy dwieście tysięcy zbroi i dwa tysiące katapult na wozach, które przejeżdżały cały dzień. Wtedy powiedzieli nam ostatnią rzecz. Mamy opuścić miasto i zbudować nowe dziesięć mil od morza.\n\nTej nocy nikt nie spał. Świątynie są teraz warsztatami i pracują na zmiany. Kobiety obcięły włosy na liny do katapult. Nie ma w mieście włóczni, której nie zrobiono w tym tygodniu.\n\nPotrwa to trzy lata. Wiesz, jak kończy się ta opowieść. Opowiedz ją inaczej."
+msgid "The fifty years of tribute are over, and Carthage is rich again. That is what Rome cannot bear. Every speech that old Cato gave in the Senate, on any subject, ended with the same sentence: Carthage must be destroyed. He has got his way.\n\nThe consuls asked for three hundred children as hostages. We sent them. They asked for our weapons, so that there would be peace. We sent two hundred thousand suits of armour and two thousand catapults, in wagons, in a line that took a day to pass. Then they told us the last thing. We were to leave the city, and build another one ten miles from the sea.\n\nNobody slept that night. The temples are workshops now, and work in shifts. The women have cut off their hair to make ropes for the catapults. There is not one spear in the city that was not made this week.\n\nThe siege will last three years. You know how the story ends. Tell it differently."
+msgstr "Pięćdziesiąt lat daniny minęło i Kartagina znów jest bogata. Tego Rzym nie może znieść. Każda mowa starego Katona w senacie, na jakikolwiek temat, kończyła się tym samym zdaniem: Kartaginę trzeba zburzyć. Dopiął swego.\n\nKonsulowie zażądali trzystu dzieci jako zakładników. Posłaliśmy. Zażądali broni, żeby był pokój. Posłaliśmy dwieście tysięcy zbroi i dwa tysiące katapult na wozach, które przejeżdżały cały dzień. Wtedy powiedzieli nam ostatnią rzecz. Mamy opuścić miasto i zbudować nowe dziesięć mil od morza.\n\nTej nocy nikt nie spał. Świątynie są teraz warsztatami i pracują na zmiany. Kobiety obcięły włosy na liny do katapult. Nie ma w mieście włóczni, której nie zrobiono w tym tygodniu.\n\nOblężenie potrwa trzy lata. Wiesz, jak kończy się ta opowieść. Opowiedz ją inaczej."
 
 #: data/scenarios.ron
 msgid "The consul Censorinus"
 msgstr "Konsul Censorinus"
 
 #: data/scenarios.ron
-msgid "He expected to walk in. He has brought ladders of the wrong length."
-msgstr "Myślał, że po prostu wejdzie. Przyniósł drabiny złej długości."
+msgid "He expected to walk in. He has brought ladders that are too short."
+msgstr "Myślał, że po prostu wejdzie. Przyniósł za krótkie drabiny."
 
 #: data/scenarios.ron
 msgid "The consul Manilius"
@@ -2725,16 +2725,16 @@ msgid "Scipio Aemilianus"
 msgstr "Scypion Emilian"
 
 #: data/scenarios.ron
-msgid "He has closed the isthmus with a wall and the harbour with a dam. He has sent the cooks and the fortune-tellers home."
-msgstr "Zamknął przesmyk murem, a port groblą. Kucharzy i wróżbitów odesłał do domu."
+msgid "He has closed the isthmus with a wall and the harbour with a dam. He has thrown the cooks and the fortune-tellers out of his camp, and means business."
+msgstr "Zamknął przesmyk murem, a port groblą. Kucharzy i wróżbitów wyrzucił z obozu i nie żartuje."
 
 #: data/scenarios.ron
-msgid "Every man he has. Polybius stands beside him, taking notes for the ending."
-msgstr "Wszyscy ludzie, jakich ma. Obok stoi Polibiusz i notuje zakończenie."
+msgid "He attacks with every man he has. The historian Polybius stands beside him, ready to write down how it ends."
+msgstr "Atakuje wszystkimi ludźmi, jakich ma. Obok stoi historyk Polibiusz, gotów zapisać, jak to się skończy."
 
 #: data/scenarios.ron
-msgid "There are no weapons in the stores. Dig iron, buy it, smelt it, or call archers, who bring their own bows."
-msgstr "W składach nie ma broni. Kop żelazo, kupuj je, wytapiaj albo zwołaj łuczników, którzy mają własne łuki."
+msgid "There are no weapons in the stores. Dig and smelt iron, buy it, or call archers, who bring their own bows."
+msgstr "W składach nie ma broni. Wydobywaj i wytapiaj żelazo, kup je albo zwołaj łuczników, którzy mają własne łuki."
 
 #: data/scenarios.ron
 msgid "Find bread and silver while the harbour is open. A hungry city opens its gates."
