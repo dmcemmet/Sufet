@@ -207,7 +207,8 @@ fn a_city_at_peace_offers_no_war_and_tells_of_the_markets() {
     g.enter(w);
     g.draw();
     let has = |g: &Game, k: &str| g.hits.iter().any(|h| h.key == k);
-    assert!(has(&g, "shelf:storage") && !has(&g, "shelf:army"));
+    press(&mut g, "shelf:army");
+    assert_eq!(g.shelf, None, "nothing for war is on the shelves");
     press(&mut g, "army");
     assert_eq!(g.page, None, "the army page is shut");
     press(&mut g, "routes");
@@ -218,6 +219,9 @@ fn a_city_at_peace_offers_no_war_and_tells_of_the_markets() {
     g.draw();
     press(&mut g, "affair:favours");
     assert!(!has(&g, "aid"));
+    press(&mut g, "world:voyages");
+    let keys = |s: &str| g.hits.iter().filter(|h| h.key.starts_with(s)).count();
+    assert!(keys("sail:") > 0 && keys("escort:") == 0, "no galley will ever go along");
     key(&mut g, "escape");
     let before = world(&g).markets().count();
     let defs = g.defs.clone();
@@ -981,7 +985,8 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 }
                 let k = format!("partner:{}", g.defs.partners[i].id);
                 press(&mut g, &k);
-                for a in ["affair:war", "affair:favours", "affair:trade"] {
+                let peace = world(&g).fortunes.peace;
+                for a in ["affair:war", "affair:favours", "affair:trade"].into_iter().skip(peace as usize) {
                     press(&mut g, a);
                     look(&mut g, &format!("{id} {k} {a}"));
                 }
@@ -1034,7 +1039,8 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
 #[test]
 fn corsairs_are_paid_on_the_army_page() {
     let mut g = game();
-    begin(&mut g, "byblos");
+    g.start("arwad").unwrap();
+    g.draw();
     let defs = g.defs.clone();
     g.world.as_mut().unwrap().corsairs(&defs);
     g.draw();

@@ -26,7 +26,8 @@ an army comes in the second or third year and takes no silver:
   near. Wait for them by the road, then follow the men who come closest.
 - Lay off companies when nobody is left to fight. They cost silver every month.
 
-*Honest Weights* is only about trade. Its cities live in peace: there are no
+*Honest Weights* is only about trade. Its cities live in peace, like the first two
+of *The Long Voyage*: there are no
 soldiers, no raiders and no corsairs, and the army page and shelf are shut. What
 can ruin you there is the [market](#prices-that-change).
 

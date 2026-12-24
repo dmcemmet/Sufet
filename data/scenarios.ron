@@ -3,6 +3,7 @@
     (id: "byblos", name: "Gebal", year: 1070,
      briefing: "The great palaces of the age before ours are ash, and the ships that burned them are gone. Gebal, which the Greeks will call Byblos, still stands on its headland, but half its houses are empty.\n\nEgypt no longer commands here. Its envoy Wenamun has just been made to wait twenty-nine days on the shore for his cedar, and to pay for it. A town that can say no to Pharaoh will need people. Bring them home: give them water, fish and a safe street.",
      money: 4000,
+     peace: true,
      buildings: ["house", "well", "fishing_quay", "goat_fold", "granary", "bazaar", "watchpost", "mason", "shrine", "garden", "paving", "palms"],
      partners: ["tyre"],
      lessons: [
@@ -21,6 +22,7 @@
      ]),
     (id: "sarepta", name: "Sarepta", year: 980,
      briefing: "Tyre is rising. Its king has made you soken, his governor, of a bare headland and a good bay to the north. Sarepta has clay in its hills and fish at its door.\n\nHouse the settlers, feed them, give them water and keep them safe. Then build the potters' town the king was promised, with kilns whose jars will carry Phoenician oil and wine to every shore. A dock will bring merchants from April to October.",
+     peace: true,
      buildings: ["house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "granary", "storehouse", "bazaar", "dock", "clay_pit", "potter", "watchpost", "mason", "healer", "shrine", "temple", "stage", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "stele", "murex_landing", "sheepfold", "weaver", "dyeworks", "wrestling_ground", "temple_astarte"],
      partners: ["tyre", "egypt", "cyprus", "israel"],
      lessons: [

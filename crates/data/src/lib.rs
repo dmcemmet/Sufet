@@ -313,6 +313,13 @@ mod tests {
         assert_eq!(free(p), free(p));
         assert_ne!(free(p), free(Plan { seed: 4, ..p }));
     }
+    /// A town that cannot build an army must not meet one, nor corsairs.
+    #[test]
+    fn missions_without_a_barracks_are_at_peace() {
+        for s in super::scenarios().unwrap().iter().filter(|s| !s.buildings.is_empty() && !s.peace) {
+            assert!(s.buildings.iter().any(|b| b == "barracks"), "{}", s.id);
+        }
+    }
     #[test]
     fn data_is_valid() {
         super::defs().unwrap();

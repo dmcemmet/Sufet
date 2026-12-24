@@ -285,7 +285,7 @@ impl Game {
         ];
         for (c, icon, key) in shelves {
             cells.push(if idle(c == Category::Army) {
-                (icon, Act::Nothing, "", crate::realm::PEACE, false)
+                (icon, Act::Nothing, key, crate::realm::PEACE, false)
             } else {
                 (icon, Act::Shelf(c), key, c.label(), self.shelf == Some(c))
             });

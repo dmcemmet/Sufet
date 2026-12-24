@@ -5817,8 +5817,8 @@ msgid "Music, letters, games and banquets are four kinds. The better the house, 
 msgstr "Są cztery rodzaje: muzyka, pismo, zapasy i biesiady. Im lepszy dom, tym więcej ich chce. Dziedzińce i sale biesiadne stoją puste, póki szkoła kogoś im nie przyśle."
 
 #: crates/ui/src/advisors.rs
-msgid "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices."
-msgstr "Szlaki otwierasz na stronie świata. Statki potrzebują przystani i pływają od kwietnia do października; karawany przychodzą do magazynu cały rok. Własne statki ze stoczni dostają lepsze ceny."
+msgid "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why."
+msgstr "Szlaki otwierasz na stronie świata. Statki potrzebują przystani i pływają od kwietnia do października; karawany przychodzą do magazynu cały rok. Własne statki ze stoczni dostają lepsze ceny. Niektóre rynki rosną i spadają: które i dlaczego, mówi strona Handel."
 
 #: crates/ui/src/advisors.rs
 msgid "Over the water"
@@ -6679,6 +6679,10 @@ msgstr "Mennica"
 #: crates/ui/src/game.rs
 msgid "Silver house"
 msgstr "Dom srebra"
+
+#: crates/ui/src/ventures.rs
+msgid "In port: {ships} {ships|ship|ships} · Renown: {renown}"
+msgstr "W porcie: {ships} {ships|statek|statki|statków} · Sława: {renown}"
 
 #: crates/ui/src/ventures.rs
 msgid "In port: {ships} {ships|ship|ships}, {galleys} {galleys|galley|galleys} · Renown: {renown}"

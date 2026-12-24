@@ -44,7 +44,8 @@ empires come, and with them walls, armies and great works.
 | Sidon | 452 | The siege | Coins, a great work, an overlord and a war | 1,200 people, 3,000 shekels struck, the great temple of Eshmun, favour 55 |
 | Carthage at war | 310 | Sidon | Agathocles lands in Africa; conquest | 1,300 people, 2 attacks beaten off, the harbour mole, one nation that bows |
 
-Tyre, Tyre besieged, Sidon and Carthage at war are *T*. A city that was won in an
+Gebal and Sarepta are at peace: they have no barracks to build, and nobody
+comes who would need one. Tyre, Tyre besieged, Sidon and Carthage at war are *T*. A city that was won in an
 older version stays open.
 
 ## In Search of Europa
@@ -342,6 +343,7 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
    `peace: true` takes away everything military. `markets` is a list of changes:
    from when, for how many `months`, which `good`, its `price` and yearly `loads` in
    percent, at which `partners` (none named means all), and a `text` that says why.
+   A mission whose list of buildings has no barracks should be at peace.
 2. Draw a map in `data/maps/<id>.txt`, or add its shape to
    `data/places.ron` and run `cargo run --release -p xtask -- maps`.
 3. List the map in `MAPS` in `crates/data/src/lib.rs`.

@@ -31,7 +31,7 @@ const HELP: &[(&str, &str)] = &[
     ),
     (
         "Trade",
-        "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices.",
+        "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why.",
     ),
     (
         "Over the water",

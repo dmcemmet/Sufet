@@ -8,13 +8,17 @@ use words::{t, tr};
 impl Game {
     pub(crate) fn page_voyages<'a>(&self, w: &World) -> Node<'a> {
         let mut parts = self.games(w);
-        let port = t!(
+        let peace = w.fortunes.peace;
+        let port =
+            t!("In port: {ships} {ships|ship|ships} · Renown: {renown}", ships = w.city.ships, renown = w.city.renown);
+        let armed = t!(
             "In port: {ships} {ships|ship|ships}, {galleys} {galleys|galley|galleys} · Renown: {renown}",
             ships = w.city.ships,
             galleys = w.city.galleys,
             renown = w.city.renown
         );
         parts.push(space(0, 6));
+        let port = if peace { port } else { armed };
         parts.push(row(vec![head("Voyages"), spring(), line(Style::Small, FADED, port)]));
         let entry = |mark: &str, name: &str, below: String, more: Vec<Node<'a>>| {
             let text = col(vec![line(Style::Bold, INK, name), words(Style::Small, FADED, below)]).gap(0).grow(1);
@@ -45,12 +49,11 @@ impl Game {
             let ready = w.city.ships > 0 && w.city.money >= v.money && !w.date().is_rainy();
             let tip = "One of your ships sails between April and October. Goods leave from the storehouses.";
             let guard = t!("A war galley goes along, and the danger falls to {danger}.", danger = danger(true));
-            let go = vec![
-                button("Set sail", sail(false), format!("sail:{}", v.id)).tip(tip).able(ready),
-                button("With escort", sail(true), format!("escort:{}", v.id))
-                    .tip(guard)
-                    .able(ready && w.city.galleys > 0),
-            ];
+            let mut go = vec![button("Set sail", sail(false), format!("sail:{}", v.id)).tip(tip).able(ready)];
+            if !peace {
+                let escort = button("With escort", sail(true), format!("escort:{}", v.id));
+                go.push(escort.tip(guard).able(ready && w.city.galleys > 0));
+            }
             let mark = if matches!(v.prize, Prize::Colony(_)) { "mark/people" } else { "mark/city" };
             let side = col(vec![line(Style::Small, FADED, time).right(), row(go).gap(4)]).gap(2);
             parts.push(entry(mark, &v.name, needs.join(", "), vec![side]).face("slot").tip(&v.text));
