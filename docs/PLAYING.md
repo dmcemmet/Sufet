@@ -307,6 +307,9 @@ be near enough to put it out.
 - **A large army with ships** shuts the harbour for the two months before it
   lands, and is not for sale. Fill the granaries in time.
 
+![Corsairs off the docks](screenshots/corsairs.jpg)
+![A storm](screenshots/storm.jpg)
+
 ## Earthquakes
 
 Rarely the ground shakes, and never in the first two years or twice within four.

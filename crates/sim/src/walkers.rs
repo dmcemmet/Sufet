@@ -545,24 +545,7 @@ impl World {
             }
             Job::Revel { arrived, .. } => self.revelled(w, arrived),
             Job::Errand { to, back, .. } => self.ran_errand(defs, w, to, back),
-            Job::Settle { house, people } => {
-                if let Some(h) = self.buildings.get_mut(house).and_then(|b| b.house.as_mut()) {
-                    let was_empty = h.people == 0;
-                    // Newcomers temper a household's mood with their own hopes.
-                    h.mood = (h.mood * h.people + 40 * people) / (h.people + people);
-                    h.incoming -= people;
-                    h.people += people;
-                    self.city.people += people;
-                    self.city.arrived += people;
-                    self.event(Some(w.tile), EventKind::Settled { people });
-                    if was_empty {
-                        // Its road now leads to workers.
-                        self.rebuild(defs);
-                    }
-                }
-                w.job = Job::Leave; // settled: nothing left to release
-                false
-            }
+            Job::Settle { house, people } => self.move_in(defs, w, house, people),
             Job::ShipOut => {
                 self.ship_away(w);
                 false
@@ -573,46 +556,12 @@ impl World {
                 w.wait = 8;
                 true
             }
-            Job::FightFire { at } => {
-                if let Some(b) = self.buildings.get_mut(at)
-                    && b.burning > 0
-                {
-                    if w.prog == 0 && w.served == 0 {
-                        w.served = 1;
-                        w.wait = 40;
-                        return true;
-                    }
-                    b.burning = 0;
-                    b.fire = 0;
-                    self.event(Some(w.tile), EventKind::FireOut);
-                }
-                w.served = 0;
-                self.go(w, Job::Home)
-            }
+            Job::FightFire { at } => self.douse(w, at),
             Job::GoGather { .. } => {
                 w.wait = 160;
                 self.go(w, Job::BringHome)
             }
-            Job::BringHome => {
-                let Some(id) = w.home else { return false };
-                if let Some(b) = self.buildings.get_mut(id)
-                    && let Kind::Cistern { capacity, boats, .. } = defs.b(b.def).kind
-                {
-                    b.water = (b.water + boats * b.workers / defs.b(b.def).workers.max(1)).min(capacity);
-                    b.rest = 20;
-                    return false;
-                }
-                if let Some(b) = self.buildings.get_mut(id)
-                    && let Kind::Producer { output: (g, _), .. } = defs.b(b.def).kind
-                {
-                    let n = b.progress / work_per_unit(defs.b(b.def));
-                    b.progress -= n * work_per_unit(defs.b(b.def));
-                    b.stock[g.i()] += n;
-                    self.city.made[g.i()] += n;
-                    b.rest = 20;
-                }
-                false
-            }
+            Job::BringHome => self.bring_home(defs, w),
             Job::ShipIn => {
                 self.event(Some(w.tile), EventKind::ShipArrived);
                 w.job = Job::Barter { ticks: 0, loads: 0, money: 0 };
@@ -629,6 +578,63 @@ impl World {
         }
     }
 
+    /// Settlers reach their plot.
+    fn move_in(&mut self, defs: &Defs, w: &mut Walker, house: Id, people: i32) -> bool {
+        if let Some(h) = self.buildings.get_mut(house).and_then(|b| b.house.as_mut()) {
+            let was_empty = h.people == 0;
+            // Newcomers temper a household's mood with their own hopes.
+            h.mood = (h.mood * h.people + 40 * people) / (h.people + people);
+            h.incoming -= people;
+            h.people += people;
+            self.city.people += people;
+            self.city.arrived += people;
+            self.event(Some(w.tile), EventKind::Settled { people });
+            if was_empty {
+                // Its road now leads to workers.
+                self.rebuild(defs);
+            }
+        }
+        w.job = Job::Leave; // settled: nothing left to release
+        false
+    }
+    /// Work at a fire for a while, then put it out.
+    fn douse(&mut self, w: &mut Walker, at: Id) -> bool {
+        if let Some(b) = self.buildings.get_mut(at)
+            && b.burning > 0
+        {
+            if w.prog == 0 && w.served == 0 {
+                w.served = 1;
+                w.wait = 40;
+                return true;
+            }
+            b.burning = 0;
+            b.fire = 0;
+            self.event(Some(w.tile), EventKind::FireOut);
+        }
+        w.served = 0;
+        self.go(w, Job::Home)
+    }
+    /// Boats and woodcutters come back with what they went for.
+    fn bring_home(&mut self, defs: &Defs, w: &mut Walker) -> bool {
+        let Some(id) = w.home else { return false };
+        if let Some(b) = self.buildings.get_mut(id)
+            && let Kind::Cistern { capacity, boats, .. } = defs.b(b.def).kind
+        {
+            b.water = (b.water + boats * b.workers / defs.b(b.def).workers.max(1)).min(capacity);
+            b.rest = 20;
+            return false;
+        }
+        if let Some(b) = self.buildings.get_mut(id)
+            && let Kind::Producer { output: (g, _), .. } = defs.b(b.def).kind
+        {
+            let n = b.progress / work_per_unit(defs.b(b.def));
+            b.progress -= n * work_per_unit(defs.b(b.def));
+            b.stock[g.i()] += n;
+            self.city.made[g.i()] += n;
+            b.rest = 20;
+        }
+        false
+    }
     /// A roamer passes: everything within two tiles benefits.
     fn serve(&mut self, defs: &Defs, w: &mut Walker) {
         let mut near: Vec<Id> =
@@ -895,6 +901,61 @@ impl World {
             .min()
             .map(|((_, id), free)| (id, free))
     }
+    /// Boats go to the nearest shoals in turn.
+    fn go_fishing(&mut self, id: Id) {
+        // Boats use the roamer slot, so the quay's cart can go out too.
+        let (Some(berth), n) = (self.berth(id), self.buildings.get(id).unwrap().patrols) else { return };
+        let flood = self.map.flood(berth, true, |p| self.map.is_sailable(p));
+        let mut grounds: Vec<(u16, Pos)> =
+            self.map.shoals.iter().filter_map(|s| Some((flood.dist(&self.map, *s)?, *s))).collect();
+        grounds.sort();
+        grounds.truncate(3);
+        if !grounds.is_empty() {
+            let to = grounds[n as usize % grounds.len()].1;
+            let w = self.spawn(WalkerKind::FishingBoat, Some(id), berth, Job::GoGather { to });
+            let b = self.buildings.get_mut(id).unwrap();
+            b.roamer = Some(w);
+            b.patrols += 1;
+        } else {
+            self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
+        }
+    }
+    /// A water boat goes to the spring.
+    fn go_to_spring(&mut self, id: Id) {
+        // The spring rises in the sea, a short pull from the shore.
+        let Some(berth) = self.berth(id) else { return };
+        let flood = self.map.flood(berth, true, |p| self.map.is_sailable(p));
+        let spring = area(&self.map, berth, 1, SPRING as i32)
+            .filter_map(|p| Some((flood.dist(&self.map, p).filter(|d| *d <= SPRING)?, p)))
+            .max_by_key(|s| (s.0, std::cmp::Reverse(s.1)));
+        if let Some((_, to)) = spring {
+            let w = self.spawn(WalkerKind::WaterBoat, Some(id), berth, Job::GoGather { to });
+            self.buildings.get_mut(id).unwrap().roamer = Some(w);
+        } else {
+            self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
+        }
+    }
+    /// A woodcutter goes to the next tree.
+    fn go_to_woods(&mut self, id: Id, door: Pos) {
+        let b = self.buildings.get(id).unwrap();
+        // Woodcutters take the trees in turn, nearest first. Woods grow back.
+        let flood = self.map.flood(door, true, |p| self.map.is_open(p));
+        let mut trees: Vec<(u16, Pos)> = area(&self.map, b.at, b.size, WOODS)
+            .filter(|p| self.map.tree[self.map.i(*p)])
+            .filter_map(|p| Some((flood.dist(&self.map, p)?, p)))
+            .collect();
+        trees.sort();
+        trees.truncate(12);
+        if !trees.is_empty() {
+            let to = trees[b.patrols as usize % trees.len()].1;
+            let w = self.spawn(WalkerKind::Woodcutter, Some(id), door, Job::GoGather { to });
+            let b = self.buildings.get_mut(id).unwrap();
+            b.roamer = Some(w);
+            b.patrols += 1;
+        } else {
+            self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
+        }
+    }
 
     fn send_courier(&mut self, defs: &Defs, id: Id) {
         let b = self.buildings.get(id).unwrap();
@@ -903,57 +964,9 @@ impl World {
         match &d.kind {
             // Nobody puts out in a storm, or under the eyes of an enemy.
             Kind::Producer { boat: true, .. } | Kind::Cistern { boats: 1.., .. } if self.port_closed() => {}
-            Kind::Producer { boat, .. } if *boat && b.rest == 0 && b.roamer.is_none() => {
-                // Boats use the roamer slot, so the quay's cart can go out too.
-                let (Some(berth), n) = (self.berth(id), b.patrols) else { return };
-                let flood = self.map.flood(berth, true, |p| self.map.is_sailable(p));
-                let mut grounds: Vec<(u16, Pos)> =
-                    self.map.shoals.iter().filter_map(|s| Some((flood.dist(&self.map, *s)?, *s))).collect();
-                grounds.sort();
-                grounds.truncate(3);
-                if !grounds.is_empty() {
-                    let to = grounds[n as usize % grounds.len()].1;
-                    let w = self.spawn(WalkerKind::FishingBoat, Some(id), berth, Job::GoGather { to });
-                    let b = self.buildings.get_mut(id).unwrap();
-                    b.roamer = Some(w);
-                    b.patrols += 1;
-                } else {
-                    self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
-                }
-            }
-            Kind::Cistern { boats: 1.., .. } if b.rest == 0 && b.roamer.is_none() => {
-                // The spring rises in the sea, a short pull from the shore.
-                let Some(berth) = self.berth(id) else { return };
-                let flood = self.map.flood(berth, true, |p| self.map.is_sailable(p));
-                let spring = area(&self.map, berth, 1, SPRING as i32)
-                    .filter_map(|p| Some((flood.dist(&self.map, p).filter(|d| *d <= SPRING)?, p)))
-                    .max_by_key(|s| (s.0, std::cmp::Reverse(s.1)));
-                if let Some((_, to)) = spring {
-                    let w = self.spawn(WalkerKind::WaterBoat, Some(id), berth, Job::GoGather { to });
-                    self.buildings.get_mut(id).unwrap().roamer = Some(w);
-                } else {
-                    self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
-                }
-            }
-            Kind::Producer { .. } if d.gathers() && b.rest == 0 && b.roamer.is_none() => {
-                // Woodcutters take the trees in turn, nearest first. Woods grow back.
-                let flood = self.map.flood(door, true, |p| self.map.is_open(p));
-                let mut trees: Vec<(u16, Pos)> = area(&self.map, b.at, b.size, WOODS)
-                    .filter(|p| self.map.tree[self.map.i(*p)])
-                    .filter_map(|p| Some((flood.dist(&self.map, p)?, p)))
-                    .collect();
-                trees.sort();
-                trees.truncate(12);
-                if !trees.is_empty() {
-                    let to = trees[b.patrols as usize % trees.len()].1;
-                    let w = self.spawn(WalkerKind::Woodcutter, Some(id), door, Job::GoGather { to });
-                    let b = self.buildings.get_mut(id).unwrap();
-                    b.roamer = Some(w);
-                    b.patrols += 1;
-                } else {
-                    self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
-                }
-            }
+            Kind::Producer { boat, .. } if *boat && b.rest == 0 && b.roamer.is_none() => self.go_fishing(id),
+            Kind::Cistern { boats: 1.., .. } if b.rest == 0 && b.roamer.is_none() => self.go_to_spring(id),
+            Kind::Producer { .. } if d.gathers() && b.rest == 0 && b.roamer.is_none() => self.go_to_woods(id, door),
             _ => {}
         }
         // A copy of the stock, since sending someone changes the building.

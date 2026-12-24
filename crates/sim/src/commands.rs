@@ -502,70 +502,7 @@ impl World {
             | Command::Build { .. }
             | Command::Fill { .. }
             | Command::Clear { .. }
-            | Command::Gatepost { .. } => {
-                if let Command::Build { kind, .. } | Command::Fill { kind, .. } = cmd
-                    && defs.find(kind).is_none()
-                {
-                    return Err(Rejected::UnknownBuilding);
-                }
-                if let Command::Build { kind, .. } | Command::Fill { kind, .. } = cmd
-                    && !self.may_build(kind)
-                {
-                    return Err(Rejected::NotAvailable);
-                }
-                let plan = self.plan(defs, cmd);
-                let good: Vec<Pos> = plan.pieces.iter().filter(|p| p.1.is_ok()).map(|p| p.0).collect();
-                if good.is_empty() {
-                    return Err(plan.pieces.into_iter().find_map(|p| p.1.err()).unwrap_or(Rejected::BadValue));
-                }
-                let mut undo =
-                    Undo { avenues: vec![], roads: vec![], buildings: vec![], cost: plan.cost, tick: self.tick };
-                match cmd {
-                    Command::Road { .. } => {
-                        for p in good {
-                            let i = self.map.i(p);
-                            if !self.map.road[i] {
-                                self.map.road[i] = true;
-                                self.map.tree[i] = false;
-                                self.map.rubble[i] = false;
-                                undo.roads.push(p);
-                            }
-                        }
-                        self.undo.push(undo);
-                    }
-                    Command::Avenue { .. } => {
-                        for p in &good {
-                            let i = self.map.i(*p);
-                            self.map.avenue[i] = true;
-                        }
-                        undo.avenues = good;
-                        self.undo.push(undo);
-                    }
-                    Command::Build { kind, .. } | Command::Fill { kind, .. } => {
-                        let k = defs.find(kind).unwrap();
-                        for p in good {
-                            undo.buildings.push(self.place(defs, k as u16, p));
-                        }
-                        self.undo.push(undo);
-                        self.event(plan.pieces.first().map(|p| p.0), EventKind::Placed { kind: kind.clone() });
-                    }
-                    Command::Clear { .. } => {
-                        for p in good {
-                            self.clear(defs, p);
-                        }
-                        self.undo.clear();
-                        self.event(plan.pieces.first().map(|p| p.0), EventKind::Cleared);
-                    }
-                    Command::Gatepost { at } => {
-                        let i = self.map.i(*at);
-                        self.map.gate[i] = !self.map.gate[i];
-                    }
-                    _ => unreachable!(),
-                }
-                self.spend(plan.cost);
-                self.rebuild(defs);
-                Ok(())
-            }
+            | Command::Gatepost { .. } => self.lay_out(defs, cmd),
             Command::Tax { rate } => {
                 if !(0..=25).contains(rate) {
                     return Err(Rejected::BadValue);
@@ -586,15 +523,7 @@ impl World {
                 self.buildings.get_mut(id).ok_or(Rejected::NothingThere)?.orders[good.i()] = *order;
                 Ok(())
             }
-            Command::Close { at, closed } => {
-                let id = self.map.building_at(*at).ok_or(Rejected::NothingThere)?;
-                let b = self.buildings.get(id).ok_or(Rejected::NothingThere)?;
-                if defs.b(b.def).workers == 0 || self.finished(defs, b) {
-                    return Err(Rejected::NothingThere);
-                }
-                self.buildings.get_mut(id).unwrap().closed = *closed;
-                Ok(())
-            }
+            Command::Close { at, closed } => self.close(defs, *at, *closed),
             Command::Wage { rate } => {
                 if !(0..=120).contains(rate) {
                     return Err(Rejected::BadValue);
@@ -610,20 +539,7 @@ impl World {
                 self.city.level[good.i()] = *level;
                 Ok(())
             }
-            Command::Send { demand } => {
-                let asked = *self.city.asked.get(*demand).ok_or(Rejected::NothingThere)?;
-                let d = self.scenario.demands[asked.demand as usize].clone();
-                self.take_from_stores(defs, d.good, d.loads * LOAD)?;
-                self.city.money += d.pay;
-                self.city.this_year.exports += d.pay;
-                self.city.all_time.exports += d.pay;
-                if !self.answered(defs, &d, true) {
-                    self.city.favour = (self.city.favour + 12).min(100);
-                }
-                self.city.asked.remove(*demand);
-                self.event(None, EventKind::DemandMet { from: d.from });
-                Ok(())
-            }
+            Command::Send { demand } => self.send(defs, *demand),
             Command::Route { partner } => self.open_route(defs, partner),
             Command::Ship { partner, add } => self.assign_ship(defs, partner, *add),
             Command::Feast { god, scale } => self.feast(defs, *god, *scale),
@@ -645,26 +561,117 @@ impl World {
             Command::Submit { threat } => self.submit(defs, *threat),
             Command::Ransom { threat } => self.pay_ransom(*threat),
             Command::Toll => self.pay_toll(),
-            Command::Undo => {
-                let u = self.undo.pop().ok_or(Rejected::NothingToUndo)?;
-                for p in u.avenues {
-                    let i = self.map.i(p);
-                    self.map.avenue[i] = false;
-                }
-                for p in u.roads {
-                    let i = self.map.i(p);
-                    self.map.road[i] = false;
-                }
-                for id in u.buildings {
-                    self.demolish(defs, id, false);
-                }
-                self.spend(-u.cost);
-                self.rebuild(defs);
-                Ok(())
-            }
+            Command::Undo => self.take_back(defs),
         }
     }
 
+    /// Roads, buildings and clearing: whatever has a plan and a price.
+    fn lay_out(&mut self, defs: &Defs, cmd: &Command) -> Result<(), Rejected> {
+        if let Command::Build { kind, .. } | Command::Fill { kind, .. } = cmd
+            && defs.find(kind).is_none()
+        {
+            return Err(Rejected::UnknownBuilding);
+        }
+        if let Command::Build { kind, .. } | Command::Fill { kind, .. } = cmd
+            && !self.may_build(kind)
+        {
+            return Err(Rejected::NotAvailable);
+        }
+        let plan = self.plan(defs, cmd);
+        let good: Vec<Pos> = plan.pieces.iter().filter(|p| p.1.is_ok()).map(|p| p.0).collect();
+        if good.is_empty() {
+            return Err(plan.pieces.into_iter().find_map(|p| p.1.err()).unwrap_or(Rejected::BadValue));
+        }
+        let mut undo = Undo { avenues: vec![], roads: vec![], buildings: vec![], cost: plan.cost, tick: self.tick };
+        match cmd {
+            Command::Road { .. } => {
+                for p in good {
+                    let i = self.map.i(p);
+                    if !self.map.road[i] {
+                        self.map.road[i] = true;
+                        self.map.tree[i] = false;
+                        self.map.rubble[i] = false;
+                        undo.roads.push(p);
+                    }
+                }
+                self.undo.push(undo);
+            }
+            Command::Avenue { .. } => {
+                for p in &good {
+                    let i = self.map.i(*p);
+                    self.map.avenue[i] = true;
+                }
+                undo.avenues = good;
+                self.undo.push(undo);
+            }
+            Command::Build { kind, .. } | Command::Fill { kind, .. } => {
+                let k = defs.find(kind).unwrap();
+                for p in good {
+                    undo.buildings.push(self.place(defs, k as u16, p));
+                }
+                self.undo.push(undo);
+                self.event(plan.pieces.first().map(|p| p.0), EventKind::Placed { kind: kind.clone() });
+            }
+            Command::Clear { .. } => {
+                for p in good {
+                    self.clear(defs, p);
+                }
+                self.undo.clear();
+                self.event(plan.pieces.first().map(|p| p.0), EventKind::Cleared);
+            }
+            Command::Gatepost { at } => {
+                let i = self.map.i(*at);
+                self.map.gate[i] = !self.map.gate[i];
+            }
+            _ => unreachable!(),
+        }
+        self.spend(plan.cost);
+        self.rebuild(defs);
+        Ok(())
+    }
+    /// Send the workers home, or call them back.
+    fn close(&mut self, defs: &Defs, at: Pos, closed: bool) -> Result<(), Rejected> {
+        let id = self.map.building_at(at).ok_or(Rejected::NothingThere)?;
+        let b = self.buildings.get(id).ok_or(Rejected::NothingThere)?;
+        if defs.b(b.def).workers == 0 || self.finished(defs, b) {
+            return Err(Rejected::NothingThere);
+        }
+        self.buildings.get_mut(id).unwrap().closed = closed;
+        Ok(())
+    }
+    /// Give a king what he asked for.
+    fn send(&mut self, defs: &Defs, demand: usize) -> Result<(), Rejected> {
+        let asked = *self.city.asked.get(demand).ok_or(Rejected::NothingThere)?;
+        let d = self.scenario.demands[asked.demand as usize].clone();
+        self.take_from_stores(defs, d.good, d.loads * LOAD)?;
+        self.city.money += d.pay;
+        self.city.this_year.exports += d.pay;
+        self.city.all_time.exports += d.pay;
+        if !self.answered(defs, &d, true) {
+            self.city.favour = (self.city.favour + 12).min(100);
+        }
+        self.city.asked.remove(demand);
+        self.event(None, EventKind::DemandMet { from: d.from });
+        Ok(())
+    }
+    /// Undo the last thing that was laid out, and return its price.
+    fn take_back(&mut self, defs: &Defs) -> Result<(), Rejected> {
+        let u = self.undo.pop().ok_or(Rejected::NothingToUndo)?;
+        for p in u.avenues {
+            let i = self.map.i(p);
+            self.map.avenue[i] = false;
+        }
+        for p in u.roads {
+            let i = self.map.i(p);
+            self.map.road[i] = false;
+        }
+        for id in u.buildings {
+            self.demolish(defs, id, false);
+        }
+        self.spend(-u.cost);
+        self.rebuild(defs);
+        Ok(())
+    }
     /// Units in the stores that nobody has been promised.
     pub fn unpromised(&self, defs: &Defs, g: Good) -> i32 {
         let store = |b: &Building| matches!(defs.b(b.def).kind, Kind::Store { .. });

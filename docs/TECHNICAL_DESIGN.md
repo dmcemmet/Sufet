@@ -245,7 +245,7 @@ when a city is left by closing the window.
   may be added, removed or reordered in the data. `saves.rs` renumbers them; a new
   field that holds such a number must be added to `renumber`.
 - Saves of the first versions (`sufet save 5`, `postcard` without names) still
-  open. Two of them are kept in `crates/ui/tests/saves`. They end before
+  open. Two of them are kept in `tests/saves`. They end before
   `World::fortunes`, which must stay last and mean "nothing" when it is all zero.
 
 ## 11. Speed

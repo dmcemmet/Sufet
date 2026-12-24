@@ -267,861 +267,45 @@ fn mansion(s: &mut Scene, a: [f32; 2], b: [f32; 2], z0: f32, z1: f32, wall: Mat,
 pub fn building(s: &mut Scene, id: &str, stage: usize) {
     s.seed = 40.0 + stage as f32;
     match id {
-        "woodcutters" => {
-            ground(s, 2.0, EARTH);
-            block(s, [0.12, 0.12], [0.95, 0.8], 0.0, 0.46, Wood(rgb(0x9A6E44), 2));
-            door_l(s, 0.4, 0.8, 0.0, 0.24, 0.34, DARKWOOD);
-            for i in 0..9 {
-                let (row, k) = if i < 4 {
-                    (0, i)
-                } else if i < 7 {
-                    (1, i - 4)
-                } else {
-                    (2, i - 7)
-                };
-                let (y, z) = (1.2 + k as f32 * 0.16 + row as f32 * 0.08, 0.08 + row as f32 * 0.14);
-                log(s, [0.25, y, z], [1.3, y, z], 0.076);
-            }
-            // A trunk on trestles, half sawn into planks.
-            for x in [1.35, 1.75] {
-                for d in [-0.1, 0.1] {
-                    s.cap([x, 0.5 + d * 1.6, 0.0], [x, 0.5 - d * 0.3, 0.3], 0.018, Wood(CEDAR, 2));
-                }
-            }
-            log(s, [1.2, 0.5, 0.36], [1.9, 0.5, 0.36], 0.08);
-            for i in 0..4 {
-                s.bx(
-                    [1.5, 0.9 + i as f32 * 0.02, i as f32 * 0.03],
-                    [1.9, 1.15 + i as f32 * 0.02, 0.025 + i as f32 * 0.03],
-                    Wood(rgb(0xD0A46C), 0),
-                );
-            }
-            s.cyl(1.6, 1.55, 0.0, 0.14, 0.09, Bark);
-            s.cap([1.6, 1.55, 0.16], [1.78, 1.6, 0.34], 0.012, Wood(CEDAR, 2));
-            s.bx([1.55, 1.52, 0.12], [1.63, 1.58, 0.2], Metal(BRONZE));
-            bush(s, 1.75, 1.8, 0.8, DARKLEAF, 4);
-        }
+        "woodcutters" => woodcutters(s),
         "quarry" => quarry(s),
         "copper_mine" => mine(s, "copper"),
         "iron_mine" => mine(s, "ironore"),
         "silver_mine" => mine(s, "silverore"),
-        "sheepfold" => {
-            ground(s, 2.0, rgb(0xA9A560));
-            block(s, [0.12, 0.12], [0.95, 0.7], 0.0, 0.44, Mudbrick);
-            door_l(s, 0.4, 0.7, 0.0, 0.22, 0.32, DARKWOOD);
-            fence(s, [0.12, 0.95], [0.12, 1.88]);
-            fence(s, [0.12, 1.88], [1.88, 1.88]);
-            fence(s, [1.88, 0.2], [1.88, 1.88]);
-            fence(s, [1.05, 0.2], [1.88, 0.2]);
-            for i in 0..8 {
-                let (x, y) = (0.4 + 1.25 * r(i, 11), 0.95 + 0.75 * r(i, 12));
-                s.at(r(i, 13) * 6.3, [x, y, 0.0], 1.0, |s| {
-                    let fleece = if i == 5 { rgb(0x6B5A4A) } else { rgb(0xEDE4D0) };
-                    for j in 0..6 {
-                        s.ell(
-                            [-0.08 + 0.03 * j as f32, 0.02 * (j % 3) as f32 - 0.02, 0.14 + 0.015 * (j % 2) as f32],
-                            [0.06, 0.06, 0.06],
-                            Rock(fleece),
-                        );
-                    }
-                    s.ell([0.13, 0.0, 0.18], [0.04, 0.028, 0.03], Clay(rgb(0x5A4636)));
-                    for (dx, dy) in [(0.06, 0.03), (0.06, -0.03), (-0.06, 0.03), (-0.06, -0.03)] {
-                        s.cap([dx, dy, 0.1], [dx, dy, 0.0], 0.011, Clay(rgb(0x5A4636)));
-                    }
-                });
-            }
-            for i in 0..3 {
-                s.ell([1.2 + i as f32 * 0.17, 0.42, 0.07], [0.09, 0.08, 0.07], Rock(rgb(0xEDE4D0)));
-            }
-        }
-        "murex_landing" => {
-            pier(s, 2.0);
-            block(s, [0.15, 0.15], [0.9, 0.75], 0.12, 0.56, Wood(rgb(0xA07C54), 2));
-            door_l(s, 0.4, 0.75, 0.12, 0.22, 0.32, PURPLE);
-            // Wicker pots on lines, and heaps of spiny shells.
-            for i in 0..5 {
-                let x = 1.15 + (i % 3) as f32 * 0.27;
-                let y = 0.35 + (i / 3) as f32 * 0.3;
-                s.cone(x, y, 0.12, 0.3, 0.11, 0.05, Reed(REED, 2));
-            }
-            for (hx, hy, salt) in [(0.5, 1.35, 1), (1.2, 1.5, 31)] {
-                s.cone(hx, hy, 0.12, 0.28, 0.27, 0.04, Rock(rgb(0xD0B8A8)));
-                for i in 0..34 {
-                    let (a, d) = (r(i + salt, 4) * 2.0 * PI, r(i + salt, 5) * 0.26);
-                    let (x, y, z) = (hx + a.cos() * d, hy + a.sin() * d, 0.14 + (0.26 - d) * 0.6);
-                    let c = if i % 3 == 0 { rgb(0xB58A9A) } else { rgb(0xD8C4A4) };
-                    s.ell([x, y, z], [0.045, 0.035, 0.035], Clay(c));
-                    s.cap([x, y, z], [x + 0.07 * a.sin(), y + 0.06 * a.cos(), z + 0.03], 0.012, Clay(c));
-                }
-            }
-            for y in [1.75, 1.3] {
-                basket(s, 1.75, y, 0.12, rgb(0xB58A9A));
-            }
-            s.at(0.4, [1.6, 1.0, 0.12], 0.35, |s| {
-                s.ell([0.0, 0.0, 0.06], [0.5, 0.2, 0.12], Wood(rgb(0x8E6238), 0));
-            });
-        }
-        "foundry" | "bloomery" => {
-            let bronze = id == "foundry";
-            workshop(s, if bronze { Plaster(rgb(0xD8B48A)) } else { Mudbrick }, DARKWOOD);
-            band(s, [0.12, 0.12], [1.2, 1.0], 0.46, 0.05, if bronze { COPPER } else { IRON });
-            furnace(s, 1.45, 0.5, 1.15);
-            if bronze {
-                furnace(s, 1.6, 1.2, 0.8);
-            }
-            // Bellows and a heap of charcoal.
-            s.ell([1.1, 1.3, 0.08], [0.14, 0.09, 0.07], Clay(rgb(0x7A4B2A)));
-            s.cap([1.2, 1.25, 0.08], [1.4, 1.05, 0.08], 0.015, Clay(DARKWOOD));
-            heap(s, 0.35, 1.6, 0.0, 0.95, SOOT, 61);
-            if bronze {
-                heap(s, 0.35, 1.2, 0.0, 0.7, rgb(0x4F9A7C), 71);
-                ingots(s, 0.85, 1.55, 0.0, 4, COPPER);
-                ingots(s, 1.15, 1.72, 0.0, 3, rgb(0xC9CDCB));
-                ingots(s, 1.6, 1.72, 0.0, 5, BRONZE);
-            } else {
-                heap(s, 0.4, 1.22, 0.0, 0.7, rgb(0x9A4A30), 71);
-                heap(s, 1.65, 1.2, 0.0, 0.55, rgb(0x3E3A38), 81);
-                anvil(s, 0.95, 1.6);
-                for i in 0..4 {
-                    s.cap(
-                        [1.35 + i as f32 * 0.09, 1.55, 0.03],
-                        [1.35 + i as f32 * 0.09, 1.85, 0.03],
-                        0.028,
-                        Metal(IRON),
-                    );
-                }
-            }
-        }
-        "bronzesmith" | "blacksmith" => {
-            let bronze = id == "bronzesmith";
-            let c = if bronze { BRONZE } else { IRON };
-            workshop(
-                s,
-                if bronze { Plaster(rgb(0xE6CDA0)) } else { Plaster(rgb(0xBFA78A)) },
-                if bronze { BLUE } else { RED },
-            );
-            // The forge under a chimney, and an awning over the anvil.
-            s.bx([1.25, 0.25, 0.0], [1.7, 0.7, 0.24], Ashlar(rgb(0xB59A78), 0.12));
-            s.cyl(1.45, 0.45, 0.24, 0.26, 0.13, Glow(rgb(0xF08030)));
-            s.bx([1.28, 0.28, 0.24], [1.36, 0.67, 0.7], Ashlar(rgb(0xB59A78), 0.12));
-            shade(s, [0.3, 1.0], [1.15, 1.6], 0.56, 0.1, if bronze { OCHRE } else { RED }, WHITE);
-            anvil(s, 0.75, 1.45);
-            for i in 0..3 {
-                shield(s, 1.35 + i as f32 * 0.22, 1.75, 0.11, 1.05, [RED, BLUE, OCHRE][i]);
-            }
-            if bronze {
-                for i in 0..3 {
-                    s.cone(1.5 + (i % 2) as f32 * 0.2, 1.1 + i as f32 * 0.13, 0.0, 0.13, 0.05, 0.085, Metal(c));
-                }
-            } else {
-                spears(s, 1.45, 1.15, 6);
-            }
-            ingots(s, 0.35, 1.72, 0.0, 3, c);
-        }
-        "weaver" => {
-            ground(s, 2.0, SAND);
-            block(s, [0.12, 0.12], [1.3, 0.9], 0.0, 0.6, Plaster(rgb(0xEAD8B4)));
-            band(s, [0.12, 0.12], [1.3, 0.9], 0.46, 0.05, PURPLE);
-            door_l(s, 0.3, 0.9, 0.0, 0.24, 0.4, rgb(0x3F8A6B));
-            win_r(s, 1.3, 0.4, 0.3);
-            // An upright loom with weights.
-            for x in [0.75, 1.3] {
-                s.cap([x, 1.3, 0.0], [x, 1.14, 0.72], 0.022, Wood(CEDAR, 2));
-            }
-            s.cap([0.68, 1.15, 0.7], [1.37, 1.15, 0.7], 0.024, Wood(CEDAR, 2));
-            s.quad(
-                [0.8, 1.16, 0.68],
-                [1.25, 1.16, 0.68],
-                [1.25, 1.22, 0.36],
-                [0.8, 1.22, 0.36],
-                Cloth(RED, OCHRE, 0.09),
-            );
-            s.quad(
-                [0.8, 1.22, 0.36],
-                [1.25, 1.22, 0.36],
-                [1.25, 1.28, 0.1],
-                [0.8, 1.28, 0.1],
-                Cloth(WHITE, LIME, 0.04),
-            );
-            for i in 0..6 {
-                s.ell([0.84 + i as f32 * 0.075, 1.29, 0.08], [0.022, 0.022, 0.03], Clay(TERRA));
-            }
-            // Dyed lengths on a line.
-            for x in [1.5, 1.86] {
-                s.cyl(x, 0.4, 0.0, 0.66, 0.016, Wood(CEDAR, 2));
-                s.cyl(x, 1.75, 0.0, 0.66, 0.016, Wood(CEDAR, 2));
-            }
-            for (i, c) in [BLUE, OCHRE, RED].into_iter().enumerate() {
-                let y = 0.45 + i as f32 * 0.44;
-                s.quad(
-                    [1.68, y, 0.64],
-                    [1.68, y + 0.38, 0.64],
-                    [1.72, y + 0.38, 0.2],
-                    [1.72, y, 0.2],
-                    Cloth(c, mul(c, 0.85), 0.1),
-                );
-            }
-            s.cap([1.68, 0.4, 0.65], [1.68, 1.8, 0.65], 0.007, Flat(STRAW));
-            for i in 0..4 {
-                basket(s, 0.3 + (i % 2) as f32 * 0.2, 1.5 + (i / 2) as f32 * 0.2, 0.0, rgb(0xEDE4D0));
-            }
-        }
-        "dyeworks" => {
-            ground(s, 3.0, rgb(0xB59A78));
-            block(s, [0.12, 0.12], [1.7, 0.95], 0.0, 0.58, Plaster(rgb(0xDCC3A0)));
-            band(s, [0.12, 0.12], [1.7, 0.95], 0.44, 0.05, PURPLE);
-            door_l(s, 1.1, 0.95, 0.0, 0.26, 0.4, PURPLE);
-            win_l(s, 0.5, 0.95, 0.3);
-            // Rows of vats, from grey broth to full purple.
-            for i in 0..9 {
-                let (x, y) = (0.45 + (i % 3) as f32 * 0.55, 1.35 + (i / 3) as f32 * 0.52);
-                s.cone(x, y, 0.0, 0.2, 0.2, 0.225, Plaster(rgb(0x9A7B60)));
-                let c = [rgb(0x8E8A5A), rgb(0x6A5A78), rgb(0x8A2A78)][(i + i / 3) % 3];
-                s.cyl(x, y, 0.19, 0.205, 0.19, Clay(c));
-            }
-            // Wool drying, and the hill of broken shells every dyeworks left behind.
-            for x in [2.1, 2.85] {
-                s.cyl(x, 0.55, 0.0, 0.75, 0.02, Wood(CEDAR, 2));
-            }
-            s.cap([2.1, 0.55, 0.73], [2.85, 0.55, 0.73], 0.01, Flat(STRAW));
-            for i in 0..3 {
-                let x = 2.14 + i as f32 * 0.24;
-                let c = [PURPLE, rgb(0x9A3A6A), rgb(0x5A2A78)][i];
-                s.quad(
-                    [x, 0.55, 0.72],
-                    [x + 0.2, 0.55, 0.72],
-                    [x + 0.2, 0.62, 0.25],
-                    [x, 0.62, 0.25],
-                    Cloth(c, mul(c, 0.8), 0.07),
-                );
-            }
-            s.cone(2.4, 1.95, 0.0, 0.3, 0.42, 0.06, Rock(rgb(0xD0B8A8)));
-            for i in 0..90 {
-                let (a, d) = (r(i, 4) * 2.0 * PI, r(i, 5).sqrt() * 0.42);
-                let z = (0.42 - d) * 0.75;
-                let c = [rgb(0xE4D4BA), rgb(0xC8A8A8), rgb(0xB58A9A)][i % 3];
-                s.ell([2.4 + a.cos() * d, 1.95 + a.sin() * d, 0.03 + z], [0.05, 0.04, 0.035], Clay(c));
-            }
-            basket(s, 2.2, 1.2, 0.0, rgb(0xB58A9A));
-            basket(s, 2.45, 1.25, 0.0, rgb(0xB58A9A));
-        }
-        "mint" => {
-            ground(s, 2.0, SAND);
-            block(s, [0.12, 0.12], [1.3, 1.25], 0.0, 0.72, Ashlar(rgb(0xDCCBA6), 0.16));
-            band(s, [0.12, 0.12], [1.3, 1.25], 0.56, 0.06, BLUE);
-            merlons(s, [0.12, 0.12], [1.3, 1.25], 0.79, LIME, false);
-            door_l(s, 0.55, 1.25, 0.0, 0.26, 0.44, IRON);
-            for x in [0.25, 1.0] {
-                win_l(s, x, 1.25, 0.32);
-            }
-            // The cupel hearth where silver is parted from lead.
-            furnace(s, 1.55, 0.45, 0.8);
-            s.bx([0.3, 1.5, 0.0], [0.95, 1.75, 0.16], Wood(CEDAR, 0));
-            for i in 0..12 {
-                let (x, y) = (0.36 + (i % 6) as f32 * 0.1, 1.57 + (i / 6) as f32 * 0.1);
-                s.cyl(x, y, 0.16, 0.175 + 0.012 * (i % 3) as f32, 0.036, Metal(SILVER));
-            }
-            // A block, a die and a hammer.
-            s.cyl(1.35, 1.6, 0.0, 0.18, 0.09, Bark);
-            s.cyl(1.35, 1.6, 0.18, 0.22, 0.04, Metal(IRON));
-            s.cap([1.4, 1.65, 0.23], [1.6, 1.75, 0.3], 0.013, Wood(CEDAR, 2));
-            s.bx([1.33, 1.6, 0.22], [1.43, 1.68, 0.29], Metal(IRON));
-            heap(s, 1.65, 1.1, 0.0, 0.7, rgb(0x9FA8B0), 13);
-        }
-        "shipyard" => {
-            pier(s, 3.0);
-            s.bx([0.05, 0.05, 0.1], [2.95, 2.95, 0.125], Dirt(rgb(0xC4A878)));
-            block(s, [0.15, 0.15], [1.1, 0.75], 0.12, 0.68, Wood(rgb(0xA07C54), 2));
-            door_l(s, 0.45, 0.75, 0.12, 0.3, 0.42, DARKWOOD);
-            // A hull on the slip, its ribs showing.
-            s.at(PI / 4.0, [1.75, 1.75, 0.16], 1.35, |s| {
-                s.cap([-0.75, 0.0, 0.06], [0.75, 0.0, 0.06], 0.03, Wood(CEDAR, 0));
-                for i in 0..15 {
-                    let t = i as f32 / 14.0 * 2.0 - 1.0;
-                    let w = 0.26 * (1.0 - t.abs().powf(2.4)).max(0.0).sqrt();
-                    let h = 0.24 + 0.2 * t.abs().powi(3);
-                    for g in [-1.0, 1.0] {
-                        s.cap([t * 0.76, 0.0, 0.06], [t * 0.76, g * w * 0.8, 0.12], 0.016, Wood(rgb(0xC09058), 2));
-                        s.cap([t * 0.76, g * w * 0.8, 0.12], [t * 0.76, g * w, h], 0.016, Wood(rgb(0xC09058), 2));
-                    }
-                }
-                for i in 0..14 {
-                    let f = |i: usize| {
-                        let t = i as f32 / 14.0 * 2.0 - 1.0;
-                        (t * 0.76, 0.265 * (1.0 - t.abs().powf(2.4)).max(0.0).sqrt(), 0.24 + 0.2 * t.abs().powi(3))
-                    };
-                    let ((x0, w0, h0), (x1, w1, h1)) = (f(i), f(i + 1));
-                    for g in [-1.0, 1.0] {
-                        s.cap([x0, g * w0, h0], [x1, g * w1, h1], 0.016, Wood(rgb(0x9A6536), 0));
-                        if i < 10 {
-                            s.quad(
-                                [x0, g * w0 * 0.8, 0.1],
-                                [x1, g * w1 * 0.8, 0.1],
-                                [x1, g * w1, h1 * 0.72],
-                                [x0, g * w0, h0 * 0.72],
-                                Wood(rgb(0xB07A44), 0),
-                            );
-                        }
-                    }
-                }
-                s.cap([0.74, 0.0, 0.4], [0.84, 0.0, 0.66], 0.03, Wood(rgb(0x9A6536), 2));
-                s.cap([0.84, 0.0, 0.66], [0.95, 0.0, 0.62], 0.03, Wood(rgb(0x9A6536), 2));
-                s.cap([-0.74, 0.0, 0.4], [-0.86, 0.0, 0.64], 0.028, Wood(rgb(0x9A6536), 2));
-            });
-            for i in 0..5 {
-                let y = 0.3 + (i % 3) as f32 * 0.16 + (i / 3) as f32 * 0.08;
-                log(s, [1.5, y, 0.2 + (i / 3) as f32 * 0.13], [2.6, y, 0.2 + (i / 3) as f32 * 0.13], 0.07);
-            }
-            for i in 0..4 {
-                s.bx(
-                    [0.3, 2.35 + i as f32 * 0.02, 0.12 + i as f32 * 0.035],
-                    [1.1, 2.7 + i as f32 * 0.02, 0.15 + i as f32 * 0.035],
-                    Wood(rgb(0xD0A46C), 0),
-                );
-            }
-            s.cone(0.4, 1.3, 0.12, 0.34, 0.14, 0.16, Clay(SOOT));
-            s.cyl(0.4, 1.3, 0.33, 0.345, 0.14, Clay(rgb(0x1E1814)));
-        }
-        "temple_astarte" => {
-            temple(s, rgb(0xC0506A), GOLD, rgb(0x9A3A52));
-            // Doves, a basin with fish and a small grove.
-            s.cyl(0.6, 2.55, 0.09, 0.22, 0.27, Ashlar(WHITE, 0.2));
-            s.cyl(0.6, 2.55, 0.2, 0.225, 0.22, Water);
-            for (x, y, z) in
-                [(0.8, 2.5, 0.22), (1.35, 2.75, 0.32), (0.7, 1.45, 1.42), (1.7, 1.46, 1.42), (2.25, 0.9, 1.42)]
-            {
-                dove(s, x, y, z);
-            }
-            s.bx([1.18, 2.62, 0.09], [1.5, 2.85, 0.32], Ashlar(WHITE, 0.2));
-            fire(s, 1.28, 2.72, 0.32);
-            for (i, (x, y)) in [(2.65, 0.4), (2.65, 1.15), (2.6, 2.6)].into_iter().enumerate() {
-                olive(s, x, y, 1.0, 51 + i);
-            }
-            for i in 0..4 {
-                flowers(s, 2.0 + i as f32 * 0.16, 2.75, [RED, rgb(0xE7C6D8)][i % 2], 60 + i);
-            }
-        }
-        "temple_eshmun" => {
-            temple(s, rgb(0x3F8A6B), WHITE, rgb(0x2F6A52));
-            // A spring led through basins, for the sick to bathe in.
-            for (i, (x, y)) in [(2.62, 0.55), (2.62, 1.25), (2.62, 1.95)].into_iter().enumerate() {
-                let z = 0.34 - i as f32 * 0.09;
-                s.bx([x - 0.22, y - 0.3, 0.05], [x + 0.22, y + 0.3, z], Ashlar(WHITE, 0.2));
-                s.bx([x - 0.17, y - 0.25, z - 0.03], [x + 0.17, y + 0.31, z + 0.004], Water);
-            }
-            // A serpent on a staff.
-            s.cyl(1.3, 2.6, 0.09, 0.95, 0.022, Metal(BRONZE));
-            for i in 0..22 {
-                let f = |i: usize| {
-                    let a = i as f32 * 0.75;
-                    [1.3 + 0.06 * a.cos(), 2.6 + 0.06 * a.sin(), 0.16 + i as f32 * 0.036]
-                };
-                s.cap(f(i), f(i + 1), 0.02, Metal(rgb(0x4F9A6C)));
-            }
-            s.cyl(1.3, 2.6, 0.09, 0.15, 0.13, Ashlar(WHITE, 0.3));
-            for i in 0..8 {
-                bush(
-                    s,
-                    0.3 + (i % 4) as f32 * 0.18,
-                    2.4 + (i / 4) as f32 * 0.24,
-                    0.62,
-                    if i % 3 == 0 { rgb(0x8AA35A) } else { LEAF },
-                    i,
-                );
-            }
-        }
-        "temple_baal" => {
-            temple(s, RED, rgb(0x2F4F78), rgb(0x7A2A1E));
-            // The lord of the skies: two bulls, a tall stone and a great fire.
-            for x in [0.55, 2.1] {
-                s.bx([x - 0.2, 2.45, 0.09], [x + 0.2, 2.72, 0.24], Ashlar(WHITE, 0.2));
-                s.at(PI / 2.0, [x, 2.56, 0.24], 1.25, |s| {
-                    let m = Metal(BRONZE);
-                    s.ell([-0.02, 0.0, 0.16], [0.13, 0.055, 0.065], m);
-                    s.ell([0.08, 0.0, 0.2], [0.06, 0.05, 0.06], m);
-                    s.ell([0.15, 0.0, 0.2], [0.05, 0.03, 0.032], m);
-                    for y in [-0.03, 0.03] {
-                        s.cap([0.07, y, 0.12], [0.08, y, 0.0], 0.016, m);
-                        s.cap([-0.1, y, 0.12], [-0.1, y, 0.0], 0.016, m);
-                        s.cap([0.13, y * 0.6, 0.23], [0.15, y * 2.2, 0.29], 0.01, Metal(GOLD));
-                    }
-                });
-            }
-            s.bx([1.12, 2.55, 0.09], [1.52, 2.88, 0.36], Ashlar(rgb(0xB8A484), 0.14));
-            fire(s, 1.25, 2.72, 0.36);
-            fire(s, 1.38, 2.7, 0.36);
-            betyl(s, 2.65, 1.2, 0.09, 0.95);
-            palm(s, 2.65, 0.45, 1.3, 71);
-            palm(s, 2.7, 2.1, 1.1, 72);
-        }
-        "wrestling_ground" => {
-            ground(s, 3.0, SAND);
-            s.bx([0.6, 0.75, 0.0], [2.9, 2.9, 0.05], Ashlar(LIME, 0.2));
-            s.bx([0.78, 0.93, 0.04], [2.72, 2.72, 0.056], Dirt(rgb(0xE8CE98)));
-            block(s, [0.1, 0.1], [2.9, 0.55], 0.0, 0.56, Plaster(rgb(0xEAD8B4)));
-            block(s, [0.1, 0.55], [0.5, 2.9], 0.0, 0.56, Plaster(rgb(0xEAD8B4)));
-            band(s, [0.1, 0.1], [2.9, 0.55], 0.43, 0.05, TERRA);
-            for i in 0..6 {
-                column(s, 0.72 + i as f32 * 0.42, 0.75, 0.0, 0.5, 0.034);
-            }
-            for i in 1..6 {
-                column(s, 0.62, 0.72 + i as f32 * 0.42, 0.0, 0.5, 0.034);
-            }
-            s.bx([0.5, 0.55, 0.49], [2.9, 0.8, 0.53], Wood(CEDAR, 0));
-            s.bx([0.5, 0.55, 0.49], [0.68, 2.9, 0.53], Wood(CEDAR, 1));
-            for i in 0..4 {
-                amphora(s, 2.55, 0.95 + i as f32 * 0.14, 0.05, 0.75, rgb(0xC98B4B));
-            }
-            s.bx([1.2, 2.76, 0.05], [2.2, 2.88, 0.14], Ashlar(WHITE, 0.3));
-        }
-        "scribal_school" => {
-            ground(s, 2.0, SAND);
-            block(s, [0.12, 0.12], [1.88, 0.8], 0.0, 0.64, Plaster(WHITE));
-            block(s, [0.12, 0.12], [0.95, 0.8], 0.64, 1.1, Plaster(WHITE));
-            band(s, [0.12, 0.12], [1.88, 0.8], 0.5, 0.05, BLUE);
-            band(s, [0.12, 0.12], [0.95, 0.8], 0.96, 0.05, BLUE);
-            door_l(s, 1.35, 0.8, 0.0, 0.24, 0.42, BLUE);
-            win_l(s, 0.4, 0.8, 0.32);
-            win_l(s, 0.7, 0.8, 0.32);
-            win_l(s, 0.5, 0.8, 0.78);
-            shade(s, [0.2, 0.8], [1.2, 1.5], 0.56, 0.08, BLUE, WHITE);
-            // Pupils on mats before a slab of letters.
-            s.bx([1.5, 1.3, 0.0], [1.58, 1.75, 0.5], Ashlar(WHITE, 0.6));
-            for i in 0..12 {
-                let (y, z) = (1.35 + (i % 4) as f32 * 0.1, 0.4 - (i / 4) as f32 * 0.12);
-                s.cap([1.585, y, z], [1.585, y + 0.05, z + 0.03 * r(i, 3)], 0.007, Flat(HOLE));
-                s.cap([1.585, y + 0.03, z - 0.03], [1.585, y + 0.03, z + 0.05], 0.007, Flat(HOLE));
-            }
-            for i in 0..5 {
-                let (x, y) = (0.4 + (i % 3) as f32 * 0.3, 1.25 + (i / 3) as f32 * 0.32);
-                s.bx([x - 0.11, y - 0.1, 0.0], [x + 0.11, y + 0.1, 0.014], Reed(STRAW, 0));
-                s.cone(x, y, 0.0, 0.17, 0.085, 0.05, Clay([OCHRE, TERRA, BLUE, RED, LEAF][i]));
-                s.ell([x, y, 0.225], [0.04; 3], Clay(DARKWOOD));
-                s.ell([x + 0.012, y, 0.22], [0.036; 3], Skin(rgb(0xB9784E)));
-            }
-            palm(s, 1.75, 1.0, 1.1, 81);
-        }
-        "letters_court" => {
-            ground(s, 2.0, SAND);
-            s.bx([0.08, 0.08, 0.0], [1.92, 1.92, 0.06], Ashlar(LIME, 0.2));
-            // A half ring of benches round a speaker's stone.
-            for ring in 0..3 {
-                let rad = 0.55 + ring as f32 * 0.17;
-                let h = 0.12 + ring as f32 * 0.1;
-                for i in 0..15 {
-                    let a = PI * (0.92 + 0.66 * i as f32 / 14.0);
-                    s.at(a, [1.05, 1.05, 0.06], 1.0, |s| {
-                        s.bx([rad, -0.075, 0.0], [rad + 0.17, 0.075, h], Ashlar(WHITE, 0.4));
-                    });
-                }
-            }
-            s.cyl(1.1, 1.1, 0.06, 0.16, 0.16, Ashlar(STONE, 0.3));
-            s.cyl(1.1, 1.1, 0.16, 0.18, 0.13, Flat(BLUE));
-            for (x, y) in [(1.7, 0.3), (0.3, 1.7)] {
-                column(s, x, y, 0.06, 1.0, 0.06);
-                sphinx_small(s, x, y, 1.0);
-            }
-            for i in 0..5 {
-                let a = PI * (1.0 + 0.5 * i as f32 / 4.0);
-                let (x, y) = (1.05 + 0.75 * a.cos(), 1.05 + 0.75 * a.sin());
-                s.cone(x, y, 0.27, 0.46, 0.08, 0.05, Clay([RED, WHITE, OCHRE, BLUE, PURPLE][i]));
-                s.ell([x, y, 0.52], [0.042; 3], Clay(DARKWOOD));
-            }
-            flowers(s, 1.75, 1.75, RED, 90);
-        }
-        "singers_school" => {
-            ground(s, 2.0, SAND);
-            block(s, [0.12, 0.12], [0.8, 1.88], 0.0, 0.62, Plaster(rgb(0xF0DDB8)));
-            block(s, [0.8, 0.12], [1.88, 0.75], 0.0, 0.62, Plaster(rgb(0xF0DDB8)));
-            band(s, [0.12, 0.12], [0.8, 1.88], 0.48, 0.05, PURPLE);
-            band(s, [0.8, 0.12], [1.88, 0.75], 0.48, 0.05, PURPLE);
-            door_r(s, 0.8, 1.2, 0.0, 0.24, 0.42, PURPLE);
-            win_r(s, 0.8, 1.6, 0.32);
-            win_l(s, 1.1, 0.75, 0.32);
-            win_l(s, 1.5, 0.75, 0.32);
-            shade(s, [0.9, 0.75], [1.8, 1.2], 0.54, 0.07, PURPLE, OCHRE);
-            // A great standing lyre as the sign of the house.
-            s.at(-0.5, [1.4, 1.55, 0.0], 1.35, |s| {
-                s.bx([-0.2, -0.07, 0.0], [0.2, 0.07, 0.05], Ashlar(WHITE, 0.3));
-                s.ell([0.0, 0.0, 0.16], [0.17, 0.05, 0.1], Wood(CEDAR, 0));
-                for g in [-1.0, 1.0] {
-                    s.cap([g * 0.12, 0.0, 0.2], [g * 0.2, 0.0, 0.42], 0.022, Wood(GOLD, 2));
-                    s.cap([g * 0.2, 0.0, 0.42], [g * 0.14, 0.0, 0.6], 0.02, Wood(GOLD, 2));
-                }
-                s.cap([-0.2, 0.0, 0.6], [0.2, 0.0, 0.6], 0.018, Wood(CEDAR, 2));
-                for i in 0..6 {
-                    let x = -0.09 + i as f32 * 0.036;
-                    s.cap([x, 0.0, 0.18], [x * 1.1, 0.0, 0.6], 0.004, Flat(WHITE));
-                }
-            });
-            s.cyl(1.0, 1.7, 0.0, 0.13, 0.1, Wood(RED, 2));
-            s.cyl(1.0, 1.7, 0.13, 0.14, 0.1, Clay(WHITE));
-        }
-        "banquet_hall" => {
-            ground(s, 3.0, SAND);
-            s.bx([0.08, 0.08, 0.0], [2.92, 2.92, 0.07], Ashlar(LIME, 0.2));
-            block(s, [0.15, 0.15], [2.85, 1.1], 0.07, 0.86, Plaster(WHITE));
-            band(s, [0.15, 0.15], [2.85, 1.1], 0.7, 0.06, TERRA);
-            band(s, [0.15, 0.15], [2.85, 1.1], 0.64, 0.03, OCHRE);
-            merlons(s, [0.15, 0.15], [2.85, 1.1], 0.93, WHITE, false);
-            s.bx([1.3, 1.08, 0.07], [1.75, 1.12, 0.62], Wood(rgb(0x7A3A22), 0));
-            for i in 0..6 {
-                column(s, 0.3 + i as f32 * 0.48, 1.45, 0.07, 0.68, 0.045);
-            }
-            s.bx([0.15, 1.1, 0.67], [2.85, 1.55, 0.72], Wood(CEDAR, 0));
-            // Couches round low tables, a mixing bowl and wine.
-            for i in 0..3 {
-                let x = 0.55 + i as f32 * 0.85;
-                s.bx([x - 0.3, 1.85, 0.07], [x + 0.3, 2.05, 0.19], Wood(CEDAR, 0));
-                s.bx([x - 0.28, 1.86, 0.19], [x + 0.28, 2.04, 0.22], Cloth([RED, PURPLE, BLUE][i], OCHRE, 0.1));
-                s.bx([x - 0.17, 2.18, 0.07], [x + 0.17, 2.36, 0.15], Wood(rgb(0xA97A48), 0));
-                for j in 0..3 {
-                    s.ell(
-                        [x - 0.1 + j as f32 * 0.1, 2.27, 0.165],
-                        [0.035, 0.035, 0.025],
-                        Clay([OCHRE, RED, rgb(0xEFE3B8)][j]),
-                    );
-                }
-            }
-            s.cone(1.45, 2.65, 0.07, 0.3, 0.08, 0.17, Metal(BRONZE));
-            s.cyl(1.45, 2.65, 0.29, 0.3, 0.14, Clay(rgb(0x5A1A2A)));
-            for i in 0..5 {
-                amphora(s, 0.3 + i as f32 * 0.16, 2.75, 0.07, 1.0, TERRA);
-            }
-            palm(s, 2.65, 2.62, 1.2, 95);
-        }
-        "palms" => {
-            ground(s, 1.0, rgb(0xB9A862));
-            for i in 0..1 + stage % 3 {
-                let (x, y) = [(0.4, 0.42), (0.68, 0.62), (0.3, 0.72)][i];
-                palm(s, x, y, [1.25, 0.95, 0.75][i], 101 + stage * 5 + i);
-            }
-            bush(s, 0.7, 0.3, 0.55, LEAF, stage);
-        }
-        "pillar" => {
-            ground(s, 1.0, SAND);
-            s.bx([0.18, 0.18, 0.0], [0.82, 0.82, 0.05], Ashlar(LIME, 0.2));
-            s.bx([0.28, 0.28, 0.05], [0.72, 0.72, 0.16], Ashlar(WHITE, 0.3));
-            s.cone(0.5, 0.5, 0.16, 0.98, 0.09, 0.075, Plaster(WHITE));
-            for (z, c) in [(0.88, RED), (0.93, BLUE)] {
-                s.cyl(0.5, 0.5, z, z + 0.035, 0.082, Flat(c));
-            }
-            // The volute capital: two great curls round a triangle.
-            for g in [-1.0f32, 1.0] {
-                for j in 0..14 {
-                    let f = |j: usize| {
-                        let a = j as f32 * 0.42;
-                        let d = 0.13 - a * 0.017;
-                        [0.5 + g * (0.15 - d * a.cos()), 0.5, 1.09 + d * a.sin() * 0.95]
-                    };
-                    let (a, b) = (f(j), f(j + 1));
-                    s.cap([a[0], 0.42, a[2]], [b[0], 0.42, b[2]], 0.026, Plaster(OCHRE));
-                    s.cap([a[0], 0.58, a[2]], [b[0], 0.58, b[2]], 0.026, Plaster(OCHRE));
-                    s.quad(
-                        [a[0], 0.42, a[2]],
-                        [b[0], 0.42, b[2]],
-                        [b[0], 0.58, b[2]],
-                        [a[0], 0.58, a[2]],
-                        Plaster(LIME),
-                    );
-                }
-            }
-            s.bx([0.26, 0.4, 1.23], [0.74, 0.6, 1.3], Ashlar(WHITE, 0.4));
-            flowers(s, 0.22, 0.8, RED, 105);
-        }
-        "sphinx" => {
-            ground(s, 1.0, SAND);
-            s.bx([0.08, 0.08, 0.0], [0.92, 0.92, 0.05], Ashlar(LIME, 0.2));
-            s.bx([0.2, 0.14, 0.05], [0.8, 0.86, 0.27], Ashlar(WHITE, 0.24));
-            s.bx([0.195, 0.855, 0.19], [0.805, 0.866, 0.23], Flat(BLUE));
-            s.bx([0.795, 0.135, 0.19], [0.806, 0.866, 0.23], Flat(BLUE));
-            s.at(PI / 2.0, [0.5, 0.48, 0.27], 1.25, |s| sphinx(s, Rock(rgb(0xE0CDA2)), BLUE));
-        }
-        "lotus_pool" => {
-            ground(s, 2.0, rgb(0x8E9A52));
-            s.bx([0.1, 0.1, 0.0], [1.9, 1.9, 0.08], Ashlar(WHITE, 0.2));
-            s.bx([0.28, 0.28, 0.05], [1.72, 1.72, 0.085], Water);
-            for i in 0..13 {
-                let (x, y) = (0.42 + 1.15 * r(i, 71), 0.42 + 1.15 * r(i, 72));
-                s.cyl(x, y, 0.085, 0.094, 0.07 + 0.04 * r(i, 73), Leaf(rgb(0x5F8A42)));
-                if i % 2 == 0 {
-                    let c = if i % 4 == 0 { rgb(0xF2C6D4) } else { rgb(0xBFD4F0) };
-                    for j in 0..6 {
-                        let a = j as f32 * PI / 3.0;
-                        s.cap([x, y, 0.1], [x + 0.045 * a.cos(), y + 0.045 * a.sin(), 0.16], 0.016, Clay(c));
-                    }
-                    s.ell([x, y, 0.125], [0.018; 3], Clay(GOLD));
-                }
-            }
-            for (i, (x, y)) in [(0.17, 0.17), (1.83, 0.17), (0.17, 1.83), (1.83, 1.83)].into_iter().enumerate() {
-                s.cone(x, y, 0.08, 0.22, 0.05, 0.085, Clay(TERRA));
-                bush(s, x, y, 0.55, LEAF, i);
-                s.ell([x, y, 0.27], [0.06, 0.06, 0.06], Leaf(LEAF));
-            }
-        }
-        "pavilion" => {
-            ground(s, 2.0, rgb(0x8E9A52));
-            for i in 0..3 {
-                let k = i as f32 * 0.08;
-                s.bx(
-                    [0.3 + k, 0.3 + k, i as f32 * 0.05],
-                    [1.7 - k, 1.7 - k, 0.05 + i as f32 * 0.05],
-                    Ashlar(WHITE, 0.24),
-                );
-            }
-            for (x, y) in [(0.55, 0.55), (1.45, 0.55), (0.55, 1.45), (1.45, 1.45)] {
-                column(s, x, y, 0.15, 0.92, 0.055);
-            }
-            s.bx([0.44, 0.44, 0.92], [1.56, 1.56, 1.0], Ashlar(WHITE, 0.3));
-            band(s, [0.44, 0.44], [1.56, 1.56], 0.94, 0.035, PURPLE);
-            // A tented roof of striped cloth with a gilded bud.
-            let top = [1.0, 1.0, 1.48];
-            let c = [[0.4, 0.4, 1.0], [1.6, 0.4, 1.0], [1.6, 1.6, 1.0], [0.4, 1.6, 1.0]];
-            for i in 0..4 {
-                let (a, b) = (c[i], c[(i + 1) % 4]);
-                for j in 0..6 {
-                    let l = |t: f32| [0, 1, 2].map(|k| a[k] + (b[k] - a[k]) * t);
-                    s.push(
-                        Prim::Tri(l(j as f32 / 6.0), l((j + 1) as f32 / 6.0), top),
-                        Clay(if j % 2 == 0 { PURPLE } else { WHITE }),
-                    );
-                }
-            }
-            s.ell([1.0, 1.0, 1.52], [0.04, 0.04, 0.07], Metal(GOLD));
-            s.cone(1.0, 1.0, 0.15, 0.38, 0.06, 0.12, Ashlar(WHITE, 0.4));
-            s.cyl(1.0, 1.0, 0.37, 0.385, 0.1, Water);
-            for (i, (x, y)) in [(0.2, 1.75), (1.8, 0.25), (1.75, 1.78), (0.22, 0.25)].into_iter().enumerate() {
-                flowers(s, x, y, [RED, OCHRE, rgb(0xE7C6D8), rgb(0xB58AD0)][i], 110 + i);
-            }
-        }
-        "stele" => {
-            ground(s, 1.0, SAND);
-            s.bx([0.12, 0.16, 0.0], [0.88, 0.84, 0.07], Ashlar(LIME, 0.2));
-            s.bx([0.24, 0.32, 0.07], [0.76, 0.68, 0.18], Ashlar(WHITE, 0.24));
-            s.bx([0.31, 0.4, 0.18], [0.69, 0.58, 1.02], Rock(rgb(0xE4D6B4)));
-            s.at(0.0, [0.5, 0.49, 1.02], 1.0, |s| s.ell([0.0, 0.0, 0.0], [0.19, 0.09, 0.15], Rock(rgb(0xE4D6B4))));
-            // A crescent over a disc, and lines of writing.
-            s.ell([0.5, 0.585, 1.0], [0.075, 0.012, 0.075], Metal(GOLD));
-            s.ell([0.5, 0.59, 1.03], [0.06, 0.013, 0.06], Rock(rgb(0xD8C8A2)));
-            s.ell([0.5, 0.592, 1.02], [0.03, 0.012, 0.03], Metal(GOLD));
-            for i in 0..24 {
-                let (x, z) = (0.36 + (i % 6) as f32 * 0.052, 0.82 - (i / 6) as f32 * 0.12);
-                s.cap([x, 0.584, z], [x + 0.03 * r(i, 2), 0.584, z + 0.05], 0.006, Flat(HOLE));
-                s.cap([x, 0.584, z + 0.03], [x + 0.03, 0.584, z + 0.02 + 0.03 * r(i, 3)], 0.005, Flat(HOLE));
-            }
-            flowers(s, 0.2, 0.8, RED, 120);
-            flowers(s, 0.8, 0.8, rgb(0xF0E0A0), 121);
-        }
-        // Two ship sheds with slips running into the water, as at Kition.
-        "arsenal" => {
-            pier(s, 3.0);
-            s.bx([0.05, 0.05, 0.1], [2.95, 2.95, 0.125], Dirt(rgb(0xC4A878)));
-            block(s, [0.1, 0.1], [2.9, 0.5], 0.12, 0.95, Ashlar(rgb(0xDCC59C), 0.14));
-            merlons(s, [0.1, 0.1], [2.9, 0.5], 1.02, LIME, true);
-            band(s, [0.1, 0.1], [2.9, 0.5], 0.8, 0.05, PURPLE);
-            for x in [0.2, 1.1, 2.0] {
-                for i in 0..3 {
-                    let y = 0.75 + i as f32 * 0.55;
-                    s.cyl(x, y, 0.12, 0.92, 0.055, Clay(LIME));
-                    s.bx([x - 0.08, y - 0.08, 0.92], [x + 0.08, y + 0.08, 0.98], Clay(PURPLE));
-                }
-                s.cap([x, 0.5, 1.0], [x, 1.95, 1.0], 0.04, Wood(CEDAR, 1));
-            }
-            for (a, b) in [(0.12, 1.1), (1.1, 2.08)] {
-                let m = (a + b) / 2.0;
-                let roof = Reed(rgb(0xB99A5C), 0);
-                s.quad([a, 0.5, 1.02], [m, 0.5, 1.36], [m, 1.5, 1.36], [a, 1.5, 1.02], roof);
-                s.quad([m, 0.5, 1.36], [b, 0.5, 1.02], [b, 1.5, 1.02], [m, 1.5, 1.36], roof);
-            }
-            // One galley on its slip, the other shed waiting.
-            s.at(PI / 2.0, [0.65 + 0.36, 1.9 - 0.36, 0.16], 0.72, |s| crate::people::galley(s, false, 0, false));
-            for i in 0..6 {
-                let y = 0.9 + i as f32 * 0.32;
-                s.cap([1.35, y, 0.14], [1.85, y, 0.14], 0.03, Wood(rgb(0xA07C54), 2));
-            }
-            block(s, [2.25, 0.5], [2.9, 1.2], 0.12, 0.62, Clay(LIME));
-            band(s, [2.25, 0.5], [2.9, 1.2], 0.5, 0.04, PURPLE);
-            door_l(s, 2.55, 1.2, 0.12, 0.24, 0.36, DARKWOOD);
-            for i in 0..5 {
-                let y = 1.5 + (i % 3) as f32 * 0.16 + (i / 3) as f32 * 0.08;
-                let z = 0.2 + (i / 3) as f32 * 0.13;
-                log(s, [2.2, y, z], [2.85, y, z], 0.07);
-            }
-            spears(s, 2.3, 2.45, 6);
-            shield(s, 2.75, 2.5, 0.2, 1.0, PURPLE);
-        }
-        "barracks" => {
-            ground(s, 3.0, EARTH);
-            block(s, [0.1, 0.1], [2.9, 0.8], 0.0, 0.62, Ashlar(rgb(0xDCC59C), 0.14));
-            block(s, [0.1, 0.8], [0.75, 2.9], 0.0, 0.62, Ashlar(rgb(0xDCC59C), 0.14));
-            block(s, [0.1, 0.1], [0.8, 0.8], 0.62, 1.2, Ashlar(rgb(0xDCC59C), 0.14));
-            merlons(s, [0.1, 0.1], [0.8, 0.8], 1.27, LIME, true);
-            band(s, [0.1, 0.1], [2.9, 0.8], 0.48, 0.05, RED);
-            band(s, [0.1, 0.8], [0.75, 2.9], 0.48, 0.05, RED);
-            for x in [1.1, 1.8, 2.45] {
-                door_l(s, x, 0.8, 0.0, 0.22, 0.38, RED);
-            }
-            for y in [1.3, 2.1] {
-                door_r(s, 0.75, y, 0.0, 0.22, 0.38, RED);
-            }
-            // The drill yard: racks, a dummy and targets.
-            for i in 0..5 {
-                shield(s, 1.4 + i as f32 * 0.24, 0.9, 0.12, 1.0, [RED, OCHRE, BLUE, RED, PURPLE][i]);
-            }
-            spears(s, 1.0, 2.6, 8);
-            s.bx([0.95, 2.62, 0.24], [1.45, 2.66, 0.28], Wood(CEDAR, 0));
-            for y in [1.35, 2.0] {
-                s.cyl(2.5, y, 0.0, 0.42, 0.028, Wood(CEDAR, 2));
-                s.at(-0.3, [2.5, y, 0.42], 1.0, |s| {
-                    s.ell([-0.03, 0.0, 0.0], [0.04, 0.17, 0.17], Reed(STRAW, 2));
-                    s.ell([-0.045, 0.0, 0.0], [0.035, 0.1, 0.1], Clay(RED));
-                    s.ell([0.01, 0.0, 0.0], [0.035, 0.1, 0.1], Clay(RED));
-                    s.ell([0.022, 0.0, 0.0], [0.035, 0.04, 0.04], Clay(WHITE));
-                });
-            }
-            s.cap([1.7, 1.8, 0.0], [1.7, 1.8, 0.5], 0.03, Wood(CEDAR, 2));
-            s.cap([1.55, 1.8, 0.36], [1.85, 1.8, 0.36], 0.022, Wood(CEDAR, 2));
-            s.ell([1.7, 1.8, 0.3], [0.09, 0.07, 0.12], Reed(STRAW, 2));
-            s.ell([1.7, 1.8, 0.55], [0.055; 3], Reed(STRAW, 2));
-            fence(s, [1.0, 2.88], [2.9, 2.88]);
-            fence(s, [2.88, 1.0], [2.88, 2.88]);
-        }
-        "tower" => {
-            ground(s, 2.0, EARTH);
-            s.bx([0.18, 0.18, 0.0], [1.82, 1.82, 0.16], Ashlar(rgb(0xCDB68C), 0.16));
-            s.bx([0.3, 0.3, 0.1], [1.7, 1.7, 1.7], Ashlar(rgb(0xDCC59C), 0.17));
-            band(s, [0.3, 0.3], [1.7, 1.7], 1.42, 0.05, RED);
-            // The fighting platform stands out on beam ends.
-            for i in 0..6 {
-                let t = 0.4 + i as f32 * 0.24;
-                s.cap([t, 1.68, 1.64], [t, 1.82, 1.64], 0.03, Wood(DARKWOOD, 2));
-                s.cap([1.68, t, 1.64], [1.82, t, 1.64], 0.03, Wood(DARKWOOD, 2));
-            }
-            s.bx([0.2, 0.2, 1.68], [1.8, 1.8, 1.8], Ashlar(LIME, 0.17));
-            s.bx([0.3, 0.3, 1.79], [1.7, 1.7, 1.81], MudRoof);
-            merlons(s, [0.2, 0.2], [1.8, 1.8], 1.8, LIME, true);
-            door_l(s, 0.88, 1.7, 0.16, 0.26, 0.42, DARKWOOD);
-            for z in [0.85, 1.2] {
-                s.bx([0.99, 1.68, z], [1.02, 1.705, z + 0.17], Flat(HOLE));
-                s.bx([1.68, 0.99, z], [1.705, 1.02, z + 0.17], Flat(HOLE));
-            }
-            s.cap([1.0, 1.0, 1.8], [1.0, 1.0, 2.45], 0.018, Wood(CEDAR, 2));
-            s.quad(
-                [1.0, 1.0, 2.42],
-                [1.42, 1.06, 2.38],
-                [1.38, 1.05, 2.16],
-                [1.0, 1.0, 2.18],
-                Cloth(PURPLE, PURPLE, 1.0),
-            );
-        }
-        "wall" => {
-            s.bx([0.0, 0.0, 0.0], [1.0, 1.0, 0.72], Ashlar(rgb(0xDCC59C), 0.18));
-            s.bx([0.0, 0.0, 0.72], [1.0, 1.0, 0.76], Ashlar(LIME, 0.25));
-            for (a, b) in
-                [([0.0, 0.9], [1.0, 1.0]), ([0.9, 0.0], [1.0, 1.0]), ([0.0, 0.0], [1.0, 0.1]), ([0.0, 0.0], [0.1, 1.0])]
-            {
-                s.bx([a[0], a[1], 0.76], [b[0], b[1], 0.82], Ashlar(LIME, 0.25));
-            }
-            merlons(s, [0.0, 0.0], [1.0, 1.0], 0.82, LIME, true);
-        }
+        "sheepfold" => sheepfold(s),
+        "murex_landing" => murex_landing(s),
+        "foundry" | "bloomery" => foundry(s, id),
+        "bronzesmith" | "blacksmith" => bronzesmith(s, id),
+        "weaver" => weaver(s),
+        "dyeworks" => dyeworks(s),
+        "mint" => mint(s),
+        "shipyard" => shipyard(s),
+        "temple_astarte" => temple_astarte(s),
+        "temple_eshmun" => temple_eshmun(s),
+        "temple_baal" => temple_baal(s),
+        "wrestling_ground" => wrestling_ground(s),
+        "scribal_school" => scribal_school(s),
+        "letters_court" => letters_court(s),
+        "singers_school" => singers_school(s),
+        "banquet_hall" => banquet_hall(s),
+        "palms" => palms(s, stage),
+        "pillar" => pillar(s),
+        "sphinx" => lone_sphinx(s),
+        "lotus_pool" => lotus_pool(s),
+        "pavilion" => pavilion(s),
+        "stele" => stele(s),
+        "arsenal" => arsenal(s),
+        "barracks" => barracks(s),
+        "tower" => tower(s),
+        "wall" => wall(s),
         "great_temple" | "great_temple_eshmun" => great_temple(s, id == "great_temple", stage),
         "palace" => palace(s, stage),
         "mole" => mole(s, stage),
         "royal_tomb" => royal_tomb(s, stage),
-        // Boats fetch sweet water from a spring in the sea bed, through a funnel
-        // of lead and a pipe of leather, as they did at Arwad.
-        "water_boats" => {
-            pier(s, 2.0);
-            s.bx([0.15, 0.15, 0.1], [1.25, 1.25, 0.46], Ashlar(LIME, 0.17));
-            s.bx([0.27, 0.27, 0.2], [1.13, 1.13, 0.465], Water);
-            s.bx([0.11, 1.13, 0.46], [1.29, 1.29, 0.52], Ashlar(WHITE, 0.3));
-            s.bx([1.13, 0.11, 0.46], [1.29, 1.29, 0.52], Ashlar(WHITE, 0.3));
-            s.bx([0.11, 0.11, 0.46], [1.29, 0.27, 0.52], Ashlar(WHITE, 0.3));
-            s.bx([0.11, 0.11, 0.46], [0.27, 1.29, 0.52], Ashlar(WHITE, 0.3));
-            band(s, [0.15, 0.15], [1.25, 1.25], 0.32, 0.05, BLUE);
-            // The funnel hangs from a frame, its pipe in coils beside it.
-            for y in [0.5, 1.1] {
-                s.cap([1.66, y - 0.12, 0.12], [1.66, y, 0.98], 0.024, Wood(CEDAR, 2));
-                s.cap([1.66, y + 0.12, 0.12], [1.66, y, 0.98], 0.024, Wood(CEDAR, 2));
-            }
-            s.cap([1.66, 0.42, 0.98], [1.66, 1.18, 0.98], 0.026, Wood(CEDAR, 1));
-            s.cap([1.66, 0.8, 0.98], [1.66, 0.8, 0.74], 0.008, Flat(STRAW));
-            s.cone(1.66, 0.8, 0.42, 0.74, 0.2, 0.04, Metal(rgb(0x7C858E)));
-            for i in 0..4 {
-                let k = 0.15 - 0.012 * i as f32;
-                for j in 0..14 {
-                    let p = |j: usize| {
-                        let a = j as f32 * PI / 7.0;
-                        [1.45 + k * a.cos(), 1.6 + k * a.sin(), 0.15 + 0.045 * i as f32]
-                    };
-                    s.cap(p(j), p(j + 1), 0.026, Clay(rgb(0x8A5532)));
-                }
-            }
-            for (i, (x, y)) in
-                [(0.3, 1.55), (0.5, 1.62), (0.72, 1.52), (0.42, 1.8), (0.66, 1.78)].into_iter().enumerate()
-            {
-                amphora(s, x, y, 0.1, 0.9 + 0.1 * r(i, 3), if i % 2 == 0 { TERRA } else { rgb(0xA8552F) });
-            }
-            for (x, y) in [(1.92, 1.92), (0.1, 1.93), (1.93, 0.1)] {
-                s.cyl(x, y, -0.1, 0.34, 0.035, Bark);
-            }
-        }
-        // A landing with a shelter for those who wait, and a horn to call the boat.
-        "ferry" => {
-            pier(s, 2.0);
-            for (x, y) in [(0.2, 0.2), (1.2, 0.2), (0.2, 0.95), (1.2, 0.95)] {
-                s.cyl(x, y, 0.1, 0.74, 0.032, Wood(CEDAR, 2));
-            }
-            s.bx([0.16, 0.14, 0.1], [1.24, 0.22, 0.6], Wood(rgb(0xA98B66), 0));
-            s.bx([0.3, 0.3, 0.12], [1.1, 0.44, 0.24], Wood(rgb(0x8E6A44), 0));
-            shade(s, [0.1, 0.12], [1.3, 1.08], 0.84, 0.12, BLUE, WHITE);
-            // The ramp down to the boat, two lamps and the great shell horn.
-            s.quad([0.75, 1.9, 0.13], [1.35, 1.9, 0.13], [1.35, 2.12, 0.0], [0.75, 2.12, 0.0], Wood(rgb(0xB19468), 1));
-            for x in [0.68, 1.42] {
-                s.cyl(x, 1.88, -0.1, 0.62, 0.032, Wood(CEDAR, 2));
-                s.ell([x, 1.88, 0.67], [0.05, 0.05, 0.06], Metal(BRONZE));
-                s.ell([x, 1.88, 0.73], [0.025, 0.025, 0.04], Glow(rgb(0xF5B050)));
-            }
-            s.cyl(1.66, 0.4, 0.1, 0.62, 0.028, Wood(CEDAR, 2));
-            s.cone(1.66, 0.4, 0.6, 0.78, 0.03, 0.09, Clay(rgb(0xEBC9A8)));
-            crate_(s, 1.6, 1.1, 0.12, 0.2);
-            sack(s, 1.72, 1.4, 0.12, rgb(0xC9B386));
-            sack(s, 0.3, 1.35, 0.12, rgb(0xB99B6B));
-            amphora(s, 0.3, 1.62, 0.1, 1.0, TERRA);
-            s.quad([1.3, 1.6, 0.13], [1.7, 1.58, 0.13], [1.72, 1.8, 0.13], [1.32, 1.82, 0.13], Reed(STRAW, 1));
-        }
-        // Only the floor and its rim: people walk here, so nothing may stand up.
-        "square" => {
-            s.bx([0.04, 0.04, 0.0], [4.96, 4.96, 0.03], Ashlar(LIME, 0.25));
-            s.bx([0.22, 0.22, 0.02], [4.78, 4.78, 0.034], Ashlar(rgb(0xC98F62), 0.2));
-            s.bx([0.34, 0.34, 0.02], [4.66, 4.66, 0.038], Ashlar(WHITE, 0.25));
-            for (d, w, c) in [(1.75, 0.09, BLUE), (1.5, 0.05, TERRA), (0.95, 0.07, PURPLE)] {
-                s.cyl(2.5, 2.5, 0.03, 0.04 + 0.002 * (2.0 - d), d, Flat(c));
-                s.cyl(2.5, 2.5, 0.03, 0.041 + 0.002 * (2.0 - d), d - w, Ashlar(WHITE, 0.25));
-            }
-            // A star of eight points, in dark pebbles.
-            for i in 0..8 {
-                let a = i as f32 * PI / 4.0;
-                let at = |a: f32, d: f32| [2.5 + d * a.cos(), 2.5 + d * a.sin(), 0.0485];
-                let c = if i % 2 == 0 { PURPLE } else { rgb(0xB0522E) };
-                s.push(Prim::Tri(at(a - 0.22, 0.98), at(a + 0.22, 0.98), at(a, 1.46)), Flat(c));
-            }
-            for (x, y) in [(0.62, 0.62), (4.38, 0.62), (0.62, 4.38), (4.38, 4.38)] {
-                s.cyl(x, y, 0.03, 0.044, 0.2, Flat(BLUE));
-                s.cyl(x, y, 0.03, 0.046, 0.13, Flat(WHITE));
-            }
-        }
-        "altar" => {
-            s.bx([0.06, 0.06, 0.03], [0.94, 0.94, 0.1], Ashlar(LIME, 0.2));
-            s.bx([0.16, 0.16, 0.1], [0.84, 0.84, 0.17], Ashlar(WHITE, 0.24));
-            s.bx([0.27, 0.27, 0.17], [0.73, 0.73, 0.5], Ashlar(LIME, 0.17));
-            band(s, [0.27, 0.27], [0.73, 0.73], 0.36, 0.05, PURPLE);
-            s.bx([0.23, 0.23, 0.5], [0.77, 0.77, 0.56], Ashlar(WHITE, 0.3));
-            for (x, y) in [(0.27, 0.27), (0.73, 0.27), (0.27, 0.73), (0.73, 0.73)] {
-                s.cone(x, y, 0.56, 0.68, 0.045, 0.012, Ashlar(WHITE, 0.4));
-            }
-            fire(s, 0.5, 0.5, 0.56);
-        }
+        "water_boats" => water_boats(s),
+        "ferry" => ferry(s),
+        "square" => square(s),
+        "altar" => altar(s),
         // What lines an avenue; each stands at the back corner of its tile.
         "avenue" => match stage {
             0 | 2 => {
@@ -1152,29 +336,864 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
                 s.at(PI / 4.0, [0.15, 0.15, 0.235], 0.52, |s| sphinx(s, Rock(rgb(0xE0CDA2)), BLUE));
             }
         },
-        "great_house" => {
-            ground(s, 3.0, rgb(0xC4A878));
-            s.bx([0.15, 0.15, 0.0], [2.85, 2.85, 0.05], Ashlar(SAND, 0.24));
-            for (a, b) in [([0.2, 0.2], [2.8, 0.32]), ([0.2, 0.2], [0.32, 2.8]), ([0.2, 1.5], [1.6, 1.62])] {
-                s.bx([a[0], a[1], 0.05], [b[0], b[1], 0.2], Ashlar(LIME, 0.15));
-            }
-            for (x, y) in [(0.2, 2.8), (2.8, 2.8), (2.8, 0.2)] {
-                s.cyl(x, y, 0.0, 0.32, 0.025, Wood(CEDAR, 2));
-            }
-            s.cap([0.2, 2.8, 0.24], [2.8, 2.8, 0.24], 0.007, Flat(STRAW));
-            s.cap([2.8, 0.2, 0.24], [2.8, 2.8, 0.24], 0.007, Flat(STRAW));
-            for i in 0..4 {
-                s.bx(
-                    [2.0 + (i % 2) as f32 * 0.32, 2.0, 0.05 + (i / 2) as f32 * 0.17],
-                    [2.28 + (i % 2) as f32 * 0.32, 2.22, 0.21 + (i / 2) as f32 * 0.17],
-                    Ashlar(LIME, 0.5),
+        "great_house" => great_house(s),
+        _ => panic!("no model for '{id}'"),
+    }
+}
+
+fn woodcutters(s: &mut Scene) {
+    ground(s, 2.0, EARTH);
+    block(s, [0.12, 0.12], [0.95, 0.8], 0.0, 0.46, Wood(rgb(0x9A6E44), 2));
+    door_l(s, 0.4, 0.8, 0.0, 0.24, 0.34, DARKWOOD);
+    for i in 0..9 {
+        let (row, k) = if i < 4 {
+            (0, i)
+        } else if i < 7 {
+            (1, i - 4)
+        } else {
+            (2, i - 7)
+        };
+        let (y, z) = (1.2 + k as f32 * 0.16 + row as f32 * 0.08, 0.08 + row as f32 * 0.14);
+        log(s, [0.25, y, z], [1.3, y, z], 0.076);
+    }
+    // A trunk on trestles, half sawn into planks.
+    for x in [1.35, 1.75] {
+        for d in [-0.1, 0.1] {
+            s.cap([x, 0.5 + d * 1.6, 0.0], [x, 0.5 - d * 0.3, 0.3], 0.018, Wood(CEDAR, 2));
+        }
+    }
+    log(s, [1.2, 0.5, 0.36], [1.9, 0.5, 0.36], 0.08);
+    for i in 0..4 {
+        s.bx(
+            [1.5, 0.9 + i as f32 * 0.02, i as f32 * 0.03],
+            [1.9, 1.15 + i as f32 * 0.02, 0.025 + i as f32 * 0.03],
+            Wood(rgb(0xD0A46C), 0),
+        );
+    }
+    s.cyl(1.6, 1.55, 0.0, 0.14, 0.09, Bark);
+    s.cap([1.6, 1.55, 0.16], [1.78, 1.6, 0.34], 0.012, Wood(CEDAR, 2));
+    s.bx([1.55, 1.52, 0.12], [1.63, 1.58, 0.2], Metal(BRONZE));
+    bush(s, 1.75, 1.8, 0.8, DARKLEAF, 4);
+}
+
+fn sheepfold(s: &mut Scene) {
+    ground(s, 2.0, rgb(0xA9A560));
+    block(s, [0.12, 0.12], [0.95, 0.7], 0.0, 0.44, Mudbrick);
+    door_l(s, 0.4, 0.7, 0.0, 0.22, 0.32, DARKWOOD);
+    fence(s, [0.12, 0.95], [0.12, 1.88]);
+    fence(s, [0.12, 1.88], [1.88, 1.88]);
+    fence(s, [1.88, 0.2], [1.88, 1.88]);
+    fence(s, [1.05, 0.2], [1.88, 0.2]);
+    for i in 0..8 {
+        let (x, y) = (0.4 + 1.25 * r(i, 11), 0.95 + 0.75 * r(i, 12));
+        s.at(r(i, 13) * 6.3, [x, y, 0.0], 1.0, |s| {
+            let fleece = if i == 5 { rgb(0x6B5A4A) } else { rgb(0xEDE4D0) };
+            for j in 0..6 {
+                s.ell(
+                    [-0.08 + 0.03 * j as f32, 0.02 * (j % 3) as f32 - 0.02, 0.14 + 0.015 * (j % 2) as f32],
+                    [0.06, 0.06, 0.06],
+                    Rock(fleece),
                 );
             }
-            for i in 0..3 {
-                log(s, [0.6, 2.1 + i as f32 * 0.17, 0.12], [1.5, 2.1 + i as f32 * 0.17, 0.12], 0.07);
+            s.ell([0.13, 0.0, 0.18], [0.04, 0.028, 0.03], Clay(rgb(0x5A4636)));
+            for (dx, dy) in [(0.06, 0.03), (0.06, -0.03), (-0.06, 0.03), (-0.06, -0.03)] {
+                s.cap([dx, dy, 0.1], [dx, dy, 0.0], 0.011, Clay(rgb(0x5A4636)));
+            }
+        });
+    }
+    for i in 0..3 {
+        s.ell([1.2 + i as f32 * 0.17, 0.42, 0.07], [0.09, 0.08, 0.07], Rock(rgb(0xEDE4D0)));
+    }
+}
+
+fn murex_landing(s: &mut Scene) {
+    pier(s, 2.0);
+    block(s, [0.15, 0.15], [0.9, 0.75], 0.12, 0.56, Wood(rgb(0xA07C54), 2));
+    door_l(s, 0.4, 0.75, 0.12, 0.22, 0.32, PURPLE);
+    // Wicker pots on lines, and heaps of spiny shells.
+    for i in 0..5 {
+        let x = 1.15 + (i % 3) as f32 * 0.27;
+        let y = 0.35 + (i / 3) as f32 * 0.3;
+        s.cone(x, y, 0.12, 0.3, 0.11, 0.05, Reed(REED, 2));
+    }
+    for (hx, hy, salt) in [(0.5, 1.35, 1), (1.2, 1.5, 31)] {
+        s.cone(hx, hy, 0.12, 0.28, 0.27, 0.04, Rock(rgb(0xD0B8A8)));
+        for i in 0..34 {
+            let (a, d) = (r(i + salt, 4) * 2.0 * PI, r(i + salt, 5) * 0.26);
+            let (x, y, z) = (hx + a.cos() * d, hy + a.sin() * d, 0.14 + (0.26 - d) * 0.6);
+            let c = if i % 3 == 0 { rgb(0xB58A9A) } else { rgb(0xD8C4A4) };
+            s.ell([x, y, z], [0.045, 0.035, 0.035], Clay(c));
+            s.cap([x, y, z], [x + 0.07 * a.sin(), y + 0.06 * a.cos(), z + 0.03], 0.012, Clay(c));
+        }
+    }
+    for y in [1.75, 1.3] {
+        basket(s, 1.75, y, 0.12, rgb(0xB58A9A));
+    }
+    s.at(0.4, [1.6, 1.0, 0.12], 0.35, |s| {
+        s.ell([0.0, 0.0, 0.06], [0.5, 0.2, 0.12], Wood(rgb(0x8E6238), 0));
+    });
+}
+
+fn foundry(s: &mut Scene, id: &str) {
+    let bronze = id == "foundry";
+    workshop(s, if bronze { Plaster(rgb(0xD8B48A)) } else { Mudbrick }, DARKWOOD);
+    band(s, [0.12, 0.12], [1.2, 1.0], 0.46, 0.05, if bronze { COPPER } else { IRON });
+    furnace(s, 1.45, 0.5, 1.15);
+    if bronze {
+        furnace(s, 1.6, 1.2, 0.8);
+    }
+    // Bellows and a heap of charcoal.
+    s.ell([1.1, 1.3, 0.08], [0.14, 0.09, 0.07], Clay(rgb(0x7A4B2A)));
+    s.cap([1.2, 1.25, 0.08], [1.4, 1.05, 0.08], 0.015, Clay(DARKWOOD));
+    heap(s, 0.35, 1.6, 0.0, 0.95, SOOT, 61);
+    if bronze {
+        heap(s, 0.35, 1.2, 0.0, 0.7, rgb(0x4F9A7C), 71);
+        ingots(s, 0.85, 1.55, 0.0, 4, COPPER);
+        ingots(s, 1.15, 1.72, 0.0, 3, rgb(0xC9CDCB));
+        ingots(s, 1.6, 1.72, 0.0, 5, BRONZE);
+    } else {
+        heap(s, 0.4, 1.22, 0.0, 0.7, rgb(0x9A4A30), 71);
+        heap(s, 1.65, 1.2, 0.0, 0.55, rgb(0x3E3A38), 81);
+        anvil(s, 0.95, 1.6);
+        for i in 0..4 {
+            s.cap([1.35 + i as f32 * 0.09, 1.55, 0.03], [1.35 + i as f32 * 0.09, 1.85, 0.03], 0.028, Metal(IRON));
+        }
+    }
+}
+
+fn bronzesmith(s: &mut Scene, id: &str) {
+    let bronze = id == "bronzesmith";
+    let c = if bronze { BRONZE } else { IRON };
+    workshop(s, if bronze { Plaster(rgb(0xE6CDA0)) } else { Plaster(rgb(0xBFA78A)) }, if bronze { BLUE } else { RED });
+    // The forge under a chimney, and an awning over the anvil.
+    s.bx([1.25, 0.25, 0.0], [1.7, 0.7, 0.24], Ashlar(rgb(0xB59A78), 0.12));
+    s.cyl(1.45, 0.45, 0.24, 0.26, 0.13, Glow(rgb(0xF08030)));
+    s.bx([1.28, 0.28, 0.24], [1.36, 0.67, 0.7], Ashlar(rgb(0xB59A78), 0.12));
+    shade(s, [0.3, 1.0], [1.15, 1.6], 0.56, 0.1, if bronze { OCHRE } else { RED }, WHITE);
+    anvil(s, 0.75, 1.45);
+    for i in 0..3 {
+        shield(s, 1.35 + i as f32 * 0.22, 1.75, 0.11, 1.05, [RED, BLUE, OCHRE][i]);
+    }
+    if bronze {
+        for i in 0..3 {
+            s.cone(1.5 + (i % 2) as f32 * 0.2, 1.1 + i as f32 * 0.13, 0.0, 0.13, 0.05, 0.085, Metal(c));
+        }
+    } else {
+        spears(s, 1.45, 1.15, 6);
+    }
+    ingots(s, 0.35, 1.72, 0.0, 3, c);
+}
+
+fn weaver(s: &mut Scene) {
+    ground(s, 2.0, SAND);
+    block(s, [0.12, 0.12], [1.3, 0.9], 0.0, 0.6, Plaster(rgb(0xEAD8B4)));
+    band(s, [0.12, 0.12], [1.3, 0.9], 0.46, 0.05, PURPLE);
+    door_l(s, 0.3, 0.9, 0.0, 0.24, 0.4, rgb(0x3F8A6B));
+    win_r(s, 1.3, 0.4, 0.3);
+    // An upright loom with weights.
+    for x in [0.75, 1.3] {
+        s.cap([x, 1.3, 0.0], [x, 1.14, 0.72], 0.022, Wood(CEDAR, 2));
+    }
+    s.cap([0.68, 1.15, 0.7], [1.37, 1.15, 0.7], 0.024, Wood(CEDAR, 2));
+    s.quad([0.8, 1.16, 0.68], [1.25, 1.16, 0.68], [1.25, 1.22, 0.36], [0.8, 1.22, 0.36], Cloth(RED, OCHRE, 0.09));
+    s.quad([0.8, 1.22, 0.36], [1.25, 1.22, 0.36], [1.25, 1.28, 0.1], [0.8, 1.28, 0.1], Cloth(WHITE, LIME, 0.04));
+    for i in 0..6 {
+        s.ell([0.84 + i as f32 * 0.075, 1.29, 0.08], [0.022, 0.022, 0.03], Clay(TERRA));
+    }
+    // Dyed lengths on a line.
+    for x in [1.5, 1.86] {
+        s.cyl(x, 0.4, 0.0, 0.66, 0.016, Wood(CEDAR, 2));
+        s.cyl(x, 1.75, 0.0, 0.66, 0.016, Wood(CEDAR, 2));
+    }
+    for (i, c) in [BLUE, OCHRE, RED].into_iter().enumerate() {
+        let y = 0.45 + i as f32 * 0.44;
+        s.quad(
+            [1.68, y, 0.64],
+            [1.68, y + 0.38, 0.64],
+            [1.72, y + 0.38, 0.2],
+            [1.72, y, 0.2],
+            Cloth(c, mul(c, 0.85), 0.1),
+        );
+    }
+    s.cap([1.68, 0.4, 0.65], [1.68, 1.8, 0.65], 0.007, Flat(STRAW));
+    for i in 0..4 {
+        basket(s, 0.3 + (i % 2) as f32 * 0.2, 1.5 + (i / 2) as f32 * 0.2, 0.0, rgb(0xEDE4D0));
+    }
+}
+
+fn dyeworks(s: &mut Scene) {
+    ground(s, 3.0, rgb(0xB59A78));
+    block(s, [0.12, 0.12], [1.7, 0.95], 0.0, 0.58, Plaster(rgb(0xDCC3A0)));
+    band(s, [0.12, 0.12], [1.7, 0.95], 0.44, 0.05, PURPLE);
+    door_l(s, 1.1, 0.95, 0.0, 0.26, 0.4, PURPLE);
+    win_l(s, 0.5, 0.95, 0.3);
+    // Rows of vats, from grey broth to full purple.
+    for i in 0..9 {
+        let (x, y) = (0.45 + (i % 3) as f32 * 0.55, 1.35 + (i / 3) as f32 * 0.52);
+        s.cone(x, y, 0.0, 0.2, 0.2, 0.225, Plaster(rgb(0x9A7B60)));
+        let c = [rgb(0x8E8A5A), rgb(0x6A5A78), rgb(0x8A2A78)][(i + i / 3) % 3];
+        s.cyl(x, y, 0.19, 0.205, 0.19, Clay(c));
+    }
+    // Wool drying, and the hill of broken shells every dyeworks left behind.
+    for x in [2.1, 2.85] {
+        s.cyl(x, 0.55, 0.0, 0.75, 0.02, Wood(CEDAR, 2));
+    }
+    s.cap([2.1, 0.55, 0.73], [2.85, 0.55, 0.73], 0.01, Flat(STRAW));
+    for i in 0..3 {
+        let x = 2.14 + i as f32 * 0.24;
+        let c = [PURPLE, rgb(0x9A3A6A), rgb(0x5A2A78)][i];
+        s.quad(
+            [x, 0.55, 0.72],
+            [x + 0.2, 0.55, 0.72],
+            [x + 0.2, 0.62, 0.25],
+            [x, 0.62, 0.25],
+            Cloth(c, mul(c, 0.8), 0.07),
+        );
+    }
+    s.cone(2.4, 1.95, 0.0, 0.3, 0.42, 0.06, Rock(rgb(0xD0B8A8)));
+    for i in 0..90 {
+        let (a, d) = (r(i, 4) * 2.0 * PI, r(i, 5).sqrt() * 0.42);
+        let z = (0.42 - d) * 0.75;
+        let c = [rgb(0xE4D4BA), rgb(0xC8A8A8), rgb(0xB58A9A)][i % 3];
+        s.ell([2.4 + a.cos() * d, 1.95 + a.sin() * d, 0.03 + z], [0.05, 0.04, 0.035], Clay(c));
+    }
+    basket(s, 2.2, 1.2, 0.0, rgb(0xB58A9A));
+    basket(s, 2.45, 1.25, 0.0, rgb(0xB58A9A));
+}
+
+fn mint(s: &mut Scene) {
+    ground(s, 2.0, SAND);
+    block(s, [0.12, 0.12], [1.3, 1.25], 0.0, 0.72, Ashlar(rgb(0xDCCBA6), 0.16));
+    band(s, [0.12, 0.12], [1.3, 1.25], 0.56, 0.06, BLUE);
+    merlons(s, [0.12, 0.12], [1.3, 1.25], 0.79, LIME, false);
+    door_l(s, 0.55, 1.25, 0.0, 0.26, 0.44, IRON);
+    for x in [0.25, 1.0] {
+        win_l(s, x, 1.25, 0.32);
+    }
+    // The cupel hearth where silver is parted from lead.
+    furnace(s, 1.55, 0.45, 0.8);
+    s.bx([0.3, 1.5, 0.0], [0.95, 1.75, 0.16], Wood(CEDAR, 0));
+    for i in 0..12 {
+        let (x, y) = (0.36 + (i % 6) as f32 * 0.1, 1.57 + (i / 6) as f32 * 0.1);
+        s.cyl(x, y, 0.16, 0.175 + 0.012 * (i % 3) as f32, 0.036, Metal(SILVER));
+    }
+    // A block, a die and a hammer.
+    s.cyl(1.35, 1.6, 0.0, 0.18, 0.09, Bark);
+    s.cyl(1.35, 1.6, 0.18, 0.22, 0.04, Metal(IRON));
+    s.cap([1.4, 1.65, 0.23], [1.6, 1.75, 0.3], 0.013, Wood(CEDAR, 2));
+    s.bx([1.33, 1.6, 0.22], [1.43, 1.68, 0.29], Metal(IRON));
+    heap(s, 1.65, 1.1, 0.0, 0.7, rgb(0x9FA8B0), 13);
+}
+
+fn shipyard(s: &mut Scene) {
+    pier(s, 3.0);
+    s.bx([0.05, 0.05, 0.1], [2.95, 2.95, 0.125], Dirt(rgb(0xC4A878)));
+    block(s, [0.15, 0.15], [1.1, 0.75], 0.12, 0.68, Wood(rgb(0xA07C54), 2));
+    door_l(s, 0.45, 0.75, 0.12, 0.3, 0.42, DARKWOOD);
+    // A hull on the slip, its ribs showing.
+    s.at(PI / 4.0, [1.75, 1.75, 0.16], 1.35, |s| {
+        s.cap([-0.75, 0.0, 0.06], [0.75, 0.0, 0.06], 0.03, Wood(CEDAR, 0));
+        for i in 0..15 {
+            let t = i as f32 / 14.0 * 2.0 - 1.0;
+            let w = 0.26 * (1.0 - t.abs().powf(2.4)).max(0.0).sqrt();
+            let h = 0.24 + 0.2 * t.abs().powi(3);
+            for g in [-1.0, 1.0] {
+                s.cap([t * 0.76, 0.0, 0.06], [t * 0.76, g * w * 0.8, 0.12], 0.016, Wood(rgb(0xC09058), 2));
+                s.cap([t * 0.76, g * w * 0.8, 0.12], [t * 0.76, g * w, h], 0.016, Wood(rgb(0xC09058), 2));
             }
         }
-        _ => panic!("no model for '{id}'"),
+        for i in 0..14 {
+            let f = |i: usize| {
+                let t = i as f32 / 14.0 * 2.0 - 1.0;
+                (t * 0.76, 0.265 * (1.0 - t.abs().powf(2.4)).max(0.0).sqrt(), 0.24 + 0.2 * t.abs().powi(3))
+            };
+            let ((x0, w0, h0), (x1, w1, h1)) = (f(i), f(i + 1));
+            for g in [-1.0, 1.0] {
+                s.cap([x0, g * w0, h0], [x1, g * w1, h1], 0.016, Wood(rgb(0x9A6536), 0));
+                if i < 10 {
+                    s.quad(
+                        [x0, g * w0 * 0.8, 0.1],
+                        [x1, g * w1 * 0.8, 0.1],
+                        [x1, g * w1, h1 * 0.72],
+                        [x0, g * w0, h0 * 0.72],
+                        Wood(rgb(0xB07A44), 0),
+                    );
+                }
+            }
+        }
+        s.cap([0.74, 0.0, 0.4], [0.84, 0.0, 0.66], 0.03, Wood(rgb(0x9A6536), 2));
+        s.cap([0.84, 0.0, 0.66], [0.95, 0.0, 0.62], 0.03, Wood(rgb(0x9A6536), 2));
+        s.cap([-0.74, 0.0, 0.4], [-0.86, 0.0, 0.64], 0.028, Wood(rgb(0x9A6536), 2));
+    });
+    for i in 0..5 {
+        let y = 0.3 + (i % 3) as f32 * 0.16 + (i / 3) as f32 * 0.08;
+        log(s, [1.5, y, 0.2 + (i / 3) as f32 * 0.13], [2.6, y, 0.2 + (i / 3) as f32 * 0.13], 0.07);
+    }
+    for i in 0..4 {
+        s.bx(
+            [0.3, 2.35 + i as f32 * 0.02, 0.12 + i as f32 * 0.035],
+            [1.1, 2.7 + i as f32 * 0.02, 0.15 + i as f32 * 0.035],
+            Wood(rgb(0xD0A46C), 0),
+        );
+    }
+    s.cone(0.4, 1.3, 0.12, 0.34, 0.14, 0.16, Clay(SOOT));
+    s.cyl(0.4, 1.3, 0.33, 0.345, 0.14, Clay(rgb(0x1E1814)));
+}
+
+fn temple_astarte(s: &mut Scene) {
+    temple(s, rgb(0xC0506A), GOLD, rgb(0x9A3A52));
+    // Doves, a basin with fish and a small grove.
+    s.cyl(0.6, 2.55, 0.09, 0.22, 0.27, Ashlar(WHITE, 0.2));
+    s.cyl(0.6, 2.55, 0.2, 0.225, 0.22, Water);
+    for (x, y, z) in [(0.8, 2.5, 0.22), (1.35, 2.75, 0.32), (0.7, 1.45, 1.42), (1.7, 1.46, 1.42), (2.25, 0.9, 1.42)] {
+        dove(s, x, y, z);
+    }
+    s.bx([1.18, 2.62, 0.09], [1.5, 2.85, 0.32], Ashlar(WHITE, 0.2));
+    fire(s, 1.28, 2.72, 0.32);
+    for (i, (x, y)) in [(2.65, 0.4), (2.65, 1.15), (2.6, 2.6)].into_iter().enumerate() {
+        olive(s, x, y, 1.0, 51 + i);
+    }
+    for i in 0..4 {
+        flowers(s, 2.0 + i as f32 * 0.16, 2.75, [RED, rgb(0xE7C6D8)][i % 2], 60 + i);
+    }
+}
+
+fn temple_eshmun(s: &mut Scene) {
+    temple(s, rgb(0x3F8A6B), WHITE, rgb(0x2F6A52));
+    // A spring led through basins, for the sick to bathe in.
+    for (i, (x, y)) in [(2.62, 0.55), (2.62, 1.25), (2.62, 1.95)].into_iter().enumerate() {
+        let z = 0.34 - i as f32 * 0.09;
+        s.bx([x - 0.22, y - 0.3, 0.05], [x + 0.22, y + 0.3, z], Ashlar(WHITE, 0.2));
+        s.bx([x - 0.17, y - 0.25, z - 0.03], [x + 0.17, y + 0.31, z + 0.004], Water);
+    }
+    // A serpent on a staff.
+    s.cyl(1.3, 2.6, 0.09, 0.95, 0.022, Metal(BRONZE));
+    for i in 0..22 {
+        let f = |i: usize| {
+            let a = i as f32 * 0.75;
+            [1.3 + 0.06 * a.cos(), 2.6 + 0.06 * a.sin(), 0.16 + i as f32 * 0.036]
+        };
+        s.cap(f(i), f(i + 1), 0.02, Metal(rgb(0x4F9A6C)));
+    }
+    s.cyl(1.3, 2.6, 0.09, 0.15, 0.13, Ashlar(WHITE, 0.3));
+    for i in 0..8 {
+        bush(
+            s,
+            0.3 + (i % 4) as f32 * 0.18,
+            2.4 + (i / 4) as f32 * 0.24,
+            0.62,
+            if i % 3 == 0 { rgb(0x8AA35A) } else { LEAF },
+            i,
+        );
+    }
+}
+
+fn temple_baal(s: &mut Scene) {
+    temple(s, RED, rgb(0x2F4F78), rgb(0x7A2A1E));
+    // The lord of the skies: two bulls, a tall stone and a great fire.
+    for x in [0.55, 2.1] {
+        s.bx([x - 0.2, 2.45, 0.09], [x + 0.2, 2.72, 0.24], Ashlar(WHITE, 0.2));
+        s.at(PI / 2.0, [x, 2.56, 0.24], 1.25, |s| {
+            let m = Metal(BRONZE);
+            s.ell([-0.02, 0.0, 0.16], [0.13, 0.055, 0.065], m);
+            s.ell([0.08, 0.0, 0.2], [0.06, 0.05, 0.06], m);
+            s.ell([0.15, 0.0, 0.2], [0.05, 0.03, 0.032], m);
+            for y in [-0.03, 0.03] {
+                s.cap([0.07, y, 0.12], [0.08, y, 0.0], 0.016, m);
+                s.cap([-0.1, y, 0.12], [-0.1, y, 0.0], 0.016, m);
+                s.cap([0.13, y * 0.6, 0.23], [0.15, y * 2.2, 0.29], 0.01, Metal(GOLD));
+            }
+        });
+    }
+    s.bx([1.12, 2.55, 0.09], [1.52, 2.88, 0.36], Ashlar(rgb(0xB8A484), 0.14));
+    fire(s, 1.25, 2.72, 0.36);
+    fire(s, 1.38, 2.7, 0.36);
+    betyl(s, 2.65, 1.2, 0.09, 0.95);
+    palm(s, 2.65, 0.45, 1.3, 71);
+    palm(s, 2.7, 2.1, 1.1, 72);
+}
+
+fn wrestling_ground(s: &mut Scene) {
+    ground(s, 3.0, SAND);
+    s.bx([0.6, 0.75, 0.0], [2.9, 2.9, 0.05], Ashlar(LIME, 0.2));
+    s.bx([0.78, 0.93, 0.04], [2.72, 2.72, 0.056], Dirt(rgb(0xE8CE98)));
+    block(s, [0.1, 0.1], [2.9, 0.55], 0.0, 0.56, Plaster(rgb(0xEAD8B4)));
+    block(s, [0.1, 0.55], [0.5, 2.9], 0.0, 0.56, Plaster(rgb(0xEAD8B4)));
+    band(s, [0.1, 0.1], [2.9, 0.55], 0.43, 0.05, TERRA);
+    for i in 0..6 {
+        column(s, 0.72 + i as f32 * 0.42, 0.75, 0.0, 0.5, 0.034);
+    }
+    for i in 1..6 {
+        column(s, 0.62, 0.72 + i as f32 * 0.42, 0.0, 0.5, 0.034);
+    }
+    s.bx([0.5, 0.55, 0.49], [2.9, 0.8, 0.53], Wood(CEDAR, 0));
+    s.bx([0.5, 0.55, 0.49], [0.68, 2.9, 0.53], Wood(CEDAR, 1));
+    for i in 0..4 {
+        amphora(s, 2.55, 0.95 + i as f32 * 0.14, 0.05, 0.75, rgb(0xC98B4B));
+    }
+    s.bx([1.2, 2.76, 0.05], [2.2, 2.88, 0.14], Ashlar(WHITE, 0.3));
+}
+
+fn scribal_school(s: &mut Scene) {
+    ground(s, 2.0, SAND);
+    block(s, [0.12, 0.12], [1.88, 0.8], 0.0, 0.64, Plaster(WHITE));
+    block(s, [0.12, 0.12], [0.95, 0.8], 0.64, 1.1, Plaster(WHITE));
+    band(s, [0.12, 0.12], [1.88, 0.8], 0.5, 0.05, BLUE);
+    band(s, [0.12, 0.12], [0.95, 0.8], 0.96, 0.05, BLUE);
+    door_l(s, 1.35, 0.8, 0.0, 0.24, 0.42, BLUE);
+    win_l(s, 0.4, 0.8, 0.32);
+    win_l(s, 0.7, 0.8, 0.32);
+    win_l(s, 0.5, 0.8, 0.78);
+    shade(s, [0.2, 0.8], [1.2, 1.5], 0.56, 0.08, BLUE, WHITE);
+    // Pupils on mats before a slab of letters.
+    s.bx([1.5, 1.3, 0.0], [1.58, 1.75, 0.5], Ashlar(WHITE, 0.6));
+    for i in 0..12 {
+        let (y, z) = (1.35 + (i % 4) as f32 * 0.1, 0.4 - (i / 4) as f32 * 0.12);
+        s.cap([1.585, y, z], [1.585, y + 0.05, z + 0.03 * r(i, 3)], 0.007, Flat(HOLE));
+        s.cap([1.585, y + 0.03, z - 0.03], [1.585, y + 0.03, z + 0.05], 0.007, Flat(HOLE));
+    }
+    for i in 0..5 {
+        let (x, y) = (0.4 + (i % 3) as f32 * 0.3, 1.25 + (i / 3) as f32 * 0.32);
+        s.bx([x - 0.11, y - 0.1, 0.0], [x + 0.11, y + 0.1, 0.014], Reed(STRAW, 0));
+        s.cone(x, y, 0.0, 0.17, 0.085, 0.05, Clay([OCHRE, TERRA, BLUE, RED, LEAF][i]));
+        s.ell([x, y, 0.225], [0.04; 3], Clay(DARKWOOD));
+        s.ell([x + 0.012, y, 0.22], [0.036; 3], Skin(rgb(0xB9784E)));
+    }
+    palm(s, 1.75, 1.0, 1.1, 81);
+}
+
+fn letters_court(s: &mut Scene) {
+    ground(s, 2.0, SAND);
+    s.bx([0.08, 0.08, 0.0], [1.92, 1.92, 0.06], Ashlar(LIME, 0.2));
+    // A half ring of benches round a speaker's stone.
+    for ring in 0..3 {
+        let rad = 0.55 + ring as f32 * 0.17;
+        let h = 0.12 + ring as f32 * 0.1;
+        for i in 0..15 {
+            let a = PI * (0.92 + 0.66 * i as f32 / 14.0);
+            s.at(a, [1.05, 1.05, 0.06], 1.0, |s| {
+                s.bx([rad, -0.075, 0.0], [rad + 0.17, 0.075, h], Ashlar(WHITE, 0.4));
+            });
+        }
+    }
+    s.cyl(1.1, 1.1, 0.06, 0.16, 0.16, Ashlar(STONE, 0.3));
+    s.cyl(1.1, 1.1, 0.16, 0.18, 0.13, Flat(BLUE));
+    for (x, y) in [(1.7, 0.3), (0.3, 1.7)] {
+        column(s, x, y, 0.06, 1.0, 0.06);
+        sphinx_small(s, x, y, 1.0);
+    }
+    for i in 0..5 {
+        let a = PI * (1.0 + 0.5 * i as f32 / 4.0);
+        let (x, y) = (1.05 + 0.75 * a.cos(), 1.05 + 0.75 * a.sin());
+        s.cone(x, y, 0.27, 0.46, 0.08, 0.05, Clay([RED, WHITE, OCHRE, BLUE, PURPLE][i]));
+        s.ell([x, y, 0.52], [0.042; 3], Clay(DARKWOOD));
+    }
+    flowers(s, 1.75, 1.75, RED, 90);
+}
+
+fn singers_school(s: &mut Scene) {
+    ground(s, 2.0, SAND);
+    block(s, [0.12, 0.12], [0.8, 1.88], 0.0, 0.62, Plaster(rgb(0xF0DDB8)));
+    block(s, [0.8, 0.12], [1.88, 0.75], 0.0, 0.62, Plaster(rgb(0xF0DDB8)));
+    band(s, [0.12, 0.12], [0.8, 1.88], 0.48, 0.05, PURPLE);
+    band(s, [0.8, 0.12], [1.88, 0.75], 0.48, 0.05, PURPLE);
+    door_r(s, 0.8, 1.2, 0.0, 0.24, 0.42, PURPLE);
+    win_r(s, 0.8, 1.6, 0.32);
+    win_l(s, 1.1, 0.75, 0.32);
+    win_l(s, 1.5, 0.75, 0.32);
+    shade(s, [0.9, 0.75], [1.8, 1.2], 0.54, 0.07, PURPLE, OCHRE);
+    // A great standing lyre as the sign of the house.
+    s.at(-0.5, [1.4, 1.55, 0.0], 1.35, |s| {
+        s.bx([-0.2, -0.07, 0.0], [0.2, 0.07, 0.05], Ashlar(WHITE, 0.3));
+        s.ell([0.0, 0.0, 0.16], [0.17, 0.05, 0.1], Wood(CEDAR, 0));
+        for g in [-1.0, 1.0] {
+            s.cap([g * 0.12, 0.0, 0.2], [g * 0.2, 0.0, 0.42], 0.022, Wood(GOLD, 2));
+            s.cap([g * 0.2, 0.0, 0.42], [g * 0.14, 0.0, 0.6], 0.02, Wood(GOLD, 2));
+        }
+        s.cap([-0.2, 0.0, 0.6], [0.2, 0.0, 0.6], 0.018, Wood(CEDAR, 2));
+        for i in 0..6 {
+            let x = -0.09 + i as f32 * 0.036;
+            s.cap([x, 0.0, 0.18], [x * 1.1, 0.0, 0.6], 0.004, Flat(WHITE));
+        }
+    });
+    s.cyl(1.0, 1.7, 0.0, 0.13, 0.1, Wood(RED, 2));
+    s.cyl(1.0, 1.7, 0.13, 0.14, 0.1, Clay(WHITE));
+}
+
+fn banquet_hall(s: &mut Scene) {
+    ground(s, 3.0, SAND);
+    s.bx([0.08, 0.08, 0.0], [2.92, 2.92, 0.07], Ashlar(LIME, 0.2));
+    block(s, [0.15, 0.15], [2.85, 1.1], 0.07, 0.86, Plaster(WHITE));
+    band(s, [0.15, 0.15], [2.85, 1.1], 0.7, 0.06, TERRA);
+    band(s, [0.15, 0.15], [2.85, 1.1], 0.64, 0.03, OCHRE);
+    merlons(s, [0.15, 0.15], [2.85, 1.1], 0.93, WHITE, false);
+    s.bx([1.3, 1.08, 0.07], [1.75, 1.12, 0.62], Wood(rgb(0x7A3A22), 0));
+    for i in 0..6 {
+        column(s, 0.3 + i as f32 * 0.48, 1.45, 0.07, 0.68, 0.045);
+    }
+    s.bx([0.15, 1.1, 0.67], [2.85, 1.55, 0.72], Wood(CEDAR, 0));
+    // Couches round low tables, a mixing bowl and wine.
+    for i in 0..3 {
+        let x = 0.55 + i as f32 * 0.85;
+        s.bx([x - 0.3, 1.85, 0.07], [x + 0.3, 2.05, 0.19], Wood(CEDAR, 0));
+        s.bx([x - 0.28, 1.86, 0.19], [x + 0.28, 2.04, 0.22], Cloth([RED, PURPLE, BLUE][i], OCHRE, 0.1));
+        s.bx([x - 0.17, 2.18, 0.07], [x + 0.17, 2.36, 0.15], Wood(rgb(0xA97A48), 0));
+        for j in 0..3 {
+            s.ell([x - 0.1 + j as f32 * 0.1, 2.27, 0.165], [0.035, 0.035, 0.025], Clay([OCHRE, RED, rgb(0xEFE3B8)][j]));
+        }
+    }
+    s.cone(1.45, 2.65, 0.07, 0.3, 0.08, 0.17, Metal(BRONZE));
+    s.cyl(1.45, 2.65, 0.29, 0.3, 0.14, Clay(rgb(0x5A1A2A)));
+    for i in 0..5 {
+        amphora(s, 0.3 + i as f32 * 0.16, 2.75, 0.07, 1.0, TERRA);
+    }
+    palm(s, 2.65, 2.62, 1.2, 95);
+}
+
+fn palms(s: &mut Scene, stage: usize) {
+    ground(s, 1.0, rgb(0xB9A862));
+    for i in 0..1 + stage % 3 {
+        let (x, y) = [(0.4, 0.42), (0.68, 0.62), (0.3, 0.72)][i];
+        palm(s, x, y, [1.25, 0.95, 0.75][i], 101 + stage * 5 + i);
+    }
+    bush(s, 0.7, 0.3, 0.55, LEAF, stage);
+}
+
+fn pillar(s: &mut Scene) {
+    ground(s, 1.0, SAND);
+    s.bx([0.18, 0.18, 0.0], [0.82, 0.82, 0.05], Ashlar(LIME, 0.2));
+    s.bx([0.28, 0.28, 0.05], [0.72, 0.72, 0.16], Ashlar(WHITE, 0.3));
+    s.cone(0.5, 0.5, 0.16, 0.98, 0.09, 0.075, Plaster(WHITE));
+    for (z, c) in [(0.88, RED), (0.93, BLUE)] {
+        s.cyl(0.5, 0.5, z, z + 0.035, 0.082, Flat(c));
+    }
+    // The volute capital: two great curls round a triangle.
+    for g in [-1.0f32, 1.0] {
+        for j in 0..14 {
+            let f = |j: usize| {
+                let a = j as f32 * 0.42;
+                let d = 0.13 - a * 0.017;
+                [0.5 + g * (0.15 - d * a.cos()), 0.5, 1.09 + d * a.sin() * 0.95]
+            };
+            let (a, b) = (f(j), f(j + 1));
+            s.cap([a[0], 0.42, a[2]], [b[0], 0.42, b[2]], 0.026, Plaster(OCHRE));
+            s.cap([a[0], 0.58, a[2]], [b[0], 0.58, b[2]], 0.026, Plaster(OCHRE));
+            s.quad([a[0], 0.42, a[2]], [b[0], 0.42, b[2]], [b[0], 0.58, b[2]], [a[0], 0.58, a[2]], Plaster(LIME));
+        }
+    }
+    s.bx([0.26, 0.4, 1.23], [0.74, 0.6, 1.3], Ashlar(WHITE, 0.4));
+    flowers(s, 0.22, 0.8, RED, 105);
+}
+
+fn lone_sphinx(s: &mut Scene) {
+    ground(s, 1.0, SAND);
+    s.bx([0.08, 0.08, 0.0], [0.92, 0.92, 0.05], Ashlar(LIME, 0.2));
+    s.bx([0.2, 0.14, 0.05], [0.8, 0.86, 0.27], Ashlar(WHITE, 0.24));
+    s.bx([0.195, 0.855, 0.19], [0.805, 0.866, 0.23], Flat(BLUE));
+    s.bx([0.795, 0.135, 0.19], [0.806, 0.866, 0.23], Flat(BLUE));
+    s.at(PI / 2.0, [0.5, 0.48, 0.27], 1.25, |s| sphinx(s, Rock(rgb(0xE0CDA2)), BLUE));
+}
+
+fn lotus_pool(s: &mut Scene) {
+    ground(s, 2.0, rgb(0x8E9A52));
+    s.bx([0.1, 0.1, 0.0], [1.9, 1.9, 0.08], Ashlar(WHITE, 0.2));
+    s.bx([0.28, 0.28, 0.05], [1.72, 1.72, 0.085], Water);
+    for i in 0..13 {
+        let (x, y) = (0.42 + 1.15 * r(i, 71), 0.42 + 1.15 * r(i, 72));
+        s.cyl(x, y, 0.085, 0.094, 0.07 + 0.04 * r(i, 73), Leaf(rgb(0x5F8A42)));
+        if i % 2 == 0 {
+            let c = if i % 4 == 0 { rgb(0xF2C6D4) } else { rgb(0xBFD4F0) };
+            for j in 0..6 {
+                let a = j as f32 * PI / 3.0;
+                s.cap([x, y, 0.1], [x + 0.045 * a.cos(), y + 0.045 * a.sin(), 0.16], 0.016, Clay(c));
+            }
+            s.ell([x, y, 0.125], [0.018; 3], Clay(GOLD));
+        }
+    }
+    for (i, (x, y)) in [(0.17, 0.17), (1.83, 0.17), (0.17, 1.83), (1.83, 1.83)].into_iter().enumerate() {
+        s.cone(x, y, 0.08, 0.22, 0.05, 0.085, Clay(TERRA));
+        bush(s, x, y, 0.55, LEAF, i);
+        s.ell([x, y, 0.27], [0.06, 0.06, 0.06], Leaf(LEAF));
+    }
+}
+
+fn pavilion(s: &mut Scene) {
+    ground(s, 2.0, rgb(0x8E9A52));
+    for i in 0..3 {
+        let k = i as f32 * 0.08;
+        s.bx([0.3 + k, 0.3 + k, i as f32 * 0.05], [1.7 - k, 1.7 - k, 0.05 + i as f32 * 0.05], Ashlar(WHITE, 0.24));
+    }
+    for (x, y) in [(0.55, 0.55), (1.45, 0.55), (0.55, 1.45), (1.45, 1.45)] {
+        column(s, x, y, 0.15, 0.92, 0.055);
+    }
+    s.bx([0.44, 0.44, 0.92], [1.56, 1.56, 1.0], Ashlar(WHITE, 0.3));
+    band(s, [0.44, 0.44], [1.56, 1.56], 0.94, 0.035, PURPLE);
+    // A tented roof of striped cloth with a gilded bud.
+    let top = [1.0, 1.0, 1.48];
+    let c = [[0.4, 0.4, 1.0], [1.6, 0.4, 1.0], [1.6, 1.6, 1.0], [0.4, 1.6, 1.0]];
+    for i in 0..4 {
+        let (a, b) = (c[i], c[(i + 1) % 4]);
+        for j in 0..6 {
+            let l = |t: f32| [0, 1, 2].map(|k| a[k] + (b[k] - a[k]) * t);
+            s.push(
+                Prim::Tri(l(j as f32 / 6.0), l((j + 1) as f32 / 6.0), top),
+                Clay(if j % 2 == 0 { PURPLE } else { WHITE }),
+            );
+        }
+    }
+    s.ell([1.0, 1.0, 1.52], [0.04, 0.04, 0.07], Metal(GOLD));
+    s.cone(1.0, 1.0, 0.15, 0.38, 0.06, 0.12, Ashlar(WHITE, 0.4));
+    s.cyl(1.0, 1.0, 0.37, 0.385, 0.1, Water);
+    for (i, (x, y)) in [(0.2, 1.75), (1.8, 0.25), (1.75, 1.78), (0.22, 0.25)].into_iter().enumerate() {
+        flowers(s, x, y, [RED, OCHRE, rgb(0xE7C6D8), rgb(0xB58AD0)][i], 110 + i);
+    }
+}
+
+fn stele(s: &mut Scene) {
+    ground(s, 1.0, SAND);
+    s.bx([0.12, 0.16, 0.0], [0.88, 0.84, 0.07], Ashlar(LIME, 0.2));
+    s.bx([0.24, 0.32, 0.07], [0.76, 0.68, 0.18], Ashlar(WHITE, 0.24));
+    s.bx([0.31, 0.4, 0.18], [0.69, 0.58, 1.02], Rock(rgb(0xE4D6B4)));
+    s.at(0.0, [0.5, 0.49, 1.02], 1.0, |s| s.ell([0.0, 0.0, 0.0], [0.19, 0.09, 0.15], Rock(rgb(0xE4D6B4))));
+    // A crescent over a disc, and lines of writing.
+    s.ell([0.5, 0.585, 1.0], [0.075, 0.012, 0.075], Metal(GOLD));
+    s.ell([0.5, 0.59, 1.03], [0.06, 0.013, 0.06], Rock(rgb(0xD8C8A2)));
+    s.ell([0.5, 0.592, 1.02], [0.03, 0.012, 0.03], Metal(GOLD));
+    for i in 0..24 {
+        let (x, z) = (0.36 + (i % 6) as f32 * 0.052, 0.82 - (i / 6) as f32 * 0.12);
+        s.cap([x, 0.584, z], [x + 0.03 * r(i, 2), 0.584, z + 0.05], 0.006, Flat(HOLE));
+        s.cap([x, 0.584, z + 0.03], [x + 0.03, 0.584, z + 0.02 + 0.03 * r(i, 3)], 0.005, Flat(HOLE));
+    }
+    flowers(s, 0.2, 0.8, RED, 120);
+    flowers(s, 0.8, 0.8, rgb(0xF0E0A0), 121);
+}
+
+/// Two ship sheds with slips running into the water, as at Kition.
+fn arsenal(s: &mut Scene) {
+    pier(s, 3.0);
+    s.bx([0.05, 0.05, 0.1], [2.95, 2.95, 0.125], Dirt(rgb(0xC4A878)));
+    block(s, [0.1, 0.1], [2.9, 0.5], 0.12, 0.95, Ashlar(rgb(0xDCC59C), 0.14));
+    merlons(s, [0.1, 0.1], [2.9, 0.5], 1.02, LIME, true);
+    band(s, [0.1, 0.1], [2.9, 0.5], 0.8, 0.05, PURPLE);
+    for x in [0.2, 1.1, 2.0] {
+        for i in 0..3 {
+            let y = 0.75 + i as f32 * 0.55;
+            s.cyl(x, y, 0.12, 0.92, 0.055, Clay(LIME));
+            s.bx([x - 0.08, y - 0.08, 0.92], [x + 0.08, y + 0.08, 0.98], Clay(PURPLE));
+        }
+        s.cap([x, 0.5, 1.0], [x, 1.95, 1.0], 0.04, Wood(CEDAR, 1));
+    }
+    for (a, b) in [(0.12, 1.1), (1.1, 2.08)] {
+        let m = (a + b) / 2.0;
+        let roof = Reed(rgb(0xB99A5C), 0);
+        s.quad([a, 0.5, 1.02], [m, 0.5, 1.36], [m, 1.5, 1.36], [a, 1.5, 1.02], roof);
+        s.quad([m, 0.5, 1.36], [b, 0.5, 1.02], [b, 1.5, 1.02], [m, 1.5, 1.36], roof);
+    }
+    // One galley on its slip, the other shed waiting.
+    s.at(PI / 2.0, [0.65 + 0.36, 1.9 - 0.36, 0.16], 0.72, |s| crate::people::galley(s, false, 0, false));
+    for i in 0..6 {
+        let y = 0.9 + i as f32 * 0.32;
+        s.cap([1.35, y, 0.14], [1.85, y, 0.14], 0.03, Wood(rgb(0xA07C54), 2));
+    }
+    block(s, [2.25, 0.5], [2.9, 1.2], 0.12, 0.62, Clay(LIME));
+    band(s, [2.25, 0.5], [2.9, 1.2], 0.5, 0.04, PURPLE);
+    door_l(s, 2.55, 1.2, 0.12, 0.24, 0.36, DARKWOOD);
+    for i in 0..5 {
+        let y = 1.5 + (i % 3) as f32 * 0.16 + (i / 3) as f32 * 0.08;
+        let z = 0.2 + (i / 3) as f32 * 0.13;
+        log(s, [2.2, y, z], [2.85, y, z], 0.07);
+    }
+    spears(s, 2.3, 2.45, 6);
+    shield(s, 2.75, 2.5, 0.2, 1.0, PURPLE);
+}
+
+fn barracks(s: &mut Scene) {
+    ground(s, 3.0, EARTH);
+    block(s, [0.1, 0.1], [2.9, 0.8], 0.0, 0.62, Ashlar(rgb(0xDCC59C), 0.14));
+    block(s, [0.1, 0.8], [0.75, 2.9], 0.0, 0.62, Ashlar(rgb(0xDCC59C), 0.14));
+    block(s, [0.1, 0.1], [0.8, 0.8], 0.62, 1.2, Ashlar(rgb(0xDCC59C), 0.14));
+    merlons(s, [0.1, 0.1], [0.8, 0.8], 1.27, LIME, true);
+    band(s, [0.1, 0.1], [2.9, 0.8], 0.48, 0.05, RED);
+    band(s, [0.1, 0.8], [0.75, 2.9], 0.48, 0.05, RED);
+    for x in [1.1, 1.8, 2.45] {
+        door_l(s, x, 0.8, 0.0, 0.22, 0.38, RED);
+    }
+    for y in [1.3, 2.1] {
+        door_r(s, 0.75, y, 0.0, 0.22, 0.38, RED);
+    }
+    // The drill yard: racks, a dummy and targets.
+    for i in 0..5 {
+        shield(s, 1.4 + i as f32 * 0.24, 0.9, 0.12, 1.0, [RED, OCHRE, BLUE, RED, PURPLE][i]);
+    }
+    spears(s, 1.0, 2.6, 8);
+    s.bx([0.95, 2.62, 0.24], [1.45, 2.66, 0.28], Wood(CEDAR, 0));
+    for y in [1.35, 2.0] {
+        s.cyl(2.5, y, 0.0, 0.42, 0.028, Wood(CEDAR, 2));
+        s.at(-0.3, [2.5, y, 0.42], 1.0, |s| {
+            s.ell([-0.03, 0.0, 0.0], [0.04, 0.17, 0.17], Reed(STRAW, 2));
+            s.ell([-0.045, 0.0, 0.0], [0.035, 0.1, 0.1], Clay(RED));
+            s.ell([0.01, 0.0, 0.0], [0.035, 0.1, 0.1], Clay(RED));
+            s.ell([0.022, 0.0, 0.0], [0.035, 0.04, 0.04], Clay(WHITE));
+        });
+    }
+    s.cap([1.7, 1.8, 0.0], [1.7, 1.8, 0.5], 0.03, Wood(CEDAR, 2));
+    s.cap([1.55, 1.8, 0.36], [1.85, 1.8, 0.36], 0.022, Wood(CEDAR, 2));
+    s.ell([1.7, 1.8, 0.3], [0.09, 0.07, 0.12], Reed(STRAW, 2));
+    s.ell([1.7, 1.8, 0.55], [0.055; 3], Reed(STRAW, 2));
+    fence(s, [1.0, 2.88], [2.9, 2.88]);
+    fence(s, [2.88, 1.0], [2.88, 2.88]);
+}
+
+fn tower(s: &mut Scene) {
+    ground(s, 2.0, EARTH);
+    s.bx([0.18, 0.18, 0.0], [1.82, 1.82, 0.16], Ashlar(rgb(0xCDB68C), 0.16));
+    s.bx([0.3, 0.3, 0.1], [1.7, 1.7, 1.7], Ashlar(rgb(0xDCC59C), 0.17));
+    band(s, [0.3, 0.3], [1.7, 1.7], 1.42, 0.05, RED);
+    // The fighting platform stands out on beam ends.
+    for i in 0..6 {
+        let t = 0.4 + i as f32 * 0.24;
+        s.cap([t, 1.68, 1.64], [t, 1.82, 1.64], 0.03, Wood(DARKWOOD, 2));
+        s.cap([1.68, t, 1.64], [1.82, t, 1.64], 0.03, Wood(DARKWOOD, 2));
+    }
+    s.bx([0.2, 0.2, 1.68], [1.8, 1.8, 1.8], Ashlar(LIME, 0.17));
+    s.bx([0.3, 0.3, 1.79], [1.7, 1.7, 1.81], MudRoof);
+    merlons(s, [0.2, 0.2], [1.8, 1.8], 1.8, LIME, true);
+    door_l(s, 0.88, 1.7, 0.16, 0.26, 0.42, DARKWOOD);
+    for z in [0.85, 1.2] {
+        s.bx([0.99, 1.68, z], [1.02, 1.705, z + 0.17], Flat(HOLE));
+        s.bx([1.68, 0.99, z], [1.705, 1.02, z + 0.17], Flat(HOLE));
+    }
+    s.cap([1.0, 1.0, 1.8], [1.0, 1.0, 2.45], 0.018, Wood(CEDAR, 2));
+    s.quad([1.0, 1.0, 2.42], [1.42, 1.06, 2.38], [1.38, 1.05, 2.16], [1.0, 1.0, 2.18], Cloth(PURPLE, PURPLE, 1.0));
+}
+
+fn wall(s: &mut Scene) {
+    s.bx([0.0, 0.0, 0.0], [1.0, 1.0, 0.72], Ashlar(rgb(0xDCC59C), 0.18));
+    s.bx([0.0, 0.0, 0.72], [1.0, 1.0, 0.76], Ashlar(LIME, 0.25));
+    for (a, b) in
+        [([0.0, 0.9], [1.0, 1.0]), ([0.9, 0.0], [1.0, 1.0]), ([0.0, 0.0], [1.0, 0.1]), ([0.0, 0.0], [0.1, 1.0])]
+    {
+        s.bx([a[0], a[1], 0.76], [b[0], b[1], 0.82], Ashlar(LIME, 0.25));
+    }
+    merlons(s, [0.0, 0.0], [1.0, 1.0], 0.82, LIME, true);
+}
+
+/// Boats fetch sweet water from a spring in the sea bed, through a funnel
+/// of lead and a pipe of leather, as they did at Arwad.
+fn water_boats(s: &mut Scene) {
+    pier(s, 2.0);
+    s.bx([0.15, 0.15, 0.1], [1.25, 1.25, 0.46], Ashlar(LIME, 0.17));
+    s.bx([0.27, 0.27, 0.2], [1.13, 1.13, 0.465], Water);
+    s.bx([0.11, 1.13, 0.46], [1.29, 1.29, 0.52], Ashlar(WHITE, 0.3));
+    s.bx([1.13, 0.11, 0.46], [1.29, 1.29, 0.52], Ashlar(WHITE, 0.3));
+    s.bx([0.11, 0.11, 0.46], [1.29, 0.27, 0.52], Ashlar(WHITE, 0.3));
+    s.bx([0.11, 0.11, 0.46], [0.27, 1.29, 0.52], Ashlar(WHITE, 0.3));
+    band(s, [0.15, 0.15], [1.25, 1.25], 0.32, 0.05, BLUE);
+    // The funnel hangs from a frame, its pipe in coils beside it.
+    for y in [0.5, 1.1] {
+        s.cap([1.66, y - 0.12, 0.12], [1.66, y, 0.98], 0.024, Wood(CEDAR, 2));
+        s.cap([1.66, y + 0.12, 0.12], [1.66, y, 0.98], 0.024, Wood(CEDAR, 2));
+    }
+    s.cap([1.66, 0.42, 0.98], [1.66, 1.18, 0.98], 0.026, Wood(CEDAR, 1));
+    s.cap([1.66, 0.8, 0.98], [1.66, 0.8, 0.74], 0.008, Flat(STRAW));
+    s.cone(1.66, 0.8, 0.42, 0.74, 0.2, 0.04, Metal(rgb(0x7C858E)));
+    for i in 0..4 {
+        let k = 0.15 - 0.012 * i as f32;
+        for j in 0..14 {
+            let p = |j: usize| {
+                let a = j as f32 * PI / 7.0;
+                [1.45 + k * a.cos(), 1.6 + k * a.sin(), 0.15 + 0.045 * i as f32]
+            };
+            s.cap(p(j), p(j + 1), 0.026, Clay(rgb(0x8A5532)));
+        }
+    }
+    for (i, (x, y)) in [(0.3, 1.55), (0.5, 1.62), (0.72, 1.52), (0.42, 1.8), (0.66, 1.78)].into_iter().enumerate() {
+        amphora(s, x, y, 0.1, 0.9 + 0.1 * r(i, 3), if i % 2 == 0 { TERRA } else { rgb(0xA8552F) });
+    }
+    for (x, y) in [(1.92, 1.92), (0.1, 1.93), (1.93, 0.1)] {
+        s.cyl(x, y, -0.1, 0.34, 0.035, Bark);
+    }
+}
+
+/// A landing with a shelter for those who wait, and a horn to call the boat.
+fn ferry(s: &mut Scene) {
+    pier(s, 2.0);
+    for (x, y) in [(0.2, 0.2), (1.2, 0.2), (0.2, 0.95), (1.2, 0.95)] {
+        s.cyl(x, y, 0.1, 0.74, 0.032, Wood(CEDAR, 2));
+    }
+    s.bx([0.16, 0.14, 0.1], [1.24, 0.22, 0.6], Wood(rgb(0xA98B66), 0));
+    s.bx([0.3, 0.3, 0.12], [1.1, 0.44, 0.24], Wood(rgb(0x8E6A44), 0));
+    shade(s, [0.1, 0.12], [1.3, 1.08], 0.84, 0.12, BLUE, WHITE);
+    // The ramp down to the boat, two lamps and the great shell horn.
+    s.quad([0.75, 1.9, 0.13], [1.35, 1.9, 0.13], [1.35, 2.12, 0.0], [0.75, 2.12, 0.0], Wood(rgb(0xB19468), 1));
+    for x in [0.68, 1.42] {
+        s.cyl(x, 1.88, -0.1, 0.62, 0.032, Wood(CEDAR, 2));
+        s.ell([x, 1.88, 0.67], [0.05, 0.05, 0.06], Metal(BRONZE));
+        s.ell([x, 1.88, 0.73], [0.025, 0.025, 0.04], Glow(rgb(0xF5B050)));
+    }
+    s.cyl(1.66, 0.4, 0.1, 0.62, 0.028, Wood(CEDAR, 2));
+    s.cone(1.66, 0.4, 0.6, 0.78, 0.03, 0.09, Clay(rgb(0xEBC9A8)));
+    crate_(s, 1.6, 1.1, 0.12, 0.2);
+    sack(s, 1.72, 1.4, 0.12, rgb(0xC9B386));
+    sack(s, 0.3, 1.35, 0.12, rgb(0xB99B6B));
+    amphora(s, 0.3, 1.62, 0.1, 1.0, TERRA);
+    s.quad([1.3, 1.6, 0.13], [1.7, 1.58, 0.13], [1.72, 1.8, 0.13], [1.32, 1.82, 0.13], Reed(STRAW, 1));
+}
+
+/// Only the floor and its rim: people walk here, so nothing may stand up.
+fn square(s: &mut Scene) {
+    s.bx([0.04, 0.04, 0.0], [4.96, 4.96, 0.03], Ashlar(LIME, 0.25));
+    s.bx([0.22, 0.22, 0.02], [4.78, 4.78, 0.034], Ashlar(rgb(0xC98F62), 0.2));
+    s.bx([0.34, 0.34, 0.02], [4.66, 4.66, 0.038], Ashlar(WHITE, 0.25));
+    for (d, w, c) in [(1.75, 0.09, BLUE), (1.5, 0.05, TERRA), (0.95, 0.07, PURPLE)] {
+        s.cyl(2.5, 2.5, 0.03, 0.04 + 0.002 * (2.0 - d), d, Flat(c));
+        s.cyl(2.5, 2.5, 0.03, 0.041 + 0.002 * (2.0 - d), d - w, Ashlar(WHITE, 0.25));
+    }
+    // A star of eight points, in dark pebbles.
+    for i in 0..8 {
+        let a = i as f32 * PI / 4.0;
+        let at = |a: f32, d: f32| [2.5 + d * a.cos(), 2.5 + d * a.sin(), 0.0485];
+        let c = if i % 2 == 0 { PURPLE } else { rgb(0xB0522E) };
+        s.push(Prim::Tri(at(a - 0.22, 0.98), at(a + 0.22, 0.98), at(a, 1.46)), Flat(c));
+    }
+    for (x, y) in [(0.62, 0.62), (4.38, 0.62), (0.62, 4.38), (4.38, 4.38)] {
+        s.cyl(x, y, 0.03, 0.044, 0.2, Flat(BLUE));
+        s.cyl(x, y, 0.03, 0.046, 0.13, Flat(WHITE));
+    }
+}
+
+fn altar(s: &mut Scene) {
+    s.bx([0.06, 0.06, 0.03], [0.94, 0.94, 0.1], Ashlar(LIME, 0.2));
+    s.bx([0.16, 0.16, 0.1], [0.84, 0.84, 0.17], Ashlar(WHITE, 0.24));
+    s.bx([0.27, 0.27, 0.17], [0.73, 0.73, 0.5], Ashlar(LIME, 0.17));
+    band(s, [0.27, 0.27], [0.73, 0.73], 0.36, 0.05, PURPLE);
+    s.bx([0.23, 0.23, 0.5], [0.77, 0.77, 0.56], Ashlar(WHITE, 0.3));
+    for (x, y) in [(0.27, 0.27), (0.73, 0.27), (0.27, 0.73), (0.73, 0.73)] {
+        s.cone(x, y, 0.56, 0.68, 0.045, 0.012, Ashlar(WHITE, 0.4));
+    }
+    fire(s, 0.5, 0.5, 0.56);
+}
+
+fn great_house(s: &mut Scene) {
+    ground(s, 3.0, rgb(0xC4A878));
+    s.bx([0.15, 0.15, 0.0], [2.85, 2.85, 0.05], Ashlar(SAND, 0.24));
+    for (a, b) in [([0.2, 0.2], [2.8, 0.32]), ([0.2, 0.2], [0.32, 2.8]), ([0.2, 1.5], [1.6, 1.62])] {
+        s.bx([a[0], a[1], 0.05], [b[0], b[1], 0.2], Ashlar(LIME, 0.15));
+    }
+    for (x, y) in [(0.2, 2.8), (2.8, 2.8), (2.8, 0.2)] {
+        s.cyl(x, y, 0.0, 0.32, 0.025, Wood(CEDAR, 2));
+    }
+    s.cap([0.2, 2.8, 0.24], [2.8, 2.8, 0.24], 0.007, Flat(STRAW));
+    s.cap([2.8, 0.2, 0.24], [2.8, 2.8, 0.24], 0.007, Flat(STRAW));
+    for i in 0..4 {
+        s.bx(
+            [2.0 + (i % 2) as f32 * 0.32, 2.0, 0.05 + (i / 2) as f32 * 0.17],
+            [2.28 + (i % 2) as f32 * 0.32, 2.22, 0.21 + (i / 2) as f32 * 0.17],
+            Ashlar(LIME, 0.5),
+        );
+    }
+    for i in 0..3 {
+        log(s, [0.6, 2.1 + i as f32 * 0.17, 0.12], [1.5, 2.1 + i as f32 * 0.17, 0.12], 0.07);
     }
 }
 /// A king's tomb: a shaft in the rock, and over it a tower like the ones that

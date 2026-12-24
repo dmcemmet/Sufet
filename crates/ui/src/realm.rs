@@ -460,9 +460,9 @@ impl Game {
         col(parts).gap(8)
     }
 
-    pub(crate) fn page_army<'a>(&self, w: &World) -> Node<'a> {
-        let c = &w.city;
-        let defs = &self.defs;
+    /// Who is on the way or before the harbour, and what can be done about it.
+    fn dangers<'a>(&self, w: &World) -> Vec<Node<'a>> {
+        let (c, defs) = (&w.city, &self.defs);
         let mut parts = vec![];
         for (at, t) in c.threats.iter().enumerate() {
             let raid = &w.scenario.raids[t.raid as usize];
@@ -510,19 +510,11 @@ impl Game {
             let entry = vec![picture("mark/problems", 28, 28), about, col(ways).wide(156)];
             parts.push(row(entry).gap(10).pad(12, 7).face("slot"));
         }
-        if c.threats.is_empty() {
-            let here = w.raiders() > 0;
-            let text = if here { "Raiders are in the city!" } else { "No enemy has been seen." };
-            parts.push(words(Style::Body, if here { RED } else { GREEN }, text));
-        }
-        let text = t!(
-            "Soldiers: {men} · Loads of weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}",
-            men = w.soldiers(),
-            loads = w.stored(defs, Good::Weapons) / LOAD,
-            raids = c.raids_met,
-            slain = c.slain
-        );
-        parts.push(words(Style::Small, FADED, text));
+        parts
+    }
+    /// A row for each company, with its orders.
+    fn companies<'a>(&self, w: &World) -> Vec<Node<'a>> {
+        let (c, defs) = (&w.city, &self.defs);
         let mut rows = vec![];
         for (n, k) in c.companies.iter().enumerate() {
             let name = match k.guests {
@@ -564,7 +556,26 @@ impl Game {
                 .pad(0, 3),
             );
         }
-        parts.push(table(rows));
+        rows
+    }
+    pub(crate) fn page_army<'a>(&self, w: &World) -> Node<'a> {
+        let c = &w.city;
+        let defs = &self.defs;
+        let mut parts = self.dangers(w);
+        if c.threats.is_empty() {
+            let here = w.raiders() > 0;
+            let text = if here { "Raiders are in the city!" } else { "No enemy has been seen." };
+            parts.push(words(Style::Body, if here { RED } else { GREEN }, text));
+        }
+        let text = t!(
+            "Soldiers: {men} · Loads of weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}",
+            men = w.soldiers(),
+            loads = w.stored(defs, Good::Weapons) / LOAD,
+            raids = c.raids_met,
+            slain = c.slain
+        );
+        parts.push(words(Style::Small, FADED, text));
+        parts.push(table(self.companies(w)));
         let barracks = w.buildings.iter().any(|(_, b)| defs.b(b.def).kind == Kind::Barracks);
         if c.companies.is_empty() {
             let text = if barracks {

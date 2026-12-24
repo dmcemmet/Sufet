@@ -4,6 +4,7 @@ use sim::*;
 use std::io::Write;
 
 pub mod atlas;
+pub mod chaos;
 pub mod coverage;
 mod eyes;
 pub mod inspect;

@@ -579,17 +579,7 @@ impl Game {
                 self.dialog = Some(d);
             }
             Act::Back => self.back(),
-            Act::Tool(t) => {
-                self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
-                (self.page, self.selected, self.walker, self.views) = (None, None, None, false);
-                // Show what matters for the thing in hand.
-                let near = match &self.tool {
-                    Some(Tool::Build(k)) if k == "well" => Overlay::Water,
-                    _ if self.overlay == Overlay::Water => Overlay::None,
-                    _ => self.overlay,
-                };
-                self.overlay = near;
-            }
+            Act::Tool(t) => self.take(t),
             Act::Shelf(c) => {
                 self.shelf = if self.shelf == Some(c) { None } else { Some(c) };
                 (self.views, self.page) = (false, None);
@@ -652,38 +642,54 @@ impl Game {
             Act::Minimap => self.jump(),
             Act::Zoom(by) => self.zoom_at(by, self.middle()),
             Act::Deselect => (self.selected, self.walker) = (None, None),
-            Act::Set(s) => {
-                words::speak(s.language);
-                // A city already begun takes the new level too.
-                if s.level != self.level()
-                    && self.screen == Screen::City
-                    && let Some(w) = &mut self.world
-                {
-                    let _ = w.apply(&self.defs, &Command::Level { level: s.level });
-                }
-                self.profile.settings = s;
-                self.keep();
-            }
+            Act::Set(s) => self.set(s),
             Act::PlayOn => self.dialog = None,
-            Act::LeaveCity => {
-                let new = self.world.as_ref().is_some_and(|w| w.tick > self.saved && !w.city.over);
-                if new
-                    && self.dialog == Some(Dialog::Pause)
-                    && !self.certain("leave", "Not saved. Press again to leave anyway.")
-                {
-                    return;
-                }
-                self.world = None;
-                self.dialog = None;
-                // Nothing of the city stays open behind the menus.
-                (self.page, self.shelf, self.tool, self.views) = (None, None, None, false);
-                (self.selected, self.walker, self.overlay) = (None, None, Overlay::None);
-                self.screen = if self.voyage { Screen::Chart } else { Screen::Menu };
-            }
+            Act::LeaveCity => self.leave_city(),
             Act::Quit => self.quit = true,
         }
     }
 
+    /// Take a tool in hand, or put it away if it is there already.
+    fn take(&mut self, t: Tool) {
+        self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
+        (self.page, self.selected, self.walker, self.views) = (None, None, None, false);
+        // Show what matters for the thing in hand.
+        let near = match &self.tool {
+            Some(Tool::Build(k)) if k == "well" => Overlay::Water,
+            _ if self.overlay == Overlay::Water => Overlay::None,
+            _ => self.overlay,
+        };
+        self.overlay = near;
+    }
+    /// New settings hold at once, and are kept.
+    fn set(&mut self, s: Settings) {
+        words::speak(s.language);
+        // A city already begun takes the new level too.
+        if s.level != self.level()
+            && self.screen == Screen::City
+            && let Some(w) = &mut self.world
+        {
+            let _ = w.apply(&self.defs, &Command::Level { level: s.level });
+        }
+        self.profile.settings = s;
+        self.keep();
+    }
+    /// Back to the chart or the menu. What is not saved is asked about once.
+    fn leave_city(&mut self) {
+        let new = self.world.as_ref().is_some_and(|w| w.tick > self.saved && !w.city.over);
+        if new
+            && self.dialog == Some(Dialog::Pause)
+            && !self.certain("leave", "Not saved. Press again to leave anyway.")
+        {
+            return;
+        }
+        self.world = None;
+        self.dialog = None;
+        // Nothing of the city stays open behind the menus.
+        (self.page, self.shelf, self.tool, self.views) = (None, None, None, false);
+        (self.selected, self.walker, self.overlay) = (None, None, Overlay::None);
+        self.screen = if self.voyage { Screen::Chart } else { Screen::Menu };
+    }
     pub(crate) fn back(&mut self) {
         if let Some(d) = self.dialog {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);

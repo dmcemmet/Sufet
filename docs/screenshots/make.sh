@@ -28,6 +28,16 @@ done
 # arranged, not played.
 cargo run --release -q -p harness --example showcase out/quarter.world
 $bin run --load out/quarter.world --script docs/screenshots/realm.jsonl &
+# Bad weather, and bad company.
+for k in storm corsairs; do
+    cargo run --release -q -p harness --example trouble $k out/$k.world
+done
+printf '%s\n' '{"ui":"key","key":"1"}' \
+    '{"shot":"out/shots/storm.png","size":[1600,900],"zoom":1,"at":[46,78],"weather":true}' >out/storm.jsonl
+$bin run --load out/storm.world --script out/storm.jsonl &
+printf '%s\n' '{"ui":"key","key":"1"}' \
+    '{"shot":"out/shots/corsairs.png","size":[1600,900],"zoom":1,"at":[40,86]}' >out/corsairs.jsonl
+$bin run --load out/corsairs.world --script out/corsairs.jsonl &
 # So was the festival.
 cargo run --release -q -p harness --example festival out/festival.world
 $bin run --load out/festival.world --script docs/screenshots/festival.jsonl

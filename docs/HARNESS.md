@@ -185,6 +185,12 @@ Reading the losses has been worth more than the wins. They showed that favour
 lost to one missed demand could never be won back (so there are now gifts to the
 king), and that stores fill with clay until there is no room for the pots.
 
+## Orders without sense
+
+`crates/harness/src/chaos.rs` gives random orders to empty land, to towns at war
+and to two large cities from old saves. The books must balance after every round,
+and a copy that was saved and loaded must fare exactly the same.
+
 ## Invariants
 
 Checked every simulated day unless `--fast` is given:
