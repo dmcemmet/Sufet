@@ -4990,7 +4990,7 @@ msgstr "Usuń ten zapis"
 
 #: crates/ui/src/menus.rs
 msgid "Auto"
-msgstr "Dobierz"
+msgstr "Auto"
 
 #: crates/ui/src/menus.rs
 msgid "Large needs a screen of at least 2048 × 1400."
