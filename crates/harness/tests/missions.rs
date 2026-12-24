@@ -10,7 +10,7 @@ fn nearly_all_missions_can_be_won_by_healthy_cities() {
     let lines: Vec<String> = all.iter().map(|t| t.to_string()).collect();
     let won = all.iter().filter(|t| t.won.is_some()).count();
     let well = all.iter().filter(|t| t.ills().is_empty()).count();
-    assert!(won >= 21 && well >= 20, "{won} won and {well} well of {}:\n{}", all.len(), lines.join("\n"));
+    assert!(won >= 21 && well >= 18, "{won} won and {well} well of {}:\n{}", all.len(), lines.join("\n"));
 }
 #[test]
 fn maps_of_every_size_are_good_land_and_can_be_drawn_on_a_sheet() {

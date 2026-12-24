@@ -12,6 +12,16 @@ fn gcd(a: i32, b: i32) -> i32 {
     if b == 0 { a } else { gcd(b, a % b) }
 }
 
+/// What a tax rate does to the mood. Up to 12% people shrug; beyond it each
+/// further point is felt almost twice as much.
+fn tax_mood(rate: i32) -> i32 {
+    (10 - rate) * 3 - (rate - 12).max(0) * 2
+}
+/// The same for wages above or below the usual, in shekels.
+fn wage_mood(gap: i32) -> i32 {
+    (gap - (-12 - gap).max(0)).clamp(-80, 15)
+}
+
 impl World {
     pub(crate) fn new_day(&mut self, defs: &Defs) {
         self.share_labour(defs);
@@ -20,6 +30,7 @@ impl World {
         self.build_works(defs);
         self.drill(defs);
         self.teach(defs);
+        self.watch_the_sea(defs);
         self.landings(defs);
         self.campaigns(defs);
         self.landfalls(defs);
@@ -52,21 +63,32 @@ impl World {
             .filter_map(|(_, b)| b.house.as_ref())
             .map(|h| h.people)
             .sum();
-        let workforce = (self.city.people - nobles) * defs.rules.workforce / 100;
-        let mut left = workforce;
-        self.city.jobs = 0;
-        for sector in self.city.priorities.clone() {
-            let ids: Vec<Id> = self
-                .buildings
-                .iter()
-                .filter(|(_, b)| defs.b(b.def).sector == Some(sector) && b.linked && b.burning == 0)
-                .map(|(i, _)| i)
-                .collect();
-            let need: i32 = ids.iter().map(|i| self.posts(defs, self.buildings.get(*i).unwrap())).sum();
-            self.city.jobs += need;
+        let workforce = (self.city.people - nobles) * defs.rules.workforce / 100 * self.zeal() / 100;
+        let teams: Vec<(Vec<Id>, i32)> = self
+            .city
+            .priorities
+            .iter()
+            .map(|sector| {
+                let ids: Vec<Id> = self
+                    .buildings
+                    .iter()
+                    .filter(|(_, b)| defs.b(b.def).sector == Some(*sector) && b.linked && b.burning == 0)
+                    .map(|(i, _)| i)
+                    .collect();
+                let need = ids.iter().map(|i| self.posts(defs, self.buildings.get(*i).unwrap())).sum();
+                (ids, need)
+            })
+            .collect();
+        let jobs: i32 = teams.iter().map(|t| t.1).sum();
+        // Half of what each could expect is sure, so that nothing stops altogether.
+        // The rest goes by priority.
+        let sure = |need: i32| if workforce >= jobs { need } else { need * workforce / jobs / 2 };
+        let mut left = workforce - teams.iter().map(|t| sure(t.1)).sum::<i32>();
+        for (ids, need) in teams {
+            let more = (need - sure(need)).min(left);
+            left -= more;
+            let grant = sure(need) + more;
             // Whole buildings in slot order would starve the newest, so share evenly.
-            let grant = need.min(left);
-            left -= grant;
             let (mut given, mut seen) = (0, 0);
             for id in ids {
                 seen += self.posts(defs, self.buildings.get(id).unwrap());
@@ -76,6 +98,7 @@ impl World {
                 given = upto;
             }
         }
+        self.city.jobs = jobs;
         for (_, b) in self.buildings.iter_mut() {
             if !b.linked || b.burning > 0 {
                 b.workers = 0;
@@ -297,7 +320,9 @@ impl World {
             // Evolution, with patience in both directions.
             let b = self.buildings.get(id).unwrap();
             let tier = b.house.as_ref().unwrap().tier;
-            let up = defs.next_tier(tier).is_some_and(|t| self.meets(defs, b, t as usize));
+            // Nobody builds on a house he is thinking of leaving.
+            let content = b.house.as_ref().is_some_and(|h| h.mood >= 0);
+            let up = content && defs.next_tier(tier).is_some_and(|t| self.meets(defs, b, t as usize));
             let base = tier == defs.first_tier(defs.b(b.def));
             // Reed shelters ask for nothing, but a great family will not live in want.
             let down = (!base || defs.b(b.def).elite) && !self.meets(defs, b, tier as usize);
@@ -483,8 +508,8 @@ impl World {
         let mut common = [0; MoodCause::N];
         // Newcomers forgive much; the welcome fades over three years.
         common[MoodCause::Base.i()] = 40 - (self.tick * 25 / (3 * TICKS_PER_YEAR)).min(25) as i32 + c.level_now.mood();
-        common[MoodCause::Tax.i()] = (10 - c.tax_rate) * 3;
-        common[MoodCause::Wages.i()] = (c.wage - defs.rules.wage).clamp(-40, 15);
+        common[MoodCause::Tax.i()] = tax_mood(c.tax_rate);
+        common[MoodCause::Wages.i()] = wage_mood(c.wage - defs.rules.wage);
         // A hamlet has no jobs yet; do not blame the governor.
         common[MoodCause::Jobs.i()] = if c.people < 150 {
             0
@@ -495,7 +520,10 @@ impl World {
         let feast = (self.tick < c.feast_until) as i32 * c.cheer.max(10);
         let dead = self.boons(defs).any(|b| b == Boon::Ancestors) as i32 * 5;
         common[MoodCause::Feast.i()] = feast + dead + self.blessed(God::Astarte) as i32 * 6;
-        common[MoodCause::War.i()] = if c.fighting { -15 } else { 0 };
+        common[MoodCause::War.i()] = {
+            let grief = if self.tick < self.fortunes.grief_until { crate::fortunes::GRIEF } else { 0 };
+            -grief - if c.fighting { 15 } else { 0 }
+        };
         let people = c.people.max(1);
         // The great houses are another world; neighbours compare with each other.
         let ordinary = |b: &Building| !defs.b(b.def).elite;
@@ -536,17 +564,19 @@ impl World {
             }
         }
         self.city.causes = total.map(|t| t / people);
-        if self.city.people > 0 {
-            self.city.mood = sum / people;
-        }
+        // An empty town is judged by what it asks and pays, so that a better
+        // governor can fill it again.
+        self.city.mood = if self.city.people > 0 { sum / people } else { common.iter().sum::<i32>().clamp(-100, 100) };
     }
 
     /// Percent of the full flow of newcomers that the city's name attracts.
     pub fn attraction(&self) -> i32 {
         match self.city.mood {
-            20.. => 100,
-            10..20 => 80,
-            0..10 => 60,
+            40.. => 100,
+            25..40 => 85,
+            10..25 => 60,
+            0..10 => 30,
+            -10..0 => 12,
             _ => 0,
         }
     }
@@ -554,14 +584,19 @@ impl World {
     /// Word of the city's mood spreads. A fair name fills vacant houses; under a
     /// foul one the angriest households pack up first.
     fn migrate(&mut self, defs: &Defs) {
-        if self.city.mood < -20 && self.day().is_multiple_of(4) {
+        let mood = self.city.mood;
+        // Founders hold out longer than townspeople.
+        let patience = if self.city.people < 150 { 0 } else { 10 };
+        if mood < patience && self.day().is_multiple_of(4) {
             let angriest = self
                 .buildings
                 .iter()
                 .filter_map(|(i, b)| Some((b.house.as_ref().filter(|h| h.people > 0)?.mood, i)))
                 .min();
-            if let Some((_, id)) = angriest {
-                self.move_out(defs, id, 4 + self.city.people / 100, false);
+            // A grumbling city loses its angriest; under a foul name whole streets go.
+            let many = if mood < -20 { 3 + self.city.people / 150 } else { 2 + self.city.people / 250 };
+            if let Some((_, id)) = angriest.filter(|h| h.0 < 5) {
+                self.move_out(defs, id, many, false);
             }
         }
         // Between eight families a month and, in a large city, many more.
@@ -626,6 +661,8 @@ impl World {
         self.please_gods(defs);
         self.games(defs);
         self.quake(defs);
+        self.turn_of_luck(defs);
+        self.complain();
         let c = &mut self.city;
         c.wage_part += c.employed * c.wage * 10 / 12;
         let wages = c.wage_part / 100;

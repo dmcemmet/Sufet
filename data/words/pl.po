@@ -925,8 +925,8 @@ msgid "Shekels in the treasury"
 msgstr "Szekle w skarbcu"
 
 #: data/scenarios.ron
-msgid "Hiram is king in Tyre. He has filled in the shallows between the reefs, so that there is one island now, half a mile out, with a harbour to the north for Sidon's ships and one to the south for Egypt's.\n\nThere is room here for houses, workshops and gods, but not for fields. Tyre does not grow its bread, it buys it. In the hills behind the coast a new king is building a temple in Jerusalem. He has grain and oil, and no timber and no craftsmen. We have both.\n\nSell him what he needs, open the sea roads, and raise a temple to Melqart that sailors can see before they see the land."
-msgstr "W Tyrze panuje Hiram. Zasypał płycizny między rafami, więc jest teraz jedna wyspa, pół mili od brzegu, z portem od północy dla statków z Sydonu i drugim od południa dla egipskich.\n\nJest tu miejsce na domy, warsztaty i bogów, ale nie na pola. Tyr nie sieje swojego chleba, tylko go kupuje. Na wzgórzach za wybrzeżem nowy król wznosi świątynię w Jerozolimie. Ma zboże i oliwę, a nie ma drewna ani rzemieślników. My mamy jedno i drugie.\n\nSprzedaj mu, czego potrzebuje, otwórz szlaki morskie i wznieś Melkartowi świątynię, którą żeglarze zobaczą, zanim zobaczą ląd."
+msgid "Hiram is king in Tyre. He has filled in the shallows between the reefs, so that there is one island now, half a mile out, with a harbour to the north for Sidon's ships and one to the south for Egypt's.\n\nA quarter of the houses are built, and their people already watch you from the doors. There is room here for more houses, workshops and gods, but not for fields. Tyre does not grow its bread, it buys it. In the hills behind the coast a new king is building a temple in Jerusalem. He has grain and oil, and no timber and no craftsmen. We have both.\n\nSell him what he needs, open the sea roads, and raise a temple to Melqart that sailors can see before they see the land."
+msgstr "W Tyrze panuje Hiram. Zasypał płycizny między rafami, więc jest teraz jedna wyspa, pół mili od brzegu, z portem od północy dla statków z Sydonu i drugim od południa dla egipskich.\n\nCzwarta część domów już stoi, a ich mieszkańcy przyglądają ci się z progów. Jest tu miejsce na kolejne domy, warsztaty i bogów, ale nie na pola. Tyr nie sieje swojego chleba, tylko go kupuje. Na wzgórzach za wybrzeżem nowy król wznosi świątynię w Jerozolimie. Ma zboże i oliwę, a nie ma drewna ani rzemieślników. My mamy jedno i drugie.\n\nSprzedaj mu, czego potrzebuje, otwórz szlaki morskie i wznieś Melkartowi świątynię, którą żeglarze zobaczą, zanim zobaczą ląd."
 
 #: data/scenarios.ron
 msgid "Solomon of Israel"
@@ -941,8 +941,8 @@ msgid "Four loads of cloth for the hangings, and a man who understands purple."
 msgstr "Cztery ładunki tkanin na zasłony i człowiek, który zna się na purpurze."
 
 #: data/scenarios.ron
-msgid "Start with streets, homes, water and food. The mainland has better soil: two ferry landings, one on each shore, make a crossing."
-msgstr "Zacznij od ulic, domów, wody i żywności. Na stałym lądzie jest lepsza ziemia: dwie przystanie promu, po jednej na każdym brzegu, tworzą przeprawę."
+msgid "People live here already. Click their houses and see what they lack, then make room for more. The mainland has better soil: two ferry landings, one on each shore, make a crossing."
+msgstr "Ludzie już tu mieszkają. Kliknij ich domy i zobacz, czego im brakuje, a potem zrób miejsce dla następnych. Na lądzie gleba jest lepsza: dwie przystanie promowe, po jednej na każdym brzegu, dają przeprawę."
 
 #: data/scenarios.ron
 msgid "Open a route on the world page. Whoever sells barley can feed the island."
@@ -1141,8 +1141,8 @@ msgid "Every head was made bald, says a prophet, and every shoulder rubbed raw. 
 msgstr "Każda głowa wyłysiała, mówi prorok, i każde ramię otarte do krwi. Chcą z tym skończyć."
 
 #: data/scenarios.ron
-msgid "Homes, water and food come first, even now."
-msgstr "Domy, woda i żywność są najpierw, nawet teraz."
+msgid "The town stands, but it cannot defend itself. Find it work and something to sell while the sea is quiet."
+msgstr "Miasto stoi, ale nie umie się obronić. Znajdź mu pracę i towar na sprzedaż, póki morze jest spokojne."
 
 #: data/scenarios.ron
 msgid "Store weapons, or the bronze to make them, and build a barracks. A company takes time to fill."
@@ -1193,8 +1193,8 @@ msgid "Unpaid oarsmen and marines, camped above the coast road. They want their 
 msgstr "Nieopłaceni wioślarze i żołnierze, obozem nad nadmorską drogą. Od kogoś chcą dostać swój żołd."
 
 #: data/scenarios.ron
-msgid "Start with streets, homes, water and food, as always."
-msgstr "Zacznij jak zawsze od ulic, domów, wody i żywności."
+msgid "The old quarter is yours. Look at what its houses lack, and what it could sell."
+msgstr "Stara dzielnica jest twoja. Sprawdź, czego brakuje w domach i co można by sprzedawać."
 
 #: data/scenarios.ron
 msgid "The temple needs stone and timber. Cut a quarry into bare rock and build a woodcutters' camp by the trees, with a storehouse for both."
@@ -1241,8 +1241,8 @@ msgid "He has murdered his ally from Cyrene and taken over the man's army. It is
 msgstr "Zamordował sprzymierzeńca z Cyreny i przejął jego wojsko. Nic więcej mu nie zostało."
 
 #: data/scenarios.ron
-msgid "Homes, water, food and work come first. An army eats and is paid."
-msgstr "Domy, woda, żywność i praca są najpierw. Wojsko je i bierze żołd."
+msgid "The town feeds itself, but it earns too little. An army eats and is paid."
+msgstr "Miasto potrafi się wyżywić, ale za mało zarabia. Wojsko je i bierze żołd."
 
 #: data/scenarios.ron
 msgid "Build two barracks and raise companies. Spearmen need weapons in store; archers bring their bows."
@@ -2941,6 +2941,10 @@ msgid "No ship is free"
 msgstr "Żaden statek nie jest wolny"
 
 #: crates/sim/src/commands.rs
+msgid "Nothing can leave the harbour now"
+msgstr "Nic nie może teraz wypłynąć z portu"
+
+#: crates/sim/src/commands.rs
 msgid "The last feast was less than half a year ago"
 msgstr "Od ostatniego święta minęło mniej niż pół roku"
 
@@ -4041,6 +4045,14 @@ msgid "Raiders are on their way."
 msgstr "Najeźdźcy są w drodze."
 
 #: crates/ui/src/side.rs
+msgid "Strange ships shut the harbour. Pay them, fight them, or wait."
+msgstr "Obce okręty blokują port. Zapłać, walcz albo czekaj."
+
+#: crates/ui/src/side.rs
+msgid "A storm: every boat stays in the harbour."
+msgstr "Sztorm: wszystkie łodzie zostają w porcie."
+
+#: crates/ui/src/side.rs
 msgid "The rains: cisterns fill, and ships stay in port."
 msgstr "Pora deszczów: cysterny się napełniają, a statki stoją w porcie."
 
@@ -5101,6 +5113,18 @@ msgid "Bow to them, and pay tribute every year"
 msgstr "Pokłoń się im i co roku płać trybut"
 
 #: crates/ui/src/realm.rs
+msgid "Ships from {nation} shut the harbour"
+msgstr "Okręty blokują port. Przysłał je kraj: {nation}"
+
+#: crates/ui/src/realm.rs
+msgid "Corsairs lie before the harbour"
+msgstr "Korsarze stoją przed portem"
+
+#: crates/ui/src/realm.rs
+msgid "No merchant and no fishing boat can pass. War galleys can drive them off."
+msgstr "Nie przepłynie żaden kupiec ani rybak. Okręty wojenne mogą ich przepędzić."
+
+#: crates/ui/src/realm.rs
 msgid "Raiders are in the city!"
 msgstr "Najeźdźcy są w mieście!"
 
@@ -5199,238 +5223,6 @@ msgstr "Koszary mieszczą dwie kompanie. Rekruci to mieszkańcy, najwyżej jeden
 #: crates/ui/src/game.rs
 msgid "{month} {year} BCE"
 msgstr "{month} {year} p.n.e."
-
-#: crates/ui/src/game.rs
-msgid "Building"
-msgstr "Budynek"
-
-#: crates/ui/src/game.rs
-msgid "Fire! A {what:low} is burning."
-msgstr "Pożar! Płonie budynek: {what:low}."
-
-#: crates/ui/src/game.rs
-msgid "A building has burned to the ground."
-msgstr "Budynek spłonął do cna."
-
-#: crates/ui/src/game.rs
-msgid "A {what:low} has collapsed. A mason might have saved it."
-msgstr "Zawalił się budynek: {what:low}. Murarz mógł temu zapobiec."
-
-#: crates/ui/src/game.rs
-msgid "Thieves have taken {money} {money|shekel|shekels}."
-msgstr "Złodzieje ukradli {money} {money|szekla|szekle|szekli}."
-
-#: crates/ui/src/game.rs
-msgid "Fever has carried off {people} {people|person|people}."
-msgstr "Gorączka zabrała {people} {people|osobę|osoby|osób}."
-
-#: crates/ui/src/game.rs
-msgid "Harvest: {units} {units|measure|measures} of {good:low}."
-msgstr "Zbiory: {good:low}, {units} {units|miara|miary|miar}."
-
-#: crates/ui/src/game.rs
-msgid "A merchant ship has reached the dock."
-msgstr "Do przystani zawinął statek kupiecki."
-
-#: crates/ui/src/game.rs
-msgid "A caravan has come in from the hills."
-msgstr "Ze wzgórz przyszła karawana."
-
-#: crates/ui/src/game.rs
-msgid "The merchants paid {money} {money|shekel|shekels}."
-msgstr "Kupcy zapłacili {money} {money|szekla|szekle|szekli}."
-
-#: crates/ui/src/game.rs
-msgid "People are going hungry."
-msgstr "Ludzie głodują."
-
-#: crates/ui/src/game.rs
-msgid "A cistern has run dry."
-msgstr "Wyschła cysterna."
-
-#: crates/ui/src/game.rs
-msgid "The treasury is deep in debt. The king will not wait a year."
-msgstr "Skarbiec tonie w długach. Król nie będzie czekał roku."
-
-#: crates/ui/src/game.rs
-msgid "The rains have failed. Look to your cisterns."
-msgstr "Deszcze zawiodły. Zajrzyj do cystern."
-
-#: crates/ui/src/game.rs
-msgid "{from} asks for {loads} {loads|load|loads} of {good:low}."
-msgstr "{from}: prośba o towar. {good}, {loads} {loads|ładunek|ładunki|ładunków}."
-
-#: crates/ui/src/game.rs
-msgid "{from} is satisfied."
-msgstr "{from}: prośba spełniona."
-
-#: crates/ui/src/game.rs
-msgid "{from} waited in vain, and is angry."
-msgstr "{from}: czekanie na próżno i gniew."
-
-#: crates/ui/src/game.rs
-msgid "{partner} will trade with us."
-msgstr "Szlak otwarty: {partner}."
-
-#: crates/ui/src/game.rs
-msgid "A ship of our own has left the slip. Give it a route."
-msgstr "Z pochylni zszedł nasz własny statek. Wyznacz mu szlak."
-
-#: crates/ui/src/game.rs
-msgid "A war galley has left the slip."
-msgstr "Z pochylni zeszła galera wojenna."
-
-#: crates/ui/src/game.rs
-msgid "{nation} is now a friend of the city."
-msgstr "{nation}: odtąd przyjaciel miasta."
-
-#: crates/ui/src/game.rs
-msgid "{nation} is now a rival of the city."
-msgstr "{nation}: odtąd rywal miasta."
-
-#: crates/ui/src/game.rs
-msgid "{nation} bows to the city, and will pay tribute."
-msgstr "{nation}: hołd dla miasta i coroczny trybut."
-
-#: crates/ui/src/game.rs
-msgid "The city bows to {nation}, and owes tribute."
-msgstr "Miasto kłania się nowemu zwierzchnikowi i musi płacić trybut. Rządzi nami {nation}."
-
-#: crates/ui/src/game.rs
-msgid "{nation} has thrown off our rule!"
-msgstr "{nation}: bunt przeciwko naszej władzy!"
-
-#: crates/ui/src/game.rs
-msgid "Tribute from {nation}: {money} {money|shekel|shekels}."
-msgstr "{nation}: trybut dla nas, {money} {money|szekel|szekle|szekli}."
-
-#: crates/ui/src/game.rs
-msgid "{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer."
-msgstr "{nation}: czas na trybut, {money} {money|szekel|szekle|szekli}, do połowy lata."
-
-#: crates/ui/src/game.rs
-msgid "Soldiers from {nation} have come to our aid."
-msgstr "{nation}: przybyli żołnierze, żeby nam pomóc."
-
-#: crates/ui/src/game.rs
-msgid "Victory over {nation}! {fallen} {fallen|man|men} fell."
-msgstr "{nation}: zwycięstwo! {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
-
-#: crates/ui/src/game.rs
-msgid "Defeat by {nation}. {fallen} {fallen|man|men} fell."
-msgstr "{nation}: klęska. {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
-
-#: crates/ui/src/game.rs
-msgid "The army has come home."
-msgstr "Wojsko wróciło do domu."
-
-#: crates/ui/src/game.rs
-msgid "The city has fallen to {nation}! It must pay tribute."
-msgstr "{nation}: ich wojsko zdobyło miasto! Trzeba płacić trybut."
-
-#: crates/ui/src/game.rs
-msgid "Our galleys met the enemy at sea: {sunk} of them drowned, {lost} {lost|galley|galleys} lost."
-msgstr "Nasze galery starły się z wrogiem na morzu. Utonęło wrogów: {sunk}. Straty: {lost} {lost|galera|galery|galer}."
-
-#: crates/ui/src/game.rs
-msgid "One of our ships has not come home."
-msgstr "Jeden z naszych statków nie wrócił do domu."
-
-#: crates/ui/src/game.rs
-msgid "Another stage of the {what:low} is finished."
-msgstr "Skończony kolejny etap budowy: {what:low}."
-
-#: crates/ui/src/game.rs
-msgid "The {what:low} is finished!"
-msgstr "Budowa skończona: {what:low}!"
-
-#: crates/ui/src/game.rs
-msgid "{god} smiles on the city."
-msgstr "{god} uśmiecha się do miasta."
-
-#: crates/ui/src/game.rs
-msgid "The city keeps the feast of {god}."
-msgstr "Święto w mieście! Dziś czczony jest {god}."
-
-#: crates/ui/src/game.rs
-msgid "A company stands at full strength."
-msgstr "Kompania stoi w pełnym składzie."
-
-#: crates/ui/src/game.rs
-msgid "{from}: {men} {men|man is|men are} gathering against us. See the army page."
-msgstr "{from}: zbierają się przeciwko nam, {men} {men|człowiek|ludzi|ludzi}. Zajrzyj na stronę wojska."
-
-#: crates/ui/src/game.rs
-msgid "{from} took the silver and went home."
-msgstr "{from}: wzięli srebro i wrócili do siebie."
-
-#: crates/ui/src/game.rs
-msgid "{from} are at the edge of the city!"
-msgstr "{from}: są już na skraju miasta!"
-
-#: crates/ui/src/game.rs
-msgid "Raiders have sacked a {what:low}."
-msgstr "Najeźdźcy splądrowali budynek: {what:low}."
-
-#: crates/ui/src/game.rs
-msgid "The wall is breached!"
-msgstr "Mur przerwany!"
-
-#: crates/ui/src/game.rs
-msgid "A company has broken and run."
-msgstr "Kompania poszła w rozsypkę."
-
-#: crates/ui/src/game.rs
-msgid "The raiders are gone."
-msgstr "Najeźdźcy odeszli."
-
-#: crates/ui/src/game.rs
-msgid "The settlers have landed. {nation} is ours."
-msgstr "Osadnicy zeszli na ląd. {nation} należy do nas."
-
-#: crates/ui/src/game.rs
-msgid "{name}: the ship is home, with {money} {money|shekel|shekels} and a story."
-msgstr "{name}: statek wrócił, wiezie {money} {money|szekel|szekle|szekli} i opowieść."
-
-#: crates/ui/src/game.rs
-msgid "{name}: the ship is home, with a full hold and a story."
-msgstr "{name}: statek wrócił z pełną ładownią i opowieścią."
-
-#: crates/ui/src/game.rs
-msgid "{name}: the ship is home. They found nothing."
-msgstr "{name}: statek wrócił. Niczego nie znaleźli."
-
-#: crates/ui/src/game.rs
-msgid "{name}: the ship was never seen again."
-msgstr "{name}: statku nikt więcej nie zobaczył."
-
-#: crates/ui/src/game.rs
-msgid "Heralds from Tyre call champions to the games of Melqart at midsummer."
-msgstr "Heroldowie z Tyru wzywają zawodników na letnie igrzyska Melkarta."
-
-#: crates/ui/src/game.rs
-msgid "Our wrestler has won at the games of Melqart!"
-msgstr "Nasz zapaśnik zwyciężył na igrzyskach Melkarta!"
-
-#: crates/ui/src/game.rs
-msgid "Our singer has won at the games of Melqart!"
-msgstr "Nasz śpiewak zwyciężył na igrzyskach Melkarta!"
-
-#: crates/ui/src/game.rs
-msgid "Our champion took the second prize at the games."
-msgstr "Nasz zawodnik zdobył na igrzyskach drugą nagrodę."
-
-#: crates/ui/src/game.rs
-msgid "Our champion came home from the games with nothing."
-msgstr "Nasz zawodnik wrócił z igrzysk z niczym."
-
-#: crates/ui/src/game.rs
-msgid "The ground shakes! Weak walls are coming down."
-msgstr "Ziemia drży! Walą się słabe mury."
-
-#: crates/ui/src/game.rs
-msgid "Robbers have opened the royal tomb, curse or no curse."
-msgstr "Rabusie otworzyli grobowiec królewski mimo klątwy."
 
 #: crates/ui/src/game.rs
 msgid "Marked. F{n} brings you back here."
@@ -5567,3 +5359,267 @@ msgstr "Plik jest uszkodzony."
 #: crates/ui/src/save.rs
 msgid "Autosave"
 msgstr "Autozapis"
+
+#: crates/ui/src/news.rs
+msgid "Building"
+msgstr "Budynek"
+
+#: crates/ui/src/news.rs
+msgid "Fire! A {what:low} is burning."
+msgstr "Pożar! Płonie budynek: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "A building has burned to the ground."
+msgstr "Budynek spłonął do cna."
+
+#: crates/ui/src/news.rs
+msgid "A {what:low} has collapsed. A mason might have saved it."
+msgstr "Zawalił się budynek: {what:low}. Murarz mógł temu zapobiec."
+
+#: crates/ui/src/news.rs
+msgid "Thieves have taken {money} {money|shekel|shekels}."
+msgstr "Złodzieje ukradli {money} {money|szekla|szekle|szekli}."
+
+#: crates/ui/src/news.rs
+msgid "Fever has carried off {people} {people|person|people}."
+msgstr "Gorączka zabrała {people} {people|osobę|osoby|osób}."
+
+#: crates/ui/src/news.rs
+msgid "Harvest: {units} {units|measure|measures} of {good:low}."
+msgstr "Zbiory: {good:low}, {units} {units|miara|miary|miar}."
+
+#: crates/ui/src/news.rs
+msgid "People are going hungry."
+msgstr "Ludzie głodują."
+
+#: crates/ui/src/news.rs
+msgid "A cistern has run dry."
+msgstr "Wyschła cysterna."
+
+#: crates/ui/src/news.rs
+msgid "The treasury is deep in debt. The king will not wait a year."
+msgstr "Skarbiec tonie w długach. Król nie będzie czekał roku."
+
+#: crates/ui/src/news.rs
+msgid "The rains have failed. Look to your cisterns."
+msgstr "Deszcze zawiodły. Zajrzyj do cystern."
+
+#: crates/ui/src/news.rs
+msgid "Another stage of the {what:low} is finished."
+msgstr "Skończony kolejny etap budowy: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "The {what:low} is finished!"
+msgstr "Budowa skończona: {what:low}!"
+
+#: crates/ui/src/news.rs
+msgid "{god} smiles on the city."
+msgstr "{god} uśmiecha się do miasta."
+
+#: crates/ui/src/news.rs
+msgid "The city keeps the feast of {god}."
+msgstr "Święto w mieście! Dziś czczony jest {god}."
+
+#: crates/ui/src/news.rs
+msgid "The ground shakes! Weak walls are coming down."
+msgstr "Ziemia drży! Walą się słabe mury."
+
+#: crates/ui/src/news.rs
+msgid "Robbers have opened the royal tomb, curse or no curse."
+msgstr "Rabusie otworzyli grobowiec królewski mimo klątwy."
+
+#: crates/ui/src/news.rs
+msgid "{missing} {missing|post is|posts are} empty. Every trade works with fewer hands."
+msgstr "Brakuje rąk do pracy: {missing}. Każdy zawód pracuje w mniejszym składzie."
+
+#: crates/ui/src/news.rs
+msgid "The people grumble. They work less, and the angriest are leaving. See the page about people."
+msgstr "Lud szemrze. Pracuje gorzej, a najbardziej rozgniewani odchodzą. Zajrzyj na stronę o ludziach."
+
+#: crates/ui/src/news.rs
+msgid "A merchant ship has reached the dock."
+msgstr "Do przystani zawinął statek kupiecki."
+
+#: crates/ui/src/news.rs
+msgid "A caravan has come in from the hills."
+msgstr "Ze wzgórz przyszła karawana."
+
+#: crates/ui/src/news.rs
+msgid "The merchants paid {money} {money|shekel|shekels}."
+msgstr "Kupcy zapłacili {money} {money|szekla|szekle|szekli}."
+
+#: crates/ui/src/news.rs
+msgid "{from} asks for {loads} {loads|load|loads} of {good:low}."
+msgstr "{from}: prośba o towar. {good}, {loads} {loads|ładunek|ładunki|ładunków}."
+
+#: crates/ui/src/news.rs
+msgid "{from} is satisfied."
+msgstr "{from}: prośba spełniona."
+
+#: crates/ui/src/news.rs
+msgid "{from} waited in vain, and is angry."
+msgstr "{from}: czekanie na próżno i gniew."
+
+#: crates/ui/src/news.rs
+msgid "{partner} will trade with us."
+msgstr "Szlak otwarty: {partner}."
+
+#: crates/ui/src/news.rs
+msgid "A ship of our own has left the slip. Give it a route."
+msgstr "Z pochylni zszedł nasz własny statek. Wyznacz mu szlak."
+
+#: crates/ui/src/news.rs
+msgid "A war galley has left the slip."
+msgstr "Z pochylni zeszła galera wojenna."
+
+#: crates/ui/src/news.rs
+msgid "One of our ships has not come home."
+msgstr "Jeden z naszych statków nie wrócił do domu."
+
+#: crates/ui/src/news.rs
+msgid "A storm! Every boat stays in the harbour."
+msgstr "Sztorm! Wszystkie łodzie zostają w porcie."
+
+#: crates/ui/src/news.rs
+msgid "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the army page."
+msgstr "Obce okręty przed portem: {ships}. Nic nie przepłynie. Zajrzyj na stronę o wojsku."
+
+#: crates/ui/src/news.rs
+msgid "The strange ships are gone. The harbour is open."
+msgstr "Obce okręty odpłynęły. Port jest otwarty."
+
+#: crates/ui/src/news.rs
+msgid "Our galleys rowed out: {sunk} of theirs sunk, {lost} of ours lost."
+msgstr "Nasze okręty wypłynęły do walki. Zatopione obce: {sunk}, stracone nasze: {lost}."
+
+#: crates/ui/src/news.rs
+msgid "{nation} is now a friend of the city."
+msgstr "{nation}: odtąd przyjaciel miasta."
+
+#: crates/ui/src/news.rs
+msgid "{nation} is now a rival of the city."
+msgstr "{nation}: odtąd rywal miasta."
+
+#: crates/ui/src/news.rs
+msgid "{nation} bows to the city, and will pay tribute."
+msgstr "{nation}: hołd dla miasta i coroczny trybut."
+
+#: crates/ui/src/news.rs
+msgid "The city bows to {nation}, and owes tribute."
+msgstr "Miasto kłania się nowemu zwierzchnikowi i musi płacić trybut. Rządzi nami {nation}."
+
+#: crates/ui/src/news.rs
+msgid "{nation} has thrown off our rule!"
+msgstr "{nation}: bunt przeciwko naszej władzy!"
+
+#: crates/ui/src/news.rs
+msgid "Tribute from {nation}: {money} {money|shekel|shekels}."
+msgstr "{nation}: trybut dla nas, {money} {money|szekel|szekle|szekli}."
+
+#: crates/ui/src/news.rs
+msgid "{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer."
+msgstr "{nation}: czas na trybut, {money} {money|szekel|szekle|szekli}, do połowy lata."
+
+#: crates/ui/src/news.rs
+msgid "Soldiers from {nation} have come to our aid."
+msgstr "{nation}: przybyli żołnierze, żeby nam pomóc."
+
+#: crates/ui/src/news.rs
+msgid "Victory over {nation}! {fallen} {fallen|man|men} fell."
+msgstr "{nation}: zwycięstwo! {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
+
+#: crates/ui/src/news.rs
+msgid "Defeat by {nation}. {fallen} {fallen|man|men} fell."
+msgstr "{nation}: klęska. {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
+
+#: crates/ui/src/news.rs
+msgid "The army has come home."
+msgstr "Wojsko wróciło do domu."
+
+#: crates/ui/src/news.rs
+msgid "The city has fallen to {nation}! It must pay tribute."
+msgstr "{nation}: ich wojsko zdobyło miasto! Trzeba płacić trybut."
+
+#: crates/ui/src/news.rs
+msgid "The settlers have landed. {nation} is ours."
+msgstr "Osadnicy zeszli na ląd. {nation} należy do nas."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship is home, with {money} {money|shekel|shekels} and a story."
+msgstr "{name}: statek wrócił, wiezie {money} {money|szekel|szekle|szekli} i opowieść."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship is home, with a full hold and a story."
+msgstr "{name}: statek wrócił z pełną ładownią i opowieścią."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship is home. They found nothing."
+msgstr "{name}: statek wrócił. Niczego nie znaleźli."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship was never seen again."
+msgstr "{name}: statku nikt więcej nie zobaczył."
+
+#: crates/ui/src/news.rs
+msgid "Heralds from Tyre call champions to the games of Melqart at midsummer."
+msgstr "Heroldowie z Tyru wzywają zawodników na letnie igrzyska Melkarta."
+
+#: crates/ui/src/news.rs
+msgid "Our wrestler has won at the games of Melqart!"
+msgstr "Nasz zapaśnik zwyciężył na igrzyskach Melkarta!"
+
+#: crates/ui/src/news.rs
+msgid "Our singer has won at the games of Melqart!"
+msgstr "Nasz śpiewak zwyciężył na igrzyskach Melkarta!"
+
+#: crates/ui/src/news.rs
+msgid "Our champion took the second prize at the games."
+msgstr "Nasz zawodnik zdobył na igrzyskach drugą nagrodę."
+
+#: crates/ui/src/news.rs
+msgid "Our champion came home from the games with nothing."
+msgstr "Nasz zawodnik wrócił z igrzysk z niczym."
+
+#: crates/ui/src/news.rs
+msgid "Our galleys met the enemy at sea: {sunk} of them drowned, {lost} {lost|galley|galleys} lost."
+msgstr "Nasze galery starły się z wrogiem na morzu. Utonęło wrogów: {sunk}. Straty: {lost} {lost|galera|galery|galer}."
+
+#: crates/ui/src/news.rs
+msgid "A company stands at full strength."
+msgstr "Kompania stoi w pełnym składzie."
+
+#: crates/ui/src/news.rs
+msgid "{from}: {men} {men|man is|men are} gathering against us. See the army page."
+msgstr "{from}: zbierają się przeciwko nam, {men} {men|człowiek|ludzi|ludzi}. Zajrzyj na stronę wojska."
+
+#: crates/ui/src/news.rs
+msgid "{from} took the silver and went home."
+msgstr "{from}: wzięli srebro i wrócili do siebie."
+
+#: crates/ui/src/news.rs
+msgid "{from} are at the edge of the city!"
+msgstr "{from}: są już na skraju miasta!"
+
+#: crates/ui/src/news.rs
+msgid "Raiders have sacked a {what:low}."
+msgstr "Najeźdźcy splądrowali budynek: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "The wall is breached!"
+msgstr "Mur przerwany!"
+
+#: crates/ui/src/news.rs
+msgid "A company has broken and run."
+msgstr "Kompania poszła w rozsypkę."
+
+#: crates/ui/src/news.rs
+msgid "The raiders are gone."
+msgstr "Najeźdźcy odeszli."
+
+#: crates/ui/src/news.rs
+msgid "Half of them are dead, and the rest have run. The attack is beaten off!"
+msgstr "Połowa z nich padła, reszta uciekła. Atak odparty!"
+
+#: crates/ui/src/news.rs
+msgid "Nobody stopped the raiders. They took {money} {money|shekel|shekels} and {people} {people|person|people}."
+msgstr "Nikt nie zatrzymał najeźdźców. Zabrali {money} {money|szekel|szekle|szekli} i {people} {people|człowieka|ludzi|ludzi}."

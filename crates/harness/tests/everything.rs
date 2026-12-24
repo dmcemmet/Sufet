@@ -49,7 +49,7 @@ fn between_them_the_cities_use_everything() {
 #[test]
 fn a_careless_governor_gets_the_city_he_deserves() {
     let all = play(&[("coast", 5, 6000, 12, Manner::Careless), ("@carthage", 7, 0, 14, Manner::Careless)]);
-    for trouble in ["Fire", "BurnedDown", "Collapsed", "Hungry", "Declined", "Left", "RaidLanded", "Sacked"] {
+    for trouble in ["Fire", "BurnedDown", "Collapsed", "Hungry", "Grumbling", "Left", "RaidLanded", "Sacked"] {
         assert!(all.events.contains_key(trouble), "no {trouble}: {:?}", all.events);
     }
     assert!(!all.events.contains_key("Won"));

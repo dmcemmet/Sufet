@@ -67,6 +67,15 @@ enum Task {
     },
     /// Say what ails a saved city.
     Inspect { file: String },
+    /// Let the computer player build a town and write it down, for data/towns.
+    Town {
+        #[arg(long)]
+        scenario: String,
+        #[arg(long)]
+        people: i32,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Let the computer player try to win, and print a line for each year.
     Steward {
         #[command(flatten)]
@@ -191,6 +200,20 @@ fn main() {
             let won = trials.iter().filter(|t| t.won.is_some()).count();
             let well = trials.iter().filter(|t| t.ills().is_empty()).count();
             println!("{won} of {} won, {well} cities in good health", trials.len());
+        }
+        Task::Town { scenario, people, out } => {
+            let mut s = input(Session::bare(&scenario, 1));
+            // Somebody else has paid, and nobody disturbs them.
+            (s.world.city.money, s.world.city.start_money) = (60_000, 60_000);
+            s.world.scenario.raids.clear();
+            s.world.scenario.demands.clear();
+            s.world.scenario.goals.clear();
+            let mut bot = steward::Steward::new(&s);
+            while s.world.city.people < people && s.world.day() < 8 * sim::DAYS_PER_YEAR {
+                bot.day(&mut s).expect("the rules hold");
+            }
+            std::fs::write(&out, s.world.town(&s.defs)).expect("write the town");
+            println!("{}: {} people after {} days", out.display(), s.world.city.people, s.world.day());
         }
         Task::Steward { start, land, size, mission, money, years, manner, level, coverage, script, save } => {
             let mut s = input(match &land {

@@ -71,7 +71,7 @@ pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
     );
     files.extend(["crates/data/src/mapgen.rs".into(), "crates/scene/src/city.rs".into()]);
     files.extend(
-        ["campaign", "menus", "side", "frame", "info", "advisors", "realm", "game", "ventures", "save"]
+        ["campaign", "menus", "side", "frame", "info", "advisors", "realm", "game", "ventures", "save", "news"]
             .map(|f| format!("crates/ui/src/{f}.rs")),
     );
     let mut seen = std::collections::HashSet::new();

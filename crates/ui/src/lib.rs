@@ -8,6 +8,7 @@ mod game;
 mod info;
 mod input;
 mod menus;
+mod news;
 mod realm;
 pub mod save;
 mod side;

@@ -15,7 +15,7 @@ const BOWSHOT: i32 = 5;
 const ROUT: i32 = 25;
 const RALLY: i32 = 50;
 /// Months of warning before a raid.
-const WARNING: u32 = 6;
+pub(crate) const WARNING: u32 = 6;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Company {
@@ -291,6 +291,12 @@ impl World {
             if !by_sea.is_some_and(|i| self.sail_in(i, men)) {
                 self.disembark(at, foe, men);
             }
+            // A second band may come while the first is still here.
+            if !self.city.fighting {
+                self.fortunes.fray = Fray::default();
+            }
+            self.fortunes.fray.men += men;
+            self.fortunes.fray.bands += 1;
             self.city.fighting = true;
             self.event(Some(at), EventKind::RaidLanded { from });
         }
@@ -348,6 +354,10 @@ impl World {
         self.event(Some(tile), EventKind::Fell { raider: kind == WalkerKind::Raider });
         if kind == WalkerKind::Raider {
             self.city.slain += 1;
+            self.fortunes.fray.slain += 1;
+            if self.raid_breaks() {
+                self.rout_raiders();
+            }
             return;
         }
         if w_nation.is_none() {
@@ -362,6 +372,16 @@ impl World {
             let id = c.id;
             self.event(Some(tile), EventKind::Routed);
             let _ = self.muster(defs, id, None);
+        }
+    }
+
+    /// Too many are dead: the others drop everything and run.
+    fn rout_raiders(&mut self) {
+        for (_, w) in self.walkers.iter_mut() {
+            if w.kind == WalkerKind::Raider && w.job != Job::Leave {
+                w.job = Job::Leave;
+                w.path.clear();
+            }
         }
     }
 
@@ -538,6 +558,7 @@ impl World {
         if b.burning == 0 {
             b.burning = 24;
             b.workers = 0;
+            self.fortunes.fray.sacked += 1;
             self.event(Some(at), EventKind::Sacked { kind });
         }
         if let Some(n) = w.partner.filter(|_| seat) {

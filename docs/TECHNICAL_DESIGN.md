@@ -48,7 +48,7 @@ Contents:
 | Crate | Responsibility | Uses |
 |---|---|---|
 | `words` | Languages: the catalogue, plurals, numbers | – |
-| `sim` | All rules and state | `serde`, `postcard`, `xxhash-rust` only |
+| `sim` | All rules and state | `serde`, `postcard`, `rmp-serde`, `xxhash-rust` only |
 | `data` | Data files built in and checked; map generator | `sim` |
 | `scene` | Camera, choice of pictures, depth order, text → `DrawList` | `sim` |
 | `kit` | Widgets, layout and scrolling, for any game | `scene`, `words` |
@@ -78,7 +78,7 @@ controls, `save.rs` the files and `campaign.rs` the chart.
 | Window without GPU | `softbuffer` 0.4 | `--software`, or when no adapter is found |
 | Sound | `kira` 0.12 | Mixing, fades, loops |
 | Images | `image` 0.25 | PNG only |
-| Files | `serde`, `ron`, `postcard`, `serde_json` | RON for data, postcard for saves, JSON for the harness |
+| Files | `serde`, `ron`, `postcard`, `serde_json` | RON for data, MessagePack (`rmp-serde`) for saves, postcard for state hashes, JSON for the harness |
 | Compression | `zstd` | Saves |
 | State hash | `xxhash-rust` | xxh3 |
 | Command line | `clap` 4 | |
@@ -232,13 +232,21 @@ metric, a test, a view or panel, and art.
 
 ## 10. Saves
 
-A header with a version, the name of the city and its date, then the world in
-`postcard`, compressed with `zstd`. Files are written beside the old one and then
+A header with a version, the name of the city and its date, then the world with a
+checksum in MessagePack, every field by its name, compressed with `zstd`. Files are written beside the old one and then
 renamed. A damaged file gives a message, never a crash. The game saves itself
 when a city is left by closing the window.
 
-**Planned:** older versions converted on loading. Until then a new version of the
-game may refuse old saves, and says so.
+**Rules may grow without breaking saves.**
+
+- A new field gets `#[serde(default)]`. A new good, god or service goes at the end
+  of its list, and saved arrays of them may be shorter than today's.
+- A save holds the names of the buildings, nations and voyages it knows, so these
+  may be added, removed or reordered in the data. `saves.rs` renumbers them; a new
+  field that holds such a number must be added to `renumber`.
+- Saves of the first versions (`sufet save 5`, `postcard` without names) still
+  open. Two of them are kept in `crates/ui/tests/saves`. They end before
+  `World::fortunes`, which must stay last and mean "nothing" when it is all zero.
 
 ## 11. Speed
 

@@ -571,17 +571,25 @@ impl Steward {
             self.campaign(s);
         }
     }
-    /// Stand between the raiders and the town, or where they are now.
+    /// Stand at whatever the raiders will reach first, or go where they are now.
     fn meet(&mut self, s: &mut Session) {
         let w = &s.world;
-        let foe = w.walkers.iter().filter(|(_, x)| x.kind == WalkerKind::Raider).map(|(_, x)| x.tile);
-        let from = foe.min_by_key(|p| p.dist(self.middle())).unwrap_or(w.map.land_entry);
-        let Some(post) = self.streets.iter().copied().filter(|p| w.map.is_road(*p)).min_by_key(|p| p.dist(from)) else {
-            return;
-        };
-        let post = if from.dist(self.middle()) < 16 && w.map.is_open(from) { from } else { post };
+        let foes: Vec<Pos> =
+            w.walkers.iter().filter(|(_, x)| x.kind == WalkerKind::Raider).map(|(_, x)| x.tile).collect();
+        let stood = w.city.companies.iter().find_map(|c| c.post).unwrap_or(self.middle());
+        let from = foes.into_iter().min_by_key(|p| (p.dist(stood), *p)).unwrap_or(w.map.land_entry);
+        let prey =
+            |d: &BuildingDef| !matches!(d.kind, Kind::Decor | Kind::Wall | Kind::Well { .. } | Kind::Shrine { .. });
+        let first = w
+            .buildings
+            .iter()
+            .filter(|(_, b)| prey(s.defs.b(b.def)))
+            .min_by_key(|(id, b)| (dist_to_rect(from, b.at, b.size), *id));
+        let Some((_, b)) = first else { return };
+        let near = area(&w.map, b.at, b.size, 2).filter(|p| w.map.is_open(*p));
+        let Some(post) = near.min_by_key(|p| (p.dist(from), *p)) else { return };
         for c in w.city.companies.clone() {
-            if !c.away && !c.broken && c.men > 0 && c.post.is_none_or(|p| p.dist(post) > 5) {
+            if !c.away && !c.broken && c.men > 0 && c.post.is_none_or(|p| p.dist(post) > 4) {
                 self.give(s, Command::Muster { company: c.id, at: Some(post) });
             }
         }

@@ -164,7 +164,7 @@
         (good: iron_ore, price: 45, loads: 20),
         (good: wool, price: 55, loads: 15),
      ]),
-    (id: "babylon", name: "Babylon", sea: false, cost: 900, since: 611, until: 539, at: (431, 352),
+    (id: "babylon", name: "Babylon", sea: false, fleet: true, cost: 900, since: 611, until: 539, at: (431, 352),
      mark: "assyria", dress: "assyrian", might: 150, wealth: 5, months: 3, stance: friend,
      text: "Heir to Assyria, with the same roads and the same appetite.",
      buys: [

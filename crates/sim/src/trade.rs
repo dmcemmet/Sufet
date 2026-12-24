@@ -93,7 +93,7 @@ impl World {
                 continue;
             }
             // Ships sail from April to October. Caravans travel all year.
-            if p.sea && self.date().is_rainy() {
+            if p.sea && (self.date().is_rainy() || self.port_closed()) {
                 continue;
             }
             let post = self.buildings.iter().find(|(id, b)| {

@@ -404,162 +404,26 @@ impl Game {
         let Some(w) = &mut self.world else { return };
         let events = std::mem::take(&mut w.events);
         for e in events {
-            use EventKind::*;
-            let name = |k: &str| self.defs.find(k).map_or("Building", |i| &*self.defs.buildings[i].name);
-            let (text, bad, cue) = match &e.kind {
-                Fire { kind } => (t!("Fire! A {what:low} is burning.", what = name(kind)), true, Cue::Fire),
-                BurnedDown => (tr("A building has burned to the ground.").into_owned(), true, Cue::Crash),
-                Collapsed { kind } => (
-                    t!("A {what:low} has collapsed. A mason might have saved it.", what = name(kind)),
-                    true,
-                    Cue::Crash,
-                ),
-                Theft { money } => (t!("Thieves have taken {money} {money|shekel|shekels}.", money), true, Cue::News),
-                Fever { people } => {
-                    (t!("Fever has carried off {people} {people|person|people}.", people), true, Cue::News)
-                }
-                Harvest { good, units } => (
-                    t!("Harvest: {units} {units|measure|measures} of {good:low}.", units, good = good.label()),
-                    false,
-                    Cue::News,
-                ),
-                ShipArrived => (tr("A merchant ship has reached the dock.").into_owned(), false, Cue::Ship),
-                CaravanArrived => (tr("A caravan has come in from the hills.").into_owned(), false, Cue::News),
-                ShipLeft { money } | CaravanLeft { money } if *money > 0 => {
-                    (t!("The merchants paid {money} {money|shekel|shekels}.", money), false, Cue::Coin)
-                }
-                Hungry => (tr("People are going hungry.").into_owned(), true, Cue::News),
-                CisternDry => (tr("A cistern has run dry.").into_owned(), true, Cue::News),
-                Debt => {
-                    (tr("The treasury is deep in debt. The king will not wait a year.").into_owned(), true, Cue::News)
-                }
-                Drought => (tr("The rains have failed. Look to your cisterns.").into_owned(), true, Cue::News),
-                Demanded { from, good, loads } => (
-                    t!("{from} asks for {loads} {loads|load|loads} of {good:low}.", from, loads, good = good.label()),
-                    false,
-                    Cue::News,
-                ),
-                DemandMet { from } => (t!("{from} is satisfied.", from), false, Cue::Coin),
-                DemandFailed { from } => (t!("{from} waited in vain, and is angry.", from), true, Cue::News),
-                RouteOpened { partner } => (t!("{partner} will trade with us.", partner), false, Cue::Coin),
-                ShipBuilt => {
-                    (tr("A ship of our own has left the slip. Give it a route.").into_owned(), false, Cue::Ship)
-                }
-                GalleyBuilt => (tr("A war galley has left the slip.").into_owned(), false, Cue::Ship),
-                StanceChanged { nation, stance } => {
-                    let nation = tr(nation);
-                    let text = match stance {
-                        Stance::Friend => t!("{nation} is now a friend of the city.", nation),
-                        Stance::Rival => t!("{nation} is now a rival of the city.", nation),
-                        Stance::Vassal => t!("{nation} bows to the city, and will pay tribute.", nation),
-                        Stance::Lord => t!("The city bows to {nation}, and owes tribute.", nation),
-                        Stance::Distant => continue,
-                    };
-                    (text, matches!(stance, Stance::Rival | Stance::Lord), Cue::Horn)
-                }
-                Revolt { nation } => (t!("{nation} has thrown off our rule!", nation), true, Cue::Horn),
-                TributePaid { nation, money } => {
-                    (t!("Tribute from {nation}: {money} {money|shekel|shekels}.", nation, money), false, Cue::Coin)
-                }
-                TributeDue { nation, money } => (
-                    t!("{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer.", nation, money),
-                    true,
-                    Cue::News,
-                ),
-                AidCame { nation } => (t!("Soldiers from {nation} have come to our aid.", nation), false, Cue::Horn),
-                Battle { nation, won, fallen } => {
-                    let text = if *won {
-                        t!("Victory over {nation}! {fallen} {fallen|man|men} fell.", nation, fallen)
-                    } else {
-                        t!("Defeat by {nation}. {fallen} {fallen|man|men} fell.", nation, fallen)
-                    };
-                    (text, !won, if *won { Cue::Won } else { Cue::Horn })
-                }
-                ArmyHome => (tr("The army has come home.").into_owned(), false, Cue::Horn),
-                CityFell { nation } => {
-                    (t!("The city has fallen to {nation}! It must pay tribute.", nation), true, Cue::Crash)
-                }
-                SeaFight { sunk, lost } => (
-                    t!(
-                        "Our galleys met the enemy at sea: {sunk} of them drowned, {lost} {lost|galley|galleys} lost.",
-                        sunk,
-                        lost
-                    ),
-                    *lost > 0,
-                    Cue::Ship,
-                ),
-                ShipLost => (tr("One of our ships has not come home.").into_owned(), true, Cue::News),
-                StageDone { kind } => {
-                    (t!("Another stage of the {what:low} is finished.", what = name(kind)), false, Cue::Bell)
-                }
-                MonumentDone { kind } => (t!("The {what:low} is finished!", what = name(kind)), false, Cue::Won),
-                Blessed { god } => (t!("{god} smiles on the city.", god = god.label()), false, Cue::Bell),
-                Feast { god } => (t!("The city keeps the feast of {god}.", god = god.label()), false, Cue::Bell),
-                CompanyReady => (tr("A company stands at full strength.").into_owned(), false, Cue::Horn),
-                RaidSeen { from, men } => (
-                    t!("{from}: {men} {men|man is|men are} gathering against us. See the army page.", from, men),
-                    true,
-                    Cue::Horn,
-                ),
-                RaidBought { from } => (t!("{from} took the silver and went home.", from), false, Cue::Coin),
-                RaidLanded { from } => (t!("{from} are at the edge of the city!", from), true, Cue::Horn),
-                Sacked { kind } => (t!("Raiders have sacked a {what:low}.", what = name(kind)), true, Cue::Crash),
-                Breach => (tr("The wall is breached!").into_owned(), true, Cue::Crash),
-                Routed => (tr("A company has broken and run.").into_owned(), true, Cue::Horn),
-                RaidOver => (tr("The raiders are gone.").into_owned(), false, Cue::Bell),
-                Won => {
+            match &e.kind {
+                EventKind::Won => {
                     self.dialog = Some(Dialog::Won);
                     self.cues.push(Cue::Won);
                     self.profile.won(&self.defs, w);
                     self.keep();
                     return;
                 }
-                Lost => {
+                EventKind::Lost => {
                     self.dialog = Some(Dialog::Lost);
                     self.cues.push(Cue::Lost);
                     return;
                 }
-                ColonyFounded { nation } => {
-                    (t!("The settlers have landed. {nation} is ours.", nation = tr(nation)), false, Cue::Won)
-                }
-                VoyageHome { name, money } => {
-                    let name = tr(name);
-                    let text = if *money > 0 {
-                        t!("{name}: the ship is home, with {money} {money|shekel|shekels} and a story.", name, money)
-                    } else {
-                        t!("{name}: the ship is home, with a full hold and a story.", name)
-                    };
-                    (text, false, Cue::Ship)
-                }
-                VoyageVain { name } => {
-                    (t!("{name}: the ship is home. They found nothing.", name = tr(name)), true, Cue::Ship)
-                }
-                VoyageLost { name } => (t!("{name}: the ship was never seen again.", name = tr(name)), true, Cue::News),
-                GamesCalled => (
-                    tr("Heralds from Tyre call champions to the games of Melqart at midsummer.").into_owned(),
-                    false,
-                    Cue::Horn,
-                ),
-                GamesHeld { art, place } => {
-                    let text = match (art, place) {
-                        (Art::Wrestling, 1) => "Our wrestler has won at the games of Melqart!",
-                        (Art::Song, 1) => "Our singer has won at the games of Melqart!",
-                        (_, 2) => "Our champion took the second prize at the games.",
-                        _ => "Our champion came home from the games with nothing.",
-                    };
-                    (tr(text).into_owned(), *place == 0, if *place == 1 { Cue::Won } else { Cue::News })
-                }
-                Quake => (tr("The ground shakes! Weak walls are coming down.").into_owned(), true, Cue::Crash),
-                TombRobbed => {
-                    (tr("Robbers have opened the royal tomb, curse or no curse.").into_owned(), true, Cue::Crash)
-                }
-                NewYear if self.profile.settings.autosave => {
+                EventKind::NewYear if self.profile.settings.autosave => {
                     let bytes = pack(&self.defs, w, self.voyage, self.places);
                     let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
-                    continue;
                 }
-                _ => continue,
-            };
+                _ => {}
+            }
+            let Some((text, bad, cue)) = crate::news::news(&self.defs, &e.kind) else { continue };
             self.cues.push(cue);
             // Do not repeat the same news within a fortnight.
             let fresh = |m: &Message| m.text == text && e.tick < m.tick + 14 * TICKS_PER_DAY;
@@ -936,12 +800,18 @@ impl Game {
             town += w.map.building_at(p).is_some() as i32;
         }
         let share = |n: i32| n as f32 / all.max(1) as f32;
-        let wet = w.date().is_rainy() && self.weather;
+        let wet = (w.date().is_rainy() || w.storm()) && self.weather;
         Ambience {
             sea: (share(sea) * 1.6).min(1.0),
             town: (share(town) * 2.2).min(1.0) * (w.city.people as f32 / 300.0).min(1.0),
             birds: (1.0 - share(sea) - share(town) * 1.5).clamp(0.0, 1.0) * if wet { 0.3 } else { 1.0 },
-            rain: if wet { 0.5 } else { 0.0 },
+            rain: if wet && w.storm() {
+                1.0
+            } else if wet {
+                0.5
+            } else {
+                0.0
+            },
             music: self.mood_music(w),
         }
     }
@@ -949,7 +819,7 @@ impl Game {
     /// Tunes in spring and early summer, slow music in late summer and winter.
     fn mood_music(&self, w: &World) -> usize {
         let d = w.date();
-        if w.raiders() > 0 {
+        if w.raiders() > 0 || w.fortunes.blockade.is_some() {
             7
         } else if w.city.mood < 0 || w.city.money < 0 {
             3

@@ -136,18 +136,34 @@ Each house has a mood, and the city's mood is their average.
 
 | Raises it | Lowers it |
 |---|---|
-| Hopes for a new city, fading over three years | Tax above 10% |
+| Hopes for a new city, fading over three years | Tax above 10%, and above 12% much more |
 | Tax below 10% | Wages below what other kings pay (60) |
 | Good wages | More than one in ten without work |
 | Work for nearly everyone | Hunger, by far the most |
 | Several kinds of food | Living poorly beside the rich |
 | Faith and culture | Ugly surroundings, and stench |
-| Good houses, fine surroundings | Fighting in the city |
+| Good houses, fine surroundings | Fighting in the city, and grief for half a year after it was robbed |
 | Feasts, and a contented Astarte | |
 
-A grievance grows the longer it lasts. Settlers come at full pace above 20,
-more slowly down to 0, and not at all below it. Under −20 the angriest
-households pack and go. Unhappy houses also breed thieves.
+A grievance grows the longer it lasts. What it does:
+
+| Mood | Settlers | And besides |
+|---|---:|---|
+| 40 and more | 100% | |
+| 25 to 39 | 85% | |
+| 10 to 24 | 60% | Below 15 people begin to work less |
+| 0 to 9 | 30% | The angriest households pack and go |
+| −10 to −1 | 12% | Unhappy households improve nothing, and breed thieves |
+| lower | none | Up to four hands in ten do not turn up |
+
+You are warned when people grumble. An empty town is judged by its taxes and
+wages alone, so a better governor can fill it again.
+
+### Too few hands
+
+When there are more posts than people, every trade is sure of half its fair part.
+The rest goes by the order on the Work page. A message says how many posts are
+empty.
 
 ## Money
 
@@ -273,6 +289,24 @@ chance of the prize grows with your wrestling grounds or stages, with how many
 homes they reach, and with training. Victory brings renown, favour and the
 warm regard of your friends.
 
+## Fire
+
+Watch-posts stop the danger that grows slowly. A lamp that falls over in the dry
+season is another matter, and happens more often in a large city: a watchman must
+be near enough to put it out.
+
+## Storms and corsairs
+
+- **Storms** come between October and April. For five days no boat leaves, quays
+  and docks are damaged, and a ship at sea may be lost. The harbour mole breaks
+  the waves and prevents all of it but the wait.
+- **Corsairs** come for a city that lives by trade, at most once in three years.
+  While they lie before the harbour no merchant and no fishing boat can pass, and
+  no voyage can begin. Pay them on the Army page, let your **galleys** drive them
+  off, or wait: a storm or four months send them home.
+- **A large army with ships** shuts the harbour for the two months before it
+  lands, and is not for sale. Fill the granaries in time.
+
 ## Earthquakes
 
 Rarely the ground shakes, and never in the first two years or twice within four.
@@ -300,6 +334,9 @@ great works, colonies and speed, and the chart remembers your best.
   it. Archers bring their own bows. Recruits are taken from the people.
 - Send a company from the Army page, then click where it should stand. It
   fights whoever comes near, and runs when its spirit breaks.
+- When half of them are dead the others run, and the attack is **beaten off**.
+  If nobody stops them they carry away silver and people, and it does not count.
+  A mission that asks for attacks beaten off sends more until you have done it.
 - Towers shoot seven tiles. Walls hold raiders up; close the streets with
   gateposts.
 - Galleys in port meet a fleet before it lands, four men for each galley.

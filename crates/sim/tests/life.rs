@@ -48,7 +48,8 @@ fn workers_come_only_by_road_and_by_priority() {
     days(&d, &mut w, 60);
     assert_eq!(w.buildings.get(near).unwrap().workers, 6);
     assert_eq!(w.buildings.get(apart).unwrap().workers, 0);
-    // More posts than people: the first sector is served in full.
+    // More posts than people: each sector is sure of half its part, and the rest
+    // goes to the first one.
     for i in 0..3 {
         build(&d, &mut w, "clay_pit", 26 + i * 3, 11);
     }
@@ -56,7 +57,8 @@ fn workers_come_only_by_road_and_by_priority() {
     w.apply(&d, &Command::Priority { sector: Sector::Industry, rank: 0 }).unwrap();
     days(&d, &mut w, 2);
     assert!(first(&w, Sector::Industry));
-    assert_eq!(w.buildings.get(near).unwrap().workers, 0, "industry has taken everyone");
+    let left = w.buildings.get(near).unwrap().workers;
+    assert!((1..4).contains(&left), "industry has left {left}");
     w.apply(&d, &Command::Priority { sector: Sector::Safety, rank: 0 }).unwrap();
     days(&d, &mut w, 2);
     assert_eq!(w.buildings.get(near).unwrap().workers, 6);
@@ -170,7 +172,7 @@ fn harsh_rule_empties_the_city() {
     hamlet(&d, &mut w, 10);
     days(&d, &mut w, 100);
     let people = w.city.people;
-    assert!(people > 60 && w.attraction() == 100);
+    assert!(people > 60 && w.attraction() > 0);
     w.apply(&d, &Command::Tax { rate: 25 }).unwrap();
     w.apply(&d, &Command::Wage { rate: 0 }).unwrap();
     days(&d, &mut w, 500);

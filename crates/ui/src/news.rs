@@ -1,0 +1,204 @@
+//! What the player is told when something happens: the text, whether it is bad,
+//! and the sound that goes with it.
+use crate::game::Cue;
+use sim::{Art, Defs, EventKind, Stance};
+use words::{t, tr};
+
+pub(crate) type News = (String, bool, Cue);
+
+/// `None` for what is not worth a word.
+pub(crate) fn news(defs: &Defs, e: &EventKind) -> Option<News> {
+    town(defs, e).or_else(|| trade(e)).or_else(|| nations(e)).or_else(|| war(defs, e))
+}
+fn name<'a>(defs: &'a Defs, id: &str) -> &'a str {
+    defs.find(id).map_or("Building", |i| &defs.buildings[i].name)
+}
+
+/// Fires, harvests, the weather, and what the people think.
+fn town(defs: &Defs, e: &EventKind) -> Option<News> {
+    use EventKind::*;
+    Some(match e {
+        Fire { kind } => (t!("Fire! A {what:low} is burning.", what = name(defs, kind)), true, Cue::Fire),
+        BurnedDown => (tr("A building has burned to the ground.").into_owned(), true, Cue::Crash),
+        Collapsed { kind } => {
+            (t!("A {what:low} has collapsed. A mason might have saved it.", what = name(defs, kind)), true, Cue::Crash)
+        }
+        Theft { money } => (t!("Thieves have taken {money} {money|shekel|shekels}.", money), true, Cue::News),
+        Fever { people } => (t!("Fever has carried off {people} {people|person|people}.", people), true, Cue::News),
+        Harvest { good, units } => (
+            t!("Harvest: {units} {units|measure|measures} of {good:low}.", units, good = good.label()),
+            false,
+            Cue::News,
+        ),
+        Hungry => (tr("People are going hungry.").into_owned(), true, Cue::News),
+        CisternDry => (tr("A cistern has run dry.").into_owned(), true, Cue::News),
+        Debt => (tr("The treasury is deep in debt. The king will not wait a year.").into_owned(), true, Cue::News),
+        Drought => (tr("The rains have failed. Look to your cisterns.").into_owned(), true, Cue::News),
+        StageDone { kind } => {
+            (t!("Another stage of the {what:low} is finished.", what = name(defs, kind)), false, Cue::Bell)
+        }
+        MonumentDone { kind } => (t!("The {what:low} is finished!", what = name(defs, kind)), false, Cue::Won),
+        Blessed { god } => (t!("{god} smiles on the city.", god = god.label()), false, Cue::Bell),
+        Feast { god } => (t!("The city keeps the feast of {god}.", god = god.label()), false, Cue::Bell),
+        Quake => (tr("The ground shakes! Weak walls are coming down.").into_owned(), true, Cue::Crash),
+        TombRobbed => (tr("Robbers have opened the royal tomb, curse or no curse.").into_owned(), true, Cue::Crash),
+        ShortOfHands { missing } => (
+            t!("{missing} {missing|post is|posts are} empty. Every trade works with fewer hands.", missing),
+            true,
+            Cue::News,
+        ),
+        Grumbling => (
+            tr("The people grumble. They work less, and the angriest are leaving. See the page about people.")
+                .into_owned(),
+            true,
+            Cue::News,
+        ),
+        _ => return None,
+    })
+}
+/// Ships, caravans, and what others ask for.
+fn trade(e: &EventKind) -> Option<News> {
+    use EventKind::*;
+    Some(match e {
+        ShipArrived => (tr("A merchant ship has reached the dock.").into_owned(), false, Cue::Ship),
+        CaravanArrived => (tr("A caravan has come in from the hills.").into_owned(), false, Cue::News),
+        ShipLeft { money } | CaravanLeft { money } if *money > 0 => {
+            (t!("The merchants paid {money} {money|shekel|shekels}.", money), false, Cue::Coin)
+        }
+        Demanded { from, good, loads } => (
+            t!("{from} asks for {loads} {loads|load|loads} of {good:low}.", from, loads, good = good.label()),
+            false,
+            Cue::News,
+        ),
+        DemandMet { from } => (t!("{from} is satisfied.", from), false, Cue::Coin),
+        DemandFailed { from } => (t!("{from} waited in vain, and is angry.", from), true, Cue::News),
+        RouteOpened { partner } => (t!("{partner} will trade with us.", partner), false, Cue::Coin),
+        ShipBuilt => (tr("A ship of our own has left the slip. Give it a route.").into_owned(), false, Cue::Ship),
+        GalleyBuilt => (tr("A war galley has left the slip.").into_owned(), false, Cue::Ship),
+        ShipLost => (tr("One of our ships has not come home.").into_owned(), true, Cue::News),
+        Storm => (tr("A storm! Every boat stays in the harbour.").into_owned(), true, Cue::Ship),
+        Blockade { ships } => (
+            t!(
+                "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the army page.",
+                ships
+            ),
+            true,
+            Cue::Horn,
+        ),
+        PortOpen => (tr("The strange ships are gone. The harbour is open.").into_owned(), false, Cue::Ship),
+        Skirmish { sunk, lost } => (
+            t!("Our galleys rowed out: {sunk} of theirs sunk, {lost} of ours lost.", sunk, lost),
+            lost > sunk,
+            Cue::Ship,
+        ),
+        _ => return None,
+    })
+}
+/// Other nations, voyages and games.
+fn nations(e: &EventKind) -> Option<News> {
+    use EventKind::*;
+    Some(match e {
+        StanceChanged { nation, stance } => {
+            let nation = tr(nation);
+            let text = match stance {
+                Stance::Friend => t!("{nation} is now a friend of the city.", nation),
+                Stance::Rival => t!("{nation} is now a rival of the city.", nation),
+                Stance::Vassal => t!("{nation} bows to the city, and will pay tribute.", nation),
+                Stance::Lord => t!("The city bows to {nation}, and owes tribute.", nation),
+                Stance::Distant => return None,
+            };
+            (text, matches!(stance, Stance::Rival | Stance::Lord), Cue::Horn)
+        }
+        Revolt { nation } => (t!("{nation} has thrown off our rule!", nation), true, Cue::Horn),
+        TributePaid { nation, money } => {
+            (t!("Tribute from {nation}: {money} {money|shekel|shekels}.", nation, money), false, Cue::Coin)
+        }
+        TributeDue { nation, money } => (
+            t!("{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer.", nation, money),
+            true,
+            Cue::News,
+        ),
+        AidCame { nation } => (t!("Soldiers from {nation} have come to our aid.", nation), false, Cue::Horn),
+        Battle { nation, won, fallen } => {
+            let text = if *won {
+                t!("Victory over {nation}! {fallen} {fallen|man|men} fell.", nation, fallen)
+            } else {
+                t!("Defeat by {nation}. {fallen} {fallen|man|men} fell.", nation, fallen)
+            };
+            (text, !won, if *won { Cue::Won } else { Cue::Horn })
+        }
+        ArmyHome => (tr("The army has come home.").into_owned(), false, Cue::Horn),
+        CityFell { nation } => (t!("The city has fallen to {nation}! It must pay tribute.", nation), true, Cue::Crash),
+        ColonyFounded { nation } => {
+            (t!("The settlers have landed. {nation} is ours.", nation = tr(nation)), false, Cue::Won)
+        }
+        VoyageHome { name, money } => {
+            let name = tr(name);
+            let text = if *money > 0 {
+                t!("{name}: the ship is home, with {money} {money|shekel|shekels} and a story.", name, money)
+            } else {
+                t!("{name}: the ship is home, with a full hold and a story.", name)
+            };
+            (text, false, Cue::Ship)
+        }
+        VoyageVain { name } => (t!("{name}: the ship is home. They found nothing.", name = tr(name)), true, Cue::Ship),
+        VoyageLost { name } => (t!("{name}: the ship was never seen again.", name = tr(name)), true, Cue::News),
+        GamesCalled => (
+            tr("Heralds from Tyre call champions to the games of Melqart at midsummer.").into_owned(),
+            false,
+            Cue::Horn,
+        ),
+        GamesHeld { art, place } => {
+            let text = match (art, place) {
+                (Art::Wrestling, 1) => "Our wrestler has won at the games of Melqart!",
+                (Art::Song, 1) => "Our singer has won at the games of Melqart!",
+                (_, 2) => "Our champion took the second prize at the games.",
+                _ => "Our champion came home from the games with nothing.",
+            };
+            (tr(text).into_owned(), *place == 0, if *place == 1 { Cue::Won } else { Cue::News })
+        }
+        _ => return None,
+    })
+}
+/// Raids on the city.
+fn war(defs: &Defs, e: &EventKind) -> Option<News> {
+    use EventKind::*;
+    Some(match e {
+        SeaFight { sunk, lost } => (
+            t!(
+                "Our galleys met the enemy at sea: {sunk} of them drowned, {lost} {lost|galley|galleys} lost.",
+                sunk,
+                lost
+            ),
+            *lost > 0,
+            Cue::Ship,
+        ),
+        CompanyReady => (tr("A company stands at full strength.").into_owned(), false, Cue::Horn),
+        RaidSeen { from, men } => (
+            t!("{from}: {men} {men|man is|men are} gathering against us. See the army page.", from, men),
+            true,
+            Cue::Horn,
+        ),
+        RaidBought { from } => (t!("{from} took the silver and went home.", from), false, Cue::Coin),
+        RaidLanded { from } => (t!("{from} are at the edge of the city!", from), true, Cue::Horn),
+        Sacked { kind } => (t!("Raiders have sacked a {what:low}.", what = name(defs, kind)), true, Cue::Crash),
+        Breach => (tr("The wall is breached!").into_owned(), true, Cue::Crash),
+        Routed => (tr("A company has broken and run.").into_owned(), true, Cue::Horn),
+        RaidOver => (tr("The raiders are gone.").into_owned(), false, Cue::Bell),
+        RaidBeaten => (
+            tr("Half of them are dead, and the rest have run. The attack is beaten off!").into_owned(),
+            false,
+            Cue::Won,
+        ),
+        Plundered { money, people } => (
+            t!(
+                "Nobody stopped the raiders. They took {money} {money|shekel|shekels} and {people} {people|person|people}.",
+                money,
+                people
+            ),
+            true,
+            Cue::Crash,
+        ),
+        _ => return None,
+    })
+}

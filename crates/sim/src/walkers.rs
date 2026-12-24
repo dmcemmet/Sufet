@@ -901,6 +901,8 @@ impl World {
         let door = b.door.unwrap();
         let d = defs.b(b.def);
         match &d.kind {
+            // Nobody puts out in a storm, or under the eyes of an enemy.
+            Kind::Producer { boat: true, .. } | Kind::Cistern { boats: 1.., .. } if self.port_closed() => {}
             Kind::Producer { boat, .. } if *boat && b.rest == 0 && b.roamer.is_none() => {
                 // Boats use the roamer slot, so the quay's cart can go out too.
                 let (Some(berth), n) = (self.berth(id), b.patrols) else { return };

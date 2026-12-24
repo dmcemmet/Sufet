@@ -484,6 +484,26 @@ pub enum EventKind {
         lost: i32,
     },
     ShipLost,
+    Storm,
+    /// Ships lie before the harbour; they are gone; our galleys fought them.
+    Blockade {
+        ships: i32,
+    },
+    PortOpen,
+    Skirmish {
+        sunk: i32,
+        lost: i32,
+    },
+    /// How an attack ended, if the city was not taken.
+    RaidBeaten,
+    Plundered {
+        money: i32,
+        people: i32,
+    },
+    ShortOfHands {
+        missing: i32,
+    },
+    Grumbling,
     ColonyFounded {
         nation: String,
     },
@@ -559,9 +579,11 @@ pub struct World {
     pub walkers: Arena<Walker>,
     pub city: City,
     pub(crate) undo: Vec<Undo>,
-    /// No gift to the king before this tick. Last, so that older saves can be
-    /// read: they end just before it.
+    /// No gift to the king before this tick. The oldest saves end just before it.
     pub homage_after: u64,
+    /// Last, since saves of the first public version end before it.
+    #[serde(default)]
+    pub fortunes: Fortunes,
     #[serde(skip)]
     pub events: Vec<Event>,
     /// Desirability per tile. A cache.
@@ -653,6 +675,7 @@ impl World {
             walkers: Arena::default(),
             undo: vec![],
             homage_after: 0,
+            fortunes: Fortunes::default(),
             events: vec![],
             desire: vec![],
             stench: vec![],

@@ -12,14 +12,19 @@ works.
 |---|---:|---|---|---|
 | Gebal (Byblos) | 1070 | | Streets, houses, wells, food, safety | 200 people, 8 mudbrick cabins |
 | Sarepta | 980 | Gebal | Workshops, stores, tax, sweet water | 500 people, 8 plastered houses, 2,000 shekels |
-| Tyre | 960 | Sarepta | An island that must buy its bread; Solomon's orders | 550 people, 9,000 shekels from trade, 3 routes, a temple |
+| Tyre | 960 | Sarepta | An island that must buy its bread; Solomon's orders | 900 people, 9,000 shekels from trade, 3 routes, a temple |
 | Arwad | 876 | Tyre | Living on rain; tribute | 450 people, 6 courtyard houses, favour 60 |
 | Kition | 840 | Tyre | Mines, farms and presses; the first raid | 600 people, 25 loads of oil and 15 of copper sold, a temple, favour 60 |
 | Qart-hadasht (Carthage) | 814 | Arwad or Kition | A large city; Libyan neighbours | 1,000 people, 6 two-storey houses, 5,000 shekels, mood 25 |
 | Gadir (Cádiz) | 770 | Arwad or Kition | Silver from Tarshish, and the first great work | 700 people, 3,000 shekels cast, 15 loads of oil sold, the great temple of Melqart |
-| Tyre besieged | 586 | Carthage or Gadir | Babylon lands three times and takes no silver | 700 people, 3 attacks beaten off, 3,000 shekels |
-| Sidon | 452 | The siege | Coins, a great work, an overlord and a war | 900 people, 3,000 shekels struck, the great temple of Eshmun, favour 55 |
-| Carthage at war | 310 | Sidon | Agathocles lands in Africa; conquest | 1,000 people, 2 attacks beaten off, the harbour mole, one nation that bows |
+| Tyre besieged | 586 | Carthage or Gadir | Babylon lands three times and takes no silver | 1,100 people, 3 attacks beaten off, 3,000 shekels |
+| Sidon | 452 | The siege | Coins, a great work, an overlord and a war | 1,200 people, 3,000 shekels struck, the great temple of Eshmun, favour 55 |
+| Carthage at war | 310 | Sidon | Agathocles lands in Africa; conquest | 1,300 people, 2 attacks beaten off, the harbour mole, one nation that bows |
+
+Four missions begin with a town that already stands: a quarter of Tyre, Tyre and
+Sidon as old towns, and Carthage before its war. They lack work, trade and
+defence, and the first years are about finding out what is wrong instead of
+laying the first street.
 
 A city that was won in an older version stays open. The computer player wins all
 ten in the tests, so none can become impossible unnoticed. It says nothing about
@@ -102,6 +107,7 @@ apart than in truth, so that their marks can be told apart.
 | The games of Melqart | Games at Tyre every four years appear in 2 Maccabees 4:18, in the second century [16]. An "awakening" of Melqart goes back to Hiram in Josephus [17] | **Holding games so early, every second year, with song** |
 | Carthage's tithe to Melqart | Ancient authors mention it (from memory, not looked up) | |
 | Tomb robbers | The coffins of Ahiram and Eshmunazar curse whoever opens them [18][19] | How long robbers need. The tower follows the tombs at Amrit, from memory |
+| Corsairs before the harbour | Piracy is as old as Homer, who has Phoenicians steal children (Odyssey 15; from memory, not looked up) | **When, how many, and their price** |
 | Earthquakes | Strabo 1.3.16 tells of one that swallowed a city above Sidon [20] | How often |
 
 10. <https://www.livius.org/sources/content/herodotus/herodotus-on-the-first-circumnavigation-of-africa>
@@ -160,7 +166,10 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 2. Draw a map in `data/maps/<id>.txt`, or add its shape to
    `crates/data/src/places.rs` and run `cargo run --release -p xtask -- maps`.
 3. List the map in `MAPS` in `crates/data/src/lib.rs`, and place it on the chart in `crates/ui/src/campaign.rs`.
-4. Translate its texts ([how](TRANSLATING.md)).
-5. Add it to `crates/harness/tests/cities.rs`, and see that the steward wins.
+4. To begin with a town, let the steward build one and correct it by hand:
+   `sufet-headless town --scenario <id> --people 400 --out data/towns/<id>.txt`.
+   List it in `TOWNS`. The format is described in `crates/sim/src/town.rs`.
+5. Translate its texts ([how](TRANSLATING.md)).
+6. Add it to `crates/harness/tests/cities.rs`, and see that the steward wins.
 
 A goal can use any metric listed by the [harness](HARNESS.md#metrics).

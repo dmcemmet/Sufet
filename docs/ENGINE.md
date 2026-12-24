@@ -25,6 +25,7 @@ A game is a folder:
 ```
 buildings.ron  houses.ron  rules.ron  partners.ron  ventures.ron  voices.ron  scenarios.ron
 maps/<scenario id>.txt
+towns/<scenario id>.txt      only for missions that begin with a town
 ```
 
 Play it with `cargo run --release -p app -- --game <folder>`. All files are read

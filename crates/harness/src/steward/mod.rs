@@ -64,7 +64,9 @@ impl Steward {
     }
     pub fn with(s: &Session, manner: Manner) -> Steward {
         let most = if manner == Manner::Thorough { MANY_ROWS } else { ROWS };
-        let m = &s.world.map;
+        // Where a town stands, plan as those did who built it, and go on from there.
+        let bare = data::map(&s.world.scenario.id).ok().filter(|_| !s.world.buildings.is_empty());
+        let m = bare.as_ref().unwrap_or(&s.world.map);
         let reach = m.flood(m.land_entry, false, |p| m.is_open(p));
         let ok = |p: Pos| m.inside(p) && !m.is_road(p) && reach.dist(m, p).is_some();
         let sea = m.sea();
@@ -105,7 +107,12 @@ impl Steward {
             streets.extend((0..=most * BLOCK).map(|i| pos(site.x + c, site.y + i)));
         }
         let homes = rect(site.x, site.y, WIDE, most * BLOCK + 1).filter(|p| !streets.contains(p)).collect();
-        Steward { site, streets, homes, rows: vec![], last: BTreeMap::new(), most, manner }
+        let laid = |r: &i16| {
+            let row = |y: i16| (0..WIDE).filter(|i| s.world.map.is_road(pos(site.x + i, y))).count();
+            bare.is_some() && row(site.y + r * BLOCK).min(row(site.y + (r + 1) * BLOCK)) > WIDE as usize / 2
+        };
+        let rows = (0..most).filter(laid).collect();
+        Steward { site, streets, homes, rows, last: BTreeMap::new(), most, manner }
     }
 
     fn middle(&self) -> Pos {
@@ -114,14 +121,8 @@ impl Steward {
 
     /// Play until the goals are met or the time is up. True if they were met.
     pub fn play(&mut self, s: &mut Session, years: u64) -> Result<bool, Failure> {
-        for _ in 0..years * DAYS_PER_YEAR / 8 {
-            self.think(s);
-            for _ in 0..8 {
-                if self.manner == Manner::Thorough || Self::must_fight(s) {
-                    self.guard(s);
-                }
-                s.run(TICKS_PER_DAY)?;
-            }
+        for _ in 0..years * DAYS_PER_YEAR {
+            self.day(s)?;
             if s.world.city.won {
                 return Ok(true);
             }
@@ -130,6 +131,17 @@ impl Steward {
             }
         }
         Ok(false)
+    }
+
+    /// One day: a look at the city every eighth, and at its enemies always.
+    pub fn day(&mut self, s: &mut Session) -> Result<(), Failure> {
+        if s.world.day().is_multiple_of(8) {
+            self.think(s);
+        }
+        if self.manner == Manner::Thorough || Self::must_fight(s) {
+            self.guard(s);
+        }
+        s.run(TICKS_PER_DAY)
     }
 
     /// Whether raids must be beaten off, not paid off.
@@ -735,6 +747,10 @@ impl Steward {
                 self.give(s, Command::Gift { nation });
             }
         }
+        // Without galleys, silver opens the harbour, if there is enough of it.
+        if s.world.fortunes.blockade.is_some_and(|b| b.toll > 0 && s.world.city.money > b.toll * 2) {
+            self.give(s, Command::Toll);
+        }
         for i in (0..s.world.city.threats.len()).rev() {
             let t = s.world.city.threats[i];
             if self.manner == Manner::Thorough && self.answer(s, i) {
@@ -830,14 +846,19 @@ impl Steward {
         let c = &s.world.city;
         let (mood, money, people) = (c.mood, c.money, c.people);
         let want_mood = s.world.scenario.goals.iter().find(|g| g.metric == "mood").map_or(12, |g| g.want as i32 + 4);
-        let rate = if money < 300 {
+        let rate = if money < 300 && mood > 25 {
+            15
+        } else if money < 300 {
             12
         } else if mood < want_mood {
             8
+        } else if mood > want_mood + 25 && money < 6000 {
+            // People who are well off bear a little more.
+            12
         } else {
             10
         };
-        let rate = if self.manner == Manner::Careless { 20 } else { rate };
+        let rate = if self.manner == Manner::Careless { 16 } else { rate };
         if c.tax_rate != rate {
             self.give(s, Command::Tax { rate });
         }

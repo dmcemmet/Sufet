@@ -860,12 +860,13 @@ nations; ships of your own; gifts, tribute, vassals, overlords and wars abroad;
 raids by land and sea, companies, towers, walls and galleys; four gods with
 festivals of three sizes; five great works; colonies, voyages of discovery and
 games; ferries and water boats; neighbours in the streets; earthquakes; four
-levels of difficulty and a score; culture of four kinds; beauty, stench and wind; tax,
+levels of difficulty and a score; storms, corsairs and shut harbours; towns that
+stand when a mission begins; culture of four kinds; beauty, stench and wind; tax,
 wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
 mood and migration; ten missions, free play, saving, English and Polish.
 
 **Not built:** wine, glass, furniture, figs and imported wheat;
-channels; storms, pirates, blockades and sieges; embargoes;
+channels; embargoes;
 the map editor; the codex; walkers' voices.
 
 **Different for now:**
@@ -882,5 +883,7 @@ the map editor; the codex; walkers' voices.
 | Gateposts block chosen kinds of walker | They turn back all patrols | Simple and enough for small cities |
 | Fountains, markets and others all range 40 tiles | 36 to 44, by kind | As in the originals |
 | Mood is one number for the city | Each house has its own, and the city's is the average | How the originals did it, and it says *where* people are unhappy |
+| Workers go to sectors strictly in order | Half of each sector's fair part is sure | A city short of hands lost its tax or its watchmen altogether, and nobody saw why |
+| Raids end when the raiders leave | They are beaten off when half are dead, or else they rob | A siege could be won without an army |
 | Wells reach 3 tiles | 4 | 3 left gaps between ordinary blocks |
 | Messages are kept | They are lost when a save is loaded | To be fixed |

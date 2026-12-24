@@ -321,7 +321,11 @@ impl World {
         if std::mem::take(&mut self.city.yielded) {
             return;
         }
-        self.city.raids_met += 1;
+        if !self.raid_breaks() {
+            return self.plundered();
+        }
+        self.event(None, EventKind::RaidBeaten);
+        self.city.raids_met += self.fortunes.fray.bands;
         let Some(i) = foe.map(usize::from) else { return };
         let r = &mut self.city.relations[i];
         r.hurt = (r.hurt + 40).min(80);
@@ -723,7 +727,7 @@ impl World {
             return true;
         }
         if w.served == 0 {
-            return self.raiders() > 0 || self.go(w, Job::ShipOut);
+            return self.raiders() > 0 || self.fortunes.blockade.is_some() || self.go(w, Job::ShipOut);
         }
         // Our galleys meet them first.
         let mut men = w.served as i32;
@@ -734,6 +738,7 @@ impl World {
             men -= sunk;
             self.city.galleys -= lost;
             self.city.slain += sunk;
+            self.fortunes.fray.slain += sunk;
             self.bury(lost * 2);
             self.event(Some(w.tile), EventKind::SeaFight { sunk, lost });
         }

@@ -209,7 +209,8 @@ enum Thing {
 impl View<'_> {
     fn weather_is_wet(&self) -> bool {
         // Showers pass over in spells of three days.
-        self.world.date().is_rainy() && !mixed((self.world.day() / 3) as i32, 5, 5).is_multiple_of(3)
+        self.world.storm()
+            || self.world.date().is_rainy() && !mixed((self.world.day() / 3) as i32, 5, 5).is_multiple_of(3)
     }
 
     pub fn draw(&self, list: &mut DrawList, a: &Assets) {
@@ -349,13 +350,21 @@ impl View<'_> {
         }
         self.over(list, a);
         if self.weather && self.weather_is_wet() {
-            list.fill(rect(0, 0, size.0, size.1), [40, 56, 84, 44]);
-            for i in 0..size.0 * size.1 / 9000 {
+            // A storm is darker, and drives twice the rain before it at a slant.
+            let storm = self.world.storm();
+            list.fill(rect(0, 0, size.0, size.1), if storm { [26, 36, 60, 92] } else { [40, 56, 84, 44] });
+            for i in 0..size.0 * size.1 / if storm { 4500 } else { 9000 } {
                 let r = mixed(i, 1, 2);
                 let speed = 900.0 + (r % 400) as f32;
                 let y = ((r / 7 % 4096) as f32 + self.time * speed) % (size.1 + 60) as f32 - 30.0;
                 let x = (r / 3 % size.0 as u32) as i32;
-                list.fill(rect(x, y as i32, 1, 10 + (r % 9) as i32), [205, 225, 240, 105]);
+                let (long, rain) = (10 + (r % 9) as i32, [205, 225, 240, 105]);
+                if storm {
+                    let x = (x - y as i32 / 3).rem_euclid(size.0);
+                    (0..4).for_each(|k| list.fill(rect(x - k, y as i32 + k * long / 4, 1, long / 4 + 1), rain));
+                } else {
+                    list.fill(rect(x, y as i32, 1, long), rain);
+                }
             }
         }
     }

@@ -134,6 +134,8 @@ pub enum Command {
     Ransom {
         threat: usize,
     },
+    /// Pay the ships before the harbour to go away.
+    Toll,
     Undo,
 }
 
@@ -193,6 +195,7 @@ pub enum Rejected {
     NoChampion,
     NoSquare,
     NoRoadHere,
+    PortClosed,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -227,6 +230,7 @@ impl Rejected {
             NeedsStores => "The great families want pottery and oil in the storehouses first",
             OnlyOne => "One is enough for any city",
             NoShip => "No ship is free",
+            PortClosed => "Nothing can leave the harbour now",
             TooSoon => "The last feast was less than half a year ago",
             NoTemple => "That god has no temple here",
             NoBarracks => "No barracks has room for another company",
@@ -640,6 +644,7 @@ impl World {
             Command::March { nation, aim, companies } => self.march(defs, nation, *aim, companies),
             Command::Submit { threat } => self.submit(defs, *threat),
             Command::Ransom { threat } => self.pay_ransom(*threat),
+            Command::Toll => self.pay_toll(),
             Command::Undo => {
                 let u = self.undo.pop().ok_or(Rejected::NothingToUndo)?;
                 for p in u.avenues {
@@ -680,7 +685,7 @@ impl World {
         Ok(())
     }
 
-    fn place(&mut self, defs: &Defs, def: u16, at: Pos) -> Id {
+    pub(crate) fn place(&mut self, defs: &Defs, def: u16, at: Pos) -> Id {
         let d = defs.b(def);
         // Stagger neighbours so that a street does not burn or patrol in step.
         let jitter = self.rng.below(200) as i32;

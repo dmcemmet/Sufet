@@ -53,7 +53,13 @@ fn plan(land: &str, size: usize, seed: u64) -> Result<Plan, String> {
 impl Session {
     pub fn new(scenario: &str, seed: u64) -> Result<Session, String> {
         let defs = data::defs()?;
-        let world = data::start(&defs, scenario, seed)?;
+        let world = data::start(scenario, seed)?;
+        Ok(Session::of(defs, world, seed))
+    }
+    /// A mission on empty land, though a town stands there otherwise.
+    pub fn bare(scenario: &str, seed: u64) -> Result<Session, String> {
+        let defs = data::defs()?;
+        let world = data::Pack::ours()?.bare(scenario, seed)?;
         Ok(Session::of(defs, world, seed))
     }
     /// A free city on a new map. `land` is a name from `Land`, in any case.
@@ -246,7 +252,7 @@ impl Session {
     fn query(&self, q: &str, at: Option<Pos>) -> Result<Value, Failure> {
         let (w, d) = (&self.world, &self.defs);
         Ok(match q {
-            "city" => json!({"date": w.date(), "city": w.city, "goals": w.progress(d)}),
+            "city" => json!({"date": w.date(), "city": w.city, "fortunes": w.fortunes, "goals": w.progress(d)}),
             "building" => {
                 let id = at.and_then(|p| w.map.building_at(p)).ok_or_else(|| bad("nothing at that tile"))?;
                 let b = w.buildings.get(id).unwrap();

@@ -104,6 +104,7 @@ impl World {
         let c = &mut self.city;
         c.foe.as_mut().map(nation).transpose()?;
         c.colonies.iter_mut().try_for_each(nation)?;
+        self.fortunes.blockade.as_mut().and_then(|b| b.nation.as_mut()).map(nation).transpose()?;
         c.campaigns.iter_mut().try_for_each(|x| nation(&mut x.nation))?;
         c.companies.iter_mut().filter_map(|x| x.guests.as_mut()).try_for_each(|g| nation(&mut g.0))?;
         let venture = |n: &mut u8| -> Result<(), String> {

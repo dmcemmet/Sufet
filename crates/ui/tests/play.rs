@@ -93,7 +93,7 @@ fn every_page_view_and_shelf_opens_in_a_lively_city_and_an_empty_one() {
         for size in [(1024, 720), (1920, 1080), (2880, 1800)] {
             let mut g = game();
             g.input(Input::Resize(size.0, size.1));
-            let w = if lively { data::demo_town(&g.defs) } else { data::start(&g.defs, "arwad", 1).unwrap() };
+            let w = if lively { data::demo_town(&g.defs) } else { data::start("arwad", 1).unwrap() };
             g.enter(w);
             g.draw();
             let (sw, sh) = g.units();
@@ -198,7 +198,7 @@ fn a_route_is_opened_and_goods_put_up_for_sale() {
 #[test]
 fn a_workplace_is_closed_and_opened_again() {
     let mut g = game();
-    let mut w = data::start(&g.defs, "sandbox", 1).unwrap();
+    let mut w = data::start("sandbox", 1).unwrap();
     let d = g.defs.buildings.iter().find(|d| d.id == "potter").unwrap().clone();
     let at = (0..w.map.terrain.len()).map(|i| w.map.at(i)).find(|p| w.can_place(&d, *p).is_ok()).unwrap();
     w.apply(&g.defs, &Command::Build { kind: "potter".into(), at }).unwrap();
@@ -216,7 +216,7 @@ fn a_workplace_is_closed_and_opened_again() {
 #[test]
 fn nations_are_courted_and_fought_from_the_world_page() {
     let mut g = game();
-    let mut w = data::start(&g.defs, "sandbox", 1).unwrap();
+    let mut w = data::start("sandbox", 1).unwrap();
     let known: Vec<usize> = (0..g.defs.partners.len()).filter(|i| w.knows(&g.defs, *i)).collect();
     let moods = [Stance::Friend, Stance::Rival, Stance::Vassal, Stance::Lord];
     for (n, i) in known.iter().enumerate() {
@@ -854,7 +854,7 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             "carthage_war",
             "sandbox",
         ] {
-            let mut w = if id == "town" { data::demo_town(&g.defs) } else { data::start(&g.defs, id, 1).unwrap() };
+            let mut w = if id == "town" { data::demo_town(&g.defs) } else { data::start(id, 1).unwrap() };
             // The latest demands and threats of the mission, all at once.
             let n = w.scenario.demands.len().min(3);
             w.city.asked = (0..n).map(|i| Asked { demand: i as u16, due: 9 * TICKS_PER_DAY }).collect();
@@ -932,4 +932,20 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
         bad.extend(missing.into_iter().filter(|m| !own(m)).map(|m| format!("{} lacks '{m}'", lang.name())));
     }
     bad
+}
+
+#[test]
+fn corsairs_are_paid_on_the_army_page() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    let defs = g.defs.clone();
+    g.world.as_mut().unwrap().corsairs(&defs);
+    g.draw();
+    press(&mut g, "top:blockade");
+    g.draw();
+    let had = world(&g).city.money;
+    press(&mut g, "toll");
+    assert!(world(&g).city.money < had && world(&g).fortunes.blockade.is_none());
+    g.draw();
+    assert!(!g.press("top:blockade"));
 }

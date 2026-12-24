@@ -494,6 +494,22 @@ impl Game {
             let entry = vec![picture("mark/problems", 28, 28), about, col(ways).wide(156)];
             parts.push(row(entry).gap(10).pad(12, 7).face("slot"));
         }
+        if let Some(b) = &w.fortunes.blockade {
+            let text = match b.nation {
+                Some(i) => t!("Ships from {nation} shut the harbour", nation = tr(&defs.partners[i as usize].name)),
+                None => tr("Corsairs lie before the harbour").into_owned(),
+            };
+            let what = "No merchant and no fishing boat can pass. War galleys can drive them off.";
+            let about = col(vec![words(Style::Bold, RED, text), words(Style::Small, INK, what)]).grow(1);
+            let mut ways = vec![];
+            if b.toll > 0 {
+                let pay = t!("Pay {n} {n|shekel|shekels}", n = b.toll);
+                let pay = button(pay, Act::Do(Command::Toll), "toll").tip("They will take it and go home");
+                ways.push(pay.able(c.money >= b.toll).tall(26));
+            }
+            let entry = vec![picture("mark/problems", 28, 28), about, col(ways).wide(156)];
+            parts.push(row(entry).gap(10).pad(12, 7).face("slot"));
+        }
         if c.threats.is_empty() {
             let here = w.raiders() > 0;
             let text = if here { "Raiders are in the city!" } else { "No enemy has been seen." };

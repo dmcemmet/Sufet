@@ -136,9 +136,9 @@ fn a_great_festival_takes_months_and_ends_in_the_square() {
     days(&d, &mut w, 2);
     assert_eq!(w.apply(&d, &feast(Scale::Great)), Err(Rejected::NoSquare));
     let square = build(&d, &mut w, "square", 30, 11);
-    let oil = w.stored(&d, Good::Oil);
+    let (oil, need) = (w.stored(&d, Good::Oil), w.feast_goods(Scale::Grand)[1].1 * LOAD);
     w.apply(&d, &feast(Scale::Grand)).unwrap();
-    assert_eq!(w.stored(&d, Good::Oil), oil - 200, "lamps burn oil");
+    assert_eq!(w.stored(&d, Good::Oil), oil - need, "lamps burn oil");
     assert_eq!(w.apply(&d, &feast(Scale::Common)), Err(Rejected::TooSoon));
     let before = w.city.devotion[0];
     let revellers = |w: &World| {

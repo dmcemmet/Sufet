@@ -152,6 +152,9 @@ impl World {
         if self.date().is_rainy() {
             return Err(Rejected::SeaClosed);
         }
+        if self.port_closed() {
+            return Err(Rejected::PortClosed);
+        }
         if self.city.people < v.people * 4 {
             return Err(Rejected::TooFewPeople);
         }

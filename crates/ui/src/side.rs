@@ -91,7 +91,13 @@ impl Game {
             let men = w.scenario.raids[t.raid as usize].men;
             item("army", men.to_string(), [255, 140, 110, 255], Page::Army, "top:raid", "Raiders are on their way.");
         }
-        let (sky, tip) = if w.date().is_rainy() {
+        if let Some(b) = &w.fortunes.blockade {
+            let tip = "Strange ships shut the harbour. Pay them, fight them, or wait.";
+            item("problems", b.ships.to_string(), [255, 140, 110, 255], Page::Army, "top:blockade", tip);
+        }
+        let (sky, tip) = if w.storm() {
+            ("sign/rain", "A storm: every boat stays in the harbour.")
+        } else if w.date().is_rainy() {
             ("sign/rain", "The rains: cisterns fill, and ships stay in port.")
         } else {
             ("sign/sun", "The dry season: ships sail, and cisterns only empty.")

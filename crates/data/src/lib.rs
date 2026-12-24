@@ -1,7 +1,7 @@
 //! The rules, scenarios and maps, built into the program and checked on load.
 use sim::{Command, DAYS_PER_MONTH, DAYS_PER_YEAR, Defs, Scenario, TICKS_PER_DAY, TileMap, World};
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 pub mod land;
@@ -17,6 +17,8 @@ pub struct Pack {
     pub defs: Defs,
     pub scenarios: Vec<Scenario>,
     maps: BTreeMap<String, String>,
+    /// What stands when a mission begins, for those that do not begin on empty land.
+    towns: BTreeMap<String, String>,
 }
 macro_rules! file {
     ($name:literal) => {
@@ -45,6 +47,12 @@ const MAPS: [(&str, &str); 11] = [
     ("sidon", file!("maps/sidon.txt")),
     ("sandbox", file!("maps/sandbox.txt")),
 ];
+const TOWNS: [(&str, &str); 4] = [
+    ("tyre", file!("towns/tyre.txt")),
+    ("tyre_siege", file!("towns/tyre_siege.txt")),
+    ("sidon", file!("towns/sidon.txt")),
+    ("carthage_war", file!("towns/carthage_war.txt")),
+];
 
 impl Pack {
     /// Read once, and kept.
@@ -54,23 +62,32 @@ impl Pack {
     }
     pub fn ours() -> Result<Pack, String> {
         let text = |name: &str| Ok(FILES.iter().find(|f| f.0 == name).expect("it is listed").1.to_string());
-        Pack::parse(&text, MAPS.iter().map(|(id, m)| (id.to_string(), m.to_string())).collect())
+        let owned = |list: &[(&str, &str)]| list.iter().map(|(id, m)| (id.to_string(), m.to_string())).collect();
+        Pack::parse(&text, owned(&MAPS), owned(&TOWNS))
     }
     /// Read a folder with the same files as ours, and a folder `maps` in it.
     pub fn read(dir: &Path) -> Result<Pack, String> {
         let text = |p: &Path| std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()));
-        let mut maps = BTreeMap::new();
-        let folder = dir.join("maps");
-        for f in std::fs::read_dir(&folder).map_err(|e| format!("{}: {e}", folder.display()))? {
-            let p = f.map_err(|e| e.to_string())?.path();
-            if let Some(id) = p.file_stem().and_then(|s| s.to_str()) {
-                maps.insert(id.to_string(), text(&p)?);
+        let all = |folder: PathBuf| {
+            let mut found = BTreeMap::new();
+            for f in std::fs::read_dir(&folder).map_err(|e| format!("{}: {e}", folder.display()))? {
+                let p = f.map_err(|e| e.to_string())?.path();
+                if let Some(id) = p.file_stem().and_then(|s| s.to_str()) {
+                    found.insert(id.to_string(), text(&p)?);
+                }
             }
-        }
-        Pack::parse(&|name| text(&dir.join(name)), maps)
+            Ok::<_, String>(found)
+        };
+        // Not every game has towns that stand from the start.
+        let towns = if dir.join("towns").is_dir() { all(dir.join("towns"))? } else { BTreeMap::new() };
+        Pack::parse(&|name| text(&dir.join(name)), all(dir.join("maps"))?, towns)
     }
     /// Any mistake in the files is reported here, and not in the middle of a game.
-    fn parse(text: &dyn Fn(&str) -> Result<String, String>, maps: BTreeMap<String, String>) -> Result<Pack, String> {
+    fn parse(
+        text: &dyn Fn(&str) -> Result<String, String>,
+        maps: BTreeMap<String, String>,
+        towns: BTreeMap<String, String>,
+    ) -> Result<Pack, String> {
         fn part<T: serde::de::DeserializeOwned>(
             text: &dyn Fn(&str) -> Result<String, String>,
             name: &str,
@@ -85,7 +102,7 @@ impl Pack {
             ventures: part(text, "ventures.ron")?,
             voices: part(text, "voices.ron")?,
         };
-        let pack = Pack { defs, scenarios: part(text, "scenarios.ron")?, maps };
+        let pack = Pack { defs, scenarios: part(text, "scenarios.ron")?, maps, towns };
         let mut problems = pack.defs.problems();
         for s in &pack.scenarios {
             problems.extend(pack.map(&s.id).err());
@@ -96,6 +113,7 @@ impl Pack {
                 problems.push(format!("{} knows '{p}', who is nobody", s.id));
             }
         }
+        problems.extend(pack.towns.keys().filter_map(|id| pack.start(id, 1).err()));
         if problems.is_empty() { Ok(pack) } else { Err(problems.join("\n")) }
     }
     pub fn map(&self, id: &str) -> Result<TileMap, String> {
@@ -106,6 +124,14 @@ impl Pack {
     }
     /// Start a scenario from its id.
     pub fn start(&self, id: &str, seed: u64) -> Result<World, String> {
+        let mut w = self.bare(id, seed)?;
+        if let Some(town) = self.towns.get(id) {
+            w.settle(&self.defs, town).map_err(|e| format!("towns/{id}: {e}"))?;
+        }
+        Ok(w)
+    }
+    /// The same on empty land, whatever stands there otherwise.
+    pub fn bare(&self, id: &str, seed: u64) -> Result<World, String> {
         Ok(World::new(&self.defs, self.scenario(id)?, self.map(id)?, seed))
     }
     /// Start a free city on a new map, among neighbours who act by themselves or not.
@@ -127,9 +153,8 @@ pub fn map(id: &str) -> Result<TileMap, String> {
     Pack::kept()?.map(id)
 }
 /// Start one of our scenarios from its id.
-pub fn start(defs: &Defs, id: &str, seed: u64) -> Result<World, String> {
-    let p = Pack::kept()?;
-    Ok(World::new(defs, p.scenario(id)?, p.map(id)?, seed))
+pub fn start(id: &str, seed: u64) -> Result<World, String> {
+    Pack::kept()?.start(id, seed)
 }
 /// Start a free city on a new map.
 pub fn free(defs: &Defs, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
@@ -145,7 +170,7 @@ pub fn free_on(defs: &Defs, map: &str, seed: u64, money: i32, lively: bool) -> R
 /// The reference town of the test scripts, played up to a lively moment. It is
 /// the backdrop of the main menu.
 pub fn demo_town(defs: &Defs) -> World {
-    let mut w = start(defs, "sarepta", 7).expect("sarepta is valid");
+    let mut w = start("sarepta", 7).expect("sarepta is valid");
     for line in include_str!("../../../tests/scenarios/potters_town.jsonl").lines().filter(|l| l.starts_with('{')) {
         let v: serde_json::Value = serde_json::from_str(line).expect("the town script is JSON");
         if let Some(d) = v["run"].as_str() {
@@ -239,7 +264,7 @@ mod tests {
             assert!(m.is_road(m.land_entry), "{}: settlers need a road in", s.id);
             // Whatever the mission lets the player dig, there is rock to dig it from.
             let (defs, id) = (crate::defs().unwrap(), s.id.clone());
-            let w = crate::start(&defs, &id, 1).unwrap();
+            let w = crate::start(&id, 1).unwrap();
             let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
             for d in defs.buildings.iter().filter(|d| d.site.in_rock() && w.may_build(&d.id)) {
                 let ore = match d.site {

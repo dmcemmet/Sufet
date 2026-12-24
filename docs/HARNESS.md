@@ -106,6 +106,12 @@ and an Egyptian fleet ten days away. It is for looking at art, not for balance.
 
 This one has a grand festival, a street of the arts, a ferry and a royal tomb.
 
+    cargo run --release -p harness --example trouble storm out/storm.world
+    cargo run --release -p harness --example trouble corsairs out/corsairs.world
+
+Tyre in bad weather and in bad company. Pictures are of calm weather unless a
+`shot` says `"weather": true`.
+
 ## Who is in the streets
 
     cargo run --release -p harness --example crowd out/carthage.world

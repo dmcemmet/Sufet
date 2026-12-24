@@ -16,8 +16,9 @@ macro_rules! names {
 }
 names!(ORDERS, order_name, Command:
     Road Avenue Build Fill Clear Gatepost Tax Priority Order Close Wage Trade Send Route Ship Feast Venture Compete Level
-    Raise Disband Muster Homage Gift Ask Aid Tribute March Submit Ransom Undo);
+    Raise Disband Muster Homage Gift Ask Aid Tribute March Submit Ransom Toll Undo);
 names!(EVENTS, event_name, EventKind:
+    Storm Blockade PortOpen Skirmish RaidBeaten Plundered ShortOfHands Grumbling
     Placed Cleared Settled Left Upgraded Declined Fire FireOut Minted BurnedDown Collapsed Theft Fever Harvest
     ShipArrived ShipLeft Exported Imported TaxPaid Hungry CisternDry NewMonth NewYear Debt Drought Demanded DemandMet
     DemandFailed CaravanArrived CaravanLeft RouteOpened ShipBuilt GalleyBuilt StanceChanged Revolt TributePaid
