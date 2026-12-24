@@ -19,6 +19,9 @@ const PORTERS: usize = 3;
 pub const TROUPE_DAYS: u16 = 96;
 /// How far woodcutters go for a tree.
 const WOODS: i32 = 9;
+/// Boats go to the nearest shoals and woodcutters to the nearest trees, as many as these, in turn.
+const GROUNDS: usize = 3;
+const TREES: usize = 12;
 /// Ticks before a crew that found nothing within reach looks again: four days.
 const LOOK_AGAIN: u16 = 160;
 /// How far out the water boats row.
@@ -259,14 +262,29 @@ impl World {
     }
 
     pub(crate) fn move_walkers(&mut self, defs: &Defs) {
+        let mut party = Party::default();
         for id in self.walkers.ids() {
             let Some(mut w) = self.walkers.take(id) else { continue };
-            let keep = self.act(defs, &mut w);
+            let keep = match self.sets_out(&w) {
+                Some(goal) => {
+                    let way = party.way(self, &w, goal);
+                    let known = way.is_some();
+                    w.path = way.unwrap_or_default();
+                    known
+                }
+                None => self.act(defs, &mut w),
+            };
             self.walkers.put(id, w);
             if !keep {
                 self.dismiss(defs, id);
             }
         }
+    }
+
+    /// Where newcomers are bound who have yet to look for the way to their plot.
+    fn sets_out(&self, w: &Walker) -> Option<Pos> {
+        let still = w.path.is_empty() && w.wait == 0 && w.next == w.tile;
+        if still && matches!(w.job, Job::Settle { .. }) { self.goal(w).filter(|g| *g != w.tile) } else { None }
     }
 
     /// Remove a walker and settle whatever it had promised or carried.
@@ -642,6 +660,8 @@ impl World {
         near.sort();
         near.dedup();
         let memory = defs.rules.service_days;
+        // The cisterns that a water carrier's fountain house draws on.
+        let mut cisterns: Option<Vec<Id>> = None;
         for id in near {
             let tomb = self.buildings.get(id).is_some_and(|b| self.digging(defs, b).is_some());
             let Some(b) = self.buildings.get_mut(id) else { continue };
@@ -702,10 +722,12 @@ impl World {
                     // Refill the jars used since the last visit.
                     let days = (memory - h.services[Service::Sweet.i()]) as i32;
                     let jars = (h.people * defs.rules.water_use * days + 191) / 192;
-                    let source = w.home.and_then(|f| self.buildings.get(f)).and_then(|f| {
-                        let Kind::Fountain { reach, .. } = defs.b(f.def).kind else { return None };
-                        self.cistern_for(defs, f.at, f.size, reach)
+                    let from = cisterns.get_or_insert_with(|| {
+                        let Some(f) = w.home.and_then(|f| self.buildings.get(f)) else { return vec![] };
+                        let Kind::Fountain { reach, .. } = defs.b(f.def).kind else { return vec![] };
+                        self.cisterns_near(defs, f.at, f.size, reach).map(|c| c.0).collect()
                     });
+                    let source = fullest(from.iter().filter_map(|c| Some((*c, self.buildings.get(*c)?))));
                     if let Some(c) = source.and_then(|c| self.buildings.get_mut(c))
                         && c.water >= jars
                     {
@@ -871,45 +893,67 @@ impl World {
 
     /// Where a cart should take goods: a workshop running low, else the nearest store.
     fn destination_for(&self, defs: &Defs, from: Pos, g: Good, units: i32, not: Option<Id>) -> Option<Id> {
-        let flood = self.map.road_flood(from);
-        self.buildings
+        let takers: Vec<(bool, Pos, Id)> = self
+            .buildings
             .iter()
             .filter(|(id, b)| Some(*id) != not && self.room(defs, b, g) >= units && self.staffed(defs, b))
-            .filter_map(|(id, b)| {
-                let d = flood.dist(&self.map, b.door?)?;
-                let low = self.runs_low(defs, b, g);
-                Some(((!low, d, id), id))
-            })
+            .filter_map(|(id, b)| Some((!self.runs_low(defs, b, g), b.door?, id)))
+            .collect();
+        // The nearest that runs low will do; the nearest other only when none does.
+        let best = takers.iter().map(|t| t.0).min()?;
+        let flood = self.map.flood_until(
+            from,
+            false,
+            |p| self.map.is_way(p),
+            |p, _| takers.iter().any(|t| t.1 == p && t.0 == best),
+        );
+        takers
+            .iter()
+            .filter_map(|(high, door, id)| Some((*high, flood.dist(&self.map, *door)?, *id)))
             .min()
-            .map(|(_, id)| id)
+            .map(|t| t.2)
     }
 
     /// The nearest store with goods nobody else has been promised.
     fn source_of(&self, defs: &Defs, from: Pos, g: Good, not: Id) -> Option<(Id, i32)> {
-        let flood = self.map.road_flood(from);
         let store = self.buildings.get(not).is_some_and(|b| matches!(defs.b(b.def).kind, Kind::Store { .. }));
-        self.buildings
+        let stores: Vec<(Pos, Id, i32)> = self
+            .buildings
             .iter()
             .filter(|(i, b)| *i != not && matches!(defs.b(b.def).kind, Kind::Store { .. }) && self.staffed(defs, b))
             // Never tug goods to and fro between two stores that both fetch.
             .filter(|(_, b)| !store || b.orders[g.i()] != Order::Fetch)
             .filter_map(|(id, b)| {
                 let free = b.stock[g.i()] - b.promised[g.i()];
-                let d = flood.dist(&self.map, b.door?)?;
-                (free > 0).then_some(((d, id), free))
+                (free > 0).then_some((b.door?, id, free))
             })
-            .min()
-            .map(|((_, id), free)| (id, free))
+            .collect();
+        if stores.is_empty() {
+            return None;
+        }
+        let there = |p: Pos, _| stores.iter().any(|s| s.0 == p);
+        let flood = self.map.flood_until(from, false, |p| self.map.is_way(p), there);
+        let near = stores.iter().filter_map(|(door, id, free)| Some((flood.dist(&self.map, *door)?, *id, *free)));
+        near.min().map(|(_, id, free)| (id, free))
     }
     /// Boats go to the nearest shoals in turn.
     fn go_fishing(&mut self, id: Id) {
         // Boats use the roamer slot, so the quay's cart can go out too.
         let (Some(berth), n) = (self.berth(id), self.buildings.get(id).unwrap().patrols) else { return };
-        let flood = self.map.flood(berth, true, |p| self.map.is_sailable(p));
+        let mut seen = 0;
+        let flood = self.map.flood_until(
+            berth,
+            true,
+            |p| self.map.is_sailable(p),
+            |p, _| {
+                seen += self.map.shoals.iter().filter(|s| **s == p).count();
+                seen >= GROUNDS
+            },
+        );
         let mut grounds: Vec<(u16, Pos)> =
             self.map.shoals.iter().filter_map(|s| Some((flood.dist(&self.map, *s)?, *s))).collect();
         grounds.sort();
-        grounds.truncate(3);
+        grounds.truncate(GROUNDS);
         if !grounds.is_empty() {
             let to = grounds[n as usize % grounds.len()].1;
             let w = self.spawn(WalkerKind::FishingBoat, Some(id), berth, Job::GoGather { to });
@@ -924,7 +968,7 @@ impl World {
     fn go_to_spring(&mut self, id: Id) {
         // The spring rises in the sea, a short pull from the shore.
         let Some(berth) = self.berth(id) else { return };
-        let flood = self.map.flood(berth, true, |p| self.map.is_sailable(p));
+        let flood = self.map.flood_until(berth, true, |p| self.map.is_sailable(p), |_, d| d >= SPRING);
         let spring = area(&self.map, berth, 1, SPRING as i32)
             .filter_map(|p| Some((flood.dist(&self.map, p).filter(|d| *d <= SPRING)?, p)))
             .max_by_key(|s| (s.0, std::cmp::Reverse(s.1)));
@@ -939,13 +983,22 @@ impl World {
     fn go_to_woods(&mut self, id: Id, door: Pos) {
         let b = self.buildings.get(id).unwrap();
         // Woodcutters take the trees in turn, nearest first. Woods grow back.
-        let flood = self.map.flood(door, true, |p| self.map.is_open(p));
+        let mut seen = 0;
+        let flood = self.map.flood_until(
+            door,
+            true,
+            |p| self.map.is_open(p),
+            |p, _| {
+                seen += (self.map.tree[self.map.i(p)] && dist_to_rect(p, b.at, b.size) <= WOODS) as usize;
+                seen >= TREES
+            },
+        );
         let mut trees: Vec<(u16, Pos)> = area(&self.map, b.at, b.size, WOODS)
             .filter(|p| self.map.tree[self.map.i(*p)])
             .filter_map(|p| Some((flood.dist(&self.map, p)?, p)))
             .collect();
         trees.sort();
-        trees.truncate(12);
+        trees.truncate(TREES);
         if !trees.is_empty() {
             let to = trees[b.patrols as usize % trees.len()].1;
             let w = self.spawn(WalkerKind::Woodcutter, Some(id), door, Job::GoGather { to });
@@ -1093,6 +1146,24 @@ impl World {
         self.buildings.get_mut(from).unwrap().promised[good.i()] += units;
         self.buildings.get_mut(id).unwrap().courier = Some(w);
         true
+    }
+}
+
+/// Newcomers arrive many at a time in one place, so from the second on they
+/// share one search of the land.
+#[derive(Default)]
+struct Party {
+    from: Option<Pos>,
+    land: Option<Flood>,
+}
+impl Party {
+    fn way(&mut self, world: &World, w: &Walker, goal: Pos) -> Option<Vec<Pos>> {
+        let pass = |p| world.passable(w, p);
+        if self.from != Some(w.tile) {
+            *self = Party { from: Some(w.tile), land: None };
+            return world.map.route(w.tile, goal, true, pass);
+        }
+        self.land.get_or_insert_with(|| world.map.flood(w.tile, true, pass)).path(&world.map, goal)
     }
 }
 

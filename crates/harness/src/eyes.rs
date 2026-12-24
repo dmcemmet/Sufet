@@ -96,9 +96,9 @@ fn shot(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             weather: g.weather,
         };
         view.draw(&mut l, &g.assets);
-        raster::render(&g.assets, &l)
+        raster::render(&g.assets.pages, &l)
     } else {
-        raster::render(&g.assets, &list)
+        raster::render(&g.assets.pages, &list)
     };
     if let Some(d) = std::path::Path::new(&path).parent() {
         let _ = std::fs::create_dir_all(d);

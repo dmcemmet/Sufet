@@ -243,6 +243,8 @@ pub struct Game {
     pub(crate) pan: Option<(i32, i32, bool)>,
     pub(crate) left_down: bool,
     pub(crate) on_minimap: bool,
+    /// How many pieces the last picture had: the next will have about as many.
+    pub(crate) pieces: usize,
     pub(crate) held: BTreeSet<String>,
     pub(crate) acc: f32,
 }
@@ -322,6 +324,7 @@ impl Game {
             pan: None,
             left_down: false,
             on_minimap: false,
+            pieces: 0,
             held: BTreeSet::new(),
             acc: 0.0,
         }

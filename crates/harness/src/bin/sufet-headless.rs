@@ -28,6 +28,19 @@ enum Task {
     Maps(MapsArgs),
     /// Say what ails a saved city.
     Inspect { file: String },
+    /// Measure how long a saved city takes to live, to save and to draw.
+    Bench {
+        file: String,
+        /// Put this many copies of the city side by side, both ways.
+        #[arg(long, default_value_t = 1)]
+        copies: i16,
+        #[arg(long, default_value_t = 192)]
+        days: u64,
+        #[arg(long, default_value_t = 1920)]
+        width: i32,
+        #[arg(long, default_value_t = 1080)]
+        height: i32,
+    },
     /// Let the computer player build a town and write it down, for data/towns.
     Town(TownArgs),
     /// Let the computer player try to win, and print a line for each year.
@@ -169,6 +182,15 @@ fn main() {
             let bytes = input(std::fs::read(&file).map_err(|e| format!("{file}: {e}")));
             let w = input(sim::World::load(&d, &bytes).map_err(|e| format!("{file}: {e:?}")));
             print!("{}", inspect::report(&w, &d));
+        }
+        Task::Bench { file, copies, days, width, height } => {
+            let d = input(data::defs());
+            let w = input(
+                sim::World::load(&d, &input(std::fs::read(&file).map_err(|e| format!("{file}: {e}"))))
+                    .map_err(|e| format!("{file}: {e:?}")),
+            );
+            let w = if copies > 1 { bench::copies(&w, &d, copies) } else { w };
+            print!("{}", input(bench::report(w, &d, days, (width, height))));
         }
         Task::Maps(a) => maps(a),
         Task::Check => {

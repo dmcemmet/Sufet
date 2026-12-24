@@ -112,6 +112,10 @@ impl Camera {
         let t = self.tile_width() as f32;
         (ox + ((x - y) * t / 2.0).round() as i32, oy + ((x + y) * t / 4.0).round() as i32)
     }
+    /// The same for tiles, of which a frame needs tens of thousands.
+    fn eye(&self, size: (i32, i32)) -> Eye {
+        Eye { origin: self.origin(size), half: self.tile_width() / 2 }
+    }
     /// The tile under a screen position.
     pub fn pick(&self, size: (i32, i32), sx: i32, sy: i32) -> Pos {
         let (ox, oy) = self.origin(size);
@@ -126,6 +130,20 @@ impl Camera {
         let (u, v) = (self.x / 64.0, self.y / 32.0);
         let (x, y) = (((u + v) / 2.0).clamp(0.0, m.w as f64), ((v - u) / 2.0).clamp(0.0, m.h as f64));
         (self.x, self.y) = ((x - y) * 64.0, (x + y) * 32.0);
+    }
+}
+
+/// Where a camera sees each tile, in whole numbers.
+#[derive(Clone, Copy)]
+struct Eye {
+    origin: (i32, i32),
+    /// Half a tile's width.
+    half: i32,
+}
+impl Eye {
+    fn at(&self, p: Pos) -> (i32, i32) {
+        let (x, y) = (p.x as i32, p.y as i32);
+        (self.origin.0 + (x - y) * self.half, self.origin.1 + (x + y) * self.half / 2)
     }
 }
 
@@ -183,20 +201,25 @@ fn lining(p: Pos) -> String {
 
 /// A drawable thing, sorted back to front.
 enum Thing {
-    Tree(Pos),
-    Rock(Pos),
-    Tuft(Pos),
-    Rubble(Pos),
-    Gate(Pos),
-    /// What lines an avenue.
-    Avenue(Pos),
+    /// A tree, a rock, a gatepost: a picture on its tile.
+    Still(Pos, Sprite),
     /// The altar in the middle of a festival square.
     Altar(Id),
+    /// Half a tile's width of a building, between two columns from its origin.
     Strip {
-        id: Id,
+        at: Pos,
+        sprite: Sprite,
         from: i32,
         to: i32,
-        last: bool,
+        tint: Rgba,
+        /// Followed by what burns or smokes there.
+        last: Option<Id>,
+    },
+    /// Flat ground and a column in place of a building.
+    Column {
+        id: Id,
+        height: i32,
+        color: Rgba,
     },
     Walker(Id),
     Extra(crate::company::Extra),
@@ -226,8 +249,9 @@ impl View<'_> {
         let y1 = corners.iter().map(|p| p.y).max().unwrap().min(m.h - 1) + 2;
         // Tall things below the screen still reach into it.
         let reach = 4 * t;
+        let eye = self.cam.eye(size);
         let shown = |p: Pos, below: i32| {
-            let (x, y) = self.cam.project(size, p.x as f32, p.y as f32);
+            let (x, y) = eye.at(p);
             x > -t * 2 && x < size.0 + t * 2 && y > -t * 2 && y < size.1 + below
         };
         let tiles = || (y0.max(0)..y1.min(m.h)).flat_map(move |y| (x0.max(0)..x1.min(m.w)).map(move |x| pos(x, y)));
@@ -237,6 +261,7 @@ impl View<'_> {
 
         // Collect what stands on the ground.
         let mut things: Vec<(i32, u32, Thing)> = vec![];
+        let mut shadows: Vec<(Sprite, Pos)> = vec![];
         let ghosted: Vec<Pos> = match &self.marks.ghost {
             Some((_, s, pieces)) => pieces.iter().flat_map(|(at, _)| footprint(*at, *s)).collect(),
             None => vec![],
@@ -244,32 +269,39 @@ impl View<'_> {
         for p in tiles().filter(|p| shown(*p, reach)) {
             let i = m.i(p);
             let key = (p.x + p.y) as i32 * 16;
-            let mut put = |after: i32, t: Thing| things.push((key + after, 0, t));
+            let mut put = |after: i32, name: &str, shaded: bool| {
+                if let Some((s, shadow)) = a.shaded(z, name) {
+                    things.push((key + after, 0, Thing::Still(p, s)));
+                    shadows.extend(shadow.filter(|_| shaded).map(|s| (s, p)));
+                }
+            };
             if m.tree[i] && !ghosted.contains(&p) {
-                put(0, Thing::Tree(p));
+                put(0, &self.tree(p), true);
             } else if m.terrain[i] == Terrain::Rock {
                 if m.building[i].is_some() || ghosted.contains(&p) {
                     continue;
                 }
                 match self.great(p) {
                     // Sorted by the corner nearest to the viewer.
-                    Some(at) if at == p => put(32, Thing::Rock(p)),
+                    Some(at) if at == p => put(32, &self.rock(p), true),
                     Some(_) => {}
-                    None => put(0, Thing::Rock(p)),
+                    None => put(0, &self.rock(p), true),
                 }
             } else if m.rubble[i] {
-                put(0, Thing::Rubble(p));
+                put(0, &format!("rubble/{}", mixed(p.x as i32, p.y as i32, 9) % 3), true);
             } else if m.gate[i] {
-                put(0, Thing::Gate(p));
+                put(0, "gatepost/0", false);
             } else if m.building[i].is_none()
                 && !m.road[i]
                 && matches!(m.terrain[i], Terrain::Grass | Terrain::Fertile | Terrain::Sand)
                 && mixed(p.x as i32, p.y as i32, 3).is_multiple_of(if m.terrain[i] == Terrain::Sand { 19 } else { 6 })
             {
-                put(0, Thing::Tuft(p));
+                let r = mixed(p.x as i32, p.y as i32, 6);
+                let dry = m.terrain[i] == Terrain::Sand || r.is_multiple_of(7);
+                put(0, &format!("tuft/{}", if dry { 5 } else { r % 5 }), false);
             }
             if m.avenue[i] {
-                put(0, Thing::Avenue(p));
+                put(0, &lining(p), true);
             }
         }
         for (id, b) in self.world.buildings.iter() {
@@ -277,31 +309,43 @@ impl View<'_> {
             if !shown(b.at, reach) && !shown(pos(b.at.x + b.size, b.at.y + b.size), reach) {
                 continue;
             }
-            if let Some(s) = a.sprite(z, &format!("shadow/{}", self.picture(b)))
-                && self.columns(b).is_none()
-            {
-                let (x, y) = self.cam.project(size, b.at.x as f32, b.at.y as f32);
+            let picture = a.shaded(z, &self.picture(b));
+            let column = self.columns(b);
+            if let (Some((_, Some(s))), None) = (picture, column) {
+                let (x, y) = eye.at(b.at);
                 list.sprite(s, x, y, WHITE);
             }
             if matches!(self.defs.b(b.def).kind, Kind::Square) {
                 // People walk on a square, so its floor lies under everything.
-                let (x, y) = self.cam.project(size, b.at.x as f32, b.at.y as f32);
+                let (x, y) = eye.at(b.at);
                 if let Some(s) = a.sprite(z, "square/0") {
                     list.sprite(s, x, y, WHITE);
                 }
                 things.push(((b.at.x + b.at.y + b.size - 1) as i32 * 16 + 1, id.idx, Thing::Altar(id)));
+                shadows.extend(a.shaded(z, "altar/0").and_then(|s| s.1).map(|s| (s, self.middle(id))));
                 continue;
             }
             // A wide building is cut into half-tile strips, each sorted by the
             // tile in front of it, so walkers pass behind and before correctly.
             let (bx, by) = (b.at.x as i32, b.at.y as i32);
+            if let Some((height, color)) = column {
+                let depth = bx + by + 2 * n - 2;
+                things.push((depth * 16 + 1, id.idx, Thing::Column { id, height, color }));
+                continue;
+            }
+            let Some((sprite, _)) = picture else { continue };
+            let tint = if b.burning > 0 { [120, 92, 84, 255] } else { WHITE };
             for h in 0..2 * n {
                 let depth = if h < n { bx + h + by + n - 1 } else { bx + n - 1 + by + n - 1 - (h - n) };
                 let from = if h == 0 { -99 } else { h - n };
                 let to = if h == 2 * n - 1 { 99 } else { h - n + 1 };
-                things.push((depth * 16 + 1, id.idx, Thing::Strip { id, from, to, last: h == n }));
+                things.push((
+                    depth * 16 + 1,
+                    id.idx,
+                    Thing::Strip { at: b.at, sprite, from, to, tint, last: (h == n).then_some(id) },
+                ));
             }
-            if z > 0 && self.columns(b).is_none() {
+            if z > 0 {
                 // On the floor of the building: in front of all of it.
                 let front = (bx + by + 2 * n - 2) * 16 + 2;
                 things.extend(self.show(b).into_iter().map(|e| (front, id.idx, Thing::Extra(e))));
@@ -316,25 +360,15 @@ impl View<'_> {
                 }
             }
         }
-        for (_, _, t) in &things {
-            let (name, p) = match t {
-                Thing::Tree(p) => (self.tree(*p), *p),
-                Thing::Rock(p) => (self.rock(*p), *p),
-                Thing::Rubble(p) => (format!("rubble/{}", mixed(p.x as i32, p.y as i32, 9) % 3), *p),
-                Thing::Avenue(p) => (lining(*p), *p),
-                Thing::Altar(id) => ("altar/0".into(), self.middle(*id)),
-                _ => continue,
-            };
-            let (x, y) = self.cam.project(size, p.x as f32, p.y as f32);
-            if let Some(s) = a.sprite(z, &format!("shadow/{name}")) {
-                list.sprite(s, x, y, WHITE);
-            }
+        for (s, p) in shadows {
+            let (x, y) = eye.at(p);
+            list.sprite(s, x, y, WHITE);
         }
         self.under(list, a, tiles().filter(|p| shown(*p, t)));
         if let Some((kind, s, pieces)) = &self.marks.ghost {
             for (at, ok) in pieces {
                 for p in footprint(*at, *s) {
-                    let (x, y) = self.cam.project(size, p.x as f32, p.y as f32);
+                    let (x, y) = eye.at(p);
                     let c = if *ok { [120, 235, 120, 120] } else { [240, 70, 50, 170] };
                     list.sprite(a.tiles[z].blank, x, y, c);
                 }
@@ -344,9 +378,11 @@ impl View<'_> {
                 }
             }
         }
-        things.sort_by_key(|t| (t.0, t.1));
-        for (_, _, t) in &things {
-            self.thing(list, a, t);
+        // The number of each keeps equals in the order they were found.
+        let mut order: Vec<(i32, u32, u32)> = things.iter().enumerate().map(|(i, t)| (t.0, t.1, i as u32)).collect();
+        order.sort_unstable();
+        for (_, _, i) in order {
+            self.thing(list, a, &things[i as usize].2);
         }
         self.over(list, a);
         if self.weather && self.weather_is_wet() {
@@ -379,6 +415,7 @@ impl View<'_> {
             footprint(b.at, b.size).for_each(|p| cut[m.i(p)] = true);
         }
         let terrain = |x: i16, y: i16| m.i(pos(x.clamp(0, m.w - 1), y.clamp(0, m.h - 1)));
+        let eye = self.cam.eye(list.size);
         let frame = (self.time * 5.0) as usize % 8;
         // Grass is greenest at the end of the rains and palest before them.
         let dry = [0, 0, 0, 1, 3, 5, 7, 8, 8, 6, 3, 1][self.world.date().month as usize];
@@ -402,7 +439,7 @@ impl View<'_> {
                 ];
                 let shallow = bits(&|i| k(i) != Terrain::Deep);
                 let phase = (y.rem_euclid(4) * 4 + x.rem_euclid(4)) as usize;
-                let (sx, sy) = self.cam.project(list.size, x as f32, y as f32);
+                let (sx, sy) = eye.at(pos(x, y));
                 let sy = sy - half;
                 let full = layers.iter().rposition(|l| l.1 == 15);
                 if full.is_none() {
@@ -437,6 +474,7 @@ impl View<'_> {
     fn roads(&self, list: &mut DrawList, a: &Assets, tiles: impl Iterator<Item = Pos>) {
         let m = &self.world.map;
         let t = &a.tiles[self.cam.zoom];
+        let eye = self.cam.eye(list.size);
         for p in tiles.filter(|p| m.is_road(*p)) {
             let links = DIRS4.iter().enumerate().filter(|(_, d)| {
                 let q = p.step(**d);
@@ -445,7 +483,7 @@ impl View<'_> {
             });
             let links = links.fold(0, |b, (i, _)| b | 1 << i);
             let phase = (p.y.rem_euclid(2) * 2 + p.x.rem_euclid(2)) as usize;
-            let (x, y) = self.cam.project(list.size, p.x as f32, p.y as f32);
+            let (x, y) = eye.at(p);
             // A pleasant street earns its paving, as in the old games.
             let set = if self.world.desire[m.i(p)] >= 6 { &t.paved } else { &t.road };
             list.sprite(set[links][phase], x, y, WHITE);
@@ -613,9 +651,9 @@ impl View<'_> {
     fn under(&self, list: &mut DrawList, a: &Assets, tiles: impl Iterator<Item = Pos>) {
         let w = self.world;
         let blank = a.tiles[self.cam.zoom].blank;
-        let size = list.size;
+        let eye = self.cam.eye(list.size);
         let mut paint = |p: Pos, c: Rgba| {
-            let (x, y) = self.cam.project(size, p.x as f32, p.y as f32);
+            let (x, y) = eye.at(p);
             list.sprite(blank, x, y, c);
         };
         for p in tiles {
@@ -673,7 +711,8 @@ impl View<'_> {
     fn thing(&self, list: &mut DrawList, a: &Assets, t: &Thing) {
         let z = self.cam.zoom;
         let size = list.size;
-        let tile = |p: Pos| self.cam.project(size, p.x as f32, p.y as f32);
+        let eye = self.cam.eye(size);
+        let tile = |p: Pos| eye.at(p);
         let half = self.cam.tile_width() / 2;
         let plain = |list: &mut DrawList, name: &str, p: Pos| {
             let (x, y) = tile(p);
@@ -682,20 +721,10 @@ impl View<'_> {
             }
         };
         match t {
-            Thing::Tree(p) => plain(list, &self.tree(*p), *p),
-            Thing::Rock(p) => plain(list, &self.rock(*p), *p),
-            Thing::Tuft(p) => {
-                let r = mixed(p.x as i32, p.y as i32, 6);
-                let i = if self.world.map.terrain[self.world.map.i(*p)] == Terrain::Sand || r.is_multiple_of(7) {
-                    5
-                } else {
-                    r % 5
-                };
-                plain(list, &format!("tuft/{i}"), *p)
+            Thing::Still(p, s) => {
+                let (x, y) = tile(*p);
+                list.sprite(*s, x, y, WHITE);
             }
-            Thing::Rubble(p) => plain(list, &format!("rubble/{}", mixed(p.x as i32, p.y as i32, 9) % 3), *p),
-            Thing::Gate(p) => plain(list, "gatepost/0", *p),
-            Thing::Avenue(p) => plain(list, &lining(*p), *p),
             Thing::Altar(id) => {
                 let b = self.world.buildings.get(*id).unwrap();
                 if self.columns(b).is_none() {
@@ -717,22 +746,15 @@ impl View<'_> {
                     list.sprite(s, x, y, if *ok { [205, 255, 205, 205] } else { [255, 110, 90, 170] });
                 }
             }
-            Thing::Strip { id, from, to, last } => {
-                let b = self.world.buildings.get(*id).unwrap();
-                let (x, y) = tile(b.at);
-                if let Some((height, c)) = self.columns(b) {
-                    // Flat ground and a column in place of the building.
-                    if *last {
-                        self.column(list, a, b, height, c);
-                    }
-                    return;
-                }
-                let Some(s) = a.sprite(z, &self.picture(b)) else { return };
-                let tint = if b.burning > 0 { [120, 92, 84, 255] } else { WHITE };
-                list.strip(s, x, y, x + from * half, x + to * half, tint);
-                if *last {
+            Thing::Strip { at, sprite, from, to, tint, last } => {
+                let (x, y) = tile(*at);
+                list.strip(*sprite, x, y, x + from * half, x + to * half, *tint);
+                if let Some(b) = last.and_then(|id| self.world.buildings.get(id)) {
                     self.trimmings(list, a, b);
                 }
+            }
+            Thing::Column { id, height, color } => {
+                self.column(list, a, self.world.buildings.get(*id).unwrap(), *height, *color)
             }
             Thing::Extra(e) => self.extra(list, a, e),
             Thing::Walker(id) => self.walker(list, a, self.world.walkers.get(*id).unwrap()),
@@ -852,12 +874,11 @@ impl View<'_> {
             }
         }
         let mut put = |name: String, bob: i32| {
-            if let Some(s) = a.sprite(z, &format!("shadow/{name}")) {
-                list.sprite(s, x, y, if w.kind.is_vessel() { [255, 255, 255, 150] } else { WHITE });
+            let Some((s, shadow)) = a.shaded(z, &name) else { return };
+            if let Some(shadow) = shadow {
+                list.sprite(shadow, x, y, if w.kind.is_vessel() { [255, 255, 255, 150] } else { WHITE });
             }
-            if let Some(s) = a.sprite(z, &name) {
-                list.sprite(s, x, y + bob, WHITE);
-            }
+            list.sprite(s, x, y + bob, WHITE);
         };
         let kind = match w.kind {
             _ if w.kind.is_vessel() => {

@@ -77,7 +77,10 @@ impl DrawList {
     }
     /// Limit drawing to a rectangle in real pixels; `None` lifts the limit.
     pub fn clip(&mut self, r: Option<Rect>) {
-        self.clip = r.unwrap_or(rect(0, 0, self.size.0, self.size.1));
+        // Never beyond the screen: the renderers rely on it.
+        let r = r.unwrap_or(rect(0, 0, self.size.0, self.size.1));
+        let (x, y) = (r.x.max(0), r.y.max(0));
+        self.clip = rect(x, y, (r.x + r.w).min(self.size.0) - x, (r.y + r.h).min(self.size.1) - y);
     }
 
     /// Draw part of a sprite, unscaled, cropped to the clip rectangle.
@@ -125,6 +128,37 @@ impl DrawList {
         let a = (from - left).clamp(0, s.w as i32);
         let b = (to - left).clamp(0, s.w as i32);
         self.piece(s, a, 0, b - a, s.h as i32, left + a, y + s.oy as i32, tint, None);
+    }
+    /// A picture made of plain colours, row by row, at a point in real pixels.
+    /// Clear pixels are left out, and equal neighbours become one rectangle.
+    pub fn mosaic(&mut self, x: i32, y: i32, width: usize, px: &[Rgba]) {
+        // Rectangles that still grow downwards: left, right, top and colour.
+        let mut open: Vec<(usize, usize, i32, Rgba)> = vec![];
+        let mut next = vec![];
+        let blank = vec![[0; 4]; width];
+        for (j, row) in px.chunks(width).chain([&blank[..]]).enumerate() {
+            let j = j as i32;
+            let mut above = open.drain(..).peekable();
+            let close = |l: &mut Self, o: (usize, usize, i32, Rgba)| {
+                l.fill(rect(x + o.0 as i32, y + o.2, (o.1 - o.0) as i32, j - o.2), o.3)
+            };
+            let mut a = 0;
+            for run in row.chunk_by(|p, q| p == q) {
+                let b = a + run.len();
+                if run[0][3] > 0 {
+                    while let Some(o) = above.next_if(|o| o.0 < a) {
+                        close(self, o);
+                    }
+                    match above.next_if(|o| (o.0, o.1, o.3) == (a, b, run[0])) {
+                        Some(o) => next.push(o),
+                        None => next.push((a, b, j, run[0])),
+                    }
+                }
+                a = b;
+            }
+            above.for_each(|o| close(self, o));
+            std::mem::swap(&mut open, &mut next);
+        }
     }
     /// A plain rectangle in real pixels.
     pub fn fill(&mut self, r: Rect, c: Rgba) {

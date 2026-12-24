@@ -30,12 +30,17 @@ struct Args {
 
 enum Painter {
     Gpu(Box<gpu::Gpu>, gpu::Screen),
-    Soft(softbuffer::Surface<Arc<Window>, Arc<Window>>),
+    /// The window's surface, the pages to draw from, and the last picture.
+    Soft(softbuffer::Surface<Arc<Window>, Arc<Window>>, Vec<Vec<u8>>, Vec<u8>),
 }
 
 struct App {
     args: Args,
     game: Game,
+    /// The art, until the painter has it.
+    pages: Vec<Vec<u8>>,
+    /// Covered or minimised: the city lives on, but need not be drawn.
+    hidden: bool,
     sound: Option<audio::Player>,
     window: Option<Arc<Window>>,
     painter: Option<Painter>,
@@ -85,10 +90,12 @@ fn key_name(k: &Key) -> Option<String> {
 }
 
 impl App {
-    fn painter(&self, window: &Arc<Window>) -> Result<Painter, String> {
+    fn painter(&mut self, window: &Arc<Window>) -> Result<Painter, String> {
         let s = window.inner_size();
+        // A graphics card copies the pages, and then their 300 MB are let go.
+        let pages = std::mem::take(&mut self.pages);
         if !self.args.software {
-            match gpu::Gpu::window(window.clone(), s.width, s.height, &self.game.assets) {
+            match gpu::Gpu::window(window.clone(), s.width, s.height, &pages) {
                 Ok((g, screen)) => {
                     eprintln!("Drawing with {}", g.name);
                     return Ok(Painter::Gpu(Box::new(g), screen));
@@ -100,18 +107,19 @@ impl App {
             let context = softbuffer::Context::new(window.clone())?;
             softbuffer::Surface::new(&context, window.clone())
         };
-        soft().map(Painter::Soft).map_err(|e| e.to_string())
+        soft().map(|s| Painter::Soft(s, pages, vec![])).map_err(|e| e.to_string())
     }
 
     fn frame(&mut self, el: &ActiveEventLoop) {
         let now = Instant::now();
         self.game.update((now - self.last).as_secs_f32());
         self.last = now;
-        let list = self.game.draw();
         match &mut self.painter {
-            Some(Painter::Gpu(g, screen)) => screen.show(g, &list),
-            Some(Painter::Soft(s)) => {
-                let px = raster::render(&self.game.assets, &list);
+            _ if self.hidden => {}
+            Some(Painter::Gpu(g, screen)) => screen.show(g, &self.game.draw()),
+            Some(Painter::Soft(s, pages, px)) => {
+                let list = self.game.draw();
+                raster::render_into(pages, &list, px);
                 let (w, h) = (list.size.0 as u32, list.size.1 as u32);
                 if let (Some(w), Some(h)) = (w.try_into().ok(), h.try_into().ok())
                     && s.resize(w, h).is_ok()
@@ -179,7 +187,9 @@ impl ApplicationHandler for App {
                 self.game.closing();
                 el.exit()
             }
+            WindowEvent::Occluded(hidden) => self.hidden = hidden,
             WindowEvent::Resized(s) => {
+                self.hidden = s.width == 0 || s.height == 0;
                 if s.width > 0 && s.height > 0 {
                     self.game.input(Input::Resize(s.width as i32, s.height as i32));
                     if let Some(Painter::Gpu(g, screen)) = &mut self.painter {
@@ -231,7 +241,9 @@ impl ApplicationHandler for App {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Args = clap::Parser::parse();
     let folder = args.data.clone().unwrap_or_else(data_dir);
-    let (art, host) = (Arc::new(scene::Assets::load()), Box::new(ui::Folder(folder)));
+    let (mut art, host) = (scene::Assets::load(), Box::new(ui::Folder(folder)));
+    let pages = std::mem::take(&mut art.pages);
+    let art = Arc::new(art);
     let game = match &args.game {
         Some(dir) => {
             let pack = data::Pack::read(dir)?;
@@ -242,8 +254,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         None => Game::new(art, host)?,
     };
     let sound = if args.silent { None } else { audio::Player::new().inspect_err(|e| eprintln!("No sound: {e}")).ok() };
-    let mut app =
-        App { args, game, sound, window: None, painter: None, last: Instant::now(), full: false, failed: None };
+    let mut app = App {
+        args,
+        game,
+        pages,
+        hidden: false,
+        sound,
+        window: None,
+        painter: None,
+        last: Instant::now(),
+        full: false,
+        failed: None,
+    };
     EventLoop::new()?.run_app(&mut app)?;
     match app.failed {
         Some(e) => Err(e.into()),

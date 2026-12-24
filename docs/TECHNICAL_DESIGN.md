@@ -250,17 +250,49 @@ when a city is left by closing the window.
 
 ## 11. Speed
 
-Measured on a four-core cloud machine without a graphics card, with a city of
-1,346 people on an 80×80 map:
+`sufet-headless bench out/city.world` measures a saved city: its ticks, saves,
+draw lists and pictures. `--copies 3` first puts nine of it side by side on one
+map, which makes a city far larger than the game allows.
 
-| Item | Time |
-|---|---|
-| One tick | about 0.03 ms on average in a city of 1,660 with its streets full, so a year in about 0.25 s |
-| Picture of 1280×720, drawn in software and written as PNG | about 27 ms |
+Milliseconds at 1920×1080 on a four-core cloud machine without a graphics card,
+before and after the work of the first speed review:
 
-The goals are 60 frames a second at 1080p on integrated graphics, and 10,000
-people within 1 ms a tick. Neither has been measured. Worst ticks have not
-either.
+| Item | 1,900 people, 160×160 | | 13,200 people, 288×288 | |
+|---|---|---|---|---|
+| | before | after | before | after |
+| Tick, mean | 0.054 | 0.035 | 0.54 | 0.22 |
+| Tick, 99 in 100 are faster | 0.49 | 0.35 | 4.4 | 1.0 |
+| Tick, worst of two months or more | 1.7 | 1.5 | 11 | 8 |
+| Tick that begins a day, mean | 0.27 | 0.20 | 1.7 | 1.0 |
+| Draw list, far / middle / near | 3.8 / 1.9 / 1.3 | 1.8 / 1.1 / 0.6 | 5.2 / 2.2 / 1.7 | 2.4 / 1.4 / 1.7 |
+| Drawn by the processor, far / middle / near | 34 / 42 / 41 | 10 / 13 / 12 | 30 / 35 / 39 | 8 / 10 / 12 |
+
+Numbers move by a fifth from one run to the next. Loading the pictures takes
+0.2 s, a save under 3 ms and opening one under 4 ms in the smaller city.
+
+What holds this up, and should stay:
+
+- **Searches** (`TileMap::flood_until`) take their working memory from the last
+  one. A mark that counts up tells old tiles from new, so nothing is cleared.
+  They stop at the distance where the answer is certain. Newcomers who set out
+  from one tile share one search.
+- **Names** of pictures are looked up once for each thing in a frame, together
+  with the shadow. Sorting moves numbers, not things.
+- **The small map** is laid out in memory and sent as runs of one colour
+  (`DrawList::mosaic`): it used to be more than half of all pieces.
+- **The software renderer** treats plain colours, opaque pictures and cut edges
+  apart from the general case. A test compares it with the plain rule.
+- **The pages** of the atlas, 300 MB, are let go once the card has them. A
+  hidden window is not drawn.
+
+None of it changes a city or a picture: five cities played on for a year and 49
+pictures were compared byte for byte.
+
+The goals were 10,000 people within 1 ms a tick, which holds on average and for
+99 ticks in 100, though not for the worst; and 60 frames a second at 1080p on
+integrated graphics, which **has not been measured**, since there was no such
+card. The processor's share of a frame is about 2 ms of the 16. Link-time
+optimisation was tried and gained nothing that could be told from noise.
 
 ## 12. Platforms
 

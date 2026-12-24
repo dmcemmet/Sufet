@@ -119,6 +119,10 @@ impl Game {
         let (rw, rh) = (r.w * k, r.h * k);
         let at = |x: i32, y: i32| (r.x * k + rw / 2 + (x - y) * rw / (2 * n), r.y * k + (x + y) * rh / (2 * n));
         let cell = rect(0, 0, rw / (2 * n) * 2 + 1, rh / (2 * n) + k + 1);
+        // Tiles are smaller than pixels, so they are laid out here first.
+        let edge = (cell.w, cell.h);
+        let (wide, tall) = ((rw + 2 * edge.0) as usize, (rh + 2 * edge.1) as usize);
+        let mut px = vec![[0; 4]; wide * tall];
         for y in 0..m.h {
             for x in 0..m.w {
                 let i = m.i(pos(x, y));
@@ -144,9 +148,13 @@ impl Game {
                     }
                 };
                 let (sx, sy) = at(x as i32, y as i32);
-                pen.p.list.fill(rect(sx - cell.w / 2, sy, cell.w, cell.h), c);
+                let (sx, sy) = ((sx - r.x * k - cell.w / 2 + edge.0) as usize, (sy - r.y * k + edge.1) as usize);
+                for row in px.chunks_exact_mut(wide).skip(sy).take(cell.h as usize) {
+                    row[sx..sx + cell.w as usize].fill(c);
+                }
             }
         }
+        pen.p.list.mosaic(r.x * k - edge.0, r.y * k - edge.1, wide, &px);
     }
 
     fn draw_minimap(&self, pen: &mut Pen, w: &World) {

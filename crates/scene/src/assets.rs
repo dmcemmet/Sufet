@@ -2,6 +2,7 @@
 use ab_glyph::{Font, FontRef, ScaleFont};
 use rayon::prelude::*;
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 
 pub const PAGE: usize = 2048;
 const ATLAS: [(&str, &[&[u8]]); 3] = include!("../../../assets/atlas/list.rs");
@@ -65,6 +66,26 @@ struct Glyph {
     advance: f32,
 }
 
+/// Pictures by name, each with its shadow if it casts one.
+type Names = HashMap<String, (Sprite, Option<Sprite>), BuildHasherDefault<Quick>>;
+
+/// A hash for the few thousand names that we wrote ourselves. The usual one
+/// guards against strangers who choose names to collide, and takes longer.
+#[derive(Default)]
+struct Quick(u64);
+impl Hasher for Quick {
+    fn write(&mut self, bytes: &[u8]) {
+        for b in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..b.len()].copy_from_slice(b);
+            self.0 = (self.0.rotate_left(5) ^ u64::from_le_bytes(word)).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        }
+    }
+    fn finish(&self) -> u64 {
+        self.0 ^ self.0 >> 32
+    }
+}
+
 /// Sprites the city view needs every frame, looked up once.
 pub(crate) struct Tiles {
     /// shallow and deep: [phase][frame]
@@ -82,8 +103,10 @@ pub(crate) struct Tiles {
 
 pub struct Assets {
     /// Every page is `PAGE` pixels square, RGBA. Page 0 holds text and white.
+    /// They are only for the renderers: a graphics card has its own copy, and
+    /// then these 300 MB may be thrown away.
     pub pages: Vec<Vec<u8>>,
-    sprites: [HashMap<String, Sprite>; 3],
+    sprites: [Names; 3],
     pub(crate) tiles: Vec<Tiles>,
     glyphs: HashMap<(Style, u8, char), Glyph>,
 }
@@ -105,7 +128,7 @@ impl Assets {
         let sprites = ATLAS.map(|(index, list)| {
             let base = first;
             first += list.len() as u8;
-            index
+            let all: HashMap<String, Sprite> = index
                 .lines()
                 .map(|l| {
                     let mut f = l.split(' ');
@@ -124,7 +147,9 @@ impl Assets {
                         },
                     )
                 })
-                .collect::<HashMap<_, _>>()
+                .collect();
+            let shadow = |n: &str| all.get(&format!("shadow/{n}")).copied();
+            all.iter().map(|(n, s)| (n.clone(), (*s, shadow(n)))).collect()
         });
         let tiles = sprites.iter().map(Tiles::find).collect();
         let mut a = Assets { pages, sprites, tiles, glyphs: HashMap::new() };
@@ -206,6 +231,10 @@ impl Assets {
 
     /// `zoom` is 0, 1 or 2 for tiles 32, 64 or 128 pixels wide.
     pub fn sprite(&self, zoom: usize, name: &str) -> Option<Sprite> {
+        self.shaded(zoom, name).map(|s| s.0)
+    }
+    /// A picture and its shadow, if it casts one.
+    pub(crate) fn shaded(&self, zoom: usize, name: &str) -> Option<(Sprite, Option<Sprite>)> {
         self.sprites[zoom].get(name).copied()
     }
     fn glyph(&self, style: Style, scale: i32, c: char) -> Glyph {
@@ -229,8 +258,8 @@ impl Assets {
 }
 
 impl Tiles {
-    fn find(m: &HashMap<String, Sprite>) -> Tiles {
-        let get = |n: String| *m.get(&n).unwrap_or_else(|| panic!("atlas lacks {n}"));
+    fn find(m: &Names) -> Tiles {
+        let get = |n: String| m.get(&n).unwrap_or_else(|| panic!("atlas lacks {n}")).0;
         let water = |k: &str| (0..16).map(|p| std::array::from_fn(|f| get(format!("{k}/{p}/{f}")))).collect();
         let road = |k: &str| (0..16).map(|l| (0..4).map(|p| get(format!("{k}/{l}/{p}"))).collect()).collect();
         Tiles {

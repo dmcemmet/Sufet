@@ -1,7 +1,7 @@
 //! The tile map and path searches.
 use crate::types::*;
 use serde::{Deserialize, Serialize};
-use std::collections::VecDeque;
+use std::cell::RefCell;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Terrain {
@@ -182,73 +182,133 @@ impl TileMap {
     }
     /// Breadth-first distances from `start`. Neighbour order is fixed, so paths are too.
     pub fn flood(&self, start: Pos, diagonal: bool, pass: impl Fn(Pos) -> bool) -> Flood {
-        self.spread(start, None, diagonal, pass)
+        self.flood_until(start, diagonal, pass, |_, _| false)
     }
     /// The way to one goal, last step first. The same way that `flood` finds, but
     /// it stops as soon as it is there.
     pub fn route(&self, start: Pos, goal: Pos, diagonal: bool, pass: impl Fn(Pos) -> bool) -> Option<Vec<Pos>> {
-        self.spread(start, Some(goal), diagonal, pass).path(self, goal)
+        self.flood_until(start, diagonal, pass, |p, _| p == goal).path(self, goal)
     }
-    fn spread(&self, start: Pos, goal: Option<Pos>, diagonal: bool, pass: impl Fn(Pos) -> bool) -> Flood {
-        let goal = goal.filter(|g| self.inside(*g)).map(|g| self.i(g));
-        let mut from = vec![u32::MAX; self.terrain.len()];
-        let mut dist = vec![u16::MAX; self.terrain.len()];
-        let mut q = VecDeque::new();
+    /// A flood that goes no farther than the first tile that is `enough`, given
+    /// with its distance. All tiles as near as that one are still found, so the
+    /// nearest of several can be told by any rule.
+    pub fn flood_until(
+        &self,
+        start: Pos,
+        diagonal: bool,
+        pass: impl Fn(Pos) -> bool,
+        mut enough: impl FnMut(Pos, u16) -> bool,
+    ) -> Flood {
+        let mut f = Flood::new(self.terrain.len());
+        let mark = f.mark;
+        let Scratch { cells, queue, .. } = &mut f.scratch;
+        let mut last = u16::MAX;
         if self.inside(start) {
-            dist[self.i(start)] = 0;
-            q.push_back(start);
+            cells[self.i(start)] = Cell { mark, dist: 0, back: 0 };
+            queue.push(start);
+            if enough(start, 0) {
+                last = 0;
+            }
         }
-        while let Some(p) = q.pop_front() {
-            if goal.is_some_and(|g| dist[g] != u16::MAX) {
+        let mut next = 0;
+        while let Some(&p) = queue.get(next) {
+            next += 1;
+            let d = cells[self.i(p)].dist;
+            if d >= last {
                 break;
             }
-            let d = dist[self.i(p)];
-            let mut visit = |n: Pos, me: &Self| {
-                if me.inside(n) && dist[me.i(n)] == u16::MAX && pass(n) {
-                    dist[me.i(n)] = d + 1;
-                    from[me.i(n)] = me.i(p) as u32;
-                    q.push_back(n);
+            let mut visit = |k: usize| {
+                let n = p.step(DIRS8[k]);
+                if self.inside(n) && cells[self.i(n)].mark != mark && pass(n) {
+                    cells[self.i(n)] = Cell { mark, dist: d + 1, back: (k as u8 + 4) % 8 };
+                    queue.push(n);
+                    if enough(n, d + 1) {
+                        last = d + 1;
+                    }
                 }
             };
-            for d4 in DIRS4 {
-                visit(p.step(d4), self);
-            }
+            // North, east, south and west, as in `DIRS4`.
+            [6, 0, 2, 4].into_iter().for_each(&mut visit);
             if diagonal {
                 for k in [1, 3, 5, 7] {
                     let (dx, dy) = DIRS8[k];
                     // No squeezing between two blocked corners.
                     if self.inside(p.step((dx, 0))) && pass(p.step((dx, 0))) && pass(p.step((0, dy))) {
-                        visit(p.step((dx, dy)), self);
+                        visit(k);
                     }
                 }
             }
         }
-        Flood { from, dist }
+        f
     }
     pub fn road_flood(&self, start: Pos) -> Flood {
         self.flood(start, false, |p| self.is_way(p))
     }
 }
 
+/// What a search knows of a tile. It counts only when `mark` is that of the search.
+#[derive(Clone, Copy, Default)]
+struct Cell {
+    mark: u32,
+    dist: u16,
+    /// Where the search came from, in `DIRS8`.
+    back: u8,
+}
+/// The working memory of a search. A town makes hundreds of short searches a
+/// second on a large map, so memory is used again and need not be cleared.
+#[derive(Default)]
+struct Scratch {
+    cells: Vec<Cell>,
+    queue: Vec<Pos>,
+    mark: u32,
+}
+thread_local! {
+    static SPARE: RefCell<Vec<Scratch>> = const { RefCell::new(vec![]) };
+}
+
 pub struct Flood {
-    from: Vec<u32>,
-    dist: Vec<u16>,
+    scratch: Scratch,
+    mark: u32,
+}
+impl Drop for Flood {
+    fn drop(&mut self) {
+        // While a thread ends there may be nowhere to put it, which is no harm.
+        let _ = SPARE.try_with(|s| s.borrow_mut().push(std::mem::take(&mut self.scratch)));
+    }
 }
 impl Flood {
+    fn new(tiles: usize) -> Flood {
+        let mut scratch = SPARE.with(|s| s.borrow_mut().pop()).unwrap_or_default();
+        scratch.queue.clear();
+        if scratch.cells.len() < tiles {
+            scratch.cells.resize(tiles, Cell::default());
+        }
+        if scratch.mark == u32::MAX {
+            scratch.cells.fill(Cell::default());
+            scratch.mark = 0;
+        }
+        scratch.mark += 1;
+        Flood { mark: scratch.mark, scratch }
+    }
     pub fn dist(&self, m: &TileMap, p: Pos) -> Option<u16> {
         if !m.inside(p) {
             return None;
         }
-        Some(self.dist[m.i(p)]).filter(|d| *d != u16::MAX)
+        let c = self.scratch.cells[m.i(p)];
+        (c.mark == self.mark).then_some(c.dist)
     }
     /// Steps from the start to `goal`, last step first, so the walker can `pop`.
     pub fn path(&self, m: &TileMap, goal: Pos) -> Option<Vec<Pos>> {
         self.dist(m, goal)?;
         let mut out = vec![];
-        let mut i = m.i(goal);
-        while self.dist[i] != 0 {
-            out.push(m.at(i));
-            i = self.from[i] as usize;
+        let mut p = goal;
+        loop {
+            let c = self.scratch.cells[m.i(p)];
+            if c.dist == 0 {
+                break;
+            }
+            out.push(p);
+            p = p.step(DIRS8[c.back as usize]);
         }
         Some(out)
     }

@@ -126,10 +126,8 @@ impl View<'_> {
         let (x, y) = self.cam.project(list.size, e.x, e.y);
         let y = y - (e.up * art_height(self.cam.tile_width())) as i32;
         let name = format!("walker/{}/{}/{}", e.look, e.dir, e.step);
-        for name in [format!("shadow/{name}"), name] {
-            if let Some(s) = a.sprite(z, &name) {
-                list.sprite(s, x, y, WHITE);
-            }
+        if let Some((s, shadow)) = a.shaded(z, &name) {
+            shadow.into_iter().chain([s]).for_each(|s| list.sprite(s, x, y, WHITE));
         }
     }
 }

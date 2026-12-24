@@ -96,6 +96,7 @@ impl Game {
         }
         let assets = self.assets.clone();
         let mut list = DrawList::new(self.size.0, self.size.1);
+        list.quads.reserve(self.pieces);
         let mut price = None;
         match (&self.world, self.screen) {
             (Some(w), Screen::City) => {
@@ -135,6 +136,7 @@ impl Game {
         self.hits = pen.hits;
         self.rolls = pen.rolls;
         self.audit = pen.p.audit;
+        self.pieces = list.quads.len();
         list
     }
 

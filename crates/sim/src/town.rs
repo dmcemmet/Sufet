@@ -58,7 +58,8 @@ impl World {
         self.events.clear();
         Ok(())
     }
-    fn settle_line(&mut self, defs: &Defs, line: &str) -> Option<()> {
+    /// Place what one line says. The caches wait for `rebuild`.
+    pub fn settle_line(&mut self, defs: &Defs, line: &str) -> Option<()> {
         let mut words = line.split_whitespace();
         let kind = words.next()?;
         let at = pos(words.next()?.parse().ok()?, words.next()?.parse().ok()?);

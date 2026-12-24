@@ -14,6 +14,7 @@ needs no display, graphics card or sound device.
 | `missions` | Makes up missions for new maps and lets the computer player try them all |
 | `maps` | Draws maps for free cities on one sheet, and says what each offers |
 | `inspect` | Says what ails a saved city |
+| `bench` | Measures how long a saved city takes to live, save and draw |
 | `check` | Validates the data files and maps |
 
 ```sh
@@ -163,6 +164,16 @@ the whole map twice a day.
 
 counts the houses by kind, what they go without, what is in store, and what
 stops each kind of workplace.
+
+### How fast it is
+
+    sufet-headless bench out/city.world --days 192 --width 1920 --height 1080
+    sufet-headless bench out/city.world --copies 3
+
+prints how long a tick, a save, a draw list and a picture take: the mean, the
+median, the time that 99 in 100 stay under, and the worst. `--copies 3` puts
+nine of the city side by side first. Compare only runs on the same quiet
+machine; docs/TECHNICAL_DESIGN.md has the numbers of the last review.
 
 ## Maps and missions in bulk
 

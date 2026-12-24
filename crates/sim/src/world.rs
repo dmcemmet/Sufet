@@ -874,14 +874,20 @@ impl World {
     }
     /// The cistern that feeds a fountain house: the fullest within reach.
     pub fn cistern_for(&self, defs: &Defs, at: Pos, size: i16, reach: i32) -> Option<Id> {
-        self.buildings
-            .iter()
-            .filter(|(_, c)| {
-                matches!(defs.b(c.def).kind, Kind::Cistern { .. })
-                    && footprint(c.at, c.size).any(|p| dist_to_rect(p, at, size) <= reach)
-            })
-            .max_by_key(|(id, c)| (c.water, std::cmp::Reverse(*id)))
-            .map(|(id, _)| id)
+        fullest(self.cisterns_near(defs, at, size, reach))
+    }
+    pub(crate) fn cisterns_near(
+        &self,
+        defs: &Defs,
+        at: Pos,
+        size: i16,
+        reach: i32,
+    ) -> impl Iterator<Item = (Id, &Building)> {
+        let near = move |c: &Building| {
+            let gap = |a: i16, b: i16| (a - (b + c.size - 1)).max(b - (a + size - 1)).max(0) as i32;
+            gap(at.x, c.at.x).max(gap(at.y, c.at.y)) <= reach
+        };
+        self.buildings.iter().filter(move |(_, c)| matches!(defs.b(c.def).kind, Kind::Cistern { .. }) && near(c))
     }
     /// Roofed, paved or road tiles nearest to this cistern.
     pub fn catchment(&self, defs: &Defs, id: Id) -> Vec<Pos> {
@@ -1005,6 +1011,10 @@ pub fn smell(m: &TileMap, at: Pos, size: i16, strength: i32, wind: (i16, i16)) -
 }
 pub fn footprint(at: Pos, size: i16) -> impl Iterator<Item = Pos> {
     (0..size).flat_map(move |y| (0..size).map(move |x| pos(at.x + x, at.y + y)))
+}
+/// The cistern with the most water, and of equals the first.
+pub(crate) fn fullest<'a>(cisterns: impl Iterator<Item = (Id, &'a Building)>) -> Option<Id> {
+    cisterns.max_by_key(|(id, c)| (c.water, std::cmp::Reverse(*id))).map(|c| c.0)
 }
 /// Tiles within `r` of a footprint, inside the map.
 pub fn area(m: &TileMap, at: Pos, size: i16, r: i32) -> impl Iterator<Item = Pos> + use<> {

@@ -1,5 +1,5 @@
 //! Draws a `DrawList` with the graphics card.
-use scene::{Assets, DrawList, PAGE, Quad};
+use scene::{DrawList, PAGE, Quad};
 use wgpu::*;
 
 pub struct Gpu {
@@ -30,7 +30,7 @@ impl Gpu {
         target: impl Into<SurfaceTarget<'static>>,
         w: u32,
         h: u32,
-        assets: &Assets,
+        pages: &[Vec<u8>],
     ) -> Result<(Gpu, Screen), String> {
         let instance = instance();
         let surface = instance.create_surface(target).map_err(|e| e.to_string())?;
@@ -47,26 +47,25 @@ impl Gpu {
             surface.get_default_config(&adapter, w.max(1), h.max(1)).ok_or("the surface cannot be used")?;
         config.format = format;
         config.present_mode = PresentMode::AutoVsync;
-        let gpu = Gpu::new(&adapter, format, assets)?;
+        let gpu = Gpu::new(&adapter, format, pages)?;
         surface.configure(&gpu.device, &config);
         Ok((gpu, Screen { surface, config }))
     }
 
     /// Without a window, for tests.
-    pub fn offscreen(assets: &Assets) -> Result<Gpu, String> {
+    pub fn offscreen(pages: &[Vec<u8>]) -> Result<Gpu, String> {
         let adapter = adapter(&instance(), None)?;
-        Gpu::new(&adapter, TextureFormat::Rgba8Unorm, assets)
+        Gpu::new(&adapter, TextureFormat::Rgba8Unorm, pages)
     }
 
-    fn new(adapter: &Adapter, format: TextureFormat, assets: &Assets) -> Result<Gpu, String> {
+    fn new(adapter: &Adapter, format: TextureFormat, pages: &[Vec<u8>]) -> Result<Gpu, String> {
         let desc = DeviceDescriptor {
             required_limits: Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
             ..Default::default()
         };
         let (device, queue) = pollster::block_on(adapter.request_device(&desc)).map_err(|e| e.to_string())?;
-        let size =
-            Extent3d { width: PAGE as u32, height: PAGE as u32, depth_or_array_layers: assets.pages.len() as u32 };
-        let pages = device.create_texture(&TextureDescriptor {
+        let size = Extent3d { width: PAGE as u32, height: PAGE as u32, depth_or_array_layers: pages.len() as u32 };
+        let texture = device.create_texture(&TextureDescriptor {
             label: Some("pages"),
             size,
             mip_level_count: 1,
@@ -76,9 +75,9 @@ impl Gpu {
             usage: TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST,
             view_formats: &[],
         });
-        for (i, p) in assets.pages.iter().enumerate() {
+        for (i, p) in pages.iter().enumerate() {
             queue.write_texture(
-                TexelCopyTextureInfo { origin: Origin3d { x: 0, y: 0, z: i as u32 }, ..pages.as_image_copy() },
+                TexelCopyTextureInfo { origin: Origin3d { x: 0, y: 0, z: i as u32 }, ..texture.as_image_copy() },
                 p,
                 TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(PAGE as u32 * 4), rows_per_image: None },
                 Extent3d { depth_or_array_layers: 1, ..size },
@@ -122,7 +121,7 @@ impl Gpu {
                 BindGroupEntry { binding: 0, resource: view.as_entire_binding() },
                 BindGroupEntry {
                     binding: 1,
-                    resource: BindingResource::TextureView(&pages.create_view(&TextureViewDescriptor {
+                    resource: BindingResource::TextureView(&texture.create_view(&TextureViewDescriptor {
                         dimension: Some(TextureViewDimension::D2Array),
                         ..Default::default()
                     })),

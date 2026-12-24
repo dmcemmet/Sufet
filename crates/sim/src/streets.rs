@@ -65,8 +65,9 @@ impl World {
             all.rotate_left(first);
         }
         let to = all.first()?.1;
-        let flood = self.map.flood(door, false, |p| self.map.is_way(p));
-        flood.dist(&self.map, self.buildings.get(to)?.door?).filter(|d| *d <= FAR)?;
+        let goal = self.buildings.get(to)?.door?;
+        let flood = self.map.flood_until(door, false, |p| self.map.is_way(p), |p, d| p == goal || d >= FAR);
+        flood.dist(&self.map, goal).filter(|d| *d <= FAR)?;
         Some(to)
     }
 

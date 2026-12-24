@@ -4,7 +4,7 @@ use scene::*;
 #[test]
 fn matches_the_software_renderer() {
     let assets = Assets::load();
-    let mut gpu = match gpu::Gpu::offscreen(&assets) {
+    let mut gpu = match gpu::Gpu::offscreen(&assets.pages) {
         Ok(g) => g,
         Err(e) => {
             // Said aloud, so that a skipped check is not mistaken for a passed one.
@@ -29,7 +29,7 @@ fn matches_the_software_renderer() {
         };
         view.draw(&mut list, &assets);
         Painter::new(&mut list, &assets, 1).text(Style::Title, 20, 20, WHITE, "Tyre");
-        let (a, b) = (raster::render(&assets, &list), gpu.picture(&list));
+        let (a, b) = (raster::render(&assets.pages, &list), gpu.picture(&list));
         // Each overlapping layer may round differently, by one step at most.
         let far = a.chunks(4).zip(b.chunks(4)).filter(|(a, b)| (0..3).any(|k| a[k].abs_diff(b[k]) > 4)).count();
         assert!(far * 2000 < a.len() / 4, "{far} pixels differ at zoom {zoom} on {}", gpu.name);
