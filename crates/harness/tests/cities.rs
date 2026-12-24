@@ -54,6 +54,86 @@ fn carthage_can_win_its_war() {
     win("carthage_war", 16);
 }
 #[test]
+fn the_player_wins_rhodes_in_the_search_for_europa() {
+    win("rhodes", 8);
+}
+#[test]
+fn the_player_wins_thera_in_the_search_for_europa() {
+    win("thera", 8);
+}
+#[test]
+fn the_player_wins_thasos_in_the_search_for_europa() {
+    win("thasos", 14);
+}
+#[test]
+fn the_player_wins_thebes_in_the_search_for_europa() {
+    win("thebes", 14);
+}
+#[test]
+fn the_player_wins_old_tyre_in_the_flight_of_elissa() {
+    win("old_tyre", 18);
+}
+#[test]
+fn the_player_wins_paphos_in_the_flight_of_elissa() {
+    win("paphos", 18);
+}
+#[test]
+fn the_player_wins_utica_in_the_flight_of_elissa() {
+    win("utica", 12);
+}
+#[test]
+fn the_player_wins_byrsa_in_the_flight_of_elissa() {
+    win("byrsa", 16);
+}
+#[test]
+fn the_player_wins_sulky_in_the_islands_of_the_west() {
+    win("sulky", 18);
+}
+#[test]
+fn the_player_wins_motya_in_the_islands_of_the_west() {
+    win("motya", 18);
+}
+#[test]
+fn the_player_wins_ybusim_in_the_islands_of_the_west() {
+    win("ybusim", 18);
+}
+#[test]
+fn the_player_wins_lixus_in_the_islands_of_the_west() {
+    win("lixus", 20);
+}
+#[test]
+fn the_player_wins_akko_in_the_great_kings() {
+    win("akko", 13);
+}
+#[test]
+fn the_player_wins_dor_in_the_great_kings() {
+    win("dor", 16);
+}
+#[test]
+fn the_player_wins_tripolis_in_the_great_kings() {
+    win("tripolis", 13);
+}
+#[test]
+fn the_player_wins_tyre_alexander_in_the_great_kings() {
+    win("tyre_alexander", 20);
+}
+#[test]
+fn the_player_wins_lilybaeum_in_the_wars_with_rome() {
+    win("lilybaeum", 16);
+}
+#[test]
+fn the_player_wins_new_carthage_in_the_wars_with_rome() {
+    win("new_carthage", 20);
+}
+#[test]
+fn the_player_wins_carthage_sufet_in_the_wars_with_rome() {
+    win("carthage_sufet", 20);
+}
+#[test]
+fn the_player_wins_carthage_last_in_the_wars_with_rome() {
+    win("carthage_last", 15);
+}
+#[test]
 fn a_town_thrives_on_every_land() {
     for land in ["coast", "bay", "island", "peninsula", "valley", "archipelago"] {
         for seed in [3, 21] {
@@ -86,7 +166,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "07b28dabbea5a6a8");
+    assert_eq!(format!("{:016x}", s.world.hash()), "76d5d63c91e6f47c");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {

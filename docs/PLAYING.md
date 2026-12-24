@@ -2,7 +2,7 @@
 
 ## Your first street
 
-1. Choose **Begin the voyage**, then Gebal. The panel on the right gives one
+1. Choose **Campaigns**, then *The Long Voyage*, then Gebal. The panel on the right gives one
    piece of advice at a time.
 2. Take the road tool (`R`) and drag from the coast road.
 3. Take house plots (`H`) and drag beside the street. Settlers walk in from the
@@ -13,6 +13,18 @@
 6. Add a watch-post, a mason's yard and a shrine.
 
 **Click anything** to ask how it is and what it needs.
+
+## Six campaigns
+
+All are open from the start. One to five shields say how hard each is. *The Long
+Voyage* teaches the game; the others expect you to know it. In the harder ones
+an army comes in the second or third year and takes no silver:
+
+- Build a barracks before that year. It trains one man at a time, so two
+  companies take most of a year. Archers bring their own bows.
+- An army comes for the counting house or the palace. Robbers take whatever is
+  near. Wait for them by the road, then follow the men who come closest.
+- Lay off companies when nobody is left to fight. They cost silver every month.
 
 ## Controls
 

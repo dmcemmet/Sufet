@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+pub mod campaigns;
 pub mod land;
 pub mod mapgen;
 pub mod missions;
@@ -16,6 +17,7 @@ pub mod survey;
 pub struct Pack {
     pub defs: Defs,
     pub scenarios: Vec<Scenario>,
+    pub voyages: campaigns::Campaigns,
     maps: BTreeMap<String, String>,
     /// What stands when a mission begins, for those that do not begin on empty land.
     towns: BTreeMap<String, String>,
@@ -25,7 +27,7 @@ macro_rules! file {
         include_str!(concat!("../../../data/", $name))
     };
 }
-const FILES: [(&str, &str); 7] = [
+const FILES: [(&str, &str); 8] = [
     ("buildings.ron", file!("buildings.ron")),
     ("houses.ron", file!("houses.ron")),
     ("rules.ron", file!("rules.ron")),
@@ -33,8 +35,9 @@ const FILES: [(&str, &str); 7] = [
     ("ventures.ron", file!("ventures.ron")),
     ("voices.ron", file!("voices.ron")),
     ("scenarios.ron", file!("scenarios.ron")),
+    ("campaigns.ron", file!("campaigns.ron")),
 ];
-const MAPS: [(&str, &str); 11] = [
+const MAPS: [(&str, &str); 31] = [
     ("sarepta", file!("maps/sarepta.txt")),
     ("tyre", file!("maps/tyre.txt")),
     ("gadir", file!("maps/gadir.txt")),
@@ -45,13 +48,41 @@ const MAPS: [(&str, &str); 11] = [
     ("kition", file!("maps/kition.txt")),
     ("carthage", file!("maps/carthage.txt")),
     ("sidon", file!("maps/sidon.txt")),
+    ("rhodes", file!("maps/rhodes.txt")),
+    ("thera", file!("maps/thera.txt")),
+    ("thasos", file!("maps/thasos.txt")),
+    ("thebes", file!("maps/thebes.txt")),
+    ("old_tyre", file!("maps/old_tyre.txt")),
+    ("paphos", file!("maps/paphos.txt")),
+    ("utica", file!("maps/utica.txt")),
+    ("byrsa", file!("maps/byrsa.txt")),
+    ("sulky", file!("maps/sulky.txt")),
+    ("motya", file!("maps/motya.txt")),
+    ("ybusim", file!("maps/ybusim.txt")),
+    ("lixus", file!("maps/lixus.txt")),
+    ("akko", file!("maps/akko.txt")),
+    ("dor", file!("maps/dor.txt")),
+    ("tripolis", file!("maps/tripolis.txt")),
+    ("tyre_alexander", file!("maps/tyre_alexander.txt")),
+    ("lilybaeum", file!("maps/lilybaeum.txt")),
+    ("new_carthage", file!("maps/new_carthage.txt")),
+    ("carthage_sufet", file!("maps/carthage_sufet.txt")),
+    ("carthage_last", file!("maps/carthage_last.txt")),
     ("sandbox", file!("maps/sandbox.txt")),
 ];
-const TOWNS: [(&str, &str); 4] = [
+const TOWNS: [(&str, &str); 12] = [
     ("tyre", file!("towns/tyre.txt")),
     ("tyre_siege", file!("towns/tyre_siege.txt")),
     ("sidon", file!("towns/sidon.txt")),
     ("carthage_war", file!("towns/carthage_war.txt")),
+    ("utica", file!("towns/utica.txt")),
+    ("akko", file!("towns/akko.txt")),
+    ("dor", file!("towns/dor.txt")),
+    ("tripolis", file!("towns/tripolis.txt")),
+    ("tyre_alexander", file!("towns/tyre_alexander.txt")),
+    ("lilybaeum", file!("towns/lilybaeum.txt")),
+    ("carthage_sufet", file!("towns/carthage_sufet.txt")),
+    ("carthage_last", file!("towns/carthage_last.txt")),
 ];
 
 impl Pack {
@@ -67,7 +98,13 @@ impl Pack {
     }
     /// Read a folder with the same files as ours, and a folder `maps` in it.
     pub fn read(dir: &Path) -> Result<Pack, String> {
-        let text = |p: &Path| std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()));
+        let text = |p: &Path| {
+            // Not every game has campaigns.
+            if p.ends_with("campaigns.ron") && !p.exists() {
+                return Ok("(charts: [], campaigns: [])".into());
+            }
+            std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))
+        };
         let all = |folder: PathBuf| {
             let mut found = BTreeMap::new();
             for f in std::fs::read_dir(&folder).map_err(|e| format!("{}: {e}", folder.display()))? {
@@ -102,7 +139,8 @@ impl Pack {
             ventures: part(text, "ventures.ron")?,
             voices: part(text, "voices.ron")?,
         };
-        let pack = Pack { defs, scenarios: part(text, "scenarios.ron")?, maps, towns };
+        let scenarios: Vec<Scenario> = part(text, "scenarios.ron")?;
+        let pack = Pack { defs, scenarios, voyages: part(text, "campaigns.ron")?, maps, towns };
         let mut problems = pack.defs.problems();
         for s in &pack.scenarios {
             problems.extend(pack.map(&s.id).err());
@@ -113,6 +151,7 @@ impl Pack {
                 problems.push(format!("{} knows '{p}', who is nobody", s.id));
             }
         }
+        problems.extend(pack.voyages.problems(|id| pack.scenarios.iter().any(|s| s.id == id)));
         problems.extend(pack.towns.keys().filter_map(|id| pack.start(id, 1).err()));
         if problems.is_empty() { Ok(pack) } else { Err(problems.join("\n")) }
     }
@@ -193,7 +232,7 @@ mod tests {
     /// The committed maps are what the generator draws today.
     #[test]
     fn campaign_maps_are_up_to_date() {
-        for p in crate::places::PLACES {
+        for p in &crate::places::places() {
             // Windows checkouts may change the line ends.
             let kept = std::fs::read_to_string(format!("../../data/maps/{}.txt", p.id)).unwrap().replace('\r', "");
             assert!(kept == crate::land::chart(p), "{} differs: run `cargo run -p xtask -- maps`", p.id);

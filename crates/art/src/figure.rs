@@ -95,6 +95,7 @@ fn kit(kind: &str) -> Kit {
         "libyan" => k(rgb(0xD9B87C), rgb(0x9A4A2A), 0.13, Mantle, None),
         "philistine" => k(rgb(0xB65A34), rgb(0xE8D8B0), 0.2, Kilt, None),
         "persian" => k(rgb(0xD9A03C), rgb(0x4A6FA5), 0.06, Mantle, None),
+        "roman" => k(rgb(0xA83A2C), rgb(0xE8D8B0), 0.2, Tunic, None),
         "helmsman" => k(BLUE, OCHRE, 0.12, Tunic, Some(RED)),
         "sailor" => k(rgb(0xD8C7A0), RED, 0.22, Tunic, None),
         "sailor2" => k(rgb(0x5F93AE), rgb(0xE8D8B0), 0.22, Kilt, Some(rgb(0xE8D8B0))),
@@ -519,7 +520,9 @@ pub fn figure(s: &mut Scene, kind: &str, phase: f32) {
             );
             s.soft(skull.over(0.0066).cut(hz + 0.0215, hz + 0.0305), Garb(mul(c, 0.72), c, -1.0));
         }
-    } else if matches!(k.dress, Kilt | Tunic) && !matches!(kind, "egyptian" | "assyrian" | "greek" | "philistine") {
+    } else if matches!(k.dress, Kilt | Tunic)
+        && !matches!(kind, "egyptian" | "assyrian" | "greek" | "philistine" | "roman")
+    {
         s.soft(skull.over(0.0066).cut(hz + 0.0215, hz + 0.0305), Garb(k.trim, k.trim, -1.0));
     }
     s.at(0.0, [0.0, 0.0, hz * 0.12], 0.88, |s| headgear(s, kind, hz));
@@ -676,8 +679,8 @@ fn burden(s: &mut Scene, kind: &str, a: f32, bob: f32, hz: f32) -> (Option<V>, O
             }
             left = Some([0.04, -0.12, 0.36]);
         }
-        "egyptian" | "assyrian" | "greek" | "libyan" | "philistine" | "persian" => {
-            let tip = if kind == "assyrian" { rgb(0x9A9EA4) } else { rgb(0xC9A050) };
+        "egyptian" | "assyrian" | "greek" | "libyan" | "philistine" | "persian" | "roman" => {
+            let tip = if matches!(kind, "assyrian" | "roman") { rgb(0x9A9EA4) } else { rgb(0xC9A050) };
             s.cap([0.1, 0.1, 0.04], [0.12, 0.1, 0.84], 0.011, Wood(CEDAR, 2));
             s.cone(0.12, 0.1, 0.84, 0.95, 0.024, 0.002, Metal(tip));
             right = Some([0.105, 0.1, 0.4]);
@@ -845,6 +848,17 @@ fn headgear(s: &mut Scene, kind: &str, hz: f32) {
                 );
             }
         }
+        // A bronze bowl with cheek pieces, a knob, and three tall feathers.
+        "roman" => {
+            s.ell([-0.004, 0.0, hz + 0.018], [0.056, 0.053, 0.054], Metal(rgb(0xC89040)));
+            s.cyl(-0.004, 0.0, hz + 0.01, hz + 0.022, 0.06, Metal(rgb(0xB87A34)));
+            for y in [-0.047, 0.047] {
+                s.cap([0.014, y, hz], [0.022, y * 0.9, hz - 0.045], 0.013, Metal(rgb(0xC89040)));
+            }
+            for y in [-0.022, 0.0, 0.022] {
+                s.cap([-0.01, y, hz + 0.065], [-0.016, y * 1.5, hz + 0.19], 0.012, Clay(rgb(0x5A1E22)));
+            }
+        }
         // A soft felt cap that falls forward.
         "persian" => {
             s.ell([-0.008, 0.0, hz + 0.025], [0.054, 0.052, 0.056], Clay(rgb(0xE8D3A2)));
@@ -883,6 +897,12 @@ fn nation_shield(s: &mut Scene, kind: &str) {
                     Clay(WHITE),
                 );
             }
+        }
+        // Long and oval, with a spine down the middle.
+        "roman" => {
+            s.ell([0.06, y, 0.33], [0.105, 0.026, 0.235], Clay(rgb(0x8E2A22)));
+            s.cap([0.06, y - 0.024, 0.14], [0.06, y - 0.024, 0.52], 0.012, Clay(rgb(0xD8C39A)));
+            s.ell([0.06, y - 0.03, 0.33], [0.032, 0.02, 0.05], Metal(rgb(0xB8BCC0)));
         }
         "libyan" => {
             s.ell([0.06, y, 0.33], [0.09, 0.02, 0.1], Clay(rgb(0x8A5A34)));

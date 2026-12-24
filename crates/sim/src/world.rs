@@ -266,7 +266,10 @@ impl City {
             .partners
             .iter()
             .map(|p| {
-                let stance = scenario.stances.iter().find(|s| s.0 == p.id).map_or(p.stance, |s| s.1);
+                // A colony that others founded is a sister, and pays us nothing.
+                let sister = p.colony && scenario.partners.contains(&p.id);
+                let usual = if sister { Stance::Friend } else { p.stance };
+                let stance = scenario.stances.iter().find(|s| s.0 == p.id).map_or(usual, |s| s.1);
                 let regard = if stance == Stance::Rival { 35 } else { 50 };
                 Relation {
                     stance,

@@ -1,4 +1,4 @@
-//! The world chart: the eastern and middle Mediterranean, painted on papyrus.
+//! The world charts: the Great Sea in two overlapping sheets, painted on papyrus.
 //!
 //! No Phoenician map survives. The coasts are true, in degrees of longitude and
 //! latitude; the manner is borrowed from the neighbours who did leave pictures of
@@ -8,9 +8,67 @@
 use crate::brush::*;
 use crate::trace::*;
 
-/// Must match `ui::campaign`.
-const LON: (f32, f32) = (7.5, 37.5);
-const LAT: (f32, f32) = (29.5, 41.5);
+/// One sheet: the degrees it covers, and what swims and sails there. The degrees
+/// must match `data/campaigns.ron`.
+pub struct Sheet {
+    lon: (f32, f32),
+    lat: (f32, f32),
+    /// Place, size, and 1 facing right or -1 facing left.
+    ships: &'static [(f32, f32, f32, f32)],
+    fish: &'static [(f32, f32, f32, f32, u32)],
+    beast: P,
+    sun: P,
+}
+/// From Carthage to the Levant.
+pub const EAST: Sheet = Sheet {
+    lon: (7.5, 37.5),
+    lat: (29.5, 41.5),
+    ships: &[(18.6, 35.6, 1.15, -1.0), (30.0, 33.9, 1.0, -1.0), (12.0, 39.9, 0.9, 1.0)],
+    fish: &[
+        (28.4, 32.2, 1.2, 1.0, OCHRE),
+        (27.0, 32.7, 1.0, 1.0, GOLD),
+        (26.7, 33.9, 0.9, -1.0, 0xC7B07A),
+        (13.0, 34.6, 1.0, 1.0, OCHRE),
+        (11.0, 38.6, 1.1, -1.0, GOLD),
+        (18.6, 38.4, 1.1, 1.0, 0xC7B07A),
+        (20.4, 34.3, 0.9, -1.0, OCHRE),
+        (25.2, 38.75, 0.7, 1.0, GOLD),
+        (31.6, 35.8, 0.8, 1.0, OCHRE),
+    ],
+    beast: (17.4, 33.1),
+    sun: (24.6, 30.68),
+};
+/// From the ocean to Sicily.
+pub const WEST: Sheet = Sheet {
+    lon: (-12.0, 18.0),
+    lat: (30.0, 42.0),
+    ships: &[(5.6, 39.9, 1.15, -1.0), (-10.3, 38.0, 1.0, 1.0), (15.9, 34.3, 1.0, -1.0), (11.5, 40.6, 0.8, 1.0)],
+    fish: &[
+        (6.4, 38.4, 1.1, 1.0, OCHRE),
+        (3.3, 37.7, 0.9, -1.0, GOLD),
+        (-8.2, 36.2, 1.1, -1.0, OCHRE),
+        (-9.6, 36.9, 0.9, 1.0, 0xC7B07A),
+        (-10.6, 40.3, 1.0, 1.0, GOLD),
+        (11.6, 39.2, 1.0, 1.0, 0xC7B07A),
+        (16.6, 36.0, 1.1, -1.0, GOLD),
+        (12.3, 35.4, 0.8, 1.0, OCHRE),
+    ],
+    beast: (-10.0, 33.5),
+    sun: (2.6, 30.95),
+};
+impl Sheet {
+    /// Where a place falls on the sheet.
+    fn at(&self, p: P) -> P {
+        (
+            (p.0 - self.lon.0) / (self.lon.1 - self.lon.0) * W as f32,
+            (self.lat.1 - p.1) / (self.lat.1 - self.lat.0) * H as f32,
+        )
+    }
+    /// And what place lies under a point of it.
+    fn degrees(&self, x: f32, y: f32) -> P {
+        (self.lon.0 + x / W as f32 * (self.lon.1 - self.lon.0), self.lat.1 - y / H as f32 * (self.lat.1 - self.lat.0))
+    }
+}
 
 const LAND: &[&[P]] = &[
     // Italy
@@ -75,6 +133,54 @@ const LAND: &[&[P]] = &[
         (13.3, 38.2),
         (12.7, 38.1),
     ],
+    // Iberia and the Gauls, Mallorca
+    &[
+        (-8.9, 43.5),
+        (-8.85, 42.1),
+        (-8.7, 41.2),
+        (-8.85, 40.2),
+        (-9.4, 39.4),
+        (-9.5, 38.75),
+        (-9.2, 38.42),
+        (-8.75, 38.4),
+        (-8.8, 37.9),
+        (-8.95, 37.02),
+        (-7.9, 37.0),
+        (-7.2, 37.2),
+        (-6.5, 36.95),
+        (-6.35, 36.6),
+        (-6.0, 36.3),
+        (-5.6, 36.12),
+        (-5.3, 36.27),
+        (-4.8, 36.5),
+        (-4.4, 36.72),
+        (-3.5, 36.72),
+        (-2.75, 36.7),
+        (-2.2, 36.73),
+        (-1.9, 37.0),
+        (-1.6, 37.4),
+        (-0.95, 37.58),
+        (-0.7, 37.62),
+        (-0.75, 38.0),
+        (-0.45, 38.35),
+        (0.2, 38.73),
+        (-0.15, 39.0),
+        (-0.3, 39.5),
+        (0.1, 40.1),
+        (0.6, 40.6),
+        (0.9, 41.05),
+        (2.1, 41.3),
+        (3.1, 41.8),
+        (3.2, 42.4),
+        (3.1, 43.1),
+        (4.5, 43.4),
+        (6.2, 43.0),
+        (7.5, 43.8),
+        (9.0, 44.4),
+        (9.0, 46.0),
+        (-9.0, 46.0),
+    ],
+    &[(2.35, 39.6), (3.0, 39.95), (3.45, 39.7), (3.1, 39.3), (2.6, 39.45)],
     // The Balkans and Greece
     &[
         (19.5, 42.5),
@@ -245,7 +351,32 @@ const LAND: &[&[P]] = &[
         (8.8, 37.0),
         (7.9, 36.95),
         (6.5, 37.05),
-        (6.5, 28.0),
+        (5.3, 36.7),
+        (4.0, 36.9),
+        (3.0, 36.8),
+        (2.0, 36.57),
+        (0.9, 36.4),
+        (0.0, 35.85),
+        (-0.7, 35.75),
+        (-1.3, 35.35),
+        (-2.1, 35.1),
+        (-2.95, 35.3),
+        (-3.9, 35.2),
+        (-4.7, 35.25),
+        (-5.3, 35.38),
+        (-5.45, 35.66),
+        (-5.95, 35.6),
+        (-6.15, 35.2),
+        (-6.55, 34.4),
+        (-7.0, 33.9),
+        (-7.7, 33.6),
+        (-8.6, 33.15),
+        (-9.3, 32.4),
+        (-9.8, 31.5),
+        (-9.7, 30.6),
+        (-9.9, 29.8),
+        (-10.3, 29.2),
+        (-11.5, 28.0),
         (39.0, 28.0),
         (39.0, 42.5),
     ],
@@ -270,6 +401,10 @@ const ISLES: &[(f32, f32, f32)] = &[
     (24.6, 40.7, 0.12),
     (35.86, 34.87, 0.05),
     (10.95, 33.8, 0.12),
+    (4.05, 39.95, 0.2),
+    (1.42, 38.98, 0.2),
+    (1.45, 38.68, 0.07),
+    (8.42, 39.02, 0.08),
 ];
 /// Rivers from source to mouth: name for the reader, width at the mouth, course.
 pub const RIVERS: &[(&str, f32, &[P])] = &[
@@ -308,6 +443,15 @@ pub const RIVERS: &[(&str, f32, &[P])] = &[
     ("Peneius", 4.0, &[(21.5, 39.75), (22.0, 39.55), (22.5, 39.7), (23.0, 39.95)]),
     ("Volturnus", 3.5, &[(14.3, 41.5), (14.5, 41.2), (13.7, 41.0)]),
     ("Bagradas", 6.0, &[(7.4, 36.0), (8.2, 36.4), (8.8, 36.35), (9.4, 36.7), (9.9, 36.75), (10.35, 37.15)]),
+    ("Baetis", 7.0, &[(-3.0, 37.95), (-4.2, 38.0), (-4.9, 37.85), (-6.0, 37.45), (-6.2, 36.95), (-6.5, 36.65)]),
+    ("Anas", 5.5, &[(-3.4, 39.15), (-5.0, 39.0), (-6.3, 38.95), (-7.0, 38.85), (-7.55, 37.9), (-7.4, 37.0)]),
+    ("Tagus", 7.0, &[(-2.0, 40.35), (-3.8, 39.95), (-6.0, 39.75), (-7.8, 39.5), (-8.7, 39.0), (-9.35, 38.6)]),
+    ("Iber", 7.0, &[(-2.4, 42.6), (-0.9, 41.65), (0.3, 41.35), (0.45, 40.95), (1.0, 40.6)]),
+    ("Lixus", 4.5, &[(-5.0, 34.75), (-5.5, 34.95), (-5.85, 35.0), (-6.3, 35.22)]),
+    ("Subur", 5.0, &[(-4.6, 34.0), (-5.6, 34.35), (-6.2, 34.2), (-6.8, 34.35)]),
+    ("Muluccha", 5.0, &[(-4.3, 33.1), (-3.3, 34.1), (-2.7, 34.7), (-2.35, 35.3)]),
+    ("Chelif", 4.0, &[(2.8, 35.5), (2.4, 36.05), (1.2, 36.1), (-0.1, 36.1)]),
+    ("Tiber", 4.0, &[(12.4, 43.0), (12.5, 42.3), (12.1, 41.6)]),
 ];
 /// Mountain ranges: a ridge, how many rows of hills deep, and the size of a hill.
 const RANGES: &[(&[P], i32, f32)] = &[
@@ -332,6 +476,14 @@ const RANGES: &[(&[P], i32, f32)] = &[
     (&[(7.6, 35.4), (8.5, 35.6), (9.3, 35.9)], 3, 18.0),
     (&[(21.2, 32.4), (22.2, 32.5)], 1, 14.0),
     (&[(11.0, 32.0), (12.4, 31.8), (13.4, 32.2)], 1, 15.0),
+    (&[(-4.9, 36.95), (-3.3, 37.12), (-2.4, 37.6)], 2, 14.0),
+    (&[(-6.8, 38.15), (-5.4, 38.3), (-3.9, 38.45)], 1, 15.0),
+    (&[(-2.6, 41.4), (-1.7, 40.6), (-1.0, 40.0)], 2, 17.0),
+    (&[(-7.2, 40.35), (-5.4, 40.35), (-4.0, 40.95)], 1, 17.0),
+    (&[(-5.1, 35.35), (-4.4, 34.95), (-3.6, 34.75)], 1, 13.0),
+    (&[(-8.9, 30.9), (-7.4, 31.3), (-5.6, 32.2), (-4.4, 32.8)], 3, 19.0),
+    (&[(3.6, 36.35), (4.8, 36.3), (6.0, 36.45)], 1, 15.0),
+    (&[(-1.4, 33.4), (1.3, 33.9), (3.8, 34.6), (6.2, 35.2)], 2, 17.0),
 ];
 /// Trees: 0 cedar, 1 date palm, 2 olive, 3 papyrus.
 const TREES: &[(u8, f32, f32)] = &[
@@ -374,6 +526,24 @@ const TREES: &[(u8, f32, f32)] = &[
     (3, 30.86, 30.95),
     (3, 31.37, 31.1),
     (3, 31.92, 30.98),
+    (2, -4.9, 37.4),
+    (2, -2.9, 39.2),
+    (2, -7.9, 38.6),
+    (2, -0.2, 41.0),
+    (2, -4.6, 41.4),
+    (2, -7.6, 41.3),
+    (2, -5.9, 34.65),
+    (2, 1.6, 35.4),
+    (0, -4.7, 33.6),
+    (0, 5.1, 35.7),
+    (0, 15.4, 39.2),
+    (1, -7.9, 32.4),
+    (1, -2.4, 32.3),
+    (1, 0.4, 32.2),
+    (1, 5.2, 32.4),
+    (1, 6.3, 33.7),
+    (1, -3.4, 31.2),
+    (1, 10.2, 32.4),
 ];
 
 const PAPYRUS: u32 = 0xE6D2A2;
@@ -417,14 +587,9 @@ fn inland(land: &[Vec<P>], p: P) -> f32 {
     }
     v
 }
-/// Where a place falls on the sheet.
-fn at(p: P) -> P {
-    ((p.0 - LON.0) / (LON.1 - LON.0) * W as f32, (LAT.1 - p.1) / (LAT.1 - LAT.0) * H as f32)
-}
-
 /// A river's course with its bends, which no straight line between points has.
-pub fn course(line: &[P], seed: i32, wild: f32) -> Vec<P> {
-    let on: Vec<P> = line.iter().map(|p| at(*p)).collect();
+pub fn course(sheet: &Sheet, line: &[P], seed: i32, wild: f32) -> Vec<P> {
+    let on: Vec<P> = line.iter().map(|p| sheet.at(*p)).collect();
     let p = curve(&on, 24);
     let n = p.len();
     let mut far = 0.0;
@@ -454,7 +619,7 @@ impl Waters {
     pub fn depth(&self, (x, y): P) -> f32 {
         self.0[(y.max(0.0) as usize).min(H - 1) * W + (x.max(0.0) as usize).min(W - 1)]
     }
-    pub fn drawn() -> Waters {
+    pub fn drawn(sheet: &Sheet) -> Waters {
         let mut all = vec![-REACH; W * H];
         let mut splat = |own: Vec<(P, P, f32, f32)>| {
             let mut near = std::collections::HashMap::new();
@@ -480,7 +645,7 @@ impl Waters {
         for (i, (name, wide, line)) in RIVERS.iter().enumerate() {
             let great = name.starts_with("Nile");
             // The branches of the delta fan out calmly, or they would tangle.
-            let p = course(line, i as i32, if great { 0.3 } else { 1.0 });
+            let p = course(sheet, line, i as i32, if great { 0.3 } else { 1.0 });
             let n = (p.len() - 1) as f32;
             // A river rises as a thread and opens at its mouth.
             let half = |i: usize| {
@@ -491,7 +656,7 @@ impl Waters {
             splat(p.windows(2).enumerate().map(|(i, s)| (s[0], s[1], half(i), half(i + 1))).collect());
         }
         for (p, r) in LAKES {
-            let c = at(*p);
+            let c = sheet.at(*p);
             splat(vec![((c.0, c.1 - r.1 + r.0), (c.0, c.1 + r.1 - r.0), r.0, r.0)]);
         }
         Waters(all)
@@ -739,7 +904,7 @@ fn border(c: &mut Canvas) {
     }
 }
 
-pub fn draw() -> Picture {
+pub fn draw(sheet: &Sheet) -> Picture {
     // Rounded, as a brush would take them.
     let land: Vec<Vec<P>> = LAND
         .iter()
@@ -749,9 +914,9 @@ pub fn draw() -> Picture {
         })
         .collect();
     let step = |a: f32, b: f32, x: f32| ((x - a) / (b - a)).clamp(0.0, 1.0);
-    let waters = Waters::drawn();
+    let waters = Waters::drawn(sheet);
     let mut c = Canvas::new(W, H, |x, y| {
-        let p = (LON.0 + x / W as f32 * (LON.1 - LON.0), LAT.1 - y / H as f32 * (LAT.1 - LAT.0));
+        let p = sheet.degrees(x, y);
         // The sheet: strips laid across strips, worn and stained.
         let strips = noise([x * 0.9, y * 0.012, 5.0]) + noise([x * 0.012, y * 0.9, 6.0]) - 1.0;
         let sheets = ((x / 250.0).fract() < 0.008) as i32 as f32;
@@ -762,7 +927,7 @@ pub fn draw() -> Picture {
         let tremble = (fbm([p.0 * 4.0, p.1 * 4.0, 1.0]) - 0.5) * 0.13;
         let shore = inland(&land, p) + tremble + (noise([p.0 * 9.0, p.1 * 9.0, 2.0]) - 0.5) * 0.07;
         // Rivers are cut out of the land, so that bank and coast are one line.
-        let river = waters.depth((x, y)) * (LAT.1 - LAT.0) / H as f32;
+        let river = waters.depth((x, y)) * (sheet.lat.1 - sheet.lat.0) / H as f32;
         let d = -swell(-shore, river, 0.09);
         let uneven = fbm([x * 0.012, y * 0.02, 3.0]);
         let mut col = paper;
@@ -806,7 +971,7 @@ pub fn draw() -> Picture {
 
     let tints = [0xB9764C, 0xC99261, 0xA88A5C, 0xBB6B52];
     for (n, (ridge, rows, size)) in RANGES.iter().enumerate() {
-        let line = curve(&ridge.iter().map(|p| at(*p)).collect::<Vec<_>>(), 12);
+        let line = curve(&ridge.iter().map(|p| sheet.at(*p)).collect::<Vec<_>>(), 12);
         // Even steps along the ridge, then from the back to the front.
         let mut hills: Vec<P> = vec![];
         let mut next = 0.0;
@@ -829,27 +994,17 @@ pub fn draw() -> Picture {
     let mut trees = TREES.to_vec();
     trees.sort_by(|a, b| b.2.total_cmp(&a.2));
     for (kind, x, y) in trees {
-        tree(&mut c, kind, at((x, y)));
+        tree(&mut c, kind, sheet.at((x, y)));
     }
 
-    ship(&mut c, at((18.6, 35.6)), 1.15, -1.0);
-    ship(&mut c, at((30.0, 33.9)), 1.0, -1.0);
-    ship(&mut c, at((12.0, 39.9)), 0.9, 1.0);
-    hippocamp(&mut c, at((17.4, 33.1)), 1.35);
-    for (x, y, k, s, tint) in [
-        (28.4, 32.2, 1.2, 1.0, OCHRE),
-        (27.0, 32.7, 1.0, 1.0, GOLD),
-        (26.7, 33.9, 0.9, -1.0, 0xC7B07A),
-        (13.0, 34.6, 1.0, 1.0, OCHRE),
-        (11.0, 38.6, 1.1, -1.0, GOLD),
-        (18.6, 38.4, 1.1, 1.0, 0xC7B07A),
-        (20.4, 34.3, 0.9, -1.0, OCHRE),
-        (25.2, 38.75, 0.7, 1.0, GOLD),
-        (31.6, 35.8, 0.8, 1.0, OCHRE),
-    ] {
-        fish(&mut c, at((x, y)), k, s, hex(tint));
+    for (x, y, k, s) in sheet.ships {
+        ship(&mut c, sheet.at((*x, *y)), *k, *s);
     }
-    winged_sun(&mut c, at((24.6, 30.68)), 0.85);
+    hippocamp(&mut c, sheet.at(sheet.beast), 1.35);
+    for (x, y, k, s, tint) in sheet.fish {
+        fish(&mut c, sheet.at((*x, *y)), *k, *s, hex(*tint));
+    }
+    winged_sun(&mut c, sheet.at(sheet.sun), 0.85);
 
     border(&mut c);
     // Years of hands: darker towards the edges, and lighter where it was folded.

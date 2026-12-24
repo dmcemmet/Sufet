@@ -488,7 +488,7 @@ impl Steward {
     }
 
     /// Ships found colonies and look for wonders; the rest carry cargo.
-    fn voyages(&mut self, s: &mut Session) {
+    pub(super) fn voyages(&mut self, s: &mut Session) {
         let mut waiting = false;
         for i in (0..s.defs.ventures.len()).filter(|i| s.world.can_venture(&s.defs, *i)).collect::<Vec<_>>() {
             let v = &s.defs.ventures[i];
@@ -543,7 +543,17 @@ impl Steward {
             return;
         }
         let own: Vec<Company> = s.world.city.companies.iter().filter(|c| c.guests.is_none()).cloned().collect();
-        if s.world.city.money > 1500 && own.len() < MOST {
+        let least = if Self::arming(s) { 350 } else { 1500 };
+        // Peace: men with nothing left to guard against cost more than they earn.
+        let quiet = self.manner == Manner::Careful
+            && !s.world.scenario.lively
+            && s.world.city.threats.is_empty()
+            && s.world.scenario.raids.iter().all(|r| r.year < s.world.date().year);
+        if quiet && own.len() > 1 && Self::saving(s) {
+            self.give(s, Command::Disband { company: own[0].id });
+            return;
+        }
+        if s.world.city.money > least && own.len() < MOST {
             let troop = if own.len() % 2 == 1 { Troop::Spearmen } else { Troop::Archers };
             let _ = self.give(s, Command::Raise { troop }) || self.give(s, Command::Raise { troop: Troop::Archers });
         } else if s.world.city.threats.is_empty()
@@ -576,18 +586,22 @@ impl Steward {
         let w = &s.world;
         let foes: Vec<Pos> =
             w.walkers.iter().filter(|(_, x)| x.kind == WalkerKind::Raider).map(|(_, x)| x.tile).collect();
-        let stood = w.city.companies.iter().find_map(|c| c.post).unwrap_or(self.middle());
-        let from = foes.into_iter().min_by_key(|p| (p.dist(stood), *p)).unwrap_or(w.map.land_entry);
+        // An army comes for the seat of government, robbers for whatever is near.
+        let seat = |d: &BuildingDef| matches!(d.kind, Kind::Tax { .. } | Kind::Monument { boon: Boon::Rule(_), .. });
         let prey =
             |d: &BuildingDef| !matches!(d.kind, Kind::Decor | Kind::Wall | Kind::Well { .. } | Kind::Shrine { .. });
-        let first = w
-            .buildings
-            .iter()
-            .filter(|(_, b)| prey(s.defs.b(b.def)))
-            .min_by_key(|(id, b)| (dist_to_rect(from, b.at, b.size), *id));
-        let Some((_, b)) = first else { return };
-        let near = area(&w.map, b.at, b.size, 2).filter(|p| w.map.is_open(*p));
-        let Some(post) = near.min_by_key(|p| (p.dist(from), *p)) else { return };
+        let palace = w.buildings.iter().find(|(_, b)| seat(s.defs.b(b.def))).map_or(self.middle(), |(_, b)| b.at);
+        // Ashore, whoever is closest to it is met; before that, the men wait at the
+        // first thing on the way from the landing.
+        let next = w.city.threats.iter().min_by_key(|t| t.due).map(|t| w.arrival(&s.defs, t.raid));
+        let post = foes.iter().copied().min_by_key(|p| (p.dist(palace), *p)).or_else(|| {
+            let from = next.unwrap_or(w.map.land_entry);
+            let all = w.buildings.iter().filter(|(_, b)| prey(s.defs.b(b.def)));
+            let (_, b) = all.min_by_key(|(id, b)| (dist_to_rect(from, b.at, b.size), *id))?;
+            let near = area(&w.map, b.at, b.size, 2).filter(|p| w.map.is_open(*p));
+            near.min_by_key(|p| (p.dist(from), *p))
+        });
+        let Some(post) = post else { return };
         for c in w.city.companies.clone() {
             if !c.away && !c.broken && c.men > 0 && c.post.is_none_or(|p| p.dist(post) > 4) {
                 self.give(s, Command::Muster { company: c.id, at: Some(post) });

@@ -689,6 +689,15 @@ impl World {
         true
     }
 
+    /// Whether this nation's armies come to us in ships.
+    pub(crate) fn lands(&self, p: &Partner) -> bool {
+        p.sea && !p.ashore.contains(&self.scenario.id)
+    }
+    /// Where the men of a raid will set foot on our ground.
+    pub fn arrival(&self, defs: &Defs, raid: u16) -> Pos {
+        let ships = self.foe_of(defs, raid).is_some_and(|i| self.lands(&defs.partners[i]));
+        self.beach().filter(|_| ships).map_or(self.map.land_entry, |b| b.0)
+    }
     /// The nearest beach to the open sea: where to land, and the water before it.
     fn beach(&self) -> Option<(Pos, Pos)> {
         let sea = self.map.flood(self.map.sea_entry, true, |p| self.map.is_sailable(p));

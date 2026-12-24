@@ -398,6 +398,102 @@ fn nations() -> Vec<(&'static str, Picture)> {
                 }
             }),
         ),
+        // A gate of huge stones, with the triangle above its lintel.
+        (
+            "nation/mycenae",
+            mark(&|c| {
+                part(c, &[(3.0, 57.0), (7.0, 24.0), (28.0, 18.0), (28.0, 57.0)], 0xB9A684);
+                part(c, &[(77.0, 57.0), (73.0, 24.0), (52.0, 18.0), (52.0, 57.0)], 0xB9A684);
+                for (x0, x1) in [(6.0, 27.0), (53.0, 74.0)] {
+                    for (i, y) in [27.0, 36.0, 46.0].into_iter().enumerate() {
+                        c.line(&[(x0, y), (x1, y - 1.0)], 1.2, hex(0x6A5F52));
+                        let x = x0 + 7.0 + i as f32 * 4.0;
+                        c.line(&[(x, y), (x + 0.5, y + 9.0)], 1.2, hex(0x6A5F52));
+                    }
+                }
+                part(c, &[(27.0, 24.0), (40.0, 6.0), (53.0, 24.0)], 0xD8C39A);
+                slab(c, 38.4, 11.0, 41.6, 24.0, RED);
+                for s in [-1.0, 1.0] {
+                    c.line(
+                        &curve(&[(40.0 + s * 9.0, 23.0), (40.0 + s * 5.0, 17.0), (40.0 + s * 4.0, 11.0)], 4),
+                        3.4,
+                        ink,
+                    );
+                }
+                slab(c, 24.0, 24.0, 56.0, 30.0, 0xCDB68C);
+                c.fill(&[(31.0, 57.0), (32.5, 30.0), (47.5, 30.0), (49.0, 57.0)], ink, 1.0);
+            }),
+        ),
+        // Round houses with roofs of straw, behind a fence of stakes.
+        (
+            "nation/hillfort",
+            mark(&|c| {
+                part(c, &[(2.0, 57.0), (18.0, 38.0), (62.0, 38.0), (78.0, 57.0)], 0x9CA065);
+                for (x, y, w) in [(56.0, 40.0, 13.0), (23.0, 41.0, 13.0), (40.0, 46.0, 16.0)] {
+                    slab(c, x - w * 0.72, y - 10.0, x + w * 0.72, y, 0xD9C09A);
+                    part(c, &[(x - w, y - 9.0), (x, y - 9.0 - w * 1.5), (x + w, y - 9.0)], 0xB8923E);
+                    c.line(&[(x, y - 8.0 - w * 1.5), (x - w * 0.4, y - 10.0)], 1.1, hex(0x7A5A24));
+                    c.line(&[(x, y - 8.0 - w * 1.5), (x + w * 0.4, y - 10.0)], 1.1, hex(0x7A5A24));
+                    gate(c, x, y, 2.6, 7.5);
+                }
+                for i in 0..15 {
+                    let x = 8.0 + i as f32 * 4.6;
+                    part(c, &[(x - 1.8, 57.0), (x - 1.8, 48.0), (x, 45.0), (x + 1.8, 48.0), (x + 1.8, 57.0)], 0x9A6536);
+                }
+            }),
+        ),
+        // The sun of its kings on a round shield, before long pikes.
+        (
+            "nation/macedon",
+            mark(&|c| {
+                for i in 0..5 {
+                    let x = 16.0 + i as f32 * 12.0;
+                    c.line(&[(x, 56.0), (x + (x - 40.0) * 0.18, 5.0)], 2.6, hex(0x6E4A2C));
+                    part(
+                        c,
+                        &[
+                            (x + (x - 40.0) * 0.18 - 2.4, 9.0),
+                            (x + (x - 40.0) * 0.19, 1.5),
+                            (x + (x - 40.0) * 0.18 + 2.4, 9.0),
+                        ],
+                        0xC9CDD0,
+                    );
+                }
+                c.shape(&ellipse((40.0, 36.0), (21.0, 21.0), 32), hex(LAPIS), ink, 2.4);
+                for i in 0..12 {
+                    let a = i as f32 * std::f32::consts::PI / 6.0;
+                    let (u, v) = (a.sin(), -a.cos());
+                    c.fill(
+                        &[
+                            (40.0 + v * 2.6, 36.0 - u * 2.6),
+                            (40.0 + u * 17.5, 36.0 + v * 17.5),
+                            (40.0 - v * 2.6, 36.0 + u * 2.6),
+                        ],
+                        hex(0xF0C860),
+                        1.0,
+                    );
+                }
+                c.shape(&ellipse((40.0, 36.0), (5.4, 5.4), 16), hex(0xF0C860), ink, 1.4);
+            }),
+        ),
+        // A tiled temple on a high platform, and an eagle on a pole.
+        (
+            "nation/rome",
+            mark(&|c| {
+                slab(c, 4.0, 44.0, 58.0, 57.0, 0xCDB68C);
+                part(c, &[(22.0, 57.0), (25.0, 44.0), (37.0, 44.0), (40.0, 57.0)], IVORY);
+                slab(c, 9.0, 24.0, 53.0, 44.0, 0x9A5A3A);
+                for i in 0..4 {
+                    let x = 12.5 + i as f32 * 12.3;
+                    slab(c, x - 2.4, 25.0, x + 2.4, 44.0, IVORY);
+                }
+                part(c, &[(2.0, 25.0), (31.0, 8.0), (60.0, 25.0)], 0xC0623A);
+                part(c, &[(12.0, 23.4), (31.0, 12.6), (50.0, 23.4)], 0xE8D2A0);
+                c.line(&[(68.0, 57.0), (68.0, 14.0)], 3.0, ink);
+                slab(c, 63.0, 21.0, 73.0, 30.0, RED);
+                part(c, &[(68.0, 17.0), (60.0, 11.0), (58.0, 3.5), (68.0, 9.5), (78.0, 3.5), (76.0, 11.0)], 0xF0C860);
+            }),
+        ),
         // Harbour towers with a ship between them.
         (
             "nation/phoenicia",
@@ -513,6 +609,14 @@ fn nations() -> Vec<(&'static str, Picture)> {
             cut_out(16, 18, |c| {
                 part(c, &ellipse((8.0, 9.0), (6.0, 6.0), 16), 0xD8DCE0);
                 c.line(&ellipse((8.0, 9.0), (3.0, 3.0), 12), 1.0, hex(0x7A8088));
+            }),
+        ),
+        (
+            "pip/hollow",
+            cut_out(16, 18, |c| {
+                let rim = [(2.0, 3.0), (14.0, 3.0), (13.5, 10.0), (8.0, 16.0), (2.5, 10.0), (2.0, 3.0)];
+                c.fill(&rim, hex(0xB79C6A), 0.35);
+                c.line(&rim, 1.2, hex(0x8E7650));
             }),
         ),
         (

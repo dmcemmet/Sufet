@@ -57,7 +57,7 @@ fn main() {
             }
         }
         "nations" => {
-            for k in ["egyptian", "assyrian", "greek", "libyan", "philistine", "persian"] {
+            for k in ["egyptian", "assyrian", "greek", "libyan", "philistine", "persian", "roman"] {
                 for d in 0..8 {
                     one(&|s| art::figure::person(s, k, d, d as f32 / 8.0));
                 }

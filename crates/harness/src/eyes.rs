@@ -161,6 +161,7 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
     g.draw();
     let screen = match g.screen {
         Screen::Menu => "menu",
+        Screen::Voyages => "voyages",
         Screen::Chart => "chart",
         Screen::Free => "free",
         Screen::Briefing => "briefing",

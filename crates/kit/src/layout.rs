@@ -463,10 +463,13 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
                 let (n, w) = self.cells(&pen.p, q.w);
                 let mut y = q.y;
                 for line in v.chunks(n) {
+                    // Cards side by side are equally high.
+                    let high = line.iter().map(|c| c.high(&pen.p, w)).max().unwrap_or(0);
                     for (i, c) in line.iter().enumerate() {
-                        c.put_in(pen, rect(q.x + i as i32 * (w + self.gap), y, w, c.high(&pen.p, w)), false);
+                        let h = if c.face.is_some() { high } else { c.high(&pen.p, w) };
+                        c.put_in(pen, rect(q.x + i as i32 * (w + self.gap), y, w, h), false);
                     }
-                    y += line.iter().map(|c| c.high(&pen.p, w)).max().unwrap_or(0) + self.gap.min(8);
+                    y += high + self.gap.min(8);
                 }
             }
             Kind::Table(rows, striped) => {

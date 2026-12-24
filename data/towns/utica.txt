@@ -1,0 +1,169 @@
+road 70 39 19
+road 70 40 1
+road 79 40 1
+road 88 40 1
+road 30 41 8
+road 70 41 1
+road 79 41 1
+road 88 41 1
+road 37 42 1
+road 70 42 1
+road 79 42 1
+road 88 42 1
+road 37 43 1
+road 70 43 1
+road 79 43 1
+road 88 43 1
+road 37 44 1
+road 70 44 19
+road 37 45 1
+road 70 45 1
+road 79 45 1
+road 88 45 1
+road 37 46 1
+road 70 46 1
+road 79 46 1
+road 88 46 1
+road 37 47 1
+road 70 47 1
+road 79 47 1
+road 88 47 1
+road 37 48 1
+road 70 48 1
+road 79 48 1
+road 88 48 1
+road 37 49 1
+road 70 49 19
+road 37 50 1
+road 70 50 1
+road 79 50 1
+road 88 50 1
+road 37 51 16
+road 70 51 1
+road 79 51 1
+road 88 51 1
+road 52 52 1
+road 70 52 1
+road 79 52 1
+road 88 52 1
+road 52 53 1
+road 70 53 1
+road 79 53 1
+road 88 53 1
+road 52 54 1
+road 70 54 19
+road 52 55 1
+road 70 55 1
+road 52 56 1
+road 70 56 1
+road 52 57 1
+road 70 57 1
+road 52 58 1
+road 70 58 1
+road 52 59 1
+road 70 59 1
+road 52 60 1
+road 70 60 1
+road 52 61 1
+road 68 61 3
+road 52 62 1
+road 69 62 1
+road 52 63 1
+road 69 63 1
+road 52 64 1
+road 67 64 3
+road 52 65 1
+road 67 65 1
+road 52 66 1
+road 67 66 1
+road 52 67 1
+road 63 67 1
+road 67 67 1
+road 52 68 1
+road 63 68 7
+road 52 69 1
+road 52 70 1
+road 52 71 1
+road 52 72 1
+road 52 73 1
+road 52 74 1
+road 52 75 1
+road 52 76 1
+road 52 77 1
+road 52 78 1
+road 52 79 1
+road 52 80 1
+road 52 81 1
+road 50 82 3
+road 50 83 1
+road 50 84 1
+road 50 85 1
+road 50 86 1
+road 50 87 1
+road 50 88 1
+road 50 89 1
+road 50 90 1
+road 50 91 1
+house 71 50 tier=3 people=16 fish=20 barley=16 cheese=20
+house 71 52 tier=3 people=16 fish=19 barley=16 cheese=19
+well 67 46
+well 71 48
+house 73 50 tier=3 people=16 fish=20 cheese=19
+house 75 50 tier=3 people=16 fish=20 cheese=19
+house 75 52 tier=3 people=16 fish=19 barley=16 cheese=18
+fishing_quay 67 62
+granary 89 47 fish=1880
+bazaar 89 50 fish=644 barley=208 cheese=173 pottery=400
+watchpost 69 50
+house 77 50 tier=3 people=16 fish=26 barley=16 cheese=24
+mason 69 49
+well 73 46
+fishing_quay 65 64
+house 77 52 tier=3 people=16 fish=27 barley=16 cheese=24
+house 80 50 tier=3 people=16 fish=27 barley=16 cheese=24
+well 73 48
+well 76 46
+house 80 52 tier=3 people=16 fish=27 barley=16 cheese=24
+mason 67 61
+well 76 48
+house 82 50 tier=3 people=16 fish=26 barley=16 cheese=24
+house 84 50 tier=3 people=16 fish=26 barley=16 cheese=24
+well 78 46
+well 80 46
+storehouse 65 69 clay=500 pottery=500
+clay_pit 68 69 clay=212
+watchpost 68 60
+house 84 52 tier=3 people=16 fish=24 cheese=23
+house 86 50 tier=3 people=16 fish=27 barley=16 cheese=24
+well 80 48
+well 82 46
+goat_fold 70 68 cheese=91
+watchpost 89 52
+house 86 52 tier=3 people=16 fish=27 cheese=24
+garden 89 53
+garden 90 52
+garden 90 53
+garden 89 54
+garden 90 54
+garden 84 48
+well 82 48
+house 71 45 tier=3 people=16 fish=21 cheese=20
+house 77 47 tier=3 people=16 fish=26 barley=16 cheese=24
+house 84 45 tier=3 people=16 fish=24 cheese=23
+house 86 45 tier=3 people=16 fish=24 cheese=24
+potter 63 69 clay=294 pottery=6
+house 86 47 tier=3 people=16 fish=27 barley=16 cheese=24
+barley_farm 60 68 barley=150
+house 71 40 tier=3 people=16 fish=16 cheese=16
+house 71 42 tier=3 people=16 fish=21 cheese=20
+well 67 39
+counting_house 89 38
+house 73 40 tier=2 people=12
+house 75 40 tier=2 people=12
+well 78 38
+dock 61 64
+house 75 42 tier=3 people=12 fish=10 cheese=10
+house 77 40 tier=2 people=8 fish=11 cheese=10
+potter 64 66 clay=294 pottery=6
+house 77 42 tier=1 people=0
+house 80 40 tier=1 people=0

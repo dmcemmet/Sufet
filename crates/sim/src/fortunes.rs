@@ -178,7 +178,7 @@ impl World {
                 let p = &defs.partners[i];
                 let near = t.due.saturating_sub(self.tick) < 2 * MONTH;
                 let men = self.scenario.raids[t.raid as usize].men;
-                (near && men >= SIEGE && (p.sea || p.fleet)).then_some((i as u8, t.due, men))
+                (near && men >= SIEGE && (self.lands(p) || p.fleet)).then_some((i as u8, t.due, men))
             });
             if let Some((nation, due, men)) = siege.filter(|_| !self.storm()) {
                 let until = due + 8 * TICKS_PER_DAY;

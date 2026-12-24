@@ -1,0 +1,371 @@
+// The places of the campaigns, after the real ones. Each is drawn by hand as a
+// chart with north at the top, in tiles: the shore as outlines laid over each other
+// in order, and circles (east, south, radius) where there are hills, fields and
+// woods. Springs are where streams rise. The generator does the rest, so that they
+// look like all other land: `cargo run --release -p xtask -- maps`. `turn` counts
+// quarter turns to the right on the screen; unturned, north is to the upper right.
+// `road` is where it enters and where it goes, `ores` what is found: c, i, s.
+// docs/CAMPAIGN.md says what is known of each place and what was changed to make
+// it playable.
+[
+    // The headland of Gebal between its two coves, and Lebanon close behind.
+    (id: "byblos", size: 80, seed: 31, turn: 0, island: false, ores: "", road: ((48, 0), (46, 79)),
+     nature: (rock: 0.14, damp: 0.13, fields: 0.12, woods: 0.26, beach: 1.3),
+     shore: [
+        Land([(29, -9), (90, -9), (90, 90), (23, 90), (24, 74), (30, 62), (25, 54), (14, 52), (10, 44), (12, 35), (21, 31), (30, 27), (31, 20), (24, 14)]),
+     ],
+     hills: [(76, 12, 15), (78, 36, 12), (79, 64, 15), (62, 76, 7)],
+     springs: [(22, 42), (56, 28), (60, 58)],
+     fields: [(44, 14, 9), (44, 62, 11)],
+     woods: [(66, 26, 14), (68, 52, 14)]),
+    (id: "tyre", size: 96, seed: 12, turn: 1, island: true, ores: "", road: ((53, 46), (41, 46)),
+     nature: (rock: 0.06, damp: 0.15, fields: 0.2, woods: 0.08, beach: 1.2),
+     shore: [
+        Land([(14, 22), (22, 14), (36, 12), (50, 18), (55, 34), (55, 54), (52, 70), (44, 80), (30, 82), (19, 76), (12, 60), (10, 40)]),
+        Water([(47, 6), (62, 12), (62, 27), (50, 31), (41, 29), (37, 22), (45, 17)]),
+        Water([(40, 92), (60, 88), (60, 72), (50, 68), (41, 67), (37, 73), (43, 78)]),
+        Land([(74, -9), (110, -9), (110, 110), (78, 110), (72, 84), (74, 60), (70, 40), (76, 18)]),
+     ],
+     hills: [(18, 44, 5), (94, 20, 10), (95, 80, 9)],
+     springs: [(28, 38), (36, 58), (84, 72)],
+     fields: [(26, 64, 8), (84, 50, 14)],
+     woods: [(92, 32, 9), (22, 28, 6)]),
+    // An oblong rock two miles out. Its double harbour looks to the mainland.
+    (id: "arwad", size: 72, seed: 23, turn: 1, island: true, ores: "", road: ((56, 35), (42, 35)),
+     nature: (rock: 0.09, damp: 0.09, fields: 0.15, woods: 0.08, beach: 1),
+     shore: [
+        Land([(26, 9), (38, 7), (49, 14), (56, 27), (57, 44), (51, 57), (40, 65), (27, 63), (17, 52), (13, 36), (17, 20)]),
+        Water([(70, 21), (54, 22), (48, 27), (50, 32), (70, 33)]),
+        Water([(70, 37), (52, 37), (48, 42), (53, 47), (70, 48)]),
+     ],
+     hills: [(20, 34, 6), (30, 14, 4)],
+     springs: [(34, 34)],
+     fields: [(34, 52, 8), (30, 24, 6)],
+     woods: [(24, 48, 6)]),
+    // Larnaca bay: a lagoon behind a spit of pebbles, and the salt lake.
+    (id: "kition", size: 88, seed: 47, turn: 0, island: false, ores: "cc", road: ((0, 48), (58, 0)),
+     nature: (rock: 0.11, damp: 0.13, fields: 0.24, woods: 0.12, beach: 1.8),
+     shore: [
+        Land([(-9, -9), (78, -9), (70, 8), (63, 24), (62, 44), (58, 58), (59, 74), (66, 97), (-9, 97)]),
+        Water([(70, 23), (58, 24), (49, 29), (45, 36), (50, 41), (56, 38), (58, 31), (70, 30)]),
+        Water([(28, 66), (38, 63), (45, 69), (44, 79), (34, 83), (26, 76)]),
+     ],
+     hills: [(6, 10, 14), (8, 36, 9), (30, 6, 7)],
+     springs: [(20, 22), (36, 46)],
+     fields: [(28, 34, 14), (52, 14, 9), (14, 58, 9)],
+     woods: [(16, 12, 12)]),
+    // The bay of Cadiz: small Erytheia, long Kotinoussa, a channel between them.
+    (id: "gadir", size: 104, seed: 9, turn: 0, island: true, ores: "s", road: ((57, 48), (44, 50)),
+     nature: (rock: 0.05, damp: 0.15, fields: 0.2, woods: 0.11, beach: 2.4),
+     shore: [
+        Land([(16, 14), (28, 7), (44, 9), (50, 19), (42, 28), (26, 30), (15, 24)]),
+        Land([(10, 37), (28, 38), (46, 36), (56, 44), (62, 58), (70, 72), (84, 88), (92, 104), (70, 104), (56, 90), (40, 76), (26, 62), (13, 47)]),
+        Land([(80, -9), (120, -9), (120, 110), (106, 98), (96, 82), (86, 70), (88, 50), (76, 34), (74, 16)]),
+     ],
+     hills: [(100, 14, 13), (22, 46, 4), (101, 60, 9)],
+     springs: [(38, 50), (52, 66), (32, 18), (94, 40)],
+     fields: [(46, 72, 10), (62, 80, 9), (90, 30, 10)],
+     woods: [(70, 88, 10), (28, 56, 7), (96, 46, 8)]),
+    (id: "carthage", size: 96, seed: 62, turn: 0, island: false, ores: "i", road: ((0, 50), (72, 54)),
+     nature: (rock: 0.09, damp: 0.13, fields: 0.21, woods: 0.13, beach: 1.6),
+     shore: [
+        Land([(-9, 34), (18, 33), (34, 25), (42, 12), (54, 6), (68, 8), (80, 15), (87, 24), (82, 34), (79, 48), (75, 62), (70, 74), (66, 90), (61, 90), (62, 76), (54, 68), (38, 66), (18, 62), (-9, 66)]),
+     ],
+     hills: [(66, 46, 5), (79, 21, 8), (54, 15, 7), (8, 40, 6)],
+     springs: [(48, 40), (62, 26), (26, 48)],
+     fields: [(44, 28, 9), (30, 50, 13), (66, 32, 8)],
+     woods: [(12, 56, 9), (58, 18, 9)]),
+    // Five hundred years later the same ground, the woods cut and the fields spread.
+    (id: "carthage_war", size: 96, seed: 62, turn: 0, island: false, ores: "i", road: ((0, 50), (72, 54)),
+     nature: (rock: 0.09, damp: 0.13, fields: 0.32, woods: 0.05, beach: 1.6),
+     shore: [
+        Land([(-9, 34), (18, 33), (34, 25), (42, 12), (54, 6), (68, 8), (80, 15), (87, 24), (82, 34), (79, 48), (75, 62), (70, 74), (66, 90), (61, 90), (62, 76), (54, 68), (38, 66), (18, 62), (-9, 66)]),
+     ],
+     hills: [(66, 46, 5), (79, 21, 8), (54, 15, 7), (8, 40, 6)],
+     springs: [(48, 40), (62, 26), (26, 48)],
+     fields: [(44, 28, 9), (30, 50, 13), (66, 32, 8)],
+     woods: [(12, 56, 9), (58, 18, 9)]),
+    (id: "tyre_siege", size: 96, seed: 12, turn: 1, island: true, ores: "i", road: ((53, 46), (41, 46)),
+     nature: (rock: 0.06, damp: 0.15, fields: 0.2, woods: 0.08, beach: 1.2),
+     shore: [
+        Land([(14, 22), (22, 14), (36, 12), (50, 18), (55, 34), (55, 54), (52, 70), (44, 80), (30, 82), (19, 76), (12, 60), (10, 40)]),
+        Water([(47, 6), (62, 12), (62, 27), (50, 31), (41, 29), (37, 22), (45, 17)]),
+        Water([(40, 92), (60, 88), (60, 72), (50, 68), (41, 67), (37, 73), (43, 78)]),
+        Land([(74, -9), (110, -9), (110, 110), (78, 110), (72, 84), (74, 60), (70, 40), (76, 18)]),
+     ],
+     hills: [(18, 44, 5), (94, 20, 10), (95, 80, 9)],
+     springs: [(28, 38), (36, 58), (84, 72)],
+     fields: [(26, 64, 8), (84, 50, 14)],
+     woods: [(92, 32, 9), (22, 28, 6)]),
+    // The headland of Sidon, the reef that shelters its north harbour, the round
+    // bay to the south, and the river of Eshmun.
+    (id: "sidon", size: 88, seed: 78, turn: 1, island: false, ores: "i", road: ((52, 87), (52, 20)),
+     nature: (rock: 0.1, damp: 0.13, fields: 0.2, woods: 0.17, beach: 1.5),
+     shore: [
+        Land([(40, -9), (99, -9), (99, 99), (30, 99), (32, 80), (37, 72), (36, 64), (28, 59), (18, 57), (15, 48), (20, 41), (30, 37), (34, 28), (36, 14)]),
+        Water([(28, 8), (60, 9), (90, 6), (90, 9), (60, 12.5), (28, 14)]),
+        Land([(19, 36), (17, 33), (21, 25), (25, 23), (25, 27), (22, 34)]),
+     ],
+     hills: [(82, 30, 13), (84, 62, 12), (66, 80, 7)],
+     springs: [(62, 22), (44, 52), (66, 56)],
+     fields: [(48, 34, 10), (54, 68, 11)],
+     woods: [(70, 40, 11), (74, 70, 10)]),
+    // The northern cape of Rhodes, the little harbours on its eastern side, and the
+    // flat hill of Ialysos.
+    (id: "rhodes", size: 80, seed: 101, turn: 0, island: false, ores: "", road: ((40, 79), (44, 34)),
+     nature: (rock: 0.1, damp: 0.13, fields: 0.2, woods: 0.2, beach: 1.5),
+     shore: [
+        Land([(48, 7), (54, 16), (58, 28), (60, 44), (66, 60), (72, 76), (74, 90), (-9, 90), (-9, 50), (4, 46), (14, 40), (24, 32), (33, 22), (40, 12)]),
+        Water([(72, 20), (57, 21), (51, 25), (56, 30), (72, 31)]),
+     ],
+     hills: [(24, 58, 10), (60, 78, 9), (4, 82, 10)],
+     springs: [(30, 58), (46, 40)],
+     fields: [(34, 42, 12), (52, 58, 10)],
+     woods: [(14, 66, 10), (42, 76, 12)]),
+    // What the great eruption left of the island: a crescent of cliffs round a bay that
+    // has no bottom, and Therasia across the water.
+    (id: "thera", size: 84, seed: 115, turn: 0, island: true, ores: "", road: ((74, 44), (64, 38)),
+     nature: (rock: 0.11, damp: 0.08, fields: 0.16, woods: 0.07, beach: 1),
+     shore: [
+        Land([(28, 6), (46, 4), (62, 11), (74, 25), (78, 42), (75, 58), (65, 72), (48, 80), (32, 77), (23, 68), (30, 61), (43, 61), (53, 54), (56, 42), (53, 30), (43, 22), (31, 21), (23, 13)]),
+        Land([(8, 28), (15, 24), (20, 34), (18, 46), (11, 51), (5, 40)]),
+     ],
+     hills: [(62, 62, 8), (56, 24, 5), (12, 38, 5)],
+     springs: [(68, 42), (40, 70)],
+     fields: [(66, 30, 9), (42, 72, 8), (66, 50, 6)],
+     woods: [(38, 12, 7), (60, 44, 5)]),
+    // Thasos: a round island of marble and pines, the harbour in the north, the mines
+    // on the eastern ridge, and the coast of Thrace across the strait.
+    (id: "thasos", size: 96, seed: 133, turn: 1, island: true, ores: "sc", road: ((39, 20), (44, 32)),
+     nature: (rock: 0.13, damp: 0.13, fields: 0.16, woods: 0.26, beach: 1.2),
+     shore: [
+        Land([(34, 20), (48, 15), (62, 18), (76, 28), (84, 44), (82, 62), (70, 76), (52, 84), (34, 78), (20, 64), (14, 46), (20, 30)]),
+        Water([(44, 6), (57, 6), (55, 19), (50, 25), (45, 19)]),
+        Land([(-9, -9), (105, -9), (105, 2), (80, 6), (50, 1), (24, 5), (-9, 3)]),
+     ],
+     hills: [(56, 54, 12), (70, 58, 8), (40, 62, 6), (72, 38, 6)],
+     springs: [(46, 40), (62, 30), (34, 50)],
+     fields: [(36, 34, 10), (60, 30, 7), (30, 64, 8)],
+     woods: [(54, 40, 14), (42, 72, 9), (76, 50, 8)]),
+    // The plain of Thebes between its two streams, the lake in the north-west, and the
+    // strait of Euboea, which is a day away in truth.
+    (id: "thebes", size: 92, seed: 142, turn: 2, island: false, ores: "", road: ((0, 50), (60, 28)),
+     nature: (rock: 0.1, damp: 0.14, fields: 0.3, woods: 0.14, beach: 1.3),
+     shore: [
+        Land([(-9, -9), (60, -9), (64, 6), (68, 20), (78, 32), (88, 43), (101, 48), (101, 101), (-9, 101)]),
+        Land([(84, -9), (101, -9), (101, 28), (92, 21), (86, 8)]),
+        Water([(10, 12), (23, 8), (33, 14), (31, 23), (20, 27), (9, 21)]),
+     ],
+     hills: [(8, 62, 12), (30, 88, 10), (84, 84, 14), (58, 50, 5)],
+     springs: [(46, 38), (40, 64), (20, 42)],
+     fields: [(36, 50, 16), (62, 68, 12), (20, 76, 9), (48, 14, 9)],
+     woods: [(74, 64, 11), (10, 42, 8), (58, 84, 8)]),
+    // The long beach opposite the island of Tyre, with the old town of Ushu and the
+    // springs of Ras el-Ain.
+    (id: "old_tyre", size: 88, seed: 153, turn: 2, island: false, ores: "", road: ((52, 0), (52, 87)),
+     nature: (rock: 0.11, damp: 0.14, fields: 0.24, woods: 0.16, beach: 2),
+     shore: [
+        Land([(40, -9), (97, -9), (97, 97), (36, 97), (38, 76), (34, 62), (38, 46), (42, 30), (38, 14)]),
+        Land([(8, 34), (14, 30), (20, 34), (22, 46), (18, 56), (11, 56), (7, 46)]),
+     ],
+     hills: [(86, 14, 12), (90, 44, 11), (84, 76, 12)],
+     springs: [(54, 66), (62, 58), (66, 24)],
+     fields: [(54, 40, 13), (56, 82, 10), (54, 14, 9)],
+     woods: [(74, 30, 10), (72, 64, 10)]),
+    // The south-western shore of Cyprus, under the sanctuary of Paphos, with the rocks
+    // in the surf where the goddess came ashore.
+    (id: "paphos", size: 84, seed: 164, turn: 0, island: false, ores: "cc", road: ((50, 0), (83, 58)),
+     nature: (rock: 0.13, damp: 0.13, fields: 0.18, woods: 0.2, beach: 1.5),
+     shore: [
+        Land([(-9, -9), (93, -9), (93, 70), (78, 66), (66, 58), (54, 56), (46, 48), (34, 44), (28, 34), (16, 28), (8, 16), (-9, 10)]),
+        Land([(56, 65), (61, 63), (63, 68), (58, 70)]),
+        Land([(70, 74), (74, 73), (75, 77), (71, 78)]),
+     ],
+     hills: [(70, 10, 13), (38, 5, 8), (86, 32, 10)],
+     springs: [(56, 32), (30, 18), (72, 30)],
+     fields: [(48, 34, 11), (74, 48, 9), (20, 10, 8)],
+     woods: [(58, 16, 12), (82, 18, 9)]),
+    // Utica when it still lay by the sea: a headland at the mouth of the Bagradas, whose
+    // silt has since carried the coast ten kilometres away.
+    (id: "utica", size: 92, seed: 175, turn: 1, island: false, ores: "", road: ((0, 50), (50, 30)),
+     nature: (rock: 0.07, damp: 0.16, fields: 0.3, woods: 0.12, beach: 1.8),
+     shore: [
+        Land([(-9, 26), (14, 28), (30, 20), (46, 15), (60, 19), (67, 30), (61, 40), (50, 46), (52, 58), (66, 66), (82, 75), (92, 88), (101, 101), (-9, 101)]),
+        Water([(28, 61), (40, 64), (50, 53), (62, 50), (62, 58), (50, 62), (40, 69), (28, 66)]),
+        Land([(72, 34), (78, 31), (81, 36), (76, 40)]),
+     ],
+     hills: [(10, 44, 8), (24, 90, 11), (72, 86, 6)],
+     springs: [(36, 34), (20, 54), (50, 80)],
+     fields: [(28, 40, 11), (36, 80, 13), (62, 78, 8)],
+     woods: [(12, 60, 9), (48, 26, 8)]),
+    // The same shore as Carthage, seen from close by: the hill of Byrsa, the marshes where
+    // the harbours will be dug, the lake, and the bar of sand.
+    (id: "byrsa", size: 88, seed: 186, turn: 2, island: false, ores: "i", road: ((0, 46), (52, 48)),
+     nature: (rock: 0.1, damp: 0.12, fields: 0.2, woods: 0.17, beach: 1.8),
+     shore: [
+        Land([(-9, -9), (60, -9), (70, 6), (76, 18), (72, 32), (62, 42), (58, 56), (62, 68), (60, 78), (46, 74), (30, 72), (12, 76), (-9, 74)]),
+        Land([(59, 75), (66, 73), (70, 84), (68, 97), (62, 97), (63, 84)]),
+        Water([(50, 59), (66, 59), (66, 64), (54, 65), (48, 62)]),
+     ],
+     hills: [(46, 44, 5), (66, 12, 7), (40, 8, 8), (8, 30, 9)],
+     springs: [(50, 32), (30, 50)],
+     fields: [(30, 30, 12), (20, 60, 9), (54, 22, 8)],
+     woods: [(14, 12, 10), (56, 6, 8), (36, 60, 6)]),
+    // The island of Sant'Antioco, tied to Sardinia by a bar of sand, with the hills of
+    // the Iglesiente and their ore on the other side of the lagoon.
+    (id: "sulky", size: 96, seed: 197, turn: 1, island: false, ores: "ss", road: ((95, 52), (38, 46)),
+     nature: (rock: 0.12, damp: 0.13, fields: 0.2, woods: 0.16, beach: 1.6),
+     shore: [
+        Land([(22, 16), (34, 12), (44, 20), (48, 36), (50, 52), (46, 68), (38, 84), (28, 86), (20, 72), (14, 54), (14, 34)]),
+        Land([(72, -9), (105, -9), (105, 105), (66, 105), (70, 84), (64, 66), (72, 48), (70, 28), (78, 10)]),
+        Land([(47, 48), (58, 52), (70, 58), (68, 65), (56, 60), (46, 56)]),
+        Land([(-9, 6), (6, 2), (10, 14), (2, 24), (-9, 22)]),
+     ],
+     hills: [(24, 40, 8), (92, 28, 11), (88, 82, 12), (34, 74, 6)],
+     springs: [(36, 32), (82, 46), (34, 58)],
+     fields: [(38, 44, 9), (84, 62, 9), (32, 22, 7)],
+     woods: [(26, 62, 9), (84, 12, 9), (80, 74, 7)]),
+    // Motya in its shallow lagoon, between Sicily and the long island that keeps the sea
+    // out, and the causeway to the northern shore.
+    (id: "motya", size: 88, seed: 208, turn: 3, island: false, ores: "", road: ((87, 20), (46, 46)),
+     nature: (rock: 0.06, damp: 0.16, fields: 0.22, woods: 0.12, beach: 1.4),
+     shore: [
+        Land([(32, 33), (46, 29), (57, 35), (62, 48), (58, 61), (44, 67), (32, 61), (26, 46)]),
+        Land([(74, -9), (97, -9), (97, 97), (70, 97), (74, 76), (80, 60), (78, 40), (70, 22), (66, 6)]),
+        Land([(5, 8), (14, 4), (18, 24), (14, 48), (16, 70), (10, 88), (3, 70), (6, 40)]),
+        Land([(50, 34), (55, 36), (74, 16), (69, 11)]),
+     ],
+     hills: [(92, 60, 8), (90, 8, 8), (38, 56, 4)],
+     springs: [(44, 44), (82, 28), (50, 54)],
+     fields: [(50, 54, 7), (86, 44, 8), (82, 82, 10)],
+     woods: [(90, 30, 8), (38, 40, 5), (10, 34, 6)]),
+    // Ibiza: the harbour with the hill of the town beside it, the bay of the salt pans, the
+    // pines, and the end of Formentera.
+    (id: "ybusim", size: 92, seed: 219, turn: 0, island: true, ores: "", road: ((53, 44), (42, 44)),
+     nature: (rock: 0.1, damp: 0.12, fields: 0.18, woods: 0.28, beach: 1.5),
+     shore: [
+        Land([(10, 20), (26, 10), (44, 8), (62, 6), (80, 14), (86, 26), (76, 33), (62, 36), (55, 44), (64, 50), (73, 56), (66, 64), (54, 64), (46, 74), (50, 84), (40, 88), (32, 76), (22, 70), (10, 58), (5, 40)]),
+        Land([(62, 86), (74, 82), (88, 86), (92, 101), (60, 101)]),
+     ],
+     hills: [(18, 28, 9), (64, 57, 4), (46, 18, 8), (12, 50, 6)],
+     springs: [(40, 38), (60, 20), (30, 56)],
+     fields: [(38, 50, 11), (68, 22, 8), (34, 66, 7)],
+     woods: [(28, 38, 12), (54, 12, 9), (20, 62, 8)]),
+    // Lixus on its hill in a bend of the slow river, the ocean in the west.
+    (id: "lixus", size: 96, seed: 230, turn: 1, island: false, ores: "c", road: ((95, 40), (40, 26)),
+     nature: (rock: 0.09, damp: 0.17, fields: 0.24, woods: 0.18, beach: 2.4),
+     shore: [
+        Land([(16, -9), (105, -9), (105, 105), (20, 105), (18, 80), (16, 60), (18, 30)]),
+        Water([(6, 47), (20, 46), (32, 44), (40, 35), (50, 31), (60, 37), (63, 48), (57, 56), (61, 63), (72, 65), (86, 59), (88, 63), (73, 71), (57, 69), (51, 57), (57, 48), (55, 41), (49, 37), (43, 42), (36, 50), (20, 53), (6, 55)]),
+     ],
+     hills: [(46, 20, 7), (88, 20, 12), (84, 88, 11), (30, 12, 7)],
+     springs: [(66, 22), (40, 78)],
+     fields: [(32, 28, 9), (34, 66, 13), (74, 50, 9), (60, 86, 10)],
+     woods: [(72, 30, 12), (80, 76, 10), (28, 90, 9)]),
+    // The cape of Akko at the northern end of its bay, the marshes behind the beach, and
+    // Carmel in the south.
+    (id: "akko", size: 92, seed: 241, turn: 0, island: false, ores: "i", road: ((56, 0), (32, 32)),
+     nature: (rock: 0.1, damp: 0.16, fields: 0.28, woods: 0.14, beach: 2),
+     shore: [
+        Land([(36, -9), (101, -9), (101, 101), (6, 101), (4, 90), (18, 84), (34, 82), (46, 76), (52, 64), (52, 50), (46, 41), (37, 38), (28, 41), (22, 34), (27, 26), (34, 20)]),
+     ],
+     hills: [(24, 95, 9), (88, 18, 12), (94, 72, 9), (48, 94, 8)],
+     springs: [(66, 46), (72, 84), (52, 18)],
+     fields: [(66, 30, 13), (70, 64, 15), (52, 8, 8)],
+     woods: [(82, 42, 11), (62, 92, 9)]),
+    // Dor on its small cape, the bays and islets beside it, and the plain of Sharon, which
+    // is wider than the map.
+    (id: "dor", size: 100, seed: 252, turn: 3, island: false, ores: "", road: ((62, 0), (62, 99)),
+     nature: (rock: 0.08, damp: 0.16, fields: 0.36, woods: 0.12, beach: 1.8),
+     shore: [
+        Land([(30, -9), (109, -9), (109, 109), (30, 109), (34, 84), (28, 70), (34, 60), (30, 52), (20, 50), (15, 44), (20, 38), (30, 36), (36, 28), (32, 12)]),
+        Land([(19, 62), (23, 59), (25, 64), (21, 67)]),
+        Land([(18, 73), (22, 71), (23, 76), (19, 78)]),
+        Land([(22, 84), (26, 81), (27, 87), (23, 89)]),
+     ],
+     hills: [(90, 14, 12), (98, 52, 8), (94, 90, 11)],
+     springs: [(60, 20), (66, 74), (50, 56)],
+     fields: [(56, 42, 18), (52, 82, 15), (76, 60, 12), (50, 14, 9)],
+     woods: [(80, 34, 11), (84, 78, 8)]),
+    // The cape of Tripolis with its string of islets, the river from the gorge, and Lebanon.
+    (id: "tripolis", size: 92, seed: 263, turn: 2, island: false, ores: "", road: ((91, 36), (28, 34)),
+     nature: (rock: 0.12, damp: 0.14, fields: 0.18, woods: 0.22, beach: 1.3),
+     shore: [
+        Land([(101, -9), (101, 101), (18, 101), (24, 88), (34, 76), (36, 62), (28, 52), (16, 44), (8, 32), (14, 22), (26, 20), (38, 28), (48, 38), (60, 36), (72, 26), (82, 10), (84, -9)]),
+        Land([(3, 14), (8, 10), (12, 14), (7, 18)]),
+        Land([(16, 8), (20, 5), (23, 9), (18, 12)]),
+        Land([(28, 6), (32, 4), (34, 8), (30, 11)]),
+     ],
+     hills: [(92, 52, 11), (84, 84, 13), (60, 92, 8)],
+     springs: [(70, 58), (44, 60), (62, 74)],
+     fields: [(42, 48, 9), (58, 52, 10), (48, 84, 9), (26, 34, 7)],
+     woods: [(78, 66, 13), (90, 28, 9), (50, 68, 7)]),
+    // Tyre once more, and the mole that Alexander built to it out of the stones of the old
+    // town. It is still there, under the streets of the modern one.
+    (id: "tyre_alexander", size: 96, seed: 274, turn: 3, island: false, ores: "i", road: ((95, 52), (40, 48)),
+     nature: (rock: 0.07, damp: 0.15, fields: 0.2, woods: 0.08, beach: 1.2),
+     shore: [
+        Land([(14, 22), (22, 14), (36, 12), (50, 18), (55, 34), (55, 54), (52, 70), (44, 80), (30, 82), (19, 76), (12, 60), (10, 40)]),
+        Water([(47, 6), (62, 12), (62, 27), (50, 31), (41, 29), (37, 22), (45, 17)]),
+        Water([(40, 92), (60, 88), (60, 72), (50, 68), (41, 67), (37, 73), (43, 78)]),
+        Land([(74, -9), (110, -9), (110, 110), (78, 110), (72, 84), (74, 60), (70, 40), (76, 18)]),
+        Land([(50, 46), (72, 48), (74, 57), (50, 56)]),
+     ],
+     hills: [(18, 44, 5), (94, 20, 10), (95, 80, 9)],
+     springs: [(28, 38), (36, 58), (84, 72)],
+     fields: [(26, 64, 8), (84, 40, 12)],
+     woods: [(92, 32, 9), (22, 28, 7)]),
+    // Lilybaeum, the western point of Sicily, with its shoals and the harbour that only
+    // its own pilots can enter.
+    (id: "lilybaeum", size: 88, seed: 285, turn: 3, island: false, ores: "i", road: ((87, 50), (34, 54)),
+     nature: (rock: 0.08, damp: 0.13, fields: 0.24, woods: 0.12, beach: 1.4),
+     shore: [
+        Land([(97, -9), (97, 97), (60, 97), (50, 84), (36, 76), (22, 70), (12, 60), (10, 48), (18, 38), (30, 34), (34, 22), (30, 8), (34, -9)]),
+        Land([(8, 2), (14, 0), (16, 14), (12, 24), (6, 16)]),
+        Water([(24, 30), (38, 33), (44, 40), (37, 44), (26, 40)]),
+     ],
+     hills: [(80, 18, 9), (84, 72, 10), (62, 40, 4)],
+     springs: [(46, 54), (60, 20)],
+     fields: [(54, 60, 13), (50, 12, 9), (74, 46, 9)],
+     woods: [(74, 86, 8), (84, 34, 7), (30, 58, 5)]),
+    // The harbour of New Carthage, the lagoon behind the town, the channel between them, and
+    // its five hills.
+    (id: "new_carthage", size: 96, seed: 296, turn: 0, island: false, ores: "sss", road: ((95, 44), (52, 54)),
+     nature: (rock: 0.14, damp: 0.12, fields: 0.18, woods: 0.12, beach: 1.3),
+     shore: [
+        Land([(-9, -9), (105, -9), (105, 84), (84, 80), (72, 87), (62, 81), (59, 68), (47, 63), (36, 67), (34, 80), (24, 88), (10, 80), (-9, 84)]),
+        Water([(19, 35), (34, 25), (54, 27), (63, 36), (58, 45), (42, 47), (32, 50), (22, 46)]),
+        Water([(26, 44), (33, 46), (39, 68), (33, 69), (25, 56)]),
+     ],
+     hills: [(46, 55, 3.5), (54, 60, 3), (64, 50, 3.5), (68, 62, 4), (92, 28, 12), (14, 10, 12), (90, 72, 8)],
+     springs: [(74, 44), (42, 12), (12, 58)],
+     fields: [(80, 50, 9), (60, 14, 11), (74, 70, 7), (10, 38, 9)],
+     woods: [(30, 12, 9), (88, 48, 7), (14, 68, 7)]),
+    // Carthage at its largest, with the round harbour for the warships and the long one for
+    // trade, and gardens as far as the lake.
+    (id: "carthage_sufet", size: 96, seed: 307, turn: 2, island: false, ores: "i", road: ((0, 50), (60, 50)),
+     nature: (rock: 0.09, damp: 0.15, fields: 0.38, woods: 0.07, beach: 1.6),
+     shore: [
+        Land([(-9, 34), (18, 33), (34, 25), (42, 12), (54, 6), (68, 8), (80, 15), (87, 24), (82, 34), (79, 48), (75, 62), (70, 74), (66, 90), (61, 90), (62, 76), (54, 68), (38, 66), (18, 62), (-9, 66)]),
+        Water([(65, 58), (71, 56), (74, 60), (71, 65), (66, 64)]),
+        Water([(68, 63), (73, 63), (76, 76), (71, 77)]),
+     ],
+     hills: [(60, 44, 5), (79, 21, 8), (54, 15, 7), (8, 40, 6)],
+     springs: [(48, 40), (62, 26), (26, 48)],
+     fields: [(44, 28, 9), (30, 50, 14), (64, 32, 8), (14, 48, 8)],
+     woods: [(12, 58, 8), (58, 18, 9)]),
+    // The same city two generations later, and the dam that Scipio is building across the
+    // mouth of the harbour.
+    (id: "carthage_last", size: 96, seed: 307, turn: 3, island: false, ores: "i", road: ((0, 50), (60, 50)),
+     nature: (rock: 0.09, damp: 0.15, fields: 0.34, woods: 0.07, beach: 1.6),
+     shore: [
+        Land([(-9, 34), (18, 33), (34, 25), (42, 12), (54, 6), (68, 8), (80, 15), (87, 24), (82, 34), (79, 48), (75, 62), (70, 74), (66, 90), (61, 90), (62, 76), (54, 68), (38, 66), (18, 62), (-9, 66)]),
+        Water([(65, 58), (71, 56), (74, 60), (71, 65), (66, 64)]),
+        Water([(68, 63), (73, 63), (76, 76), (71, 77)]),
+        Land([(64, 82), (82, 80), (82, 84), (64, 87)]),
+     ],
+     hills: [(60, 44, 5), (79, 21, 8), (54, 15, 7), (8, 40, 6)],
+     springs: [(48, 40), (62, 26), (26, 48)],
+     fields: [(44, 28, 9), (30, 50, 14), (64, 32, 8), (14, 48, 8)],
+     woods: [(12, 58, 8), (58, 18, 9)]),
+]

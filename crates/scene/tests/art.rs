@@ -53,8 +53,9 @@ fn every_building_good_and_walker_has_its_pictures() {
             }
         }
         if z > 0 {
-            need("chart".into());
-            need("map".into());
+            for sheet in ["chart", "map", "chart_west", "map_west"] {
+                need(sheet.into());
+            }
             for o in "sun palmette_l palmette_r frieze capital shaft base lintel dot town city_shut city_open city_done city_home"
                 .split_whitespace()
             {

@@ -17,7 +17,7 @@ fn a_curve_passes_through_its_points() {
 #[test]
 fn rivers_wind_but_begin_and_end_where_they_should() {
     let line = [(35.0, 39.0), (33.0, 38.0), (30.0, 38.5)];
-    let (wild, tame) = (chart::course(&line, 3, 1.0), chart::course(&line, 3, 0.0));
+    let (wild, tame) = (chart::course(&chart::EAST, &line, 3, 1.0), chart::course(&chart::EAST, &line, 3, 0.0));
     for i in [0, tame.len() - 1] {
         assert!((wild[i].0 - tame[i].0).hypot(wild[i].1 - tame[i].1) < 0.01);
     }
@@ -25,10 +25,10 @@ fn rivers_wind_but_begin_and_end_where_they_should() {
 }
 #[test]
 fn rivers_run_into_the_sea_without_a_bank_across_the_mouth() {
-    let w = chart::Waters::drawn();
+    let w = chart::Waters::drawn(&chart::EAST);
     // Down the western branch of the Nile, from the fork to open water.
     let nile = chart::RIVERS.iter().position(|r| r.0.contains("Canopic")).unwrap();
-    let p = chart::course(chart::RIVERS[nile].2, nile as i32, 0.3);
+    let p = chart::course(&chart::EAST, chart::RIVERS[nile].2, nile as i32, 0.3);
     assert!(p.iter().all(|q| w.depth(*q) > 1.0));
     // Two hundred pixels out at sea there is no river.
     assert!(w.depth((1200.0, 600.0)) < -20.0);

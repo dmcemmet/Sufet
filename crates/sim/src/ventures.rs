@@ -124,7 +124,7 @@ impl World {
         let v = &defs.ventures[i];
         let begun = self.city.voyages.iter().any(|y| y.venture as usize == i);
         let settled = match &v.prize {
-            Prize::Colony(id) => defs.partners.iter().position(|p| p.id == *id).is_none_or(|p| self.is_colony(p)),
+            Prize::Colony(id) => defs.partners.iter().position(|p| p.id == *id).is_none_or(|p| self.knows(defs, p)),
             Prize::Find { .. } => self.city.explored.contains(&(i as u8)),
         };
         (v.until..=v.since).contains(&self.year()) && !begun && !settled && self.scenario.id != v.not_from

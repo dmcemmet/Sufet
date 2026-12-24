@@ -43,6 +43,15 @@ pub fn report(w: &World, defs: &Defs) -> String {
     let _ = writeln!(out, "go without: {}", most(lack));
     let _ = writeln!(out, "need to improve: {}", most(next));
     let _ = writeln!(out, "in store: {}", most(stock.collect()));
+    let army = |f: fn(&Company) -> bool| c.companies.iter().filter(|c| f(c)).map(|c| c.men).sum::<i32>();
+    let _ = writeln!(
+        out,
+        "army: {} companies, {} men, {} of them spearmen; taken {} times",
+        c.companies.len(),
+        army(|_| true),
+        army(|c| c.troop == Troop::Spearmen),
+        c.relations.iter().map(|r| r.beaten as i32).sum::<i32>()
+    );
     for (kind, (n, why)) in trouble.into_iter().filter(|t| !t.1.1.is_empty()) {
         let _ = writeln!(out, "{n} {kind}: {}", most(why));
     }

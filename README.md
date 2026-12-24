@@ -11,7 +11,7 @@ give them water, safety, faith and music, run workshops, store goods and sell
 them by sea. You can mine and smelt copper, iron and silver, dye cloth purple,
 raise temples, great monuments and royal tombs, hold festivals, build your own
 ships, found colonies, sail for Ophir or around Africa, and befriend, serve or
-fight seventeen nations. There is a campaign of ten missions, free play on
+fight twenty-five nations. There are six campaigns with thirty missions, free play on
 generated maps, saving and loading, music and sound, in **English and Polish**.
 No person has tested the balance yet. The [roadmap](docs/ROADMAP.md) says
 exactly what is done.
@@ -30,7 +30,7 @@ with *Begin the voyage*; the [player's guide](docs/PLAYING.md) explains the rest
 
 | | |
 |---|---|
-| ![Main menu](docs/screenshots/menu.jpg) Main menu | ![Campaign map](docs/screenshots/campaign.jpg) Campaign map |
+| ![Main menu](docs/screenshots/menu.jpg) Main menu | ![Campaigns](docs/screenshots/campaigns.jpg) Campaigns |
 | ![A street close by](docs/screenshots/street.jpg) A street, at the closest zoom | ![Asking a house what it wants](docs/screenshots/house.jpg) Any house tells you what it wants |
 | ![Trade](docs/screenshots/trade.jpg) The trade advisor | ![People and mood](docs/screenshots/people.jpg) Who lives here, and what moves their mood |
 | ![Water overlay](docs/screenshots/water.jpg) Where the water reaches | ![Desirability overlay](docs/screenshots/appeal.jpg) Where people like to live |

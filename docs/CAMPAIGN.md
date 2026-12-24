@@ -1,10 +1,32 @@
-# Campaign
+# Campaigns
 
-You are a governor of the Phoenician cities, from the ruin of the Bronze Age to
-the wars of Carthage, seven and a half centuries later. The chart of the Great
-Sea is the hub: win a mission and the next places open. The first seven missions
-are about trade. Then the empires come, and with them walls, armies and great
-works.
+Six sets of missions, thirty in all. Each is a story of its own, with its own
+chart as the hub: win a mission and the next places open. All six are open from
+the start, and marked with one to five shields for how hard they are.
+
+![The six campaigns](screenshots/campaigns.jpg)
+
+| Campaign | Years | Shields | Story | Missions |
+|---|---|:-:|---|---:|
+| [The Long Voyage](#the-long-voyage) | 1070–310 BCE | 1 | From the ruin of the Bronze Age to the wars of Carthage | 10 |
+| [In Search of Europa](#in-search-of-europa) | Myth | 2 | Kadmos looks for his sister and leaves cities behind | 4 |
+| [The Flight of Elissa](#the-flight-of-elissa) | 825–814 BCE | 3 | The queen whom the Romans called Dido | 4 |
+| [Islands of the West](#islands-of-the-west) | 770–500 BCE | 3 | Small harbours from Sardinia to the ocean | 4 |
+| [Under the Great Kings](#under-the-great-kings) | 703–332 BCE | 4 | Assyria, Persia and Alexander | 4 |
+| [Carthage and Rome](#carthage-and-rome) | 250–149 BCE | 5 | The three wars | 4 |
+
+The computer player wins all thirty in the tests, so none can become impossible
+unnoticed. The shields are our judgement: nobody has yet played the five newer
+campaigns through by hand.
+
+Twelve missions begin with a town that already stands. It lacks work, trade and
+defence, and the first years are about finding out what is wrong instead of
+laying the first street. In the tables they are marked with a *T*.
+
+## The Long Voyage
+
+The first seven missions are about trade, and teach one thing at a time. Then the
+empires come, and with them walls, armies and great works.
 
 ![The chart](screenshots/campaign.jpg)
 
@@ -21,19 +43,60 @@ works.
 | Sidon | 452 | The siege | Coins, a great work, an overlord and a war | 1,200 people, 3,000 shekels struck, the great temple of Eshmun, favour 55 |
 | Carthage at war | 310 | Sidon | Agathocles lands in Africa; conquest | 1,300 people, 2 attacks beaten off, the harbour mole, one nation that bows |
 
-Four missions begin with a town that already stands: a quarter of Tyre, Tyre and
-Sidon as old towns, and Carthage before its war. They lack work, trade and
-defence, and the first years are about finding out what is wrong instead of
-laying the first street.
+Tyre, Tyre besieged, Sidon and Carthage at war are *T*. A city that was won in an
+older version stays open.
 
-A city that was won in an older version stays open. The computer player wins all
-ten in the tests, so none can become impossible unnoticed. It says nothing about
-how hard they are for a person.
+## In Search of Europa
+
+| Mission | Year BCE | About | Goals |
+|---|---:|---|---|
+| Ialysos (Rhodes) | 1310 | The temple Kadmos vowed in a storm | 550 people, 6,000 shekels from trade, a temple of Baal Shamem |
+| Kalliste (Thera) | 1306 | A burnt island with little water | 600 people, 10 courtyard houses, mood 25 |
+| Thasos | 1301 | Silver in the mountain, Thracians across the strait | 850 people, 3,000 shekels cast, the great temple of Melqart |
+| Thebes | 1295 | Soldiers grow out of the field | 1,000 people, 2 attacks beaten off, 2 schools, the palace |
+
+## The Flight of Elissa
+
+| Mission | Year BCE | About | Goals |
+|---|---:|---|---|
+| Old Tyre | 825 | Ships and silver under the eyes of the king | 800 people, 4 ships, 6,000 shekels |
+| Paphos | 824 | Copper, a priest, and Pygmalion's fleet | 850 people, 25 loads of copper sold, 2 temples of Astarte, mood 30 |
+| Utica *T* | 819 | Learning how a city is fed in Africa | 1,000 people, 16,000 shekels from trade, 8 two-storey houses, favour 60 |
+| Byrsa | 814 | Iarbas wants an answer, not silver | 1,200 people, 3 attacks beaten off, 5,000 shekels |
+
+## Islands of the West
+
+![The western chart](screenshots/chart_west.jpg)
+
+| Mission | Year BCE | About | Goals |
+|---|---:|---|---|
+| Sulky | 770 | Silver, and the people of the towers | 900 people, 4,000 shekels cast, 7 friendly nations |
+| Motya | 725 | An island too small for everything | 1,000 people, 8 loads of purple sold, 10 two-storey houses |
+| Ybusim (Ibiza) | 654 | Wool, dry winters, slingers | 1,000 people, 40 loads of cloth sold, 5,000 shekels, mood 25 |
+| Lixus | 500 | A river, a great temple, and Hanno | 1,000 people, a voyage of discovery, the great temple of Melqart |
+
+## Under the Great Kings
+
+| Mission | Year BCE | About | Goals |
+|---|---:|---|---|
+| Akko *T* | 703 | Two years until Sennacherib | 1,100 people, 6,000 shekels, 10 two-storey houses, favour 60 |
+| Dor *T* | 500 | Barley for the Great King's army | 1,200 people, 60 loads of barley sold, 3 plots of great families, favour 60 |
+| Tripolis *T* | 351 | The revolt against Artaxerxes | 1,300 people, 3 attacks beaten off, the council house |
+| Tyre and Alexander *T* | 332 | The mole is finished | 1,300 people, 4 attacks beaten off, 4,000 shekels |
+
+## Carthage and Rome
+
+| Mission | Year BCE | About | Goals |
+|---|---:|---|---|
+| Lilybaeum *T* | 250 | Two legions at a time, and ships through the blockade | 1,300 people, 4 attacks beaten off, 4 ships |
+| New Carthage | 228 | Silver for Hannibal | 1,300 people, 7,000 shekels struck, the palace, one nation that bows |
+| Hannibal sufet *T* | 196 | Tribute to Rome, olive trees, honest books | 1,500 people, 9,000 shekels, 60 loads of oil sold, favour 65 |
+| The last siege *T* | 149 | Not a spear in the stores | 1,500 people, 5 attacks beaten off, 20 two-storey houses |
 
 ## The places
 
 Each map is drawn from an outline of the real coast in
-[`crates/data/src/places.rs`](../crates/data/src/places.rs), by hand and from
+[`data/places.ron`](../data/places.ron), by hand and from
 general knowledge of the sites, not traced from a survey. **Distances are wrong
 on purpose:** what a city needs lies closer together, and small islands are
 larger. Sarepta's is the one map that was edited as text.
@@ -49,6 +112,26 @@ larger. Sarepta's is the one map that was edited as text.
 | Carthage | A headland between the Lake of Tunis and the gulf that is now the Sebkha of Ariana, Byrsa hill, Sidi Bou Said, and the isthmus | A vein of iron |
 | Sidon | A headland, the reef that shelters its northern harbour, the round bay to the south, and the river by the temple of Eshmun | The river is wide and near |
 
+| Ialysos | The western tip of Rhodes with its mountain and the strait to Asia | Harbours in reach of the plain |
+| Kalliste | The ring of Thera, open to the west, with cliffs inside and fields outside | A spring, a beach that ships can use |
+| Thasos | A round, wooded mountain island, mines in the east, the mainland across a strait | The vein is one ridge |
+| Thebes | A hill between two streams, a lake to the north-west | **The sea.** It is a day's walk away in truth, and here a strait reaches the plain |
+| Old Tyre | A straight beach, a spring behind it, and the island town out at sea | |
+| Paphos | A small harbour on a cape under the Troodos | Copper nearer than it is |
+| Utica | A promontory at the mouth of the Bagradas, since silted up | |
+| Byrsa | The same cape as Carthage, seen closer, with the hill in the middle | |
+| Sulky | An island tied to Sardinia by a bar of sand, a harbour on each side | The silver of the Iglesiente on the near shore |
+| Motya | A small round island in a shallow lagoon, with a causeway | It is larger, and so is the causeway |
+| Ybusim | A bay with a hill over it, salt flats to the south | |
+| Lixus | A hill over the bends of the Loukkos near the sea | |
+| Akko | A cape at the north of a long bay, Carmel in the south | |
+| Dor | A small harbour of islets before the plain of Sharon | A plain wider still |
+| Tripolis | A flat cape with small islands, and a gorge behind | |
+| Tyre and Alexander | The island of Tyre, tied to the shore by the mole | |
+| Lilybaeum | The western cape of Sicily, shoals and islands before it | |
+| New Carthage | A bay like a bottle, five hills and a lagoon [38] | |
+| Hannibal sufet, The last siege | Carthage with its harbours cut into the shore, and the isthmus | |
+
 21. <https://livius.org/articles/place/tyre>,
     <https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Levant/Tyr/Tyr-Aubet2024.pdf>
 22. <https://cris.haifa.ac.il/en/publications/recent-holocene-paleo-environmental-evolution-and-coastline-chang/>
@@ -56,6 +139,8 @@ larger. Sarepta's is the one map that was edited as text.
 
 | ![Tyre](screenshots/tyre.jpg) Tyre | ![Gadir](screenshots/gadir.jpg) Gadir |
 |---|---|
+| ![Motya](screenshots/motya.jpg) Motya | ![Tyre and the mole](screenshots/tyre_alexander.jpg) Tyre and the mole |
+| ![Lixus](screenshots/lixus.jpg) Lixus | |
 
 ## History and invention
 
@@ -72,6 +157,24 @@ larger. Sarepta's is the one map that was edited as text.
 | Sidon | The family of Eshmunazar built for Eshmun at the spring outside the city. Sidon served Persia with its fleet, and struck some of the first Phoenician coins about 450 [1][2] | Athens attacking the city itself. Its fleet did fight around Cyprus in those years (from memory, not looked up). The deserters, and every order of the king |
 | Carthage at war | Agathocles escaped the blockade of Syracuse in 310, landed in Africa, won at Tunis, and left his army behind in 307. Peace restored what had been before [28] | The size and dates of the attacks. Carthage's famous round harbour is usually dated later than this |
 
+| Ialysos to Kalliste | Greek myth: Kadmos, son of Agenor of Tyre or Sidon, sought Europa and brought the Greeks their letters [29]. His vow on Rhodes and his kinsman Membliaros on Thera are in Diodorus 5.58 and Herodotus 4.147 (from memory, not looked up) | All of it as history. The years, trade and prices. Thera's great eruption was centuries earlier than our date |
+| Thasos | Herodotus 6.47 saw Phoenician mines there, "a great mountain turned upside down in the search" [30], and a temple of Tyrian Herakles is known [31] | Its date, and the raids |
+| Thebes | The oracle, the cow, the dragon and the five Sown Men are myth. Writing did come from Phoenicia, but in the eighth century or somewhat before | That the Sown Men come back |
+| Old Tyre, Paphos, Byrsa | Justin 18.4–6 has the priest killed for his gold, the trick with the sacks, the priest of Cyprus with eighty girls, the oxhide, the heads of ox and horse, and Iarbas [32]. His last chapters were not looked up again | Every fleet of Pygmalion's, and every battle with Iarbas. **In Justin and Virgil she dies and there is no war** |
+| Utica | Justin has envoys of Utica meet her with gifts (from memory). Finds are younger than its legend | That she governed there |
+| Sulky | Founded about 780–770, with Greek pottery from Euboea among the oldest finds [33] | The raids. That the towers' use was a secret |
+| Motya | Thucydides 6.2 has the Phoenicians withdraw there before the Greeks (from memory, not looked up) | The raids: open war came later |
+| Ybusim | Diodorus 5.16 dates a colony of Carthage 160 years after the mother city, and praises the wool [34]. Digging suggests that Phoenicians were there before | The slingers' raids |
+| Lixus | Pliny tells of a sanctuary older than Gadir's; finds are of the eighth or seventh century [35]. Hanno's visit to the Lixitae is from memory | A great temple built just then |
+| Akko | Sennacherib's own prism: Luli fled over the sea, and Sidon, Sarepta, Ushu, Akzib and Akko submitted [36] | **That Akko held out** |
+| Dor | The coffin of Eshmunazar names Dor and Joppa as a gift of the Lord of Kings (from memory; for the coffin see [19]) | The year of the harvests, all orders for barley |
+| Tripolis | Diodorus 16.41–45: the council, the satraps' insolence, the garden, Tennes' treason and the burning of Sidon [37] | **The siege of Tripolis.** None is recorded |
+| Tyre and Alexander | The refused sacrifice, seven months, the mole, the fire ship and the empty promises of Carthage [39] | **That it stands.** It fell, and those who lived were sold |
+| Lilybaeum | Held from 250 to the end of the war in 241; the Rhodian, the burning of the siege works [40] | The dates of the attacks |
+| New Carthage | Hasdrubal founded it in the 220s; hills, lagoon, silver, and Scipio's attack of 209 through the shallows [38] | That Scipio fails, and the Oretani at the gate |
+| Hannibal sufet | Elected for 196, he ended the embezzlement and paid Rome without a new tax [41]. The olive trees are told by a much later writer. An offer to pay the whole debt early is from memory | Masinissa's raids on the city itself |
+| The last siege | 149–146: hostages, the arms given up, women's hair for the catapults, Scipio's wall and dam [42] | **That it stands** |
+
 1. <https://www.coinweek.com/ancient-phoenician-coins/>
 2. <https://collections.ecu.edu/os/s/EarlyPhoenicianCoins>
 3. The temple: <https://en.wikipedia.org/wiki/Temple_of_Eshmun>
@@ -83,9 +186,27 @@ larger. Sarepta's is the one map that was edited as text.
 28. <https://en.wikipedia.org/wiki/Agathocles_of_Syracuse>,
     <https://en.wikipedia.org/wiki/Battle_of_White_Tunis>
 
+29. <https://en.wikipedia.org/wiki/Cadmus>
+30. <https://cts.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/6.47.1-6.47.2>,
+    <https://doi.org/10.3406/arsci.1981.1161>
+31. <https://thasianheracles.commons.gc.cuny.edu/thasos-2/about-thasos/>
+32. <https://livius.org/sources/content/the-founding-of-carthage>
+33. <https://www.wikipedia.org/wiki/Sulci>
+34. <https://www.philipharland.com/Blog/?p=16529>
+35. <https://en.wikipedia.org/wiki/Lixus_(ancient_city)>,
+    <https://www.ucm.es/data/cont/docs/106-2013-05-14-17.pdf>
+36. <https://livius.org/sources/content/anet/287-the-sennacherib-prism>
+37. <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/16C*.html>
+38. <https://en.wikipedia.org/wiki/Battle_of_New_Carthage>,
+    <https://www.worldhistory.org/Carthago_Nova/>
+39. <https://www.worldhistory.org/article/107/alexanders-siege-of-tyre-332-bce/>
+40. <https://en.wikipedia.org/wiki/Siege_of_Lilybaeum_(250%E2%80%93241_BC)>
+41. <https://dcc.dickinson.edu/node/4635>
+42. <https://en.wikipedia.org/wiki/Siege_of_Carthage_(Third_Punic_War)>
+
 ### The nations
 
-Seventeen peoples trade, ally or fight, each only in its own time: Assyria gives
+Twenty-five peoples trade, ally or fight, each only in its own time: Assyria gives
 way to Babylon and then to Persia, and Euboea to Athens. What they sell follows
 what is known of ancient trade in broad outline: tin and silver from the far
 west, copper from Cyprus, grain and linen from Egypt. **Their dates, strength,
@@ -164,12 +285,22 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 1. Add an entry to `data/scenarios.ron`: briefing, silver, goals, lessons,
    demands, raids, partners, `stances`, `lively`, dry years, and a list of buildings if it should be limited.
 2. Draw a map in `data/maps/<id>.txt`, or add its shape to
-   `crates/data/src/places.rs` and run `cargo run --release -p xtask -- maps`.
-3. List the map in `MAPS` in `crates/data/src/lib.rs`, and place it on the chart in `crates/ui/src/campaign.rs`.
+   `data/places.ron` and run `cargo run --release -p xtask -- maps`.
+3. List the map in `MAPS` in `crates/data/src/lib.rs`.
+   Give it a place in its campaign in `data/campaigns.ron`.
 4. To begin with a town, let the steward build one and correct it by hand:
    `sufet-headless town --scenario <id> --people 400 --out data/towns/<id>.txt`.
    List it in `TOWNS`. The format is described in `crates/sim/src/town.rs`.
 5. Translate its texts ([how](TRANSLATING.md)).
 6. Add it to `crates/harness/tests/cities.rs`, and see that the steward wins.
+
+A nation that trades by sea also lands by sea. If its army should come by road in
+your mission, name the mission in that nation's `ashore` in `data/partners.ron`.
+
+**A new campaign** is an entry in `data/campaigns.ron`: name, age, how hard it is,
+the chart, what it is about, what is said at the end, and its missions with their
+places in degrees. The game refuses to start if a mission lies off its chart,
+belongs to two campaigns, or cannot be reached. There are two charts, of the east
+and the west. A third needs a `Sheet` in `crates/art/src/chart.rs`.
 
 A goal can use any metric listed by the [harness](HARNESS.md#metrics).

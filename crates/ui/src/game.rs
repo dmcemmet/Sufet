@@ -12,6 +12,8 @@ use words::{t, tr};
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Screen {
     Menu,
+    /// The choice of a campaign.
+    Voyages,
     Chart,
     Free,
     Briefing,
@@ -69,6 +71,8 @@ pub enum Act {
     /// Closer to the middle of the view, or farther away.
     Zoom(i32),
     Go(Screen),
+    /// To the chart of a campaign, by its id.
+    Voyage(String),
     Open(Page),
     Dialog(Dialog),
     Back,
@@ -222,6 +226,8 @@ pub struct Game {
     pub(crate) sketch: Option<TileMap>,
     /// Playing as part of the campaign.
     pub voyage: bool,
+    /// The campaign whose chart is on the table.
+    pub course: String,
     pub quit: bool,
     /// Off to make pictures repeatable.
     pub weather: bool,
@@ -303,6 +309,7 @@ impl Game {
             wish: Wish { plan: Plan { land: Land::Coast, size: 96, seed: 1 }, money: 6000, lively: true },
             sketch: None,
             voyage: false,
+            course: String::new(),
             quit: false,
             weather: true,
             time: 0.0,
@@ -534,6 +541,7 @@ impl Game {
         match unpack(&self.defs, &bytes) {
             Ok((m, w)) => {
                 self.voyage = m.campaign;
+                self.set_course(&w.scenario.id);
                 self.saved = w.tick;
                 self.enter(w);
                 self.places = m.places;
@@ -567,6 +575,10 @@ impl Game {
                     self.survey();
                 }
                 self.dialog = None;
+            }
+            Act::Voyage(id) => {
+                self.course = id;
+                self.screen = Screen::Chart;
             }
             Act::Open(p) => {
                 self.page = if self.page == Some(p) { None } else { Some(p) };
@@ -605,6 +617,7 @@ impl Game {
                 self.page = None;
             }
             Act::Brief(id) => {
+                self.set_course(&id);
                 self.brief = id;
                 self.dialog = None;
                 self.screen = Screen::Briefing;
@@ -622,7 +635,7 @@ impl Game {
                 Err(e) => self.say(e),
             },
             Act::Start => {
-                self.voyage = campaign::SITES.iter().any(|s| s.id == self.brief);
+                self.voyage = self.pack.voyages.of(&self.brief).is_some();
                 let id = self.brief.clone();
                 if let Err(e) = self.start(&id) {
                     self.say(e);
@@ -649,6 +662,12 @@ impl Game {
         }
     }
 
+    /// Lay out the chart that a mission is on.
+    fn set_course(&mut self, scenario: &str) {
+        if let Some(c) = self.pack.voyages.of(scenario) {
+            self.course = c.id.clone();
+        }
+    }
     /// Take a tool in hand, or put it away if it is there already.
     fn take(&mut self, t: Tool) {
         self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
@@ -710,10 +729,11 @@ impl Game {
             match self.screen {
                 Screen::City => self.dialog = Some(Dialog::Pause),
                 Screen::Briefing => {
-                    let sailing = campaign::SITES.iter().any(|s| s.id == self.brief);
+                    let sailing = self.pack.voyages.of(&self.brief).is_some();
                     self.screen = if sailing { Screen::Chart } else { Screen::Menu };
                 }
-                Screen::Chart | Screen::Free => self.screen = Screen::Menu,
+                Screen::Chart => self.screen = Screen::Voyages,
+                Screen::Voyages | Screen::Free => self.screen = Screen::Menu,
                 Screen::Menu => {}
             }
         }

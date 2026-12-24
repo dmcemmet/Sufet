@@ -433,7 +433,7 @@ fn attempt(plan: Plan, again: u32) -> Grid {
 /// Draw a place of the campaign.
 pub fn chart(place: &Place) -> String {
     let n = place.size;
-    let mut g = shape(n, place.seed, &place.nature, (Land::Coast, place.island), Some(place));
+    let mut g = shape(n, place.seed, &place.nature(), (Land::Coast, place.island), Some(place));
     for _ in 0..place.turn {
         g = (0..n).map(|y| (0..n).map(|x| g[x][n - 1 - y]).collect()).collect();
     }
@@ -530,7 +530,7 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     let wave = luck.of(200, 15.0, 26.0);
     let height = |x: usize, y: usize| {
         if let Some(p) = place {
-            return close(p.hills, x, y) + wild(x, y, 6.0, 11) * 0.9;
+            return close(&p.hills, x, y) + wild(x, y, 6.0, 11) * 0.9;
         }
         let ridge = 1.0 - (wild(x, y, wave, 10) * 5.0).abs();
         let inland = (from_water[y][x] as f32 / deep).min(1.0);
@@ -595,7 +595,7 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     }
     let from_bed = steps(n, |x, y| bed[y][x]);
     let soft = |x: usize, y: usize| g[y][x] == ',' && from_water[y][x] > 2;
-    let known = |of: fn(&Place) -> Spots, x: usize, y: usize| place.map_or(0.0, |p| close(of(p), x, y).max(-0.5));
+    let known = |of: fn(&Place) -> &Spots, x: usize, y: usize| place.map_or(0.0, |p| close(of(p), x, y).max(-0.5));
     // Islands have thin soil.
     let poor = if island { 0.75 } else { 1.0 };
     let damp = best(n, share(211, nature.damp.0, nature.damp.1), |x, y| {
@@ -607,7 +607,7 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     // The plain beside a stream is the best soil; further off there are fields by chance.
     let fields = best(n, share(212, nature.fields.0 * poor, nature.fields.1 * poor), |x, y| {
         let near = from_wet[y][x].min(12) as f32;
-        (soft(x, y) && !wet[y][x]).then(|| wild(x, y, 12.0, 41) * 22.0 - near * 0.8 + known(|p| p.fields, x, y) * 14.0)
+        (soft(x, y) && !wet[y][x]).then(|| wild(x, y, 12.0, 41) * 22.0 - near * 0.8 + known(|p| &p.fields, x, y) * 14.0)
     });
     for (x, y) in damp {
         g[y][x] = ':';
@@ -636,7 +636,7 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
         let ground = matches!(g[y][x], ',' | ':') && from_water[y][x] > 2;
         ground.then(|| {
             wild(x, y, 8.0, 50) * 2.2 + slope * 0.7 - (g[y][x] == ':') as i32 as f32 * 0.35
-                + known(|p| p.woods, x, y) * 1.4
+                + known(|p| &p.woods, x, y) * 1.4
         })
     });
     for (x, y) in woods {
@@ -652,9 +652,9 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
         }
     }
 
-    let ends = place.map(|p| (p.road[0], p.road[1]));
+    let ends = place.map(|p| p.road);
     add_road(&mut g, &from_water, (&main, island, ends), luck, |x, y| wild(x, y, 10.0, 60));
-    add_ores(&mut g, place.map_or("cis", |p| p.ores), seed);
+    add_ores(&mut g, place.map_or("cis", |p| p.ores.as_str()), seed);
     add_crag(&mut g, seed);
 
     // Ships come in at the corner of the open sea that lies farthest off.

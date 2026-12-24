@@ -2,11 +2,17 @@
 {"ui":"press","key":"pause:leave"}
 {"ui":"wait","seconds":1}
 {"ui":"press","key":"menu:campaign"}
+{"shot":"out/shots/campaigns.png","size":[1600,900]}
+{"ui":"press","key":"voyage:west"}
+{"shot":"out/shots/chart_west.png","size":[1600,900]}
+{"ui":"press","key":"chart:back"}
+{"ui":"press","key":"voyage:voyage"}
 {"shot":"out/shots/campaign.png","size":[1600,900]}
 {"ui":"press","key":"site:byblos"}
 {"shot":"out/shots/briefing.png","size":[1280,720]}
 {"ui":"press","key":"brief:back"}
 {"ui":"press","key":"chart:back"}
+{"ui":"press","key":"voyages:back"}
 {"shot":"out/shots/menu.png","size":[1600,900]}
 {"ui":"press","key":"menu:free"}
 {"ui":"press","key":"land2"}

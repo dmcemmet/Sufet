@@ -1,6 +1,6 @@
 //! Renders everything and packs it into one atlas per zoom level.
 use crate::trace::*;
-use crate::{cache, figure, models, people, realm, tiles, uiart};
+use crate::{cache, chart, figure, models, people, realm, tiles, uiart};
 use rayon::prelude::*;
 use std::fmt::Write;
 
@@ -155,7 +155,7 @@ pub fn entries() -> Vec<Entry> {
             }),
         );
     }
-    const KINDS: [&str; 40] = [
+    const KINDS: [&str; 41] = [
         "dancer",
         "drummer",
         "wrestler",
@@ -196,6 +196,7 @@ pub fn entries() -> Vec<Entry> {
         "libyan",
         "philistine",
         "persian",
+        "roman",
     ];
     for k in KINDS {
         for d in 0..8 {
@@ -276,10 +277,12 @@ pub fn entries() -> Vec<Entry> {
         out.push(world(format!("flame/{f}"), tiles::flame(f)));
         out.push(world(format!("smoke/{f}"), tiles::smoke(f)));
     }
-    let chart = crate::chart::draw();
-    let small = crate::chart::reduced(&chart, 1400, 700);
-    out.push(("map".into(), [None, Some(small.half()), Some(small)]));
-    out.push(("chart".into(), [None, Some(chart.half()), Some(chart)]));
+    for (sheet, end) in [(&chart::EAST, ""), (&chart::WEST, "_west")] {
+        let whole = chart::draw(sheet);
+        let small = chart::reduced(&whole, 1400, 700);
+        out.push((format!("map{end}"), [None, Some(small.half()), Some(small)]));
+        out.push((format!("chart{end}"), [None, Some(whole.half()), Some(whole)]));
+    }
     for (n, p) in crate::ornament::all() {
         out.push((format!("ornament/{n}"), [None, Some(p.half()), Some(p)]));
     }

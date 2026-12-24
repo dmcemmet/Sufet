@@ -97,14 +97,17 @@ impl Game {
         let o = (r.x + (r.w - MAP.0) / 2, r.y + 6);
         let frame = rect(o.0 - 6, o.1 - 6, MAP.0 + 12, MAP.1 + 12);
         pen.p.frame("inset", frame);
-        pen.p.image("map", o.0, o.1, WHITE);
+        let voyages = &self.pack.voyages;
+        let ours = voyages.of(&w.scenario.id).and_then(|c| voyages.chart(&c.chart));
+        let chart = ours.cloned().unwrap_or_default();
+        pen.p.image(&chart.map, o.0, o.1, WHITE);
         // Tarshish and Assyria lie beyond the edges; they wait there.
         let on_map = |lon: f32, lat: f32| {
-            let (x, y) = campaign::place(lon, lat);
+            let (x, y) = campaign::place(&chart, (lon, lat));
             let (x, y) = (x * MAP.0 / campaign::CHART.0, y * MAP.1 / campaign::CHART.1);
             (o.0 + x.clamp(12, MAP.0 - 14), o.1 + y.clamp(12, MAP.1 - 12), x < 0, x > MAP.0)
         };
-        let home = campaign::seat(&w.scenario.id);
+        let home = voyages.seat(&w.scenario.id).unwrap_or(campaign::SOMEWHERE);
         let (hx, hy, ..) = on_map(home.0, home.1);
         for i in known {
             let p = &defs.partners[*i];

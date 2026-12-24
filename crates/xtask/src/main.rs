@@ -79,7 +79,7 @@ fn main() {
             );
         }
         Task::Maps => {
-            for p in data::places::PLACES {
+            for p in &data::places::places() {
                 std::fs::write(format!("data/maps/{}.txt", p.id), data::land::chart(p)).expect("write map");
             }
         }

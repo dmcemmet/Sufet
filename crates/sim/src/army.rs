@@ -287,7 +287,7 @@ impl World {
             let at = self.map.land_entry;
             let foe = self.foe_of(defs, t.raid).map(|i| i as u8);
             self.city.foe = foe;
-            let by_sea = foe.filter(|i| defs.partners[*i as usize].sea);
+            let by_sea = foe.filter(|i| self.lands(&defs.partners[*i as usize]));
             if !by_sea.is_some_and(|i| self.sail_in(i, men)) {
                 self.disembark(at, foe, men);
             }

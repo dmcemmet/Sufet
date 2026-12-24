@@ -7,6 +7,7 @@
         include_bytes!("64-0.png") as &[u8],
         include_bytes!("64-1.png") as &[u8],
         include_bytes!("64-2.png") as &[u8],
+        include_bytes!("64-3.png") as &[u8],
     ]),
     (include_str!("128.txt"), &[
         include_bytes!("128-0.png") as &[u8],
@@ -21,5 +22,6 @@
         include_bytes!("128-9.png") as &[u8],
         include_bytes!("128-10.png") as &[u8],
         include_bytes!("128-11.png") as &[u8],
+        include_bytes!("128-12.png") as &[u8],
     ]),
 ]

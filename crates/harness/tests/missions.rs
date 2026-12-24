@@ -25,8 +25,8 @@ fn maps_of_every_size_are_good_land_and_can_be_drawn_on_a_sheet() {
 #[test]
 fn every_place_of_the_campaign_has_what_a_city_needs() {
     let pack = data::Pack::ours().unwrap();
-    for p in data::places::PLACES {
-        let w = pack.start(p.id, 1).unwrap();
+    for p in data::places::places() {
+        let w = pack.start(&p.id, 1).unwrap();
         let s = data::survey::survey(&pack.defs, &w);
         println!(
             "{}: sites {} docks {} shoals {} trees {} {:?}",

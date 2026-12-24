@@ -31,8 +31,9 @@ impl World {
     pub fn knows(&self, defs: &Defs, partner: usize) -> bool {
         let p = &defs.partners[partner];
         let s = &self.scenario.partners;
+        // Colonies are known to whoever founded them, or if the scenario says so.
         if p.colony {
-            return self.is_colony(partner);
+            return self.is_colony(partner) || s.contains(&p.id);
         }
         (p.until..=p.since).contains(&self.year()) && (s.is_empty() || s.contains(&p.id))
     }

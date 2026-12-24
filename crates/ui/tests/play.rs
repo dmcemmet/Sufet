@@ -36,6 +36,7 @@ fn drag(g: &mut Game, a: Pos, b: Pos) {
 }
 fn begin(g: &mut Game, id: &str) {
     press(g, "menu:campaign");
+    press(g, "voyage:voyage");
     press(g, &format!("site:{id}"));
     press(g, "brief:start");
     assert_eq!(g.screen, Screen::City);
@@ -287,6 +288,7 @@ fn saving_loading_and_leaving() {
     press(&mut g, "pause:leave");
     assert_eq!(g.screen, Screen::Chart);
     press(&mut g, "chart:back");
+    press(&mut g, "voyages:back");
     press(&mut g, "menu:load");
     assert_eq!(g.saves.len(), 1);
     press(&mut g, "slot0");
@@ -319,9 +321,11 @@ fn a_damaged_save_is_reported() {
 fn winning_opens_the_next_missions_and_is_remembered() {
     let mut g = game();
     press(&mut g, "menu:campaign");
+    press(&mut g, "voyage:voyage");
     press(&mut g, "site:sarepta");
     assert_eq!(g.screen, Screen::Chart, "Sarepta is closed at first");
     press(&mut g, "chart:back");
+    press(&mut g, "voyages:back");
     begin(&mut g, "byblos");
     g.world.as_mut().unwrap().events.push(Event { tick: 1, at: None, kind: EventKind::Won });
     g.hear();
@@ -335,25 +339,41 @@ fn winning_opens_the_next_missions_and_is_remembered() {
     assert!(p.done.contains("byblos"));
 }
 #[test]
-fn the_campaign_has_a_way_through() {
-    let g = game();
-    let mut done = BTreeSet::new();
-    for _ in 0..campaign::SITES.len() {
-        for s in campaign::SITES {
-            assert!(g.pack.scenarios.iter().any(|x| x.id == s.id), "{} has no scenario", s.id);
-            if campaign::open(s, &done) {
-                done.insert(s.id.to_string());
-            }
-        }
+fn every_campaign_can_be_chosen_and_played() {
+    let mut g = game();
+    let all = g.pack.voyages.clone();
+    assert!(all.campaigns.len() > 1);
+    for c in &all.campaigns {
+        press(&mut g, "menu:campaign");
+        assert_eq!(g.screen, Screen::Voyages);
+        press(&mut g, &format!("voyage:{}", c.id));
+        assert_eq!(g.screen, Screen::Chart);
+        press(&mut g, &format!("site:{}", c.sites[0].id));
+        press(&mut g, "brief:start");
+        assert_eq!((world(&g).scenario.id.as_str(), g.voyage), (c.sites[0].id.as_str(), true));
+        // Its own chart hangs on the World page, with the city on it.
+        press(&mut g, "routes");
+        let map = &all.chart(&c.chart).unwrap().map;
+        let m = ART.sprite(1, map).unwrap();
+        // Clipped or not, as the page has room for it.
+        let on = |q: &scene::Quad| {
+            q.layer == m.layer && (m.x..m.x + m.w).contains(&q.src[0]) && (m.y..m.y + m.h).contains(&q.src[1])
+        };
+        assert!(g.draw().quads.iter().any(on), "{}", c.id);
+        key(&mut g, "escape");
+        press(&mut g, "menu");
+        press(&mut g, "pause:leave");
+        assert_eq!(g.screen, Screen::Chart);
+        press(&mut g, "chart:back");
+        press(&mut g, "voyages:back");
     }
-    assert_eq!(done.len(), campaign::SITES.len());
-    // Arwad and Kition each lead west, and what was won before stays open.
-    let site = |id: &str| campaign::SITES.iter().find(|s| s.id == id).unwrap();
-    for one in ["arwad", "kition"] {
-        assert!(campaign::open(site("carthage"), &BTreeSet::from([one.to_string()])));
-    }
-    let old = BTreeSet::from(["byblos".to_string(), "sidon".to_string()]);
-    assert!(campaign::open(site("sidon"), &old) && !campaign::open(site("tyre_siege"), &old));
+    // Back goes one page at a time.
+    press(&mut g, "menu:campaign");
+    press(&mut g, "voyage:rome");
+    press(&mut g, "chart:back");
+    assert_eq!(g.screen, Screen::Voyages);
+    press(&mut g, "voyages:back");
+    assert_eq!(g.screen, Screen::Menu);
 }
 #[test]
 fn free_play_offers_every_land_and_founds_a_city() {
@@ -665,6 +685,7 @@ fn an_avenue_is_drawn_along_a_road() {
 fn the_level_is_chosen_before_and_during_a_city() {
     let mut g = game();
     press(&mut g, "menu:campaign");
+    press(&mut g, "voyage:voyage");
     press(&mut g, "site:byblos");
     press(&mut g, "level2");
     press(&mut g, "brief:start");
@@ -831,15 +852,21 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             look(&mut g, "free play");
         }
         key(&mut g, "escape");
-        g.profile.done = campaign::SITES.iter().map(|s| s.id.to_string()).collect();
-        for s in campaign::SITES {
-            press(&mut g, "menu:campaign");
-            look(&mut g, "chart");
-            press(&mut g, &format!("site:{}", s.id));
-            look(&mut g, s.id);
-            key(&mut g, "escape");
+        let all = g.pack.voyages.campaigns.clone();
+        g.profile.done = all.iter().flat_map(|c| &c.sites).map(|s| s.id.clone()).collect();
+        press(&mut g, "menu:campaign");
+        look(&mut g, "campaigns, won");
+        for c in &all {
+            press(&mut g, &format!("voyage:{}", c.id));
+            look(&mut g, &c.id);
+            for s in &c.sites {
+                press(&mut g, &format!("site:{}", s.id));
+                look(&mut g, &s.id);
+                key(&mut g, "escape");
+            }
             key(&mut g, "escape");
         }
+        key(&mut g, "escape");
         for id in [
             "town",
             "byblos",
@@ -853,6 +880,9 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             "sidon",
             "carthage_war",
             "sandbox",
+            "lixus",
+            "carthage_sufet",
+            "tyre_alexander",
         ] {
             let mut w = if id == "town" { data::demo_town(&g.defs) } else { data::start(id, 1).unwrap() };
             // The latest demands and threats of the mission, all at once.

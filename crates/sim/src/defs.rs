@@ -254,6 +254,9 @@ pub struct Partner {
     /// Comes by land, but has the ships of others to shut a harbour.
     #[serde(default)]
     pub fleet: bool,
+    /// Missions in which their army already stands on our side of the sea.
+    #[serde(default)]
+    pub ashore: Vec<String>,
     /// Months on the march, one way.
     pub months: u32,
     pub stance: Stance,

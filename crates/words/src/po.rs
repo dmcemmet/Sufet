@@ -63,8 +63,9 @@ pub fn write(entry: &Entry) -> String {
 
 /// The files with texts for the player, and the texts, in order.
 pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
-    let mut files: Vec<String> =
-        ["buildings", "houses", "partners", "scenarios", "ventures", "voices"].map(|f| format!("data/{f}.ron")).into();
+    let mut files: Vec<String> = ["buildings", "campaigns", "houses", "partners", "scenarios", "ventures", "voices"]
+        .map(|f| format!("data/{f}.ron"))
+        .into();
     files.extend(
         ["types", "defs", "world", "commands", "walkers", "nations", "explain", "faith", "ventures"]
             .map(|f| format!("crates/sim/src/{f}.rs")),

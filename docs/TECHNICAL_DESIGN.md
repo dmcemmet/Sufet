@@ -67,7 +67,7 @@ runs anywhere.
 In `ui`: `game.rs` holds the state and carries out actions, `input.rs` turns
 mouse and keys into actions, `frame.rs` puts a frame together, `side.rs`,
 `info.rs`, `advisors.rs`, `realm.rs` and `menus.rs` draw the panels, `pen.rs` has the
-controls, `save.rs` the files and `campaign.rs` the chart.
+controls, `save.rs` the files and `campaign.rs` how places fall on the chart.
 
 ## 3. Libraries
 

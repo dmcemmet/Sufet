@@ -112,6 +112,7 @@ impl Game {
         let mut pen = Pen { p: painter, hits: vec![], rolls: self.rolls.fresh(), mouse, down: self.left_down };
         match self.screen {
             Screen::Menu => self.draw_menu(&mut pen),
+            Screen::Voyages => self.draw_voyages(&mut pen),
             Screen::Chart => self.draw_chart(&mut pen),
             Screen::Free => self.draw_free(&mut pen),
             Screen::Briefing => self.draw_briefing(&mut pen),
