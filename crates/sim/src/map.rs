@@ -18,6 +18,16 @@ impl Terrain {
     }
 }
 
+/// Whether a ferry crosses a tile. Travellers row themselves over when no
+/// ferryman is there; carts must wait for one.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum Lane {
+    #[default]
+    None,
+    Idle,
+    Working,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct TileMap {
     pub w: i16,
@@ -31,6 +41,11 @@ pub struct TileMap {
     pub road: Vec<bool>,
     /// Gateposts: roamers do not pass. Only meaningful on a road.
     pub gate: Vec<bool>,
+    /// Road lined with trees and statues.
+    pub avenue: Vec<bool>,
+    /// Crossings between two ferry landings. A cache.
+    #[serde(skip)]
+    pub lane: Vec<Lane>,
     pub building: Vec<Option<Id>>,
     pub shoals: Vec<Pos>,
     pub land_entry: Pos,
@@ -54,6 +69,8 @@ impl TileMap {
             rubble: vec![false; n],
             road: vec![false; n],
             gate: vec![false; n],
+            avenue: vec![false; n],
+            lane: vec![Lane::None; n],
             building: vec![None; n],
             shoals: vec![],
             land_entry: pos(0, 0),
@@ -122,6 +139,17 @@ impl TileMap {
     pub fn is_road(&self, p: Pos) -> bool {
         self.inside(p) && self.road[self.i(p)]
     }
+    fn lane(&self, p: Pos) -> Lane {
+        if self.inside(p) { self.lane.get(self.i(p)).copied().unwrap_or_default() } else { Lane::None }
+    }
+    /// A road, or a ferry with its men aboard: a way for carts.
+    pub fn is_way(&self, p: Pos) -> bool {
+        self.is_road(p) || self.lane(p) == Lane::Working
+    }
+    /// Whether a ferry could carry somebody over this tile.
+    pub fn is_crossing(&self, p: Pos) -> bool {
+        self.lane(p) != Lane::None
+    }
     pub fn is_water(&self, p: Pos) -> bool {
         self.inside(p) && self.terrain[self.i(p)].is_water()
     }
@@ -177,7 +205,7 @@ impl TileMap {
         Flood { from, dist }
     }
     pub fn road_flood(&self, start: Pos) -> Flood {
-        self.flood(start, false, |p| self.is_road(p))
+        self.flood(start, false, |p| self.is_way(p))
     }
 }
 

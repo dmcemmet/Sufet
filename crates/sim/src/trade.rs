@@ -30,6 +30,9 @@ impl World {
     pub fn knows(&self, defs: &Defs, partner: usize) -> bool {
         let p = &defs.partners[partner];
         let s = &self.scenario.partners;
+        if p.colony {
+            return self.is_colony(partner);
+        }
         (p.until..=p.since).contains(&self.year()) && (s.is_empty() || s.contains(&p.id))
     }
     /// Offers for a good over open routes, best price first: partner, price, loads left.
@@ -60,6 +63,9 @@ impl World {
         let mut p = o.price;
         if selling && self.blessed(God::Melqart) {
             p = p * 110 / 100;
+        }
+        if selling {
+            p = p * self.city.level_now.price() / 100;
         }
         match (own, selling) {
             (true, true) => p * OWN_SELLS / 100,

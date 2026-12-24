@@ -283,7 +283,7 @@ impl World {
         self.city.threats.retain(|t| t.due > tick);
         for t in here {
             let r = &self.scenario.raids[t.raid as usize];
-            let (men, from) = (r.men, r.from.clone());
+            let (men, from) = ((r.men * self.city.level_now.raiders() / 100).max(1), r.from.clone());
             let at = self.map.land_entry;
             let foe = self.foe_of(defs, t.raid).map(|i| i as u8);
             self.city.foe = foe;

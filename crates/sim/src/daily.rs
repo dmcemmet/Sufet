@@ -15,12 +15,16 @@ fn gcd(a: i32, b: i32) -> i32 {
 impl World {
     pub(crate) fn new_day(&mut self, defs: &Defs) {
         self.share_labour(defs);
+        self.lay_lanes(defs);
         self.produce(defs);
         self.build_works(defs);
         self.drill(defs);
         self.teach(defs);
         self.landings(defs);
         self.campaigns(defs);
+        self.landfalls(defs);
+        self.revel(defs);
+        self.rob_tombs(defs);
         self.moor_galleys(defs);
         self.rain(defs);
         self.live(defs);
@@ -374,6 +378,8 @@ impl World {
         for id in self.buildings.ids() {
             let roll = self.rng.below(5) as i32;
             let city_mood = self.city.mood;
+            let level = self.city.level_now;
+            let harder = |n: i32| (n * level.risk() + roll * 20) / 100;
             let jobless = self.jobless_percent();
             let b = self.buildings.get_mut(id).unwrap();
             let d = defs.b(b.def);
@@ -398,10 +404,10 @@ impl World {
                 damage += (h.tier as i32 / 2).min(3);
             }
             if fire > 0 {
-                b.fire += fire + dry as i32 + roll / 2;
+                b.fire += harder(fire + dry as i32 + roll / 2);
             }
             if damage > 0 {
-                b.damage += damage + roll / 3;
+                b.damage += harder(damage + roll / 3);
             }
             if b.fire >= RISK_FULL {
                 b.burning = 24;
@@ -418,9 +424,9 @@ impl World {
             let Some(h) = b.house.as_mut() else { continue };
             // A household turns to theft when it is angry or idle, but a contented
             // city restrains its neighbours. Crowding without a healer brings fever.
-            h.crime += ((-h.mood / 8).max(0) + ((jobless - 12) / 6).max(0)).min((60 - city_mood).max(0) / 5);
+            h.crime += harder(((-h.mood / 8).max(0) + ((jobless - 12) / 6).max(0)).min((60 - city_mood).max(0) / 5));
             if h.services[Service::Healer.i()] == 0 && h.people >= 20 {
-                h.sickness += health + roll / 4;
+                h.sickness += harder(health + roll / 4);
             }
             let (crime, sick, people) = (h.crime, h.sickness, h.people);
             if crime >= RISK_FULL {
@@ -476,7 +482,7 @@ impl World {
         let c = &self.city;
         let mut common = [0; MoodCause::N];
         // Newcomers forgive much; the welcome fades over three years.
-        common[MoodCause::Base.i()] = 40 - (self.tick * 25 / (3 * TICKS_PER_YEAR)).min(25) as i32;
+        common[MoodCause::Base.i()] = 40 - (self.tick * 25 / (3 * TICKS_PER_YEAR)).min(25) as i32 + c.level_now.mood();
         common[MoodCause::Tax.i()] = (10 - c.tax_rate) * 3;
         common[MoodCause::Wages.i()] = (c.wage - defs.rules.wage).clamp(-40, 15);
         // A hamlet has no jobs yet; do not blame the governor.
@@ -486,8 +492,9 @@ impl World {
             let idle = self.jobless_percent();
             if idle > 10 { -(idle - 10).min(40) } else { (10 - idle) / 2 }
         };
-        let feast = (self.tick < c.feast_until) as i32 * 10;
-        common[MoodCause::Feast.i()] = feast + self.blessed(God::Astarte) as i32 * 6;
+        let feast = (self.tick < c.feast_until) as i32 * c.cheer.max(10);
+        let dead = self.boons(defs).any(|b| b == Boon::Ancestors) as i32 * 5;
+        common[MoodCause::Feast.i()] = feast + dead + self.blessed(God::Astarte) as i32 * 6;
         common[MoodCause::War.i()] = if c.fighting { -15 } else { 0 };
         let people = c.people.max(1);
         // The great houses are another world; neighbours compare with each other.
@@ -559,7 +566,9 @@ impl World {
         }
         // Between eight families a month and, in a large city, many more.
         let charm = if self.blessed(God::Astarte) { 125 } else { 100 };
-        let flow = (50 + self.city.people / 8) * self.attraction() / 100 * charm / 100;
+        let flow = (50 + self.city.people / 8) * self.attraction() / 100 * charm / 100
+            * (200 + self.city.renown.clamp(0, 100))
+            / 200;
         if self.city.fighting {
             return;
         }
@@ -615,6 +624,8 @@ impl World {
         self.watch_borders();
         self.affairs(defs);
         self.please_gods(defs);
+        self.games(defs);
+        self.quake(defs);
         let c = &mut self.city;
         c.wage_part += c.employed * c.wage * 10 / 12;
         let wages = c.wage_part / 100;
@@ -682,6 +693,7 @@ impl World {
         let p = self.progress(defs);
         if !self.city.won && !p.is_empty() && p.iter().all(|(_, have, want)| have >= want) {
             self.city.won = true;
+            self.city.won_at = Some(self.tick);
             self.event(None, EventKind::Won);
         }
         if self.city.debt_months >= 12 || self.city.favour <= 0 {

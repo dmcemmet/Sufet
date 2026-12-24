@@ -93,7 +93,10 @@ impl World {
             "arrived" => c.arrived as i64,
             "left" => c.left as i64,
             "galleys" => c.galleys as i64,
-            "vassals" => c.relations.iter().filter(|r| r.stance == Stance::Vassal && !r.revolt).count() as i64,
+            "vassals" => {
+                let bows = |(i, r): &(usize, &Relation)| w.knows(d, *i) && r.stance == Stance::Vassal && !r.revolt;
+                c.relations.iter().enumerate().filter(bows).count() as i64
+            }
             "friends" => {
                 c.relations.iter().enumerate().filter(|(i, r)| w.knows(d, *i) && r.stance == Stance::Friend).count()
                     as i64
@@ -107,6 +110,11 @@ impl World {
             "routes" => c.routes.iter().filter(|r| r.open).count() as i64,
             "noble" => houses().filter(|h| d.tiers[h.tier as usize].elite).count() as i64,
             "favour" => c.favour as i64,
+            "renown" => c.renown as i64,
+            "colonies" => c.colonies.len() as i64,
+            "voyages" => c.explored.len() as i64,
+            "games_won" => c.games_won as i64,
+            "score" => w.total_score(d) as i64,
             "roads" => w.map.road.iter().filter(|r| **r).count() as i64,
             "won" => c.won as i64,
             // `atleast5` counts houses of tier 5 and better.

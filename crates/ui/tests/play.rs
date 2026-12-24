@@ -293,7 +293,7 @@ fn a_damaged_save_is_reported() {
     g.load("Bad.sufet");
     assert!(g.note.is_some() && g.world.is_none());
     begin(&mut g, "byblos");
-    let mut bytes = save::pack(world(&g), true);
+    let mut bytes = save::pack(world(&g), true, [None; 3]);
     let n = bytes.len();
     bytes.truncate(n / 2);
     assert!(save::unpack(&g.defs, &bytes).is_err());
@@ -489,6 +489,224 @@ fn besieged(d: &Defs, w: &mut World) {
     };
     w.city.campaigns = vec![campaign(0, false), campaign(1, true)];
 }
+/// The world beyond, at three moments: nothing begun, games called, everything
+/// under way at once in a late year.
+fn afar(d: &Defs, w: &mut World, moment: usize) {
+    match moment {
+        0 => {}
+        1 => w.tick = TICKS_PER_YEAR + 100 * TICKS_PER_DAY,
+        _ => {
+            w.city.champion = Some(Entry { art: Art::Song, trained: true });
+            w.city.voyages = vec![Voyage { venture: 6, due: w.tick + 9000, escort: true }];
+            w.city.festival = Some(Festival { god: God::Eshmun, scale: Scale::Grand, due: w.tick + 900 });
+            (w.city.games_won, w.city.renown) = (2, 48);
+            for (n, id) in ["utica", "qart"].iter().enumerate() {
+                let i = d.partners.iter().position(|p| p.id == *id).unwrap();
+                w.inherit(d, id, 70);
+                w.city.relations[i].stance = Stance::Vassal;
+                w.city.relations[i].revolt = n == 1;
+            }
+        }
+    }
+}
+// Two fingers and a wheel
+
+fn scroll(g: &mut Game, x: f32, y: f32, exact: bool) {
+    g.input(Input::Scroll { x, y, exact });
+    g.draw();
+}
+#[test]
+fn two_fingers_move_the_map_and_a_wheel_zooms() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    let start = g.cam;
+    // macOS and Wayland: exact pixels. The ground follows the fingers.
+    scroll(&mut g, 40.0, 24.0, true);
+    assert_eq!((g.cam.x, g.cam.y, g.cam.zoom), (start.x - 80.0, start.y - 48.0, start.zoom));
+    // Slow fingers send parts of a pixel, and none are lost.
+    for _ in 0..8 {
+        scroll(&mut g, -5.0, -3.0, true);
+    }
+    for _ in 0..80 {
+        scroll(&mut g, 0.0, 0.25, true);
+        scroll(&mut g, 0.0, -0.25, true);
+    }
+    assert_eq!((g.cam.x, g.cam.y), (start.x, start.y));
+    // A whole notch just after a swipe still belongs to it; later it is a wheel.
+    scroll(&mut g, 0.0, 1.0, false);
+    assert_eq!(g.cam.zoom, start.zoom);
+    g.speed = 0;
+    (0..4).for_each(|_| g.update(0.2));
+    scroll(&mut g, 0.0, 1.0, false);
+    assert_eq!(g.cam.zoom, start.zoom + 1);
+    scroll(&mut g, 0.0, -2.0, false);
+    assert_eq!(g.cam.zoom, start.zoom);
+    // Windows and X11: fingers send parts of a line.
+    let before = g.cam;
+    scroll(&mut g, 0.0, -0.4, false);
+    assert!(g.cam.y > before.y && g.cam.zoom == before.zoom);
+    scroll(&mut g, 1.0, 0.0, false);
+    assert!(g.cam.x < before.x, "only fingers go sideways");
+}
+#[test]
+fn a_pinch_and_control_zoom_and_the_player_can_choose() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.cam.zoom = 1;
+    for _ in 0..3 {
+        g.input(Input::Pinch(0.1));
+    }
+    assert_eq!(g.cam.zoom, 2);
+    for _ in 0..3 {
+        g.input(Input::Pinch(-0.1));
+    }
+    assert_eq!(g.cam.zoom, 1);
+    // Windows sends a pinch as Control and scrolling.
+    let at = g.cam;
+    g.input(Input::Key("ctrl".into(), true));
+    (0..4).for_each(|_| scroll(&mut g, 0.0, 0.3, false));
+    g.input(Input::Key("ctrl".into(), false));
+    assert_eq!(g.cam.zoom, 2);
+    g.cam = at;
+    press(&mut g, "menu");
+    press(&mut g, "pause:options");
+    press(&mut g, "opt:swipe1");
+    key(&mut g, "escape");
+    key(&mut g, "escape");
+    scroll(&mut g, 0.0, 1.0, false);
+    assert!(g.cam.zoom == 1 && g.cam.y < at.y, "a wheel moves the map if the player says so");
+    press(&mut g, "menu");
+    scroll(&mut g, 0.0, 50.0, true);
+    press(&mut g, "pause:options");
+    press(&mut g, "opt:swipe2");
+    key(&mut g, "escape");
+    key(&mut g, "escape");
+    let at = g.cam;
+    scroll(&mut g, 0.0, 70.0, true);
+    assert_eq!(g.cam.zoom, 2);
+    scroll(&mut g, 0.0, -70.0, true);
+    assert_eq!(g.cam, at);
+}
+#[test]
+fn marked_places_are_kept_in_a_save() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.cam = scene::Camera::at(pos(20, 30), 1);
+    key(&mut g, "f2");
+    assert!(g.note.as_ref().unwrap().0.contains("Shift"), "nothing is marked yet");
+    g.input(Input::Key("shift".into(), true));
+    key(&mut g, "f2");
+    g.input(Input::Key("shift".into(), false));
+    let marked = g.places[0].unwrap();
+    assert!(marked.dist(pos(20, 30)) <= 1);
+    g.cam = scene::Camera::at(pos(50, 50), 2);
+    key(&mut g, "f2");
+    assert_eq!(g.cam, scene::Camera::at(marked, 2));
+    key(&mut g, "f5");
+    begin_again(&mut g);
+    key(&mut g, "f9");
+    assert_eq!(g.places[0], Some(marked));
+}
+fn begin_again(g: &mut Game) {
+    g.start("byblos").unwrap();
+    assert_eq!(g.places, [None; 3]);
+    g.draw();
+}
+#[test]
+fn an_avenue_is_drawn_along_a_road() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.cam = scene::Camera::at(pos(30, 34), 1);
+    key(&mut g, "r");
+    drag(&mut g, pos(30, 32), pos(30, 38));
+    key(&mut g, "v");
+    drag(&mut g, pos(30, 32), pos(30, 38));
+    assert_eq!(world(&g).map.avenue.iter().filter(|a| **a).count(), 7);
+}
+#[test]
+fn the_level_is_chosen_before_and_during_a_city() {
+    let mut g = game();
+    press(&mut g, "menu:campaign");
+    press(&mut g, "site:byblos");
+    press(&mut g, "level2");
+    press(&mut g, "brief:start");
+    let c = &world(&g).city;
+    assert_eq!((c.level_now, c.easiest), (Level::Stern, Level::Stern));
+    press(&mut g, "menu");
+    press(&mut g, "pause:options");
+    press(&mut g, "level0");
+    let c = &world(&g).city;
+    assert_eq!((c.level_now, c.easiest), (Level::Gentle, Level::Gentle));
+    assert_eq!(g.profile.settings.level, Level::Gentle);
+}
+#[test]
+fn cities_that_were_won_are_there_in_later_missions() {
+    let mut g = game();
+    g.start("kition").unwrap();
+    let w = g.world.as_mut().unwrap();
+    (w.city.mood, w.city.people, w.city.won) = (40, 900, true);
+    let points = w.total_score(&g.defs);
+    g.profile.won(&g.defs, g.world.as_ref().unwrap());
+    assert_eq!((g.profile.best["kition"], g.profile.regard["kition"]), (points, 75));
+    g.start("carthage").unwrap();
+    let i = g.defs.partners.iter().position(|p| p.id == "kition").unwrap();
+    assert!(world(&g).is_colony(i) && world(&g).trades(i));
+    assert_eq!((world(&g).bond(i), world(&g).relation(i).regard), ("Sister city", 75));
+    g.start("arwad").unwrap();
+    assert!(!world(&g).is_colony(i), "Arwad comes before Kition");
+    // The best score stays the best.
+    g.start("kition").unwrap();
+    g.profile.won(&g.defs, g.world.as_ref().unwrap());
+    assert_eq!(g.profile.best["kition"], points);
+}
+#[test]
+fn profiles_from_older_versions_can_still_be_read() {
+    #[derive(serde::Serialize)]
+    struct Old {
+        done: BTreeSet<String>,
+        scale: i32,
+        music: i32,
+        sound: i32,
+        edge: bool,
+        full: bool,
+        auto: bool,
+    }
+    let done: BTreeSet<String> = ["byblos".to_string()].into();
+    let old = Old { done: done.clone(), scale: 1, music: 3, sound: 4, edge: true, full: false, auto: true };
+    let first = postcard::to_stdvec(&old).unwrap();
+    let second = [&first[..], &[words::Lang::Polish as u8]].concat();
+    for (bytes, lang) in [(first, words::Lang::English), (second, words::Lang::Polish)] {
+        let p = save::Profile::read(&bytes).unwrap();
+        let s = &p.settings;
+        assert_eq!((&p.done, s.music, s.edge_scroll, s.language), (&done, 3, true, lang));
+        assert_eq!((s.swipe, s.level, p.best.len()), (Swipe::Auto, Level::Fair, 0));
+    }
+}
+#[test]
+fn a_ship_sails_from_the_page_of_voyages() {
+    let mut g = game();
+    let mut w = data::demo_town(&g.defs);
+    (w.city.ships, w.city.money, w.city.people) = (1, 9000, w.city.people);
+    while w.date().is_rainy() {
+        w.step(&g.defs);
+    }
+    for (_, b) in w.buildings.iter_mut() {
+        if matches!(g.defs.b(b.def).kind, Kind::Store { .. }) {
+            b.stock[Good::Barley.i()] += 800;
+            b.stock[Good::Oil.i()] += 800;
+        }
+    }
+    g.enter(w);
+    g.draw();
+    press(&mut g, "routes");
+    press(&mut g, "world:voyages");
+    let sail = g.hits.iter().find(|h| h.key == "sail:isles").map(|h| h.act.clone());
+    let Some(Act::Do(c)) = sail else { panic!("{:?}", g.hits.iter().map(|h| &h.key).collect::<Vec<_>>()) };
+    assert!(g.command(c), "{:?}", g.note);
+    g.draw();
+    assert_eq!((world(&g).city.voyages.len(), world(&g).city.ships), (1, 0));
+}
+
 #[test]
 fn words_fit_in_every_language() {
     let mut bad = BTreeSet::new();
@@ -541,6 +759,28 @@ fn words_fit_in_every_language() {
                 press(&mut g, k);
                 look(&mut g, &format!("{id} {k}"));
             }
+            for k in ["rite:great", "rite:grand"] {
+                press(&mut g, "gods");
+                press(&mut g, k);
+                look(&mut g, k);
+                key(&mut g, "escape");
+            }
+            press(&mut g, "shelf:beauty");
+            press(&mut g, "tool:avenue");
+            look(&mut g, "avenue");
+            key(&mut g, "escape");
+            for n in [0, 1, 2] {
+                afar(&g.defs, g.world.as_mut().unwrap(), n);
+                press(&mut g, "routes");
+                press(&mut g, "world:voyages");
+                look(&mut g, &format!("{id} voyages {n}"));
+                key(&mut g, "escape");
+            }
+            for d in [Dialog::Won, Dialog::Lost, Dialog::Options, Dialog::Pause] {
+                g.dialog = Some(d);
+                look(&mut g, &format!("{id} {d:?}"));
+            }
+            g.dialog = None;
             press(&mut g, "routes");
             for i in 0..g.defs.partners.len() {
                 if !world(&g).knows(&g.defs, i) {

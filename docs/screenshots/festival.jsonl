@@ -1,0 +1,8 @@
+{"ui":"key","key":"1"}
+{"run":"6d"}
+{"shot":"out/shots/ferry.png","size":[1600,900],"at":[35,19],"zoom":2,"bare":true}
+{"run":"2d"}
+{"shot":"out/shots/festival.png","size":[1920,1080],"at":[26,18],"zoom":2,"bare":true}
+{"ui":"press","key":"routes"}
+{"ui":"press","key":"world:voyages"}
+{"shot":"out/shots/voyages.png","size":[1280,720]}

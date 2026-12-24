@@ -1,6 +1,7 @@
 //! Save files, the player's profile, and where they are kept.
+use crate::Swipe;
 use serde::{Deserialize, Serialize};
-use sim::{Defs, World};
+use sim::{Defs, Level, Pos, World};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
@@ -77,11 +78,13 @@ pub struct Meta {
     pub people: i32,
     pub money: i32,
     pub campaign: bool,
+    /// Places on the map to come back to.
+    pub places: [Option<Pos>; 3],
 }
 
-const MAGIC: &[u8; 8] = b"SUFET\x00\x00\x03";
+const MAGIC: &[u8; 8] = b"SUFET\x00\x00\x04";
 
-pub fn pack(w: &World, campaign: bool) -> Vec<u8> {
+pub fn pack(w: &World, campaign: bool, places: [Option<Pos>; 3]) -> Vec<u8> {
     let meta = Meta {
         city: w.city.name.clone(),
         scenario: w.scenario.id.clone(),
@@ -89,6 +92,7 @@ pub fn pack(w: &World, campaign: bool) -> Vec<u8> {
         people: w.city.people,
         money: w.city.money,
         campaign,
+        places,
     };
     let head = postcard::to_stdvec(&meta).expect("plain data");
     let mut out = MAGIC.to_vec();
@@ -123,8 +127,11 @@ pub struct Settings {
     pub edge_scroll: bool,
     pub fullscreen: bool,
     pub autosave: bool,
-    /// Last, so that a profile from before it can still be read.
     pub language: words::Lang,
+    /// What two fingers on a touchpad, or the wheel, do.
+    pub swipe: Swipe,
+    /// The level at which new cities begin.
+    pub level: Level,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -136,6 +143,8 @@ impl Default for Settings {
             fullscreen: false,
             autosave: true,
             language: words::Lang::English,
+            swipe: Swipe::Auto,
+            level: Level::Fair,
         }
     }
 }
@@ -144,12 +153,35 @@ pub struct Profile {
     /// Missions won.
     pub done: BTreeSet<String>,
     pub settings: Settings,
+    /// The best score in each mission.
+    pub best: BTreeMap<String, i32>,
+    /// How each city won remembers its founder, 0 to 100.
+    pub regard: BTreeMap<String, i32>,
 }
 impl Profile {
     pub fn read(bytes: &[u8]) -> Option<Profile> {
-        // Profiles from before there were languages lack the last byte.
-        let old = || postcard::from_bytes(&[bytes, &[words::Lang::English as u8]].concat());
-        postcard::from_bytes(bytes).or_else(|_| old()).ok()
+        // Older profiles end sooner: first came the language, then the touchpad,
+        // the level and two empty lists.
+        let since = [Swipe::Auto as u8, Level::Fair as u8, 0, 0];
+        let older = [&[][..], &since, &[&[words::Lang::English as u8], &since[..]].concat()];
+        older.iter().find_map(|end| postcard::from_bytes(&[bytes, end].concat()).ok())
+    }
+    /// Remember a city that has been won.
+    pub fn won(&mut self, defs: &Defs, w: &World) {
+        let id = &w.scenario.id;
+        self.done.insert(id.clone());
+        let best = self.best.entry(id.clone()).or_default();
+        *best = w.total_score(defs).max(*best);
+        self.regard.insert(id.clone(), (55 + w.city.mood / 2).clamp(35, 90));
+    }
+    /// Cities founded in earlier missions are on the map of later ones.
+    pub fn bequeath(&self, defs: &Defs, w: &mut World) {
+        for (won, colony, heirs) in [("kition", "kition", &["carthage", "sidon"][..]), ("carthage", "qart", &["sidon"])]
+        {
+            if self.done.contains(won) && heirs.contains(&w.scenario.id.as_str()) {
+                w.inherit(defs, colony, self.regard.get(won).copied().unwrap_or(60));
+            }
+        }
     }
 }
 pub const PROFILE: &str = "profile";

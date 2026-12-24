@@ -1,0 +1,40 @@
+// Voyages that need one ship of the city's own. Years are BCE. What the sources
+// say, and how far to trust them, is in docs/ORIGINALS.md and docs/CAMPAIGN.md.
+[
+    // Colonies
+    (id: "found_kition", name: "A new town on Cyprus", since: 1000, until: 700, not_from: "kition",
+     money: 600, people: 24, goods: [(barley, 3), (cedar, 2)], months: 3, risk: 3, prize: Colony("kition"),
+     text: "The old city by the salt lake lies empty, and the copper hills behind it do not."),
+    (id: "found_utica", name: "A harbour in Africa", since: 1101,
+     money: 900, people: 24, goods: [(barley, 4), (pottery, 2)], months: 6, risk: 6, prize: Colony("utica"),
+     text: "Half way to the west, ships want water, bread and a beach to winter on."),
+    (id: "found_gadir", name: "The island beyond the Pillars", since: 1104,
+     money: 1400, people: 32, goods: [(barley, 5), (cedar, 2), (pottery, 2)], months: 9, risk: 10, prize: Colony("gadir"),
+     text: "An oracle told the men of Tyre to settle at the Pillars. Twice they turned back, and the third time they found the island."),
+    (id: "found_motya", name: "The lagoon of Sicily", since: 800,
+     money: 800, people: 24, goods: [(barley, 3), (cedar, 2)], months: 5, risk: 5, prize: Colony("motya"),
+     text: "Greeks are landing in the east of the island. The west is still for the asking."),
+    (id: "found_nora", name: "The cape of Sardinia", since: 850,
+     money: 800, people: 24, goods: [(barley, 3), (pottery, 2)], months: 6, risk: 6, prize: Colony("nora"),
+     text: "Copper, iron and cheese, and towers of stone that nobody can explain."),
+    (id: "found_lixus", name: "The river of the ocean coast", since: 800,
+     money: 1200, people: 24, goods: [(barley, 5), (pottery, 3)], months: 10, risk: 12, prize: Colony("lixus"),
+     text: "Two days south of the Pillars a river winds down to the ocean. Nobody there has seen a sail."),
+
+    // Discovery
+    (id: "ophir", name: "The road to Ophir", since: 970, until: 850,
+     money: 800, goods: [(barley, 4), (cloth, 2)], months: 24, risk: 14, prize: Find(money: 3500, goods: [], renown: 12),
+     text: "Hiram's sailors go down the Red Sea with Solomon's, and come back with gold and strange wood. Nobody will say where they have been."),
+    (id: "isles", name: "The isle in the ocean", since: 1000,
+     money: 700, goods: [(barley, 4), (oil, 1)], months: 12, risk: 16, prize: Find(money: 900, goods: [(cedar, 6)], renown: 12),
+     text: "Ships blown out past the Pillars tell of a great green island with rivers and fruit trees. They may even have seen it."),
+    (id: "africa", name: "Around Africa for the pharaoh", since: 609, until: 595,
+     money: 600, goods: [(barley, 6), (oil, 2)], months: 36, risk: 22, prize: Find(money: 4000, goods: [], renown: 30),
+     text: "Necho of Egypt will pay Phoenicians to sail down the Red Sea and come home through the Pillars. They must sow corn on the way, and wait for it to ripen."),
+    (id: "tin", name: "The tin islands", since: 525,
+     money: 900, goods: [(barley, 5), (pottery, 3)], months: 14, risk: 18, prize: Find(money: 600, goods: [(tin, 8)], renown: 14),
+     text: "Himilco went north for four months, through fog, weed and beasts of the sea. He said so himself, and he had no wish to be followed."),
+    (id: "chariot", name: "The coast of the burning mountain", since: 500,
+     money: 1200, goods: [(barley, 6), (cloth, 2)], months: 16, risk: 20, prize: Find(money: 2600, goods: [], renown: 22),
+     text: "Hanno sailed south past rivers full of crocodiles to a mountain that burned to the sky, and turned back when the food ran out."),
+]

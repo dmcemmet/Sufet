@@ -98,6 +98,8 @@ pub struct Building {
     /// Ticks until the next patrol may leave.
     pub rest: u16,
     pub roamer: Option<Id>,
+    /// A second patrol, from a building with all its workers.
+    pub relief: Option<Id>,
     pub courier: Option<Id>,
     pub patrols: u32,
     /// Junction memory: when each of the four exits of a tile was last taken.
@@ -116,7 +118,7 @@ simple_enum!(MoodCause {
     Base = "Hopes for a new city", Tax = "Taxes", Wages = "Wages", Jobs = "Work", Hunger = "Hunger",
     Envy = "Poor among the rich",
     Food = "Varied food", Faith = "Faith and music", Housing = "Good houses",
-    Beauty = "Surroundings", Stench = "Stench", Feast = "Feasts and the gods", War = "War",
+    Beauty = "Surroundings", Stench = "Stench", Feast = "Feasts, games and the gods", War = "War",
 });
 
 /// Everything that changed the treasury, by cause.
@@ -189,6 +191,24 @@ pub struct City {
     pub blessed_by: [bool; God::N],
     pub feast_after: u64,
     pub feast_until: u64,
+    /// How much the last festival cheers people, and the next one.
+    pub cheer: i32,
+    pub festival: Option<Festival>,
+    /// Partners that this city, or its governor, founded.
+    pub colonies: Vec<u8>,
+    pub voyages: Vec<Voyage>,
+    /// Ventures from which a ship has returned.
+    pub explored: Vec<u8>,
+    /// How widely the city is spoken of.
+    pub renown: i32,
+    pub champion: Option<Entry>,
+    pub games_won: i32,
+    pub level_now: Level,
+    /// The lowest level ever played at, which is the one that counts.
+    pub easiest: Level,
+    /// No earthquake before this tick.
+    pub quiet_until: u64,
+    pub won_at: Option<u64>,
     pub companies: Vec<Company>,
     pub last_company: u16,
     pub threats: Vec<Threat>,
@@ -423,6 +443,28 @@ pub enum EventKind {
         lost: i32,
     },
     ShipLost,
+    ColonyFounded {
+        nation: String,
+    },
+    /// Home with something to show, with nothing, or not at all.
+    VoyageHome {
+        name: String,
+        money: i32,
+    },
+    VoyageVain {
+        name: String,
+    },
+    VoyageLost {
+        name: String,
+    },
+    GamesCalled,
+    /// First, second, or 0 for no place.
+    GamesHeld {
+        art: Art,
+        place: u8,
+    },
+    Quake,
+    TombRobbed,
     StageDone {
         kind: String,
     },
@@ -540,6 +582,18 @@ impl World {
                 blessed_by: [false; God::N],
                 feast_after: 0,
                 feast_until: 0,
+                cheer: 0,
+                festival: None,
+                colonies: vec![],
+                voyages: vec![],
+                explored: vec![],
+                renown: 0,
+                champion: None,
+                games_won: 0,
+                level_now: Level::Fair,
+                easiest: Level::Fair,
+                quiet_until: 0,
+                won_at: None,
                 companies: vec![],
                 last_company: 0,
                 threats: vec![],
@@ -612,6 +666,7 @@ impl World {
         self.undo.retain(|u| tick - u.tick < 100);
         self.move_walkers(defs);
         self.dispatch(defs);
+        self.send_neighbours(defs);
         self.defend(defs);
         if self.tick.is_multiple_of(TICKS_PER_DAY) {
             self.new_day(defs);
@@ -622,6 +677,7 @@ impl World {
     pub fn rebuild(&mut self, defs: &Defs) {
         // Label road networks, and note which have people beside them.
         let n = self.map.terrain.len();
+        self.lay_lanes(defs);
         let mut net = vec![0u32; n];
         let mut size = vec![0u32];
         for i in 0..n {
@@ -634,7 +690,7 @@ impl World {
                     size[label as usize] += 1;
                     for d in DIRS4 {
                         let q = p.step(d);
-                        if self.map.is_road(q) && net[self.map.i(q)] == 0 {
+                        if (self.map.is_road(q) || self.map.is_crossing(q)) && net[self.map.i(q)] == 0 {
                             net[self.map.i(q)] = label;
                             stack.push(q);
                         }
@@ -680,6 +736,11 @@ impl World {
         self.stench = vec![0; n];
         self.wells = vec![false; n];
         self.shrines = vec![false; n];
+        for i in (0..n).filter(|i| self.map.avenue[*i]) {
+            for p in area(&self.map, self.map.at(i), 1, AVENUE_REACH) {
+                self.desire[self.map.i(p)] += 1;
+            }
+        }
         for (_, b) in self.buildings.iter() {
             let d = defs.b(b.def);
             let (value, step, range) = d.desirability;
@@ -708,6 +769,48 @@ impl World {
                 cover[self.map.i(p)] = true;
             }
         }
+    }
+
+    /// Join ferry landings in pairs, each with the nearest across the water, and
+    /// mark the tiles their boats cross.
+    pub(crate) fn lay_lanes(&mut self, defs: &Defs) {
+        self.map.lane = vec![Lane::None; self.map.terrain.len()];
+        let mut ends: Vec<(Id, Pos)> = vec![];
+        for (id, b) in self.buildings.iter().filter(|(_, b)| defs.b(b.def).kind == Kind::Ferry) {
+            if let Some(door) = ring(b.at, b.size, 1).into_iter().find(|p| self.map.is_road(*p)) {
+                ends.push((id, door));
+            }
+        }
+        while let Some((id, door)) = ends.pop() {
+            let mine = |p: Pos, id: Id| self.map.building_at(p) == Some(id);
+            let landing = |p: Pos| ends.iter().any(|e| mine(p, e.0));
+            let flood = self.map.flood(door, false, |p| {
+                mine(p, id) || landing(p) || self.map.is_sailable(p) || ends.iter().any(|e| e.1 == p)
+            });
+            let near = ends.iter().enumerate().filter_map(|(k, e)| Some((flood.dist(&self.map, e.1)?, k))).min();
+            let Some((_, k)) = near.filter(|n| n.0 <= CROSSING) else { continue };
+            let (other, far) = ends.remove(k);
+            let path = flood.path(&self.map, far).unwrap_or_default();
+            // A way along the shore is no crossing.
+            if !path.iter().any(|p| self.map.is_sailable(*p)) {
+                continue;
+            }
+            let manned = [id, other].iter().all(|i| {
+                let b = self.buildings.get(*i).unwrap();
+                b.burning == 0 && b.workers > 0 && b.workers * 4 >= defs.b(b.def).workers
+            });
+            for p in path.into_iter().filter(|p| *p != far) {
+                let i = self.map.i(p);
+                self.map.lane[i] = if manned { Lane::Working } else { Lane::Idle };
+            }
+        }
+    }
+    /// The tiles of the crossing that a landing belongs to.
+    pub fn crossing(&self, id: Id) -> Vec<Pos> {
+        let Some(b) = self.buildings.get(id) else { return vec![] };
+        let Some(start) = footprint(b.at, b.size).find(|p| self.map.is_crossing(*p)) else { return vec![] };
+        let flood = self.map.flood(start, false, |p| self.map.is_crossing(p));
+        (0..self.map.terrain.len()).map(|i| self.map.at(i)).filter(|p| flood.dist(&self.map, *p).is_some()).collect()
     }
 
     pub fn save(&self) -> Vec<u8> {
@@ -837,6 +940,10 @@ impl World {
         out
     }
 }
+
+/// Tiles that an avenue makes pleasanter, and the longest ferry crossing.
+const AVENUE_REACH: i32 = 2;
+const CROSSING: u16 = 40;
 
 /// Where a smell of this strength reaches: a little way all round, and far down
 /// a widening cone where the wind takes it.

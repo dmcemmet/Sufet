@@ -4,6 +4,8 @@ use scene::*;
 use sim::*;
 use words::{t, tr};
 
+const AVENUE: &str = "Drag along a road to line it with cypresses, lamps and small sphinxes. The street and the houses on it grow more pleasant.";
+
 impl Game {
     pub(crate) fn minimap_rect(&self) -> Rect {
         rect(self.units().0 - SIDE + 12, 10, 212, 106)
@@ -340,6 +342,11 @@ impl Game {
             }
             pen.p.text(Style::Bold, x, y, RED, &line);
             pen.p.paragraph(Style::Small, x, y + 24, wide, INK, &d.text);
+        } else if self.tool == Some(Tool::Avenue) {
+            pen.p.text(Style::Head, x, y, INK, "Avenue");
+            let line = t!("{n} {n|shekel|shekels} a tile", n = self.defs.rules.avenue_cost);
+            pen.p.text(Style::Bold, x, y + 26, RED, &line);
+            pen.p.paragraph(Style::Small, x, y + 50, wide, INK, AVENUE);
         } else if let Some(Tool::Muster(_)) = &self.tool {
             pen.p.text(Style::Head, x, y, INK, "Send the company");
             pen.p.paragraph(
@@ -386,12 +393,23 @@ impl Game {
 
     fn draw_shelf(&self, pen: &mut Pen, w: &World, c: Category, x0: i32) {
         let items: Vec<&BuildingDef> = self.defs.buildings.iter().filter(|b| b.category == c).collect();
-        let h = items.len() as i32 * 54 + 58;
+        let first = (c == Category::Beauty) as i32;
+        let h = (items.len() as i32 + first) * 54 + 58;
         let r = rect(x0 - 268, 180.min(self.units().1 - h - 6).max(TOP + 2), 264, h);
         pen.panel(r, "");
         pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, INK, c.label());
+        if first > 0 {
+            let b = rect(r.x + 14, r.y + 42, r.w - 28, 52);
+            pen.p.frame(if self.tool == Some(Tool::Avenue) || pen.over(b) { "slot_on" } else { "slot" }, b);
+            pen.p.image("icon/avenue", b.x + 4, b.y + 4, WHITE);
+            pen.p.text(Style::Bold, b.x + 54, b.y + 7, INK, "Avenue");
+            pen.p.text(Style::Small, b.x + 54, b.y + 27, FADED, "Along a road (V)");
+            let cost = self.defs.rules.avenue_cost.to_string();
+            pen.p.text_right(Style::Bold, b.x + b.w - 8, b.y + 26, INK, &cost);
+            pen.hit(b, Act::Tool(Tool::Avenue), "tool:avenue", AVENUE);
+        }
         for (i, d) in items.into_iter().enumerate() {
-            let b = rect(r.x + 14, r.y + 42 + i as i32 * 54, r.w - 28, 52);
+            let b = rect(r.x + 14, r.y + 42 + (i as i32 + first) * 54, r.w - 28, 52);
             let known = w.may_build(&d.id);
             let tool = Tool::Build(d.id.clone());
             let on = self.tool.as_ref() == Some(&tool);

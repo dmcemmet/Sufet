@@ -107,7 +107,7 @@ impl World {
         let i = defs.partners.iter().position(|p| p.id == id).ok_or(Rejected::NothingThere)?;
         if self.knows(defs, i) { Ok(i) } else { Err(Rejected::NotAvailable) }
     }
-    fn warm(&mut self, nation: usize, by: i32) {
+    pub(crate) fn warm(&mut self, nation: usize, by: i32) {
         let r = &mut self.city.relations[nation].regard;
         *r = (*r + by).clamp(0, 100);
     }
@@ -152,6 +152,10 @@ impl World {
         self.city.money -= GIFT;
         self.city.book(|l| l.tribute -= GIFT);
         self.warm(i, worth);
+        // A colony that broke away can be won back with presents.
+        if self.is_colony(i) && self.city.relations[i].regard >= FORGOTTEN {
+            self.city.relations[i].revolt = false;
+        }
         if self.city.relations[i].stance == Stance::Rival && self.city.relations[i].regard >= PEACE {
             self.turn(defs, i, Stance::Friend);
         }
@@ -190,7 +194,7 @@ impl World {
         Ok(())
     }
     /// Put loads from abroad into the stores. Returns how many found room.
-    fn unload(&mut self, defs: &Defs, good: Good, loads: i32) -> i32 {
+    pub(crate) fn unload(&mut self, defs: &Defs, good: Good, loads: i32) -> i32 {
         let mut n = 0;
         while n < loads {
             let fits =
@@ -504,7 +508,10 @@ impl World {
                 continue;
             }
             let weak = soldiers * 2 < self.might(defs, i);
-            let lively = self.scenario.lively;
+            let (lively, colony) = (self.scenario.lively, self.is_colony(i));
+            if colony && date.month == 11 {
+                self.weigh_colony(i);
+            }
             let r = &mut self.city.relations[i];
             r.hurt = (r.hurt - 2).max(0);
             if date.month == 0 {
@@ -517,6 +524,8 @@ impl World {
                 Stance::Rival if r.provoked => r.regard,
                 Stance::Rival => 35,
                 // No one likes to be a vassal, least of all to the weak.
+                // A colony goes by how it was treated, once a year.
+                Stance::Vassal if colony => r.regard,
                 Stance::Vassal if weak => 0,
                 Stance::Vassal => 35,
                 Stance::Lord | Stance::Distant => r.regard,
@@ -533,7 +542,7 @@ impl World {
                 _ => {}
             }
             self.declare(defs, i, date);
-            if lively && date.year > 0 {
+            if (lively || colony) && date.year > 0 {
                 self.plead(defs, i, date);
             }
         }

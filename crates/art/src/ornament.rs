@@ -393,6 +393,28 @@ fn nations() -> Vec<(&'static str, Picture)> {
                 );
             }),
         ),
+        // One tower on a new shore, a palm, and a ship that has just come in.
+        (
+            "nation/colony",
+            mark(&|c| {
+                c.fill(&ellipse((46.0, 55.0), (30.0, 6.0), 24), hex(LAPIS), 1.0);
+                wall(c, 14.0, 26.0, 32.0, 55.0, 0xE8D2A0);
+                slab(c, 14.0, 32.0, 32.0, 36.0, LAPIS);
+                gate(c, 23.0, 55.0, 3.0, 9.0);
+                c.line(&[(7.0, 55.0), (8.0, 36.0)], 3.0, hex(0x6E4A2C));
+                for (x, y) in [(0.0, 34.0), (3.0, 28.0), (9.0, 26.0), (14.0, 29.0)] {
+                    c.line(&[(8.0, 36.0), (x, y)], 3.2, hex(0x5E7A3A));
+                }
+                c.line(&[(54.0, 48.0), (54.0, 20.0)], 2.4, ink);
+                part(c, &[(44.0, 23.0), (64.0, 23.0), (66.0, 40.0), (42.0, 40.0)], IVORY);
+                slab(c, 50.0, 23.0, 58.0, 40.0, PURPLE);
+                part(
+                    c,
+                    &[(38.0, 40.0), (42.0, 46.0), (67.0, 46.0), (72.0, 38.0), (68.0, 53.0), (43.0, 53.0)],
+                    0x9A6536,
+                );
+            }),
+        ),
         // A small flag for a friend.
         (
             "stance/ally",

@@ -176,6 +176,11 @@ fn good(v: i32) -> Rgba {
     heat(100 - v)
 }
 
+/// Trees, lamps and small sphinxes take turns along an avenue.
+fn lining(p: Pos) -> String {
+    format!("avenue/{}", [0, 1, 2, 3][(p.x + p.y).rem_euclid(4) as usize])
+}
+
 /// A drawable thing, sorted back to front.
 enum Thing {
     Tree(Pos),
@@ -183,9 +188,22 @@ enum Thing {
     Tuft(Pos),
     Rubble(Pos),
     Gate(Pos),
-    Strip { id: Id, from: i32, to: i32, last: bool },
+    /// What lines an avenue.
+    Avenue(Pos),
+    /// The altar in the middle of a festival square.
+    Altar(Id),
+    Strip {
+        id: Id,
+        from: i32,
+        to: i32,
+        last: bool,
+    },
     Walker(Id),
-    Ghost { at: Pos, ok: bool },
+    Extra(crate::company::Extra),
+    Ghost {
+        at: Pos,
+        ok: bool,
+    },
 }
 
 impl View<'_> {
@@ -241,6 +259,9 @@ impl View<'_> {
             {
                 put(Thing::Tuft(p));
             }
+            if m.avenue[i] {
+                put(Thing::Avenue(p));
+            }
         }
         for (id, b) in self.world.buildings.iter() {
             let n = b.size as i32;
@@ -253,6 +274,15 @@ impl View<'_> {
                 let (x, y) = self.cam.project(size, b.at.x as f32, b.at.y as f32);
                 list.sprite(s, x, y, WHITE);
             }
+            if matches!(self.defs.b(b.def).kind, Kind::Square) {
+                // People walk on a square, so its floor lies under everything.
+                let (x, y) = self.cam.project(size, b.at.x as f32, b.at.y as f32);
+                if let Some(s) = a.sprite(z, "square/0") {
+                    list.sprite(s, x, y, WHITE);
+                }
+                things.push(((b.at.x + b.at.y + b.size - 1) as i32 * 16 + 1, id.idx, Thing::Altar(id)));
+                continue;
+            }
             // A wide building is cut into half-tile strips, each sorted by the
             // tile in front of it, so walkers pass behind and before correctly.
             let (bx, by) = (b.at.x as i32, b.at.y as i32);
@@ -262,11 +292,19 @@ impl View<'_> {
                 let to = if h == 2 * n - 1 { 99 } else { h - n + 1 };
                 things.push((depth * 16 + 1, id.idx, Thing::Strip { id, from, to, last: h == n }));
             }
+            if z > 0 && self.columns(b).is_none() {
+                // On the floor of the building: in front of all of it.
+                let front = (bx + by + 2 * n - 2) * 16 + 2;
+                things.extend(self.show(b).into_iter().map(|e| (front, id.idx, Thing::Extra(e))));
+            }
         }
         for (id, w) in self.world.walkers.iter() {
             let (x, y, _) = self.position(w);
             if shown(pos(x as i16, y as i16), reach) {
                 things.push((((x + y) * 16.0) as i32 + 2, id.idx, Thing::Walker(id)));
+                for e in self.company(w) {
+                    things.push((((e.x + e.y) * 16.0) as i32 + 2, id.idx, Thing::Extra(e)));
+                }
             }
         }
         for (_, _, t) in &things {
@@ -274,6 +312,8 @@ impl View<'_> {
                 Thing::Tree(p) => (self.tree(*p), *p),
                 Thing::Rock(p) => (self.rock(*p), *p),
                 Thing::Rubble(p) => (format!("rubble/{}", mixed(p.x as i32, p.y as i32, 9) % 3), *p),
+                Thing::Avenue(p) => (lining(*p), *p),
+                Thing::Altar(id) => ("altar/0".into(), self.middle(*id)),
                 _ => continue,
             };
             let (x, y) = self.cam.project(size, p.x as f32, p.y as f32);
@@ -390,6 +430,10 @@ impl View<'_> {
         }
     }
 
+    fn middle(&self, id: Id) -> Pos {
+        let b = self.world.buildings.get(id).unwrap();
+        pos(b.at.x + b.size / 2, b.at.y + b.size / 2)
+    }
     fn tree(&self, p: Pos) -> String {
         let r = mixed(p.x as i32, p.y as i32, 1);
         // Cedars on high ground, palms by the shore, olives between.
@@ -607,6 +651,14 @@ impl View<'_> {
             }
             Thing::Rubble(p) => plain(list, &format!("rubble/{}", mixed(p.x as i32, p.y as i32, 9) % 3), *p),
             Thing::Gate(p) => plain(list, "gatepost/0", *p),
+            Thing::Avenue(p) => plain(list, &lining(*p), *p),
+            Thing::Altar(id) => {
+                let b = self.world.buildings.get(*id).unwrap();
+                if self.columns(b).is_none() {
+                    plain(list, "altar/0", self.middle(*id));
+                    self.trimmings(list, a, b);
+                }
+            }
             Thing::Ghost { at, ok } => {
                 let Some((kind, ..)) = &self.marks.ghost else { return };
                 let name = if kind == "house" {
@@ -638,6 +690,7 @@ impl View<'_> {
                     self.trimmings(list, a, b);
                 }
             }
+            Thing::Extra(e) => self.extra(list, a, e),
             Thing::Walker(id) => self.walker(list, a, self.world.walkers.get(*id).unwrap()),
         }
     }
@@ -765,7 +818,7 @@ impl View<'_> {
         let kind = match w.kind {
             _ if w.kind.is_vessel() => {
                 let hull = match w.kind {
-                    WalkerKind::FishingBoat => "boat",
+                    WalkerKind::FishingBoat | WalkerKind::WaterBoat => "boat",
                     WalkerKind::OwnShip => "own",
                     WalkerKind::Galley => "galley",
                     WalkerKind::FoeShip => "foe",
@@ -780,6 +833,15 @@ impl View<'_> {
                 &self.defs.partners[w.partner.unwrap() as usize].dress
             }
             WalkerKind::Settler => "settler",
+            WalkerKind::Citizen => match w.job {
+                Job::Errand { to, laden: true, .. } => {
+                    let stall = |b: &Building| matches!(self.defs.b(b.def).kind, Kind::Bazaar { .. });
+                    if self.world.buildings.get(to).is_some_and(stall) { "basket_woman" } else { "jar_woman" }
+                }
+                Job::Errand { .. } => ["citizen", "townsman", "matron"][w.name as usize % 3],
+                _ => ["citizen", "townsman", "basket_woman"][w.name as usize % 3],
+            },
+            WalkerKind::BasketBoy => "basket_boy",
             WalkerKind::Homeless => "homeless",
             WalkerKind::Emigrant => "emigrant",
             WalkerKind::WaterCarrier => "water_carrier",
@@ -801,11 +863,16 @@ impl View<'_> {
             WalkerKind::Cart | WalkerKind::Porter => "cart",
             WalkerKind::Thief => "thief",
             WalkerKind::FishingBoat
+            | WalkerKind::WaterBoat
             | WalkerKind::Merchantman
             | WalkerKind::OwnShip
             | WalkerKind::Galley
             | WalkerKind::FoeShip => unreachable!("vessels are drawn above"),
         };
+        let over = |p: Pos| self.world.map.is_water(p) && self.world.map.is_crossing(p);
+        if over(w.tile) || over(w.next) {
+            put(format!("barge/{d}"), 0);
+        }
         let person = format!("walker/{kind}/{d}/{step}");
         // What a walker pushes or leads is nearer to us in some directions.
         let (beside, ahead) = match w.kind {

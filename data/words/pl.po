@@ -69,6 +69,14 @@ msgid "Sends carriers through the streets with sweet water from a cistern within
 msgstr "Rozsyła po ulicach nosiwody ze słodką wodą z cysterny odległej najwyżej o 14 pól."
 
 #: data/buildings.ron
+msgid "Water boats"
+msgstr "Łodzie z wodą"
+
+#: data/buildings.ron
+msgid "Rows out to a spring in the sea bed and brings home sweet water, rain or no rain. A fountain house can draw on it. Arwad did this in time of war, with a funnel of lead and a leather pipe."
+msgstr "Łodzie płyną do źródła na dnie morza i przywożą słodką wodę, czy pada, czy nie. Może z niej czerpać dom fontanny. Tak robił Arwad w czasie wojny, z ołowianym lejem i skórzaną rurą."
+
+#: data/buildings.ron
 msgid "Woodcutters' camp"
 msgstr "Obóz drwali"
 
@@ -237,6 +245,14 @@ msgid "A buyer fetches food and wares from the stores; a seller takes them round
 msgstr "Zaopatrzeniowiec zwozi żywność i towary z magazynów, a przekupka roznosi je po domach."
 
 #: data/buildings.ron
+msgid "Ferry landing"
+msgstr "Przystań promu"
+
+#: data/buildings.ron
+msgid "Two landings facing each other across the water, each beside a road, make a ferry. Carts cross while both have ferrymen. Settlers row themselves."
+msgstr "Dwie przystanie naprzeciw siebie nad wodą, każda przy drodze, tworzą przeprawę. Wozy przepływają, gdy na obu są przewoźnicy. Osadnicy wiosłują sami."
+
+#: data/buildings.ron
 msgid "Trade dock"
 msgstr "Przystań handlowa"
 
@@ -315,6 +331,14 @@ msgstr "Świątynia Baala Szamema"
 #: data/buildings.ron
 msgid "Lord of the heavens. When he is pleased, a fifth more rain falls."
 msgstr "Pan niebios. Gdy jest zadowolony, spada o jedną piątą więcej deszczu."
+
+#: data/buildings.ron
+msgid "Festival square"
+msgstr "Plac świąteczny"
+
+#: data/buildings.ron
+msgid "Processions end here, before the altar. Great and grand festivals cannot be held without one."
+msgstr "Tu, przed ołtarzem, kończą się procesje. Bez placu nie da się urządzić wielkich ani wspaniałych świąt."
 
 #: data/buildings.ron
 msgid "Music stage"
@@ -552,6 +576,26 @@ msgstr "Trwają ostatnie prace przy nabrzeżu i latarni."
 msgid "Shelter for more ships. Every partner buys and sells half as much again."
 msgstr "Schronienie dla większej liczby statków. Każdy partner kupuje i sprzedaje o połowę więcej."
 
+#: data/buildings.ron
+msgid "Royal tomb"
+msgstr "Grobowiec królewski"
+
+#: data/buildings.ron
+msgid "A shaft is being cut into the rock."
+msgstr "W skale kuty jest szyb."
+
+#: data/buildings.ron
+msgid "The coffin of the king is being carved."
+msgstr "Powstaje rzeźbiony sarkofag króla."
+
+#: data/buildings.ron
+msgid "The chamber is being furnished for him."
+msgstr "Komora grobowa jest dla niego urządzana."
+
+#: data/buildings.ron
+msgid "The dead are honoured, and the living take heart. Thieves dig wherever no watchman walks, whatever is carved on the lid. The coffin of Ahiram of Gebal curses whoever opens it."
+msgstr "Zmarli mają cześć, a żywi otuchę. Złodzieje kopią tam, gdzie nie chodzi strażnik, cokolwiek wyryto na wieku. Sarkofag Ahirama z Gebal przeklina każdego, kto go otworzy."
+
 #: data/houses.ron
 msgid "Reed shelter"
 msgstr "Szałas z trzciny"
@@ -736,6 +780,62 @@ msgstr "Etruria"
 msgid "Twelve cities with iron in their hills and a taste for everything from the east."
 msgstr "Dwanaście miast z żelazem we wzgórzach i upodobaniem do wszystkiego, co ze wschodu."
 
+#: data/partners.ron
+msgid "Kition"
+msgstr "Kition"
+
+#: data/partners.ron
+msgid "The New Town on Cyprus, beside the harbour the Greeks will call Larnaka. The copper hills are a day's walk away."
+msgstr "Nowe Miasto na Cyprze, przy porcie, który Grecy nazwą Larnaką. Do miedzianych wzgórz jest dzień drogi."
+
+#: data/partners.ron
+msgid "Gadir"
+msgstr "Gadir"
+
+#: data/partners.ron
+msgid "An island city beyond the Pillars of Melqart, as near to the silver of Tarshish as a ship can come."
+msgstr "Miasto na wyspie za Słupami Melkarta, najbliżej srebra Tarszisz, jak tylko może podpłynąć statek."
+
+#: data/partners.ron
+msgid "Utica"
+msgstr "Utyka"
+
+#: data/partners.ron
+msgid "The Old Town, at the mouth of the river Bagradas, on the best corn land in Africa."
+msgstr "Stare Miasto u ujścia rzeki Bagradas, na najlepszych polach zboża w Afryce."
+
+#: data/partners.ron
+msgid "Motya"
+msgstr "Motia"
+
+#: data/partners.ron
+msgid "A small island in a lagoon at the western end of Sicily, with a causeway under the water."
+msgstr "Mała wyspa w lagunie na zachodnim krańcu Sycylii, z groblą ukrytą pod wodą."
+
+#: data/partners.ron
+msgid "Nora"
+msgstr "Nora"
+
+#: data/partners.ron
+msgid "A cape with three harbours on Sardinia. A stone set up there is the oldest writing in the west."
+msgstr "Przylądek z trzema portami na Sardynii. Stojący tam kamień nosi najstarsze pismo na zachodzie."
+
+#: data/partners.ron
+msgid "Lixus"
+msgstr "Liksus"
+
+#: data/partners.ron
+msgid "A hill above a slow river on the ocean coast of Africa. The Greeks will say the golden apples grew there."
+msgstr "Wzgórze nad leniwą rzeką na oceanicznym brzegu Afryki. Grecy powiedzą, że rosły tam złote jabłka."
+
+#: data/partners.ron
+msgid "Qart-hadasht"
+msgstr "Kart-Hadaszt"
+
+#: data/partners.ron
+msgid "The New City on its hill, a harbour on either side. It sends a tithe to Melqart every year, and remembers from whom."
+msgstr "Nowe Miasto na wzgórzu, z portem po obu stronach. Co roku śle dziesięcinę Melkartowi i pamięta, komu ją zawdzięcza."
+
 #: data/scenarios.ron
 msgid "Gebal"
 msgstr "Gebal"
@@ -861,10 +961,6 @@ msgid "Favour"
 msgstr "Łaska"
 
 #: data/scenarios.ron
-msgid "Kition"
-msgstr "Kition"
-
-#: data/scenarios.ron
 msgid "Copper made Cyprus rich before the palaces fell, and ships of Tyre have been calling at its harbours again. Now the king wants more than a mooring: a colony, with its own workshops, and a temple built over the ruins of an older one.\n\nThere is copper in the red hills, which shows green on the rock, and the plain behind the town is good olive country. Dig, press the oil, fill the jars, and pay the mother city what she asks. Not everyone on the island is glad to see you: keep silver for the hill chiefs, or a company of archers. A colony that sends nothing home is soon forgotten."
 msgstr "Miedź wzbogaciła Cypr, zanim upadły pałace, a dziś statki Tyru znów zawijają do jego portów. Król chce teraz czegoś więcej niż przystani: kolonii z własnymi warsztatami i świątyni na ruinach starszej.\n\nCzerwone wzgórza kryją miedź, widać ją zielenią na skale, a równina za miastem to dobra ziemia pod oliwki. Kop, tłocz oliwę, napełniaj dzbany i dawaj miastu-matce to, o co prosi. Nie każdy na wyspie cieszy się z twojego przybycia: miej srebro dla wodzów wzgórz albo kompanię łuczników. O kolonii, która nic nie przysyła, szybko się zapomina."
 
@@ -907,10 +1003,6 @@ msgstr "Miary miedzi sprzedane za granicę"
 #: data/scenarios.ron
 msgid "A temple"
 msgstr "Świątynia"
-
-#: data/scenarios.ron
-msgid "Qart-hadasht"
-msgstr "Kart-Hadaszt"
 
 #: data/scenarios.ron
 msgid "Pygmalion, king of Tyre, had his sister's husband killed for his gold. Elissa put the gold in her ships and sailed by night, and half the great families sailed with her.\n\nOn the coast of Libya she asked for as much land as an oxhide would cover, had the hide cut into the thinnest of strips, and laid them round this hill. So the story goes. The name is plain enough: Qart-hadasht, the New City. Others will say Carthage.\n\nThere is no king above you now. Build a city that never needs one."
@@ -1019,6 +1111,94 @@ msgstr "Otwarty brzeg"
 #: data/scenarios.ron
 msgid "A long shore, a generous plain, and nobody to answer to. Build as you please."
 msgstr "Długi brzeg, hojna równina i nikogo, przed kim trzeba się tłumaczyć. Buduj, jak chcesz."
+
+#: data/ventures.ron
+msgid "A new town on Cyprus"
+msgstr "Nowe miasto na Cyprze"
+
+#: data/ventures.ron
+msgid "The old city by the salt lake lies empty, and the copper hills behind it do not."
+msgstr "Stare miasto nad słonym jeziorem jest puste, ale miedziane wzgórza za nim puste nie są."
+
+#: data/ventures.ron
+msgid "A harbour in Africa"
+msgstr "Port w Afryce"
+
+#: data/ventures.ron
+msgid "Half way to the west, ships want water, bread and a beach to winter on."
+msgstr "W połowie drogi na zachód statkom trzeba wody, chleba i plaży, by przezimować."
+
+#: data/ventures.ron
+msgid "The island beyond the Pillars"
+msgstr "Wyspa za Słupami"
+
+#: data/ventures.ron
+msgid "An oracle told the men of Tyre to settle at the Pillars. Twice they turned back, and the third time they found the island."
+msgstr "Wyrocznia kazała ludziom z Tyru osiąść przy Słupach. Dwa razy zawrócili, a za trzecim znaleźli wyspę."
+
+#: data/ventures.ron
+msgid "The lagoon of Sicily"
+msgstr "Laguna na Sycylii"
+
+#: data/ventures.ron
+msgid "Greeks are landing in the east of the island. The west is still for the asking."
+msgstr "Na wschodzie wyspy lądują Grecy. Zachód wciąż czeka na chętnych."
+
+#: data/ventures.ron
+msgid "The cape of Sardinia"
+msgstr "Przylądek Sardynii"
+
+#: data/ventures.ron
+msgid "Copper, iron and cheese, and towers of stone that nobody can explain."
+msgstr "Miedź, żelazo i sery oraz kamienne wieże, których nikt nie umie objaśnić."
+
+#: data/ventures.ron
+msgid "The river of the ocean coast"
+msgstr "Rzeka na brzegu oceanu"
+
+#: data/ventures.ron
+msgid "Two days south of the Pillars a river winds down to the ocean. Nobody there has seen a sail."
+msgstr "Dwa dni na południe od Słupów wije się ku oceanowi rzeka. Nikt tam nie widział żagla."
+
+#: data/ventures.ron
+msgid "The road to Ophir"
+msgstr "Droga do Ofiru"
+
+#: data/ventures.ron
+msgid "Hiram's sailors go down the Red Sea with Solomon's, and come back with gold and strange wood. Nobody will say where they have been."
+msgstr "Żeglarze Hirama płyną z ludźmi Salomona Morzem Czerwonym i wracają ze złotem i dziwnym drewnem. Nikt nie chce powiedzieć, gdzie byli."
+
+#: data/ventures.ron
+msgid "The isle in the ocean"
+msgstr "Wyspa na oceanie"
+
+#: data/ventures.ron
+msgid "Ships blown out past the Pillars tell of a great green island with rivers and fruit trees. They may even have seen it."
+msgstr "Statki zniesione za Słupy opowiadają o wielkiej zielonej wyspie z rzekami i drzewami owocowymi. Może nawet ją widziały."
+
+#: data/ventures.ron
+msgid "Around Africa for the pharaoh"
+msgstr "Wokół Afryki dla faraona"
+
+#: data/ventures.ron
+msgid "Necho of Egypt will pay Phoenicians to sail down the Red Sea and come home through the Pillars. They must sow corn on the way, and wait for it to ripen."
+msgstr "Necho z Egiptu zapłaci Fenicjanom, by popłynęli Morzem Czerwonym i wrócili przez Słupy. Po drodze muszą siać zboże i czekać, aż dojrzeje."
+
+#: data/ventures.ron
+msgid "The tin islands"
+msgstr "Wyspy cynowe"
+
+#: data/ventures.ron
+msgid "Himilco went north for four months, through fog, weed and beasts of the sea. He said so himself, and he had no wish to be followed."
+msgstr "Himilkon płynął na północ cztery miesiące przez mgły, wodorosty i morskie bestie. Tak sam mówił, a nie chciał, by ktoś płynął za nim."
+
+#: data/ventures.ron
+msgid "The coast of the burning mountain"
+msgstr "Wybrzeże płonącej góry"
+
+#: data/ventures.ron
+msgid "Hanno sailed south past rivers full of crocodiles to a mountain that burned to the sky, and turned back when the food ran out."
+msgstr "Hannon płynął na południe, mijając rzeki pełne krokodyli, aż do góry płonącej po niebo. Zawrócił, gdy skończyło się jedzenie."
 
 #: crates/sim/src/types.rs
 msgid "Fish"
@@ -1344,6 +1524,18 @@ msgstr "Najeźdźca"
 msgid "Woodcutter"
 msgstr "Drwal"
 
+#: crates/sim/src/defs.rs
+msgid "Citizen"
+msgstr "Mieszkanka"
+
+#: crates/sim/src/defs.rs
+msgid "Water boat"
+msgstr "Łódź z wodą"
+
+#: crates/sim/src/defs.rs
+msgid "Basket boy"
+msgstr "Chłopiec z koszem"
+
 #: crates/sim/src/world.rs
 msgid "Jan"
 msgstr "sty"
@@ -1437,8 +1629,8 @@ msgid "Stench"
 msgstr "Smród"
 
 #: crates/sim/src/world.rs
-msgid "Feasts and the gods"
-msgstr "Święta i bogowie"
+msgid "Feasts, games and the gods"
+msgstr "Święta, igrzyska i bogowie"
 
 #: crates/sim/src/world.rs
 msgid "War"
@@ -1525,8 +1717,8 @@ msgid "Must stand beside pale silver-bearing rock"
 msgstr "Musi stać przy jasnej skale ze srebrem"
 
 #: crates/sim/src/commands.rs
-msgid "Granted for a great deed: 500 people, 1000 people, or a raid beaten off"
-msgstr "Nagroda za wielki czyn: 500 mieszkańców, 1000 mieszkańców albo odparty najazd"
+msgid "Granted for a great deed: 500 people, 1000 people, a raid beaten off, or a prize at the games"
+msgstr "Przyznawane za wielki czyn: 500 mieszkańców, 1000 mieszkańców, odparty najazd albo nagrodę na igrzyskach"
 
 #: crates/sim/src/commands.rs
 msgid "Needs a wood: four trees within three tiles"
@@ -1615,6 +1807,26 @@ msgstr "Żadna flota nie wypływa przed kwietniem"
 #: crates/sim/src/commands.rs
 msgid "They are on campaign abroad"
 msgstr "Są na wyprawie za granicą"
+
+#: crates/sim/src/commands.rs
+msgid "The city could not spare so many people"
+msgstr "Miasto nie może oddać tylu ludzi"
+
+#: crates/sim/src/commands.rs
+msgid "No games are calling for champions"
+msgstr "Żadne igrzyska nie wzywają zawodników"
+
+#: crates/sim/src/commands.rs
+msgid "Nobody here is fit to be sent. A wrestling ground or a music stage must be at work"
+msgstr "Nie ma kogo wysłać. Musi działać plac zapaśniczy albo scena muzyków"
+
+#: crates/sim/src/commands.rs
+msgid "So great a festival needs a festival square beside a road"
+msgstr "Tak wielkie święto wymaga placu świątecznego przy drodze"
+
+#: crates/sim/src/commands.rs
+msgid "Avenues are made of roads"
+msgstr "Aleje powstają z dróg"
 
 #: crates/sim/src/walkers.rs
 msgid "Hanno"
@@ -1797,6 +2009,10 @@ msgid "Finished, and the pride of the city."
 msgstr "Gotowe: duma miasta."
 
 #: crates/sim/src/explain.rs
+msgid "It needs a second landing with a road across the water."
+msgstr "Potrzebna jest druga przystań z drogą po drugiej stronie wody."
+
+#: crates/sim/src/explain.rs
 msgid "No company has been raised. See the army page."
 msgstr "Nie ma tu jeszcze kompanii. Zajrzyj na stronę wojska."
 
@@ -1835,6 +2051,10 @@ msgstr "Nie ma dokąd wysłać towaru: {good:low}. Zbuduj magazyn albo zrób w n
 #: crates/sim/src/explain.rs
 msgid "The harvest comes in {month}."
 msgstr "Zbiory: {month}."
+
+#: crates/sim/src/explain.rs
+msgid "No watchman passes, and thieves are digging: {percent}% of the way in."
+msgstr "Nie zagląda tu strażnik i złodzieje kopią: {percent}% drogi do środka."
 
 #: crates/sim/src/explain.rs
 msgid "Waits for {units} more measures of {good:low}."
@@ -1909,6 +2129,18 @@ msgid "They say {city} has room for honest hands."
 msgstr "Podobno {city} ma miejsce dla uczciwych rąk."
 
 #: crates/sim/src/explain.rs
+msgid "Lead funnel down, wait for the salt to clear, and there it is: sweet water from the sea bed."
+msgstr "Ołowiany lej w dół, poczekać, aż zejdzie sól, i jest: słodka woda z dna morza."
+
+#: crates/sim/src/explain.rs
+msgid "Up to the square! Today nobody works and everybody eats."
+msgstr "Na plac! Dziś nikt nie pracuje, a wszyscy jedzą."
+
+#: crates/sim/src/explain.rs
+msgid "Home before it gets heavy. There is a pot waiting."
+msgstr "Do domu, zanim ręce zmdleją. Garnek już czeka."
+
+#: crates/sim/src/explain.rs
 msgid "The shoals are running. Melqart fill our nets!"
 msgstr "Ryba idzie ławicą. Melkarcie, napełnij nasze sieci!"
 
@@ -1979,6 +2211,10 @@ msgstr "Dla jednych pałace, dla nas trzcina. Odchodzimy."
 #: crates/sim/src/explain.rs
 msgid "There is no life for us here. We are leaving."
 msgstr "Nie ma tu dla nas życia. Odchodzimy."
+
+#: crates/sim/src/explain.rs
+msgid "The donkey gets the road, and I get the basket."
+msgstr "Osioł idzie przodem, a kosz dźwigam ja."
 
 #: crates/sim/src/explain.rs
 msgid "{n} measures of {good:low}, and my back feels each one."
@@ -2064,6 +2300,94 @@ msgstr "Ryby, jęczmień, ser! Przynieście własny dzban!"
 msgid "A good day to you, governor."
 msgstr "Dobrego dnia, namiestniku."
 
+#: crates/sim/src/faith.rs
+msgid "Common feast"
+msgstr "Zwykłe święto"
+
+#: crates/sim/src/faith.rs
+msgid "Great festival"
+msgstr "Wielkie święto"
+
+#: crates/sim/src/faith.rs
+msgid "Grand festival"
+msgstr "Wspaniałe święto"
+
+#: crates/sim/src/ventures.rs
+msgid "Gentle"
+msgstr "Łagodny"
+
+#: crates/sim/src/ventures.rs
+msgid "Fair"
+msgstr "W sam raz"
+
+#: crates/sim/src/ventures.rs
+msgid "Stern"
+msgstr "Surowy"
+
+#: crates/sim/src/ventures.rs
+msgid "Cruel"
+msgstr "Okrutny"
+
+#: crates/sim/src/ventures.rs
+msgid "More silver, few raiders, half the fires and no earthquakes. Seven tenths of the score."
+msgstr "Więcej srebra, mało najeźdźców, o połowę mniej pożarów i żadnych trzęsień ziemi. Siedem dziesiątych punktów."
+
+#: crates/sim/src/ventures.rs
+msgid "The world as it was meant to be."
+msgstr "Świat taki, jaki miał być."
+
+#: crates/sim/src/ventures.rs
+msgid "Less silver, more raiders and a third more misfortune. Four tenths more score."
+msgstr "Mniej srebra, więcej najeźdźców i o jedną trzecią więcej nieszczęść. O cztery dziesiąte więcej punktów."
+
+#: crates/sim/src/ventures.rs
+msgid "Little silver, great raids and a hard people to please. Four fifths more score."
+msgstr "Mało srebra, wielkie najazdy i lud, któremu trudno dogodzić. O cztery piąte więcej punktów."
+
+#: crates/sim/src/ventures.rs
+msgid "Wrestling"
+msgstr "Zapasy"
+
+#: crates/sim/src/ventures.rs
+msgid "Song"
+msgstr "Śpiew"
+
+#: crates/sim/src/ventures.rs
+msgid "Lost colony"
+msgstr "Utracona kolonia"
+
+#: crates/sim/src/ventures.rs
+msgid "Colony"
+msgstr "Kolonia"
+
+#: crates/sim/src/ventures.rs
+msgid "Sister city"
+msgstr "Miasto siostrzane"
+
+#: crates/sim/src/ventures.rs
+msgid "Silver"
+msgstr "Srebro"
+
+#: crates/sim/src/ventures.rs
+msgid "Mood"
+msgstr "Nastrój"
+
+#: crates/sim/src/ventures.rs
+msgid "Renown"
+msgstr "Sława"
+
+#: crates/sim/src/ventures.rs
+msgid "Colonies"
+msgstr "Kolonie"
+
+#: crates/sim/src/ventures.rs
+msgid "Swiftness"
+msgstr "Szybkość"
+
+#: crates/sim/src/ventures.rs
+msgid "Difficulty"
+msgstr "Trudność"
+
 #: crates/data/src/mapgen.rs
 msgid "Open coast"
 msgstr "Otwarte wybrzeże"
@@ -2143,10 +2467,6 @@ msgstr "Gorączka"
 #: crates/scene/src/city.rs
 msgid "Faith"
 msgstr "Wiara"
-
-#: crates/scene/src/city.rs
-msgid "Mood"
-msgstr "Nastrój"
 
 #: crates/scene/src/city.rs
 msgid "Tax collection"
@@ -2261,10 +2581,6 @@ msgid "Lean"
 msgstr "Skąpo"
 
 #: crates/ui/src/menus.rs
-msgid "Fair"
-msgstr "W sam raz"
-
-#: crates/ui/src/menus.rs
 msgid "Rich"
 msgstr "Bogato"
 
@@ -2315,6 +2631,10 @@ msgstr "Wersja {v}"
 #: crates/ui/src/menus.rs
 msgid "The Great Sea"
 msgstr "Wielkie Morze"
+
+#: crates/ui/src/menus.rs
+msgid "Won, with {n} points. Click to play again."
+msgstr "Wygrana. Punkty: {n}. Kliknij, by zagrać jeszcze raz."
 
 #: crates/ui/src/menus.rs
 msgid "Won. Click to play again."
@@ -2505,6 +2825,30 @@ msgid "Language"
 msgstr "Język"
 
 #: crates/ui/src/menus.rs
+msgid "Touchpad and wheel"
+msgstr "Gładzik i kółko myszy"
+
+#: crates/ui/src/menus.rs
+msgid "Two fingers move the view, and a wheel zooms. Some touchpads look like a wheel to the game: then choose Move."
+msgstr "Dwa palce przesuwają widok, a kółko przybliża. Niektóre gładziki udają kółko: wtedy wybierz Ruch."
+
+#: crates/ui/src/menus.rs
+msgid "Move"
+msgstr "Ruch"
+
+#: crates/ui/src/menus.rs
+msgid "Scrolling always moves the view. Hold Ctrl to zoom."
+msgstr "Przewijanie zawsze przesuwa widok. Z Ctrl przybliża."
+
+#: crates/ui/src/menus.rs
+msgid "Zoom"
+msgstr "Skala"
+
+#: crates/ui/src/menus.rs
+msgid "Scrolling always zooms"
+msgstr "Przewijanie zawsze przybliża"
+
+#: crates/ui/src/menus.rs
 msgid "Yes"
 msgstr "Tak"
 
@@ -2573,6 +2917,10 @@ msgid "People: {people} · Shekels: {money} · Years: {years}"
 msgstr "Ludność: {people} · Szekle: {money} · Lata: {years}"
 
 #: crates/ui/src/menus.rs
+msgid "Difficulty: {level}"
+msgstr "Trudność: {level:low}"
+
+#: crates/ui/src/menus.rs
 msgid "Stay a while"
 msgstr "Zostań jeszcze"
 
@@ -2587,6 +2935,10 @@ msgstr "Płyń dalej"
 #: crates/ui/src/menus.rs
 msgid "Leave"
 msgstr "Odejdź"
+
+#: crates/ui/src/side.rs
+msgid "Drag along a road to line it with cypresses, lamps and small sphinxes. The street and the houses on it grow more pleasant."
+msgstr "Przeciągnij wzdłuż drogi, by obsadzić ją cyprysami, lampami i małymi sfinksami. Ulica i domy przy niej staną się milsze."
 
 #: crates/ui/src/side.rs
 msgid "Silver in the treasury, in shekels. The mints of Sidon and Tyre have begun to strike it into coins."
@@ -2725,6 +3077,14 @@ msgid " · {n} {n|worker|workers}"
 msgstr " · {n} {n|pracownik|pracowników|pracowników}"
 
 #: crates/ui/src/side.rs
+msgid "Avenue"
+msgstr "Aleja"
+
+#: crates/ui/src/side.rs
+msgid "{n} {n|shekel|shekels} a tile"
+msgstr "{n} {n|szekel|szekle|szekli} za pole"
+
+#: crates/ui/src/side.rs
 msgid "Send the company"
 msgstr "Wyślij kompanię"
 
@@ -2747,6 +3107,10 @@ msgstr "Cele"
 #: crates/ui/src/side.rs
 msgid "None but your own."
 msgstr "Tylko te, które sam sobie stawiasz."
+
+#: crates/ui/src/side.rs
+msgid "Along a road (V)"
+msgstr "Wzdłuż drogi (V)"
 
 #: crates/ui/src/side.rs
 msgid "{n} earned"
@@ -2839,6 +3203,22 @@ msgstr "Bogowie…"
 #: crates/ui/src/info.rs
 msgid "Devotion and feasts"
 msgstr "Cześć i święta"
+
+#: crates/ui/src/info.rs
+msgid "Festivals…"
+msgstr "Święta…"
+
+#: crates/ui/src/info.rs
+msgid "Choose a god and a day"
+msgstr "Wybierz boga i dzień"
+
+#: crates/ui/src/info.rs
+msgid "The games…"
+msgstr "Igrzyska…"
+
+#: crates/ui/src/info.rs
+msgid "Send a champion to Tyre"
+msgstr "Wyślij zawodnika do Tyru"
 
 #: crates/ui/src/info.rs
 msgid "{have} of {all}"
@@ -2941,6 +3321,14 @@ msgid "Open routes on the world page. Ships need a dock and sail from April to O
 msgstr "Szlaki otwierasz na stronie świata. Statki potrzebują przystani i pływają od kwietnia do października; karawany przychodzą do magazynu cały rok. Własne statki ze stoczni dostają lepsze ceny."
 
 #: crates/ui/src/advisors.rs
+msgid "Over the water"
+msgstr "Przez wodę"
+
+#: crates/ui/src/advisors.rs
+msgid "Two ferry landings that face each other across the sea join their roads. Water boats fill a tank from a spring under the sea, where there is no rain or well."
+msgstr "Dwie przystanie promu naprzeciw siebie łączą swoje drogi. Łodzie z wodą napełniają zbiornik ze źródła pod morzem tam, gdzie brak deszczu i studni."
+
+#: crates/ui/src/advisors.rs
 msgid "Metals"
 msgstr "Metale"
 
@@ -2953,8 +3341,8 @@ msgid "The gods"
 msgstr "Bogowie"
 
 #: crates/ui/src/advisors.rs
-msgid "Each god with a temple grows fond of the city, and gives a blessing above 60. A feast helps. Large cities need more temples, or a great one."
-msgstr "Każdy bóg, który ma świątynię, z czasem przywiązuje się do miasta, a powyżej 60 daje błogosławieństwo. Pomaga święto. Duże miasta potrzebują więcej świątyń albo jednej wielkiej."
+msgid "Each god with a temple grows fond of the city, and gives a blessing above 60. Feasts help; the larger ones need a festival square and months of preparation. Large cities need more temples, or a great one."
+msgstr "Każdy bóg ze świątynią nabiera sympatii do miasta i powyżej 60 daje błogosławieństwo. Pomagają święta; większe wymagają placu świątecznego i miesięcy przygotowań. Duże miasta potrzebują więcej świątyń albo jednej wielkiej."
 
 #: crates/ui/src/advisors.rs
 msgid "Nations"
@@ -2963,6 +3351,14 @@ msgstr "Narody"
 #: crates/ui/src/advisors.rs
 msgid "Friends trade, and help if they like you well; gifts and kept promises please them. Rivals close their markets and may come with an army. An overlord wants tribute every year, and a vassal pays it."
 msgstr "Przyjaciele handlują, a jeśli cię lubią, to i pomagają; cieszą ich dary i dotrzymane słowo. Rywale zamykają rynki i mogą przyjść z wojskiem. Zwierzchnik co roku chce trybutu, a wasal go płaci."
+
+#: crates/ui/src/advisors.rs
+msgid "Voyages"
+msgstr "Wyprawy"
+
+#: crates/ui/src/advisors.rs
+msgid "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away."
+msgstr "Z własnym statkiem możesz zakładać kolonie i szukać nowych lądów: zajrzyj do Wypraw na stronie świata. Kolonia handluje i co roku śle srebro, ale zapomniana odchodzi."
 
 #: crates/ui/src/advisors.rs
 msgid "War abroad"
@@ -2985,8 +3381,8 @@ msgid "Keys"
 msgstr "Klawisze"
 
 #: crates/ui/src/advisors.rs
-msgid "R road · H house · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Esc back. Drag with the right button to move the view."
-msgstr "R droga · H dom · X usuwanie · U cofnij · spacja pauza · 1 2 3 tempo · + - lub kółko zbliżenie · W A S D lub strzałki ruch · Tab widoki · F5 zapis · F9 wczytanie · Esc wstecz. Prawym przyciskiem przeciągniesz widok."
+msgid "R road · H house · V avenue · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Shift with F2, F3 or F4 marks a place, and the key alone goes back to it · Esc back. Two fingers on a touchpad or the right button move the view; Options can change that."
+msgstr "R droga · H dom · V aleja · X usuń · U cofnij · Spacja pauza · 1 2 3 tempo · + - lub kółko skala · W A S D lub strzałki ruch · Tab widoki · F5 zapis · F9 wczytanie · Shift z F2, F3 lub F4 zaznacza miejsce, a sam klawisz do niego wraca · Esc wstecz. Widok przesuwają dwa palce na gładziku lub prawy przycisk; zmienisz to w Opcjach."
 
 #: crates/ui/src/advisors.rs
 msgid "Overview"
@@ -3003,6 +3399,10 @@ msgstr "Skarbiec"
 #: crates/ui/src/advisors.rs
 msgid "The known world"
 msgstr "Znany świat"
+
+#: crates/ui/src/advisors.rs
+msgid "Voyages and games"
+msgstr "Wyprawy i igrzyska"
 
 #: crates/ui/src/advisors.rs
 msgid "The army"
@@ -3313,12 +3713,24 @@ msgid "Favours"
 msgstr "Przysługi"
 
 #: crates/ui/src/realm.rs
+msgid "A city of your own founding, and a friend"
+msgstr "Miasto, które założyłeś, i przyjaciel"
+
+#: crates/ui/src/realm.rs
 msgid "A friend of the city"
 msgstr "Przyjaciel miasta"
 
 #: crates/ui/src/realm.rs
 msgid "A rival. They send no merchants."
 msgstr "Rywal. Nie przysyła kupców."
+
+#: crates/ui/src/realm.rs
+msgid "Our colony no longer. Gifts might win it back."
+msgstr "Już nie nasza kolonia. Dary mogą ją odzyskać."
+
+#: crates/ui/src/realm.rs
+msgid "Our colony. Forget it, and it will forget us."
+msgstr "Nasza kolonia. Zapomnij o niej, a ona o nas."
 
 #: crates/ui/src/realm.rs
 msgid "In revolt against us"
@@ -3497,6 +3909,26 @@ msgid "A temple serves four hundred people. A god who is honoured well enough gi
 msgstr "Świątynia służy czterystu ludziom. Bóg otoczony czcią daje miastu błogosławieństwo; bóg bez świątyni nie interesuje się miastem ani się nie obraża."
 
 #: crates/ui/src/realm.rs
+msgid "Held at once. It needs a temple and nothing more."
+msgstr "Od razu. Wystarczy świątynia."
+
+#: crates/ui/src/realm.rs
+msgid "Two months of preparation, and a procession to the festival square."
+msgstr "Dwa miesiące przygotowań i procesja na plac świąteczny."
+
+#: crates/ui/src/realm.rs
+msgid "Three months of preparation, food and lamps for everyone, and a name that is heard abroad."
+msgstr "Trzy miesiące przygotowań, jedzenie i lampy dla wszystkich oraz sława, która dociera za morze."
+
+#: crates/ui/src/realm.rs
+msgid "Needs a festival square."
+msgstr "Trzeba placu świątecznego."
+
+#: crates/ui/src/realm.rs
+msgid "Loads needed: {list}"
+msgstr "Potrzebne ładunki: {list}"
+
+#: crates/ui/src/realm.rs
 msgid "has no temple here"
 msgstr "nie ma tu świątyni"
 
@@ -3519,6 +3951,10 @@ msgstr "Święto, {n} {n|szekel|szekle|szekli}"
 #: crates/ui/src/realm.rs
 msgid "Pleases the god at once, and the people for a season. Twice a year at most."
 msgstr "Od razu cieszy boga, a ludzi przez całą porę roku. Najwyżej dwa razy w roku."
+
+#: crates/ui/src/realm.rs
+msgid "The city is getting ready for the festival of {god}: {n} {n|day|days}."
+msgstr "Miasto szykuje się do święta. Bóg: {god}, zostało: {n} {n|dzień|dni|dni}."
 
 #: crates/ui/src/realm.rs
 msgid "The city is still talking of the feast."
@@ -3833,6 +4269,62 @@ msgid "The raiders are gone."
 msgstr "Najeźdźcy odeszli."
 
 #: crates/ui/src/game.rs
+msgid "The settlers have landed. {nation} is ours."
+msgstr "Osadnicy zeszli na ląd. {nation} należy do nas."
+
+#: crates/ui/src/game.rs
+msgid "{name}: the ship is home, with {money} {money|shekel|shekels} and a story."
+msgstr "{name}: statek wrócił, wiezie {money} {money|szekel|szekle|szekli} i opowieść."
+
+#: crates/ui/src/game.rs
+msgid "{name}: the ship is home, with a full hold and a story."
+msgstr "{name}: statek wrócił z pełną ładownią i opowieścią."
+
+#: crates/ui/src/game.rs
+msgid "{name}: the ship is home. They found nothing."
+msgstr "{name}: statek wrócił. Niczego nie znaleźli."
+
+#: crates/ui/src/game.rs
+msgid "{name}: the ship was never seen again."
+msgstr "{name}: statku nikt więcej nie zobaczył."
+
+#: crates/ui/src/game.rs
+msgid "Heralds from Tyre call champions to the games of Melqart at midsummer."
+msgstr "Heroldowie z Tyru wzywają zawodników na letnie igrzyska Melkarta."
+
+#: crates/ui/src/game.rs
+msgid "Our wrestler has won at the games of Melqart!"
+msgstr "Nasz zapaśnik zwyciężył na igrzyskach Melkarta!"
+
+#: crates/ui/src/game.rs
+msgid "Our singer has won at the games of Melqart!"
+msgstr "Nasz śpiewak zwyciężył na igrzyskach Melkarta!"
+
+#: crates/ui/src/game.rs
+msgid "Our champion took the second prize at the games."
+msgstr "Nasz zawodnik zdobył na igrzyskach drugą nagrodę."
+
+#: crates/ui/src/game.rs
+msgid "Our champion came home from the games with nothing."
+msgstr "Nasz zawodnik wrócił z igrzysk z niczym."
+
+#: crates/ui/src/game.rs
+msgid "The ground shakes! Weak walls are coming down."
+msgstr "Ziemia drży! Walą się słabe mury."
+
+#: crates/ui/src/game.rs
+msgid "Robbers have opened the royal tomb, curse or no curse."
+msgstr "Rabusie otworzyli grobowiec królewski mimo klątwy."
+
+#: crates/ui/src/game.rs
+msgid "Marked. F{n} brings you back here."
+msgstr "Zaznaczone. F{n} przywiedzie cię tu z powrotem."
+
+#: crates/ui/src/game.rs
+msgid "Shift and F{n} marks this place."
+msgstr "Shift i F{n} zaznacza to miejsce."
+
+#: crates/ui/src/game.rs
 msgid "Saved as “{name}”."
 msgstr "Zapisano jako „{name}”."
 
@@ -3863,6 +4355,94 @@ msgstr "Mennica"
 #: crates/ui/src/game.rs
 msgid "Silver house"
 msgstr "Dom srebra"
+
+#: crates/ui/src/ventures.rs
+msgid "In port: {ships} {ships|ship|ships}, {galleys} {galleys|galley|galleys} · Renown: {renown}"
+msgstr "W porcie: {ships} {ships|statek|statki|statków}, {galleys} {galleys|galera|galery|galer} · Sława: {renown}"
+
+#: crates/ui/src/ventures.rs
+msgid "Under way. We expect news in {n} {n|month|months}."
+msgstr "W drodze. Wieści spodziewamy się za {n} {n|miesiąc|miesiące|miesięcy}."
+
+#: crates/ui/src/ventures.rs
+msgid "Nobody knows of a shore worth the sailing, for now."
+msgstr "Na razie nikt nie zna brzegu wartego żeglugi."
+
+#: crates/ui/src/ventures.rs
+msgid "{n} {n|settler|settlers}"
+msgstr "{n} {n|osadnik|osadników|osadników}"
+
+#: crates/ui/src/ventures.rs
+msgid "{n} {n|month|months} · danger: {danger}"
+msgstr "{n} {n|miesiąc|miesiące|miesięcy} · ryzyko: {danger}"
+
+#: crates/ui/src/ventures.rs
+msgid "One of your ships sails between April and October. Goods leave from the storehouses."
+msgstr "Jeden z twoich statków wypływa między kwietniem a październikiem. Towary pochodzą z magazynów."
+
+#: crates/ui/src/ventures.rs
+msgid "Set sail"
+msgstr "W drogę"
+
+#: crates/ui/src/ventures.rs
+msgid "A war galley goes along, and the danger falls to {danger}."
+msgstr "Z galerą wojenną ryzyko spada do {danger}."
+
+#: crates/ui/src/ventures.rs
+msgid "With escort"
+msgstr "Z eskortą"
+
+#: crates/ui/src/ventures.rs
+msgid "The games of Melqart"
+msgstr "Igrzyska Melkarta"
+
+#: crates/ui/src/ventures.rs
+msgid "Prizes won: {n}"
+msgstr "Zdobyte nagrody: {n}"
+
+#: crates/ui/src/ventures.rs
+msgid "Our wrestler is on the way to Tyre. The games are at midsummer."
+msgstr "Nasz zapaśnik jest w drodze do Tyru. Igrzyska odbędą się w środku lata."
+
+#: crates/ui/src/ventures.rs
+msgid "Our singer is on the way to Tyre. The games are at midsummer."
+msgstr "Nasz śpiewak jest w drodze do Tyru. Igrzyska odbędą się w środku lata."
+
+#: crates/ui/src/ventures.rs
+msgid "Every second year Tyre calls wrestlers and singers from all the cities. Heralds come in March; send a champion before midsummer."
+msgstr "Co drugi rok Tyr wzywa zapaśników i śpiewaków ze wszystkich miast. Heroldowie przybywają w marcu; wyślij zawodnika przed środkiem lata."
+
+#: crates/ui/src/ventures.rs
+msgid "A wrestler"
+msgstr "Zapaśnik"
+
+#: crates/ui/src/ventures.rs
+msgid "A singer"
+msgstr "Śpiewak"
+
+#: crates/ui/src/ventures.rs
+msgid "No wrestling ground is at work."
+msgstr "Nie działa żaden plac zapaśniczy."
+
+#: crates/ui/src/ventures.rs
+msgid "No music stage is at work."
+msgstr "Nie działa żadna scena."
+
+#: crates/ui/src/ventures.rs
+msgid "Train, {n}"
+msgstr "Szkol, {n}"
+
+#: crates/ui/src/ventures.rs
+msgid "Send, {n}"
+msgstr "Wyślij, {n}"
+
+#: crates/ui/src/ventures.rs
+msgid "{cost} {cost|shekel|shekels}. Chance of the first prize: {n}%. More halls and more homes that enjoy them raise it."
+msgstr "{cost} {cost|szekel|szekle|szekli}. Szansa na pierwszą nagrodę: {n}%. Rośnie z liczbą placów zapaśniczych, scen i domów, które z nich korzystają."
+
+#: crates/ui/src/ventures.rs
+msgid "Score"
+msgstr "Wynik"
 
 #: crates/ui/src/save.rs
 msgid "The file is damaged."

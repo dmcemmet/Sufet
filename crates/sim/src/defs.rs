@@ -46,6 +46,8 @@ pub enum Boon {
     Rule(i32),
     /// Every partner trades this many percent more.
     Harbour(i32),
+    /// The people honour the dead who rest here, while nobody robs them.
+    Ancestors,
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -63,6 +65,9 @@ pub enum Kind {
     Cistern {
         capacity: i32,
         area: i32,
+        /// Jars that a boat brings each time from a spring in the sea.
+        #[serde(default)]
+        boats: i32,
     },
     /// Sends water carriers, drawing on a cistern within `reach`.
     Fountain {
@@ -117,6 +122,10 @@ pub enum Kind {
         capacity: i32,
     },
     Dock,
+    /// One end of a crossing. Two of them on facing shores make a ferry.
+    Ferry,
+    /// Where festivals are held.
+    Square,
     /// Builds the city's own ships: merchantmen, or galleys for war.
     Shipyard {
         #[serde(default)]
@@ -238,13 +247,50 @@ pub struct Partner {
     /// Months on the march, one way.
     pub months: u32,
     pub stance: Stance,
+    /// Not there until the city, or its founder, has planted it.
+    #[serde(default)]
+    pub colony: bool,
     /// What they buy from the city, and what they sell to it.
     pub buys: Vec<Offer>,
     pub sells: Vec<Offer>,
 }
 
+/// What a venture is for.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub enum Prize {
+    /// A new city: the id of a partner marked as a colony.
+    Colony(String),
+    /// Silver, loads of goods, and a name.
+    Find { money: i32, goods: Vec<(Good, i32)>, renown: i32 },
+}
+/// Something to send a ship out for.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Venture {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+    /// Years BCE between which it can be tried.
+    pub since: u32,
+    #[serde(default)]
+    pub until: u32,
+    /// The scenario that is this very place, and so cannot found it.
+    #[serde(default)]
+    pub not_from: String,
+    /// Silver, settlers, and loads for the hold.
+    pub money: i32,
+    #[serde(default)]
+    pub people: i32,
+    pub goods: Vec<(Good, i32)>,
+    /// Months until news of it.
+    pub months: u32,
+    /// Percent of ships lost.
+    pub risk: i32,
+    pub prize: Prize,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Rules {
+    pub avenue_cost: i32,
     pub start_money: i32,
     pub debt_limit: i32,
     pub road_cost: i32,
@@ -274,6 +320,7 @@ pub struct Defs {
     pub tiers: Vec<TierDef>,
     pub rules: Rules,
     pub partners: Vec<Partner>,
+    pub ventures: Vec<Venture>,
 }
 impl Defs {
     /// Goods that bazaars fetch: food, and whatever some house wants.
@@ -333,6 +380,13 @@ impl Defs {
                 out.push(format!("house '{}' needs more foods than exist", t.name));
             }
         }
+        for v in &self.ventures {
+            if let Prize::Colony(id) = &v.prize
+                && !self.partners.iter().any(|p| p.colony && p.sea && p.id == *id)
+            {
+                out.push(format!("venture '{}' founds '{id}', which is no colony", v.id));
+            }
+        }
         if !self.buildings.iter().any(|b| b.kind == Kind::House) {
             out.push("no house building".into());
         }
@@ -345,13 +399,14 @@ simple_enum!(WalkerKind {
     Healer = "Healer", Musician = "Musician", Watchman = "Watchman", Mason = "Mason",
     TaxClerk = "Tax clerk", Scribe = "Scribe", Athlete = "Athlete", Host = "Banquet host", Seller = "Bazaar seller", Buyer = "Bazaar buyer", Cart = "Cart-pusher",
     Porter = "Dock porter", Thief = "Thief", FishingBoat = "Fishing boat", Merchantman = "Merchant ship",
-    OwnShip = "Ship of the city", Galley = "War galley", FoeShip = "Enemy galley", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter",
+    OwnShip = "Ship of the city", Galley = "War galley", FoeShip = "Enemy galley", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter", Citizen = "Citizen", WaterBoat = "Water boat", BasketBoy = "Basket boy",
 });
 impl WalkerKind {
     pub fn is_vessel(self) -> bool {
         matches!(
             self,
             WalkerKind::FishingBoat
+                | WalkerKind::WaterBoat
                 | WalkerKind::Merchantman
                 | WalkerKind::OwnShip
                 | WalkerKind::Galley

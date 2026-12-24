@@ -639,21 +639,6 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
             }
             s.bx([0.5, 0.55, 0.49], [2.9, 0.8, 0.53], Wood(CEDAR, 0));
             s.bx([0.5, 0.55, 0.49], [0.68, 2.9, 0.53], Wood(CEDAR, 1));
-            // Two pairs at the hold.
-            for (x, y, a) in [(1.45, 1.55, 0.6), (2.15, 2.1, 2.2)] {
-                s.at(a, [x, y, 0.05], 1.0, |s| {
-                    for g in [-1.0f32, 1.0] {
-                        let m = Skin(if g > 0.0 { rgb(0xB9784E) } else { rgb(0x9A6240) });
-                        s.cap([g * 0.17, 0.04, 0.0], [g * 0.1, 0.03, 0.24], 0.032, m);
-                        s.cap([g * 0.2, -0.05, 0.0], [g * 0.1, -0.03, 0.24], 0.032, m);
-                        s.cap([g * 0.1, 0.0, 0.26], [g * 0.03, 0.0, 0.42], 0.055, m);
-                        s.cyl(g * 0.1, 0.0, 0.2, 0.27, 0.07, Clay(if g > 0.0 { WHITE } else { RED }));
-                        s.ell([g * 0.015, g * 0.05, 0.5], [0.045; 3], m);
-                        s.ell([g * 0.025, g * 0.05, 0.52], [0.044; 3], Clay(DARKWOOD));
-                        s.cap([g * 0.05, 0.06, 0.42], [-g * 0.09, 0.07, 0.36], 0.02, m);
-                    }
-                });
-            }
             for i in 0..4 {
                 amphora(s, 2.55, 0.95 + i as f32 * 0.14, 0.05, 0.75, rgb(0xC98B4B));
             }
@@ -1012,6 +997,131 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         "great_temple" | "great_temple_eshmun" => great_temple(s, id == "great_temple", stage),
         "palace" => palace(s, stage),
         "mole" => mole(s, stage),
+        "royal_tomb" => royal_tomb(s, stage),
+        // Boats fetch sweet water from a spring in the sea bed, through a funnel
+        // of lead and a pipe of leather, as they did at Arwad.
+        "water_boats" => {
+            pier(s, 2.0);
+            s.bx([0.15, 0.15, 0.1], [1.25, 1.25, 0.46], Ashlar(LIME, 0.17));
+            s.bx([0.27, 0.27, 0.2], [1.13, 1.13, 0.465], Water);
+            s.bx([0.11, 1.13, 0.46], [1.29, 1.29, 0.52], Ashlar(WHITE, 0.3));
+            s.bx([1.13, 0.11, 0.46], [1.29, 1.29, 0.52], Ashlar(WHITE, 0.3));
+            s.bx([0.11, 0.11, 0.46], [1.29, 0.27, 0.52], Ashlar(WHITE, 0.3));
+            s.bx([0.11, 0.11, 0.46], [0.27, 1.29, 0.52], Ashlar(WHITE, 0.3));
+            band(s, [0.15, 0.15], [1.25, 1.25], 0.32, 0.05, BLUE);
+            // The funnel hangs from a frame, its pipe in coils beside it.
+            for y in [0.5, 1.1] {
+                s.cap([1.66, y - 0.12, 0.12], [1.66, y, 0.98], 0.024, Wood(CEDAR, 2));
+                s.cap([1.66, y + 0.12, 0.12], [1.66, y, 0.98], 0.024, Wood(CEDAR, 2));
+            }
+            s.cap([1.66, 0.42, 0.98], [1.66, 1.18, 0.98], 0.026, Wood(CEDAR, 1));
+            s.cap([1.66, 0.8, 0.98], [1.66, 0.8, 0.74], 0.008, Flat(STRAW));
+            s.cone(1.66, 0.8, 0.42, 0.74, 0.2, 0.04, Metal(rgb(0x7C858E)));
+            for i in 0..4 {
+                let k = 0.15 - 0.012 * i as f32;
+                for j in 0..14 {
+                    let p = |j: usize| {
+                        let a = j as f32 * PI / 7.0;
+                        [1.45 + k * a.cos(), 1.6 + k * a.sin(), 0.15 + 0.045 * i as f32]
+                    };
+                    s.cap(p(j), p(j + 1), 0.026, Clay(rgb(0x8A5532)));
+                }
+            }
+            for (i, (x, y)) in
+                [(0.3, 1.55), (0.5, 1.62), (0.72, 1.52), (0.42, 1.8), (0.66, 1.78)].into_iter().enumerate()
+            {
+                amphora(s, x, y, 0.1, 0.9 + 0.1 * r(i, 3), if i % 2 == 0 { TERRA } else { rgb(0xA8552F) });
+            }
+            for (x, y) in [(1.92, 1.92), (0.1, 1.93), (1.93, 0.1)] {
+                s.cyl(x, y, -0.1, 0.34, 0.035, Bark);
+            }
+        }
+        // A landing with a shelter for those who wait, and a horn to call the boat.
+        "ferry" => {
+            pier(s, 2.0);
+            for (x, y) in [(0.2, 0.2), (1.2, 0.2), (0.2, 0.95), (1.2, 0.95)] {
+                s.cyl(x, y, 0.1, 0.74, 0.032, Wood(CEDAR, 2));
+            }
+            s.bx([0.16, 0.14, 0.1], [1.24, 0.22, 0.6], Wood(rgb(0xA98B66), 0));
+            s.bx([0.3, 0.3, 0.12], [1.1, 0.44, 0.24], Wood(rgb(0x8E6A44), 0));
+            shade(s, [0.1, 0.12], [1.3, 1.08], 0.84, 0.12, BLUE, WHITE);
+            // The ramp down to the boat, two lamps and the great shell horn.
+            s.quad([0.75, 1.9, 0.13], [1.35, 1.9, 0.13], [1.35, 2.12, 0.0], [0.75, 2.12, 0.0], Wood(rgb(0xB19468), 1));
+            for x in [0.68, 1.42] {
+                s.cyl(x, 1.88, -0.1, 0.62, 0.032, Wood(CEDAR, 2));
+                s.ell([x, 1.88, 0.67], [0.05, 0.05, 0.06], Metal(BRONZE));
+                s.ell([x, 1.88, 0.73], [0.025, 0.025, 0.04], Glow(rgb(0xF5B050)));
+            }
+            s.cyl(1.66, 0.4, 0.1, 0.62, 0.028, Wood(CEDAR, 2));
+            s.cone(1.66, 0.4, 0.6, 0.78, 0.03, 0.09, Clay(rgb(0xEBC9A8)));
+            crate_(s, 1.6, 1.1, 0.12, 0.2);
+            sack(s, 1.72, 1.4, 0.12, rgb(0xC9B386));
+            sack(s, 0.3, 1.35, 0.12, rgb(0xB99B6B));
+            amphora(s, 0.3, 1.62, 0.1, 1.0, TERRA);
+            s.quad([1.3, 1.6, 0.13], [1.7, 1.58, 0.13], [1.72, 1.8, 0.13], [1.32, 1.82, 0.13], Reed(STRAW, 1));
+        }
+        // Only the floor and its rim: people walk here, so nothing may stand up.
+        "square" => {
+            s.bx([0.04, 0.04, 0.0], [4.96, 4.96, 0.03], Ashlar(LIME, 0.25));
+            s.bx([0.22, 0.22, 0.02], [4.78, 4.78, 0.034], Ashlar(rgb(0xC98F62), 0.2));
+            s.bx([0.34, 0.34, 0.02], [4.66, 4.66, 0.038], Ashlar(WHITE, 0.25));
+            for (d, w, c) in [(1.75, 0.09, BLUE), (1.5, 0.05, TERRA), (0.95, 0.07, PURPLE)] {
+                s.cyl(2.5, 2.5, 0.03, 0.04 + 0.002 * (2.0 - d), d, Flat(c));
+                s.cyl(2.5, 2.5, 0.03, 0.041 + 0.002 * (2.0 - d), d - w, Ashlar(WHITE, 0.25));
+            }
+            // A star of eight points, in dark pebbles.
+            for i in 0..8 {
+                let a = i as f32 * PI / 4.0;
+                let at = |a: f32, d: f32| [2.5 + d * a.cos(), 2.5 + d * a.sin(), 0.0485];
+                let c = if i % 2 == 0 { PURPLE } else { rgb(0xB0522E) };
+                s.push(Prim::Tri(at(a - 0.22, 0.98), at(a + 0.22, 0.98), at(a, 1.46)), Flat(c));
+            }
+            for (x, y) in [(0.62, 0.62), (4.38, 0.62), (0.62, 4.38), (4.38, 4.38)] {
+                s.cyl(x, y, 0.03, 0.044, 0.2, Flat(BLUE));
+                s.cyl(x, y, 0.03, 0.046, 0.13, Flat(WHITE));
+            }
+        }
+        "altar" => {
+            s.bx([0.06, 0.06, 0.03], [0.94, 0.94, 0.1], Ashlar(LIME, 0.2));
+            s.bx([0.16, 0.16, 0.1], [0.84, 0.84, 0.17], Ashlar(WHITE, 0.24));
+            s.bx([0.27, 0.27, 0.17], [0.73, 0.73, 0.5], Ashlar(LIME, 0.17));
+            band(s, [0.27, 0.27], [0.73, 0.73], 0.36, 0.05, PURPLE);
+            s.bx([0.23, 0.23, 0.5], [0.77, 0.77, 0.56], Ashlar(WHITE, 0.3));
+            for (x, y) in [(0.27, 0.27), (0.73, 0.27), (0.27, 0.73), (0.73, 0.73)] {
+                s.cone(x, y, 0.56, 0.68, 0.045, 0.012, Ashlar(WHITE, 0.4));
+            }
+            fire(s, 0.5, 0.5, 0.56);
+        }
+        // What lines an avenue; each stands at the back corner of its tile.
+        "avenue" => match stage {
+            0 | 2 => {
+                s.cyl(0.13, 0.13, 0.0, 0.05, 0.12, Ashlar(LIME, 0.2));
+                s.cyl(0.13, 0.13, 0.03, 0.055, 0.09, Dirt(rgb(0x6E5236)));
+                // A young cypress.
+                let h = if stage == 0 { 1.0 } else { 0.86 };
+                s.cap([0.13, 0.13, 0.04], [0.13, 0.13, 0.3], 0.02, Bark);
+                for i in 0..9 {
+                    let t = i as f32 / 8.0;
+                    let w = 0.095 * (1.0 - t).powf(0.7) * (0.75 + 0.5 * (t * 5.0).min(1.0)) + 0.012;
+                    s.ell([0.13, 0.13, (0.24 + 0.72 * t) * h], [w, w, 0.12], Leaf(rgb(0x3F6A3A)));
+                }
+            }
+            1 => {
+                // A lamp on a small column.
+                s.bx([0.04, 0.04, 0.0], [0.24, 0.24, 0.07], Ashlar(LIME, 0.2));
+                s.cone(0.14, 0.14, 0.07, 0.5, 0.045, 0.036, Plaster(WHITE));
+                s.cyl(0.14, 0.14, 0.4, 0.43, 0.043, Flat(PURPLE));
+                s.bx([0.07, 0.07, 0.5], [0.21, 0.21, 0.54], Ashlar(WHITE, 0.4));
+                s.cone(0.14, 0.14, 0.54, 0.62, 0.03, 0.08, Metal(BRONZE));
+                s.ell([0.14, 0.14, 0.66], [0.035, 0.035, 0.06], Glow(rgb(0xF5B050)));
+            }
+            _ => {
+                // A little sphinx on a block.
+                s.bx([0.02, 0.02, 0.0], [0.28, 0.28, 0.2], Ashlar(LIME, 0.2));
+                s.bx([0.0, 0.0, 0.2], [0.3, 0.3, 0.235], Ashlar(WHITE, 0.4));
+                s.at(PI / 4.0, [0.15, 0.15, 0.235], 0.52, |s| sphinx(s, Rock(rgb(0xE0CDA2)), BLUE));
+            }
+        },
         "great_house" => {
             ground(s, 3.0, rgb(0xC4A878));
             s.bx([0.15, 0.15, 0.0], [2.85, 2.85, 0.05], Ashlar(SAND, 0.24));
@@ -1036,6 +1146,101 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         }
         _ => panic!("no model for '{id}'"),
     }
+}
+/// A king's tomb: a shaft in the rock, and over it a tower like the ones that
+/// still stand at Amrit, with lions round its foot. Stages: a marked rock, the
+/// shaft with its coffin, half the tower, finished.
+fn royal_tomb(s: &mut Scene, stage: usize) {
+    ground(s, 4.0, rgb(0xC9B48C));
+    for i in 0..14 {
+        let (x, y) = (0.2 + 3.6 * r(i, 41), 0.2 + 3.6 * r(i, 42));
+        if (x - 2.0).abs() > 1.3 || (y - 2.0).abs() > 1.3 {
+            let k = 0.07 + 0.09 * r(i, 43);
+            s.ell([x, y, 0.02], [k * 1.3, k, k * 0.8], Rock(ROCKY));
+        }
+    }
+    let shaft = |s: &mut Scene| {
+        s.bx([0.75, 2.75, 0.0], [2.0, 3.6, 0.05], Ashlar(LIME, 0.2));
+        s.bx([0.88, 2.87, 0.0], [1.87, 3.48, 0.055], Flat(HOLE));
+        for i in 0..5 {
+            let x = 0.95 + 0.17 * i as f32;
+            s.bx([x, 2.95, 0.05], [x + 0.13, 3.4, 0.058], Ashlar(mul(LIME, 0.8 - 0.13 * i as f32), 0.4));
+        }
+    };
+    if stage == 0 {
+        for (a, b) in
+            [((0.7, 0.7), (3.3, 0.7)), ((0.7, 0.7), (0.7, 3.3)), ((3.3, 0.7), (3.3, 3.3)), ((0.7, 3.3), (3.3, 3.3))]
+        {
+            s.cap([a.0, a.1, 0.18], [b.0, b.1, 0.18], 0.008, Flat(STRAW));
+        }
+        for (x, y) in [(0.7, 0.7), (3.3, 0.7), (0.7, 3.3), (3.3, 3.3)] {
+            s.cyl(x, y, 0.0, 0.3, 0.03, Wood(CEDAR, 2));
+        }
+        s.bx([1.3, 1.3, 0.0], [2.5, 2.2, 0.02], Flat(HOLE));
+        heap(s, 2.8, 2.3, 0.0, 1.7, ROCKY, 5);
+        heap(s, 1.1, 2.6, 0.0, 1.2, ROCKY, 21);
+        return;
+    }
+    shaft(s);
+    if stage == 1 {
+        // The stone coffin waits beside the shaft, its lid ajar.
+        s.bx([2.4, 2.6, 0.05], [3.4, 3.1, 0.38], Rock(rgb(0xE4D6B4)));
+        s.bx([2.5, 2.68, 0.3], [3.3, 3.02, 0.385], Flat(HOLE));
+        band(s, [2.4, 2.6], [3.4, 3.1], 0.24, 0.06, rgb(0x9A4A2A));
+        s.at(0.25, [2.85, 2.95, 0.39], 1.0, |s| s.bx([-0.55, -0.24, 0.0], [0.45, 0.24, 0.12], Rock(rgb(0xDCCBA4))));
+        s.bx([0.95, 0.85, 0.0], [2.95, 2.35, 0.16], Ashlar(LIME, 0.2));
+        site(s, 3.7, 0.7);
+        return;
+    }
+    s.bx([0.8, 0.5, 0.0], [3.0, 2.5, 0.12], Ashlar(SAND, 0.24));
+    s.bx([0.98, 0.65, 0.12], [2.82, 2.35, 0.24], Ashlar(LIME, 0.2));
+    s.bx([1.15, 0.8, 0.24], [2.65, 2.2, 1.0], Ashlar(LIME, 0.2));
+    let (x, y) = (1.9, 1.5);
+    if stage == 2 {
+        s.cyl(x, y, 1.0, 1.4, 0.56, Ashlar(LIME, 0.2));
+        scaffold(s, [1.05, 0.7], [2.75, 2.35], 1.7);
+        site(s, 3.75, 2.5);
+        return;
+    }
+    s.bx([1.08, 0.73, 1.0], [2.72, 2.27, 1.1], Ashlar(WHITE, 0.3));
+    merlons(s, [1.08, 0.73], [2.72, 2.27], 1.1, WHITE, true);
+    band(s, [1.15, 0.8], [2.65, 2.2], 0.82, 0.07, PURPLE);
+    s.cyl(x, y, 1.1, 2.0, 0.56, Ashlar(LIME, 0.2));
+    s.cyl(x, y, 1.62, 1.7, 0.568, Flat(BLUE));
+    s.cyl(x, y, 1.98, 2.08, 0.62, Ashlar(WHITE, 0.3));
+    for i in 0..18 {
+        let a = i as f32 * PI / 9.0;
+        s.at(a, [x, y, 2.08], 1.0, |s| {
+            s.bx([0.54, -0.06, 0.0], [0.61, 0.06, 0.06], Ashlar(WHITE, 0.3));
+            s.bx([0.54, -0.03, 0.06], [0.61, 0.03, 0.12], Ashlar(WHITE, 0.3));
+        });
+    }
+    s.cone(x, y, 2.08, 2.75, 0.5, 0.06, Ashlar(LIME, 0.14));
+    s.ell([x, y, 2.79], [0.07, 0.07, 0.09], Metal(GOLD));
+    // A false door, sealed, with the curse beside it.
+    door_l(s, 1.9, 2.2, 0.24, 0.36, 0.5, rgb(0x9A4A2A));
+    for i in 0..12 {
+        let (u, z) = (2.25 + (i % 4) as f32 * 0.075, 0.64 - (i / 4) as f32 * 0.1);
+        s.cap([u, 2.205, z], [u + 0.04 * r(i, 2), 2.205, z + 0.055], 0.008, Flat(HOLE));
+    }
+    // Lions look out from the corners of the base.
+    for (x, y, a) in [(0.95, 2.5, PI * 0.5), (2.85, 2.5, PI * 0.5), (3.0, 0.75, 0.0)] {
+        s.at(a, [x, y, 0.12], 0.9, |s| {
+            let c = Rock(rgb(0xD8C49C));
+            s.bx([-0.2, -0.13, -0.02], [0.24, 0.13, 0.1], Ashlar(WHITE, 0.3));
+            s.ell([-0.04, 0.0, 0.2], [0.17, 0.09, 0.11], c);
+            s.ell([0.12, 0.0, 0.32], [0.11, 0.11, 0.12], Rock(rgb(0xC09A5C)));
+            s.ell([0.18, 0.0, 0.32], [0.075, 0.07, 0.075], c);
+            for y in [-0.06, 0.06] {
+                s.cap([0.1, y, 0.13], [0.26, y, 0.12], 0.03, c);
+            }
+        });
+    }
+    for (i, (x, y)) in [(0.35, 1.0), (3.6, 3.5), (3.5, 1.7)].into_iter().enumerate() {
+        cedar(s, x, y, 0.75, i);
+    }
+    amphora(s, 2.3, 2.75, 0.05, 1.0, TERRA);
+    amphora(s, 2.5, 2.8, 0.05, 0.85, rgb(0xA8552F));
 }
 fn sphinx_small(s: &mut Scene, x: f32, y: f32, z: f32) {
     s.at(PI / 4.0, [x, y, z], 0.55, |s| sphinx(s, Rock(rgb(0xE0CDA2)), BLUE));

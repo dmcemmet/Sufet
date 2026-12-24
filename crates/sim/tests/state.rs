@@ -61,7 +61,7 @@ fn random_orders_never_break_the_city() {
                 let kind = d.buildings[g.below(d.buildings.len() as u32) as usize].id.clone();
                 let good = Good::ALL[g.below(Good::N as u32) as usize];
                 let n = g.below(700) as i32 - 50;
-                let c = match g.below(28) {
+                let c = match g.below(32) {
                     0..3 => Command::Road { from: a, to: b },
                     3..8 => Command::Build { kind, at: a },
                     8 => Command::Fill { kind: "house".into(), from: a, to: near },
@@ -87,7 +87,7 @@ fn random_orders_never_break_the_city() {
                     },
                     15 => Command::Route { partner: d.partners[g.below(8) as usize].id.clone() },
                     16 => Command::Ship { partner: d.partners[g.below(8) as usize].id.clone(), add: n % 2 == 0 },
-                    17 => Command::Feast { god: God::ALL[g.below(4) as usize] },
+                    17 => Command::Feast { god: God::ALL[g.below(4) as usize], scale: Scale::ALL[g.below(3) as usize] },
                     18 => Command::Raise { troop: Troop::ALL[g.below(2) as usize] },
                     19 => {
                         let company = 1 + g.below(4) as u16;
@@ -108,6 +108,15 @@ fn random_orders_never_break_the_city() {
                         companies: w.ready().map(|c| c.id).collect(),
                     },
                     26 => Command::Submit { threat: g.below(3) as usize },
+                    27 => Command::Avenue { from: a, to: near },
+                    28 => Command::Venture {
+                        id: d.ventures[g.below(d.ventures.len() as u32) as usize].id.clone(),
+                        escort: n % 2 == 0,
+                    },
+                    29 => {
+                        Command::Compete { art: Art::ALL[g.below(Art::ALL.len() as u32) as usize], trained: n % 2 == 0 }
+                    }
+                    30 => Command::Level { level: Level::ALL[g.below(Level::ALL.len() as u32) as usize] },
                     _ => Command::Undo,
                 };
                 done += w.apply(&d, &c).is_ok() as i32;

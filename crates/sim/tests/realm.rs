@@ -204,7 +204,7 @@ fn the_great_families_want_beauty_stores_and_comfort() {
 fn a_god_blesses_a_city_that_keeps_a_temple() {
     let (d, mut w) = plain();
     town(&d, &mut w);
-    assert_eq!(w.apply(&d, &Command::Feast { god: God::Baal }), Err(Rejected::NoTemple));
+    assert_eq!(w.apply(&d, &Command::Feast { god: God::Baal, scale: Scale::Common }), Err(Rejected::NoTemple));
     let normal = w.rainfall();
     build(&d, &mut w, "temple_baal", 26, 11);
     days(&d, &mut w, 200);
@@ -212,11 +212,11 @@ fn a_god_blesses_a_city_that_keeps_a_temple() {
     assert!(!w.blessed(God::Melqart), "the others take no interest, and no offence");
     assert_eq!(w.rainfall(), normal * 120 / 100);
     let (money, was) = (w.city.money, w.city.devotion[God::Baal.i()]);
-    let cost = w.feast_cost();
-    w.apply(&d, &Command::Feast { god: God::Baal }).unwrap();
+    let cost = w.feast_cost(Scale::Common);
+    w.apply(&d, &Command::Feast { god: God::Baal, scale: Scale::Common }).unwrap();
     assert_eq!(w.city.money, money - cost);
     assert!(w.city.devotion[God::Baal.i()] > was);
-    assert_eq!(w.apply(&d, &Command::Feast { god: God::Baal }), Err(Rejected::TooSoon));
+    assert_eq!(w.apply(&d, &Command::Feast { god: God::Baal, scale: Scale::Common }), Err(Rejected::TooSoon));
 }
 
 // Great works and ships

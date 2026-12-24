@@ -1,7 +1,7 @@
 //! The rules, scenarios and maps, built into the program and checked on load.
 use sim::{
     BuildingDef, Command, DAYS_PER_MONTH, DAYS_PER_YEAR, Defs, Partner, Rules, Scenario, TICKS_PER_DAY, TierDef,
-    TileMap, World,
+    TileMap, Venture, World,
 };
 
 pub mod mapgen;
@@ -20,7 +20,9 @@ pub fn defs() -> Result<Defs, String> {
     let rules: Rules = o.from_str(include_str!("../../../data/rules.ron")).map_err(|e| format!("rules.ron: {e}"))?;
     let partners: Vec<Partner> =
         o.from_str(include_str!("../../../data/partners.ron")).map_err(|e| format!("partners.ron: {e}"))?;
-    let defs = Defs { buildings, tiers, rules, partners };
+    let ventures: Vec<Venture> =
+        o.from_str(include_str!("../../../data/ventures.ron")).map_err(|e| format!("ventures.ron: {e}"))?;
+    let defs = Defs { buildings, tiers, rules, partners, ventures };
     let problems = defs.problems();
     if problems.is_empty() { Ok(defs) } else { Err(problems.join("\n")) }
 }

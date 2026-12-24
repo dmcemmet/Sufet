@@ -69,6 +69,12 @@ pub enum Reason {
         percent: i32,
     },
     MonumentDone,
+    /// Nobody watches a tomb: how far thieves have dug, in percent.
+    Unguarded {
+        percent: i32,
+    },
+    /// A landing without another across the water.
+    NoFarLanding,
     NoCompany,
     /// A place of performance without anybody to perform.
     NoPerformers,
@@ -105,6 +111,7 @@ impl Reason {
             Reason::ExportsNothing => "No goods are marked for trade. See the trade advisor.",
             Reason::SeaClosed => "Ships stay in port until April.",
             Reason::MonumentDone => "Finished, and the pride of the city.",
+            Reason::NoFarLanding => "It needs a second landing with a road across the water.",
             Reason::NoCompany => "No company has been raised. See the army page.",
             Reason::NoPerformers => "Nobody to perform here. A school must train and send them.",
             Reason::Closed => "No route is open. See the world map on the trade page.",
@@ -121,6 +128,9 @@ impl Reason {
             }
             Reason::WaitsForHarvest { month } => {
                 return t!("The harvest comes in {month}.", month = MONTHS[*month as usize]);
+            }
+            Reason::Unguarded { percent } => {
+                return t!("No watchman passes, and thieves are digging: {percent}% of the way in.", percent);
             }
             Reason::NeedsMaterial { good, units } => {
                 return t!("Waits for {units} more measures of {good:low}.", units, good = good.label());
@@ -201,7 +211,10 @@ impl World {
             return out;
         }
         if self.finished(defs, b) {
-            return vec![Reason::MonumentDone];
+            return match self.digging(defs, b) {
+                Some(percent) if percent > 35 => vec![Reason::Unguarded { percent }],
+                _ => vec![Reason::MonumentDone],
+            };
         }
         if d.workers > 0 {
             if b.door.is_none() {
@@ -231,6 +244,7 @@ impl World {
                 out.push(Reason::NoRawMaterial { good: *good })
             }
             Kind::Service { trained: true, .. } if b.troupe == 0 => out.push(Reason::NoPerformers),
+            Kind::Ferry if self.crossing(id).is_empty() => out.push(Reason::NoFarLanding),
             Kind::Barracks => {
                 let mine = || self.city.companies.iter().filter(|c| c.home == id);
                 if mine().count() == 0 {
@@ -307,6 +321,16 @@ impl World {
             Job::Settle { .. } => {
                 return t!("They say {city} has room for honest hands.", city = self.city.name);
             }
+            Job::GoGather { .. } | Job::BringHome if w.kind == WalkerKind::WaterBoat => {
+                return tr(
+                    "Lead funnel down, wait for the salt to clear, and there it is: sweet water from the sea bed.",
+                )
+                .into_owned();
+            }
+            Job::Revel { .. } => return tr("Up to the square! Today nobody works and everybody eats.").into_owned(),
+            Job::Errand { laden: true, .. } => {
+                return tr("Home before it gets heavy. There is a pot waiting.").into_owned();
+            }
             Job::GoGather { .. } => return tr("The shoals are running. Melqart fill our nets!").into_owned(),
             Job::BringHome => return tr("A fair catch today. Mind the gulls.").into_owned(),
             Job::ShipIn | Job::ShipOut | Job::Barter { .. } if w.kind.is_vessel() => {
@@ -349,6 +373,9 @@ impl World {
                     _ => "There is no life for us here. We are leaving.",
                 };
                 return tr(why).into_owned();
+            }
+            WalkerKind::BasketBoy => {
+                return tr("The donkey gets the road, and I get the basket.").into_owned();
             }
             WalkerKind::Cart | WalkerKind::Porter | WalkerKind::Buyer => {
                 return match w.cargo {

@@ -198,8 +198,11 @@ impl Game {
             pen.button(at, name, Act::Affair(a), &key, "", self.affair == a, true);
         }
         let (state, colour) = match k.stance {
+            Stance::Friend if w.is_colony(i) => ("A city of your own founding, and a friend", GREEN),
             Stance::Friend => ("A friend of the city", GREEN),
             Stance::Rival => ("A rival. They send no merchants.", RED),
+            Stance::Vassal if k.revolt && w.is_colony(i) => ("Our colony no longer. Gifts might win it back.", RED),
+            Stance::Vassal if w.is_colony(i) => ("Our colony. Forget it, and it will forget us.", GREEN),
             Stance::Vassal if k.revolt => ("In revolt against us", RED),
             Stance::Vassal => ("Our vassal. Pays tribute each year.", GREEN),
             Stance::Lord => ("Our overlord. Expects tribute each year.", RED),
@@ -394,10 +397,35 @@ impl Game {
     pub(crate) fn page_gods(&self, pen: &mut Pen, w: &World, r: Rect) {
         let mut y = r.y;
         y += pen.p.paragraph(Style::Small, r.x, y, r.w, FADED, "A temple serves four hundred people. A god who is honoured well enough gives the city a blessing; a god without a temple takes no interest, and no offence.") + 14;
+        let square = w.square(&self.defs).is_some();
+        for (i, s) in Scale::ALL.iter().enumerate() {
+            let tip = match s {
+                Scale::Common => "Held at once. It needs a temple and nothing more.",
+                Scale::Great => "Two months of preparation, and a procession to the festival square.",
+                Scale::Grand => {
+                    "Three months of preparation, food and lamps for everyone, and a name that is heard abroad."
+                }
+            };
+            let at = rect(r.x + i as i32 * 172, y, 166, 28);
+            let key = format!("rite:{s:?}").to_lowercase();
+            pen.button(at, s.label(), Act::Rite(*s), &key, tip, self.rite == *s, true);
+        }
+        let x = r.x + 3 * 172 + 8;
+        let one = |(g, n): &(Good, i32)| format!("{n} {}", words::low(&tr(g.label())));
+        let needs = w.feast_goods(self.rite).iter().map(one).collect::<Vec<_>>().join(", ");
+        let (need, bad) = if self.rite != Scale::Common && !square {
+            (tr("Needs a festival square.").into_owned(), true)
+        } else if !needs.is_empty() {
+            (t!("Loads needed: {list}", list = needs), false)
+        } else {
+            (String::new(), false)
+        };
+        pen.p.paragraph(Style::Small, x, y - 1, r.w - 3 * 172 - 8, if bad { RED } else { FADED }, &need);
+        y += 40;
         for g in God::ALL {
             let i = g.i();
             let (d, goal, blessed) = (w.city.devotion[i], w.devotion_goal(&self.defs, *g), w.blessed(*g));
-            pen.p.frame(if blessed { "slot_on" } else { "slot" }, rect(r.x, y, r.w, 86));
+            pen.p.frame(if blessed { "slot_on" } else { "slot" }, rect(r.x, y, r.w, 82));
             pen.p.image(&format!("sign/{}", ["pillar", "star", "serpent", "storm"][i]), r.x + 16, y + 12, WHITE);
             pen.p.text(Style::Head, r.x + 50, y + 10, INK, g.label());
             let state = if goal == 0 {
@@ -414,20 +442,28 @@ impl Game {
             let bar = rect(r.x + 50, y + 62, 420, 12);
             pen.bar(bar, d, if blessed { [92, 150, 60, 255] } else { [150, 80, 140, 255] });
             pen.p.fill(rect(bar.x + bar.w * BLESSING / 100, bar.y - 3, 2, bar.h + 6), INK);
-            let act = Act::Do(Command::Feast { god: *g });
-            let ready = goal > 0 && w.tick >= w.city.feast_after;
+            let act = Act::Do(Command::Feast { god: *g, scale: self.rite });
+            let ready = goal > 0
+                && w.tick >= w.city.feast_after
+                && w.city.festival.is_none()
+                && (self.rite == Scale::Common || square);
             pen.button(
                 rect(r.x + r.w - 176, y + 28, 160, 30),
-                &t!("Feast, {n} {n|shekel|shekels}", n = w.feast_cost()),
+                &t!("Feast, {n} {n|shekel|shekels}", n = w.feast_cost(self.rite)),
                 act,
                 &format!("feast:{g:?}").to_lowercase(),
                 "Pleases the god at once, and the people for a season. Twice a year at most.",
                 false,
                 ready,
             );
-            y += 96;
+            y += 88;
         }
-        if w.tick < w.city.feast_until {
+        if let Some(f) = w.city.festival {
+            let n = f.due.saturating_sub(w.tick).div_ceil(TICKS_PER_DAY);
+            let god = f.god.label();
+            let line = t!("The city is getting ready for the festival of {god}: {n} {n|day|days}.", god, n);
+            pen.p.text(Style::Bold, r.x, y + 2, INK, &line);
+        } else if w.tick < w.city.feast_until {
             pen.p.text(Style::Bold, r.x, y + 2, GREEN, "The city is still talking of the feast.");
         }
     }

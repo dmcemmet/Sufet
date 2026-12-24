@@ -33,6 +33,9 @@
     (id: "fountain", name: "Fountain house", category: water, size: 2, cost: 60, workers: 4, sector: Some(water),
      desirability: (4, 1, 4), damage: 2, kind: Fountain(reach: 14, range: 36),
      text: "Sends carriers through the streets with sweet water from a cistern within 14 tiles."),
+    (id: "water_boats", name: "Water boats", category: water, size: 2, cost: 120, workers: 10, sector: Some(water), site: Shore,
+     desirability: (-1, 1, 2), damage: 2, kind: Cistern(capacity: 1200, area: 0, boats: 110),
+     text: "Rows out to a spring in the sea bed and brings home sweet water, rain or no rain. A fountain house can draw on it. Arwad did this in time of war, with a funnel of lead and a leather pipe."),
 
     // Mines and raw materials
     (id: "woodcutters", name: "Woodcutters' camp", category: raw, size: 2, cost: 60, workers: 12, sector: Some(industry),
@@ -120,6 +123,9 @@
     (id: "bazaar", name: "Bazaar", category: storage, size: 2, cost: 60, workers: 6, sector: Some(storage),
      desirability: (-1, 1, 3), fire: 2, kind: Bazaar(range: 36),
      text: "A buyer fetches food and wares from the stores; a seller takes them round the houses."),
+    (id: "ferry", name: "Ferry landing", category: storage, size: 2, cost: 80, workers: 5, sector: Some(trade), site: Shore,
+     desirability: (-1, 1, 2), damage: 2, kind: Ferry,
+     text: "Two landings facing each other across the water, each beside a road, make a ferry. Carts cross while both have ferrymen. Settlers row themselves."),
     (id: "dock", name: "Trade dock", category: storage, size: 3, cost: 150, workers: 12, sector: Some(trade),
      site: Shore, desirability: (-5, 1, 4), damage: 2, kind: Dock,
      text: "Merchant ships call from April to October. Choose what to trade on the trade advisor's page."),
@@ -154,6 +160,9 @@
     (id: "temple_baal", name: "Temple of Baal Shamem", category: faith, size: 3, cost: 180, workers: 6, sector: Some(faith),
      desirability: (10, 2, 5), damage: 1, kind: Temple(god: baal, range: 40),
      text: "Lord of the heavens. When he is pleased, a fifth more rain falls."),
+    (id: "square", name: "Festival square", category: faith, size: 5, cost: 200,
+     desirability: (6, 1, 5), kind: Square,
+     text: "Processions end here, before the altar. Great and grand festivals cannot be held without one."),
 
     // Culture and government
     (id: "stage", name: "Music stage", category: culture, size: 2, cost: 70, workers: 6, sector: Some(services),
@@ -247,4 +256,12 @@
         (text: "The quay and its beacon are being finished.", needs: [(cedar, 400), (stone, 400)], days: 32),
      ]),
      text: "Shelter for more ships. Every partner buys and sells half as much again."),
+    (id: "royal_tomb", name: "Royal tomb", category: works, size: 4, cost: 500, workers: 20, sector: Some(works), site: Rock,
+     desirability: (8, 1, 5),
+     kind: Monument(boon: Ancestors, stages: [
+        (text: "A shaft is being cut into the rock.", needs: [(stone, 400)], days: 36),
+        (text: "The coffin of the king is being carved.", needs: [(stone, 800)], days: 40),
+        (text: "The chamber is being furnished for him.", needs: [(cloth, 200), (bronze, 200), (oil, 100)], days: 24),
+     ]),
+     text: "The dead are honoured, and the living take heart. Thieves dig wherever no watchman walks, whatever is carved on the lid. The coffin of Ahiram of Gebal curses whoever opens it."),
 ]

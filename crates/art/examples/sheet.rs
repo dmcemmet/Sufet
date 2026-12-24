@@ -2,12 +2,14 @@
 use art::{models, people, trace::*};
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    // A third argument draws larger than the game does, to judge the models.
+    let scale = a.get(3).map_or(128.0, |k| k.parse().unwrap());
     let mut pics = vec![];
     let mut one = |f: &dyn Fn(&mut Scene)| {
         let mut s = Scene::default();
         f(&mut s);
-        let p = s.render(128.0);
-        let sh = s.shadow(128.0, &p);
+        let p = s.render(scale);
+        let sh = s.shadow(scale, &p);
         pics.push((p, sh));
     };
     match a[1].as_str() {
@@ -21,8 +23,24 @@ fn main() {
         "people" => {
             for k in ["scribe", "athlete", "host", "woodcutter", "spearman", "archer", "raider"] {
                 for d in 0..8 {
-                    one(&|s| people::person(s, k, d, d as f32 / 8.0));
+                    one(&|s| art::figure::person(s, k, d, d as f32 / 8.0));
                 }
+            }
+        }
+        "one" => {
+            // `name` faces the viewer; `name:4` faces that eighth of the compass.
+            for k in a[4..].iter() {
+                let (k, d) = k.split_once(':').map_or((k.as_str(), 1), |(k, d)| (k, d.parse().unwrap()));
+                one(&|s| art::figure::person(s, k, d, 0.12));
+            }
+        }
+        "faces" => {
+            for k in ["settler", "water_carrier", "priest", "tax_clerk", "mason", "spearman", "archer", "host"] {
+                one(&|s| art::figure::person(s, k, 1, 0.12));
+            }
+            for f in 0..4 {
+                one(&|s| art::figure::person(s, "porter", 2, f as f32 / 4.0));
+                one(&|s| art::figure::person(s, "seller", 0, f as f32 / 4.0));
             }
         }
         "ships" => {
@@ -41,18 +59,18 @@ fn main() {
         "nations" => {
             for k in ["egyptian", "assyrian", "greek", "libyan", "philistine", "persian"] {
                 for d in 0..8 {
-                    one(&|s| people::person(s, k, d, d as f32 / 8.0));
+                    one(&|s| art::figure::person(s, k, d, d as f32 / 8.0));
                 }
             }
         }
         "carts" => {
             for d in 0..8 {
                 one(&|s| {
-                    people::person(s, "cart", d, 0.2);
+                    art::figure::person(s, "cart", d, 0.2);
                     people::cart(s, d, 0.2, "pottery")
                 });
                 one(&|s| {
-                    people::person(s, "buyer", d, 0.2);
+                    art::figure::person(s, "buyer", d, 0.2);
                     people::donkey(s, d, 0.2, "fish")
                 });
                 one(&|s| people::ship(s, false, false, d, true));
@@ -71,6 +89,7 @@ fn main() {
             for id in list.split(',') {
                 let (n, st) = id.split_once('/').unwrap_or((id, "0"));
                 one(&|s| match n {
+                    "barge" => people::barge(s, st.parse().unwrap()),
                     "cedar" => models::cedar(s, 0.5, 0.5, 1.3, 3),
                     "olive" => models::olive(s, 0.5, 0.5, 1.3, 3),
                     "rock" => models::rock(s, 2),

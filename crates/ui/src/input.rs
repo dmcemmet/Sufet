@@ -25,7 +25,7 @@ impl Game {
         self.cam = Camera::at(p, self.cam.zoom);
     }
 
-    fn zoom(&mut self, by: i32) {
+    pub(crate) fn zoom(&mut self, by: i32) {
         let Some(w) = &self.world else { return };
         let z = (self.cam.zoom as i32 + by).clamp(0, 2) as usize;
         if z == self.cam.zoom {
@@ -106,11 +106,8 @@ impl Game {
                 }
             }
             Input::Down(_) => {}
-            Input::Wheel(n) => {
-                if self.screen == Screen::City && self.dialog.is_none() && self.page.is_none() {
-                    self.zoom(n.signum())
-                }
-            }
+            Input::Scroll { x, y, exact } => self.scrolled(x, y, exact),
+            Input::Pinch(by) => self.pinched(by),
             Input::Key(k, false) => {
                 self.held.remove(&k);
             }
@@ -145,9 +142,13 @@ impl Game {
             "-" => self.zoom(-1),
             "r" => self.act(Act::Tool(Tool::Road)),
             "h" => self.act(Act::Tool(Tool::Build("house".into()))),
+            "v" => self.act(Act::Tool(Tool::Avenue)),
             "x" => self.act(Act::Tool(Tool::Clear)),
             "u" | "z" => self.act(Act::Do(Command::Undo)),
             "tab" => self.act(Act::Views),
+            "f2" => self.place(0, self.held.contains("shift")),
+            "f3" => self.place(1, self.held.contains("shift")),
+            "f4" => self.place(2, self.held.contains("shift")),
             "f1" => self.act(Act::Open(Page::Help)),
             "f5" => self.save("Quick save"),
             "f9" => self.load("Quick save.sufet"),

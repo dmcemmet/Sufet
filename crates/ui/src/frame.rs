@@ -30,6 +30,7 @@ impl Game {
             let plan = w.plan(&self.defs, &c);
             let (name, size) = match tool {
                 Tool::Road => ("road".into(), 1),
+                Tool::Avenue => ("avenue".into(), 1),
                 Tool::Clear => ("clear".into(), 1),
                 Tool::Gate | Tool::Muster(_) => ("gatepost".into(), 1),
                 Tool::Build(k) => (k.clone(), self.defs.buildings[self.defs.find(k).unwrap()].size),
@@ -54,7 +55,7 @@ impl Game {
                     }
                     Kind::Tower { range } => area(&w.map, at, size, range).collect(),
                     Kind::Well { radius } | Kind::Shrine { radius } => area(&w.map, at, size, radius).collect(),
-                    Kind::Cistern { area: r, .. } => area(&w.map, at, size, r).collect(),
+                    Kind::Cistern { area: r, boats: 0, .. } => area(&w.map, at, size, r).collect(),
                     Kind::Fountain { reach, .. } => match w.cistern_for(&self.defs, at, size, reach) {
                         Some(id) => w.buildings.get(id).map(|c| footprint(c.at, c.size).collect()).unwrap_or_default(),
                         None => vec![],
@@ -76,7 +77,8 @@ impl Game {
                     m.area = smell(&w.map, b.at, b.size, d.stench, w.scenario.wind).into_iter().map(|s| s.0).collect()
                 }
                 Kind::Tower { range } => m.area = area(&w.map, b.at, b.size, range).collect(),
-                Kind::Cistern { .. } => m.area = w.catchment(&self.defs, id),
+                Kind::Cistern { boats: 0, .. } => m.area = w.catchment(&self.defs, id),
+                Kind::Ferry => m.area = w.crossing(id),
                 Kind::Well { radius } | Kind::Shrine { radius } => {
                     m.area = area(&w.map, b.at, b.size, radius).collect()
                 }

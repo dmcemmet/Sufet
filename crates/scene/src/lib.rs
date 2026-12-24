@@ -2,6 +2,7 @@
 //! Both renderers, software and GPU, draw exactly this list.
 mod assets;
 mod city;
+mod company;
 mod draw;
 pub use assets::*;
 pub use city::*;

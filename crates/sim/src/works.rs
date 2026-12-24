@@ -1,6 +1,10 @@
 //! Great works: monuments raised in stages, and ships on the slip.
 use crate::*;
 
+/// Days without a watchman in which a tomb is robbed.
+const TOMB_DAYS: i32 = 144;
+const RENOWN: i32 = 10;
+
 impl World {
     /// Posts a building offers now. A finished monument needs no builders.
     pub fn posts(&self, defs: &Defs, b: &Building) -> i32 {
@@ -23,6 +27,36 @@ impl World {
             Kind::Monument { stages, .. } => stages.get(b.stage as usize).map_or(&[], |s| &s.needs),
             Kind::Shipyard { needs, .. } => needs,
             _ => &[],
+        }
+    }
+
+    fn is_tomb(&self, defs: &Defs, b: &Building) -> bool {
+        matches!(defs.b(b.def).kind, Kind::Monument { boon: Boon::Ancestors, .. }) && self.finished(defs, b)
+    }
+    /// Percent of the time that thieves need to dig into a finished tomb.
+    /// Every watchman who passes sends them away.
+    pub fn digging(&self, defs: &Defs, b: &Building) -> Option<i32> {
+        self.is_tomb(defs, b).then(|| b.progress * 100 / TOMB_DAYS)
+    }
+    pub(crate) fn rob_tombs(&mut self, defs: &Defs) {
+        for id in self.buildings.ids() {
+            let b = self.buildings.get(id).unwrap();
+            if !self.is_tomb(defs, b) {
+                continue;
+            }
+            let (at, size) = (b.at, b.size);
+            let b = self.buildings.get_mut(id).unwrap();
+            b.progress += 1;
+            if b.progress < TOMB_DAYS {
+                continue;
+            }
+            // The chamber must be furnished again.
+            (b.progress, b.stage) = (0, b.stage - 1);
+            self.city.renown -= RENOWN;
+            self.event(Some(at), EventKind::TombRobbed);
+            if let Some(p) = ring(at, size, 1).into_iter().find(|p| self.map.is_open(*p)) {
+                self.spawn(WalkerKind::Thief, None, p, Job::Leave);
+            }
         }
     }
 
@@ -58,6 +92,7 @@ impl World {
                 let done = b.stage as usize == stages.len();
                 let kind = d.id.clone();
                 if done {
+                    self.city.renown += RENOWN;
                     // Kings like to be seen as friends of a splendid city.
                     self.city.favour = (self.city.favour + 10).min(100);
                 }

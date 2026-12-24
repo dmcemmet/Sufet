@@ -34,16 +34,24 @@ const HELP: &[(&str, &str)] = &[
         "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices.",
     ),
     (
+        "Over the water",
+        "Two ferry landings that face each other across the sea join their roads. Water boats fill a tank from a spring under the sea, where there is no rain or well.",
+    ),
+    (
         "Metals",
         "Copper and a little tin make bronze; iron ore and timber make iron. Smiths turn either into weapons. Silver ore becomes money. There is no tin in these hills.",
     ),
     (
         "The gods",
-        "Each god with a temple grows fond of the city, and gives a blessing above 60. A feast helps. Large cities need more temples, or a great one.",
+        "Each god with a temple grows fond of the city, and gives a blessing above 60. Feasts help; the larger ones need a festival square and months of preparation. Large cities need more temples, or a great one.",
     ),
     (
         "Nations",
         "Friends trade, and help if they like you well; gifts and kept promises please them. Rivals close their markets and may come with an army. An overlord wants tribute every year, and a vassal pays it.",
+    ),
+    (
+        "Voyages",
+        "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away.",
     ),
     (
         "War abroad",
@@ -59,7 +67,7 @@ const HELP: &[(&str, &str)] = &[
     ),
     (
         "Keys",
-        "R road · H house · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Esc back. Drag with the right button to move the view.",
+        "R road · H house · V avenue · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Shift with F2, F3 or F4 marks a place, and the key alone goes back to it · Esc back. Two fingers on a touchpad or the right button move the view; Options can change that.",
     ),
 ];
 
@@ -75,6 +83,7 @@ impl Game {
             Page::Treasury => "Treasury",
             Page::Trade => "Trade",
             Page::Routes => "The known world",
+            Page::Voyages => "Voyages and games",
             Page::Gods => "The gods",
             Page::Army => "The army",
             Page::Stores => "Stores",
@@ -84,6 +93,17 @@ impl Game {
         pen.panel(r, title);
         pen.sign(rect(r.x + r.w - 44, r.y + 14, 28, 26), "close", Act::Back, "page:close", "Close (Esc)", false);
         let b = rect(r.x + 28, r.y + 62, r.w - 56, r.h - 84);
+        if matches!(page, Page::Routes | Page::Voyages) {
+            for (i, (p, name, key)) in
+                [(Page::Routes, "Nations", "world:nations"), (Page::Voyages, "Voyages", "world:voyages")]
+                    .into_iter()
+                    .enumerate()
+            {
+                let at = rect(r.x + 28 + i as i32 * 108, r.y + 14, 104, 26);
+                let act = if p == page { Act::Nothing } else { Act::Open(p) };
+                pen.button(at, name, act, key, "", p == page, true);
+            }
+        }
         match page {
             Page::Overview => self.page_overview(pen, w, b),
             Page::Labour => self.page_labour(pen, w, b),
@@ -91,6 +111,7 @@ impl Game {
             Page::Treasury => self.page_treasury(pen, w, b),
             Page::Trade => self.page_trade(pen, w, b),
             Page::Routes => self.page_routes(pen, w, b),
+            Page::Voyages => self.page_voyages(pen, w, b),
             Page::Gods => self.page_gods(pen, w, b),
             Page::Army => self.page_army(pen, w, b),
             Page::Stores => self.page_stores(pen, w, b),

@@ -24,6 +24,7 @@ pub enum Page {
     Treasury,
     Trade,
     Routes,
+    Voyages,
     Gods,
     Army,
     Stores,
@@ -51,6 +52,7 @@ pub enum Dialog {
 #[derive(Clone, PartialEq, Debug)]
 pub enum Tool {
     Road,
+    Avenue,
     Clear,
     Gate,
     Build(String),
@@ -73,6 +75,8 @@ pub enum Act {
     Affair(Affair),
     /// Pick or drop a company for a campaign.
     Pick(u16),
+    /// The scale of the next festival.
+    Rite(Scale),
     Views,
     View(Overlay),
     Speed(usize),
@@ -105,8 +109,14 @@ pub enum Input {
     Move(i32, i32),
     Down(Button),
     Up(Button),
-    /// Positive zooms in.
-    Wheel(i32),
+    /// A wheel or two fingers: lines, or exact pixels. Positive is right and down.
+    Scroll {
+        x: f32,
+        y: f32,
+        exact: bool,
+    },
+    /// Two fingers spreading apart, as a part of the present size.
+    Pinch(f32),
     /// Lower-case names: "a", "left", "space", "escape", "f5", "+".
     Key(String, bool),
     Resize(i32, i32),
@@ -182,6 +192,10 @@ pub struct Game {
     /// What the page about nations is dealing with, and the companies picked for war.
     pub affair: Affair,
     pub picked: Vec<u16>,
+    pub rite: Scale,
+    /// Places to come back to with F2, F3 and F4.
+    pub places: [Option<Pos>; 3],
+    pub(crate) hand: crate::swipe::Hand,
     pub views: bool,
     pub tool: Option<Tool>,
     pub cam: Camera,
@@ -260,6 +274,9 @@ impl Game {
             audit: None,
             affair: Affair::Trade,
             picked: vec![],
+            rite: Scale::Common,
+            places: [None; 3],
+            hand: Default::default(),
             views: false,
             tool: None,
             cam: Camera::at(pos(36, 37), 1),
@@ -482,8 +499,7 @@ impl Game {
                 Won => {
                     self.dialog = Some(Dialog::Won);
                     self.cues.push(Cue::Won);
-                    let id = w.scenario.id.clone();
-                    self.profile.done.insert(id);
+                    self.profile.won(&self.defs, w);
                     self.keep();
                     return;
                 }
@@ -492,8 +508,42 @@ impl Game {
                     self.cues.push(Cue::Lost);
                     return;
                 }
+                ColonyFounded { nation } => {
+                    (t!("The settlers have landed. {nation} is ours.", nation = tr(nation)), false, Cue::Won)
+                }
+                VoyageHome { name, money } => {
+                    let name = tr(name);
+                    let text = if *money > 0 {
+                        t!("{name}: the ship is home, with {money} {money|shekel|shekels} and a story.", name, money)
+                    } else {
+                        t!("{name}: the ship is home, with a full hold and a story.", name)
+                    };
+                    (text, false, Cue::Ship)
+                }
+                VoyageVain { name } => {
+                    (t!("{name}: the ship is home. They found nothing.", name = tr(name)), true, Cue::Ship)
+                }
+                VoyageLost { name } => (t!("{name}: the ship was never seen again.", name = tr(name)), true, Cue::News),
+                GamesCalled => (
+                    tr("Heralds from Tyre call champions to the games of Melqart at midsummer.").into_owned(),
+                    false,
+                    Cue::Horn,
+                ),
+                GamesHeld { art, place } => {
+                    let text = match (art, place) {
+                        (Art::Wrestling, 1) => "Our wrestler has won at the games of Melqart!",
+                        (Art::Song, 1) => "Our singer has won at the games of Melqart!",
+                        (_, 2) => "Our champion took the second prize at the games.",
+                        _ => "Our champion came home from the games with nothing.",
+                    };
+                    (tr(text).into_owned(), *place == 0, if *place == 1 { Cue::Won } else { Cue::News })
+                }
+                Quake => (tr("The ground shakes! Weak walls are coming down.").into_owned(), true, Cue::Crash),
+                TombRobbed => {
+                    (tr("Robbers have opened the royal tomb, curse or no curse.").into_owned(), true, Cue::Crash)
+                }
                 NewYear if self.profile.settings.autosave => {
-                    let bytes = pack(w, self.voyage);
+                    let bytes = pack(w, self.voyage, self.places);
                     let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
                     continue;
                 }
@@ -524,7 +574,7 @@ impl Game {
     /// Keep the city if the program is closing.
     pub fn closing(&mut self) {
         if let Some(w) = self.world.as_ref().filter(|w| w.tick > self.saved && self.profile.settings.autosave) {
-            let _ = self.host.write("Autosave.sufet", &pack(w, self.voyage));
+            let _ = self.host.write("Autosave.sufet", &pack(w, self.voyage, self.places));
         }
     }
     pub(crate) fn say(&mut self, text: impl Into<String>) {
@@ -538,9 +588,30 @@ impl Game {
     /// Enter a scenario.
     pub fn start(&mut self, id: &str) -> Result<(), String> {
         self.saved = 0;
-        let w = data::start(&self.defs, id, 7 + self.time as u64)?;
+        let mut w = data::start(&self.defs, id, 7 + self.time as u64)?;
+        self.profile.bequeath(&self.defs, &mut w);
+        self.set_level(&mut w);
         self.enter(w);
         Ok(())
+    }
+    fn set_level(&self, w: &mut World) {
+        let level = self.profile.settings.level;
+        if level != w.city.level_now {
+            let _ = w.apply(&self.defs, &Command::Level { level });
+            w.events.clear();
+        }
+    }
+    /// Go to a place that was marked, or mark the one in view.
+    pub(crate) fn place(&mut self, i: usize, mark: bool) {
+        if mark {
+            let at = self.cam.pick(self.size, self.size.0 / 2, self.size.1 / 2);
+            self.places[i] = Some(at);
+            self.say(t!("Marked. F{n} brings you back here.", n = i + 2));
+        } else if let Some(p) = self.places[i] {
+            self.cam = Camera::at(p, self.cam.zoom);
+        } else {
+            self.say(t!("Shift and F{n} marks this place.", n = i + 2));
+        }
     }
     pub fn enter(&mut self, w: World) {
         self.saved = self.saved.min(w.tick);
@@ -561,6 +632,7 @@ impl Game {
         (self.dialog, self.page, self.shelf, self.tool) = (None, None, None, None);
         (self.selected, self.walker, self.overlay, self.speed) = (None, None, Overlay::None, 1);
         self.messages.clear();
+        self.places = [None; 3];
     }
     fn list_saves(&mut self) {
         self.saves = self
@@ -573,7 +645,7 @@ impl Game {
     }
     pub fn save(&mut self, name: &str) {
         let Some(w) = &self.world else { return };
-        let bytes = pack(w, self.voyage);
+        let bytes = pack(w, self.voyage, self.places);
         match self.host.write(&format!("{name}.sufet"), &bytes) {
             Ok(()) => {
                 self.saved = self.world.as_ref().map_or(0, |w| w.tick);
@@ -589,6 +661,7 @@ impl Game {
                 self.voyage = m.campaign;
                 self.saved = w.tick;
                 self.enter(w);
+                self.places = m.places;
                 self.speed = 0;
                 self.say("Loaded. The clock is stopped: press Space to go on.");
             }
@@ -655,6 +728,7 @@ impl Game {
                 }
                 None => self.picked.push(id),
             },
+            Act::Rite(s) => self.rite = s,
             Act::Views => (self.views, self.shelf) = (!self.views, None),
             Act::View(o) => (self.overlay, self.views) = (o, false),
             Act::Speed(s) => self.speed = s,
@@ -675,8 +749,9 @@ impl Game {
                 self.survey();
             }
             Act::Settle => match data::free(&self.defs, self.wish.plan, self.wish.money, self.wish.lively) {
-                Ok(w) => {
+                Ok(mut w) => {
                     self.voyage = false;
+                    self.set_level(&mut w);
                     self.enter(w);
                 }
                 Err(e) => self.say(e),
@@ -703,6 +778,13 @@ impl Game {
             Act::Deselect => (self.selected, self.walker) = (None, None),
             Act::Set(s) => {
                 words::speak(s.language);
+                // A city already begun takes the new level too.
+                if s.level != self.level()
+                    && self.screen == Screen::City
+                    && let Some(w) = &mut self.world
+                {
+                    let _ = w.apply(&self.defs, &Command::Level { level: s.level });
+                }
                 self.profile.settings = s;
                 self.keep();
             }
@@ -756,10 +838,11 @@ impl Game {
     pub fn command(&mut self, c: Command) -> bool {
         let Some(w) = &mut self.world else { return false };
         let cue = match &c {
-            Command::Road { .. } | Command::Gatepost { .. } => Cue::Road,
+            Command::Road { .. } | Command::Avenue { .. } | Command::Gatepost { .. } => Cue::Road,
             Command::Build { .. } | Command::Fill { .. } => Cue::Build,
             Command::Clear { .. } => Cue::Clear,
-            Command::Route { .. } | Command::Ransom { .. } => Cue::Coin,
+            Command::Route { .. } | Command::Ransom { .. } | Command::Compete { .. } => Cue::Coin,
+            Command::Venture { .. } => Cue::Ship,
             Command::Muster { .. } | Command::Raise { .. } => Cue::Horn,
             _ => Cue::Click,
         };
@@ -784,6 +867,7 @@ impl Game {
     pub(crate) fn intent(&self, from: Pos, to: Pos) -> Option<Command> {
         Some(match self.tool.as_ref()? {
             Tool::Road => Command::Road { from, to },
+            Tool::Avenue => Command::Avenue { from, to },
             Tool::Clear => Command::Clear { from, to },
             Tool::Gate => Command::Gatepost { at: to },
             Tool::Muster(c) => Command::Muster { company: *c, at: Some(to) },
@@ -799,6 +883,14 @@ impl Game {
                 }
             }
         })
+    }
+
+    /// The level of the city on screen, or of the next one.
+    pub(crate) fn level(&self) -> Level {
+        match (&self.world, self.screen) {
+            (Some(w), Screen::City) => w.city.level_now,
+            _ => self.profile.settings.level,
+        }
     }
 
     /// The first Phoenician coins were struck about 450 BCE. Before that, silver

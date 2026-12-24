@@ -19,6 +19,8 @@ const PORTERS: usize = 3;
 pub const TROUPE_DAYS: u16 = 96;
 /// How far woodcutters go for a tree.
 const WOODS: i32 = 9;
+/// How far out the water boats row.
+const SPRING: u16 = 6;
 /// Units in one storehouse bay.
 pub const BAY: i32 = 400;
 
@@ -53,6 +55,18 @@ pub enum Job {
     /// A trained performer on the way to a place of performance.
     Perform {
         at: Id,
+    },
+    /// Walking in a procession to a place in the square, and standing there.
+    Revel {
+        square: Id,
+        stand: Pos,
+        arrived: bool,
+    },
+    /// Somebody from a house on the way to a well, a stall or an altar.
+    Errand {
+        to: Id,
+        back: bool,
+        laden: bool,
     },
     ShipIn,
     CaravanIn,
@@ -132,7 +146,12 @@ impl Walker {
         if self.is_woman() { F[n % F.len()] } else { M[n % M.len()] }
     }
     pub fn is_woman(&self) -> bool {
-        matches!(self.kind, WalkerKind::Priest | WalkerKind::Seller | WalkerKind::WaterCarrier)
+        match self.kind {
+            WalkerKind::Priest | WalkerKind::Seller | WalkerKind::WaterCarrier => true,
+            // Women fetch the water.
+            WalkerKind::Citizen => self.name % 3 != 1 || matches!(self.job, Job::Errand { laden: true, .. }),
+            _ => false,
+        }
     }
 }
 
@@ -206,6 +225,9 @@ impl World {
 
     pub(crate) fn spawn(&mut self, kind: WalkerKind, home: Option<Id>, at: Pos, job: Job) -> Id {
         let name = self.rng.below(1024) as u16;
+        self.enter(kind, home, at, job, name)
+    }
+    pub(crate) fn enter(&mut self, kind: WalkerKind, home: Option<Id>, at: Pos, job: Job, name: u16) -> Id {
         self.walkers.insert(Walker {
             kind,
             home,
@@ -280,6 +302,9 @@ impl World {
             if b.roamer == Some(id) {
                 b.roamer = None;
             }
+            if b.relief == Some(id) {
+                b.relief = None;
+            }
             if b.courier == Some(id) {
                 b.courier = None;
             }
@@ -305,14 +330,19 @@ impl World {
     fn passable(&self, w: &Walker, p: Pos) -> bool {
         match w.job {
             _ if w.kind.is_vessel() => self.map.is_sailable(p),
-            Job::Settle { house, .. } => self.map.is_open(p) || self.map.building_at(p) == Some(house),
+            Job::Settle { house, .. } => {
+                self.map.is_open(p) || self.map.is_crossing(p) || self.map.building_at(p) == Some(house)
+            }
+            Job::Revel { square, .. } => self.map.is_way(p) || self.map.building_at(p) == Some(square),
             Job::Raid { .. } => self.map.is_undefended(p),
-            Job::Leave | Job::FightFire { .. } | Job::CaravanIn | Job::Stand { .. } => self.map.is_open(p),
-            Job::Home if w.kind.is_soldier() => self.map.is_open(p),
+            Job::Leave | Job::FightFire { .. } | Job::CaravanIn | Job::Stand { .. } => {
+                self.map.is_open(p) || self.map.is_crossing(p)
+            }
+            Job::Home if w.kind.is_soldier() => self.map.is_open(p) || self.map.is_crossing(p),
             Job::GoGather { .. } | Job::BringHome => self.map.is_open(p),
             // A watchman coming back from a fire may start off the road.
-            Job::Home if w.kind == WalkerKind::Watchman => self.map.is_open(p),
-            _ => self.map.is_road(p),
+            Job::Home if w.kind == WalkerKind::Watchman => self.map.is_open(p) || self.map.is_crossing(p),
+            _ => self.map.is_way(p),
         }
     }
 
@@ -320,8 +350,8 @@ impl World {
         let door = |id: Id| self.buildings.get(id).and_then(|b| b.door);
         match w.job {
             Job::Roam { .. } => None,
-            Job::Home => door(w.home?),
-            Job::Deliver { to } => door(to),
+            Job::Deliver { to } | Job::Errand { to, back: false, .. } => door(to),
+            Job::Home | Job::Errand { .. } => door(w.home?),
             Job::Fetch { from, .. } => door(from),
             Job::Settle { house, .. } => self.buildings.get(house).map(|b| b.at),
             Job::Leave => Some(self.waiting_ship(w).unwrap_or(self.map.land_entry)),
@@ -334,6 +364,7 @@ impl World {
             Job::BringHome | Job::ShipIn => self.berth(w.home?),
             Job::Perform { at } => door(at),
             Job::CaravanIn => door(w.home?),
+            Job::Revel { stand, .. } => Some(stand),
             Job::Stand { at } | Job::Moor { at } => Some(at),
             Job::Barter { .. } | Job::Raid { .. } => None,
             Job::ShipOut => Some(self.map.sea_entry),
@@ -468,6 +499,9 @@ impl World {
     fn reached(&mut self, defs: &Defs, w: &mut Walker) -> bool {
         match w.job.clone() {
             Job::Home => {
+                if w.kind == WalkerKind::BasketBoy {
+                    return false;
+                }
                 if let Some(b) = w.home.and_then(|h| self.buildings.get_mut(h)) {
                     let need = defs.b(b.def).workers.max(1);
                     b.rest = (REST * need / b.workers.max(1)).min(REST * 4) as u16;
@@ -491,6 +525,9 @@ impl World {
                 b.promised[good.i()] -= units;
                 b.stock[good.i()] -= units;
                 w.cargo = Some((good, units));
+                if w.kind == WalkerKind::Buyer {
+                    self.call_boys(w, units);
+                }
                 self.go(w, Job::Home)
             }
             Job::Perform { at } => {
@@ -499,6 +536,8 @@ impl World {
                 }
                 false
             }
+            Job::Revel { arrived, .. } => self.revelled(w, arrived),
+            Job::Errand { to, back, .. } => self.ran_errand(defs, w, to, back),
             Job::Settle { house, people } => {
                 if let Some(h) = self.buildings.get_mut(house).and_then(|b| b.house.as_mut()) {
                     let was_empty = h.people == 0;
@@ -550,6 +589,13 @@ impl World {
             Job::BringHome => {
                 let Some(id) = w.home else { return false };
                 if let Some(b) = self.buildings.get_mut(id)
+                    && let Kind::Cistern { capacity, boats, .. } = defs.b(b.def).kind
+                {
+                    b.water = (b.water + boats * b.workers / defs.b(b.def).workers.max(1)).min(capacity);
+                    b.rest = 20;
+                    return false;
+                }
+                if let Some(b) = self.buildings.get_mut(id)
                     && let Kind::Producer { output: (g, _), .. } = defs.b(b.def).kind
                 {
                     let n = b.progress / work_per_unit(defs.b(b.def));
@@ -584,6 +630,7 @@ impl World {
         near.dedup();
         let memory = defs.rules.service_days;
         for id in near {
+            let tomb = self.buildings.get(id).is_some_and(|b| self.digging(defs, b).is_some());
             let Some(b) = self.buildings.get_mut(id) else { continue };
             if b.burning > 0 {
                 if w.kind == WalkerKind::Watchman {
@@ -596,6 +643,9 @@ impl World {
             match w.kind {
                 WalkerKind::Watchman => {
                     b.fire = 0;
+                    if tomb {
+                        b.progress = 0;
+                    }
                     if let Some(h) = &mut b.house {
                         h.crime = 0;
                     }
@@ -701,10 +751,15 @@ impl World {
             }
             let d = defs.b(b.def);
             let idle = matches!(d.kind, Kind::Service { trained: true, .. }) && b.troupe == 0;
-            if let (0, false, Some((kind, range)), Some(door)) = (rest, roaming || idle, roamer_of(d), b.door) {
+            // With all its workers, a building keeps two on the road, half a round apart.
+            let relief = roaming && b.relief.is_none() && b.workers >= d.workers;
+            if let (0, true, Some((kind, range)), Some(door)) =
+                (rest, !idle && (!roaming || relief), roamer_of(d), b.door)
+            {
                 let w = self.spawn(kind, Some(id), door, Job::Roam { left: range });
                 let b = self.buildings.get_mut(id).unwrap();
-                b.roamer = Some(w);
+                *(if relief { &mut b.relief } else { &mut b.roamer }) = Some(w);
+                b.rest = range * TICKS_PER_TILE as u16;
                 b.patrols += 1;
                 // Serve the doorstep too.
                 let mut walker = self.walkers.take(w).unwrap();
@@ -853,6 +908,18 @@ impl World {
                     let b = self.buildings.get_mut(id).unwrap();
                     b.roamer = Some(w);
                     b.patrols += 1;
+                }
+            }
+            Kind::Cistern { boats: 1.., .. } if b.rest == 0 && b.roamer.is_none() => {
+                // The spring rises in the sea, a short pull from the shore.
+                let Some(berth) = self.berth(id) else { return };
+                let flood = self.map.flood(berth, true, |p| self.map.is_sailable(p));
+                let spring = area(&self.map, berth, 1, SPRING as i32)
+                    .filter_map(|p| Some((flood.dist(&self.map, p).filter(|d| *d <= SPRING)?, p)))
+                    .max_by_key(|s| (s.0, std::cmp::Reverse(s.1)));
+                if let Some((_, to)) = spring {
+                    let w = self.spawn(WalkerKind::WaterBoat, Some(id), berth, Job::GoGather { to });
+                    self.buildings.get_mut(id).unwrap().roamer = Some(w);
                 }
             }
             Kind::Producer { .. } if d.gathers() && b.rest == 0 && b.roamer.is_none() => {

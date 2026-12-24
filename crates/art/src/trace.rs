@@ -1,7 +1,9 @@
 //! A small ray tracer for sprites, in the game's 2:1 projection.
 //! One unit is one tile; z points up. Runs offline only.
+use crate::soft::Soft;
 use rayon::prelude::*;
 use std::f32::consts::PI;
+use std::sync::Arc;
 
 pub type V = [f32; 3];
 pub fn add(a: V, b: V) -> V {
@@ -73,12 +75,15 @@ pub enum Mat {
     Clay(V),
     Metal(V),
     Skin(V),
+    Hair(V),
+    /// Worn linen or wool, with a border of another colour below a height.
+    Garb(V, V, f32),
     Glow(V),
     /// Rows of a crop, from 0 (bare) to 1 (ripe).
     Field(f32),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub enum Prim {
     Box(V, V),
     /// Centre x, y; bottom, top; radii at bottom and top.
@@ -88,6 +93,8 @@ pub enum Prim {
     Tri(V, V, V),
     /// Footprint ground with a ragged edge: size in tiles.
     Ground(f32),
+    /// Flesh, hair and hanging cloth.
+    Soft(Arc<Soft>),
 }
 
 #[derive(Clone, Copy)]
@@ -190,6 +197,7 @@ impl Prim {
                 ([0, 1, 2].map(|i| a[i].min(b[i]).min(c[i]) - 1e-3), [0, 1, 2].map(|i| a[i].max(b[i]).max(c[i]) + 1e-3))
             }
             Prim::Ground(n) => ([0.0, 0.0, -0.01], [n, n, 0.012]),
+            Prim::Soft(ref s) => (s.lo, s.hi),
         }
     }
     /// Nearest hit beyond `min`, with an outward normal.
@@ -217,6 +225,10 @@ impl Prim {
                 let edge = p[0].min(p[1]).min(n - p[0]).min(n - p[1]);
                 let rag = fbm([p[0] * 5.0, p[1] * 5.0, 3.0]) * 0.22 - 0.05;
                 (edge > rag.max(0.0)).then_some((t, [0.0, 0.0, 1.0]))
+            }
+            Prim::Soft(ref s) => {
+                let (a, b, ..) = slab(o, d, s.lo, s.hi)?;
+                s.march(o, d, a.max(min), b)
             }
             Prim::Ell(c, r) => {
                 let oc = sub(o, c);
@@ -312,6 +324,49 @@ const VIEW: V = [-0.612_372, -0.612_372, -0.5];
 pub const Z_PX: f32 = 78.384;
 
 impl Scene {
+    /// How far the first `held` shapes go into the bodies after them, and where.
+    /// Hands are left out: they close round what they hold.
+    #[cfg(test)]
+    pub(crate) fn deepest(&self, held: usize) -> (f32, V) {
+        let mut worst = (0.0, [0.0; 3]);
+        let bodies: Vec<&Soft> = self.objs[held..]
+            .iter()
+            .filter_map(|o| if let Prim::Soft(s) = &o.prim { Some(&**s) } else { None })
+            .filter(|s| s.hi[2] - s.lo[2] > 0.07 || s.hi[1] - s.lo[1] > 0.07)
+            .collect();
+        for o in self.objs[..held].iter().filter(|o| !matches!(o.prim, Prim::Soft(_))) {
+            // Points through the shape: along a rod, or a grid in its box.
+            let mut points = vec![];
+            match o.prim {
+                Prim::Cap(a, b, _) => points.extend((0..=20).map(|i| mix(a, b, i as f32 / 20.0))),
+                _ => {
+                    let (lo, hi) = o.prim.bounds();
+                    for i in 0..27 {
+                        let t = [i % 3, i / 3 % 3, i / 9].map(|k| 0.15 + 0.35 * k as f32);
+                        points.push([0, 1, 2].map(|k| lo[k] + (hi[k] - lo[k]) * t[k]));
+                    }
+                }
+            }
+            for p in points {
+                let p = o.xf.point(p);
+                for b in &bodies {
+                    let d = -b.dist(p);
+                    if d > worst.0 {
+                        worst = (d, p);
+                    }
+                }
+            }
+        }
+        worst
+    }
+    /// Every shape in words, enough to tell two scenes apart.
+    pub fn describe(&self) -> String {
+        let mut s = format!("{}", self.seed);
+        for o in &self.objs {
+            s += &format!("{:?}{:?}{:?}{:?}{}{}", o.prim, o.mat, o.xf.t, o.xf.c, o.xf.s, o.xf.k);
+        }
+        s
+    }
     /// How many shapes it holds.
     pub fn count(&self) -> usize {
         self.objs.len()
@@ -353,6 +408,9 @@ impl Scene {
     }
     pub fn cap(&mut self, a: V, b: V, r: f32, m: Mat) {
         self.push(Prim::Cap(a, b, r), m);
+    }
+    pub fn soft(&mut self, s: Soft, m: Mat) {
+        self.push(Prim::Soft(Arc::new(s.sized())), m);
     }
     pub fn quad(&mut self, a: V, b: V, c: V, d: V, m: Mat) {
         self.push(Prim::Tri(a, b, c), m);
@@ -464,8 +522,15 @@ impl Scene {
                 mul([noise(w) - 0.5, noise(add(w, [31.0; 3])) - 0.5, noise(add(w, [77.0; 3])) - 0.5], bump),
             ));
         }
+        // People get the finer treatment: they are small, and always looked at.
+        let alive = matches!(ob.prim, Prim::Soft(_));
         let mut light = [0.0; 3];
         let ndl = dot(n, SUN);
+        if let Mat::Skin(_) = ob.mat {
+            // Light that enters the skin comes out red around the edge of a shadow.
+            let edge = (1.0 - (ndl - 0.05).abs() * 3.2).max(0.0);
+            light = mul([0.5, 0.16, 0.07], edge * 0.55);
+        }
         if ndl > 0.0 {
             let j = jitter as f32;
             let s = norm(add(SUN, [(j * 0.618).fract() * 0.05 - 0.025, (j * 0.414).fract() * 0.05 - 0.025, 0.0]));
@@ -475,9 +540,10 @@ impl Scene {
         }
         // Sky light, darkened in corners.
         let mut open = 0.0;
-        const RAYS: usize = 6;
-        for k in 0..RAYS {
-            let u = (k as f32 + 0.5) / RAYS as f32;
+        let rays = if alive { 9 } else { 6 };
+        let mut bounce = 0.0;
+        for k in 0..rays {
+            let u = (k as f32 + 0.5) / rays as f32;
             let a = (jitter as f32 * 0.37 + k as f32 * 0.618) * 2.0 * PI;
             let (z, r) = ((1.0 - u).sqrt(), u.sqrt());
             let t1 = norm(cross(n, if n[2].abs() > 0.9 { [1.0, 0.0, 0.0] } else { [0.0, 0.0, 1.0] }));
@@ -485,16 +551,37 @@ impl Scene {
             let dir = add(add(mul(t1, r * a.cos()), mul(t2, r * a.sin())), mul(n, z));
             open += match self.cast(p, dir, 0.9, false) {
                 Some(h) => 0.75 * (h.t / 0.9),
+                None if alive && dir[2] < 0.0 => {
+                    // The ground, sunlit unless it is right under the feet.
+                    bounce += (p[2] / -dir[2] * 3.0).min(1.0);
+                    0.0
+                }
                 None => 1.0,
             };
         }
-        let sky = 0.58 * (open / RAYS as f32) * (0.8 + 0.2 * n[2]);
+        let sky = 0.58 * (open / rays as f32) * (0.8 + 0.2 * n[2]);
+        // Deep folds, armpits and the shade under a chin go properly dark.
+        let sky = if alive { sky * (0.35 + 0.9 * open / rays as f32) } else { sky };
         light = add(light, mul([0.86, 0.95, 1.18], sky));
-        light = add(light, mul([1.0, 0.86, 0.66], 0.42 * dot(n, FILL).max(0.0)));
+        // Flat light from the side makes a body look moulded, so people get little of it.
+        light = add(light, mul([1.0, 0.86, 0.66], if alive { 0.13 } else { 0.42 } * dot(n, FILL).max(0.0)));
+        if alive {
+            light = add(light, mul([0.62, 0.5, 0.3], 0.8 * bounce / rays as f32));
+        }
         let mut c = [albedo[0] * light[0], albedo[1] * light[1], albedo[2] * light[2]];
         if let Mat::Metal(_) | Mat::Water = ob.mat {
             let r = sub(SUN, mul(n, 2.0 * dot(SUN, n)));
             c = add(c, mul([1.0, 0.95, 0.8], dot(r, d).max(0.0).powi(24) * 0.5));
+        }
+        let edge = 1.0 + dot(n, d);
+        match ob.mat {
+            Mat::Skin(_) | Mat::Hair(_) if ndl > 0.0 => {
+                let r = sub(SUN, mul(n, 2.0 * dot(SUN, n)));
+                c = add(c, mul([1.0, 0.9, 0.75], dot(r, d).max(0.0).powi(9) * 0.07 * (light[0]).min(1.0)));
+            }
+            // Loose fibres catch the sky along the outline.
+            Mat::Garb(..) => c = add(c, mul(mix(albedo, [0.8, 0.9, 1.0], 0.3), edge.powi(3) * 0.22 * sky / 0.58)),
+            _ => {}
         }
         c
     }
@@ -620,7 +707,29 @@ fn texture(m: Mat, p: V, n: V, seed: f32) -> (V, f32, bool) {
     match m {
         Mat::Flat(c) => (mul(c, 0.92 + grain * 0.16), 0.0, false),
         Mat::Glow(c) => (c, 0.0, true),
-        Mat::Skin(c) => (c, 0.0, false),
+        Mat::Skin(c) => {
+            // Blood and sun in patches, and a fine grain of pores and hair.
+            let flush = mix(c, [c[0] * 1.12, c[1] * 0.84, c[2] * 0.78], (broad * 2.2 - 0.6).clamp(0.0, 1.0));
+            let fine = noise(mul(q, 120.0));
+            (mul(flush, 0.66 + grain * 0.36 + fine * 0.26), 0.3, false)
+        }
+        Mat::Hair(c) => (mul(c, 0.5 + noise([q[0] * 130.0, q[1] * 130.0, q[2] * 46.0]) * 1.4), 1.2, false),
+        Mat::Garb(c, trim, hem) => {
+            // Thread runs down, colour fades in patches, and dust climbs from the street.
+            let thread = noise([q[0] * 70.0, q[1] * 70.0, q[2] * 9.0]);
+            let border = p[2] < hem && p[2] > hem - 0.016 || (hem + 0.008..hem + 0.014).contains(&p[2]);
+            // Dyes of the time were muted, and sun and washing pale them unevenly.
+            let dull = |c: V| mix(c, [dot(c, [0.3, 0.55, 0.15]) * 1.04; 3], 0.24);
+            let worn = noise(mul(q, 11.0));
+            let c = if border {
+                dull(trim)
+            } else {
+                mul(mix(dull(c), rgb(0xD8C8A8), worn * worn * 0.16), 0.66 + broad * 0.5)
+            };
+            let weft = noise([q[0] * 34.0, q[1] * 34.0, q[2] * 210.0]);
+            let dust = (0.3 - p[2] * 2.2).clamp(0.0, 0.3);
+            (mul(mix(c, rgb(0xA88A60), dust), 0.6 + thread * 0.44 + weft * 0.3), 0.3, false)
+        }
         Mat::Plaster(c) => {
             let stain = ((broad - 0.45) * 1.6).clamp(0.0, 0.5);
             let foot = if n[2].abs() < 0.5 { (0.22 - p[2]).max(0.0) * 1.6 } else { 0.0 };

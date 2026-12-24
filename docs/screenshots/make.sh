@@ -22,7 +22,10 @@ $bin run --load out/sidon.world --script out/sidon.jsonl &
 # A quarter put together by hand to show every kind of building at once. It was
 # arranged, not played.
 cargo run --release -q -p harness --example showcase out/quarter.world
-$bin run --load out/quarter.world --script docs/screenshots/realm.jsonl
+$bin run --load out/quarter.world --script docs/screenshots/realm.jsonl &
+# So was the festival.
+cargo run --release -q -p harness --example festival out/festival.world
+$bin run --load out/festival.world --script docs/screenshots/festival.jsonl
 wait
 for f in out/shots/*.png; do
     ffmpeg -v error -y -i "$f" -q:v 3 -pix_fmt yuvj444p "docs/screenshots/$(basename "$f" .png).jpg"

@@ -5,7 +5,7 @@ use crate::*;
 use data::mapgen::{Land, Plan};
 use scene::*;
 use sim::TICKS_PER_YEAR;
-use words::{Lang, t};
+use words::{Lang, t, tr};
 
 const SIZES: [(&str, usize); 4] = [("Small", 64), ("Middling", 96), ("Large", 128), ("Vast", 160)];
 const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Fair", 6000), ("Rich", 15000)];
@@ -121,7 +121,11 @@ impl Game {
             };
             pen.city(x, y, kind);
             halo(pen, Style::Bold, label.x, label.y, if open { INK } else { FADED }, s.name);
-            let tip = if done {
+            let best = self.profile.best.get(s.id).map(|n| number(*n as i64));
+            let best = best.map(|n| t!("Won, with {n} points. Click to play again.", n));
+            let tip = if let Some(best) = &best {
+                best
+            } else if done {
                 "Won. Click to play again."
             } else if open {
                 "Click to hear your orders."
@@ -163,7 +167,7 @@ impl Game {
     pub(crate) fn draw_free(&self, pen: &mut Pen) {
         let (sw, sh) = self.units();
         self.dim(pen, 130);
-        let r = rect((sw - 860) / 2, (sh - 556) / 2, 860, 556);
+        let r = rect((sw - 860) / 2, (sh - 624) / 2, 860, 624);
         pen.panel(r, "Free play");
         let w = self.wish;
         let x = r.x + 28;
@@ -239,6 +243,9 @@ impl Game {
                 true,
             );
         }
+        y += 48;
+        pen.p.text(Style::Head, x, y, INK, "Difficulty");
+        self.level_row(pen, x, y + 28, 80);
         let m = rect(r.x + 410, r.y + 84, 420, 210);
         if let Some(t) = &self.sketch {
             self.draw_land(pen, m, t, |_| None);
@@ -263,7 +270,7 @@ impl Game {
         let Some(s) = self.scenarios.iter().find(|s| s.id == self.brief) else { return };
         let lines = pen.p.wrap(Style::Body, 604, &s.briefing).len() as i32;
         let half = (s.goals.len() as i32 + 1) / 2;
-        let h = 176 + lines * Style::Body.line() + if half > 0 { 36 + half * 24 } else { 0 };
+        let h = 226 + lines * Style::Body.line() + if half > 0 { 36 + half * 24 } else { 0 };
         let r = rect((sw - 660) / 2, (sh - h) / 2, 660, h);
         pen.panel(r, &s.name);
         let x = r.x + 28;
@@ -280,6 +287,8 @@ impl Game {
             }
         }
         let by = r.y + r.h - 54;
+        pen.p.text(Style::Head, x, by - 44, INK, "Difficulty");
+        self.level_row(pen, x + 208, by - 48, 96);
         pen.button(rect(x, by, 140, 34), "Back", Act::Back, "brief:back", "", false, true);
         pen.button(rect(r.x + r.w - 28 - 200, by, 200, 34), "To the city", Act::Start, "brief:start", "", false, true);
     }
@@ -364,7 +373,7 @@ impl Game {
                 pen.button(rect(r.x + 28, r.y + r.h - 54, 140, 34), "Back", Act::Back, "dialog:back", "", false, true);
             }
             Dialog::Options => {
-                let r = centre(520, 410);
+                let r = centre(520, 490);
                 pen.panel(r, "Options");
                 let s = &self.profile.settings;
                 let x = r.x + 40;
@@ -406,6 +415,22 @@ impl Game {
                     pen.button(r, l.name(), act, &format!("opt:lang{i}"), "", s.language == l, true);
                 }
                 y += 38;
+                pen.p.text(Style::Bold, x, y + 2, INK, "Difficulty");
+                self.level_row(pen, x + 122, y - 1, 74);
+                y += 38;
+                pen.p.text(Style::Bold, x, y + 2, INK, "Touchpad and wheel");
+                for (i, (k, name, tip)) in [
+                    (Swipe::Auto, "Auto", "Two fingers move the view, and a wheel zooms. Some touchpads look like a wheel to the game: then choose Move."),
+                    (Swipe::Move, "Move", "Scrolling always moves the view. Hold Ctrl to zoom."),
+                    (Swipe::Zoom, "Zoom", "Scrolling always zooms"),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let at = rect(x + 230 + i as i32 * 68, y, 64, 26);
+                    pen.button(at, name, with(&|n| n.swipe = k), &format!("opt:swipe{i}"), tip, s.swipe == k, true);
+                }
+                y += 38;
                 let mut toggle = |t: &str, on: bool, a: Act, key: &str, tip: &str| {
                     pen.p.text(Style::Bold, x, y + 2, INK, t);
                     pen.button(rect(x + 230, y, 80, 26), if on { "Yes" } else { "No" }, a, key, tip, on, true);
@@ -431,7 +456,7 @@ impl Game {
             Dialog::Won | Dialog::Lost => {
                 let Some(w) = &self.world else { return };
                 let won = d == Dialog::Won;
-                let r = centre(560, 310);
+                let r = centre(560, if won { 440 } else { 310 });
                 pen.panel(r, if won { "The city stands" } else { "Dismissed" });
                 let text = if !won && w.city.favour <= 0 {
                     "You have disappointed too many, too often. A messenger has come with a new governor behind him."
@@ -475,6 +500,11 @@ impl Game {
                         years
                     ),
                 );
+                if won {
+                    let level = t!("Difficulty: {level}", level = tr(w.city.easiest.label()));
+                    pen.p.text(Style::Small, r.x + 32, y + 22, FADED, &level);
+                    self.score_lines(pen, w, r.x + 32, y + 46, r.w - 64);
+                }
                 let by = r.y + r.h - 56;
                 if won {
                     pen.button(

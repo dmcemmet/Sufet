@@ -104,6 +104,10 @@ impl Game {
                 Some(("The army…", Page::Army, "info:army", "Raise and send companies"))
             }
             Kind::Temple { .. } => Some(("The gods…", Page::Gods, "info:gods", "Devotion and feasts")),
+            Kind::Square => Some(("Festivals…", Page::Gods, "info:gods", "Choose a god and a day")),
+            Kind::Service { walker: WalkerKind::Athlete | WalkerKind::Musician, .. } if w.games_open() => {
+                Some(("The games…", Page::Voyages, "info:games", "Send a champion to Tyre"))
+            }
             _ => None,
         };
         // Stages finished, and stages in all.

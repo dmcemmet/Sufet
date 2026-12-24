@@ -66,7 +66,12 @@ fn key_name(k: &Key) -> Option<String> {
             NamedKey::ArrowRight => "right",
             NamedKey::ArrowUp => "up",
             NamedKey::ArrowDown => "down",
+            NamedKey::Shift => "shift",
+            NamedKey::Control => "ctrl",
             NamedKey::F1 => "f1",
+            NamedKey::F2 => "f2",
+            NamedKey::F3 => "f3",
+            NamedKey::F4 => "f4",
             NamedKey::F5 => "f5",
             NamedKey::F9 => "f9",
             _ => return None,
@@ -192,14 +197,12 @@ impl ApplicationHandler for App {
                 self.game.input(if state == ElementState::Pressed { Input::Down(b) } else { Input::Up(b) });
             }
             WindowEvent::MouseWheel { delta, .. } => {
-                let y = match delta {
-                    MouseScrollDelta::LineDelta(_, y) => y,
-                    MouseScrollDelta::PixelDelta(p) => p.y as f32 / 20.0,
-                };
-                if y.abs() >= 0.5 {
-                    self.game.input(Input::Wheel(y.signum() as i32));
-                }
+                self.game.input(match delta {
+                    MouseScrollDelta::LineDelta(x, y) => Input::Scroll { x, y, exact: false },
+                    MouseScrollDelta::PixelDelta(p) => Input::Scroll { x: p.x as f32, y: p.y as f32, exact: true },
+                });
             }
+            WindowEvent::PinchGesture { delta, .. } => self.game.input(Input::Pinch(delta as f32)),
             WindowEvent::KeyboardInput { event, .. } if !event.repeat => {
                 if let Some(k) = key_name(&event.logical_key) {
                     self.game.input(Input::Key(k, event.state == ElementState::Pressed));

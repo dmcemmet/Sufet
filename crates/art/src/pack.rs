@@ -1,6 +1,6 @@
 //! Renders everything and packs it into one atlas per zoom level.
 use crate::trace::*;
-use crate::{models, people, realm, tiles, uiart};
+use crate::{cache, figure, models, people, realm, tiles, uiart};
 use rayon::prelude::*;
 use std::fmt::Write;
 
@@ -92,6 +92,12 @@ pub fn entries() -> Vec<Entry> {
         ("great_temple_eshmun", 5, 4),
         ("palace", 4, 3),
         ("mole", 4, 3),
+        ("royal_tomb", 4, 3),
+        ("water_boats", 1, 0),
+        ("ferry", 1, 0),
+        ("square", 1, 0),
+        ("altar", 1, 0),
+        ("avenue", 4, 0),
     ];
     for (id, stages, icon) in staged {
         for g in 0..*stages {
@@ -153,7 +159,20 @@ pub fn entries() -> Vec<Entry> {
             }),
         );
     }
-    const KINDS: [&str; 27] = [
+    const KINDS: [&str; 40] = [
+        "dancer",
+        "drummer",
+        "wrestler",
+        "runner",
+        "pupil",
+        "flutist",
+        "acolyte",
+        "citizen",
+        "matron",
+        "jar_woman",
+        "basket_woman",
+        "basket_boy",
+        "townsman",
         "settler",
         "homeless",
         "emigrant",
@@ -185,7 +204,7 @@ pub fn entries() -> Vec<Entry> {
     for k in KINDS {
         for d in 0..8 {
             for f in 0..8 {
-                add(format!("walker/{k}/{d}/{f}"), false, Box::new(move |s| people::person(s, k, d, f as f32 / 8.0)));
+                add(format!("walker/{k}/{d}/{f}"), false, Box::new(move |s| figure::person(s, k, d, f as f32 / 8.0)));
             }
         }
     }
@@ -211,6 +230,7 @@ pub fn entries() -> Vec<Entry> {
                 );
             }
         }
+        add(format!("barge/{d}"), false, Box::new(move |s| people::barge(s, d)));
         for sail in [true, false] {
             let n = if sail { "sail" } else { "moored" };
             add(format!("boat/{n}/{d}"), false, Box::new(move |s| people::ship(s, false, false, d, sail)));
@@ -225,8 +245,7 @@ pub fn entries() -> Vec<Entry> {
         .flat_map(|(name, icon, f)| {
             let mut s = Scene::default();
             f(&mut s);
-            let p = s.render(128.0);
-            let sh = s.shadow(128.0, &p);
+            let (p, sh) = cache::picture(&mut s);
             let mut v = vec![];
             if *icon {
                 let id = name.split('/').next().unwrap();

@@ -20,6 +20,11 @@ pub enum Command {
         from: Pos,
         to: Pos,
     },
+    /// Line roads with trees and statues.
+    Avenue {
+        from: Pos,
+        to: Pos,
+    },
     Clear {
         from: Pos,
         to: Pos,
@@ -65,6 +70,21 @@ pub enum Command {
     },
     Feast {
         god: God,
+        #[serde(default = "common")]
+        scale: Scale,
+    },
+    /// Send a ship to found a colony or to look for something.
+    Venture {
+        id: String,
+        escort: bool,
+    },
+    /// Send a champion to the games at Tyre.
+    Compete {
+        art: Art,
+        trained: bool,
+    },
+    Level {
+        level: Level,
     },
     Raise {
         troop: Troop,
@@ -108,6 +128,10 @@ pub enum Command {
         threat: usize,
     },
     Undo,
+}
+
+fn common() -> Scale {
+    Scale::Common
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -156,6 +180,11 @@ pub enum Rejected {
     NoGalley,
     SeaClosed,
     OnCampaign,
+    TooFewPeople,
+    NoGames,
+    NoChampion,
+    NoSquare,
+    NoRoadHere,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -181,7 +210,9 @@ impl Rejected {
             NeedsCopper => "Must stand beside green copper-bearing rock",
             NeedsIron => "Must stand beside red iron-bearing rock",
             NeedsSilver => "Must stand beside pale silver-bearing rock",
-            NotEarned => "Granted for a great deed: 500 people, 1000 people, or a raid beaten off",
+            NotEarned => {
+                "Granted for a great deed: 500 people, 1000 people, a raid beaten off, or a prize at the games"
+            }
             NeedsTrees => "Needs a wood: four trees within three tiles",
             NeedsBeauty => "The great families want a finer neighbourhood (desirability 6)",
             NeedsStores => "The great families want pottery and oil in the storehouses first",
@@ -204,12 +235,18 @@ impl Rejected {
             NoGalley => "Each company needs a war galley in port to cross the sea",
             SeaClosed => "No fleet sails before April",
             OnCampaign => "They are on campaign abroad",
+            TooFewPeople => "The city could not spare so many people",
+            NoGames => "No games are calling for champions",
+            NoChampion => "Nobody here is fit to be sent. A wrestling ground or a music stage must be at work",
+            NoSquare => "So great a festival needs a festival square beside a road",
+            NoRoadHere => "Avenues are made of roads",
         }
     }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(crate) struct Undo {
+    avenues: Vec<Pos>,
     roads: Vec<Pos>,
     buildings: Vec<Id>,
     cost: i32,
@@ -301,7 +338,9 @@ impl World {
     }
     /// Monuments to its own deeds that the city has earned so far.
     pub fn honours(&self) -> usize {
-        [500, 1000, 2000].iter().filter(|n| self.city.peak >= **n).count() + self.city.raids_met as usize
+        [500, 1000, 2000].iter().filter(|n| self.city.peak >= **n).count()
+            + self.city.raids_met as usize
+            + self.city.games_won as usize
     }
     fn raiders_near(&self, at: Pos, size: i16) -> bool {
         self.city.fighting
@@ -384,6 +423,15 @@ impl World {
                     }
                 }
             }
+            Command::Avenue { from, to } => {
+                let plain = |p: &Pos| self.map.is_road(*p) && !self.map.avenue[self.map.i(*p)];
+                let v: Vec<Pos> = self.road_route(*from, *to).unwrap_or_default().into_iter().filter(plain).collect();
+                plan.cost = v.len() as i32 * defs.rules.avenue_cost;
+                plan.pieces.extend(v.into_iter().map(|p| (p, Ok(()))));
+                if plan.pieces.is_empty() {
+                    plan.pieces.push((*to, Err(Rejected::NoRoadHere)));
+                }
+            }
             Command::Clear { from, to } => {
                 for y in from.y.min(to.y)..=from.y.max(to.y) {
                     for x in from.x.min(to.x)..=from.x.max(to.x) {
@@ -431,6 +479,7 @@ impl World {
         }
         match cmd {
             Command::Road { .. }
+            | Command::Avenue { .. }
             | Command::Build { .. }
             | Command::Fill { .. }
             | Command::Clear { .. }
@@ -450,7 +499,8 @@ impl World {
                 if good.is_empty() {
                     return Err(plan.pieces.into_iter().find_map(|p| p.1.err()).unwrap_or(Rejected::BadValue));
                 }
-                let mut undo = Undo { roads: vec![], buildings: vec![], cost: plan.cost, tick: self.tick };
+                let mut undo =
+                    Undo { avenues: vec![], roads: vec![], buildings: vec![], cost: plan.cost, tick: self.tick };
                 match cmd {
                     Command::Road { .. } => {
                         for p in good {
@@ -462,6 +512,14 @@ impl World {
                                 undo.roads.push(p);
                             }
                         }
+                        self.undo.push(undo);
+                    }
+                    Command::Avenue { .. } => {
+                        for p in &good {
+                            let i = self.map.i(*p);
+                            self.map.avenue[i] = true;
+                        }
+                        undo.avenues = good;
                         self.undo.push(undo);
                     }
                     Command::Build { kind, .. } | Command::Fill { kind, .. } => {
@@ -527,20 +585,7 @@ impl World {
             Command::Send { demand } => {
                 let asked = *self.city.asked.get(*demand).ok_or(Rejected::NothingThere)?;
                 let d = self.scenario.demands[asked.demand as usize].clone();
-                let (g, want) = (d.good.i(), d.loads * LOAD);
-                let free = |b: &Building| b.stock[g] - b.promised[g];
-                let store = |b: &Building| matches!(defs.b(b.def).kind, Kind::Store { .. });
-                let have: i32 = self.buildings.iter().filter(|(_, b)| store(b)).map(|(_, b)| free(b)).sum();
-                if have < want {
-                    return Err(Rejected::NotEnoughGoods);
-                }
-                let mut left = want;
-                for (_, b) in self.buildings.iter_mut().filter(|(_, b)| store(b)) {
-                    let n = free(b).min(left);
-                    b.stock[g] -= n;
-                    left -= n;
-                }
-                self.city.exported[g] += want;
+                self.take_from_stores(defs, d.good, d.loads * LOAD)?;
                 self.city.money += d.pay;
                 self.city.this_year.exports += d.pay;
                 self.city.all_time.exports += d.pay;
@@ -553,7 +598,13 @@ impl World {
             }
             Command::Route { partner } => self.open_route(defs, partner),
             Command::Ship { partner, add } => self.assign_ship(defs, partner, *add),
-            Command::Feast { god } => self.feast(defs, *god),
+            Command::Feast { god, scale } => self.feast(defs, *god, *scale),
+            Command::Venture { id, escort } => self.set_out(defs, id, *escort),
+            Command::Compete { art, trained } => self.compete(defs, *art, *trained),
+            Command::Level { level } => {
+                self.set_level(defs, *level);
+                Ok(())
+            }
             Command::Raise { troop } => self.raise(defs, *troop),
             Command::Disband { company } => self.disband(defs, *company),
             Command::Muster { company, at } => self.muster(defs, *company, *at),
@@ -566,6 +617,10 @@ impl World {
             Command::Ransom { threat } => self.pay_ransom(*threat),
             Command::Undo => {
                 let u = self.undo.pop().ok_or(Rejected::NothingToUndo)?;
+                for p in u.avenues {
+                    let i = self.map.i(p);
+                    self.map.avenue[i] = false;
+                }
                 for p in u.roads {
                     let i = self.map.i(p);
                     self.map.road[i] = false;
@@ -578,6 +633,26 @@ impl World {
                 Ok(())
             }
         }
+    }
+
+    /// Units in the stores that nobody has been promised.
+    pub fn unpromised(&self, defs: &Defs, g: Good) -> i32 {
+        let store = |b: &Building| matches!(defs.b(b.def).kind, Kind::Store { .. });
+        self.buildings.iter().filter(|(_, b)| store(b)).map(|(_, b)| b.stock[g.i()] - b.promised[g.i()]).sum()
+    }
+    /// Send units out of the city, from whichever stores hold them.
+    pub(crate) fn take_from_stores(&mut self, defs: &Defs, g: Good, units: i32) -> Result<(), Rejected> {
+        if self.unpromised(defs, g) < units {
+            return Err(Rejected::NotEnoughGoods);
+        }
+        let mut left = units;
+        for (_, b) in self.buildings.iter_mut().filter(|(_, b)| matches!(defs.b(b.def).kind, Kind::Store { .. })) {
+            let n = (b.stock[g.i()] - b.promised[g.i()]).min(left);
+            b.stock[g.i()] -= n;
+            left -= n;
+        }
+        self.city.exported[g.i()] += units;
+        Ok(())
     }
 
     fn place(&mut self, defs: &Defs, def: u16, at: Pos) -> Id {
@@ -604,6 +679,7 @@ impl World {
             aim: None,
             rest: 20 + jitter as u16 / 4,
             roamer: None,
+            relief: None,
             courier: None,
             patrols: 0,
             memory: Default::default(),
@@ -627,6 +703,7 @@ impl World {
         }
         let i = self.map.i(p);
         self.map.road[i] = false;
+        self.map.avenue[i] = false;
         self.map.gate[i] = false;
         self.map.tree[i] = false;
         self.map.rubble[i] = false;

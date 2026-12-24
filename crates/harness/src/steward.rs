@@ -467,8 +467,13 @@ impl Steward {
         let (copper, mint) = (goal("exported.copper"), goal("minted"));
         let people = s.world.city.people;
         let has = |s: &Session, k: &str| s.world.buildings.iter().any(|(_, b)| s.defs.b(b.def).id == k);
+        // A rich city does not wait for idle hands: the works come first in its list.
+        let rich = s.world.city.money > 6000;
         let far = |t: &mut Steward, s: &mut Session, k: &str, n: i32| {
-            s.world.jobless_percent() > 4 && t.count(s, k) < n && t.waited(s, k, 24) && t.build(s, k, t.middle(), 6)
+            (rich || s.world.jobless_percent() > 4)
+                && t.count(s, k) < n
+                && t.waited(s, k, 24)
+                && t.build(s, k, t.middle(), 6)
         };
         // The king's fleet wants timber too.
         let timber = work.is_some() || s.world.scenario.demands.iter().any(|d| d.good == Good::Cedar);
@@ -499,7 +504,7 @@ impl Steward {
             let Kind::Monument { stages, .. } = &def.kind else { return false };
             let needs: Vec<(Good, i32)> = stages.iter().flat_map(|x| x.needs.clone()).collect();
             if !has(s, &work) {
-                return s.world.jobless_percent() > 8
+                return (rich || s.world.jobless_percent() > 8)
                     && s.world.city.money > def.cost + 600
                     && self.build(s, &work, self.middle(), 4);
             }
