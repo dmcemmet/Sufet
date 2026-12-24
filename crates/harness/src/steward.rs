@@ -108,6 +108,7 @@ impl Steward {
         }
         self.repair_streets(s);
         self.govern(s);
+        self.defend(s);
         let look = self.look(s);
         // Keep something back for wages and mishaps.
         let purse = s.world.city.money;
@@ -118,7 +119,7 @@ impl Steward {
             return;
         }
         if purse > 400 {
-            let _ = self.grow(s, &look) || self.trade(s) || self.wants(s, &look);
+            let _ = self.grow(s, &look) || self.trade(s) || self.realm(s) || self.wants(s, &look);
         }
         if purse > 900 {
             self.adorn(s, &look);
@@ -138,8 +139,8 @@ impl Steward {
             for n in w.lacks(&s.defs, b, h.tier as usize) {
                 l.lacking.push((n, b.at, true));
             }
-            if (h.tier as usize) + 1 < s.defs.tiers.len() {
-                for n in w.lacks(&s.defs, b, h.tier as usize + 1) {
+            if let Some(next) = s.defs.next_tier(h.tier) {
+                for n in w.lacks(&s.defs, b, next as usize) {
                     l.lacking.push((n, b.at, false));
                 }
             }
@@ -416,6 +417,17 @@ impl Steward {
         } else if people >= 110 && has("counting_house") && self.count(s, "counting_house") == 0 {
             return self.build(s, "counting_house", self.middle(), 0);
         }
+        // Room in the stores comes before anything that would fill them.
+        let (mut held, mut room) = (0, 0);
+        for (_, b) in s.world.buildings.iter() {
+            if let Kind::Store { food: false, capacity } = s.defs.b(b.def).kind {
+                held += b.stock.iter().sum::<i32>();
+                room += capacity;
+            }
+        }
+        if held * 100 > room * 75 && room > 0 && self.waited(s, "storehouse", 40) {
+            return self.build(s, "storehouse", self.middle(), 15);
+        }
         if idle < 10 || people < 150 || !self.waited(s, "work", 16) {
             return false;
         }
@@ -432,7 +444,7 @@ impl Steward {
             "storehouse"
         } else if potters < 2 && potters < pits * 2 {
             "potter"
-        } else if oil && groves <= presses {
+        } else if oil && groves * 2 <= presses {
             "olive_grove"
         } else if oil && presses < 3 {
             "oil_press"
@@ -446,6 +458,94 @@ impl Steward {
             self.last.insert("work".into(), s.world.day());
         }
         ok
+    }
+
+    /// Mines, the mint and great works, when the goals call for them.
+    fn realm(&mut self, s: &mut Session) -> bool {
+        let goal = |m: &str| s.world.scenario.goals.iter().any(|g| g.metric == m);
+        let work = s.world.scenario.goals.iter().find_map(|g| g.metric.strip_prefix("done.")).map(String::from);
+        let (copper, mint) = (goal("exported.copper"), goal("minted"));
+        let people = s.world.city.people;
+        let has = |s: &Session, k: &str| s.world.buildings.iter().any(|(_, b)| s.defs.b(b.def).id == k);
+        let far = |t: &mut Steward, s: &mut Session, k: &str, n: i32| {
+            s.world.jobless_percent() > 4 && t.count(s, k) < n && t.waited(s, k, 24) && t.build(s, k, t.middle(), 6)
+        };
+        // The king's fleet wants timber too.
+        let timber = work.is_some() || s.world.scenario.demands.iter().any(|d| d.good == Good::Cedar);
+        if timber && people > 150 && s.world.may_build("woodcutters") && far(self, s, "woodcutters", 2) {
+            return true;
+        }
+        if people < 220 || !has(s, "dock") {
+            return false;
+        }
+        // A second quay once the first is never empty.
+        if (mint || work.is_some()) && people > 450 && s.world.city.money > 3000 && self.count(s, "dock") < 2 {
+            return self.build(s, "dock", self.middle(), 10);
+        }
+        if copper {
+            self.deal(s, Good::Copper, Trade::Export, 0);
+            if far(self, s, "copper_mine", 2) {
+                return true;
+            }
+        }
+        if mint && people > 300 && s.world.city.money > 1700 {
+            self.obtain(s, Good::SilverOre, 800);
+            if !has(s, "mint") {
+                return s.world.jobless_percent() > 4 && self.build(s, "mint", self.middle(), 10);
+            }
+        }
+        if let Some(work) = work.filter(|_| people > 350) {
+            let def = &s.defs.buildings[s.defs.find(&work).expect("goals name buildings")];
+            let Kind::Monument { stages, .. } = &def.kind else { return false };
+            let needs: Vec<(Good, i32)> = stages.iter().flat_map(|x| x.needs.clone()).collect();
+            if !has(s, &work) {
+                return s.world.jobless_percent() > 8
+                    && s.world.city.money > def.cost + 600
+                    && self.build(s, &work, self.middle(), 4);
+            }
+            if s.world.city.priorities.iter().position(|p| *p == Sector::Works).is_some_and(|n| n > 3) {
+                self.give(s, Command::Priority { sector: Sector::Works, rank: 3 });
+            }
+            if needs.iter().any(|n| n.0 == Good::Stone) && far(self, s, "quarry", 2) {
+                return true;
+            }
+            for g in [Good::Bronze, Good::Cloth] {
+                let n: i32 = needs.iter().filter(|n| n.0 == g).map(|n| n.1).sum();
+                if n > 0 && s.world.city.money > 1500 {
+                    self.obtain(s, g, n + LOAD);
+                }
+            }
+        }
+        false
+    }
+    fn deal(&self, s: &mut Session, good: Good, mode: Trade, level: i32) {
+        let c = &s.world.city;
+        if c.trade[good.i()] != mode || c.level[good.i()] != level {
+            self.give(s, Command::Trade { good, mode, level });
+        }
+    }
+    /// Buy a good abroad, opening the cheapest route to somebody who sells it.
+    fn obtain(&self, s: &mut Session, good: Good, level: i32) {
+        if s.world.offers(&s.defs, good, false, None).is_empty() {
+            let sells =
+                |i: &usize| s.world.knows(&s.defs, *i) && s.defs.partners[*i].sells.iter().any(|o| o.good == good);
+            let pick = (0..s.defs.partners.len()).filter(sells).min_by_key(|i| s.defs.partners[*i].cost);
+            if let Some(i) = pick {
+                let partner = s.defs.partners[i].id.clone();
+                self.give(s, Command::Route { partner });
+            }
+        }
+        self.deal(s, good, Trade::Import, level);
+    }
+    /// Pay raiders while there is silver, for a town of traders has no soldiers.
+    fn defend(&self, s: &mut Session) {
+        for i in (0..s.world.city.threats.len()).rev() {
+            let t = s.world.city.threats[i];
+            let price = s.world.scenario.raids[t.raid as usize].ransom;
+            if price > 0 && s.world.city.money > price + 300 {
+                self.give(s, Command::Ransom { threat: i });
+            }
+        }
     }
 
     /// What houses ask for before they improve.
@@ -475,7 +575,10 @@ impl Steward {
                         .min_by_key(|p| self.homes.contains(p));
                     p.is_some_and(|at| self.give(s, Command::Build { kind: "shrine".into(), at }))
                 }
-                Need::Visit(Service::Music) => self.more(s, "stage", at, l),
+                Need::Culture { have, .. } => {
+                    let kind = if have == 0 { "stage" } else { "wrestling_ground" };
+                    self.more(s, kind, at, l)
+                }
                 Need::Visit(Service::Healer) => self.more(s, "healer", at, l),
                 Need::Ware(_) if s.world.stored(&s.defs, Good::Pottery) > 200 => self.more(s, "bazaar", at, l),
                 _ => false,
@@ -489,7 +592,8 @@ impl Steward {
             return self.build(s, "temple", self.middle(), 0);
         }
         let people = s.world.city.people;
-        if people > self.count(s, "counting_house") * 450
+        if l.jobless > 2
+            && people > self.count(s, "counting_house") * 450
             && self.count(s, "counting_house") > 0
             && self.waited(s, "counting_house", 90)
         {
@@ -542,7 +646,11 @@ impl Steward {
         if s.world.city.wage != wage {
             self.give(s, Command::Wage { rate: wage });
         }
-        for good in [Good::Pottery, Good::Oil] {
+        // Ships come first when hands are short: they pay for the rest.
+        if s.world.city.priorities.iter().position(|p| *p == Sector::Trade).is_some_and(|n| n > 2) {
+            self.give(s, Command::Priority { sector: Sector::Trade, rank: 2 });
+        }
+        for good in [Good::Pottery, Good::Oil, Good::Cedar] {
             // Keep back what has been asked for, or soon will be.
             let year = s.world.date().year;
             let asked: i32 = s
@@ -556,7 +664,10 @@ impl Steward {
                 .sum();
             let soon: i32 =
                 s.world.scenario.demands.iter().filter(|d| d.good == good && d.year == year + 1).map(|d| d.loads).sum();
-            let level = (asked.max(soon) * LOAD).max(200);
+            // Timber is kept for the great works while there are any.
+            let works = s.world.scenario.goals.iter().any(|g| g.metric.starts_with("done."));
+            let keep = if good == Good::Cedar && works { 1600 } else { 200 };
+            let level = (asked.max(soon) * LOAD).max(keep);
             let c = &s.world.city;
             if self.count(s, "dock") > 0 && (c.trade[good.i()] != Trade::Export || c.level[good.i()] != level) {
                 self.give(s, Command::Trade { good, mode: Trade::Export, level });

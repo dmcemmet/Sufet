@@ -10,23 +10,47 @@ const HELP: &[(&str, &str)] = &[
     ),
     (
         "Patrols",
-        "Bazaar sellers, water carriers, priestesses, watchmen, masons and clerks walk the streets and serve houses within two tiles. At a crossing they take the way they have used least lately, so every street gets its turn. Click the building to see its next two rounds in yellow and blue.",
+        "Sellers, water carriers, priestesses, watchmen and the rest walk the streets and serve houses within two tiles. At a crossing they take the way used least lately. Click a building to see its next two rounds.",
     ),
     (
         "Short loops work best",
-        "Many branches make a long wait between visits. Keep a quarter small, with few crossings, or set a gatepost: patrols turn back there, while carts and travellers go through.",
+        "Many branches make a long wait between visits. Keep a quarter small, or set a gatepost: patrols turn back there, while carts and travellers go through.",
     ),
     (
         "People come and go",
-        "Settlers come while the city's mood is fair and homes are empty. Work for all, food, fair tax and wages keep it so. The angriest leave first.",
+        "Settlers come while the mood is fair and homes are empty. Work, food, fair tax and pleasant streets keep it so. Industry, and above all stench, spoils it.",
     ),
     (
-        "Stores",
-        "Each store can accept, refuse, fetch or empty each kind of goods. A storehouse bay holds one kind at a time. Exports leave from the storehouses.",
+        "Better houses",
+        "Houses grow by themselves as they get water, food, faith, wares, culture and beauty. The great families want plots of their own in a fine quarter; they pay well and do no work.",
+    ),
+    (
+        "Culture",
+        "Music, letters, games and banquets are four kinds. The better the house, the more kinds it wants. Courts and banquet halls stay empty until a school sends them somebody.",
+    ),
+    (
+        "Trade",
+        "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices.",
+    ),
+    (
+        "Metals",
+        "Copper and a little tin make bronze; iron ore and timber make iron. Smiths turn either into weapons. Silver ore becomes money. There is no tin in these hills.",
+    ),
+    (
+        "The gods",
+        "Each god with a temple grows fond of the city, and gives a blessing above 60. A feast helps. Large cities need more temples, or a great one.",
+    ),
+    (
+        "War",
+        "Raiders are seen months ahead. Pay them, or raise companies in a barracks and send them out from the army page. Towers shoot, and walls slow raiders down.",
+    ),
+    (
+        "Great works",
+        "Monuments rise in stages. Each stage needs stone, timber or finer things from the storehouses, and many hands.",
     ),
     (
         "Keys",
-        "R road · H house · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 quick save · F9 quick load · Esc back. Drag with the right button to move the view.",
+        "R road · H house · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Esc back. Drag with the right button to move the view.",
     ),
 ];
 
@@ -41,6 +65,9 @@ impl Game {
             Page::People => "People",
             Page::Treasury => "Treasury",
             Page::Trade => "Trade",
+            Page::Routes => "The known world",
+            Page::Gods => "The gods",
+            Page::Army => "The army",
             Page::Stores => "Stores",
             Page::Messages => "Messages",
             Page::Help => "How a city works",
@@ -54,13 +81,19 @@ impl Game {
             Page::People => self.page_people(pen, w, b),
             Page::Treasury => self.page_treasury(pen, w, b),
             Page::Trade => self.page_trade(pen, w, b),
+            Page::Routes => self.page_routes(pen, w, b),
+            Page::Gods => self.page_gods(pen, w, b),
+            Page::Army => self.page_army(pen, w, b),
             Page::Stores => self.page_stores(pen, w, b),
             Page::Messages => self.page_messages(pen, w, b),
             Page::Help => {
-                let mut y = b.y;
-                for (h, t) in HELP {
-                    pen.p.text(Style::Head, b.x, y, INK, h);
-                    y += 24 + pen.p.paragraph(Style::Body, b.x, y + 24, b.w, INK, t) + 8;
+                let wide = (b.w - 28) / 2;
+                for (i, col) in HELP.chunks(HELP.len().div_ceil(2)).enumerate() {
+                    let (x, mut y) = (b.x + i as i32 * (wide + 28), b.y);
+                    for (h, t) in col {
+                        pen.p.text(Style::Bold, x, y, RED, h);
+                        y += 21 + pen.p.paragraph(Style::Small, x, y + 21, wide, INK, t) + 10;
+                    }
                 }
             }
         }
@@ -182,7 +215,7 @@ impl Game {
             let (mut have, mut need) = (0, 0);
             for (_, b) in w.buildings.iter().filter(|(_, b)| self.defs.b(b.def).sector == Some(*s)) {
                 have += b.workers;
-                need += self.defs.b(b.def).workers;
+                need += w.posts(&self.defs, b);
             }
             pen.p.text(Style::Bold, r.x, y + 3, INK, &format!("{}. {}", i + 1, s.label()));
             let short = have < need;
@@ -328,9 +361,11 @@ impl Game {
         for (n, l, t) in [
             ("Taxes", l.taxes, t.taxes),
             ("Sales abroad", l.exports, t.exports),
-            ("Purchases abroad", -l.imports, -t.imports),
+            (if self.coins(w) { "Coins struck" } else { "Silver smelted" }, l.mint, t.mint),
+            ("Purchases and routes", -l.imports, -t.imports),
             ("Wages", -l.wages, -t.wages),
-            ("Building", -l.building, -t.building),
+            ("Building and feasts", -l.building, -t.building),
+            ("Soldiers and ransoms", -l.army, -t.army),
             ("Interest on debt", -l.interest, -t.interest),
             ("Stolen", -l.theft, -t.theft),
         ] {
@@ -370,77 +405,10 @@ impl Game {
         self.chart(
             pen,
             rect(r.x, y, r.w, (r.y + r.h - y).clamp(60, 160)),
-            "Silver over ten years",
+            if self.coins(w) { "Silver over ten years" } else { "Silver over ten years, by weight" },
             &recent,
             [150, 104, 30, 255],
         );
-    }
-
-    fn page_trade(&self, pen: &mut Pen, w: &World, r: Rect) {
-        let c = &w.city;
-        let docks = w.buildings.iter().filter(|(_, b)| self.defs.b(b.def).kind == Kind::Dock).count();
-        let mut y = r.y;
-        let intro = if docks == 0 {
-            "Merchants need a trade dock. They call from April to October, and trade in whole loads of 100."
-        } else {
-            "Ships call from April to October. Porters carry goods between the dock and your storehouses, in whole loads of 100."
-        };
-        y += pen.p.paragraph(Style::Body, r.x, y, r.w, if docks == 0 { RED } else { INK }, intro) + 12;
-        let cols = [0, 112, 190, 262, 344];
-        for (x, t) in cols.iter().zip(["Goods", "In store", "They pay", "They ask", "This year"]) {
-            pen.p.text(Style::Small, r.x + x, y, FADED, t);
-        }
-        y += 22;
-        for m in &self.defs.rules.market {
-            let i = m.good.i();
-            pen.p.text(Style::Bold, r.x, y + 3, INK, m.good.label());
-            let values = [
-                number(w.stored(&self.defs, m.good) as i64),
-                m.sell.to_string(),
-                m.buy.to_string(),
-                format!("{}/{}", c.traded[i] / LOAD, m.quota),
-            ];
-            for (x, v) in cols[1..].iter().zip(values) {
-                pen.p.text(Style::Body, r.x + x, y + 3, INK, &v);
-            }
-            for (j, (mode, name, tip)) in [
-                (Trade::None, "Neither", "Do not trade"),
-                (Trade::Export, "Sell", "Sell whatever is above the level kept"),
-                (Trade::Import, "Buy", "Buy up to the level kept"),
-            ]
-            .into_iter()
-            .enumerate()
-            {
-                let act = Act::Do(Command::Trade { good: m.good, mode, level: c.level[i] });
-                let key = format!("trade:{:?}:{name}", m.good).to_lowercase();
-                pen.button(rect(r.x + 416 + j as i32 * 66, y, 64, 26), name, act, &key, tip, c.trade[i] == mode, true);
-            }
-            y += 30;
-            if c.trade[i] != Trade::None {
-                let set =
-                    |d: i32| Act::Do(Command::Trade { good: m.good, mode: c.trade[i], level: (c.level[i] + d).max(0) });
-                pen.p.text_right(
-                    Style::Small,
-                    r.x + 410,
-                    y + 4,
-                    FADED,
-                    if c.trade[i] == Trade::Export { "Sell only above" } else { "Buy until there are" },
-                );
-                pen.stepper(
-                    r.x + 416,
-                    y,
-                    196,
-                    &c.level[i].to_string(),
-                    set(-100),
-                    set(100),
-                    &format!("level:{:?}", m.good).to_lowercase(),
-                );
-                y += 30;
-            }
-            y += 6;
-        }
-        y += 6;
-        pen.p.paragraph(Style::Small, r.x, y, r.w, FADED, "Finished goods earn several times what raw ones do. “This year” counts loads against the most that merchants will take.");
     }
 
     fn page_stores(&self, pen: &mut Pen, w: &World, r: Rect) {
@@ -448,41 +416,57 @@ impl Game {
         let years = (w.tick / TICKS_PER_DAY) as i64;
         let year = |n: i32| number(n as i64 * DAYS_PER_YEAR as i64 / years.max(1));
         let mut y = r.y;
-        let cols = [130, 230, 340, 450, 560];
+        let cols = [220, 340, 460, 580, 700];
         for (x, t) in cols.iter().zip(["In store", "Made a year", "Used a year", "Sold", "Bought"]) {
-            pen.p.text(Style::Small, r.x + x, y, FADED, t);
+            pen.p.text_right(Style::Small, r.x + x, y, FADED, t);
         }
-        y += 22;
-        for g in Good::ALL {
+        y += 19;
+        // Goods the city has never seen are left out.
+        let seen = |g: &&Good| {
             let i = g.i();
-            pen.p.text(Style::Bold, r.x, y, INK, g.label());
+            w.stored(&self.defs, **g) + c.made[i] + c.used[i] + c.imported[i] + c.exported[i] > 0
+        };
+        let goods: Vec<Good> = Good::ALL.iter().filter(seen).copied().collect();
+        if goods.is_empty() {
+            pen.p.text(Style::Body, r.x, y, FADED, "Nothing has been made or stored yet.");
+            y += 24;
+        }
+        for (n, g) in goods.into_iter().enumerate() {
+            let i = g.i();
+            if n % 2 == 0 {
+                pen.p.fill(rect(r.x - 4, y, r.w + 8, 20), [180, 130, 60, 26]);
+            }
+            pen.p.text(Style::Body, r.x, y - 1, INK, g.label());
             let v = [
-                number(w.stored(&self.defs, *g) as i64),
+                number(w.stored(&self.defs, g) as i64),
                 year(c.made[i]),
                 year(c.used[i]),
                 number(c.exported[i] as i64),
                 number(c.imported[i] as i64),
             ];
             for (x, v) in cols.iter().zip(v) {
-                pen.p.text(Style::Body, r.x + x, y, INK, &v);
+                pen.p.text_right(Style::Body, r.x + x, y - 1, INK, &v);
             }
-            y += 25;
+            y += 20;
         }
         let food: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| w.stored(&self.defs, *g)).sum();
-        let eaters: i32 =
-            w.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).filter(|h| h.tier >= 2).map(|h| h.people).sum();
+        let eaters: i32 = w
+            .buildings
+            .iter()
+            .filter_map(|(_, b)| b.house.as_ref())
+            .filter(|h| self.defs.tiers[h.tier as usize].foods > 0)
+            .map(|h| h.people)
+            .sum();
         let months = food * 12 / (eaters * self.defs.rules.food_use).max(1);
-        y += 8;
+        y += 6;
         let line = if eaters == 0 {
             "Nobody here depends on the bazaar for food yet.".into()
         } else {
             format!("The granaries hold food for {months} months.")
         };
         pen.p.text(Style::Bold, r.x, y, if eaters > 0 && months < 3 { RED } else { INK }, &line);
-        y += 34;
-        pen.p.text(Style::Head, r.x, y, INK, "Granaries and storehouses");
-        y += 28;
-        let rows = ((r.y + r.h - y) / 27).max(0) as usize;
+        y += 26;
+        let rows = ((r.y + r.h - y) / 25).max(0) as usize;
         for (_, b) in
             w.buildings.iter().filter(|(_, b)| matches!(self.defs.b(b.def).kind, Kind::Store { .. })).take(rows)
         {
@@ -490,15 +474,18 @@ impl Game {
             let Kind::Store { capacity, .. } = d.kind else { continue };
             let sum: i32 = b.stock.iter().sum();
             pen.p.text(Style::Body, r.x, y, INK, &d.name);
-            pen.bar(rect(r.x + 130, y + 4, 180, 14), sum * 100 / capacity, [206, 150, 50, 255]);
+            pen.bar(rect(r.x + 110, y + 4, 140, 14), sum * 100 / capacity, [206, 150, 50, 255]);
             let list: Vec<String> = Good::ALL
                 .iter()
                 .filter(|g| b.stock[g.i()] > 0)
                 .map(|g| format!("{} {}", g.label(), b.stock[g.i()]))
                 .collect();
-            pen.p.text(Style::Small, r.x + 324, y + 2, FADED, &list.join(", "));
-            pen.hit(rect(r.x, y - 2, r.w, 25), Act::Center(b.at), "store", "Click to look there");
-            y += 27;
+            let text = list.join(", ");
+            let lines = pen.p.wrap(Style::Small, r.w - 262, &text);
+            let more = if lines.len() > 1 { " …" } else { "" };
+            pen.p.text(Style::Small, r.x + 262, y + 2, FADED, &format!("{}{more}", lines[0]));
+            pen.hit(rect(r.x, y - 2, r.w, 25), Act::Center(b.at), "store", &text);
+            y += 25;
         }
     }
 

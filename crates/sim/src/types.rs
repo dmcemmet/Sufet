@@ -60,6 +60,9 @@ pub(crate) use simple_enum;
 simple_enum!(Good {
     Fish = "Fish", Barley = "Barley", Cheese = "Cheese",
     Clay = "Clay", Pottery = "Pottery", Olives = "Olives", Oil = "Olive oil",
+    Copper = "Copper ore", Tin = "Tin", IronOre = "Iron ore", Bronze = "Bronze", Iron = "Iron", Weapons = "Weapons",
+    Stone = "Stone", Cedar = "Cedar timber", Wool = "Wool", Cloth = "Cloth", Murex = "Murex shells", Purple = "Purple cloth",
+    SilverOre = "Silver ore",
 });
 impl Good {
     pub fn is_food(self) -> bool {
@@ -70,12 +73,38 @@ pub type Goods = [i32; Good::N];
 
 simple_enum!(
     /// Services delivered by a visiting walker and remembered by a house.
-    Service { Sweet = "Sweet water", Faith = "Priest", Healer = "Healer", Music = "Music" }
+    Service { Sweet = "Sweet water", Faith = "Priest", Healer = "Healer", Music = "Music",
+              Letters = "Scribe", Games = "Athletes", Feast = "Banquet" }
 );
+impl Service {
+    /// Visits that count as culture. Better houses want several kinds.
+    pub const CULTURE: [Service; 4] = [Service::Music, Service::Letters, Service::Games, Service::Feast];
+}
 simple_enum!(
     /// Employment sectors, in their default order of priority.
     Sector { Food = "Food", Water = "Water", Safety = "Safety", Storage = "Storage and bazaars",
-             Industry = "Industry", Trade = "Trade", Services = "Services and tax", Faith = "Religion" }
+             Industry = "Industry", Trade = "Trade", Services = "Services and tax", Faith = "Religion",
+             Works = "Monuments and shipyards", Army = "Army" }
+);
+
+simple_enum!(
+    /// The gods who take an interest in a city.
+    God { Melqart = "Melqart", Astarte = "Astarte", Eshmun = "Eshmun", Baal = "Baal Shamem" }
+);
+impl God {
+    /// What a contented god does for the city.
+    pub fn gift(self) -> &'static str {
+        match self {
+            God::Melqart => "Merchants pay a tenth more, and your own ships come home safe.",
+            God::Astarte => "People are happier, and more settlers come.",
+            God::Eshmun => "Fever takes twice as long to break out.",
+            God::Baal => "A fifth more rain falls into the cisterns.",
+        }
+    }
+}
+simple_enum!(
+    /// Kinds of soldiers a barracks can train.
+    Troop { Spearmen = "Spearmen", Archers = "Archers" }
 );
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Debug, Default, Serialize, Deserialize)]

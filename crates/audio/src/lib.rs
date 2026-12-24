@@ -13,7 +13,17 @@ macro_rules! ogg {
         include_bytes!(concat!("../../../assets/audio/", $n, ".ogg")).as_slice()
     };
 }
-const MUSIC: [&[u8]; 4] = [ogg!("music_menu"), ogg!("music_calm"), ogg!("music_lively"), ogg!("music_uneasy")];
+/// In the order of `Ambience::music`.
+const MUSIC: [&[u8]; 8] = [
+    ogg!("music_menu"),
+    ogg!("music_calm"),
+    ogg!("music_lively"),
+    ogg!("music_uneasy"),
+    ogg!("music_still"),
+    ogg!("music_rains"),
+    ogg!("music_incense"),
+    ogg!("music_war"),
+];
 const BACK: [&[u8]; 4] = [ogg!("sea"), ogg!("town"), ogg!("birds"), ogg!("rain")];
 
 fn file(c: Cue) -> &'static [u8] {
@@ -28,6 +38,8 @@ fn file(c: Cue) -> &'static [u8] {
         Cue::Crash => ogg!("crash"),
         Cue::Ship => ogg!("ship"),
         Cue::News => ogg!("news"),
+        Cue::Horn => ogg!("horn"),
+        Cue::Bell => ogg!("bell"),
         Cue::Won => ogg!("won"),
         Cue::Lost => ogg!("lost"),
     }
@@ -85,8 +97,8 @@ impl Player {
         self.since = self.since.saturating_add(1);
         let volume = level(music) * 0.9;
         let changed = self.music.as_ref().is_none_or(|m| m.0 != a.music);
-        // Entering or leaving the menu changes at once; moods wait a while.
-        let menu = a.music == 0 || self.music.as_ref().is_none_or(|m| m.0 == 0);
+        // The menu and an attack change the music at once; moods wait a while.
+        let menu = a.music == 0 || a.music == 7 || self.music.as_ref().is_none_or(|m| m.0 == 0);
         if changed && (menu || self.since > 60 * 45) {
             if let Some((_, mut old, _)) = self.music.take() {
                 old.stop(slow(3.0));
@@ -113,7 +125,7 @@ mod tests {
     #[test]
     fn every_file_decodes_and_loops_have_length() {
         use Cue::*;
-        for c in [Click, Road, Build, Clear, Deny, Coin, Fire, Crash, Ship, News, Won, Lost] {
+        for c in [Click, Road, Build, Clear, Deny, Coin, Fire, Crash, Ship, News, Horn, Bell, Won, Lost] {
             let d = StaticSoundData::from_cursor(Cursor::new(file(c))).unwrap();
             assert!((0.05..6.0).contains(&d.duration().as_secs_f32()), "{c:?}");
         }

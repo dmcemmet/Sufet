@@ -1,6 +1,6 @@
 # Game design
 
-Working title: **SHOFET**. This is the whole intended game. A
+Working title: **SUFET**. This is the whole intended game. A
 [prototype](#22-the-prototype) of its core is playable; §22 lists what is in it
 and where it differs.
 
@@ -101,7 +101,7 @@ December 2026 found no Phoenician game in this style; the nearest neighbour,
 | "Judges" ruling Tyre after its kings (Josephus, *Against Apion* 1.157) | The last title in the career |
 
 *Soken* is the player's rank for most of the campaign: a governor appointed by
-the king. *Shofet* ("judge"; Latin *suffes*) is the rank reached at the end,
+the king. *Sufet* ("judge"; the Punic word, by way of Latin *sufes*; its Hebrew cousin is *shofet*) is the rank reached at the end,
 and it follows the one-title naming of the games that inspired this one.
 
 ### Alternatives considered
@@ -145,7 +145,7 @@ and it follows the one-title naming of the games that inspired this one.
 | A season (about 2–3 min) | Fill cisterns or load ships; fix one shortage |
 | A year (about 6 min) | Answer an imperial demand, open a route, add a district |
 | A mission | Reach population, housing, treasury, favour or monument targets |
-| The campaign | Rise from soken of a potters' town to shofet of Tyre |
+| The campaign | Rise from soken of a potters' town to sufet of Tyre |
 
 **Winning:** every goal of the mission is met at the same time.
 **Losing:** debt beyond the limit for 12 months, dismissal by the king when
@@ -709,7 +709,7 @@ approximate, and early ones are traditional or debated.
 | 9 | Tyre | c. 734 | Assyrian tribute, embargo | Survive with favour above 40 |
 | 10 | Tyre | c. 671 | Three empires at once | Keep Egypt and Assyria apart |
 | 11 | Tyre under siege | 585–573 | Endurance | Hold for thirteen years |
-| 12 | Tyre of the judges | c. 564 | Mastery | Rebuild; become shofet |
+| 12 | Tyre of the judges | c. 564 | Mastery | Rebuild; become sufet |
 
 **Persistent colonies.** Finished cities stay on the world map. Your closing
 rating, from one to three stars, sets their trade quota and the quality of help
@@ -825,7 +825,7 @@ the headless test harness.
 
 ### Open decisions
 
-1. Final title. SHOFET is a working title and needs a trademark search.
+1. Final title. SUFET is a working title and needs a trademark search.
    "Caesar", the repository name, belongs to an existing series and must not
    appear in the published name or art.
 2. Voice acting, or captions with short sounds.
@@ -837,7 +837,7 @@ the headless test harness.
 | Tyre: tall houses, dye-works unpleasant but enriching | Strabo 16.2.23 | Good; translations differ in emphasis |
 | Arwad: cisterns, mainland water, sea spring drawn by funnel and leather pipe | Strabo 16.2.13 | Good |
 | Governor of a Qart-hadasht serving Hiram | Baal Lebanon inscription (KAI 31), 8th century BCE | Good; which city and which Hiram are debated |
-| Thirteen-year siege, then judges | Josephus, *Against Apion* 1.156–159 | Fair; late source quoting Tyrian records. Equating these judges with *shofet* is a common inference |
+| Thirteen-year siege, then judges | Josephus, *Against Apion* 1.156–159 | Fair; late source quoting Tyrian records. Equating these judges with *sufet* is a common inference |
 | Tyre under Assyrian treaty with an official at court | [Oracc: Phoenician city-states](https://oracc.museum.upenn.edu/saao/aebp/Essentials/Countries/Phoenicians/index.html) | Good |
 | Assyrian limits on timber sales to Egypt | Nimrud letters (SAA 19) | **To confirm**; not checked against the edition |
 | Foundation dates of colonies | Ancient tradition and archaeology disagree | Approximate by design |

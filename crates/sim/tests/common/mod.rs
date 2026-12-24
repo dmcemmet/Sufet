@@ -3,13 +3,19 @@
 use sim::*;
 
 /// 48 by 48: road along y = 10, the sea from y = 40, damp ground west of x = 24
-/// and fertile ground east of it, below the road.
+/// and fertile ground east of it, below the road. Along the top edge, a wood and
+/// rock with every ore.
 pub fn plain() -> (Defs, World) {
     let mut t = String::new();
     for y in 0..48 {
         for x in 0..48 {
             t.push(match (x, y) {
                 (47, 10) => 'E',
+                (30..35, 0..3) => 'T',
+                (38, 1) => 'c',
+                (41, 1) => 'i',
+                (44, 1) => 's',
+                (37..46, 0..2) => '^',
                 (_, 10) => '=',
                 (2, 47) => 'S',
                 (20, 44) => '*',
@@ -53,6 +59,26 @@ pub fn hamlet(d: &Defs, w: &mut World, houses: i16) {
     for i in 0..=houses / 3 {
         build(d, w, "well", 3 + i * 6, 13);
     }
+}
+/// Put goods into a building, and enter them in the books.
+pub fn stock(w: &mut World, id: Id, good: Good, units: i32) {
+    w.buildings.get_mut(id).unwrap().stock[good.i()] += units;
+    w.city.made[good.i()] += units;
+}
+/// A crowded, well-watched street, for rules that need many hands.
+pub fn town(d: &Defs, w: &mut World) {
+    hamlet(d, w, 10);
+    build(d, w, "watchpost", 1, 9);
+    build(d, w, "mason", 0, 9);
+    for id in w.buildings.ids() {
+        if let Some(h) = &mut w.buildings.get_mut(id).unwrap().house {
+            h.people = 40;
+            h.mood = 40;
+            w.city.people += 40;
+            w.city.arrived += 40;
+        }
+    }
+    w.rebuild(d);
 }
 pub fn metric(d: &Defs, w: &World, name: &str) -> i64 {
     w.metric(d, name, None).unwrap()

@@ -40,6 +40,13 @@ pub struct House {
     pub mood: i32,
 }
 
+impl House {
+    /// How many kinds of culture have visited lately.
+    pub fn culture(&self) -> usize {
+        Service::CULTURE.iter().filter(|s| self.services[s.i()] > 0).count()
+    }
+}
+
 /// What the dock does with one good.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -82,6 +89,12 @@ pub struct Building {
     pub progress: i32,
     /// Jars, for a cistern.
     pub water: i32,
+    /// Days that trained performers will still appear here.
+    pub troupe: u16,
+    /// Stages finished, for a monument.
+    pub stage: u8,
+    /// Where a tower last shot.
+    pub aim: Option<Pos>,
     /// Ticks until the next patrol may leave.
     pub rest: u16,
     pub roamer: Option<Id>,
@@ -103,6 +116,7 @@ simple_enum!(MoodCause {
     Base = "Hopes for a new city", Tax = "Taxes", Wages = "Wages", Jobs = "Work", Hunger = "Hunger",
     Envy = "Poor among the rich",
     Food = "Varied food", Faith = "Faith and music", Housing = "Good houses",
+    Beauty = "Surroundings", Stench = "Stench", Feast = "Feasts and the gods", War = "War",
 });
 
 /// Everything that changed the treasury, by cause.
@@ -115,10 +129,20 @@ pub struct Ledger {
     pub building: i32,
     pub interest: i32,
     pub theft: i32,
+    /// Silver struck by the mint.
+    pub mint: i32,
+    /// Soldiers' pay and ransoms.
+    pub army: i32,
 }
 impl Ledger {
     pub fn net(&self) -> i32 {
-        self.taxes + self.exports - self.imports - self.wages - self.building - self.interest - self.theft
+        self.taxes + self.exports + self.mint
+            - self.imports
+            - self.wages
+            - self.building
+            - self.interest
+            - self.theft
+            - self.army
     }
 }
 
@@ -153,8 +177,22 @@ pub struct City {
     pub trade: [Trade; Good::N],
     /// Units: exports keep this much back, imports stop at this much.
     pub level: Goods,
-    /// Units traded this year, against the quota.
-    pub traded: Goods,
+    pub routes: Vec<Route>,
+    /// The city's own ships that wait for a route.
+    pub ships: i32,
+    /// The most people the city has ever had.
+    pub peak: i32,
+    /// What each god thinks of the city, 0 to 100, and whether that is enough.
+    pub devotion: [i32; God::N],
+    pub blessed_by: [bool; God::N],
+    pub feast_after: u64,
+    pub feast_until: u64,
+    pub companies: Vec<Company>,
+    pub last_company: u16,
+    pub threats: Vec<Threat>,
+    pub fighting: bool,
+    pub raids_met: i32,
+    pub slain: i32,
     pub this_year: Ledger,
     pub last_year: Ledger,
     pub all_time: Ledger,
@@ -171,6 +209,14 @@ pub struct City {
     pub left: i32,
     pub won: bool,
     pub over: bool,
+}
+
+impl City {
+    /// Enter a change of the treasury in both ledgers.
+    pub(crate) fn book(&mut self, f: impl Fn(&mut Ledger)) {
+        f(&mut self.this_year);
+        f(&mut self.all_time);
+    }
 }
 
 /// Something to reach: a metric (see `metrics.rs`) and its target.
@@ -228,38 +274,136 @@ pub struct Scenario {
     /// by the year in which they end.
     #[serde(default)]
     pub rain: Vec<(u32, i32)>,
+    #[serde(default)]
+    pub raids: Vec<Raid>,
+    /// Trade partners by id. Empty means all.
+    #[serde(default)]
+    pub partners: Vec<String>,
+    /// The way the wind blows on the map.
+    #[serde(default = "sea_wind")]
+    pub wind: (i16, i16),
+}
+/// From the sea at the lower left of the screen towards the hills.
+fn sea_wind() -> (i16, i16) {
+    (0, -1)
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum EventKind {
-    Placed { kind: String },
+    Placed {
+        kind: String,
+    },
     Cleared,
-    Settled { people: i32 },
-    Left { people: i32 },
-    Upgraded { tier: u8 },
-    Declined { tier: u8 },
-    Fire { kind: String },
+    Settled {
+        people: i32,
+    },
+    Left {
+        people: i32,
+    },
+    Upgraded {
+        tier: u8,
+    },
+    Declined {
+        tier: u8,
+    },
+    Fire {
+        kind: String,
+    },
     FireOut,
+    /// The mint has struck silver.
+    Minted {
+        money: i32,
+    },
     BurnedDown,
-    Collapsed { kind: String },
-    Theft { money: i32 },
-    Fever { people: i32 },
-    Harvest { good: Good, units: i32 },
+    Collapsed {
+        kind: String,
+    },
+    Theft {
+        money: i32,
+    },
+    Fever {
+        people: i32,
+    },
+    Harvest {
+        good: Good,
+        units: i32,
+    },
     ShipArrived,
-    ShipLeft { money: i32 },
-    Exported { good: Good, units: i32, money: i32 },
-    Imported { good: Good, units: i32, money: i32 },
-    TaxPaid { money: i32 },
+    ShipLeft {
+        money: i32,
+    },
+    Exported {
+        good: Good,
+        units: i32,
+        money: i32,
+    },
+    Imported {
+        good: Good,
+        units: i32,
+        money: i32,
+    },
+    TaxPaid {
+        money: i32,
+    },
     Hungry,
     CisternDry,
     NewMonth,
     NewYear,
     Debt,
     Drought,
-    Demanded { from: String, good: Good, loads: i32 },
-    DemandMet { from: String },
-    DemandFailed { from: String },
+    Demanded {
+        from: String,
+        good: Good,
+        loads: i32,
+    },
+    DemandMet {
+        from: String,
+    },
+    DemandFailed {
+        from: String,
+    },
+    CaravanArrived,
+    CaravanLeft {
+        money: i32,
+    },
+    RouteOpened {
+        partner: String,
+    },
+    ShipBuilt,
+    ShipLost,
+    StageDone {
+        kind: String,
+    },
+    MonumentDone {
+        kind: String,
+    },
+    Blessed {
+        god: God,
+    },
+    Feast {
+        god: God,
+    },
+    CompanyReady,
+    RaidSeen {
+        from: String,
+        men: i32,
+    },
+    RaidBought {
+        from: String,
+    },
+    RaidLanded {
+        from: String,
+    },
+    Sacked {
+        kind: String,
+    },
+    Breach,
+    Fell {
+        raider: bool,
+    },
+    Routed,
+    RaidOver,
     Won,
     Lost,
 }
@@ -286,6 +430,9 @@ pub struct World {
     /// Desirability per tile. A cache.
     #[serde(skip)]
     pub desire: Vec<i16>,
+    /// How bad the air is, per tile. A cache.
+    #[serde(skip)]
+    pub stench: Vec<i16>,
     /// Tiles with basic water, and with a shrine in reach. Caches.
     #[serde(skip)]
     pub wells: Vec<bool>,
@@ -316,7 +463,19 @@ impl World {
                 wage: defs.rules.wage,
                 trade: [Trade::None; Good::N],
                 level: [200; Good::N],
-                traded: [0; Good::N],
+                routes: defs.partners.iter().map(|p| Route { open: p.cost == 0, ..Default::default() }).collect(),
+                ships: 0,
+                peak: 0,
+                devotion: [0; God::N],
+                blessed_by: [false; God::N],
+                feast_after: 0,
+                feast_until: 0,
+                companies: vec![],
+                last_company: 0,
+                threats: vec![],
+                fighting: false,
+                raids_met: 0,
+                slain: 0,
                 this_year: Ledger::default(),
                 last_year: Ledger::default(),
                 all_time: Ledger::default(),
@@ -340,9 +499,13 @@ impl World {
             undo: vec![],
             events: vec![],
             desire: vec![],
+            stench: vec![],
             wells: vec![],
             shrines: vec![],
         };
+        for i in 0..defs.partners.len() {
+            w.city.routes[i].open &= w.knows(defs, i);
+        }
         w.rebuild(defs);
         w
     }
@@ -374,6 +537,7 @@ impl World {
         self.undo.retain(|u| tick - u.tick < 100);
         self.move_walkers(defs);
         self.dispatch(defs);
+        self.defend(defs);
         if self.tick.is_multiple_of(TICKS_PER_DAY) {
             self.new_day(defs);
         }
@@ -438,6 +602,7 @@ impl World {
         }
         // Desirability, wells and shrines.
         self.desire = vec![0; n];
+        self.stench = vec![0; n];
         self.wells = vec![false; n];
         self.shrines = vec![false; n];
         for (_, b) in self.buildings.iter() {
@@ -450,6 +615,13 @@ impl World {
                     if v > 0 {
                         self.desire[self.map.i(p)] += (v * value.signum()) as i16;
                     }
+                }
+            }
+            if d.stench > 0 {
+                for (p, v) in smell(&self.map, b.at, b.size, d.stench, self.scenario.wind) {
+                    let i = self.map.i(p);
+                    self.stench[i] += v as i16;
+                    self.desire[i] -= v as i16;
                 }
             }
             let (cover, radius) = match d.kind {
@@ -477,6 +649,9 @@ impl World {
 
     pub fn house_desire(&self, b: &Building) -> i32 {
         footprint(b.at, b.size).map(|p| self.desire[self.map.i(p)] as i32).max().unwrap_or(0)
+    }
+    pub fn house_stench(&self, b: &Building) -> i32 {
+        footprint(b.at, b.size).map(|p| self.stench[self.map.i(p)] as i32).max().unwrap_or(0)
     }
     /// The cistern that feeds a fountain house: the fullest within reach.
     pub fn cistern_for(&self, defs: &Defs, at: Pos, size: i16, reach: i32) -> Option<Id> {
@@ -581,13 +756,30 @@ impl World {
         }
         let mut fresh = self.clone();
         fresh.rebuild(defs);
-        if fresh.desire != self.desire || fresh.wells != self.wells {
+        if fresh.desire != self.desire || fresh.stench != self.stench || fresh.wells != self.wells {
             out.push("a cache is stale".into());
         }
         out
     }
 }
 
+/// Where a smell of this strength reaches: a little way all round, and far down
+/// a widening cone where the wind takes it.
+pub fn smell(m: &TileMap, at: Pos, size: i16, strength: i32, wind: (i16, i16)) -> Vec<(Pos, i32)> {
+    area(m, at, size, strength.min(12))
+        .filter_map(|p| {
+            // Twice the offset from the middle, along and across the wind.
+            let (dx, dy) = (2 * (p.x - at.x) - size + 1, 2 * (p.y - at.y) - size + 1);
+            let along = ((dx * wind.0 + dy * wind.1 - size + 1) as i32).max(0) / 2;
+            let across = ((dx * wind.1 - dy * wind.0).abs() - size + 1) as i32 / 2;
+            let down = if along > 0 && across <= along / 2 { strength + 1 - along } else { 0 };
+            let near = (strength / 2) - 2 * (dist_to_rect(p, at, size) - 1).max(0);
+            let near = if dist_to_rect(p, at, size) <= 2 { near } else { 0 };
+            let v = down.max(near);
+            (v > 0).then_some((p, v))
+        })
+        .collect()
+}
 pub fn footprint(at: Pos, size: i16) -> impl Iterator<Item = Pos> {
     (0..size).flat_map(move |y| (0..size).map(move |x| pos(at.x + x, at.y + y)))
 }

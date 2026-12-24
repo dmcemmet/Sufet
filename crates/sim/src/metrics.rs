@@ -46,6 +46,15 @@ impl World {
         if let Some(g) = name.strip_prefix("exported.") {
             return Some(c.exported[good(g)?.i()] as i64);
         }
+        // Finished monuments of a kind, and what a god thinks of the city.
+        if let Some(kind) = name.strip_prefix("done.") {
+            let k = d.find(kind)? as u16;
+            return Some(w.buildings.iter().filter(|(_, b)| b.def == k && w.finished(d, b)).count() as i64);
+        }
+        if let Some(god) = name.strip_prefix("devotion.") {
+            let g = God::ALL.iter().find(|g| format!("{g:?}").eq_ignore_ascii_case(god))?;
+            return Some(c.devotion[g.i()] as i64);
+        }
         if let Some(g) = name.strip_prefix("stored.") {
             return Some(w.stored(d, good(g)?) as i64);
         }
@@ -83,6 +92,14 @@ impl World {
             "walkers" => w.walkers.len() as i64,
             "arrived" => c.arrived as i64,
             "left" => c.left as i64,
+            "soldiers" => w.soldiers() as i64,
+            "raiders" => w.raiders() as i64,
+            "raids_met" => c.raids_met as i64,
+            "minted" => c.all_time.mint as i64,
+            "slain" => c.slain as i64,
+            "ships" => (c.ships + c.routes.iter().map(|r| r.ships).sum::<i32>()) as i64,
+            "routes" => c.routes.iter().filter(|r| r.open).count() as i64,
+            "noble" => houses().filter(|h| d.tiers[h.tier as usize].elite).count() as i64,
             "favour" => c.favour as i64,
             "roads" => w.map.road.iter().filter(|r| **r).count() as i64,
             "won" => c.won as i64,

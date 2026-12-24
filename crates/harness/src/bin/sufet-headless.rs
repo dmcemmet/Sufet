@@ -4,7 +4,7 @@ use std::fs::File;
 use std::io::{BufRead, BufWriter};
 
 #[derive(Parser)]
-#[command(about = "SHOFET without a window: run, inspect and test cities")]
+#[command(about = "SUFET without a window: run, inspect and test cities")]
 struct Args {
     #[command(subcommand)]
     task: Task,

@@ -1,6 +1,7 @@
 //! The rules, scenarios and maps, built into the program and checked on load.
 use sim::{
-    BuildingDef, Command, DAYS_PER_MONTH, DAYS_PER_YEAR, Defs, Rules, Scenario, TICKS_PER_DAY, TierDef, TileMap, World,
+    BuildingDef, Command, DAYS_PER_MONTH, DAYS_PER_YEAR, Defs, Partner, Rules, Scenario, TICKS_PER_DAY, TierDef,
+    TileMap, World,
 };
 
 pub mod mapgen;
@@ -17,7 +18,9 @@ pub fn defs() -> Result<Defs, String> {
     let tiers: Vec<TierDef> =
         o.from_str(include_str!("../../../data/houses.ron")).map_err(|e| format!("houses.ron: {e}"))?;
     let rules: Rules = o.from_str(include_str!("../../../data/rules.ron")).map_err(|e| format!("rules.ron: {e}"))?;
-    let defs = Defs { buildings, tiers, rules };
+    let partners: Vec<Partner> =
+        o.from_str(include_str!("../../../data/partners.ron")).map_err(|e| format!("partners.ron: {e}"))?;
+    let defs = Defs { buildings, tiers, rules, partners };
     let problems = defs.problems();
     if problems.is_empty() { Ok(defs) } else { Err(problems.join("\n")) }
 }
@@ -33,6 +36,7 @@ pub fn map(id: &str) -> Result<TileMap, String> {
         "byblos" => include_str!("../../../data/maps/byblos.txt"),
         "kition" => include_str!("../../../data/maps/kition.txt"),
         "carthage" => include_str!("../../../data/maps/carthage.txt"),
+        "sidon" => include_str!("../../../data/maps/sidon.txt"),
         "sandbox" => include_str!("../../../data/maps/sandbox.txt"),
         _ => return Err(format!("no map called '{id}'")),
     };
@@ -101,6 +105,8 @@ mod tests {
                     let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
                     let quay = &defs.buildings[defs.find("fishing_quay").unwrap()];
                     let (mut open, mut wells, mut fields, mut quays) = (0, 0, 0, 0);
+                    let mines = ["copper_mine", "iron_mine", "silver_mine", "quarry", "woodcutters"];
+                    let mut mined = [0; 5];
                     for i in 0..m.terrain.len() {
                         let p = m.at(i);
                         if shore.dist(m, p).is_some() {
@@ -110,10 +116,21 @@ mod tests {
                         }
                         let near = footprint(pos(p.x - 1, p.y - 1), 4).any(|q| shore.dist(m, q).is_some());
                         quays += (near && w.can_place(quay, p).is_ok()) as i32;
+                        for (n, id) in mined.iter_mut().zip(mines) {
+                            let d = &defs.buildings[defs.find(id).unwrap()];
+                            *n += (shore.dist(m, p).is_some() && w.can_place(d, p).is_ok()) as i32;
+                        }
                     }
                     let shoals = m.shoals.iter().filter(|p| sea.dist(m, **p).is_some()).count();
-                    if open < 700 || wells < 8 || fields < 20 || quays < 6 || shoals == 0 || !m.is_road(m.land_entry) {
-                        bad.push(format!("{land:?} {size} seed {seed}: open {open} wells {wells} fields {fields} quays {quays} shoals {shoals}"));
+                    if mined.contains(&0)
+                        || open < 700
+                        || wells < 8
+                        || fields < 20
+                        || quays < 6
+                        || shoals == 0
+                        || !m.is_road(m.land_entry)
+                    {
+                        bad.push(format!("{land:?} {size} seed {seed}: open {open} wells {wells} fields {fields} quays {quays} shoals {shoals} mines {mined:?}"));
                     }
                 }
             }

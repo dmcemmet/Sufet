@@ -26,6 +26,7 @@ pub const SITES: &[Site] = &[
     site("sarepta", "Sarepta", 35.30, 33.30, &["byblos"], -1),
     site("arwad", "Arwad", 35.86, 35.00, &["sarepta"], -1),
     site("kition", "Kition", 33.63, 34.92, &["sarepta"], -1),
+    site("sidon", "Sidon", 35.37, 33.62, &["arwad", "kition"], 1),
     site("carthage", "Qart-hadasht", 10.33, 36.85, &["arwad", "kition"], 1),
 ];
 /// Other towns of the age, for the traveller's eye.

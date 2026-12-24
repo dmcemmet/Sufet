@@ -9,7 +9,7 @@ use sim::TICKS_PER_YEAR;
 const SIZES: [(&str, usize); 4] = [("Small", 64), ("Middling", 96), ("Large", 128), ("Vast", 160)];
 const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Fair", 6000), ("Rich", 15000)];
 
-const CREDITS: &str = "SHOFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, and Alegreya Sans, by Juan Pablo del Peral.\n\nFree software under the MIT licence.";
+const CREDITS: &str = "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, and Alegreya Sans, by Juan Pablo del Peral.\n\nFree software under the MIT licence.";
 
 impl Game {
     fn dim(&self, pen: &mut Pen, a: u8) {
@@ -27,12 +27,12 @@ impl Game {
         let x = 64;
         let y = (sh / 2 - 270).max(24);
         for (dx, dy, c) in [(3, 4, [10, 5, 2, 200]), (0, 0, [246, 214, 130, 255])] {
-            pen.p.text(Style::Huge, x + dx, y + dy, c, "SHOFET");
+            pen.p.text(Style::Huge, x + dx, y + dy, c, "SUFET");
         }
-        let wide = pen.p.width(Style::Huge, "SHOFET");
+        let wide = pen.p.width(Style::Huge, "SUFET");
         pen.p.fill(rect(x + 4, y + 88, wide - 8, 2), [214, 164, 78, 255]);
         pen.p.fill(rect(x + 4, y + 92, wide - 8, 1), [214, 164, 78, 150]);
-        pen.p.text(Style::Head, x + 4, y + 100, CREAM, "Cities of the Purple Sea");
+        pen.p.text(Style::Head, x + 4, y + 100, CREAM, "Cities of the Purple Dye");
         let fresh = self.profile.done.is_empty();
         let items: [(&str, Act, &str); 6] = [
             (if fresh { "Begin the voyage" } else { "Continue the voyage" }, Act::Go(Screen::Chart), "menu:campaign"),
@@ -309,7 +309,7 @@ impl Game {
                 }
                 let rows = (r.y + r.h - 64 - y) / 44;
                 for (i, (file, m)) in self.saves.iter().take(rows as usize).enumerate() {
-                    let name = file.trim_end_matches(".shofet");
+                    let name = file.trim_end_matches(".sufet");
                     let b = rect(r.x + 28, y, r.w - 100, 40);
                     pen.p.frame(if pen.over(b) { "slot_on" } else { "slot" }, b);
                     pen.p.text(Style::Bold, b.x + 12, b.y + 3, INK, name);

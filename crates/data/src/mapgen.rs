@@ -74,6 +74,7 @@ pub fn campaign(id: &str) -> String {
         "byblos" => 31,
         "kition" => 47,
         "carthage" => 62,
+        "sidon" => 78,
         _ => 5,
     };
     draw(id, n, seed)
@@ -90,6 +91,54 @@ pub fn free(plan: Plan) -> String {
         Land::Archipelago => "archipelago",
     };
     draw(id, plan.size.clamp(48, 160), plan.seed.wrapping_mul(97).wrapping_add(1000))
+}
+
+/// Put a vein of each ore into rock that a mine can stand beside. Where the land
+/// has no such rock left, a small outcrop is added.
+fn add_ores(g: &mut [Vec<char>], ores: &str, seed: u32) {
+    let n = g.len();
+    let dry = |c: char| !matches!(c, '~' | '-' | '^' | 'c' | 'i' | 's');
+    // The ground that settlers reach.
+    let mut seen = vec![vec![false; n]; n];
+    let mut next: Vec<(usize, usize)> = (0..n * n).map(|i| (i % n, i / n)).filter(|(x, y)| g[*y][*x] == 'E').collect();
+    while let Some((x, y)) = next.pop() {
+        if !std::mem::replace(&mut seen[y][x], true) {
+            let near = [(x.wrapping_sub(1), y), (x + 1, y), (x, y.wrapping_sub(1)), (x, y + 1)];
+            next.extend(near.into_iter().filter(|(a, b)| *a < n && *b < n && dry(g[*b][*a])));
+        }
+    }
+    let mut veins: Vec<(usize, usize)> = vec![];
+    for (k, ore) in ores.chars().enumerate() {
+        let free = |x: usize, y: usize| seen[y][x] && dry(g[y][x]) && !matches!(g[y][x], '=' | 'E');
+        let square = |x: usize, y: usize, m: usize| (0..m * m).all(|i| free(x + i % m, y + i / m));
+        let dice = |x: usize, y: usize| (hash(x as i32, y as i32, seed + 200 + k as u32) * 1000.0) as usize;
+        let apart = |x: usize, y: usize| veins.iter().map(|v| v.0.abs_diff(x) + v.1.abs_diff(y)).min().unwrap_or(99);
+        let spots = (3..n - 5).flat_map(|y| (3..n - 5).map(move |x| (x, y))).filter(|(x, y)| apart(*x, *y) > 7);
+        let rock = |x: usize, y: usize| {
+            let beside = [(x + 1, y), (x - 2, y), (x, y + 1), (x, y - 2)];
+            g[y][x] == '^' && beside.iter().any(|(a, b)| square(*a, *b, 2))
+        };
+        let vein = spots.clone().filter(|(x, y)| rock(*x, *y)).max_by_key(|(x, y)| dice(*x, *y)).or_else(|| {
+            // An outcrop of its own, with room all round it.
+            spots.filter(|(x, y)| square(x - 2, y - 2, 6)).max_by_key(|(x, y)| dice(*x, *y))
+        });
+        let Some((x, y)) = vein else { continue };
+        for i in 0..4 {
+            let (a, b) = (x + i % 2, y + i / 2);
+            if g[y][x] != '^' && i > 0 {
+                g[b][a] = '^';
+            }
+        }
+        for b in y - 1..=y + 1 {
+            for a in x - 1..=x + 1 {
+                if g[b][a] == '^' && a.abs_diff(x) + b.abs_diff(y) <= 1 {
+                    g[b][a] = ore;
+                }
+            }
+        }
+        g[y][x] = ore;
+        veins.push((x, y));
+    }
 }
 
 fn draw(id: &str, n: usize, seed: u32) -> String {
@@ -121,6 +170,12 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
             "byblos" => {
                 let head = 9.0 - ((x - 40.0).powi(2) + (y - 54.0).powi(2)).sqrt() * 0.9;
                 c * 0.66 - y + wob * 0.5 + head.max(0.0) * 1.3
+            }
+            // A blunt headland with an islet before it, which shelters the harbour.
+            "sidon" => {
+                let head = 12.0 - (((x - 38.0) / 1.3).powi(2) + (y - 56.0).powi(2)).sqrt();
+                let islet = 4.5 - (((x - 60.0) / 1.7).powi(2) + (y - 66.0).powi(2)).sqrt();
+                (c * 0.66 - y + wob * 0.6 + head.max(0.0) * 1.4).max(islet)
             }
             // A deep harbour reaching inland, and a salt lake.
             "kition" => {
@@ -238,7 +293,7 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
         let y = match id {
             "sarepta" => 28,
             "bay" | "peninsula" => n / 6,
-            "byblos" | "kition" | "carthage" | "sandbox" => 30,
+            "byblos" | "kition" | "carthage" | "sandbox" | "sidon" => 30,
             _ => n * 3 / 8,
         };
         // The road enters from the left of the screen where the right is sea.
@@ -255,6 +310,13 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
             g[y][n - 1] = 'E';
         }
     }
+    let ores = match id {
+        "kition" => "c",
+        "carthage" | "sidon" => "i",
+        "sarepta" | "arwad" | "byblos" => "",
+        _ => "cis",
+    };
+    add_ores(&mut g, ores, seed);
     g[n - 1][2] = 'S';
     // Fishing grounds: shallow water a little way out.
     let mut found: Vec<(usize, usize)> = vec![];
@@ -277,7 +339,7 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
         g[y][x] = '*';
     }
     let mut out = format!(
-        "# {id}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock T tree = road E land entry\n"
+        "# {id}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver T tree = road E land entry\n"
     );
     for row in g {
         out.extend(row);

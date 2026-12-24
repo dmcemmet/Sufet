@@ -31,7 +31,11 @@ impl Game {
             money,
             Page::Treasury,
             "top:money",
-            "Silver in the treasury, in shekels",
+            if self.coins(w) {
+                "Silver in the treasury, in shekels. The mints of Sidon and Tyre have begun to strike it into coins."
+            } else {
+                "Silver in the treasury. A shekel is a weight, not a coin: silver is cut and weighed on the scale. The first Phoenician coins come about 450 BCE."
+            },
         );
         item(pen, "person", number(c.people as i64), CREAM, Page::People, "top:people", "People living in the city");
         let mood = if c.mood >= 20 {
@@ -59,6 +63,18 @@ impl Game {
                 Page::Overview,
                 "top:favour",
                 "Your favour with kings and neighbours. At zero you are dismissed.",
+            );
+        }
+        if let Some(t) = w.city.threats.first() {
+            let men = w.scenario.raids[t.raid as usize].men;
+            item(
+                pen,
+                "shield",
+                men.to_string(),
+                [255, 140, 110, 255],
+                Page::Army,
+                "top:raid",
+                "Raiders are on their way.",
             );
         }
         let date = date_text(w);
@@ -98,7 +114,12 @@ impl Game {
                         Terrain::Deep => [26, 78, 108, 255],
                         Terrain::Shallow => [64, 140, 156, 255],
                         Terrain::Sand => [220, 198, 146, 255],
-                        Terrain::Rock => [150, 136, 116, 255],
+                        Terrain::Rock => match m.ore[i] {
+                            Some(Good::Copper) => [70, 150, 110, 255],
+                            Some(Good::IronOre) => [168, 78, 48, 255],
+                            Some(_) => [214, 220, 226, 255],
+                            None => [150, 136, 116, 255],
+                        },
                         Terrain::Fertile => [96, 130, 56, 255],
                         Terrain::Grass if m.tree[i] => [72, 96, 46, 255],
                         Terrain::Grass if m.groundwater[i] => [104, 146, 92, 255],
@@ -123,7 +144,9 @@ impl Game {
                 match self.defs.b(b.def).category {
                     Category::Food | Category::Storage => [226, 160, 60, 255],
                     Category::Water => [90, 190, 230, 255],
-                    Category::Industry => [190, 90, 50, 255],
+                    Category::Industry | Category::Raw => [190, 90, 50, 255],
+                    Category::Army => [150, 30, 30, 255],
+                    Category::Works => [246, 200, 70, 255],
                     Category::Beauty => [120, 190, 90, 255],
                     _ => [200, 110, 190, 255],
                 }
@@ -184,26 +207,25 @@ impl Game {
             ("person", Page::Labour, "labour", "Labour: who works where"),
             ("mood_good", Page::People, "people", "People: homes, mood and newcomers"),
             ("coin", Page::Treasury, "treasury", "Treasury: taxes, wages and accounts"),
-            ("ship", Page::Trade, "trade", "Trade: what the dock buys and sells"),
             ("jar", Page::Stores, "stores", "Stores: what the city has laid by"),
+            ("ship", Page::Trade, "trade", "Trade: what to buy and sell"),
+            ("map", Page::Routes, "routes", "World: partners, routes and your own ships"),
+            ("pillar", Page::Gods, "gods", "The gods: temples, blessings and feasts"),
+            ("shield", Page::Army, "army", "The army: companies and raiders"),
             ("scroll", Page::Messages, "messages", "Messages"),
         ];
         for (i, (sign, p, key, tip)) in pages.into_iter().enumerate() {
-            pen.sign(rect(x0 + 10 + i as i32 * 31, y + 32, 30, 28), sign, Act::Open(p), key, tip, self.page == Some(p));
+            let (cx, cy) = (i as i32 % 5, i as i32 / 5);
+            let r = rect(x0 + 10 + cx * 43, y + 32 + cy * 30, 42, 28);
+            pen.sign(r, sign, Act::Open(p), key, tip, self.page == Some(p));
         }
 
-        // Twelve squares: three tools, the shelves, and the gatepost.
-        let y = y + 66;
+        // Sixteen squares: tools and plots, the shelves, and the gatepost.
+        let y = y + 96;
         let tool = |t: &Tool| self.tool.as_ref() == Some(t);
         let house = Tool::Build("house".into());
+        let great = Tool::Build("great_house".into());
         let mut cells: Vec<(&str, Act, &str, &str, bool)> = vec![
-            (
-                "icon/house",
-                Act::Tool(house.clone()),
-                "tool:house",
-                "House plot, 15 shekels each (H). Drag to mark out several.",
-                tool(&house),
-            ),
             (
                 "sign/road",
                 Act::Tool(Tool::Road),
@@ -212,16 +234,31 @@ impl Game {
                 tool(&Tool::Road),
             ),
             ("sign/clear", Act::Tool(Tool::Clear), "tool:clear", "Clear land and buildings (X)", tool(&Tool::Clear)),
+            (
+                "icon/house",
+                Act::Tool(house.clone()),
+                "tool:house",
+                "House plot, 15 shekels each (H). Drag to mark out several.",
+                tool(&house),
+            ),
         ];
+        if w.may_build("great_house") {
+            cells.push(("icon/great_house", Act::Tool(great.clone()), "tool:great", "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores.", tool(&great)));
+        } else {
+            cells.push(("sign/great", Act::Nothing, "", "Great houses are not known in this city.", false));
+        }
         let shelves = [
             (Category::Food, "icon/barley_farm", "shelf:food"),
             (Category::Water, "icon/fountain", "shelf:water"),
+            (Category::Raw, "icon/quarry", "shelf:raw"),
             (Category::Industry, "icon/potter", "shelf:industry"),
             (Category::Storage, "icon/granary", "shelf:storage"),
             (Category::Safety, "icon/watchpost", "shelf:safety"),
             (Category::Faith, "icon/temple", "shelf:faith"),
             (Category::Culture, "icon/stage", "shelf:culture"),
             (Category::Beauty, "icon/garden", "shelf:beauty"),
+            (Category::Army, "icon/tower", "shelf:army"),
+            (Category::Works, "icon/great_temple", "shelf:works"),
         ];
         for (c, icon, key) in shelves {
             cells.push((icon, Act::Shelf(c), key, c.label(), self.shelf == Some(c)));
@@ -234,8 +271,8 @@ impl Game {
             tool(&Tool::Gate),
         ));
         for (i, (icon, act, key, tip, on)) in cells.into_iter().enumerate() {
-            let (cx, cy) = (i as i32 % 3, i as i32 / 3);
-            pen.slot(rect(x0 + 10 + cx * 73, y + cy * 53, 70, 50), icon, act, key, tip, on);
+            let (cx, cy) = (i as i32 % 4, i as i32 / 4);
+            pen.slot(rect(x0 + 10 + cx * 54, y + cy * 53, 52, 50), icon, act, key, tip, on);
         }
 
         let y = y + 4 * 53 + 4;
@@ -294,7 +331,7 @@ impl Game {
         pen.p.list.clip(Some(rect(r.x * k, r.y * k, r.w * k, r.h * k)));
         if let Some(Tool::Build(id)) = &self.tool {
             let d = &self.defs.buildings[self.defs.find(id).unwrap()];
-            pen.p.text(Style::Head, x, y, INK, &d.name);
+            pen.p.text(Style::Head, x, y, INK, self.called(w, d));
             y += 26;
             let mut line = format!("{} shekels", d.cost);
             if d.workers > 0 {
@@ -302,6 +339,16 @@ impl Game {
             }
             pen.p.text(Style::Bold, x, y, RED, &line);
             pen.p.paragraph(Style::Small, x, y + 24, wide, INK, &d.text);
+        } else if let Some(Tool::Muster(_)) = &self.tool {
+            pen.p.text(Style::Head, x, y, INK, "Send the company");
+            pen.p.paragraph(
+                Style::Small,
+                x,
+                y + 26,
+                wide,
+                INK,
+                "Click where they should stand. They fight whoever comes within reach.",
+            );
         } else if self.overlay != Overlay::None {
             pen.p.text(Style::Head, x, y, INK, self.overlay.label());
             pen.p.paragraph(Style::Small, x, y + 26, wide, INK, self.overlay.legend());
@@ -338,7 +385,8 @@ impl Game {
 
     fn draw_shelf(&self, pen: &mut Pen, w: &World, c: Category, x0: i32) {
         let items: Vec<&BuildingDef> = self.defs.buildings.iter().filter(|b| b.category == c).collect();
-        let r = rect(x0 - 268, 180, 264, items.len() as i32 * 54 + 58);
+        let h = items.len() as i32 * 54 + 58;
+        let r = rect(x0 - 268, 180.min(self.units().1 - h - 6).max(TOP + 2), 264, h);
         pen.panel(r, "");
         pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, INK, c.label());
         for (i, d) in items.into_iter().enumerate() {
@@ -348,9 +396,11 @@ impl Game {
             let on = self.tool.as_ref() == Some(&tool);
             pen.p.frame(if known && (on || pen.over(b)) { "slot_on" } else { "slot" }, b);
             pen.p.image(&format!("icon/{}", d.id), b.x + 4, b.y + 4, if known { WHITE } else { [120, 110, 100, 130] });
-            pen.p.text(Style::Bold, b.x + 54, b.y + 7, if known { INK } else { FADED }, &d.name);
+            pen.p.text(Style::Bold, b.x + 54, b.y + 7, if known { INK } else { FADED }, self.called(w, d));
             let under = if !known {
                 "Not known in this city".into()
+            } else if d.granted {
+                format!("{} earned", w.honours())
             } else if d.workers > 0 {
                 format!("{} workers", d.workers)
             } else {
@@ -361,6 +411,9 @@ impl Game {
                 let c = if w.city.money >= d.cost { INK } else { RED };
                 pen.p.text_right(Style::Bold, b.x + b.w - 8, b.y + 26, c, &d.cost.to_string());
             }
+            let known = known
+                && !(d.granted
+                    && w.honours() as i64 <= w.metric(&self.defs, &format!("count.{}", d.id), None).unwrap_or(0));
             pen.hit(b, if known { Act::Tool(tool) } else { Act::Nothing }, &format!("build:{}", d.id), &d.text);
         }
     }

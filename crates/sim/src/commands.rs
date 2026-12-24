@@ -54,6 +54,33 @@ pub enum Command {
     Send {
         demand: usize,
     },
+    /// Open a trade route to a partner.
+    Route {
+        partner: String,
+    },
+    /// Put one of the city's own ships on a route, or take one off.
+    Ship {
+        partner: String,
+        add: bool,
+    },
+    Feast {
+        god: God,
+    },
+    Raise {
+        troop: Troop,
+    },
+    Disband {
+        company: u16,
+    },
+    /// Send a company to stand somewhere, or home.
+    Muster {
+        company: u16,
+        at: Option<Pos>,
+    },
+    /// Buy off a threatened raid.
+    Ransom {
+        threat: usize,
+    },
     Undo,
 }
 
@@ -76,6 +103,24 @@ pub enum Rejected {
     CityIsOver,
     NotAvailable,
     NotEnoughGoods,
+    NeedsRock,
+    NeedsCopper,
+    NeedsIron,
+    NeedsSilver,
+    NeedsTrees,
+    NotEarned,
+    NeedsBeauty,
+    NeedsStores,
+    OnlyOne,
+    NoShip,
+    TooSoon,
+    NoTemple,
+    NoBarracks,
+    NoSoldiers,
+    NoCaptain,
+    EnoughCompanies,
+    Broken,
+    UnderAttack,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -97,6 +142,24 @@ impl Rejected {
             CityIsOver => "The city's story has ended",
             NotAvailable => "Not known in this city",
             NotEnoughGoods => "The storehouses do not hold enough",
+            NeedsRock => "Must stand beside bare rock",
+            NeedsCopper => "Must stand beside green copper-bearing rock",
+            NeedsIron => "Must stand beside red iron-bearing rock",
+            NeedsSilver => "Must stand beside pale silver-bearing rock",
+            NotEarned => "Granted for a great deed: 500 people, 1000 people, or a raid beaten off",
+            NeedsTrees => "Needs a wood: four trees within three tiles",
+            NeedsBeauty => "The great families want a finer neighbourhood (desirability 6)",
+            NeedsStores => "The great families want pottery and oil in the storehouses first",
+            OnlyOne => "One is enough for any city",
+            NoShip => "No ship is free",
+            TooSoon => "The last feast was less than half a year ago",
+            NoTemple => "That god has no temple here",
+            NoBarracks => "No barracks has room for another company",
+            NoSoldiers => "Nobody has been trained yet",
+            NoCaptain => "Another company of spearmen needs another great house to lead it",
+            EnoughCompanies => "Six companies are the most a city can keep",
+            Broken => "They are beaten men. Give them time",
+            UnderAttack => "Not with raiders so near",
         }
     }
 }
@@ -139,8 +202,21 @@ impl World {
             }
             damp += self.map.groundwater[i] as i32;
         }
+        let near =
+            |r: i32, f: &dyn Fn(usize) -> bool| area(&self.map, at, d.size, r).filter(|p| f(self.map.i(*p))).count();
+        let ore = |g: Good| near(1, &|i| self.map.ore[i] == Some(g)) > 0;
         match d.site {
             Site::Land => Ok(()),
+            Site::Rock if near(1, &|i| self.map.terrain[i] == Terrain::Rock) > 0 => Ok(()),
+            Site::Rock => Err(Rejected::NeedsRock),
+            Site::Copper if ore(Good::Copper) => Ok(()),
+            Site::Copper => Err(Rejected::NeedsCopper),
+            Site::Iron if ore(Good::IronOre) => Ok(()),
+            Site::Iron => Err(Rejected::NeedsIron),
+            Site::Silver if ore(Good::SilverOre) => Ok(()),
+            Site::Silver => Err(Rejected::NeedsSilver),
+            Site::Trees if near(3, &|i| self.map.tree[i]) >= 4 => Ok(()),
+            Site::Trees => Err(Rejected::NeedsTrees),
             Site::Fertile if fertile * 2 >= (d.size * d.size) as i32 => Ok(()),
             Site::Fertile => Err(Rejected::NeedsFertileLand),
             Site::Groundwater if damp > 0 => Ok(()),
@@ -153,6 +229,39 @@ impl World {
                 if water >= 2 && open && land { Ok(()) } else { Err(Rejected::NeedsShore) }
             }
         }
+    }
+
+    /// Conditions that the ground alone cannot answer.
+    fn may_place(&self, defs: &Defs, d: &BuildingDef, at: Pos) -> Result<(), Rejected> {
+        self.can_place(d, at)?;
+        if self.raiders_near(at, d.size) {
+            return Err(Rejected::UnderAttack);
+        }
+        let same = || self.buildings.iter().any(|(_, b)| defs.b(b.def).id == d.id);
+        if matches!(d.kind, Kind::Monument { .. }) && same() {
+            return Err(Rejected::OnlyOne);
+        }
+        if d.granted && self.honours() <= self.buildings.iter().filter(|(_, b)| defs.b(b.def).granted).count() {
+            return Err(Rejected::NotEarned);
+        }
+        if d.elite {
+            if footprint(at, d.size).map(|p| self.desire[self.map.i(p)]).max().unwrap_or(0) < 6 {
+                return Err(Rejected::NeedsBeauty);
+            }
+            let goods = &defs.tiers[defs.first_tier(d) as usize].goods;
+            if goods.iter().any(|g| self.stored(defs, *g) < LOAD) {
+                return Err(Rejected::NeedsStores);
+            }
+        }
+        Ok(())
+    }
+    /// Monuments to its own deeds that the city has earned so far.
+    pub fn honours(&self) -> usize {
+        [500, 1000, 2000].iter().filter(|n| self.city.peak >= **n).count() + self.city.raids_met as usize
+    }
+    fn raiders_near(&self, at: Pos, size: i16) -> bool {
+        self.city.fighting
+            && self.walkers.iter().any(|(_, w)| w.kind == WalkerKind::Raider && dist_to_rect(w.tile, at, size) < 5)
     }
 
     /// Tiles a road drag would cover, new and existing.
@@ -206,7 +315,7 @@ impl World {
             Command::Build { kind, at } => {
                 if let Some(i) = defs.find(kind) {
                     let d = &defs.buildings[i];
-                    plan.pieces.push((*at, self.can_place(d, *at)));
+                    plan.pieces.push((*at, self.may_place(defs, d, *at)));
                     plan.cost = d.cost;
                 }
             }
@@ -222,7 +331,7 @@ impl World {
                                 from.x + i * s * if to.x < from.x { -1 } else { 1 },
                                 from.y + j * s * if to.y < from.y { -1 } else { 1 },
                             );
-                            let r = self.can_place(d, at);
+                            let r = self.may_place(defs, d, at);
                             if r.is_ok() {
                                 plan.cost += d.cost;
                             }
@@ -364,7 +473,7 @@ impl World {
                 Ok(())
             }
             Command::Trade { good, mode, level } => {
-                if !defs.rules.market.iter().any(|m| m.good == *good) || *level < 0 {
+                if *level < 0 {
                     return Err(Rejected::BadValue);
                 }
                 self.city.trade[good.i()] = *mode;
@@ -396,6 +505,13 @@ impl World {
                 self.event(None, EventKind::DemandMet { from: d.from });
                 Ok(())
             }
+            Command::Route { partner } => self.open_route(defs, partner),
+            Command::Ship { partner, add } => self.assign_ship(defs, partner, *add),
+            Command::Feast { god } => self.feast(defs, *god),
+            Command::Raise { troop } => self.raise(defs, *troop),
+            Command::Disband { company } => self.disband(defs, *company),
+            Command::Muster { company, at } => self.muster(defs, *company, *at),
+            Command::Ransom { threat } => self.pay_ransom(*threat),
             Command::Undo => {
                 let u = self.undo.pop().ok_or(Rejected::NothingToUndo)?;
                 for p in u.roads {
@@ -431,13 +547,16 @@ impl World {
             orders: [Order::Accept; Good::N],
             progress: 0,
             water: if let Kind::Cistern { capacity, .. } = d.kind { capacity / 4 } else { 0 },
+            stage: 0,
+            troupe: 0,
+            aim: None,
             rest: 20 + jitter as u16 / 4,
             roamer: None,
             courier: None,
             patrols: 0,
             memory: Default::default(),
             memory_clock: 0,
-            house: (d.kind == Kind::House).then(House::default),
+            house: (d.kind == Kind::House).then(|| House { tier: defs.first_tier(d), ..Default::default() }),
             door: None,
             linked: false,
         });
@@ -475,7 +594,7 @@ impl World {
             self.city.people -= h.people;
             self.city.left += h.people;
             if h.people > 0 {
-                self.spawn_emigrants(b.at, h.people);
+                self.spawn_emigrants(b.at, b.size);
             }
         }
         for p in footprint(b.at, b.size) {
@@ -483,6 +602,7 @@ impl World {
             self.map.building[i] = None;
             self.map.rubble[i] = rubble && !self.map.terrain[i].is_water();
         }
+        self.city.companies.retain(|c| c.home != id);
         for w in self.walkers.ids() {
             if self.walkers.get(w).is_some_and(|w| w.home == Some(id)) {
                 self.dismiss(defs, w);

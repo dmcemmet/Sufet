@@ -1,4 +1,4 @@
-# SHOFET: Cities of the Purple Sea
+# SUFET: Cities of the Purple Dye
 
 A city builder in the tradition of *Caesar III*, *Pharaoh* and *Zeus*, set in
 the Phoenician cities and their colonies. Written in Rust for Linux, macOS and

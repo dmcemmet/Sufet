@@ -40,6 +40,9 @@ fn damaged_saves_are_refused_without_a_panic() {
 fn random_orders_never_break_the_city() {
     for seed in 0..6u64 {
         let (d, mut w) = plain();
+        w.scenario.raids = (0..3)
+            .map(|i| Raid { year: i, month: 11, from: "Pirates".into(), men: 9, ransom: 200, text: String::new() })
+            .collect();
         let mut g = Rng::new(seed);
         let mut done = 0;
         for _ in 0..150 {
@@ -50,14 +53,17 @@ fn random_orders_never_break_the_city() {
                 let kind = d.buildings[g.below(d.buildings.len() as u32) as usize].id.clone();
                 let good = Good::ALL[g.below(Good::N as u32) as usize];
                 let n = g.below(700) as i32 - 50;
-                let c = match g.below(16) {
+                let c = match g.below(22) {
                     0..3 => Command::Road { from: a, to: b },
                     3..8 => Command::Build { kind, at: a },
                     8 => Command::Fill { kind: "house".into(), from: a, to: near },
                     9 => Command::Clear { from: a, to: near },
                     10 => Command::Gatepost { at: a },
                     11 => Command::Tax { rate: n / 10 },
-                    12 => Command::Priority { sector: Sector::ALL[g.below(8) as usize], rank: g.below(10) as usize },
+                    12 => Command::Priority {
+                        sector: Sector::ALL[g.below(Sector::N as u32) as usize],
+                        rank: g.below(10) as usize,
+                    },
                     13 => {
                         let at = w.buildings.iter().next().map_or(a, |x| x.1.at);
                         Command::Order {
@@ -71,6 +77,19 @@ fn random_orders_never_break_the_city() {
                         mode: [Trade::None, Trade::Import, Trade::Export][g.below(3) as usize],
                         level: n,
                     },
+                    15 => Command::Route { partner: d.partners[g.below(8) as usize].id.clone() },
+                    16 => Command::Ship { partner: d.partners[g.below(8) as usize].id.clone(), add: n % 2 == 0 },
+                    17 => Command::Feast { god: God::ALL[g.below(4) as usize] },
+                    18 => Command::Raise { troop: Troop::ALL[g.below(2) as usize] },
+                    19 => {
+                        let company = 1 + g.below(4) as u16;
+                        if n % 9 == 0 {
+                            Command::Disband { company }
+                        } else {
+                            Command::Muster { company, at: (n % 3 > 0).then_some(a) }
+                        }
+                    }
+                    20 => Command::Ransom { threat: g.below(3) as usize },
                     _ => Command::Undo,
                 };
                 done += w.apply(&d, &c).is_ok() as i32;

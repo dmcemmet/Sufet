@@ -137,3 +137,36 @@ pub fn horn(freq: f32, seconds: f32, force: f32) -> Vec<f32> {
         })
         .collect()
 }
+
+/// People humming together, far off: several voices, never quite in tune, whose
+/// overtones pass through the shape of an open mouth.
+pub fn choir(freq: f32, seconds: f32, seed: u32) -> Vec<f32> {
+    let mut g = Rng(seed | 1);
+    let voices: Vec<(f32, f32, f32)> =
+        (0..4).map(|_| (g.range(0.994, 1.006), g.range(0.0, 1.0), g.range(3.8, 5.6))).collect();
+    // How much of each overtone the mouth lets through, between "oo" and "ah".
+    let near = |f: f32, c: f32, w: f32| 1.0 / (1.0 + ((f - c) / w).powi(2));
+    let tones: Vec<(f32, f32, f32)> = (1..9)
+        .map(|h| (h as f32, freq * h as f32))
+        .filter(|h| h.1 < 4000.0)
+        .map(|(h, f)| {
+            (h, (near(f, 320.0, 130.0) + 0.02) / h, (near(f, 640.0, 160.0) + 0.3 * near(f, 1080.0, 160.0)) / h)
+        })
+        .collect();
+    let attack = (seconds * 0.35).min(2.8);
+    (0..len(seconds))
+        .map(|i| {
+            let t = i as f32 / R;
+            let env = (t / attack).min(1.0) * ((seconds - t) / attack).clamp(0.0, 1.0);
+            let open = (t / seconds * std::f32::consts::PI).sin().max(0.0);
+            let mut v = 0.0;
+            for (tune, ph, rate) in &voices {
+                let turn = ph + freq * tune * t + 0.02 * (TAU * rate * t).sin();
+                for (h, oo, ah) in &tones {
+                    v += (TAU * turn * h).sin() * (oo + (ah - oo) * open * 0.7);
+                }
+            }
+            v * 0.35 * env * env
+        })
+        .collect()
+}

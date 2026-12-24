@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 cargo build --release -q -p harness
-bin=target/release/shofet-headless
+bin=target/release/sufet-headless
 mkdir -p out/shots
 $bin run --script tests/scenarios/potters_town.jsonl --save out/town.world >/dev/null
 $bin run --load out/town.world --script docs/screenshots/town.jsonl &

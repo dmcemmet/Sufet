@@ -8,7 +8,7 @@ documentation, so treat numbers here as good approximations.
 
 ## Walkers
 
-| In the originals | In SHOFET |
+| In the originals | In SUFET |
 |---|---|
 | A *random* walker is not random. It repeats a cycle of four walks, whose first leg is fixed by where it leaves the building [1][2] | Also predictable, but by a rule a player can use: at a junction, take the exit this building has used least lately. The next patrols are drawn on the map |
 | Most roam about 26 tiles; engineers, prefects and tax collectors about 43 [3] | 36 to 44 tiles. One way out, then home by the shortest path |

@@ -24,6 +24,8 @@ pub struct TileMap {
     pub h: i16,
     pub terrain: Vec<Terrain>,
     pub tree: Vec<bool>,
+    /// Ore in the rock: copper, iron or silver.
+    pub ore: Vec<Option<Good>>,
     pub groundwater: Vec<bool>,
     pub rubble: Vec<bool>,
     pub road: Vec<bool>,
@@ -47,6 +49,7 @@ impl TileMap {
             h: h as i16,
             terrain: Vec::with_capacity(n),
             tree: vec![false; n],
+            ore: vec![None; n],
             groundwater: vec![false; n],
             rubble: vec![false; n],
             road: vec![false; n],
@@ -82,6 +85,14 @@ impl TileMap {
                     }
                     ';' => Terrain::Fertile,
                     '^' => Terrain::Rock,
+                    'c' | 'i' | 's' => {
+                        m.ore[i] = Some(match c {
+                            'c' => Good::Copper,
+                            'i' => Good::IronOre,
+                            _ => Good::SilverOre,
+                        });
+                        Terrain::Rock
+                    }
                     'T' => {
                         m.tree[i] = true;
                         Terrain::Grass
@@ -123,6 +134,10 @@ impl TileMap {
             let i = self.i(p);
             self.building[i].is_none() && !matches!(self.terrain[i], Terrain::Rock) && !self.terrain[i].is_water()
         }
+    }
+    /// Open ground, and no gate in the way.
+    pub fn is_undefended(&self, p: Pos) -> bool {
+        self.is_open(p) && !self.gate[self.i(p)]
     }
     /// Water that a vessel may cross.
     pub fn is_sailable(&self, p: Pos) -> bool {

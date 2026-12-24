@@ -22,6 +22,9 @@ pub enum Page {
     People,
     Treasury,
     Trade,
+    Routes,
+    Gods,
+    Army,
     Stores,
     Messages,
     Help,
@@ -43,6 +46,8 @@ pub enum Tool {
     Clear,
     Gate,
     Build(String),
+    /// Choose where a company should stand.
+    Muster(u16),
 }
 
 /// Everything a control can do.
@@ -55,6 +60,7 @@ pub enum Act {
     Back,
     Tool(Tool),
     Shelf(Category),
+    Partner(usize),
     Views,
     View(Overlay),
     Speed(usize),
@@ -107,6 +113,10 @@ pub enum Cue {
     Crash,
     Ship,
     News,
+    /// Raiders are coming.
+    Horn,
+    /// A god, a feast or a finished stage.
+    Bell,
     Won,
     Lost,
 }
@@ -117,7 +127,8 @@ pub struct Ambience {
     pub town: f32,
     pub birds: f32,
     pub rain: f32,
-    /// 0 menu, 1 calm, 2 lively, 3 uneasy.
+    /// 0 menu, 1 calm, 2 lively, 3 uneasy, 4 late summer, 5 the rains,
+    /// 6 a city its gods love, 7 war.
     pub music: usize,
 }
 
@@ -151,6 +162,8 @@ pub struct Game {
     pub page: Option<Page>,
     pub dialog: Option<Dialog>,
     pub shelf: Option<Category>,
+    /// The partner shown on the page of routes.
+    pub partner: usize,
     pub views: bool,
     pub tool: Option<Tool>,
     pub cam: Camera,
@@ -227,6 +240,7 @@ impl Game {
             page: None,
             dialog: None,
             shelf: None,
+            partner: 0,
             views: false,
             tool: None,
             cam: Camera::at(pos(36, 37), 1),
@@ -358,7 +372,10 @@ impl Game {
                     (format!("Harvest: {units} measures of {}.", good.label().to_lowercase()), false, Cue::News)
                 }
                 ShipArrived => ("A merchant ship has reached the dock.".into(), false, Cue::Ship),
-                ShipLeft { money } if *money > 0 => (format!("The merchants paid {money} shekels."), false, Cue::Coin),
+                CaravanArrived => ("A caravan has come in from the hills.".into(), false, Cue::News),
+                ShipLeft { money } | CaravanLeft { money } if *money > 0 => {
+                    (format!("The merchants paid {money} shekels."), false, Cue::Coin)
+                }
                 Hungry => ("People are going hungry.".into(), true, Cue::News),
                 CisternDry => ("A cistern has run dry.".into(), true, Cue::News),
                 Debt => ("The treasury is deep in debt. The king will not wait a year.".into(), true, Cue::News),
@@ -368,6 +385,23 @@ impl Game {
                 }
                 DemandMet { from } => (format!("{from} is satisfied."), false, Cue::Coin),
                 DemandFailed { from } => (format!("{from} waited in vain, and is angry."), true, Cue::News),
+                RouteOpened { partner } => (format!("{partner} will trade with us."), false, Cue::Coin),
+                ShipBuilt => ("A ship of our own has left the slip. Give it a route.".into(), false, Cue::Ship),
+                ShipLost => ("One of our ships has not come home.".into(), true, Cue::News),
+                StageDone { kind } => (format!("Another stage of the {} is finished.", name(kind)), false, Cue::Bell),
+                MonumentDone { kind } => (format!("The {} is finished!", name(kind)), false, Cue::Won),
+                Blessed { god } => (format!("{} smiles on the city.", god.label()), false, Cue::Bell),
+                Feast { god } => (format!("The city keeps the feast of {}.", god.label()), false, Cue::Bell),
+                CompanyReady => ("A company stands at full strength.".into(), false, Cue::Horn),
+                RaidSeen { from, men } => {
+                    (format!("{from}: {men} men are gathering against us. See the army page."), true, Cue::Horn)
+                }
+                RaidBought { from } => (format!("{from} took the silver and went home."), false, Cue::Coin),
+                RaidLanded { from } => (format!("{from} are at the edge of the city!"), true, Cue::Horn),
+                Sacked { kind } => (format!("Raiders have sacked a {}.", name(kind)), true, Cue::Crash),
+                Breach => ("The wall is breached!".into(), true, Cue::Crash),
+                Routed => ("A company has broken and run.".into(), true, Cue::Horn),
+                RaidOver => ("The raiders are gone.".into(), false, Cue::Bell),
                 Won => {
                     self.dialog = Some(Dialog::Won);
                     self.cues.push(Cue::Won);
@@ -383,7 +417,7 @@ impl Game {
                 }
                 NewYear if self.profile.settings.autosave => {
                     let bytes = pack(w, self.voyage);
-                    let _ = self.host.write("Autosave.shofet", &bytes);
+                    let _ = self.host.write("Autosave.sufet", &bytes);
                     continue;
                 }
                 _ => continue,
@@ -413,7 +447,7 @@ impl Game {
     /// Keep the city if the program is closing.
     pub fn closing(&mut self) {
         if let Some(w) = self.world.as_ref().filter(|w| w.tick > self.saved && self.profile.settings.autosave) {
-            let _ = self.host.write("Autosave.shofet", &pack(w, self.voyage));
+            let _ = self.host.write("Autosave.sufet", &pack(w, self.voyage));
         }
     }
     pub(crate) fn say(&mut self, text: impl Into<String>) {
@@ -456,14 +490,14 @@ impl Game {
             .host
             .list()
             .into_iter()
-            .filter(|n| n.ends_with(".shofet"))
+            .filter(|n| n.ends_with(".sufet"))
             .filter_map(|n| Some((n.clone(), meta(&self.host.read(&n)?).ok()?)))
             .collect();
     }
     pub fn save(&mut self, name: &str) {
         let Some(w) = &self.world else { return };
         let bytes = pack(w, self.voyage);
-        match self.host.write(&format!("{name}.shofet"), &bytes) {
+        match self.host.write(&format!("{name}.sufet"), &bytes) {
             Ok(()) => {
                 self.saved = self.world.as_ref().map_or(0, |w| w.tick);
                 self.say(format!("Saved as “{name}”."))
@@ -488,7 +522,7 @@ impl Game {
     pub(crate) fn fresh_name(&self) -> String {
         let Some(w) = &self.world else { return String::new() };
         let base = format!("{}, {}", w.city.name, date_text(w));
-        let taken = |n: &str| self.saves.iter().any(|s| s.0 == format!("{n}.shofet"));
+        let taken = |n: &str| self.saves.iter().any(|s| s.0 == format!("{n}.sufet"));
         (1..).map(|i| if i == 1 { base.clone() } else { format!("{base} ({i})") }).find(|n| !taken(n)).unwrap()
     }
 
@@ -535,6 +569,7 @@ impl Game {
                 self.shelf = if self.shelf == Some(c) { None } else { Some(c) };
                 (self.views, self.page) = (false, None);
             }
+            Act::Partner(i) => self.partner = i,
             Act::Views => (self.views, self.shelf) = (!self.views, None),
             Act::View(o) => (self.overlay, self.views) = (o, false),
             Act::Speed(s) => self.speed = s,
@@ -638,11 +673,16 @@ impl Game {
             Command::Road { .. } | Command::Gatepost { .. } => Cue::Road,
             Command::Build { .. } | Command::Fill { .. } => Cue::Build,
             Command::Clear { .. } => Cue::Clear,
+            Command::Route { .. } | Command::Ransom { .. } => Cue::Coin,
+            Command::Muster { .. } | Command::Raise { .. } => Cue::Horn,
             _ => Cue::Click,
         };
         match w.apply(&self.defs, &c) {
             Ok(()) => {
                 self.cues.push(cue);
+                if matches!(c, Command::Muster { .. }) {
+                    self.tool = None;
+                }
                 self.hear();
                 true
             }
@@ -660,9 +700,12 @@ impl Game {
             Tool::Road => Command::Road { from, to },
             Tool::Clear => Command::Clear { from, to },
             Tool::Gate => Command::Gatepost { at: to },
+            Tool::Muster(c) => Command::Muster { company: *c, at: Some(to) },
             Tool::Build(k) => {
                 let size = self.defs.buildings[self.defs.find(k)?].size;
-                if matches!(k.as_str(), "house" | "garden" | "paving") {
+                let d = &self.defs.buildings[self.defs.find(k)?];
+                // Small things that need no hands are laid out by dragging.
+                if k == "house" || size == 1 && d.workers == 0 && matches!(d.kind, Kind::Decor | Kind::Wall) {
                     Command::Fill { kind: k.clone(), from, to }
                 } else {
                     let back = (size - 1) / 2;
@@ -670,6 +713,20 @@ impl Game {
                 }
             }
         })
+    }
+
+    /// The first Phoenician coins were struck about 450 BCE. Before that, silver
+    /// was weighed.
+    pub(crate) fn coins(&self, w: &World) -> bool {
+        w.year() <= 450
+    }
+    /// What a building is called in the year it is.
+    pub(crate) fn called<'a>(&self, w: &World, d: &'a BuildingDef) -> &'a str {
+        match d.kind {
+            Kind::Mint { .. } if self.coins(w) => "Mint",
+            Kind::Mint { .. } => "Silver house",
+            _ => &d.name,
+        }
     }
 
     /// Background sound for what is on screen.
@@ -692,13 +749,25 @@ impl Game {
             town: (share(town) * 2.2).min(1.0) * (w.city.people as f32 / 300.0).min(1.0),
             birds: (1.0 - share(sea) - share(town) * 1.5).clamp(0.0, 1.0) * if wet { 0.3 } else { 1.0 },
             rain: if wet { 0.5 } else { 0.0 },
-            music: if w.city.mood < 0 || w.city.money < 0 {
-                3
-            } else if w.city.people >= 300 {
-                2
-            } else {
-                1
-            },
+            music: self.mood_music(w),
+        }
+    }
+
+    /// Tunes in spring and early summer, slow music in late summer and winter.
+    fn mood_music(&self, w: &World) -> usize {
+        let d = w.date();
+        if w.raiders() > 0 {
+            7
+        } else if w.city.mood < 0 || w.city.money < 0 {
+            3
+        } else if d.is_rainy() {
+            if w.city.blessed_by.contains(&true) { 6 } else { 5 }
+        } else if d.month >= 7 {
+            4
+        } else if w.city.people >= 300 {
+            2
+        } else {
+            1
         }
     }
 

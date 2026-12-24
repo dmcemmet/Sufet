@@ -11,6 +11,11 @@ pub enum Need {
     MoreFood,
     Ware(Good),
     Visit(Service),
+    /// More kinds of culture.
+    Culture {
+        have: u8,
+        want: u8,
+    },
     Beauty,
 }
 
@@ -52,6 +57,21 @@ pub enum Reason {
     WaitsForHarvest {
         month: u8,
     },
+    /// A monument or a ship waits for these units.
+    NeedsMaterial {
+        good: Good,
+        units: i32,
+    },
+    /// The work in hand, and how far it is, in percent.
+    Building {
+        text: String,
+        percent: i32,
+    },
+    MonumentDone,
+    NoCompany,
+    /// A place of performance without anybody to perform.
+    NoPerformers,
+    Closed,
     Working,
 }
 
@@ -64,6 +84,9 @@ impl Reason {
                 | Reason::FinestHouse
                 | Reason::Wants { .. }
                 | Reason::SeaClosed
+                | Reason::Building { .. }
+                | Reason::MonumentDone
+                | Reason::NeedsMaterial { .. }
         )
     }
     pub fn text(&self) -> String {
@@ -74,9 +97,13 @@ impl Reason {
             Need::MoreFood => "a second kind of food".into(),
             Need::Ware(g) => format!("{} from a bazaar seller", g.label().to_lowercase()),
             Need::Visit(Service::Faith) => "a shrine nearby, or a visiting priestess".into(),
-            Need::Visit(Service::Music) => "a visiting musician".into(),
+            Need::Culture { have, want } => {
+                let kinds = if *want == 1 { "one kind" } else { "more kinds" };
+                format!("{kinds} of culture, {have} of {want}: music, letters, games or a banquet hall")
+            }
             Need::Visit(Service::Healer) => "a visiting healer".into(),
             Need::Visit(Service::Sweet) => "sweet water".into(),
+            Need::Visit(s) => format!("a visit: {}", s.label().to_lowercase()),
             Need::Beauty => "pleasanter surroundings".into(),
         };
         match self {
@@ -104,6 +131,14 @@ impl Reason {
             Reason::ExportsNothing => "No goods are marked for trade. See the trade advisor.".into(),
             Reason::SeaClosed => "Ships stay in port until April.".into(),
             Reason::WaitsForHarvest { month } => format!("The harvest comes in {}.", MONTHS[*month as usize]),
+            Reason::NeedsMaterial { good, units } => {
+                format!("Waits for {} more measures of {}.", units, good.label().to_lowercase())
+            }
+            Reason::Building { text, percent } => format!("{text} {percent}% done."),
+            Reason::MonumentDone => "Finished, and the pride of the city.".into(),
+            Reason::NoCompany => "No company has been raised. See the army page.".into(),
+            Reason::NoPerformers => "Nobody to perform here. A school must train and send them.".into(),
+            Reason::Closed => "No route is open. See the world map on the trade page.".into(),
             Reason::Working => "All is well here.".into(),
         }
     }
@@ -132,7 +167,7 @@ impl World {
             for need in self.lacks(defs, b, h.tier as usize) {
                 out.push(Reason::Losing { need, days_left: (defs.rules.decline_days - h.bad_days) as i32 });
             }
-            match defs.tiers.get(h.tier as usize + 1) {
+            match defs.next_tier(h.tier).map(|t| &defs.tiers[t as usize]) {
                 Some(t) => {
                     for need in self.lacks(defs, b, h.tier as usize + 1) {
                         if !out.iter().any(|r| matches!(r, Reason::Losing { need: n, .. } if *n == need)) {
@@ -146,6 +181,9 @@ impl World {
                 out.push(Reason::Working);
             }
             return out;
+        }
+        if self.finished(defs, b) {
+            return vec![Reason::MonumentDone];
         }
         if d.workers > 0 {
             if b.door.is_none() {
@@ -163,10 +201,27 @@ impl World {
                 Some(c) if self.buildings.get(c).unwrap().water < 50 => out.push(Reason::CisternEmpty),
                 _ => {}
             },
-            Kind::Producer { input, output, harvest, boat } => {
-                if let Some((good, _)) = input
-                    && b.stock[good.i()] == 0
-                {
+            Kind::Monument { stages, .. } => {
+                let s = &stages[b.stage as usize];
+                self.explain_materials(defs, b, &s.text, s.days * d.workers, &mut out);
+            }
+            Kind::Shipyard { days, .. } => {
+                self.explain_materials(defs, b, "A merchant ship is on the slip.", days * d.workers, &mut out);
+            }
+            Kind::Mint { input: (good, _), .. } if b.stock[good.i()] == 0 => {
+                out.push(Reason::NoRawMaterial { good: *good })
+            }
+            Kind::Service { trained: true, .. } if b.troupe == 0 => out.push(Reason::NoPerformers),
+            Kind::Barracks => {
+                let mine = || self.city.companies.iter().filter(|c| c.home == id);
+                if mine().count() == 0 {
+                    out.push(Reason::NoCompany);
+                } else if b.stock[Good::Weapons.i()] < LOAD && self.arms_wanted(id) > 0 {
+                    out.push(Reason::NoRawMaterial { good: Good::Weapons });
+                }
+            }
+            Kind::Producer { inputs, output, harvest, boat } => {
+                for (good, _) in inputs.iter().filter(|(g, _)| b.stock[g.i()] == 0) {
                     out.push(Reason::NoRawMaterial { good: *good });
                 }
                 if b.stock[output.0.i()] >= 200 && b.courier.is_none() {
@@ -189,6 +244,9 @@ impl World {
             }
             Kind::Bazaar { .. } if b.stock.iter().sum::<i32>() == 0 => out.push(Reason::NothingToSell),
             Kind::Dock => {
+                if !defs.partners.iter().zip(&self.city.routes).any(|(p, r)| p.sea && r.open) {
+                    out.push(Reason::Closed);
+                }
                 if self.city.trade.iter().all(|t| *t == Trade::None) {
                     out.push(Reason::ExportsNothing);
                 }
@@ -204,8 +262,21 @@ impl World {
         out
     }
 
+    fn explain_materials(&self, defs: &Defs, b: &Building, text: &str, work: i32, out: &mut Vec<Reason>) {
+        let before = out.len();
+        for (good, n) in self.materials(defs, b) {
+            let units = n - b.stock[good.i()];
+            if units > 0 {
+                out.push(Reason::NeedsMaterial { good: *good, units });
+            }
+        }
+        if out.len() == before {
+            out.push(Reason::Building { text: text.into(), percent: b.progress * 100 / work.max(1) });
+        }
+    }
+
     /// The most useful true thing this walker could say.
-    pub fn walker_line(&self, defs: &Defs, w: &Walker) -> String {
+    pub fn walker_line(&self, _: &Defs, w: &Walker) -> String {
         let near: Vec<&House> = {
             let mut ids: Vec<Id> = area(&self.map, w.tile, 1, 3).filter_map(|p| self.map.building_at(p)).collect();
             ids.sort();
@@ -215,12 +286,27 @@ impl World {
         match w.job {
             Job::FightFire { .. } => return "Fire! Make way there, bring water!".into(),
             Job::Settle { .. } => return format!("They say {} has room for honest hands.", self.city.name),
-            Job::FishOut { .. } => return "The shoals are running. Melqart fill our nets!".into(),
-            Job::FishBack => return "A fair catch today. Mind the gulls.".into(),
-            Job::ShipIn | Job::ShipOut | Job::ShipLoad { .. } => {
+            Job::GoGather { .. } => return "The shoals are running. Melqart fill our nets!".into(),
+            Job::BringHome => return "A fair catch today. Mind the gulls.".into(),
+            Job::ShipIn | Job::ShipOut | Job::Barter { .. } if w.kind.is_vessel() => {
                 return "Fair winds and full holds, if your storehouse can manage it.".into();
             }
+            Job::Raid { .. } => return "Take what shines, burn what does not!".into(),
+            Job::Stand { .. } => return "Shields up. Let them come to us.".into(),
             _ => {}
+        }
+        if w.kind == WalkerKind::Caravan {
+            return "Forty days of dust, and all for your fine goods.".into();
+        }
+        if w.kind == WalkerKind::Raider {
+            return "Run! We have enough!".into();
+        }
+        if w.kind.is_soldier() {
+            return "Back to the barracks, and to supper.".into();
+        }
+        // The nose knows first.
+        if self.stench[self.map.i(w.tile)] > 4 {
+            return "Phew! That purple may be fit for kings, but not the smell of it.".into();
         }
         if near.iter().any(|h| h.hungry) {
             return "People on this street are going hungry, governor.".into();
@@ -269,12 +355,15 @@ impl World {
         if self.city.workforce < self.city.jobs * 8 / 10 {
             return "More work than hands in this city. We could use new neighbours.".into();
         }
-        let _ = defs;
         match w.kind {
             WalkerKind::WaterCarrier => "Sweet water! Fresh from the cistern!",
             WalkerKind::Priest => "Astarte keep this house and all within it.",
             WalkerKind::Healer => "Eshmun's hand is on this city. Everyone looks well.",
             WalkerKind::Musician => "A song for your supper? No, for theirs!",
+            WalkerKind::Woodcutter => "Cedar smells sweeter than any temple. Mind your head!",
+            WalkerKind::Scribe => "Twenty-two letters. A child can learn them in a summer.",
+            WalkerKind::Athlete => "Wrestling at the ground today! Melqart loves a strong arm.",
+            WalkerKind::Host => "The hall is swept and the wine is mixed. Come and sing!",
             WalkerKind::Watchman => "All quiet. No smoke but the cooking fires.",
             WalkerKind::Mason => "Sound walls, straight beams. I like this street.",
             WalkerKind::TaxClerk => "A fair rate, fairly weighed.",

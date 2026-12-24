@@ -5,6 +5,12 @@
     (name: "Mudbrick cabin",   people: 16, desirability: -5,  tax: 8,  fire: 4, water: 1, foods: 1),
     (name: "Mudbrick house",   people: 20, desirability: 0,   tax: 14, fire: 4, water: 1, foods: 1, services: [faith]),
     (name: "Plastered house",  people: 26, desirability: 4,   tax: 22, fire: 3, water: 1, foods: 1, services: [faith], goods: [pottery]),
-    (name: "Courtyard house",  people: 32, desirability: 8,   tax: 34, fire: 3, water: 2, foods: 1, services: [faith, music], goods: [pottery]),
-    (name: "Two-storey house", people: 40, desirability: 14,  tax: 50, fire: 3, water: 2, foods: 2, services: [faith, music, healer], goods: [pottery, oil]),
+    (name: "Courtyard house",  people: 32, desirability: 8,   tax: 34, fire: 3, water: 2, foods: 1, services: [faith], culture: 1, goods: [pottery]),
+    (name: "Two-storey house", people: 40, desirability: 14,  tax: 50, fire: 3, water: 2, foods: 2, services: [faith, healer], culture: 1, goods: [pottery, oil]),
+    (name: "Merchant's house", people: 46, desirability: 18,  tax: 68, fire: 3, water: 2, foods: 2, services: [faith, healer], culture: 2, goods: [pottery, oil, cloth]),
+    // The great families, on plots of their own. They have their own cisterns and do not work.
+    (elite: true, name: "Walled house",           people: 10, desirability: 6,  tax: 70,  fire: 3, water: 0, foods: 1, services: [faith], culture: 1, goods: [pottery, oil]),
+    (elite: true, name: "Pillared house",         people: 14, desirability: 10, tax: 130, fire: 3, water: 0, foods: 2, services: [faith], culture: 2, goods: [pottery, oil, cloth]),
+    (elite: true, name: "Shipowner's mansion",    people: 18, desirability: 15, tax: 210, fire: 3, water: 0, foods: 2, services: [faith, healer], culture: 3, goods: [pottery, oil, cloth, bronze]),
+    (elite: true, name: "House of a merchant prince", people: 22, desirability: 20, tax: 320, fire: 3, water: 0, foods: 3, services: [faith, healer], culture: 4, goods: [pottery, oil, cloth, bronze, purple]),
 ]

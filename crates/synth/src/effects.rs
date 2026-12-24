@@ -146,6 +146,34 @@ pub fn crash() -> Sound {
 pub fn ship() -> Sound {
     one(1.8, 0.45, 0.5, &[(0.0, horn(196.0, 0.45, 0.8), 1.0, -0.2), (0.5, horn(294.0, 0.8, 0.9), 1.0, -0.2)])
 }
+/// Raiders are seen: a long low call, and its answer.
+pub fn alarm() -> Sound {
+    let calls = [(0.0, horn(146.8, 0.7, 0.95), 1.0, -0.4), (0.75, horn(174.6, 0.9, 0.95), 0.9, 0.3)];
+    let mut parts = calls.to_vec();
+    parts.extend((0..4).map(|i| (i as f32 * 0.22, drum(true, 0.8, i + 3), 0.7, 0.0)));
+    one(2.2, 0.55, 0.5, &parts)
+}
+/// Something holy or finished: a small gong and two strings.
+pub fn bell() -> Sound {
+    let ring = |f: f32, long: f32| -> Vec<f32> {
+        (0..(long * R) as usize)
+            .map(|i| i as f32 / R)
+            .map(|t| {
+                [(1.0, 1.0, 1.6), (2.02, 0.5, 2.6), (2.74, 0.4, 3.5), (5.41, 0.2, 7.0)]
+                    .iter()
+                    .map(|(k, a, d)| (TAU * f * k * t).sin() * a * (-t * d).exp())
+                    .sum::<f32>()
+                    * ((long - t) * 5.0).min(1.0)
+            })
+            .collect()
+    };
+    let parts = [
+        (0.0, ring(392.0, 2.6), 0.5, 0.0),
+        (0.05, lyre(587.3, 2.0, 0.7, 3), 0.6, 0.2),
+        (0.22, lyre(784.0, 2.0, 0.7, 5), 0.5, -0.2),
+    ];
+    one(2.8, 0.4, 0.5, &parts)
+}
 pub fn news() -> Sound {
     one(1.4, 0.4, 0.4, &[(0.0, lyre(440.0, 1.2, 0.9, 3), 1.0, 0.0), (0.13, lyre(587.3, 1.2, 0.9, 5), 1.0, 0.1)])
 }

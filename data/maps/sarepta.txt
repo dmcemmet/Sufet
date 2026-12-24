@@ -1,4 +1,4 @@
-# sarepta: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock T tree = road E land entry
+# sarepta: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver T tree = road E land entry
 ^T:::::,,,,,:,,,,,,,,,,,:::T:^^^:^^^T:,,,,:,TTTT,TTTTTT,,,,,^^^^,,,,,,,,T,,,,,T,
 T,::::,,,,,,:::::,,,,,,::::::::^:^^^^^,,,,T,,,,T,TTTT::T,,,,^^^^,,,,,TT,,,,,,,,,
 T:::,,,,,,,,,:::::::::::::T::::^:::^^^,::,,,,,,,,::::::,,^^T,,^,,,,,,,T,,,,,,,,,

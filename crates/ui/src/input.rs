@@ -150,7 +150,7 @@ impl Game {
             "tab" => self.act(Act::Views),
             "f1" => self.act(Act::Open(Page::Help)),
             "f5" => self.save("Quick save"),
-            "f9" => self.load("Quick save.shofet"),
+            "f9" => self.load("Quick save.sufet"),
             _ => {}
         }
     }

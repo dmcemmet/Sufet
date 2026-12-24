@@ -34,6 +34,10 @@ fn carthage_can_be_won() {
     win("carthage", 14);
 }
 #[test]
+fn sidon_can_be_won() {
+    win("sidon", 16);
+}
+#[test]
 fn a_town_thrives_on_every_land() {
     for land in ["coast", "bay", "island", "peninsula", "valley", "archipelago"] {
         for seed in [3, 21] {
@@ -64,7 +68,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "3647c95b8888b3b7");
+    assert_eq!(format!("{:016x}", s.world.hash()), "172ba875bd6c4cc5");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {
@@ -89,7 +93,7 @@ fn scripts_answer_and_fail_as_documented() {
 #[test]
 fn the_window_can_be_worked_and_photographed() {
     let mut s = Session::new("byblos", 7).unwrap();
-    let file = std::env::temp_dir().join(format!("shofet-{}.png", std::process::id()));
+    let file = std::env::temp_dir().join(format!("sufet-{}.png", std::process::id()));
     s.line(r#"{"ui":"press","key":"tool:road"}"#).unwrap();
     let before = s.world.map.road.iter().filter(|r| **r).count();
     s.line(r#"{"ui":"drag","tile":[40,33],"to_tile":[40,36]}"#).unwrap();

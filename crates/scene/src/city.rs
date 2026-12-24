@@ -10,6 +10,8 @@ pub enum Overlay {
     Water,
     Food,
     Beauty,
+    Stench,
+    Culture,
     Fire,
     Damage,
     Crime,
@@ -21,11 +23,13 @@ pub enum Overlay {
     Problems,
 }
 impl Overlay {
-    pub const ALL: [Overlay; 13] = [
+    pub const ALL: [Overlay; 15] = [
         Overlay::None,
         Overlay::Water,
         Overlay::Food,
         Overlay::Beauty,
+        Overlay::Stench,
+        Overlay::Culture,
         Overlay::Fire,
         Overlay::Damage,
         Overlay::Crime,
@@ -42,6 +46,8 @@ impl Overlay {
             Overlay::Water => "Water",
             Overlay::Food => "Food",
             Overlay::Beauty => "Desirability",
+            Overlay::Stench => "Stench",
+            Overlay::Culture => "Culture",
             Overlay::Fire => "Fire risk",
             Overlay::Damage => "Collapse risk",
             Overlay::Crime => "Crime",
@@ -60,6 +66,8 @@ impl Overlay {
             Overlay::Water => "Blue ground has wells. Damp grass hides groundwater. Columns: sweet water.",
             Overlay::Food => "Columns show food in the larder. Red is hungry.",
             Overlay::Beauty => "Green ground is pleasant; red ground is not.",
+            Overlay::Stench => "Brown air stinks. The wind carries it away from dyeworks, smelters and murex.",
+            Overlay::Culture => "Columns: how many of the four kinds of culture have visited.",
             Overlay::Fire => "Taller columns are nearer to catching fire.",
             Overlay::Damage => "Taller columns are nearer to collapse.",
             Overlay::Crime => "Taller columns are nearer to theft.",
@@ -397,7 +405,11 @@ impl View<'_> {
         format!("tree/{i}")
     }
     fn rock(&self, p: Pos) -> String {
-        format!("rock/{}", mixed(p.x as i32, p.y as i32, 2) % 5)
+        let r = mixed(p.x as i32, p.y as i32, 2);
+        match self.world.map.ore[self.world.map.i(p)] {
+            Some(g) => format!("ore/{}/{}", format!("{g:?}").to_lowercase(), r % 3),
+            None => format!("rock/{}", r % 5),
+        }
     }
 
     /// Which picture shows a building in its present state.
@@ -408,6 +420,9 @@ impl View<'_> {
         let stage = match &d.kind {
             Kind::House => {
                 let h = b.house.as_ref().unwrap();
+                if h.people == 0 && d.elite {
+                    return "great_house/0".into();
+                }
                 let t = if h.people > 0 { h.tier as usize + 1 } else { 0 };
                 return format!("house/{t}/{}", r % 2);
             }
@@ -421,7 +436,8 @@ impl View<'_> {
                     [2, 2, 3, 4, 4, 0, 0, 0, 0, 0, 1, 1][self.world.date().month as usize]
                 }
             }
-            _ if d.id == "garden" => (r % 3) as i32,
+            Kind::Monument { .. } => b.stage as i32,
+            _ if d.id == "garden" || d.id == "palms" => (r % 3) as i32,
             _ if d.id == "paving" => r.is_multiple_of(4) as i32,
             _ => 0,
         };
@@ -452,6 +468,11 @@ impl View<'_> {
                 None => keep(d.category == Category::Food || d.id == "granary" || d.id == "bazaar"),
             },
             Overlay::Beauty => keep(d.category == Category::Beauty || d.category == Category::Faith),
+            Overlay::Stench => keep(d.stench > 0),
+            Overlay::Culture => match h {
+                Some(h) => Some((h.culture() as i32 * 25, [190, 120, 70, 255])),
+                None => keep(d.category == Category::Culture),
+            },
             Overlay::Fire => {
                 if matches!(d.kind, Kind::Watch { .. }) {
                     None
@@ -526,6 +547,9 @@ impl View<'_> {
                             },
                         );
                     }
+                }
+                Overlay::Stench if w.stench[i] > 0 => {
+                    paint(p, [120, 92, 30, (50 + w.stench[i] as i32 * 14).min(200) as u8])
                 }
                 _ => {}
             }
@@ -670,11 +694,30 @@ impl View<'_> {
                     list.sprite(s, x, y - k / 8, WHITE);
                 }
             }
-        } else if d.id == "potter" && b.workers > 0 {
-            puff(list, b.at.x as f32 + 1.52, b.at.y as f32 + 0.55, k * 2 / 5, 4);
+        } else if b.workers > 0 {
+            // Chimneys: where they stand, how high, and how many puffs.
+            let at = match d.id.as_str() {
+                "potter" => Some((1.52, 0.55, 2, 4)),
+                "foundry" | "bloomery" => Some((1.45, 0.5, 5, 6)),
+                "bronzesmith" | "blacksmith" | "mint" => Some((1.45, 0.45, 3, 3)),
+                _ => None,
+            };
+            if let Some((x, y, up, n)) = at {
+                puff(list, b.at.x as f32 + x, b.at.y as f32 + y, k * up / 5, n);
+            }
         }
-        let cut_off =
-            if b.house.is_some() { b.door.is_none() } else { d.workers > 0 && (b.door.is_none() || !b.linked) };
+        // An arrow on its way from a tower.
+        if let Some(p) = b.aim.filter(|_| z > 0) {
+            let m = b.size as f32 / 2.0;
+            let t = (self.time * 2.4).fract();
+            let (x, y) = (b.at.x as f32 + m, b.at.y as f32 + m);
+            self.arrow(list, (x, y, k), (p.x as f32 + 0.5, p.y as f32 + 0.5, k / 4), t);
+        }
+        let cut_off = if b.house.is_some() {
+            b.door.is_none()
+        } else {
+            self.world.posts(self.defs, b) > 0 && (b.door.is_none() || !b.linked)
+        };
         if cut_off
             && z > 0
             && let Some(s) = a.sprite(z, "sign/warn")
@@ -686,12 +729,31 @@ impl View<'_> {
         }
     }
 
+    /// A streak in flight between two points, each with its height in pixels.
+    fn arrow(&self, list: &mut DrawList, a: (f32, f32, i32), b: (f32, f32, i32), t: f32) {
+        for i in 0..5 {
+            let t = (t + i as f32 * 0.012).min(1.0);
+            let (x, y) = self.cam.project(list.size, a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
+            let up = a.2 as f32 + (b.2 - a.2) as f32 * t + (t * std::f32::consts::PI).sin() * 14.0;
+            list.fill(rect(x, y - up as i32, 2, 2), [60, 40, 26, 255]);
+        }
+    }
+
     fn walker(&self, list: &mut DrawList, a: &Assets, w: &Walker) {
         let z = self.cam.zoom;
         let (fx, fy, f) = self.position(w);
         let (x, y) = self.cam.project(list.size, fx, fy);
         let d = w.facing as usize % 8;
-        let step = (f * 8.0) as usize % 8;
+        let mut step = (f * 8.0) as usize % 8;
+        if let Some(p) = w.aim {
+            // Fighting: feet and arms work while the man stands his ground.
+            step = (self.time * 9.0 + w.name as f32) as usize % 8;
+            if w.kind == WalkerKind::Archer && z > 0 {
+                let up = self.cam.tile_width() / 4;
+                let t = (self.time * 1.6 + w.name as f32 * 0.37).fract();
+                self.arrow(list, (fx + 0.5, fy + 0.5, up), (p.x as f32 + 0.5, p.y as f32 + 0.5, up), t);
+            }
+        }
         let mut put = |name: String, bob: i32| {
             if let Some(s) = a.sprite(z, &format!("shadow/{name}")) {
                 list.sprite(s, x, y, if w.kind.is_vessel() { [255, 255, 255, 150] } else { WHITE });
@@ -701,8 +763,12 @@ impl View<'_> {
             }
         };
         let kind = match w.kind {
-            WalkerKind::FishingBoat | WalkerKind::Merchantman => {
-                let hull = if w.kind == WalkerKind::FishingBoat { "boat" } else { "ship" };
+            WalkerKind::FishingBoat | WalkerKind::Merchantman | WalkerKind::OwnShip => {
+                let hull = match w.kind {
+                    WalkerKind::FishingBoat => "boat",
+                    WalkerKind::OwnShip => "own",
+                    _ => "ship",
+                };
                 let sail = if w.next != w.tile && w.wait == 0 { "sail" } else { "moored" };
                 let bob = ((self.time * 1.6 + w.name as f32).sin() * (z as f32 + 1.0) * 0.8).round() as i32;
                 return put(format!("{hull}/{sail}/{d}"), bob);
@@ -718,19 +784,27 @@ impl View<'_> {
             WalkerKind::Mason => "mason",
             WalkerKind::TaxClerk => "tax_clerk",
             WalkerKind::Seller => "seller",
-            WalkerKind::Buyer => "buyer",
+            WalkerKind::Buyer | WalkerKind::Caravan => "buyer",
+            WalkerKind::Scribe => "scribe",
+            WalkerKind::Athlete => "athlete",
+            WalkerKind::Host => "host",
+            WalkerKind::Spearman => "spearman",
+            WalkerKind::Archer => "archer",
+            WalkerKind::Raider => "raider",
+            WalkerKind::Woodcutter => "woodcutter",
             WalkerKind::Cart | WalkerKind::Porter => "cart",
             WalkerKind::Thief => "thief",
         };
         let person = format!("walker/{kind}/{d}/{step}");
         // What a walker pushes or leads is nearer to us in some directions.
         let (beside, ahead) = match w.kind {
-            WalkerKind::Cart | WalkerKind::Porter => {
+            WalkerKind::Woodcutter if w.cargo.is_none() => (None, false),
+            WalkerKind::Cart | WalkerKind::Porter | WalkerKind::Woodcutter => {
                 let load = w.cargo.map_or("none".into(), |c| format!("{:?}", c.0).to_lowercase());
                 (Some(format!("cart/{load}/{d}/{}", step / 2 % 2)), d <= 2 || d == 7)
             }
-            WalkerKind::Buyer => {
-                let load = if w.cargo.is_some() { "full" } else { "empty" };
+            WalkerKind::Buyer | WalkerKind::Caravan => {
+                let load = if w.cargo.is_some() || w.kind == WalkerKind::Caravan { "full" } else { "empty" };
                 (Some(format!("donkey/{load}/{d}/{}", step / 2)), !(d <= 2 || d == 7))
             }
             _ => (None, false),

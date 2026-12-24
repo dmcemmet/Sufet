@@ -69,7 +69,7 @@ fn main() {
             );
         }
         Task::Maps => {
-            for id in ["sarepta", "arwad", "byblos", "kition", "carthage", "sandbox"] {
+            for id in ["sarepta", "arwad", "byblos", "kition", "carthage", "sidon", "sandbox"] {
                 std::fs::write(format!("data/maps/{id}.txt"), data::mapgen::campaign(id)).expect("write map");
             }
         }

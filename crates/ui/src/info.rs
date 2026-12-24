@@ -35,6 +35,26 @@ impl Game {
         y += pen.p.paragraph(Style::Body, tx, y, wide, INK, &format!("“{}”", w.walker_line(&self.defs, x)));
         if let Some((g, n)) = x.cargo {
             pen.p.text(Style::Bold, tx, y + 6, INK, &format!("Carrying {n} {}", g.label().to_lowercase()));
+        } else if let Some(k) = x.company.and_then(|c| w.company(c)) {
+            let ready = !k.broken;
+            pen.button(
+                rect(tx, y + 4, 120, 26),
+                "Send…",
+                Act::Tool(Tool::Muster(k.id)),
+                "info:muster",
+                "Then click where they should stand",
+                false,
+                ready,
+            );
+            pen.button(
+                rect(tx + 126, y + 4, 90, 26),
+                "Home",
+                Act::Do(Command::Muster { company: k.id, at: None }),
+                "info:home",
+                "",
+                false,
+                true,
+            );
         } else if x.kind.is_roamer() {
             pen.p.text(Style::Small, tx, y + 6, FADED, &format!("Houses served on this round: {}", x.served));
         }
@@ -43,7 +63,7 @@ impl Game {
     fn draw_building(&self, pen: &mut Pen, w: &World, id: Id, b: &Building) {
         let d = self.defs.b(b.def);
         let reasons = w.explain(&self.defs, id);
-        let texts: Vec<(String, Rgba)> = reasons
+        let mut texts: Vec<(String, Rgba)> = reasons
             .iter()
             .take(4)
             .map(|r| {
@@ -59,6 +79,9 @@ impl Game {
                 )
             })
             .collect();
+        if b.house.is_some() && w.house_stench(b) > 0 {
+            texts.push(("The wind brings a stench here.".into(), RED));
+        }
         let wide = 348;
         let lines: i32 = texts.iter().map(|t| pen.p.wrap(Style::Body, wide - 14, &t.0).len() as i32).sum();
         let house = b.house.as_ref().filter(|h| h.people > 0);
@@ -69,18 +92,35 @@ impl Game {
         let held: Vec<Good> =
             if goods.is_empty() { Good::ALL.iter().copied().filter(|g| b.stock[g.i()] > 0).collect() } else { vec![] };
         let about = pen.p.wrap(Style::Small, wide, &d.text).len() as i32 * Style::Small.line();
+        let posts = w.posts(&self.defs, b);
+        let link = match d.kind {
+            Kind::Dock => Some(("Trade…", Page::Trade, "info:trade", "Choose what to buy and sell")),
+            Kind::Shipyard { .. } => Some(("Routes…", Page::Routes, "info:routes", "Give your ships a route")),
+            Kind::Barracks | Kind::Tower { .. } => {
+                Some(("The army…", Page::Army, "info:army", "Raise and send companies"))
+            }
+            Kind::Temple { .. } => Some(("The gods…", Page::Gods, "info:gods", "Devotion and feasts")),
+            _ => None,
+        };
+        // Stages finished, and stages in all.
+        let works = if let Kind::Monument { stages, .. } = &d.kind {
+            Some((b.stage as i32, stages.len() as i32))
+        } else {
+            None
+        };
         let water = matches!(d.kind, Kind::Cistern { .. }) as i32;
         let h = 72
             + lines * Style::Body.line()
-            + if house.is_some() { 134 } else { about + 12 }
-            + (d.workers > 0) as i32 * 26
-            + goods.len() as i32 * 28
+            + if house.is_some() { 158 } else { about + 12 }
+            + (posts > 0) as i32 * 26
+            + goods.len() as i32 * 24
             + held.len() as i32 * 22
             + water * 26
-            + (d.kind == Kind::Dock) as i32 * 36;
+            + (link.is_some()) as i32 * 36
+            + works.is_some() as i32 * 26;
         let title = match house {
             Some(h) => &self.defs.tiers[h.tier as usize].name,
-            None => &d.name,
+            None => self.called(w, d),
         };
         let r = self.frame(pen, h, title);
         let x = r.x + 24;
@@ -128,7 +168,7 @@ impl Game {
                     Service::Faith => "Faith",
                     s => s.label(),
                 };
-                let cx = x + i as i32 * 90;
+                let (cx, y) = (x + i as i32 % 4 * 90, y + i as i32 / 4 * 24);
                 pen.p.image(
                     if on { "sign/check" } else { "sign/close" },
                     cx,
@@ -139,9 +179,15 @@ impl Game {
             }
             return;
         }
-        if d.workers > 0 {
-            let c = if b.workers >= d.workers { GREEN } else { RED };
-            pen.row(x, y, 160, "Workers", &format!("{} of {}", b.workers, d.workers), c);
+        if posts > 0 {
+            let c = if b.workers >= posts { GREEN } else { RED };
+            pen.row(x, y, 160, "Workers", &format!("{} of {posts}", b.workers), c);
+            y += 26;
+        }
+        if let Some((have, all)) = works {
+            pen.p.text(Style::Body, x, y, INK, "Stages");
+            pen.bar(rect(x + 70, y + 4, 180, 14), have * 100 / all, [150, 80, 140, 255]);
+            pen.p.text_right(Style::Bold, x + wide, y, INK, &format!("{have}/{all}"));
             y += 26;
         }
         if let Kind::Cistern { capacity, .. } = d.kind {
@@ -155,8 +201,8 @@ impl Game {
             y += 22;
         }
         for g in goods {
-            pen.p.text(Style::Body, x, y + 2, INK, g.label());
-            pen.p.text_right(Style::Bold, x + 116, y + 2, INK, &b.stock[g.i()].to_string());
+            pen.p.text(Style::Small, x, y + 2, INK, g.label());
+            pen.p.text_right(Style::Bold, x + 122, y + 1, INK, &b.stock[g.i()].to_string());
             for (i, (o, name, tip)) in [
                 (Order::Accept, "Accept", "Take what is brought"),
                 (Order::Refuse, "Refuse", "Take no more"),
@@ -168,20 +214,12 @@ impl Game {
             {
                 let act = Act::Do(Command::Order { at: b.at, good: g, order: o });
                 let key = format!("order:{g:?}:{name}").to_lowercase();
-                pen.button(rect(x + 128 + i as i32 * 56, y, 54, 25), name, act, &key, tip, b.orders[g.i()] == o, true);
+                pen.button(rect(x + 128 + i as i32 * 56, y, 54, 22), name, act, &key, tip, b.orders[g.i()] == o, true);
             }
-            y += 28;
+            y += 24;
         }
-        if d.kind == Kind::Dock {
-            pen.button(
-                rect(x, y, 180, 28),
-                "Trade…",
-                Act::Open(Page::Trade),
-                "info:trade",
-                "Choose what to buy and sell",
-                false,
-                true,
-            );
+        if let Some((name, page, key, tip)) = link {
+            pen.button(rect(x, y, 180, 28), name, Act::Open(page), key, tip, false, true);
             y += 36;
         }
         pen.p.paragraph(Style::Small, x, y + 2, wide, FADED, &d.text);

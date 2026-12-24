@@ -9,6 +9,7 @@ mod info;
 mod input;
 mod menus;
 mod pen;
+mod realm;
 pub mod save;
 mod side;
 

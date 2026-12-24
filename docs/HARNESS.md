@@ -1,10 +1,10 @@
 # Test harness
 
-`shofet-headless` is the whole game without the window and the speakers. It
+`sufet-headless` is the whole game without the window and the speakers. It
 needs no display, graphics card or sound device.
 
     cargo build --release -p harness
-    target/release/shofet-headless --help
+    target/release/sufet-headless --help
 
 | Command | Does |
 |---|---|
@@ -14,9 +14,9 @@ needs no display, graphics card or sound device.
 | `check` | Validates the data files and maps |
 
 ```sh
-shofet-headless run --scenario sarepta --script tests/scenarios/potters_town.jsonl \
+sufet-headless run --scenario sarepta --script tests/scenarios/potters_town.jsonl \
     --then 2y --metrics out/metrics.csv --trace out/trace.jsonl --save out/town.world
-shofet-headless run --load out/town.world --script look.jsonl
+sufet-headless run --load out/town.world --script look.jsonl
 ```
 
 `--load` also takes a save made by the game itself, which is the quickest way to
@@ -93,8 +93,8 @@ Every control has a name, so a script plays as a person does.
 A computer player that sees what a person sees and gives the same orders.
 
 ```sh
-shofet-headless steward --scenario carthage --script out/orders.jsonl
-shofet-headless steward --land island --size 128 --seed 5 --years 6
+sufet-headless steward --scenario carthage --script out/orders.jsonl
+sufet-headless steward --land island --size 128 --seed 5 --years 6
 ```
 
 It prints a line a year. `--script` writes its orders as a script which leads to

@@ -12,7 +12,7 @@ use winit::keyboard::{Key, NamedKey};
 use winit::window::{Fullscreen, Window, WindowId};
 
 #[derive(clap::Parser)]
-#[command(name = "shofet", about = "A Phoenician city builder")]
+#[command(name = "sufet", about = "A Phoenician city builder")]
 struct Args {
     /// Draw with the processor instead of the graphics card.
     #[arg(long)]
@@ -51,7 +51,7 @@ fn data_dir() -> PathBuf {
     } else {
         var("XDG_DATA_HOME").or_else(|| var("HOME").map(|h| h.join(".local/share")))
     };
-    base.unwrap_or_else(|| PathBuf::from(".")).join("shofet")
+    base.unwrap_or_else(|| PathBuf::from(".")).join("sufet")
 }
 
 fn key_name(k: &Key) -> Option<String> {
@@ -141,7 +141,7 @@ impl ApplicationHandler for App {
             return;
         }
         let attrs = Window::default_attributes()
-            .with_title("Shofet: Cities of the Purple Sea")
+            .with_title("Sufet: Cities of the Purple Dye")
             .with_inner_size(LogicalSize::new(1440, 900))
             .with_min_inner_size(LogicalSize::new(1024, 720));
         let made = el.create_window(attrs).map_err(|e| e.to_string()).and_then(|w| {

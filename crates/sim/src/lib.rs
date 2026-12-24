@@ -1,23 +1,30 @@
-//! SHOFET simulation: every rule of the game, with no window, clock, file,
+//! SUFET simulation: every rule of the game, with no window, clock, file,
 //! sound or floating-point number. The same seed and commands always give the
 //! same city, on every platform.
 #![deny(clippy::float_arithmetic, clippy::disallowed_types)]
+mod army;
 mod commands;
 mod daily;
 pub mod defs;
 pub mod explain;
+mod faith;
 pub mod map;
 mod metrics;
+mod trade;
 pub mod types;
 mod walkers;
+mod works;
 mod world;
 
+pub use army::*;
 pub use commands::*;
 pub use daily::RISK_FULL;
 pub use defs::*;
 pub use explain::*;
+pub use faith::BLESSING;
 pub use map::*;
 pub use metrics::METRICS;
+pub use trade::Route;
 pub use types::*;
 pub use walkers::{BAY, Job, TICKS_PER_TILE, Walker, roamer_of, store_room};
 pub use world::*;

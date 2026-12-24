@@ -13,6 +13,12 @@ pub const SERVICE_RADIUS: i32 = 2;
 const REST: i32 = 80;
 const FULL_CART: i32 = 100;
 const DONKEY: i32 = 400;
+/// Porters that one dock keeps on the road.
+const PORTERS: usize = 3;
+/// How long trained performers appear at one place.
+pub const TROUPE_DAYS: u16 = 96;
+/// How far woodcutters go for a tree.
+const WOODS: i32 = 9;
 /// Units in one storehouse bay.
 pub const BAY: i32 = 400;
 
@@ -40,17 +46,31 @@ pub enum Job {
     FightFire {
         at: Id,
     },
-    FishOut {
+    GoGather {
         to: Pos,
     },
-    FishBack,
+    BringHome,
+    /// A trained performer on the way to a place of performance.
+    Perform {
+        at: Id,
+    },
     ShipIn,
-    ShipLoad {
+    CaravanIn,
+    /// Trading at the dock or a storehouse.
+    Barter {
         ticks: u16,
         loads: i32,
         money: i32,
     },
     ShipOut,
+    /// A soldier's place in the line.
+    Stand {
+        at: Pos,
+    },
+    Raid {
+        target: Option<Id>,
+        sacked: u8,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -72,6 +92,12 @@ pub struct Walker {
     /// Houses served on this trip.
     pub served: u16,
     pub facing: u8,
+    /// Whose goods a merchant carries: an index into the partners.
+    pub partner: Option<u8>,
+    pub company: Option<u16>,
+    pub health: i16,
+    /// Where a fighter is striking or shooting.
+    pub aim: Option<Pos>,
 }
 impl Walker {
     pub fn ticks_per_tile(&self) -> u8 {
@@ -191,11 +217,15 @@ impl World {
             born: self.tick,
             served: 0,
             facing: 0,
+            partner: None,
+            company: None,
+            health: 0,
+            aim: None,
         })
     }
 
-    pub(crate) fn spawn_emigrants(&mut self, at: Pos, _people: i32) {
-        if let Some(p) = (1..4).flat_map(|r| ring(at, 2, r)).find(|p| self.map.is_open(*p)) {
+    pub(crate) fn spawn_emigrants(&mut self, at: Pos, size: i16) {
+        if let Some(p) = (1..4).flat_map(|r| ring(at, size, r)).find(|p| self.map.is_open(*p)) {
             self.spawn(WalkerKind::Emigrant, None, p, Job::Leave);
         }
     }
@@ -272,7 +302,10 @@ impl World {
         match w.job {
             _ if w.kind.is_vessel() => self.map.is_sailable(p),
             Job::Settle { house, .. } => self.map.is_open(p) || self.map.building_at(p) == Some(house),
-            Job::Leave | Job::FightFire { .. } => self.map.is_open(p),
+            Job::Raid { .. } => self.map.is_undefended(p),
+            Job::Leave | Job::FightFire { .. } | Job::CaravanIn | Job::Stand { .. } => self.map.is_open(p),
+            Job::Home if w.kind.is_soldier() => self.map.is_open(p),
+            Job::GoGather { .. } | Job::BringHome => self.map.is_open(p),
             // A watchman coming back from a fire may start off the road.
             Job::Home if w.kind == WalkerKind::Watchman => self.map.is_open(p),
             _ => self.map.is_road(p),
@@ -292,9 +325,13 @@ impl World {
                 let b = self.buildings.get(at)?;
                 ring(b.at, b.size, 1).into_iter().filter(|p| self.map.is_open(*p)).min_by_key(|p| p.dist(w.tile))
             }
-            Job::FishOut { to } => Some(to),
-            Job::FishBack | Job::ShipIn => self.berth(w.home?),
-            Job::ShipLoad { .. } => None,
+            Job::GoGather { to } => Some(to),
+            Job::BringHome if !w.kind.is_vessel() => door(w.home?),
+            Job::BringHome | Job::ShipIn => self.berth(w.home?),
+            Job::Perform { at } => door(at),
+            Job::CaravanIn => door(w.home?),
+            Job::Stand { at } => Some(at),
+            Job::Barter { .. } | Job::Raid { .. } => None,
             Job::ShipOut => Some(self.map.sea_entry),
         }
     }
@@ -306,7 +343,18 @@ impl World {
 
     fn plan_path(&self, w: &mut Walker) -> bool {
         let Some(goal) = self.goal(w) else { return false };
-        let diagonal = w.kind.is_vessel() || matches!(w.job, Job::Settle { .. } | Job::Leave | Job::FightFire { .. });
+        let diagonal = w.kind.is_vessel()
+            || w.kind.is_soldier()
+            || matches!(
+                w.job,
+                Job::Settle { .. }
+                    | Job::Leave
+                    | Job::FightFire { .. }
+                    | Job::CaravanIn
+                    | Job::Raid { .. }
+                    | Job::GoGather { .. }
+                    | Job::BringHome
+            );
         match self.map.flood(w.tile, diagonal, |p| self.passable(w, p)).path(&self.map, goal) {
             Some(p) => {
                 w.path = p;
@@ -316,7 +364,7 @@ impl World {
         }
     }
 
-    fn go(&self, w: &mut Walker, job: Job) -> bool {
+    pub(crate) fn go(&self, w: &mut Walker, job: Job) -> bool {
         w.job = job;
         w.path.clear();
         self.plan_path(w)
@@ -339,6 +387,9 @@ impl World {
             if w.kind.is_roamer() && !matches!(w.job, Job::FightFire { .. }) {
                 self.serve(defs, w);
             }
+        }
+        if let Some(keep) = self.fight(defs, w) {
+            return keep;
         }
         if let Job::Roam { left } = w.job {
             let next = if left == 0 {
@@ -374,7 +425,7 @@ impl World {
         self.reached(defs, w)
     }
 
-    fn face(&self, w: &mut Walker, n: Pos) {
+    pub(crate) fn face(&self, w: &mut Walker, n: Pos) {
         w.next = n;
         let d = ((n.x - w.tile.x).signum(), (n.y - w.tile.y).signum());
         if let Some(f) = DIRS8.iter().position(|e| *e == d) {
@@ -438,6 +489,12 @@ impl World {
                 w.cargo = Some((good, units));
                 self.go(w, Job::Home)
             }
+            Job::Perform { at } => {
+                if let Some(b) = self.buildings.get_mut(at) {
+                    b.troupe = (b.troupe + TROUPE_DAYS).min(2 * TROUPE_DAYS);
+                }
+                false
+            }
             Job::Settle { house, people } => {
                 if let Some(h) = self.buildings.get_mut(house).and_then(|b| b.house.as_mut()) {
                     let was_empty = h.people == 0;
@@ -456,7 +513,15 @@ impl World {
                 w.job = Job::Leave; // settled: nothing left to release
                 false
             }
-            Job::Leave | Job::ShipOut => false,
+            Job::ShipOut => {
+                self.ship_away(w);
+                false
+            }
+            Job::Leave => false,
+            Job::Stand { .. } | Job::Raid { .. } => {
+                w.wait = 8;
+                true
+            }
             Job::FightFire { at } => {
                 if let Some(b) = self.buildings.get_mut(at)
                     && b.burning > 0
@@ -473,11 +538,11 @@ impl World {
                 w.served = 0;
                 self.go(w, Job::Home)
             }
-            Job::FishOut { .. } => {
+            Job::GoGather { .. } => {
                 w.wait = 160;
-                self.go(w, Job::FishBack)
+                self.go(w, Job::BringHome)
             }
-            Job::FishBack => {
+            Job::BringHome => {
                 let Some(id) = w.home else { return false };
                 if let Some(b) = self.buildings.get_mut(id)
                     && let Kind::Producer { output: (g, _), .. } = defs.b(b.def).kind
@@ -492,66 +557,18 @@ impl World {
             }
             Job::ShipIn => {
                 self.event(Some(w.tile), EventKind::ShipArrived);
-                w.job = Job::ShipLoad { ticks: 0, loads: 0, money: 0 };
+                w.job = Job::Barter { ticks: 0, loads: 0, money: 0 };
                 w.path.clear();
                 true
             }
-            Job::ShipLoad { ticks, mut loads, mut money } => self.load_ship(defs, w, ticks, &mut loads, &mut money),
+            Job::CaravanIn => {
+                self.event(Some(w.tile), EventKind::CaravanArrived);
+                w.job = Job::Barter { ticks: 0, loads: 0, money: 0 };
+                true
+            }
+            Job::Barter { ticks, loads, money } => self.barter(defs, w, ticks, loads, money),
             Job::Roam { .. } => true,
         }
-    }
-
-    fn load_ship(&mut self, defs: &Defs, w: &mut Walker, ticks: u16, loads: &mut i32, money: &mut i32) -> bool {
-        let max = defs.rules.ship_loads;
-        let day = TICKS_PER_DAY as u16;
-        if ticks > 0 && ticks.is_multiple_of(day) && *loads < max {
-            for m in &defs.rules.market {
-                let i = m.good.i();
-                if self.city.traded[i] >= m.quota * LOAD {
-                    continue;
-                }
-                let waiting: i32 = self
-                    .buildings
-                    .iter()
-                    .filter(|(_, b)| defs.b(b.def).kind == Kind::Dock)
-                    .map(|(_, b)| b.stock[i])
-                    .sum();
-                let stored = self.stored(defs, m.good) + waiting;
-                let Some(b) = w.home.and_then(|h| self.buildings.get_mut(h)) else { break };
-                match self.city.trade[i] {
-                    Trade::Export if b.stock[i] >= LOAD => {
-                        b.stock[i] -= LOAD;
-                        *money += m.sell;
-                        self.city.exported[i] += LOAD;
-                        self.city.money += m.sell;
-                        self.city.this_year.exports += m.sell;
-                        self.city.all_time.exports += m.sell;
-                        self.event(Some(w.tile), EventKind::Exported { good: m.good, units: LOAD, money: m.sell });
-                    }
-                    // Merchants give no credit.
-                    Trade::Import if stored < self.city.level[i] && self.city.money >= m.buy && b.stock[i] < 800 => {
-                        b.stock[i] += LOAD;
-                        *money -= m.buy;
-                        self.city.imported[i] += LOAD;
-                        self.city.money -= m.buy;
-                        self.city.this_year.imports += m.buy;
-                        self.city.all_time.imports += m.buy;
-                        self.event(Some(w.tile), EventKind::Imported { good: m.good, units: LOAD, money: m.buy });
-                    }
-                    _ => continue,
-                }
-                self.city.traded[i] += LOAD;
-                *loads += 1;
-                break;
-            }
-        }
-        // Leave when full, or after twelve days in port.
-        if *loads >= max || ticks >= 12 * day {
-            self.event(Some(w.tile), EventKind::ShipLeft { money: *money });
-            return self.go(w, Job::ShipOut);
-        }
-        w.job = Job::ShipLoad { ticks: ticks + 1, loads: *loads, money: *money };
-        true
     }
 
     /// A roamer passes: everything within two tiles benefits.
@@ -595,11 +612,15 @@ impl World {
             match w.kind {
                 WalkerKind::Priest => h.services[Service::Faith.i()] = memory,
                 WalkerKind::Musician => h.services[Service::Music.i()] = memory,
+                WalkerKind::Scribe => h.services[Service::Letters.i()] = memory,
+                WalkerKind::Athlete => h.services[Service::Games.i()] = memory,
+                WalkerKind::Host => h.services[Service::Feast.i()] = memory,
                 WalkerKind::Healer => {
                     h.services[Service::Healer.i()] = memory;
                     h.sickness = 0;
                 }
                 WalkerKind::TaxClerk => {
+                    // A well-ruled city pays more readily.
                     let m = h.tax_due / 100;
                     if m > 0 {
                         h.tax_due -= m * 100;
@@ -639,7 +660,7 @@ impl World {
         let b = self.buildings.get_mut(house).unwrap();
         let h = b.house.as_mut().unwrap();
         let foods = Good::ALL.iter().filter(|g| g.is_food() && shop.stock[g.i()] > 0).count().max(1) as i32;
-        let want = &defs.tiers[(h.tier as usize + 1).min(defs.tiers.len() - 1)].goods;
+        let want = &defs.tiers[defs.next_tier(h.tier).unwrap_or(h.tier) as usize].goods;
         for g in Good::ALL {
             let target = if g.is_food() {
                 (h.people * defs.rules.food_use / 2 / foods).max(4)
@@ -656,7 +677,7 @@ impl World {
     }
 
     pub(crate) fn staffed(&self, defs: &Defs, b: &Building) -> bool {
-        let need = defs.b(b.def).workers;
+        let need = self.posts(defs, b);
         b.burning == 0 && b.door.is_some() && b.workers * 4 >= need && (need == 0 || b.workers > 0)
     }
 
@@ -674,7 +695,8 @@ impl World {
                 continue;
             }
             let d = defs.b(b.def);
-            if let (0, false, Some((kind, range)), Some(door)) = (rest, roaming, roamer_of(d), b.door) {
+            let idle = matches!(d.kind, Kind::Service { trained: true, .. }) && b.troupe == 0;
+            if let (0, false, Some((kind, range)), Some(door)) = (rest, roaming || idle, roamer_of(d), b.door) {
                 let w = self.spawn(kind, Some(id), door, Job::Roam { left: range });
                 let b = self.buildings.get_mut(id).unwrap();
                 b.roamer = Some(w);
@@ -684,10 +706,16 @@ impl World {
                 self.serve(defs, &mut walker);
                 self.walkers.put(w, walker);
             }
-            if !carrying && (self.tick + id.idx as u64 * 5).is_multiple_of(20) {
+            let busy = if d.kind == Kind::Dock { self.porters(id).count() >= PORTERS } else { carrying };
+            if !busy && (self.tick + id.idx as u64 * 5).is_multiple_of(20) {
                 self.send_courier(defs, id);
             }
         }
+    }
+
+    fn porters(&self, dock: Id) -> impl Iterator<Item = &Walker> {
+        let carries = |w: &Walker| matches!(w.kind, WalkerKind::Porter | WalkerKind::Cart);
+        self.walkers.iter().map(|w| w.1).filter(move |w| w.home == Some(dock) && carries(w))
     }
 
     fn call_watchmen(&mut self, defs: &Defs) {
@@ -732,7 +760,7 @@ impl World {
     }
 
     /// Units of a good that could still be sent to a building.
-    fn room(&self, defs: &Defs, b: &Building, g: Good) -> i32 {
+    pub(crate) fn room(&self, defs: &Defs, b: &Building, g: Good) -> i32 {
         match &defs.b(b.def).kind {
             Kind::Store { food, capacity } => {
                 if *food != g.is_food() || !matches!(b.orders[g.i()], Order::Accept | Order::Fetch) {
@@ -741,8 +769,30 @@ impl World {
                     store_room(b, *food, *capacity, g)
                 }
             }
-            Kind::Producer { input: Some((i, _)), .. } if *i == g => 400 - b.stock[g.i()] - b.incoming[g.i()],
+            Kind::Producer { inputs, .. } => match inputs.iter().find(|i| i.0 == g) {
+                // Do not hoard what is used by the pinch.
+                Some((_, yearly)) => (if *yearly <= 200 { 200 } else { 400 }) - b.stock[g.i()] - b.incoming[g.i()],
+                None => 0,
+            },
+            Kind::Mint { input, .. } if input.0 == g => 400 - b.stock[g.i()] - b.incoming[g.i()],
+            Kind::Barracks if g == Good::Weapons => match self.map.building_at(b.at) {
+                Some(id) => self.arms_wanted(id) - b.stock[g.i()] - b.incoming[g.i()],
+                None => 0,
+            },
+            Kind::Monument { .. } | Kind::Shipyard { .. } => {
+                let need = self.materials(defs, b).iter().find(|n| n.0 == g).map_or(0, |n| n.1);
+                need - b.stock[g.i()] - b.incoming[g.i()]
+            }
             _ => 0,
+        }
+    }
+
+    /// Whether a place that uses goods, not a store, should be sent some now.
+    fn runs_low(&self, defs: &Defs, b: &Building, g: Good) -> bool {
+        match defs.b(b.def).kind {
+            Kind::Producer { .. } | Kind::Mint { .. } => b.stock[g.i()] + b.incoming[g.i()] < 200,
+            Kind::Store { .. } => false,
+            _ => true,
         }
     }
 
@@ -754,8 +804,7 @@ impl World {
             .filter(|(id, b)| Some(*id) != not && self.room(defs, b, g) >= units && self.staffed(defs, b))
             .filter_map(|(id, b)| {
                 let d = flood.dist(&self.map, b.door?)?;
-                let shop = matches!(defs.b(b.def).kind, Kind::Producer { .. });
-                let low = shop && b.stock[g.i()] + b.incoming[g.i()] < 200;
+                let low = self.runs_low(defs, b, g);
                 Some(((!low, d, id), id))
             })
             .min()
@@ -795,7 +844,24 @@ impl World {
                 grounds.truncate(3);
                 if !grounds.is_empty() {
                     let to = grounds[n as usize % grounds.len()].1;
-                    let w = self.spawn(WalkerKind::FishingBoat, Some(id), berth, Job::FishOut { to });
+                    let w = self.spawn(WalkerKind::FishingBoat, Some(id), berth, Job::GoGather { to });
+                    let b = self.buildings.get_mut(id).unwrap();
+                    b.roamer = Some(w);
+                    b.patrols += 1;
+                }
+            }
+            Kind::Producer { .. } if d.gathers() && b.rest == 0 && b.roamer.is_none() => {
+                // Woodcutters take the trees in turn, nearest first. Woods grow back.
+                let flood = self.map.flood(door, true, |p| self.map.is_open(p));
+                let mut trees: Vec<(u16, Pos)> = area(&self.map, b.at, b.size, WOODS)
+                    .filter(|p| self.map.tree[self.map.i(*p)])
+                    .filter_map(|p| Some((flood.dist(&self.map, p)?, p)))
+                    .collect();
+                trees.sort();
+                trees.truncate(12);
+                if !trees.is_empty() {
+                    let to = trees[b.patrols as usize % trees.len()].1;
+                    let w = self.spawn(WalkerKind::Woodcutter, Some(id), door, Job::GoGather { to });
                     let b = self.buildings.get_mut(id).unwrap();
                     b.roamer = Some(w);
                     b.patrols += 1;
@@ -823,14 +889,17 @@ impl World {
                     if free <= 0 {
                         continue;
                     }
-                    let n = free.min(FULL_CART);
+                    // Heavy materials for the great works go four loads at a time.
+                    let works = self.buildings.iter().filter(|(_, s)| {
+                        matches!(defs.b(s.def).kind, Kind::Monument { .. } | Kind::Shipyard { .. })
+                            && self.staffed(defs, s)
+                    });
+                    let bulk = works.map(|(_, s)| self.room(defs, s, *g)).max().unwrap_or(0);
+                    let n = free.min(FULL_CART.max(bulk.min(DONKEY)));
                     let clearing = b.orders[g.i()] == Order::Empty;
                     let shop_waits = !g.is_food()
                         && self.buildings.iter().any(|(_, s)| {
-                            matches!(defs.b(s.def).kind, Kind::Producer { .. })
-                                && self.room(defs, s, *g) >= n
-                                && s.stock[g.i()] + s.incoming[g.i()] < 200
-                                && self.staffed(defs, s)
+                            self.room(defs, s, *g) >= n && self.runs_low(defs, s, *g) && self.staffed(defs, s)
                         });
                     if (clearing || shop_waits) && self.send_cart(defs, id, door, *g, n) {
                         return;
@@ -850,7 +919,7 @@ impl World {
                 // Fetch whatever is shortest, food first when equal.
                 let mut wanted: Vec<(i32, Good)> = Good::ALL
                     .iter()
-                    .filter(|g| !matches!(g, Good::Clay | Good::Olives))
+                    .filter(|g| defs.is_household(**g))
                     .map(|g| (b.stock[g.i()], *g))
                     .filter(|(n, _)| *n < 400)
                     .collect();
@@ -862,17 +931,31 @@ impl World {
                 }
             }
             Kind::Dock => {
-                for m in &defs.rules.market {
-                    let (g, i) = (m.good, m.good.i());
-                    let sent = match self.city.trade[i] {
-                        Trade::Export => {
-                            b.stock[i] < defs.rules.ship_loads * LOAD
-                                && self.send_buyer(defs, id, door, g, self.city.level[i])
+                // Landed cargo, or goods no longer for sale, go to a store.
+                let mut wanted: Vec<(i32, Good)> = vec![];
+                for g in Good::ALL.iter().copied() {
+                    let have = b.stock[g.i()];
+                    let offers = self.offers(defs, g, true, Some(true));
+                    if self.city.trade[g.i()] == Trade::Export && !offers.is_empty() {
+                        if offers.iter().any(|o| o.2 > 0) {
+                            wanted.push((have, g));
                         }
-                        // Landed cargo, or goods no longer for sale, go to a store.
-                        _ => b.stock[i] > 0 && self.send_cart(defs, id, door, g, b.stock[i].min(DONKEY)),
-                    };
-                    if sent {
+                    } else if have > 0 && self.send_cart(defs, id, door, g, have.min(DONKEY)) {
+                        return;
+                    }
+                }
+                // Then whatever there is least of on the quay, with what is on its way.
+                for w in self.porters(id) {
+                    if let Job::Fetch { good, units, .. } = w.job {
+                        wanted.iter_mut().filter(|x| x.1 == good).for_each(|x| x.0 += units);
+                    } else if let Some((good, units)) = w.cargo.filter(|_| w.kind == WalkerKind::Porter) {
+                        wanted.iter_mut().filter(|x| x.1 == good).for_each(|x| x.0 += units);
+                    }
+                }
+                wanted.sort();
+                for (have, g) in wanted {
+                    let most = defs.rules.ship_loads * LOAD;
+                    if have < most && self.send_buyer(defs, id, door, g, self.city.level[g.i()]) {
                         return;
                     }
                 }
@@ -918,6 +1001,7 @@ pub fn roamer_of(d: &BuildingDef) -> Option<(WalkerKind, u16)> {
     Some(match d.kind {
         Kind::Fountain { range, .. } => (WalkerKind::WaterCarrier, range),
         Kind::Service { walker, range, .. } => (walker, range),
+        Kind::Temple { range, .. } => (WalkerKind::Priest, range),
         Kind::Watch { range } => (WalkerKind::Watchman, range),
         Kind::Mason { range } => (WalkerKind::Mason, range),
         Kind::Tax { range } => (WalkerKind::TaxClerk, range),

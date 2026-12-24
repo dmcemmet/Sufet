@@ -3,9 +3,9 @@ use crate::types::*;
 use serde::{Deserialize, Serialize};
 
 simple_enum!(Category {
-    Housing = "Housing and roads", Food = "Food", Water = "Water", Industry = "Industry",
+    Housing = "Housing and roads", Food = "Food", Water = "Water", Raw = "Mines and raw materials", Industry = "Workshops",
     Storage = "Storage and trade", Safety = "Safety and health", Faith = "Religion",
-    Culture = "Culture and government", Beauty = "Beautification",
+    Culture = "Culture and government", Beauty = "Beautification", Army = "Army and walls", Works = "Great works",
 });
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -18,6 +18,33 @@ pub enum Site {
     Groundwater,
     /// On the waterline: some land, and some water beneath or beside it.
     Shore,
+    /// Beside bare rock, or beside rock that holds an ore.
+    Rock,
+    Copper,
+    Iron,
+    Silver,
+    /// With at least four trees within three tiles.
+    Trees,
+}
+
+/// One step in the building of a monument.
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+pub struct Stage {
+    pub text: String,
+    /// Units of each material that must be brought first.
+    pub needs: Vec<(Good, i32)>,
+    /// Days the work takes with every post filled.
+    pub days: i32,
+}
+/// What the city gains from a finished monument.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Boon {
+    /// Counts as four temples of the god, and serves every house.
+    Worship(God),
+    /// Taxes bring in this many percent more.
+    Rule(i32),
+    /// Every partner trades this many percent more.
+    Harbour(i32),
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
@@ -45,6 +72,14 @@ pub enum Kind {
         service: Service,
         walker: WalkerKind,
         range: u16,
+        /// Performers must first be trained in a school.
+        #[serde(default)]
+        trained: bool,
+    },
+    /// Trains performers and sends them to the places where they appear.
+    School {
+        service: Service,
+        walker: WalkerKind,
     },
     Watch {
         range: u16,
@@ -58,17 +93,44 @@ pub enum Kind {
     Bazaar {
         range: u16,
     },
+    /// Sends priestesses, and pleases one god.
+    Temple {
+        god: God,
+        range: u16,
+    },
     Producer {
-        input: Option<(Good, i32)>,
+        /// All of these are needed. Units a year, as for the output.
+        inputs: Vec<(Good, i32)>,
         output: (Good, i32),
         harvest: Option<u8>,
         boat: bool,
+    },
+    /// Turns silver ore into money.
+    Mint {
+        input: (Good, i32),
+        /// Shekels struck from one load.
+        pays: i32,
     },
     Store {
         food: bool,
         capacity: i32,
     },
     Dock,
+    /// Builds the city's own merchant ships.
+    Shipyard {
+        needs: Vec<(Good, i32)>,
+        days: i32,
+    },
+    Monument {
+        stages: Vec<Stage>,
+        boon: Boon,
+    },
+    Barracks,
+    /// Its guards shoot at raiders within the range.
+    Tower {
+        range: i32,
+    },
+    Wall,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -92,8 +154,23 @@ pub struct BuildingDef {
     pub fire: i32,
     #[serde(default)]
     pub damage: i32,
+    /// How badly it smells. The wind carries the smell.
+    #[serde(default)]
+    pub stench: i32,
+    /// A plot for the great families, with house tiers of its own.
+    #[serde(default)]
+    pub elite: bool,
+    /// Cannot be bought: the city must earn each one.
+    #[serde(default)]
+    pub granted: bool,
     pub kind: Kind,
     pub text: String,
+}
+impl BuildingDef {
+    /// Someone goes out to bring the goods home: a boat, or woodcutters.
+    pub fn gathers(&self) -> bool {
+        matches!(self.kind, Kind::Producer { boat, .. } if boat || self.site == Site::Trees)
+    }
 }
 fn land() -> Site {
     Site::Land
@@ -114,17 +191,43 @@ pub struct TierDef {
     pub goods: Vec<Good>,
     #[serde(default)]
     pub services: Vec<Service>,
+    /// How many kinds of culture must visit.
+    #[serde(default)]
+    pub culture: usize,
+    /// Homes of the great families. They do not work for wages.
+    #[serde(default)]
+    pub elite: bool,
 }
 
-/// Terms on which merchants trade one good.
+/// Terms on which a partner buys or sells one good.
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Market {
+pub struct Offer {
     pub good: Good,
-    /// What merchants pay for a load, and what they ask for one.
-    pub sell: i32,
-    pub buy: i32,
-    /// Loads a year, in each direction.
-    pub quota: i32,
+    /// Shekels for a load.
+    pub price: i32,
+    /// Loads a year.
+    pub loads: i32,
+}
+/// A city or land abroad that will trade once the route is opened.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Partner {
+    pub id: String,
+    pub name: String,
+    pub text: String,
+    /// By ship if true, by donkey caravan if not.
+    pub sea: bool,
+    /// Shekels to open the route. A free route is open from the start.
+    pub cost: i32,
+    /// Year BCE from which it can be reached.
+    pub since: u32,
+    /// Year BCE after which it is no more. 0 if it outlasts the game.
+    #[serde(default)]
+    pub until: u32,
+    /// Place on the chart: longitude and latitude in tenths of a degree.
+    pub at: (i32, i32),
+    /// What they buy from the city, and what they sell to it.
+    pub buys: Vec<Offer>,
+    pub sells: Vec<Offer>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -148,8 +251,8 @@ pub struct Rules {
     pub decline_days: u8,
     /// How long a house remembers a visit, in days.
     pub service_days: u8,
-    pub market: Vec<Market>,
     pub ship_loads: i32,
+    pub caravan_loads: i32,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -157,8 +260,22 @@ pub struct Defs {
     pub buildings: Vec<BuildingDef>,
     pub tiers: Vec<TierDef>,
     pub rules: Rules,
+    pub partners: Vec<Partner>,
 }
 impl Defs {
+    /// Goods that bazaars fetch: food, and whatever some house wants.
+    pub fn is_household(&self, g: Good) -> bool {
+        g.is_food() || self.tiers.iter().any(|t| t.goods.contains(&g))
+    }
+    /// The tier in which a new house of this kind starts.
+    pub fn first_tier(&self, d: &BuildingDef) -> u8 {
+        self.tiers.iter().position(|t| t.elite == d.elite).unwrap_or(0) as u8
+    }
+    /// The next tier up, within the same class of houses.
+    pub fn next_tier(&self, tier: u8) -> Option<u8> {
+        let next = self.tiers.get(tier as usize + 1)?;
+        (next.elite == self.tiers[tier as usize].elite).then_some(tier + 1)
+    }
     pub fn find(&self, id: &str) -> Option<usize> {
         self.buildings.iter().position(|b| b.id == id)
     }
@@ -168,11 +285,13 @@ impl Defs {
     /// Problems a rules author should hear about. Empty means valid.
     pub fn problems(&self) -> Vec<String> {
         let mut out = vec![];
-        let made: Vec<Good> = self
+        // Whatever is made here or sold by somebody can be had.
+        let mut made: Vec<Good> = self
             .buildings
             .iter()
             .filter_map(|b| if let Kind::Producer { output, .. } = &b.kind { Some(output.0) } else { None })
             .collect();
+        made.extend(self.partners.iter().flat_map(|p| &p.sells).map(|o| o.good));
         for (i, b) in self.buildings.iter().enumerate() {
             if self.find(&b.id) != Some(i) {
                 out.push(format!("building id '{}' is used twice", b.id));
@@ -180,9 +299,14 @@ impl Defs {
             if b.workers > 0 && b.sector.is_none() {
                 out.push(format!("'{}' has workers but no sector", b.id));
             }
-            if let Kind::Producer { input: Some((g, _)), .. } = &b.kind
-                && !made.contains(g)
-            {
+            let needs: Vec<Good> = match &b.kind {
+                Kind::Producer { inputs, .. } => inputs.iter().map(|n| n.0).collect(),
+                Kind::Mint { input, .. } => vec![input.0],
+                Kind::Shipyard { needs, .. } => needs.iter().map(|n| n.0).collect(),
+                Kind::Monument { stages, .. } => stages.iter().flat_map(|s| &s.needs).map(|n| n.0).collect(),
+                _ => vec![],
+            };
+            for g in needs.iter().filter(|g| !made.contains(g)) {
                 out.push(format!("'{}' needs {} but nothing makes it", b.id, g.label()));
             }
         }
@@ -206,15 +330,22 @@ impl Defs {
 simple_enum!(WalkerKind {
     Settler = "Settler", Emigrant = "Emigrant", Homeless = "Homeless family", WaterCarrier = "Water carrier", Priest = "Priestess",
     Healer = "Healer", Musician = "Musician", Watchman = "Watchman", Mason = "Mason",
-    TaxClerk = "Tax clerk", Seller = "Bazaar seller", Buyer = "Bazaar buyer", Cart = "Cart-pusher",
+    TaxClerk = "Tax clerk", Scribe = "Scribe", Athlete = "Athlete", Host = "Banquet host", Seller = "Bazaar seller", Buyer = "Bazaar buyer", Cart = "Cart-pusher",
     Porter = "Dock porter", Thief = "Thief", FishingBoat = "Fishing boat", Merchantman = "Merchant ship",
+    OwnShip = "Ship of the city", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter",
 });
 impl WalkerKind {
     pub fn is_vessel(self) -> bool {
-        matches!(self, WalkerKind::FishingBoat | WalkerKind::Merchantman)
+        matches!(self, WalkerKind::FishingBoat | WalkerKind::Merchantman | WalkerKind::OwnShip)
+    }
+    pub fn is_soldier(self) -> bool {
+        matches!(self, WalkerKind::Spearman | WalkerKind::Archer)
     }
     pub fn is_roamer(self) -> bool {
         use WalkerKind::*;
-        matches!(self, WaterCarrier | Priest | Healer | Musician | Watchman | Mason | TaxClerk | Seller)
+        matches!(
+            self,
+            WaterCarrier | Priest | Healer | Musician | Watchman | Mason | TaxClerk | Seller | Scribe | Athlete | Host
+        )
     }
 }

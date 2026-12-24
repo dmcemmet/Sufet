@@ -16,5 +16,5 @@ ui.workspace = true
 winit.workspace = true
 
 [[bin]]
-name = "shofet"
+name = "sufet"
 path = "src/main.rs"

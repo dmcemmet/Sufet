@@ -22,14 +22,16 @@ impl Game {
         let mut m = Marks { selected: self.selected, walker: self.walker, ..Default::default() };
         let mut price = None;
         let here = if self.dialog.is_none() { self.tile() } else { None };
-        if let (Some(p), Some(tool)) = (here, &self.tool)
+        if let Some(Tool::Muster(_)) = self.tool {
+            m.area = here.map(|p| w.ranks(p)).unwrap_or_default();
+        } else if let (Some(p), Some(tool)) = (here, &self.tool)
             && let Some(c) = self.intent(self.drag.unwrap_or(p), p)
         {
             let plan = w.plan(&self.defs, &c);
             let (name, size) = match tool {
                 Tool::Road => ("road".into(), 1),
                 Tool::Clear => ("clear".into(), 1),
-                Tool::Gate => ("gatepost".into(), 1),
+                Tool::Gate | Tool::Muster(_) => ("gatepost".into(), 1),
                 Tool::Build(k) => (k.clone(), self.defs.buildings[self.defs.find(k).unwrap()].size),
             };
             let ok = plan.pieces.iter().any(|p| p.1.is_ok());
@@ -47,6 +49,10 @@ impl Game {
                 let d = &self.defs.buildings[self.defs.find(k).unwrap()];
                 let at = if let Command::Build { at, .. } = c { at } else { p };
                 m.area = match d.kind {
+                    _ if d.stench > 0 => {
+                        smell(&w.map, at, size, d.stench, w.scenario.wind).into_iter().map(|s| s.0).collect()
+                    }
+                    Kind::Tower { range } => area(&w.map, at, size, range).collect(),
                     Kind::Well { radius } | Kind::Shrine { radius } => area(&w.map, at, size, radius).collect(),
                     Kind::Cistern { area: r, .. } => area(&w.map, at, size, r).collect(),
                     Kind::Fountain { reach, .. } => match w.cistern_for(&self.defs, at, size, reach) {
@@ -64,7 +70,12 @@ impl Game {
             && let Some(b) = w.buildings.get(id)
         {
             m.patrols = w.preview_patrols(&self.defs, id, 2);
-            match self.defs.b(b.def).kind {
+            let d = self.defs.b(b.def);
+            match d.kind {
+                _ if d.stench > 0 && b.workers > 0 => {
+                    m.area = smell(&w.map, b.at, b.size, d.stench, w.scenario.wind).into_iter().map(|s| s.0).collect()
+                }
+                Kind::Tower { range } => m.area = area(&w.map, b.at, b.size, range).collect(),
                 Kind::Cistern { .. } => m.area = w.catchment(&self.defs, id),
                 Kind::Well { radius } | Kind::Shrine { radius } => {
                     m.area = area(&w.map, b.at, b.size, radius).collect()

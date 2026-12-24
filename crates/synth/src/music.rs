@@ -1,4 +1,6 @@
-//! Four pieces, written as numbered notes of a mode.
+//! Tunes for the city's moods, and slow music for its quiet hours.
+//!
+//! The tunes are written as numbered notes of a mode.
 //!
 //! One token is one step: `1`-`7` a note, `'` an octave up, `,` an octave down,
 //! `-` holds the last note, `.` is silence, `|` is only for the eye. The modes
@@ -100,6 +102,113 @@ impl Piece {
         self.s.echo(echo, 2.2);
         self.s.master(0.8)
     }
+}
+
+/// Pieces without a beat: long breaths over a drone, and notes that fall when
+/// they like. Each keeps to a few steps of its mode, so nothing jars.
+impl Piece {
+    fn slow(seconds: f32, root: i32, mode: Mode, seed: u32) -> Piece {
+        Piece { s: Sound::silent(seconds), beat: 1.0, root, mode, g: Rng(seed) }
+    }
+    fn degree(&self, d: i32) -> i32 {
+        self.root + self.mode[d.rem_euclid(7) as usize] + 12 * d.div_euclid(7)
+    }
+    /// Chords that rise and fade into each other round the whole loop.
+    fn breaths(&mut self, chords: &[[i32; 3]], octave: i32, gain: f32) {
+        let every = self.s.len() as f32 / crate::RATE as f32 / chords.len() as f32;
+        for (i, c) in chords.iter().enumerate() {
+            for (j, d) in c.iter().enumerate() {
+                let f = hz(self.degree(*d) + 12 * octave);
+                let v = choir(f, every * 1.5, (i * 3 + j) as u32 * 911 + 7);
+                self.s.add(i as f32 * every, &v, gain, [-0.45, 0.4, 0.0][j]);
+            }
+        }
+    }
+    /// Lyre notes that wander among the steps allowed, in twos and threes.
+    fn wander(&mut self, steps: &[i32], gap: (f32, f32), octave: i32, gain: f32) {
+        let end = self.s.len() as f32 / crate::RATE as f32;
+        let (mut at, mut i) = (self.g.range(0.5, 2.0), steps.len() as i32 / 2);
+        while at < end {
+            for _ in 0..1 + (self.g.unit() * 3.0) as usize {
+                i = (i + (self.g.unit() * 5.0) as i32 - 2).clamp(0, steps.len() as i32 - 1);
+                let f = hz(self.degree(steps[i as usize]) + 12 * octave);
+                let (force, seed) = (self.g.range(0.35, 0.7), (self.g.unit() * 1e9) as u32);
+                let pan = self.g.range(-0.5, 0.5);
+                self.s.add(at, &lyre(f, 3.6, force, seed), gain, pan);
+                at += self.g.range(0.28, 0.75);
+            }
+            at += self.g.range(gap.0, gap.1);
+        }
+    }
+    /// A far pipe: a held note, sometimes with a step to it.
+    fn calls(&mut self, at: &[(f32, i32, i32)], octave: i32, gain: f32) {
+        for (t, a, b) in at {
+            let seed = (self.g.unit() * 1e9) as u32;
+            let (f, h) = (hz(self.degree(*a) + 12 * octave), hz(self.degree(*b) + 12 * octave));
+            self.s.add(*t, &pipe(f, 1.1, 0.45, seed), gain, 0.5);
+            self.s.add(*t + 1.0, &pipe(h, 3.2, 0.5, seed / 2), gain, 0.5);
+        }
+    }
+}
+
+/// Late summer: flat sea, and nobody in a hurry.
+pub fn still_water() -> Sound {
+    let mut p = Piece::slow(112.0, 57, MIXOLYDIAN, 71);
+    p.breaths(&[[0, 4, 9], [3, 7, 9], [0, 4, 8], [-1, 3, 8], [0, 4, 9], [5, 9, 11], [3, 7, 9], [0, 4, 7]], 0, 0.13);
+    p.wander(&[0, 1, 2, 4, 5, 7, 8, 9], (2.4, 5.0), 0, 0.5);
+    p.calls(&[(26.0, 8, 9), (61.0, 11, 9), (93.0, 5, 4)], 0, 0.10);
+    p.s.echo(1.1, 4.5);
+    p.s.master(0.6)
+}
+/// The rains: low clouds, a drip from the eaves, a hum indoors.
+pub fn winter_rain() -> Sound {
+    let mut p = Piece::slow(108.0, 50, DORIAN, 83);
+    p.breaths(&[[0, 4, 9], [0, 5, 9], [-2, 5, 7], [-1, 4, 8], [0, 4, 7], [3, 7, 9]], 0, 0.15);
+    p.wander(&[7, 9, 10, 11, 13, 14], (3.0, 6.5), 0, 0.42);
+    // Drops, always the same three jars under the eaves.
+    for i in 0..46 {
+        let (at, f, seed) = (i as f32 * 2.34 + p.g.range(0.0, 0.5), p.g.range(0.2, 0.5), i as u32 * 77 + 5);
+        let d = [14, 11, 16][i % 3];
+        p.s.add(at, &lyre(hz(p.degree(d) + 12), 1.2, f, seed), 0.22, [-0.7, 0.6, 0.1][i % 3]);
+    }
+    p.calls(&[(38.0, 7, 8), (82.0, 9, 7)], 0, 0.09);
+    p.s.echo(1.0, 4.0);
+    p.s.master(0.6)
+}
+/// Smoke before the altar: voices, a sistrum, one deep drum.
+pub fn incense() -> Sound {
+    let mut p = Piece::slow(120.0, 52, PHRYGIAN, 97);
+    p.breaths(&[[0, 4, 7], [1, 5, 8], [0, 4, 9], [-1, 3, 6], [0, 4, 7], [3, 7, 10], [1, 5, 8], [0, 4, 7]], 0, 0.17);
+    p.wander(&[0, 1, 2, 3, 4, 5, 7], (4.0, 8.0), 0, 0.45);
+    for i in 0..15 {
+        let at = i as f32 * 8.0;
+        p.s.add(at, &drum(true, 0.5, i * 5 + 1), 0.32, 0.0);
+        p.s.add(at + 4.0, &cymbal(0.4, 2.4, i * 3 + 2), 0.10, 0.4);
+    }
+    p.calls(&[(47.0, 8, 7), (104.0, 4, 3)], 0, 0.10);
+    p.s.echo(1.2, 5.0);
+    p.s.master(0.6)
+}
+/// Raiders on the beach.
+pub fn war() -> Sound {
+    const A: &str = "1 - 1 2 3 - 2 1 | 5 - 4 3 2 - - . | 1 - 1 2 3 - 4 5 | 6 - 5 4 5 - - .";
+    const LOW: &str = "1 1 . 1 1 . 1 . | 1 1 . 1 2 . 1 . | 1 1 . 1 1 . 1 . | 7, 7, . 7, 1 . . .";
+    let mut p = Piece::new(32 * 8, 0.2, 50, PHRYGIAN, 101);
+    p.drums(0, 32 * 8, "D . t D . t D t", 0.9);
+    p.drums(0, 32 * 8, "D . . . . . . . | . . . . . . . . | D . . . . . . . | . . . . D . D .", 0.8);
+    p.drums(32 * 4, 32 * 4, ". . c . . . c .", 0.6);
+    for i in 0..8 {
+        p.lyre(i * 32, LOW, 0, 0.6, -0.3);
+        p.drone(i * 32, 32, 1, -1, 0.3);
+    }
+    for i in [2, 3, 6, 7] {
+        p.pipe(i * 32, A, if i > 4 { 1 } else { 0 }, 0.34, 0.25);
+    }
+    for (i, f) in [(0, 0), (4, 0), (5, 4)] {
+        let v = horn(hz(p.degree(f)), 1.6, 0.8);
+        p.s.add(i as f32 * 6.4, &v, 0.35, -0.2);
+    }
+    p.end(0.35)
 }
 
 /// The menu: the open sea, and a tune that keeps setting out from home.

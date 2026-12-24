@@ -1,25 +1,36 @@
 //! What happens when a day, a month or a year turns.
-use crate::walkers::work_per_unit;
+use crate::walkers::{TROUPE_DAYS, work_per_unit};
 use crate::*;
 
 /// A risk meter at this level becomes a disaster.
 pub const RISK_FULL: i32 = 1000;
 
+/// Days a school with every post filled takes to train one performer.
+const SCHOOLING: i32 = 40;
+
+fn gcd(a: i32, b: i32) -> i32 {
+    if b == 0 { a } else { gcd(b, a % b) }
+}
+
 impl World {
     pub(crate) fn new_day(&mut self, defs: &Defs) {
         self.share_labour(defs);
         self.produce(defs);
+        self.build_works(defs);
+        self.drill(defs);
+        self.teach(defs);
+        self.landings();
         self.rain(defs);
         self.live(defs);
         self.risks(defs);
         self.mood(defs);
         self.migrate(defs);
-        self.call_ships(defs);
+        self.call_merchants(defs);
         if self.day().is_multiple_of(DAYS_PER_MONTH) {
             self.new_month(defs);
         }
         if self.day().is_multiple_of(DAYS_PER_YEAR) {
-            self.city.traded = [0; Good::N];
+            self.city.routes.iter_mut().for_each(|r| r.traded = [0; Good::N]);
             self.city.last_year = std::mem::take(&mut self.city.this_year);
             self.event(None, EventKind::NewYear);
         }
@@ -27,7 +38,15 @@ impl World {
     }
 
     fn share_labour(&mut self, defs: &Defs) {
-        let workforce = self.city.people * defs.rules.workforce / 100;
+        // The great families live from their ships and land.
+        let nobles: i32 = self
+            .buildings
+            .iter()
+            .filter(|(_, b)| defs.b(b.def).elite)
+            .filter_map(|(_, b)| b.house.as_ref())
+            .map(|h| h.people)
+            .sum();
+        let workforce = (self.city.people - nobles) * defs.rules.workforce / 100;
         let mut left = workforce;
         self.city.jobs = 0;
         for sector in self.city.priorities.clone() {
@@ -37,15 +56,15 @@ impl World {
                 .filter(|(_, b)| defs.b(b.def).sector == Some(sector) && b.linked && b.burning == 0)
                 .map(|(i, _)| i)
                 .collect();
-            let need: i32 = ids.iter().map(|i| defs.b(self.buildings.get(*i).unwrap().def).workers).sum();
+            let need: i32 = ids.iter().map(|i| self.posts(defs, self.buildings.get(*i).unwrap())).sum();
             self.city.jobs += need;
             // Whole buildings in slot order would starve the newest, so share evenly.
             let grant = need.min(left);
             left -= grant;
             let (mut given, mut seen) = (0, 0);
             for id in ids {
+                seen += self.posts(defs, self.buildings.get(id).unwrap());
                 let b = self.buildings.get_mut(id).unwrap();
-                seen += defs.b(b.def).workers;
                 let upto = grant * seen / need.max(1);
                 b.workers = upto - given;
                 given = upto;
@@ -66,31 +85,58 @@ impl World {
         for id in self.buildings.ids() {
             let b = self.buildings.get_mut(id).unwrap();
             let d = defs.b(b.def);
-            let Kind::Producer { input, output: (g, yearly), harvest, boat } = &d.kind else { continue };
+            if let Kind::Mint { input: (g, yearly), pays } = d.kind {
+                b.progress = (b.progress + yearly * b.workers).min(4 * LOAD * work_per_unit(d));
+                let lot = LOAD / 4;
+                while b.progress >= lot * work_per_unit(d) && b.stock[g.i()] >= lot {
+                    b.progress -= lot * work_per_unit(d);
+                    b.stock[g.i()] -= lot;
+                    let at = b.at;
+                    self.city.used[g.i()] += lot;
+                    self.city.money += pays / 4;
+                    self.city.book(|l| l.mint += pays / 4);
+                    self.events.push(Event {
+                        tick: self.tick,
+                        at: Some(at),
+                        kind: EventKind::Minted { money: pays / 4 },
+                    });
+                }
+                continue;
+            }
+            let Kind::Producer { inputs, output: (g, yearly), harvest, .. } = &d.kind else { continue };
             let unit = work_per_unit(d);
-            if let Some((i, used_yearly)) = input {
+            if !inputs.is_empty() {
                 // No raw material, or a full yard: the workshop waits.
-                if b.stock[i.i()] <= 0 || b.stock[g.i()] >= 300 {
+                if inputs.iter().any(|(i, _)| b.stock[i.i()] <= 0) || b.stock[g.i()] >= 300 {
                     continue;
                 }
                 b.progress += yearly * b.workers;
-                let n = (b.progress / unit).min(b.stock[i.i()] * yearly / used_yearly);
-                let used = (n * used_yearly + yearly - 1) / yearly;
-                b.progress = (b.progress - n * unit).min(unit);
-                b.stock[i.i()] -= used;
+                // Work in the smallest lot that uses whole units of everything.
+                let lot = yearly / inputs.iter().fold(*yearly, |a, (_, n)| gcd(a, *n));
+                let most = inputs.iter().map(|(i, used)| b.stock[i.i()] * yearly / used).min().unwrap_or(0);
+                let n = (b.progress / unit).min(most) / lot * lot;
+                b.progress = (b.progress - n * unit).min(unit * lot);
+                for (i, yearly_use) in inputs {
+                    let used = n * yearly_use / yearly;
+                    b.stock[i.i()] -= used;
+                    self.city.used[i.i()] += used;
+                }
                 b.stock[g.i()] += n;
-                self.city.used[i.i()] += used;
                 self.city.made[g.i()] += n;
                 continue;
             }
             if b.workers * 4 < d.workers || (harvest.is_none() && b.stock[g.i()] >= 400) {
                 continue;
             }
-            // A boat brings home at most what its hold can carry.
-            let cap = if *boat { 300 * unit } else { yearly * unit };
+            // A boat brings home at most what its hold can carry, and a woodcutter a trunk.
+            let cap = match (d.gathers(), d.site) {
+                (true, Site::Trees) => LOAD * unit,
+                (true, _) => 3 * LOAD * unit,
+                _ => yearly * unit,
+            };
             b.progress = (b.progress + yearly * b.workers).min(cap);
             let ripe = harvest.is_some_and(|m| month_start && m == month);
-            if ripe || (harvest.is_none() && !boat) {
+            if ripe || (harvest.is_none() && !d.gathers()) {
                 let n = b.progress / unit;
                 b.progress -= n * unit;
                 b.stock[g.i()] += n;
@@ -99,6 +145,41 @@ impl World {
                     let at = b.at;
                     self.event(Some(at), EventKind::Harvest { good: *g, units: n });
                 }
+            }
+        }
+    }
+
+    /// Schools send performers to the place that needs them most.
+    fn teach(&mut self, defs: &Defs) {
+        self.city.peak = self.city.peak.max(self.city.people);
+        for (_, b) in self.buildings.iter_mut() {
+            b.troupe = b.troupe.saturating_sub(1);
+        }
+        for id in self.buildings.ids() {
+            let b = self.buildings.get_mut(id).unwrap();
+            let d = defs.b(b.def);
+            let Kind::School { service: taught, walker } = d.kind else { continue };
+            let (full, Some(door)) = (SCHOOLING * d.workers, b.door) else { continue };
+            b.progress = (b.progress + b.workers).min(full);
+            if b.progress < full {
+                continue;
+            }
+            let way = self.map.road_flood(door);
+            let coming = |at: Id| self.walkers.iter().any(|(_, w)| w.job == Job::Perform { at });
+            let venue = self
+                .buildings
+                .iter()
+                .filter(|(_, v)| {
+                    let k = &defs.b(v.def).kind;
+                    matches!(k, Kind::Service { service, trained: true, .. } if *service == taught)
+                })
+                .filter(|(i, v)| v.troupe < TROUPE_DAYS && !coming(*i))
+                .filter(|(_, v)| v.door.is_some_and(|p| way.dist(&self.map, p).is_some()))
+                .min_by_key(|(i, v)| (v.troupe, *i))
+                .map(|v| v.0);
+            if let Some(at) = venue {
+                self.buildings.get_mut(id).unwrap().progress = 0;
+                self.spawn(walker, Some(id), door, Job::Perform { at });
             }
         }
     }
@@ -148,6 +229,9 @@ impl World {
                 out.push(Need::Visit(*s));
             }
         }
+        if h.culture() < t.culture {
+            out.push(Need::Culture { have: h.culture() as u8, want: t.culture as u8 });
+        }
         if self.house_desire(b) < t.desirability {
             out.push(Need::Beauty);
         }
@@ -160,6 +244,8 @@ impl World {
     /// Eat, drink, forget, and move up or down in the world.
     fn live(&mut self, defs: &Defs) {
         let r = &defs.rules;
+        // A great temple is everybody's shrine.
+        let blessing = self.boons(defs).any(|b| matches!(b, Boon::Worship(_)));
         for id in self.buildings.ids() {
             let b = self.buildings.get(id).unwrap();
             if b.house.as_ref().is_none_or(|h| h.people == 0) || b.burning > 0 {
@@ -171,7 +257,7 @@ impl World {
             for s in &mut h.services {
                 *s = s.saturating_sub(1);
             }
-            if shrine {
+            if shrine || blessing {
                 h.services[Service::Faith.i()] = r.service_days;
             }
             // Food comes from the fullest jar, so variety lasts as long as it can.
@@ -204,9 +290,11 @@ impl World {
             }
             // Evolution, with patience in both directions.
             let b = self.buildings.get(id).unwrap();
-            let tier = b.house.as_ref().unwrap().tier as usize;
-            let up = tier + 1 < defs.tiers.len() && self.meets(defs, b, tier + 1);
-            let down = tier > 0 && !self.meets(defs, b, tier);
+            let tier = b.house.as_ref().unwrap().tier;
+            let up = defs.next_tier(tier).is_some_and(|t| self.meets(defs, b, t as usize));
+            let base = tier == defs.first_tier(defs.b(b.def));
+            // Reed shelters ask for nothing, but a great family will not live in want.
+            let down = (!base || defs.b(b.def).elite) && !self.meets(defs, b, tier as usize);
             let h = self.buildings.get_mut(id).unwrap().house.as_mut().unwrap();
             h.good_days = if up { h.good_days + 1 } else { 0 };
             h.bad_days = if down { h.bad_days + 1 } else { 0 };
@@ -217,6 +305,11 @@ impl World {
                 self.event(Some(at), EventKind::Upgraded { tier });
             } else if h.bad_days >= r.decline_days {
                 h.bad_days = 0;
+                if base {
+                    let all = h.people;
+                    self.move_out(defs, id, all, false);
+                    continue;
+                }
                 h.tier -= 1;
                 let too_many = h.people - defs.tiers[h.tier as usize].people;
                 let tier = h.tier + 1;
@@ -232,17 +325,18 @@ impl World {
     /// for a home elsewhere in the city; the angry simply go.
     fn move_out(&mut self, defs: &Defs, id: Id, n: i32, seek_home: bool) {
         let b = self.buildings.get_mut(id).unwrap();
-        let at = b.at;
+        let (at, size) = (b.at, b.size);
         let h = b.house.as_mut().unwrap();
         let mut n = n.min(h.people);
         h.people -= n;
         self.city.people -= n;
         self.city.left += n;
         self.event(Some(at), EventKind::Left { people: n });
-        let start = (1..4).flat_map(|r| ring(at, 2, r)).find(|p| self.map.is_open(*p));
+        let start = (1..4).flat_map(|r| ring(at, size, r)).find(|p| self.map.is_open(*p));
         if let (true, Some(start)) = (seek_home, start) {
             for (house, room) in self.vacancies(defs).into_iter().take(3) {
-                if n == 0 || house == id {
+                let grand = |i: Id| self.buildings.get(i).is_some_and(|b| defs.b(b.def).elite);
+                if n == 0 || house == id || grand(house) {
                     continue;
                 }
                 let people = n.min(room);
@@ -252,7 +346,7 @@ impl World {
             }
         }
         if n > 0 {
-            self.spawn_emigrants(at, n);
+            self.spawn_emigrants(at, size);
         }
     }
 
@@ -274,13 +368,14 @@ impl World {
 
     fn risks(&mut self, defs: &Defs) {
         let dry = !self.date().is_rainy();
+        let health = if self.blessed(God::Eshmun) { 1 } else { 2 };
         for id in self.buildings.ids() {
             let roll = self.rng.below(5) as i32;
             let city_mood = self.city.mood;
             let jobless = self.jobless_percent();
             let b = self.buildings.get_mut(id).unwrap();
             let d = defs.b(b.def);
-            let at = b.at;
+            let (at, size) = (b.at, b.size);
             if b.burning > 0 {
                 b.burning -= 1;
                 if b.burning == 0 {
@@ -298,7 +393,7 @@ impl World {
                     continue;
                 }
                 fire = defs.tiers[h.tier as usize].fire;
-                damage += h.tier as i32 / 2;
+                damage += (h.tier as i32 / 2).min(3);
             }
             if fire > 0 {
                 b.fire += fire + dry as i32 + roll / 2;
@@ -323,7 +418,7 @@ impl World {
             // city restrains its neighbours. Crowding without a healer brings fever.
             h.crime += ((-h.mood / 8).max(0) + ((jobless - 12) / 6).max(0)).min((60 - city_mood).max(0) / 5);
             if h.services[Service::Healer.i()] == 0 && h.people >= 20 {
-                h.sickness += 2 + roll / 4;
+                h.sickness += health + roll / 4;
             }
             let (crime, sick, people) = (h.crime, h.sickness, h.people);
             if crime >= RISK_FULL {
@@ -333,7 +428,7 @@ impl World {
                 self.city.this_year.theft += money;
                 self.city.all_time.theft += money;
                 self.event(Some(at), EventKind::Theft { money });
-                if let Some(p) = (1..4).flat_map(|r| ring(at, 2, r)).find(|p| self.map.is_open(*p)) {
+                if let Some(p) = (1..4).flat_map(|r| ring(at, size, r)).find(|p| self.map.is_open(*p)) {
                     self.spawn(WalkerKind::Thief, None, p, Job::Leave);
                 }
             }
@@ -389,24 +484,40 @@ impl World {
             let idle = self.jobless_percent();
             if idle > 10 { -(idle - 10).min(40) } else { (10 - idle) / 2 }
         };
+        let feast = (self.tick < c.feast_until) as i32 * 10;
+        common[MoodCause::Feast.i()] = feast + self.blessed(God::Astarte) as i32 * 6;
+        common[MoodCause::War.i()] = if c.fighting { -15 } else { 0 };
         let people = c.people.max(1);
-        let standard =
-            self.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).map(|h| h.tier as i32 * h.people).sum::<i32>()
-                / people;
+        // The great houses are another world; neighbours compare with each other.
+        let ordinary = |b: &Building| !defs.b(b.def).elite;
+        let standard = self
+            .buildings
+            .iter()
+            .filter(|(_, b)| ordinary(b))
+            .filter_map(|(_, b)| b.house.as_ref())
+            .map(|h| h.tier as i32 * h.people)
+            .sum::<i32>()
+            / people;
         let mut total = [0; MoodCause::N];
         let mut sum = 0;
-        for (_, b) in self.buildings.iter_mut() {
+        let air: Vec<(i32, i32)> =
+            self.buildings.iter().map(|(_, b)| (self.house_desire(b), self.house_stench(b))).collect();
+        for ((_, b), (desire, stench)) in self.buildings.iter_mut().zip(air) {
+            let grand = defs.b(b.def).elite;
             let Some(h) = b.house.as_mut().filter(|h| h.people > 0) else { continue };
             let mut c = common;
+            // Gardens cheer a street. Kilns, forges and pigsties of industry do not.
+            c[MoodCause::Beauty.i()] = (desire + stench).clamp(-16, 24) / 2;
+            c[MoodCause::Stench.i()] = -stench.min(20);
             let foods = Good::ALL.iter().filter(|g| g.is_food() && h.stock[g.i()] > 0).count();
             // Shelters and huts live off the land. Mudbrick homes expect a bazaar.
             c[MoodCause::Hunger.i()] = if h.tier >= 2 && h.hungry { -50 } else { 0 };
             c[MoodCause::Food.i()] = foods.saturating_sub(1).min(2) as i32 * 7;
             c[MoodCause::Faith.i()] =
-                (h.services[Service::Faith.i()] > 0) as i32 * 6 + (h.services[Service::Music.i()] > 0) as i32 * 6;
-            c[MoodCause::Housing.i()] = (h.tier as i32 - 3).max(0) * 4;
+                (h.services[Service::Faith.i()] > 0) as i32 * 6 + (h.culture() as i32 * 6).min(12);
+            c[MoodCause::Housing.i()] = ((h.tier as i32 - 3).max(0) * 4).min(16);
             // Hardship shared is borne; hardship beside comfort is resented.
-            c[MoodCause::Envy.i()] = -((standard - h.tier as i32 - 1).max(0) * 12);
+            c[MoodCause::Envy.i()] = if grand { 0 } else { -((standard - h.tier as i32 - 1).max(0) * 12) };
             let goal = c.iter().sum::<i32>().clamp(-100, 100);
             let gap = goal - h.mood;
             h.mood += gap.signum() * (1 + gap.abs() / 50);
@@ -445,7 +556,11 @@ impl World {
             }
         }
         // Between eight families a month and, in a large city, many more.
-        let flow = (50 + self.city.people / 8) * self.attraction() / 100;
+        let charm = if self.blessed(God::Astarte) { 125 } else { 100 };
+        let flow = (50 + self.city.people / 8) * self.attraction() / 100 * charm / 100;
+        if self.city.fighting {
+            return;
+        }
         let day = (self.day() % 100) as i32;
         let groups = flow * (day + 1) / 100 - flow * day / 100;
         let extra = (self.attraction() > 0) as i32;
@@ -457,30 +572,13 @@ impl World {
         }
     }
 
-    fn call_ships(&mut self, defs: &Defs) {
-        // Ships sail from April to October and call every second month or so.
-        if self.date().is_rainy() || !self.day().is_multiple_of(24) {
-            return;
-        }
-        for id in self.buildings.ids() {
-            let b = self.buildings.get(id).unwrap();
-            if defs.b(b.def).kind == Kind::Dock
-                && b.roamer.is_none()
-                && self.staffed(defs, b)
-                && self.berth(id).is_some()
-            {
-                let entry = self.map.sea_entry;
-                let w = self.spawn(WalkerKind::Merchantman, Some(id), entry, Job::ShipIn);
-                self.buildings.get_mut(id).unwrap().roamer = Some(w);
-            }
-        }
-    }
-
     /// Winters are numbered by the year in which they end.
     pub fn rainfall(&self) -> i32 {
         let d = self.date();
         let winter = d.year + (d.month >= 6) as u32;
         self.scenario.rain.iter().find(|r| r.0 == winter).map_or(100, |r| r.1)
+            * if self.blessed(God::Baal) { 120 } else { 100 }
+            / 100
     }
 
     fn requests(&mut self) {
@@ -509,6 +607,8 @@ impl World {
 
     fn new_month(&mut self, defs: &Defs) {
         self.requests();
+        self.watch_borders();
+        self.please_gods(defs);
         let c = &mut self.city;
         c.wage_part += c.employed * c.wage * 10 / 12;
         let wages = c.wage_part / 100;
@@ -529,10 +629,13 @@ impl World {
         let rate = self.city.tax_rate;
         let mut dry = vec![];
         let mut hungry = 0;
-        for (_, b) in self.buildings.iter_mut() {
+        let rule: i32 = 100 + self.boons(defs).map(|b| if let Boon::Rule(n) = b { n } else { 0 }).sum::<i32>();
+        // People pay more gladly where it is pleasant to live.
+        let desire: Vec<i32> = self.buildings.iter().map(|(_, b)| self.house_desire(b).clamp(-20, 20)).collect();
+        for ((_, b), desire) in self.buildings.iter_mut().zip(desire) {
             if let Some(h) = &mut b.house {
                 let t = &defs.tiers[h.tier as usize];
-                let due = t.tax * rate * 100 / 120 * h.people / t.people;
+                let due = t.tax * rate * 100 / 120 * h.people / t.people * (100 + desire) / 100 * rule / 100;
                 // Households can owe at most a year.
                 h.tax_due = (h.tax_due + due).min(due * 12);
                 hungry += h.hungry as i32;

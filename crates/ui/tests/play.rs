@@ -200,8 +200,8 @@ fn saving_loading_and_leaving() {
 #[test]
 fn a_damaged_save_is_reported() {
     let mut g = game();
-    g.host.write("Bad.shofet", b"nonsense").unwrap();
-    g.load("Bad.shofet");
+    g.host.write("Bad.sufet", b"nonsense").unwrap();
+    g.load("Bad.sufet");
     assert!(g.note.is_some() && g.world.is_none());
     begin(&mut g, "byblos");
     let mut bytes = save::pack(world(&g), true);
@@ -271,7 +271,7 @@ fn options_are_kept() {
 }
 #[test]
 fn the_folder_host_keeps_files() {
-    let dir = std::env::temp_dir().join(format!("shofet-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("sufet-test-{}", std::process::id()));
     let mut h = Folder(dir.clone());
     assert!(h.list().is_empty() && h.read("a").is_none());
     h.write("a", b"1").unwrap();
