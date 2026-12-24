@@ -82,7 +82,7 @@ pub struct Meta {
     pub places: [Option<Pos>; 3],
 }
 
-const MAGIC: &[u8; 8] = b"SUFET\x00\x00\x04";
+const MAGIC: &[u8; 8] = b"SUFET\x00\x00\x05";
 
 pub fn pack(w: &World, campaign: bool, places: [Option<Pos>; 3]) -> Vec<u8> {
     let meta = Meta {

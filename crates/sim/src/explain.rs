@@ -78,7 +78,10 @@ pub enum Reason {
     NoCompany,
     /// A place of performance without anybody to perform.
     NoPerformers,
+    /// No trade route is open.
     Closed,
+    /// The governor has shut this workplace.
+    Shut,
     Working,
 }
 
@@ -91,6 +94,7 @@ impl Reason {
                 | Reason::FinestHouse
                 | Reason::Wants { .. }
                 | Reason::SeaClosed
+                | Reason::Shut
                 | Reason::Building { .. }
                 | Reason::MonumentDone
                 | Reason::NeedsMaterial { .. }
@@ -114,6 +118,7 @@ impl Reason {
             Reason::NoFarLanding => "It needs a second landing with a road across the water.",
             Reason::NoCompany => "No company has been raised. See the army page.",
             Reason::NoPerformers => "Nobody to perform here. A school must train and send them.",
+            Reason::Shut => "Closed by your order. Nobody works here until you open it again.",
             Reason::Closed => "No route is open. See the world map on the trade page.",
             Reason::Working => "All is well here.",
             Reason::ShortOfWorkers { have, need } => return t!("Short of workers: {have} of {need}.", have, need),
@@ -215,6 +220,10 @@ impl World {
                 Some(percent) if percent > 35 => vec![Reason::Unguarded { percent }],
                 _ => vec![Reason::MonumentDone],
             };
+        }
+        if b.closed {
+            out.push(Reason::Shut);
+            return out;
         }
         if d.workers > 0 {
             if b.door.is_none() {

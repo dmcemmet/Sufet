@@ -6,10 +6,11 @@ const TOMB_DAYS: i32 = 144;
 const RENOWN: i32 = 10;
 
 impl World {
-    /// Posts a building offers now. A finished monument needs no builders.
+    /// Posts a building offers now. A finished monument needs no builders, and
+    /// a closed workplace nobody.
     pub fn posts(&self, defs: &Defs, b: &Building) -> i32 {
         let d = defs.b(b.def);
-        if self.finished(defs, b) { 0 } else { d.workers }
+        if b.closed || self.finished(defs, b) { 0 } else { d.workers }
     }
     pub fn finished(&self, defs: &Defs, b: &Building) -> bool {
         matches!(&defs.b(b.def).kind, Kind::Monument { stages, .. } if b.stage as usize >= stages.len())

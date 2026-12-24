@@ -3,7 +3,9 @@ use serde_json::{Value, json};
 use sim::*;
 use std::io::Write;
 
+pub mod coverage;
 mod eyes;
+pub mod inspect;
 pub mod steward;
 pub mod textmap;
 
@@ -18,6 +20,8 @@ pub struct Session {
     /// Check invariants every day. On by default; turn off to measure speed.
     pub check: bool,
     pub last_events: Vec<Event>,
+    /// Everything that this session has made use of.
+    pub coverage: coverage::Coverage,
     /// The full game, for pictures and clicks. Made when first needed, because
     /// loading the art takes a moment.
     pub game: Option<ui::Game>,
@@ -42,11 +46,15 @@ impl Session {
     }
     /// A free city on a new map. `land` is a name from `Land`, in any case.
     pub fn free(land: &str, size: usize, seed: u64) -> Result<Session, String> {
+        Session::endowed(land, size, seed, 6000)
+    }
+    /// The same with a purse of one's own choice.
+    pub fn endowed(land: &str, size: usize, seed: u64, money: i32) -> Result<Session, String> {
         use data::mapgen::{Land, Plan};
         let find = |l: &Land| format!("{l:?}").eq_ignore_ascii_case(land);
         let land = Land::ALL.into_iter().find(find).ok_or_else(|| format!("no land '{land}'"))?;
         let defs = data::defs()?;
-        let world = data::free(&defs, Plan { land, size, seed: seed as u32 }, 6000, true)?;
+        let world = data::free(&defs, Plan { land, size, seed: seed as u32 }, money, true)?;
         Ok(Session::of(defs, world, seed))
     }
     fn of(defs: Defs, world: World, seed: u64) -> Session {
@@ -60,6 +68,7 @@ impl Session {
             commands: vec![],
             check: true,
             last_events: vec![],
+            coverage: Default::default(),
             game: None,
         }
     }
@@ -85,6 +94,9 @@ impl Session {
         for _ in 0..ticks {
             self.world.step(&self.defs);
             self.drain();
+            if self.world.tick.is_multiple_of(TICKS_PER_DAY) {
+                self.coverage.look(&self.world, &self.defs);
+            }
             if self.check && self.world.tick.is_multiple_of(TICKS_PER_DAY) {
                 let broken = self.world.broken_invariants(&self.defs);
                 if !broken.is_empty() {
@@ -100,6 +112,7 @@ impl Session {
 
     fn drain(&mut self) {
         for e in std::mem::take(&mut self.world.events) {
+            self.coverage.event(&e.kind);
             if let Some(t) = &mut self.trace {
                 let _ = writeln!(t, "{}", serde_json::to_string(&e).unwrap());
             }
@@ -123,6 +136,7 @@ impl Session {
 
     pub fn command(&mut self, c: Command) -> Result<(), Rejected> {
         self.world.apply(&self.defs, &c)?;
+        self.coverage.order(&c);
         self.commands.push((self.world.tick, c));
         self.drain();
         Ok(())

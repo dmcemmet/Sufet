@@ -28,7 +28,8 @@ each to play, with final-style art from the start.
 
 1. Let people play it, and watch them. Nothing about feel or difficulty has been
    judged by a person yet, nor has the music been judged by ear.
-2. Tune by what they say. The computer player proves only that missions can be won.
+2. Tune by what they say. The computer player proves that missions can be won and that every
+   building works, not that it is fun.
 3. Have a Polish speaker read the Polish, and a historian the history.
 4. Save migration, before the first public version.
 5. Storms, pirates and sieges, so that the sea is a danger as well as a road.

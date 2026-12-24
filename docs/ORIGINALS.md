@@ -126,6 +126,7 @@ are ours.
 | Difficulty and a score | All three | Four levels, and the best score kept for each mission |
 | Avenues | *Zeus* | Lined with trees, lamps and sphinxes |
 | Map bookmarks | *Caesar III* | `F2` to `F4` |
+| Closing one workplace | *Zeus* and *Pharaoh* stop whole industries | From the panel of each building |
 | Earthquakes | *Caesar III* | They crack buildings; masons decide which fall |
 
 Left out on purpose: monsters and angry gods, a salary for the governor, ratings

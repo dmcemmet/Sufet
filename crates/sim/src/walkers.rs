@@ -19,6 +19,8 @@ const PORTERS: usize = 3;
 pub const TROUPE_DAYS: u16 = 96;
 /// How far woodcutters go for a tree.
 const WOODS: i32 = 9;
+/// Ticks before a crew that found nothing within reach looks again: four days.
+const LOOK_AGAIN: u16 = 160;
 /// How far out the water boats row.
 const SPRING: u16 = 6;
 /// Units in one storehouse bay.
@@ -390,7 +392,7 @@ impl World {
                     | Job::GoGather { .. }
                     | Job::BringHome
             );
-        match self.map.flood(w.tile, diagonal, |p| self.passable(w, p)).path(&self.map, goal) {
+        match self.map.route(w.tile, goal, diagonal, |p| self.passable(w, p)) {
             Some(p) => {
                 w.path = p;
                 true
@@ -733,7 +735,7 @@ impl World {
 
     pub(crate) fn staffed(&self, defs: &Defs, b: &Building) -> bool {
         let need = self.posts(defs, b);
-        b.burning == 0 && b.door.is_some() && b.workers * 4 >= need && (need == 0 || b.workers > 0)
+        !b.closed && b.burning == 0 && b.door.is_some() && b.workers * 4 >= need && (need == 0 || b.workers > 0)
     }
 
     /// Send out new patrols, couriers, boats and firefighters.
@@ -908,6 +910,8 @@ impl World {
                     let b = self.buildings.get_mut(id).unwrap();
                     b.roamer = Some(w);
                     b.patrols += 1;
+                } else {
+                    self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
                 }
             }
             Kind::Cistern { boats: 1.., .. } if b.rest == 0 && b.roamer.is_none() => {
@@ -920,6 +924,8 @@ impl World {
                 if let Some((_, to)) = spring {
                     let w = self.spawn(WalkerKind::WaterBoat, Some(id), berth, Job::GoGather { to });
                     self.buildings.get_mut(id).unwrap().roamer = Some(w);
+                } else {
+                    self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
                 }
             }
             Kind::Producer { .. } if d.gathers() && b.rest == 0 && b.roamer.is_none() => {
@@ -937,6 +943,8 @@ impl World {
                     let b = self.buildings.get_mut(id).unwrap();
                     b.roamer = Some(w);
                     b.patrols += 1;
+                } else {
+                    self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
                 }
             }
             _ => {}

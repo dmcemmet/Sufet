@@ -46,6 +46,11 @@ pub enum Command {
         good: Good,
         order: Order,
     },
+    /// Shut a workplace, or open it again. Its workers look for other posts.
+    Close {
+        at: Pos,
+        closed: bool,
+    },
     /// Shekels a year for ten workers.
     Wage {
         rate: i32,
@@ -567,6 +572,15 @@ impl World {
                 self.buildings.get_mut(id).ok_or(Rejected::NothingThere)?.orders[good.i()] = *order;
                 Ok(())
             }
+            Command::Close { at, closed } => {
+                let id = self.map.building_at(*at).ok_or(Rejected::NothingThere)?;
+                let b = self.buildings.get(id).ok_or(Rejected::NothingThere)?;
+                if defs.b(b.def).workers == 0 || self.finished(defs, b) {
+                    return Err(Rejected::NothingThere);
+                }
+                self.buildings.get_mut(id).unwrap().closed = *closed;
+                Ok(())
+            }
             Command::Wage { rate } => {
                 if !(0..=120).contains(rate) {
                     return Err(Rejected::BadValue);
@@ -680,6 +694,7 @@ impl World {
             rest: 20 + jitter as u16 / 4,
             roamer: None,
             relief: None,
+            closed: false,
             courier: None,
             patrols: 0,
             memory: Default::default(),

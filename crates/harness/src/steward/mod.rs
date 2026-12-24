@@ -5,10 +5,35 @@ use crate::{Failure, Session};
 use sim::*;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+mod ambition;
+
+/// What kind of player this is.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum Manner {
+    /// Does what the goals ask, and takes no risks.
+    #[default]
+    Careful,
+    /// Wants everything: every building, god, venture and war.
+    Thorough,
+    /// Taxes hard and forgets the watch, the masons and the raiders.
+    Careless,
+}
+
 /// Tiles between parallel streets: two rows of houses fit between them.
 const BLOCK: i16 = 5;
 const WIDE: i16 = 19;
 const ROWS: i16 = 4;
+/// Rows of blocks for a player who wants a great city.
+const MANY_ROWS: i16 = 6;
+
+impl Manner {
+    pub fn named(name: &str) -> Result<Manner, String> {
+        [Manner::Careful, Manner::Thorough, Manner::Careless]
+            .into_iter()
+            .find(|m| format!("{m:?}").eq_ignore_ascii_case(name))
+            .ok_or_else(|| format!("no manner '{name}'"))
+    }
+}
 
 pub struct Steward {
     /// Top left corner of the street plan.
@@ -19,8 +44,11 @@ pub struct Steward {
     homes: BTreeSet<Pos>,
     /// Rows of blocks opened so far, in the order chosen.
     rows: Vec<i16>,
+    /// Rows that the plan has room for.
+    most: i16,
     /// The day each kind was last built.
     last: BTreeMap<String, u64>,
+    pub manner: Manner,
 }
 
 struct Look {
@@ -32,6 +60,10 @@ struct Look {
 
 impl Steward {
     pub fn new(s: &Session) -> Steward {
+        Steward::with(s, Manner::Careful)
+    }
+    pub fn with(s: &Session, manner: Manner) -> Steward {
+        let most = if manner == Manner::Thorough { MANY_ROWS } else { ROWS };
         let m = &s.world.map;
         let reach = m.flood(m.land_entry, false, |p| m.is_open(p));
         let ok = |p: Pos| m.inside(p) && !m.is_road(p) && reach.dist(m, p).is_some();
@@ -40,19 +72,21 @@ impl Steward {
             .filter(|p| ok(*p) && ring(*p, 1, 1).iter().any(|q| m.is_sailable(*q)))
             .collect();
         let mut best = (i32::MIN, pos(0, 0));
-        for y in 1..m.h - ROWS * BLOCK - 1 {
+        for y in 1..m.h - most * BLOCK - 1 {
             for x in 1..m.w - WIDE - 1 {
                 let (mut good, mut damp) = (0, 0);
-                for p in rect(x, y, WIDE, ROWS * BLOCK + 1) {
+                for p in rect(x, y, WIDE, most * BLOCK + 1) {
                     good += ok(p) as i32;
                 }
                 // House rows that a well could serve.
                 let wet = |p: Pos| area(m, p, 1, 3).any(|q| m.groundwater[m.i(q)] && ok(q));
-                if good * 100 >= WIDE as i32 * (ROWS * BLOCK + 1) as i32 * 70 {
-                    damp = rect(0, 0, 5, 5).filter(|i| wet(pos(x + 1 + i.x * 4, y + 2 + i.y * 4))).count() as i32;
+                if good * 100 >= WIDE as i32 * (most * BLOCK + 1) as i32 * 70 {
+                    damp = rect(0, 0, 5, most * BLOCK / 4)
+                        .filter(|i| wet(pos(x + 1 + i.x * 4, y + 2 + i.y * 4)))
+                        .count() as i32;
                 }
-                let share = good * 100 / (WIDE as i32 * (ROWS * BLOCK + 1) as i32);
-                let mid = pos(x + WIDE / 2, y + ROWS * BLOCK / 2);
+                let share = good * 100 / (WIDE as i32 * (most * BLOCK + 1) as i32);
+                let mid = pos(x + WIDE / 2, y + most * BLOCK / 2);
                 let shore = beach.iter().step_by(3).map(|p| p.dist(mid)).min().unwrap_or(99);
                 // Near the water, but with room on the shore for the quays.
                 let score = share * 3 - (shore - 16).abs() * 2 + damp * 5;
@@ -63,25 +97,30 @@ impl Steward {
         }
         let site = best.1;
         let mut streets = BTreeSet::new();
-        for r in 0..=ROWS {
+        for r in 0..=most {
             streets.extend((0..WIDE).map(|i| pos(site.x + i, site.y + r * BLOCK)));
         }
         for c in [0, WIDE / 2, WIDE - 1] {
-            streets.extend((0..=ROWS * BLOCK).map(|i| pos(site.x + c, site.y + i)));
+            streets.extend((0..=most * BLOCK).map(|i| pos(site.x + c, site.y + i)));
         }
-        let homes = rect(site.x, site.y, WIDE, ROWS * BLOCK + 1).filter(|p| !streets.contains(p)).collect();
-        Steward { site, streets, homes, rows: vec![], last: BTreeMap::new() }
+        let homes = rect(site.x, site.y, WIDE, most * BLOCK + 1).filter(|p| !streets.contains(p)).collect();
+        Steward { site, streets, homes, rows: vec![], last: BTreeMap::new(), most, manner }
     }
 
     fn middle(&self) -> Pos {
-        pos(self.site.x + WIDE / 2, self.site.y + BLOCK * ROWS / 2)
+        pos(self.site.x + WIDE / 2, self.site.y + BLOCK * self.most / 2)
     }
 
     /// Play until the goals are met or the time is up. True if they were met.
     pub fn play(&mut self, s: &mut Session, years: u64) -> Result<bool, Failure> {
         for _ in 0..years * DAYS_PER_YEAR / 8 {
             self.think(s);
-            s.run(8 * TICKS_PER_DAY)?;
+            for _ in 0..8 {
+                if self.manner == Manner::Thorough {
+                    self.guard(s);
+                }
+                s.run(TICKS_PER_DAY)?;
+            }
             if s.world.city.won {
                 return Ok(true);
             }
@@ -108,8 +147,13 @@ impl Steward {
         }
         self.repair_streets(s);
         self.govern(s);
-        self.defend(s);
+        if self.manner != Manner::Careless {
+            self.defend(s);
+        }
         let look = self.look(s);
+        if self.manner == Manner::Thorough {
+            self.manage(s);
+        }
         // Keep something back for wages and mishaps.
         let purse = s.world.city.money;
         if purse < 150 {
@@ -121,8 +165,12 @@ impl Steward {
         if purse > 400 {
             let _ = self.grow(s, &look) || self.trade(s) || self.realm(s) || self.wants(s, &look);
         }
-        if purse > 900 {
+        // Gardens come after workshops for a player with great plans.
+        if purse > if self.manner == Manner::Thorough { 4000 } else { 900 } {
             self.adorn(s, &look);
+        }
+        if self.manner == Manner::Thorough {
+            self.aspire(s, &look);
         }
     }
 
@@ -158,7 +206,9 @@ impl Steward {
                 .count()
         };
         let next = |r: &i16| self.rows.is_empty() || self.rows.iter().any(|o| (o - r).abs() == 1);
-        let Some(r) = (0..ROWS).filter(|r| !self.rows.contains(r) && next(r)).max_by_key(free) else { return false };
+        let Some(r) = (0..self.most).filter(|r| !self.rows.contains(r) && next(r)).max_by_key(free) else {
+            return false;
+        };
         self.rows.push(r);
         self.repair_streets(s);
         true
@@ -219,6 +269,9 @@ impl Steward {
             return false;
         }
         let d = s.defs.buildings[s.defs.find(kind).unwrap()].clone();
+        if self.manner == Manner::Thorough && !self.hands(s, &d) {
+            return false;
+        }
         let (dist, back) = self.distances(s);
         let m = &s.world.map;
         // Small things that need no road may stand among the houses.
@@ -227,6 +280,9 @@ impl Steward {
         let mut best: Option<(i32, Pos, Option<Pos>)> = None;
         for i in 0..m.terrain.len() {
             let at = m.at(i);
+            if d.elite && footprint(at, d.size).filter(|p| m.inside(*p)).all(|p| s.world.desire[m.i(p)] < 6) {
+                continue;
+            }
             if s.world.can_place(&d, at).is_err() || footprint(at, d.size).any(|p| self.streets.contains(&p)) {
                 continue;
             }
@@ -278,6 +334,9 @@ impl Steward {
     // What the city needs, most pressing first
 
     fn safety(&mut self, s: &mut Session, _: &Look) -> bool {
+        if self.manner == Manner::Careless {
+            return false;
+        }
         for (kind, of) in [("watchpost", true), ("mason", false)] {
             if self.count(s, "house") >= 6 && self.count(s, kind) == 0 {
                 return self.build(s, kind, self.middle(), 0);
@@ -288,6 +347,8 @@ impl Steward {
             if let Some((level, at)) = worst
                 && level > 550
                 && self.waited(s, kind, 40)
+                // Some places no patrol reaches, however many there are.
+                && self.count(s, kind) <= s.world.buildings.iter().count() as i32 / 16
                 && self.build(s, kind, at, 0)
             {
                 return true;
@@ -374,6 +435,7 @@ impl Steward {
     fn grow(&mut self, s: &mut Session, l: &Look) -> bool {
         let c = &s.world.city;
         let want = s.world.scenario.goals.iter().find(|g| g.metric == "people").map_or(800, |g| g.want as i32);
+        let want = if self.manner == Manner::Thorough { want.max(1500) } else { want };
         // Work without hands calls for people beyond the goal.
         let short = c.jobs > c.workforce;
         if l.empty >= 3 || c.mood < 0 || (l.jobless > 18 && c.people > 150) || (c.people > want * 5 / 4 && !short) {
@@ -439,6 +501,10 @@ impl Steward {
             .map_or(self.middle(), |b| b.1.at);
         let n = |k: &str| self.count(s, k);
         let (pits, potters, groves, presses) = (n("clay_pit"), n("potter"), n("olive_grove"), n("oil_press"));
+        // More kilns than the markets abroad can empty are no use.
+        if self.manner == Manner::Thorough && potters + presses >= 4 + people / 140 {
+            return false;
+        }
         let oil = s.world.scenario.goals.iter().any(|g| g.metric.contains("oil")) || people > 300;
         let pick = if n("storehouse") * 6 < potters + presses + groves + pits {
             "storehouse"
@@ -545,7 +611,7 @@ impl Steward {
     /// Pay overlords and raiders while there is silver, for a town of traders has
     /// no soldiers. Send gifts where a trading partner grows cold, and what
     /// nations ask for if it can be spared.
-    fn defend(&self, s: &mut Session) {
+    fn defend(&mut self, s: &mut Session) {
         for i in 0..s.defs.partners.len() {
             let (k, nation) = (s.world.relation(i).clone(), s.defs.partners[i].id.clone());
             if k.owed > 0 && s.world.city.money > k.owed + 200 {
@@ -553,7 +619,7 @@ impl Steward {
                 continue;
             }
             // Rivals are won over where they would otherwise come with an army.
-            let angry = s.world.scenario.lively && k.stance == Stance::Rival;
+            let angry = self.manner == Manner::Careful && s.world.scenario.lively && k.stance == Stance::Rival;
             let cold = s.world.city.routes[i].open && k.regard < 25;
             if s.world.knows(&s.defs, i) && (angry || cold) && k.gifts < 3 && s.world.city.money > 2500 {
                 self.give(s, Command::Gift { nation });
@@ -561,6 +627,9 @@ impl Steward {
         }
         for i in (0..s.world.city.threats.len()).rev() {
             let t = s.world.city.threats[i];
+            if self.manner == Manner::Thorough && self.answer(s, i) {
+                continue;
+            }
             let price = s.world.scenario.raids[t.raid as usize].ransom;
             if price > 0 && s.world.city.money > price + 300 {
                 self.give(s, Command::Ransom { threat: i });
@@ -658,6 +727,7 @@ impl Steward {
         } else {
             10
         };
+        let rate = if self.manner == Manner::Careless { 20 } else { rate };
         if c.tax_rate != rate {
             self.give(s, Command::Tax { rate });
         }
@@ -670,7 +740,12 @@ impl Steward {
         if s.world.city.priorities.iter().position(|p| *p == Sector::Trade).is_some_and(|n| n > 2) {
             self.give(s, Command::Priority { sector: Sector::Trade, rank: 2 });
         }
-        for good in [Good::Pottery, Good::Oil, Good::Cedar] {
+        // The thorough player keeps a market of its own.
+        let wares: &[Good] = match self.manner {
+            Manner::Thorough => &[],
+            _ => &[Good::Pottery, Good::Oil, Good::Cedar],
+        };
+        for good in wares.iter().copied() {
             // Keep back what has been asked for, or soon will be.
             let year = s.world.date().year;
             let asked: i32 = s

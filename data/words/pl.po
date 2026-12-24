@@ -2021,6 +2021,10 @@ msgid "Nobody to perform here. A school must train and send them."
 msgstr "Nie ma kto tu występować. Szkoła musi kogoś wykształcić i przysłać."
 
 #: crates/sim/src/explain.rs
+msgid "Closed by your order. Nobody works here until you open it again."
+msgstr "Zamknięte na twój rozkaz. Nikt tu nie pracuje, dopóki nie otworzysz."
+
+#: crates/sim/src/explain.rs
 msgid "No route is open. See the world map on the trade page."
 msgstr "Żaden szlak nie jest otwarty. Zajrzyj na mapę świata."
 
@@ -3235,6 +3239,22 @@ msgstr "Spiżarnia jest pusta."
 #: crates/ui/src/info.rs
 msgid "In the larder: {list}."
 msgstr "W spiżarni: {list}."
+
+#: crates/ui/src/info.rs
+msgid "Open again"
+msgstr "Otwórz"
+
+#: crates/ui/src/info.rs
+msgid "Let people work here"
+msgstr "Pozwól ludziom tu pracować"
+
+#: crates/ui/src/info.rs
+msgid "Close down"
+msgstr "Zamknij"
+
+#: crates/ui/src/info.rs
+msgid "Stop the work and free its workers for other posts"
+msgstr "Wstrzymaj pracę i zwolnij ludzi do innych zajęć"
 
 #: crates/ui/src/info.rs
 msgid "Stages"

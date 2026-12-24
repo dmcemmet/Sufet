@@ -152,7 +152,8 @@ households pack and go. Unhappy houses also breed thieves.
 - **Silver**: a mint turns eight loads of ore into 1,120 shekels. Before about
   450 BCE a shekel is a weight of silver and not a coin, and the game says so.
 - **Tax** comes only from houses that a clerk from a counting house passes.
-- **Wages** are the largest cost. An idle workshop still pays its people.
+- **Wages** are the largest cost. An idle workshop still pays its people. Click it
+  and choose *Close down* to free them; *Open again* brings them back.
 - You may borrow up to 3,000 shekels. A year of owing more ends your office.
 
 ## Metals and timber

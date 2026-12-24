@@ -121,3 +121,28 @@ fn a_demand_takes_goods_pays_and_pleases() {
     assert!(w.city.favour > favour && w.city.asked.is_empty());
     assert!(w.broken_invariants(&d).is_empty());
 }
+#[test]
+fn a_closed_workplace_frees_its_workers_and_opens_again() {
+    let (d, mut w) = plain();
+    build(&d, &mut w, "house", 5, 5);
+    let house = Command::Close { at: pos(5, 5), closed: true };
+    assert_eq!(refuse(&d, &mut w, house), Rejected::NothingThere, "a home is no workplace");
+    assert_eq!(refuse(&d, &mut w, Command::Close { at: pos(9, 9), closed: true }), Rejected::NothingThere);
+    let (d, mut w) = plain();
+    town(&d, &mut w);
+    let at = pos(20, 8);
+    let id = build(&d, &mut w, "goat_fold", at.x, at.y);
+    days(&d, &mut w, 20);
+    let (jobs, posts) = (w.city.jobs, d.b(w.buildings.get(id).unwrap().def).workers);
+    assert!(w.buildings.get(id).unwrap().workers > 0);
+    w.apply(&d, &Command::Close { at, closed: true }).unwrap();
+    days(&d, &mut w, 2);
+    assert_eq!((w.buildings.get(id).unwrap().workers, w.city.jobs), (0, jobs - posts));
+    assert_eq!(w.explain(&d, id), vec![Reason::Shut]);
+    let done = w.buildings.get(id).unwrap().progress;
+    days(&d, &mut w, 20);
+    assert_eq!(w.buildings.get(id).unwrap().progress, done, "nothing is made behind closed doors");
+    w.apply(&d, &Command::Close { at, closed: false }).unwrap();
+    days(&d, &mut w, 2);
+    assert_eq!(w.city.jobs, jobs);
+}

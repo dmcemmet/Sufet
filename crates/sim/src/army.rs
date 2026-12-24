@@ -415,6 +415,8 @@ impl World {
                 match b {
                     Some((t, b)) if dist_to_rect(w.tile, b.at, b.size) <= 1 => Some(self.sack(defs, w, t, sacked)),
                     Some(_) if !w.path.is_empty() => None,
+                    // On the way to a gate, which is no building.
+                    None if target.is_none() && !w.path.is_empty() => None,
                     _ => Some(self.seek_plunder(defs, w, sacked)),
                 }
             }

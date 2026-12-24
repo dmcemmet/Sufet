@@ -11,6 +11,7 @@ needs no display, graphics card or sound device.
 | `run` | Plays a script, then optionally runs on |
 | `serve` | Reads JSON lines on stdin and answers each on stdout |
 | `steward` | Lets the computer player try to win |
+| `inspect` | Says what ails a saved city |
 | `check` | Validates the data files and maps |
 
 ```sh
@@ -120,10 +121,40 @@ sufet-headless steward --land island --size 128 --seed 5 --years 6
 ```
 
 It prints a line a year. `--script` writes its orders as a script which leads to
-exactly the same city. It also
-sends gifts and pays tribute, but starts no wars, sends no voyages and enters no
-games; those are covered by tests of their own. It proves that a mission can be
-won, not that it is fun.
+exactly the same city. It proves that a mission can be won, not that it is fun.
+It exists only here: in the game, other cities act on the world map and never
+build.
+
+`--manner` chooses the player:
+
+| Manner | Plays | For |
+|---|---|---|
+| `careful` | Does what the goals ask. Starts no wars, sends no voyages, enters no games | Proving that missions can be won |
+| `thorough` | Tries every building and order, each for the reason a person would have, and goes on after winning | Finding what does not work |
+| `careless` | Taxes hard, and forgets the watch, the masons and the raiders | Fires, ruins, plunder and people leaving |
+
+`--money` sets the purse of a free city, `--level` the difficulty.
+
+### What was used
+
+    sufet-headless steward --land coast --seed 5 --manner thorough --years 30 --coverage
+
+`--coverage` ends with a report: which kinds of building did their work (a
+kiln that fired, a tower that shot), and which orders, events and walkers were
+seen. What no city uses, nobody has tried. `crates/harness/tests/everything.rs`
+plays four lands at once and demands that every kind is built, that nearly all
+of them are of use, and that nearly every order and event turns up.
+
+It has already found: no way to close a workplace, raiders who stood for ever
+before a gate instead of breaking it, and woodcutters without trees who searched
+the whole map twice a day.
+
+### What ails a city
+
+    sufet-headless inspect out/city.world
+
+counts the houses by kind, what they go without, what is in store, and what
+stops each kind of workplace.
 
 ## Invariants
 

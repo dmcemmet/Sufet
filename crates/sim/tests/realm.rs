@@ -449,3 +449,30 @@ fn walls_hold_raiders_until_they_are_breached() {
     }
     assert_eq!(first, Some(EventKind::Breach), "nobody got in before the wall was broken");
 }
+/// Cliffs on both sides leave only the gate, which raiders must walk to.
+#[test]
+fn raiders_walk_to_a_gate_and_break_it() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 6);
+    for y in 0..40 {
+        let at = pos(28, y);
+        if w.map.is_road(at) {
+            w.apply(&d, &Command::Gatepost { at }).unwrap();
+        } else {
+            let i = w.map.i(at);
+            w.map.terrain[i] = Terrain::Rock;
+        }
+    }
+    raid(&mut w, 6, 0);
+    // Nobody fights fires here, so the raiders come before the first one.
+    w.scenario.raids[0].month = 7;
+    let mut seen = vec![];
+    for _ in 0..16 * 14 {
+        days(&d, &mut w, 1);
+        seen.extend(w.events.drain(..).map(|e| e.kind));
+    }
+    let breach = seen.iter().position(|e| *e == EventKind::Breach).expect("the gate falls");
+    let sacked = seen.iter().position(|e| matches!(e, EventKind::Sacked { .. })).expect("then they plunder");
+    assert!(breach < sacked);
+    assert!(seen.contains(&EventKind::RaidOver));
+}

@@ -72,6 +72,10 @@ fn random_orders_never_break_the_city() {
                         sector: Sector::ALL[g.below(Sector::N as u32) as usize],
                         rank: g.below(10) as usize,
                     },
+                    13 if n % 3 == 0 => Command::Close {
+                        at: w.buildings.iter().nth(n as usize % 7).map_or(a, |x| x.1.at),
+                        closed: n % 2 == 0,
+                    },
                     13 => {
                         let at = w.buildings.iter().next().map_or(a, |x| x.1.at);
                         Command::Order {

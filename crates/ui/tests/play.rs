@@ -194,6 +194,23 @@ fn a_route_is_opened_and_goods_put_up_for_sale() {
     press(&mut g, &sell);
     assert!(world(&g).city.trade.contains(&Trade::Export));
 }
+/// A workplace is closed and opened from its own panel, and says so.
+#[test]
+fn a_workplace_is_closed_and_opened_again() {
+    let mut g = game();
+    let mut w = data::start(&g.defs, "sandbox", 1).unwrap();
+    let d = g.defs.buildings.iter().find(|d| d.id == "potter").unwrap().clone();
+    let at = (0..w.map.terrain.len()).map(|i| w.map.at(i)).find(|p| w.can_place(&d, *p).is_ok()).unwrap();
+    w.apply(&g.defs, &Command::Build { kind: "potter".into(), at }).unwrap();
+    g.enter(w);
+    g.selected = world(&g).map.building_at(at);
+    g.draw();
+    let closed = |g: &Game| world(g).buildings.iter().find(|(_, b)| b.at == at).unwrap().1.closed;
+    for want in [true, false] {
+        press(&mut g, "info:shut");
+        assert_eq!(closed(&g), want);
+    }
+}
 /// Every nation in every mood, with the page of dealings open: gifts are sent,
 /// armies march, and an invader can be bowed to.
 #[test]

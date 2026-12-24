@@ -51,6 +51,8 @@ enum Task {
     },
     /// Check the data files and maps.
     Check,
+    /// Say what ails a saved city.
+    Inspect { file: String },
     /// Let the computer player try to win, and print a line for each year.
     Steward {
         #[command(flatten)]
@@ -60,8 +62,19 @@ enum Task {
         land: Option<String>,
         #[arg(long, default_value_t = 96)]
         size: usize,
+        /// Silver at the start of a free city.
+        #[arg(long, default_value_t = 6000)]
+        money: i32,
         #[arg(long, default_value_t = 12)]
         years: u64,
+        /// What kind of player: careful, thorough (uses everything) or careless.
+        #[arg(long, default_value = "careful")]
+        manner: String,
+        #[arg(long)]
+        level: Option<String>,
+        /// Go on after the goals are met, and say at the end what was used.
+        #[arg(long)]
+        coverage: bool,
         /// Write the orders given as a script that `run` can replay.
         #[arg(long)]
         script: Option<String>,
@@ -138,13 +151,21 @@ fn main() {
                 }
             }
         }
-        Task::Steward { start, land, size, years, script, save } => {
+        Task::Steward { start, land, size, money, years, manner, level, coverage, script, save } => {
             let mut s = input(match &land {
-                Some(l) => Session::free(l, size, start.seed),
+                Some(l) => Session::endowed(l, size, start.seed, money),
                 None => Session::new(&start.scenario, start.seed),
             });
-            let mut bot = steward::Steward::new(&s);
+            let manner = input(steward::Manner::named(&manner));
+            if let Some(l) = level {
+                let level = sim::Level::ALL.iter().copied().find(|x| x.label().eq_ignore_ascii_case(&l));
+                let level = input(level.ok_or(format!("no level '{l}'")));
+                s.command(sim::Command::Level { level }).expect("any level will do");
+            }
+            let mut bot = steward::Steward::with(&s, manner);
             println!("town at {:?}", bot.site);
+            let mut before = s.coverage.events.clone();
+            let mut wants = s.coverage.wants.clone();
             for y in 1..=years {
                 let r = bot.play(&mut s, 1);
                 let c = &s.world.city;
@@ -158,15 +179,59 @@ fn main() {
                     s.world.jobless_percent(),
                     goals.join(", ")
                 );
+                if coverage {
+                    // What happened this year, but for daily business.
+                    const DULL: [&str; 9] = [
+                        "NewMonth",
+                        "NewYear",
+                        "TaxPaid",
+                        "ShipArrived",
+                        "ShipLeft",
+                        "Placed",
+                        "Imported",
+                        "Exported",
+                        "Settled",
+                    ];
+                    let now = s.coverage.events.clone();
+                    let news = now.iter().filter(|e| !DULL.contains(e.0));
+                    let news = news.map(|(k, n)| (k, n - before.get(k).unwrap_or(&0))).filter(|e| e.1 > 0);
+                    let news: Vec<String> = news.map(|(k, n)| format!("{k} {n}")).collect();
+                    println!("    {}", news.join(", "));
+                    before = now;
+                    let now = s.coverage.wants.clone();
+                    let w = now.iter().map(|(k, n)| (n - wants.get(k).unwrap_or(&0), k)).filter(|e| e.0 > 50);
+                    let w: Vec<String> = w.map(|(n, k)| format!("{k} {n}")).collect();
+                    println!("    house-days without: {}", w.join(", "));
+                    wants = now;
+                    let l = &c.last_year;
+                    println!(
+                        "    jobs {}/{}, taxes {} exports {} mint {} | imports {} wages {} building {} army {} interest {}",
+                        c.jobs,
+                        c.workforce,
+                        l.taxes,
+                        l.exports,
+                        l.mint,
+                        l.imports,
+                        l.wages,
+                        l.building,
+                        l.army,
+                        l.interest
+                    );
+                }
                 match r {
                     Ok(false) if s.world.city.over => break,
                     Ok(false) => {}
                     Ok(true) => {
                         println!("won");
-                        break;
+                        if !coverage {
+                            break;
+                        }
                     }
                     Err(f) => fail(f),
                 }
+            }
+            if coverage {
+                print!("{}", s.coverage.report(&s.defs));
             }
             if let Some(p) = script {
                 input(std::fs::write(&p, s.script()).map_err(|e| format!("{p}: {e}")));
@@ -175,6 +240,12 @@ fn main() {
                 input(std::fs::write(&p, s.world.save()).map_err(|e| format!("{p}: {e}")));
             }
             println!("tick {} hash {:016x}", s.world.tick, s.world.hash());
+        }
+        Task::Inspect { file } => {
+            let d = input(data::defs());
+            let bytes = input(std::fs::read(&file).map_err(|e| format!("{file}: {e}")));
+            let w = input(sim::World::load(&d, &bytes).map_err(|e| format!("{file}: {e:?}")));
+            print!("{}", inspect::report(&w, &d));
         }
         Task::Check => {
             let d = input(data::defs());

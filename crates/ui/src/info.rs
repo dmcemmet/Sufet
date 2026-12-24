@@ -94,6 +94,8 @@ impl Game {
             if goods.is_empty() { Good::ALL.iter().copied().filter(|g| b.stock[g.i()] > 0).collect() } else { vec![] };
         let about = pen.p.wrap(Style::Small, wide, &d.text).len() as i32 * Style::Small.line();
         let posts = w.posts(&self.defs, b);
+        // Workers are asked for here, unless the governor has closed the place.
+        let work = posts > 0 || b.closed;
         let link = match d.kind {
             Kind::Dock => Some(("Trade…", Page::Trade, "info:trade", "Choose what to buy and sell")),
             Kind::Shipyard { war: true, .. } => {
@@ -120,7 +122,7 @@ impl Game {
         let h = 72
             + lines * Style::Body.line()
             + if house.is_some() { 158 } else { about + 12 }
-            + (posts > 0) as i32 * 26
+            + work as i32 * 30
             + goods.len() as i32 * 24
             + held.len() as i32 * 22
             + water * 26
@@ -187,10 +189,17 @@ impl Game {
             }
             return;
         }
-        if posts > 0 {
+        if work {
             let c = if b.workers >= posts { GREEN } else { RED };
-            pen.row(x, y, 160, "Workers", &t!("{have} of {all}", have = b.workers, all = posts), c);
-            y += 26;
+            pen.row(x, y + 3, 160, "Workers", &t!("{have} of {all}", have = b.workers, all = posts), c);
+            let (name, tip) = if b.closed {
+                ("Open again", "Let people work here")
+            } else {
+                ("Close down", "Stop the work and free its workers for other posts")
+            };
+            let act = Act::Do(Command::Close { at: b.at, closed: !b.closed });
+            pen.button(rect(x + 188, y, 160, 26), name, act, "info:shut", tip, b.closed, true);
+            y += 30;
         }
         if let Some((have, all)) = works {
             pen.p.text(Style::Body, x, y, INK, "Stages");

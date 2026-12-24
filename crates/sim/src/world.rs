@@ -85,6 +85,8 @@ pub struct Building {
     pub incoming: Goods,
     pub promised: Goods,
     pub orders: [Order; Good::N],
+    /// Shut by the governor: it has no posts and does no work.
+    pub closed: bool,
     /// Work done, in worker-days, times the yearly output.
     pub progress: i32,
     /// Jars, for a cistern.

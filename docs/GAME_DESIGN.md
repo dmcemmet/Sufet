@@ -322,7 +322,8 @@ announced by an omen in autumn.
 
 One city-wide labour pool. A building can hire if a road of at most 40 tiles
 links it to an inhabited house. The player ranks sectors by priority. Output
-scales with staffing; below 25% the building stops.
+scales with staffing; below 25% the building stops. A workplace can be closed by
+order: its people take other posts and its wages stop.
 
 Unemployment above 12% lowers mood; labour shortage is shown per sector.
 

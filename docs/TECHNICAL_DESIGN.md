@@ -212,7 +212,7 @@ Run everything with `cargo test --release --workspace`.
 | `scene`, `raster` | Every building, tier and sign has a picture; picking a tile; wrapping; clipping; the same picture twice |
 | `gpu` | A town drawn by both renderers, compared. Skipped without an adapter |
 | `ui` | A mission played with the mouse; every control pressed; layouts at three sizes; every screen in both languages; saving, loading, deleting; the campaign can be finished |
-| `harness` | The computer player wins every mission and lives well on every land; its orders replay to the same hash; a scripted town keeps its hash |
+| `harness` | The computer player wins every mission and lives well on every land; its orders replay to the same hash; a scripted town keeps its hash; four cities between them use every building |
 | `words` | Nothing untranslated or left over; values and plurals match |
 | `synth`, `audio` | Loops have no seam, nothing clips; every file decodes |
 

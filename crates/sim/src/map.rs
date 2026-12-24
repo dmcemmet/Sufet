@@ -173,6 +173,15 @@ impl TileMap {
     }
     /// Breadth-first distances from `start`. Neighbour order is fixed, so paths are too.
     pub fn flood(&self, start: Pos, diagonal: bool, pass: impl Fn(Pos) -> bool) -> Flood {
+        self.spread(start, None, diagonal, pass)
+    }
+    /// The way to one goal, last step first. The same way that `flood` finds, but
+    /// it stops as soon as it is there.
+    pub fn route(&self, start: Pos, goal: Pos, diagonal: bool, pass: impl Fn(Pos) -> bool) -> Option<Vec<Pos>> {
+        self.spread(start, Some(goal), diagonal, pass).path(self, goal)
+    }
+    fn spread(&self, start: Pos, goal: Option<Pos>, diagonal: bool, pass: impl Fn(Pos) -> bool) -> Flood {
+        let goal = goal.filter(|g| self.inside(*g)).map(|g| self.i(g));
         let mut from = vec![u32::MAX; self.terrain.len()];
         let mut dist = vec![u16::MAX; self.terrain.len()];
         let mut q = VecDeque::new();
@@ -181,6 +190,9 @@ impl TileMap {
             q.push_back(start);
         }
         while let Some(p) = q.pop_front() {
+            if goal.is_some_and(|g| dist[g] != u16::MAX) {
+                break;
+            }
             let d = dist[self.i(p)];
             let mut visit = |n: Pos, me: &Self| {
                 if me.inside(n) && dist[me.i(n)] == u16::MAX && pass(n) {
