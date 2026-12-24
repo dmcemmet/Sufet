@@ -2,6 +2,7 @@
 use crate::*;
 use scene::*;
 use sim::*;
+use words::{t, tr};
 
 impl Game {
     pub(crate) fn draw_info(&self, pen: &mut Pen, w: &World) {
@@ -29,12 +30,12 @@ impl Game {
         let from = x
             .home
             .and_then(|h| w.buildings.get(h))
-            .map(|b| format!(", from the {}", self.defs.b(b.def).name.to_lowercase()));
-        pen.p.text(Style::Bold, tx, y, FADED, &format!("{}{}", x.kind.label(), from.unwrap_or_default()));
+            .map(|b| t!("{who}, from the {house:low}", who = x.kind.label(), house = self.defs.b(b.def).name));
+        pen.p.text(Style::Bold, tx, y, FADED, from.as_deref().unwrap_or(x.kind.label()));
         y += 26;
-        y += pen.p.paragraph(Style::Body, tx, y, wide, INK, &format!("“{}”", w.walker_line(&self.defs, x)));
+        y += pen.p.paragraph(Style::Body, tx, y, wide, INK, &t!("“{line}”", line = w.walker_line(&self.defs, x)));
         if let Some((g, n)) = x.cargo {
-            pen.p.text(Style::Bold, tx, y + 6, INK, &format!("Carrying {n} {}", g.label().to_lowercase()));
+            pen.p.text(Style::Bold, tx, y + 6, INK, &t!("Carrying {n} {good:low}", n, good = g.label()));
         } else if let Some(k) = x.company.and_then(|c| w.company(c)) {
             let ready = !k.broken;
             pen.button(
@@ -56,7 +57,7 @@ impl Game {
                 true,
             );
         } else if x.kind.is_roamer() {
-            pen.p.text(Style::Small, tx, y + 6, FADED, &format!("Houses served on this round: {}", x.served));
+            pen.p.text(Style::Small, tx, y + 6, FADED, &t!("Houses served on this round: {n}", n = x.served));
         }
     }
 
@@ -132,7 +133,7 @@ impl Game {
         y += 6;
         if let Some(h) = house {
             let t = &self.defs.tiers[h.tier as usize];
-            pen.row(x, y, 160, "People", &format!("{} of {}", h.people, t.people), INK);
+            pen.row(x, y, 160, "People", &t!("{have} of {all}", have = h.people, all = t.people), INK);
             let c = if h.mood >= 0 { GREEN } else { RED };
             pen.row(x + 188, y, 160, "Mood", &format!("{:+}", h.mood), c);
             y += 22;
@@ -150,12 +151,12 @@ impl Game {
             let larder: Vec<String> = Good::ALL
                 .iter()
                 .filter(|g| h.stock[g.i()] > 0)
-                .map(|g| format!("{} {}", h.stock[g.i()], g.label().to_lowercase()))
+                .map(|g| format!("{} {}", h.stock[g.i()], tr(g.label()).to_lowercase()))
                 .collect();
             let larder = if larder.is_empty() {
                 "Nothing in the larder.".into()
             } else {
-                format!("In the larder: {}.", larder.join(", "))
+                t!("In the larder: {list}.", list = larder.join(", "))
             };
             y += pen.p.paragraph(Style::Small, x, y, wide, FADED, &larder) + 4;
             let well = w.has_well(b);
@@ -181,7 +182,7 @@ impl Game {
         }
         if posts > 0 {
             let c = if b.workers >= posts { GREEN } else { RED };
-            pen.row(x, y, 160, "Workers", &format!("{} of {posts}", b.workers), c);
+            pen.row(x, y, 160, "Workers", &t!("{have} of {all}", have = b.workers, all = posts), c);
             y += 26;
         }
         if let Some((have, all)) = works {

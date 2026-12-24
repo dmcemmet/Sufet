@@ -1,6 +1,7 @@
 //! "Why?" One set of reasons for the panel, the advisors, the walkers and tests.
 use crate::*;
 use serde::{Deserialize, Serialize};
+use words::{t, tr};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -90,57 +91,74 @@ impl Reason {
         )
     }
     pub fn text(&self) -> String {
-        let need = |n: &Need| match n {
-            Need::Water => "water: a well nearby, or water carriers".to_string(),
-            Need::SweetWater => "sweet water from a fountain house".into(),
-            Need::Food => "food from a bazaar seller".into(),
-            Need::MoreFood => "a second kind of food".into(),
-            Need::Ware(g) => format!("{} from a bazaar seller", g.label().to_lowercase()),
-            Need::Visit(Service::Faith) => "a shrine nearby, or a visiting priestess".into(),
-            Need::Culture { have, want } => {
-                let kinds = if *want == 1 { "one kind" } else { "more kinds" };
-                format!("{kinds} of culture, {have} of {want}: music, letters, games or a banquet hall")
+        let plain = match self {
+            Reason::NoRoad => "No road reaches this place.",
+            Reason::NoWorkersLinked => "Its road does not lead to any inhabited house, so nobody can come to work.",
+            Reason::OnFire => "It is on fire!",
+            Reason::NobodyHome => "Empty. Settlers will come while the city's mood is fair.",
+            Reason::FinestHouse => "The finest house this city can support.",
+            Reason::NoCisternInReach => "No cistern is within reach.",
+            Reason::CisternEmpty => "The cistern is empty. Rain falls from November to March.",
+            Reason::NothingToSell => "The stalls are bare. Is there food in a granary it can reach?",
+            Reason::StoreFull => "It is full.",
+            Reason::NoShoal => "No fishing ground can be reached by boat.",
+            Reason::ExportsNothing => "No goods are marked for trade. See the trade advisor.",
+            Reason::SeaClosed => "Ships stay in port until April.",
+            Reason::MonumentDone => "Finished, and the pride of the city.",
+            Reason::NoCompany => "No company has been raised. See the army page.",
+            Reason::NoPerformers => "Nobody to perform here. A school must train and send them.",
+            Reason::Closed => "No route is open. See the world map on the trade page.",
+            Reason::Working => "All is well here.",
+            Reason::ShortOfWorkers { have, need } => return t!("Short of workers: {have} of {need}.", have, need),
+            Reason::Losing { need, days_left } => {
+                let (need, n) = (need.text(), days_left);
+                return t!("Going without {need}. It will decline in {n} {n|day|days}.", need, n);
             }
-            Need::Visit(Service::Healer) => "a visiting healer".into(),
-            Need::Visit(Service::Sweet) => "sweet water".into(),
-            Need::Visit(s) => format!("a visit: {}", s.label().to_lowercase()),
-            Need::Beauty => "pleasanter surroundings".into(),
-        };
-        match self {
-            Reason::NoRoad => "No road reaches this place.".into(),
-            Reason::NoWorkersLinked => {
-                "Its road does not lead to any inhabited house, so nobody can come to work.".into()
-            }
-            Reason::ShortOfWorkers { have, need } => format!("Short of workers: {have} of {need}."),
-            Reason::OnFire => "It is on fire!".into(),
-            Reason::NobodyHome => "Empty. Settlers will come while the city's mood is fair.".into(),
-            Reason::Losing { need: n, days_left } => {
-                format!("Going without {}. It will decline in {days_left} days.", need(n))
-            }
-            Reason::Wants { need: n, tier } => format!("To become a {}: {}.", tier.to_lowercase(), need(n)),
-            Reason::FinestHouse => "The finest house this city can support.".into(),
-            Reason::NoCisternInReach => "No cistern is within reach.".into(),
-            Reason::CisternEmpty => "The cistern is empty. Rain falls from November to March.".into(),
-            Reason::NoRawMaterial { good } => format!("Waiting for {}.", good.label().to_lowercase()),
+            Reason::Wants { need, tier } => return t!("To become a {tier:low}: {need}.", need = need.text(), tier),
+            Reason::NoRawMaterial { good } => return t!("Waiting for {good:low}.", good = good.label()),
             Reason::NowhereToDeliver { good } => {
-                format!("Nowhere to deliver {}. Build a store, or make room in one.", good.label().to_lowercase())
+                return t!("Nowhere to deliver {good:low}. Build a store, or make room in one.", good = good.label());
             }
-            Reason::NothingToSell => "The stalls are bare. Is there food in a granary it can reach?".into(),
-            Reason::StoreFull => "It is full.".into(),
-            Reason::NoShoal => "No fishing ground can be reached by boat.".into(),
-            Reason::ExportsNothing => "No goods are marked for trade. See the trade advisor.".into(),
-            Reason::SeaClosed => "Ships stay in port until April.".into(),
-            Reason::WaitsForHarvest { month } => format!("The harvest comes in {}.", MONTHS[*month as usize]),
+            Reason::WaitsForHarvest { month } => {
+                return t!("The harvest comes in {month}.", month = MONTHS[*month as usize]);
+            }
             Reason::NeedsMaterial { good, units } => {
-                format!("Waits for {} more measures of {}.", units, good.label().to_lowercase())
+                return t!("Waits for {units} more measures of {good:low}.", units, good = good.label());
             }
-            Reason::Building { text, percent } => format!("{text} {percent}% done."),
-            Reason::MonumentDone => "Finished, and the pride of the city.".into(),
-            Reason::NoCompany => "No company has been raised. See the army page.".into(),
-            Reason::NoPerformers => "Nobody to perform here. A school must train and send them.".into(),
-            Reason::Closed => "No route is open. See the world map on the trade page.".into(),
-            Reason::Working => "All is well here.".into(),
-        }
+            Reason::Building { text, percent } => return t!("{text} {percent}% done.", text, percent),
+        };
+        tr(plain).into_owned()
+    }
+}
+impl Need {
+    pub fn text(&self) -> String {
+        let plain = match self {
+            Need::Water => "water: a well nearby, or water carriers",
+            Need::SweetWater => "sweet water from a fountain house",
+            Need::Food => "food from a bazaar seller",
+            Need::MoreFood => "a second kind of food",
+            Need::Visit(Service::Faith) => "a shrine nearby, or a visiting priestess",
+            Need::Visit(Service::Healer) => "a visiting healer",
+            Need::Visit(Service::Sweet) => "sweet water",
+            Need::Beauty => "pleasanter surroundings",
+            Need::Ware(g) => return t!("{good:low} from a bazaar seller", good = g.label()),
+            Need::Culture { have, want } if *want == 1 => {
+                return t!(
+                    "one kind of culture, {have} of {want}: music, letters, games or a banquet hall",
+                    have,
+                    want
+                );
+            }
+            Need::Culture { have, want } => {
+                return t!(
+                    "more kinds of culture, {have} of {want}: music, letters, games or a banquet hall",
+                    have,
+                    want
+                );
+            }
+            Need::Visit(s) => return t!("a visit: {service:low}", service = s.label()),
+        };
+        tr(plain).into_owned()
     }
 }
 
@@ -284,78 +302,82 @@ impl World {
             ids.iter().filter_map(|i| self.buildings.get(*i)?.house.as_ref()).filter(|h| h.people > 0).collect()
         };
         match w.job {
-            Job::FightFire { .. } => return "Fire! Make way there, bring water!".into(),
-            Job::Settle { .. } => return format!("They say {} has room for honest hands.", self.city.name),
-            Job::GoGather { .. } => return "The shoals are running. Melqart fill our nets!".into(),
-            Job::BringHome => return "A fair catch today. Mind the gulls.".into(),
-            Job::ShipIn | Job::ShipOut | Job::Barter { .. } if w.kind.is_vessel() => {
-                return "Fair winds and full holds, if your storehouse can manage it.".into();
+            Job::FightFire { .. } => return tr("Fire! Make way there, bring water!").into_owned(),
+            Job::Settle { .. } => {
+                return t!("They say {city} has room for honest hands.", city = self.city.name);
             }
-            Job::Raid { .. } => return "Take what shines, burn what does not!".into(),
-            Job::Stand { .. } => return "Shields up. Let them come to us.".into(),
+            Job::GoGather { .. } => return tr("The shoals are running. Melqart fill our nets!").into_owned(),
+            Job::BringHome => return tr("A fair catch today. Mind the gulls.").into_owned(),
+            Job::ShipIn | Job::ShipOut | Job::Barter { .. } if w.kind.is_vessel() => {
+                return tr("Fair winds and full holds, if your storehouse can manage it.").into_owned();
+            }
+            Job::Raid { .. } => return tr("Take what shines, burn what does not!").into_owned(),
+            Job::Stand { .. } => return tr("Shields up. Let them come to us.").into_owned(),
             _ => {}
         }
         if w.kind == WalkerKind::Caravan {
-            return "Forty days of dust, and all for your fine goods.".into();
+            return tr("Forty days of dust, and all for your fine goods.").into_owned();
         }
         if w.kind == WalkerKind::Raider {
-            return "Run! We have enough!".into();
+            return tr("Run! We have enough!").into_owned();
         }
         if w.kind.is_soldier() {
-            return "Back to the barracks, and to supper.".into();
+            return tr("Back to the barracks, and to supper.").into_owned();
         }
         // The nose knows first.
         if self.stench[self.map.i(w.tile)] > 4 {
-            return "Phew! That purple may be fit for kings, but not the smell of it.".into();
+            return tr("Phew! That purple may be fit for kings, but not the smell of it.").into_owned();
         }
         if near.iter().any(|h| h.hungry) {
-            return "People on this street are going hungry, governor.".into();
+            return tr("People on this street are going hungry, governor.").into_owned();
         }
         match w.kind {
-            WalkerKind::Thief => return "Nothing to see here. Good day!".into(),
-            WalkerKind::Homeless => return "Our house went down in the world, and there was no room for us.".into(),
+            WalkerKind::Thief => return tr("Nothing to see here. Good day!").into_owned(),
+            WalkerKind::Homeless => {
+                return tr("Our house went down in the world, and there was no room for us.").into_owned();
+            }
             WalkerKind::Emigrant => {
                 // The worst of the city's troubles, in the leaver's own words.
                 let worst = MoodCause::ALL.iter().min_by_key(|c| self.city.causes[c.i()]).unwrap();
-                return match worst {
+                let why = match worst {
                     MoodCause::Tax => "The taxes here would strip a miser. We are leaving.",
                     MoodCause::Wages => "They pay better elsewhere. We are leaving.",
                     MoodCause::Jobs => "There is no work for me here. We are leaving.",
                     MoodCause::Hunger => "My children are hungry. We are leaving.",
                     MoodCause::Envy => "Palaces for some, reeds for us. We are leaving.",
                     _ => "There is no life for us here. We are leaving.",
-                }
-                .into();
+                };
+                return tr(why).into_owned();
             }
             WalkerKind::Cart | WalkerKind::Porter | WalkerKind::Buyer => {
                 return match w.cargo {
                     Some((g, n)) => {
-                        format!("{n} measures of {}, and my back feels each one.", g.label().to_lowercase())
+                        t!("{n} measures of {good:low}, and my back feels each one.", n, good = g.label())
                     }
-                    None => "Empty-handed for now, but there is always another load.".into(),
+                    None => tr("Empty-handed for now, but there is always another load.").into_owned(),
                 };
             }
             WalkerKind::Watchman if near.iter().any(|h| h.crime > 500) => {
-                return "There are thieves about. Idle hands and sour faces.".into();
+                return tr("There are thieves about. Idle hands and sour faces.").into_owned();
             }
             WalkerKind::Healer if near.iter().any(|h| h.sickness > 500) => {
-                return "Fever is close on this street. I came none too soon.".into();
+                return tr("Fever is close on this street. I came none too soon.").into_owned();
             }
             WalkerKind::Seller if near.iter().any(|h| h.tier >= 3 && h.stock[Good::Pottery.i()] == 0) => {
-                return "They keep asking me for good pottery, and I have none to sell.".into();
+                return tr("They keep asking me for good pottery, and I have none to sell.").into_owned();
             }
             WalkerKind::TaxClerk if self.city.tax_rate > 12 => {
-                return "They pay, but you should hear what they say about you.".into();
+                return tr("They pay, but you should hear what they say about you.").into_owned();
             }
             _ => {}
         }
         if self.jobless_percent() > 20 && self.city.people > 100 {
-            return "Too many of us have no work.".into();
+            return tr("Too many of us have no work.").into_owned();
         }
         if self.city.workforce < self.city.jobs * 8 / 10 {
-            return "More work than hands in this city. We could use new neighbours.".into();
+            return tr("More work than hands in this city. We could use new neighbours.").into_owned();
         }
-        match w.kind {
+        let line = match w.kind {
             WalkerKind::WaterCarrier => "Sweet water! Fresh from the cistern!",
             WalkerKind::Priest => "Astarte keep this house and all within it.",
             WalkerKind::Healer => "Eshmun's hand is on this city. Everyone looks well.",
@@ -369,7 +391,7 @@ impl World {
             WalkerKind::TaxClerk => "A fair rate, fairly weighed.",
             WalkerKind::Seller => "Fish, barley, cheese! Bring your own jar!",
             _ => "A good day to you, governor.",
-        }
-        .into()
+        };
+        tr(line).into_owned()
     }
 }

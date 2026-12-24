@@ -2193,6 +2193,7 @@ dependencies = [
  "image",
  "rayon",
  "sim",
+ "words",
 ]
 
 [[package]]
@@ -2288,6 +2289,7 @@ dependencies = [
  "data",
  "postcard",
  "serde",
+ "words",
  "xxhash-rust",
 ]
 
@@ -2763,6 +2765,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sim",
+ "words",
  "zstd",
 ]
 
@@ -3446,6 +3449,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "words"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "x11-dl"
 version = "2.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3518,6 +3528,7 @@ dependencies = [
  "image",
  "rayon",
  "synth",
+ "words",
 ]
 
 [[package]]

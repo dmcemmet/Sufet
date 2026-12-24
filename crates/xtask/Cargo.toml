@@ -12,3 +12,4 @@ image.workspace = true
 rayon.workspace = true
 data.workspace = true
 synth.workspace = true
+words.workspace = true

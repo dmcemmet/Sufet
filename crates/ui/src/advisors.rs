@@ -2,6 +2,7 @@
 use crate::*;
 use scene::*;
 use sim::*;
+use words::{t, tr};
 
 const HELP: &[(&str, &str)] = &[
     (
@@ -134,13 +135,17 @@ impl Game {
             dy += 20 + pen.p.paragraph(Style::Small, dx, dy + 20, half, INK, &d.text);
             let months = (a.due.saturating_sub(w.tick)).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
             let have = w.stored(&self.defs, d.good);
-            let line = format!(
-                "{} of {} {} · {months} months left{}",
-                have.min(d.loads * LOAD),
-                d.loads * LOAD,
-                d.good.label().to_lowercase(),
-                if d.pay > 0 { format!(" · pays {}", d.pay) } else { String::new() }
+            let (want, good) = (d.loads * LOAD, d.good.label());
+            let mut line = t!(
+                "{have} of {want} {good:low} · {n} {n|month|months} left",
+                have = have.min(want),
+                want,
+                good,
+                n = months
             );
+            if d.pay > 0 {
+                line += &t!(" · pays {pay}", pay = d.pay);
+            }
             pen.p.text(Style::Small, dx, dy + 2, FADED, &line);
             pen.button(
                 rect(dx, dy + 22, 130, 26),
@@ -163,10 +168,8 @@ impl Game {
             let Some(why) = w.explain(&self.defs, id).into_iter().find(Reason::is_problem) else { continue };
             // Counts differ from house to house; the need is what matters.
             let text = match &why {
-                Reason::ShortOfWorkers { .. } => "Short of workers.".into(),
-                Reason::Losing { need, .. } => Reason::Wants { need: *need, tier: String::new() }
-                    .text()
-                    .replace("To become a : ", "Going without "),
+                Reason::ShortOfWorkers { .. } => tr("Short of workers.").into_owned(),
+                Reason::Losing { need, .. } => t!("Going without {need}.", need = need.text()),
                 r => r.text(),
             };
             let name = if b.house.is_some() { "House".to_string() } else { d.name.clone() };
@@ -185,7 +188,7 @@ impl Game {
             if pen.over(line) {
                 pen.p.fill(line, [200, 150, 60, 70]);
             }
-            pen.p.text(Style::Bold, r.x, y, INK, &if n > 1 { format!("{name} × {n}") } else { name });
+            pen.p.text(Style::Bold, r.x, y, INK, &if n > 1 { format!("{} × {n}", tr(&name)) } else { name });
             pen.p.text(Style::Body, r.x + 170, y, RED, &text);
             pen.hit(line, Act::Center(at), "trouble", "Click to look there");
             y += 26;
@@ -195,12 +198,12 @@ impl Game {
     fn page_labour(&self, pen: &mut Pen, w: &World, r: Rect) {
         let c = &w.city;
         let mut y = r.y;
-        let line = format!(
-            "{} people can work. {} posts are open, and {} are filled. {}% have no work.",
-            number(c.workforce as i64),
-            c.jobs,
-            c.employed,
-            w.jobless_percent()
+        let line = t!(
+            "People who can work: {hands}. Posts open: {jobs}, and {filled} are filled. {idle}% have no work.",
+            hands = c.workforce,
+            jobs = c.jobs,
+            filled = c.employed,
+            idle = w.jobless_percent()
         );
         y += pen.p.paragraph(Style::Body, r.x, y, r.w, INK, &line) + 4;
         y += pen.p.paragraph(
@@ -217,7 +220,7 @@ impl Game {
                 have += b.workers;
                 need += w.posts(&self.defs, b);
             }
-            pen.p.text(Style::Bold, r.x, y + 3, INK, &format!("{}. {}", i + 1, s.label()));
+            pen.p.text(Style::Bold, r.x, y + 3, INK, &format!("{}. {}", i + 1, tr(s.label())));
             let short = have < need;
             pen.bar(
                 rect(r.x + 230, y + 7, 200, 14),
@@ -229,7 +232,7 @@ impl Game {
                 r.x + 510,
                 y + 3,
                 if short { RED } else { INK },
-                &format!("{have} of {need}"),
+                &t!("{have} of {all}", have, all = need),
             );
             for (j, (sign, rank, tip)) in
                 [("up", i.wrapping_sub(1), "Staff this sooner"), ("down", i + 1, "Staff this later")]
@@ -253,13 +256,13 @@ impl Game {
         y += 12;
         pen.p.text(Style::Bold, r.x, y + 2, INK, "Wages");
         let set = |d: i32| Act::Do(Command::Wage { rate: c.wage + d });
-        pen.stepper(r.x + 230, y, 200, &format!("{} a year", c.wage), set(-5), set(5), "wage");
+        pen.stepper(r.x + 230, y, 200, &t!("{n} a year", n = c.wage), set(-5), set(5), "wage");
         pen.p.text(
             Style::Small,
             r.x + 450,
             y + 4,
             FADED,
-            &format!("for ten workers. The king pays {}.", self.defs.rules.wage),
+            &t!("for ten workers. The king pays {n}.", n = self.defs.rules.wage),
         );
     }
 
@@ -282,13 +285,7 @@ impl Game {
             let (a, b) = (y(v(px)), y(v((px + 1).min(g.w - 3))));
             pen.p.fill(rect(g.x + 1 + px, a.min(b), 1, (a - b).abs().max(1) + 1), c);
         }
-        pen.p.text_right(
-            Style::Small,
-            r.x + r.w,
-            r.y + 2,
-            FADED,
-            &format!("{} to {}", number(lo as i64), number(hi as i64)),
-        );
+        pen.p.text_right(Style::Small, r.x + r.w, r.y + 2, FADED, &t!("{low} to {high}", low = lo, high = hi));
     }
 
     fn page_people(&self, pen: &mut Pen, w: &World, r: Rect) {
@@ -312,9 +309,9 @@ impl Game {
         );
         let mut y = r.y + 144;
         let draw = match w.attraction() {
-            0 => "The city has a bad name. Nobody new will come.".to_string(),
-            100 => "The city has a good name. Settlers come as fast as there are homes for them.".into(),
-            n => format!("Word of the city is mixed. {n}% of the settlers who might come do."),
+            0 => tr("The city has a bad name. Nobody new will come.").into_owned(),
+            100 => tr("The city has a good name. Settlers come as fast as there are homes for them.").into_owned(),
+            n => t!("Word of the city is mixed. {n}% of the settlers who might come do.", n),
         };
         y += pen.p.paragraph(Style::Body, r.x, y, r.w, INK, &draw) + 10;
         pen.p.text(Style::Head, r.x, y, INK, "Homes");
@@ -385,20 +382,14 @@ impl Game {
             r.x + 350,
             y + 4,
             FADED,
-            &format!("{} shekels wait to be collected.", number(due as i64)),
+            &t!("{n} {n|shekel waits|shekels wait} to be collected.", n = due),
         );
         y += 34;
         pen.p.text(Style::Bold, r.x, y + 2, INK, "Wages");
         let set = |d: i32| Act::Do(Command::Wage { rate: c.wage + d });
         pen.stepper(r.x + 130, y, 200, &c.wage.to_string(), set(-5), set(5), "wage");
         let bill = c.employed * c.wage / 10;
-        pen.p.text(
-            Style::Small,
-            r.x + 350,
-            y + 4,
-            FADED,
-            &format!("{} shekels a year at this rate.", number(bill as i64)),
-        );
+        pen.p.text(Style::Small, r.x + 350, y + 4, FADED, &t!("{n} {n|shekel|shekels} a year at this rate.", n = bill));
         y += 42;
         let h = &c.history;
         let recent: Vec<i32> = h[h.len().saturating_sub(120)..].iter().map(|m| m.money).collect();
@@ -460,9 +451,9 @@ impl Game {
         let months = food * 12 / (eaters * self.defs.rules.food_use).max(1);
         y += 6;
         let line = if eaters == 0 {
-            "Nobody here depends on the bazaar for food yet.".into()
+            tr("Nobody here depends on the bazaar for food yet.").into_owned()
         } else {
-            format!("The granaries hold food for {months} months.")
+            t!("The granaries hold food for {n} {n|month|months}.", n = months)
         };
         pen.p.text(Style::Bold, r.x, y, if eaters > 0 && months < 3 { RED } else { INK }, &line);
         y += 26;
@@ -478,7 +469,7 @@ impl Game {
             let list: Vec<String> = Good::ALL
                 .iter()
                 .filter(|g| b.stock[g.i()] > 0)
-                .map(|g| format!("{} {}", g.label(), b.stock[g.i()]))
+                .map(|g| format!("{} {}", tr(g.label()), b.stock[g.i()]))
                 .collect();
             let text = list.join(", ");
             let lines = pen.p.wrap(Style::Small, r.w - 262, &text);
@@ -497,7 +488,7 @@ impl Game {
         for m in self.messages.iter().rev().take((r.h / 27) as usize) {
             let day = m.tick / TICKS_PER_DAY;
             let year = (w.scenario.year as u64).saturating_sub(day / DAYS_PER_YEAR);
-            let when = format!("{} {year}", MONTHS[(day / DAYS_PER_MONTH % 12) as usize]);
+            let when = format!("{} {year}", tr(MONTHS[(day / DAYS_PER_MONTH % 12) as usize]));
             let line = rect(r.x - 6, y - 3, r.w + 12, 26);
             if m.at.is_some() && pen.over(line) {
                 pen.p.fill(line, [200, 150, 60, 70]);

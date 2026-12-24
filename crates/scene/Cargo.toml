@@ -6,6 +6,7 @@ license.workspace = true
 [lints]
 workspace = true
 [dependencies]
+words.workspace = true
 sim.workspace = true
 image.workspace = true
 rayon.workspace = true

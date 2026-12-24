@@ -136,8 +136,8 @@ pub fn panel(kind: &str, k: f32) -> Picture {
                     "button_down" => (hex(0xB08C4C), -1.0),
                     _ => (hex(0x9E9078), 0.35),
                 };
-                let g = cells(x / k, y / k, 6, 6, 5) - 0.5;
-                let c = add(base, [g * 0.12 + b(5.0) * 0.2 * lift; 3]);
+                let g = cells(x / k, y / k, 4, 40, 5) - 0.5;
+                let c = add(base, [g * 0.07 + b(5.0) * 0.2 * lift; 3]);
                 out(if edge < 1.4 { hex(0x4A2D18) } else { c }, 1.0)
             }
         }

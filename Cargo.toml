@@ -16,6 +16,7 @@ scene = { path = "crates/scene" }
 ui = { path = "crates/ui" }
 raster = { path = "crates/raster" }
 gpu = { path = "crates/gpu" }
+words = { path = "crates/words" }
 synth = { path = "crates/synth" }
 audio = { path = "crates/audio" }
 harness = { path = "crates/harness" }

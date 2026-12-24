@@ -2,6 +2,7 @@
 use crate::*;
 use scene::*;
 use sim::*;
+use words::{t, tr};
 
 impl Game {
     pub(crate) fn minimap_rect(&self) -> Rect {
@@ -183,7 +184,7 @@ impl Game {
         self.draw_minimap(pen, w);
 
         let y = 126;
-        let label = format!("View: {}", self.overlay.label());
+        let label = t!("View: {name}", name = self.overlay.label());
         pen.button(
             rect(x0 + 10, y, 174, 28),
             &label,
@@ -333,9 +334,9 @@ impl Game {
             let d = &self.defs.buildings[self.defs.find(id).unwrap()];
             pen.p.text(Style::Head, x, y, INK, self.called(w, d));
             y += 26;
-            let mut line = format!("{} shekels", d.cost);
+            let mut line = t!("{n} {n|shekel|shekels}", n = d.cost);
             if d.workers > 0 {
-                line += &format!(" · {} workers", d.workers);
+                line += &t!(" · {n} {n|worker|workers}", n = d.workers);
             }
             pen.p.text(Style::Bold, x, y, RED, &line);
             pen.p.paragraph(Style::Small, x, y + 24, wide, INK, &d.text);
@@ -353,7 +354,7 @@ impl Game {
             pen.p.text(Style::Head, x, y, INK, self.overlay.label());
             pen.p.paragraph(Style::Small, x, y + 26, wide, INK, self.overlay.legend());
         } else if let Some((n, l)) = w.lesson(&self.defs) {
-            pen.p.text(Style::Head, x, y, INK, &format!("Step {} of {}", n + 1, w.scenario.lessons.len()));
+            pen.p.text(Style::Head, x, y, INK, &t!("Step {n} of {all}", n = n + 1, all = w.scenario.lessons.len()));
             pen.p.paragraph(Style::Body, x, y + 28, wide, INK, &l.text);
         } else {
             pen.p.text(Style::Head, x, y, INK, if w.city.won { "Goals reached" } else { "Goals" });
@@ -398,13 +399,13 @@ impl Game {
             pen.p.image(&format!("icon/{}", d.id), b.x + 4, b.y + 4, if known { WHITE } else { [120, 110, 100, 130] });
             pen.p.text(Style::Bold, b.x + 54, b.y + 7, if known { INK } else { FADED }, self.called(w, d));
             let under = if !known {
-                "Not known in this city".into()
+                tr("Not known in this city").into_owned()
             } else if d.granted {
-                format!("{} earned", w.honours())
+                t!("{n} earned", n = w.honours())
             } else if d.workers > 0 {
-                format!("{} workers", d.workers)
+                t!("{n} {n|worker|workers}", n = d.workers)
             } else {
-                "No workers".into()
+                tr("No workers").into_owned()
             };
             pen.p.text(Style::Small, b.x + 54, b.y + 27, FADED, &under);
             if known {

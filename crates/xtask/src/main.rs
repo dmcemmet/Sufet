@@ -7,6 +7,9 @@ enum Task {
     Maps,
     /// Render every sprite and pack the atlases in assets/atlas.
     Art,
+    /// Add texts without a translation to data/words/pl.po, and drop those that
+    /// the game no longer shows.
+    Words,
     /// Render the music and effects into assets/audio. Needs ffmpeg to encode
     /// them. Give names to render only some, and --wav to keep plain WAV in out/.
     Audio {
@@ -44,6 +47,13 @@ fn main() {
                 println!("tile {tile}: {} sprites on {} pages", a.index.lines().count(), a.pages.len());
             }
             std::fs::write("assets/atlas/list.rs", list + "]\n").expect("write list");
+        }
+        Task::Words => {
+            let path = "data/words/pl.po";
+            let old = words::po::parse(&std::fs::read_to_string(path).expect("read pl.po")).expect("a sound pl.po");
+            let (text, empty) = words::po::merge(&old, &words::po::sources("."));
+            std::fs::write(path, text).expect("write pl.po");
+            println!("{empty} texts to translate");
         }
         Task::Audio { names, wav } => {
             use rayon::prelude::*;

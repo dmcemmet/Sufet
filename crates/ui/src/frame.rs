@@ -157,7 +157,7 @@ impl Game {
         if let Some((cost, why)) = price {
             let (text, c) = match why {
                 Some(r) => (r.label().to_string(), RED),
-                None => (format!("{cost} shekels"), INK),
+                None => (words::t!("{n} {n|shekel|shekels}", n = cost), INK),
             };
             let w = pen.p.width(Style::Bold, &text) + 16;
             let r = rect((mx + 18).min(sw - SIDE - w), my + 18, w, 26);

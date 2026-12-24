@@ -6,6 +6,7 @@ use scene::*;
 use sim::*;
 use std::collections::BTreeSet;
 use std::sync::Arc;
+use words::{t, tr};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Screen {
@@ -208,26 +209,17 @@ pub const TOP: i32 = 32;
 
 pub fn date_text(w: &World) -> String {
     let d = w.date();
-    format!("{} {} BCE", MONTHS[d.month as usize], w.scenario.year.saturating_sub(d.year))
+    let year = w.scenario.year.saturating_sub(d.year).to_string();
+    t!("{month} {year} BCE", month = MONTHS[d.month as usize], year)
 }
-/// 12345 as "12,345".
-pub fn number(n: i64) -> String {
-    let s = n.abs().to_string();
-    let mut out = String::new();
-    for (i, c) in s.chars().enumerate() {
-        if i > 0 && (s.len() - i).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    if n < 0 { format!("-{out}") } else { out }
-}
+pub use words::number;
 
 impl Game {
     pub fn new(assets: Arc<Assets>, host: Box<dyn Host>) -> Result<Game, String> {
         let defs = data::defs()?;
         let backdrop = data::demo_town(&defs);
-        let profile = host.read(PROFILE).and_then(|b| postcard::from_bytes(&b).ok()).unwrap_or_default();
+        let profile = host.read(PROFILE).and_then(|b| Profile::read(&b)).unwrap_or_default();
+        words::speak(profile.settings.language);
         Ok(Game {
             scenarios: data::scenarios()?,
             defs,
@@ -358,50 +350,65 @@ impl Game {
         let events = std::mem::take(&mut w.events);
         for e in events {
             use EventKind::*;
-            let name =
-                |k: &str| self.defs.find(k).map_or("building".into(), |i| self.defs.buildings[i].name.to_lowercase());
+            let name = |k: &str| self.defs.find(k).map_or("Building", |i| &*self.defs.buildings[i].name);
             let (text, bad, cue) = match &e.kind {
-                Fire { kind } => (format!("Fire! A {} is burning.", name(kind)), true, Cue::Fire),
-                BurnedDown => ("A building has burned to the ground.".into(), true, Cue::Crash),
-                Collapsed { kind } => {
-                    (format!("A {} has collapsed. A mason might have saved it.", name(kind)), true, Cue::Crash)
+                Fire { kind } => (t!("Fire! A {what:low} is burning.", what = name(kind)), true, Cue::Fire),
+                BurnedDown => (tr("A building has burned to the ground.").into_owned(), true, Cue::Crash),
+                Collapsed { kind } => (
+                    t!("A {what:low} has collapsed. A mason might have saved it.", what = name(kind)),
+                    true,
+                    Cue::Crash,
+                ),
+                Theft { money } => (t!("Thieves have taken {money} {money|shekel|shekels}.", money), true, Cue::News),
+                Fever { people } => {
+                    (t!("Fever has carried off {people} {people|person|people}.", people), true, Cue::News)
                 }
-                Theft { money } => (format!("Thieves have taken {money} shekels."), true, Cue::News),
-                Fever { people } => (format!("Fever has carried off {people} people."), true, Cue::News),
-                Harvest { good, units } => {
-                    (format!("Harvest: {units} measures of {}.", good.label().to_lowercase()), false, Cue::News)
-                }
-                ShipArrived => ("A merchant ship has reached the dock.".into(), false, Cue::Ship),
-                CaravanArrived => ("A caravan has come in from the hills.".into(), false, Cue::News),
+                Harvest { good, units } => (
+                    t!("Harvest: {units} {units|measure|measures} of {good:low}.", units, good = good.label()),
+                    false,
+                    Cue::News,
+                ),
+                ShipArrived => (tr("A merchant ship has reached the dock.").into_owned(), false, Cue::Ship),
+                CaravanArrived => (tr("A caravan has come in from the hills.").into_owned(), false, Cue::News),
                 ShipLeft { money } | CaravanLeft { money } if *money > 0 => {
-                    (format!("The merchants paid {money} shekels."), false, Cue::Coin)
+                    (t!("The merchants paid {money} {money|shekel|shekels}.", money), false, Cue::Coin)
                 }
-                Hungry => ("People are going hungry.".into(), true, Cue::News),
-                CisternDry => ("A cistern has run dry.".into(), true, Cue::News),
-                Debt => ("The treasury is deep in debt. The king will not wait a year.".into(), true, Cue::News),
-                Drought => ("The rains have failed. Look to your cisterns.".into(), true, Cue::News),
-                Demanded { from, good, loads } => {
-                    (format!("{from} asks for {loads} loads of {}.", good.label().to_lowercase()), false, Cue::News)
+                Hungry => (tr("People are going hungry.").into_owned(), true, Cue::News),
+                CisternDry => (tr("A cistern has run dry.").into_owned(), true, Cue::News),
+                Debt => {
+                    (tr("The treasury is deep in debt. The king will not wait a year.").into_owned(), true, Cue::News)
                 }
-                DemandMet { from } => (format!("{from} is satisfied."), false, Cue::Coin),
-                DemandFailed { from } => (format!("{from} waited in vain, and is angry."), true, Cue::News),
-                RouteOpened { partner } => (format!("{partner} will trade with us."), false, Cue::Coin),
-                ShipBuilt => ("A ship of our own has left the slip. Give it a route.".into(), false, Cue::Ship),
-                ShipLost => ("One of our ships has not come home.".into(), true, Cue::News),
-                StageDone { kind } => (format!("Another stage of the {} is finished.", name(kind)), false, Cue::Bell),
-                MonumentDone { kind } => (format!("The {} is finished!", name(kind)), false, Cue::Won),
-                Blessed { god } => (format!("{} smiles on the city.", god.label()), false, Cue::Bell),
-                Feast { god } => (format!("The city keeps the feast of {}.", god.label()), false, Cue::Bell),
-                CompanyReady => ("A company stands at full strength.".into(), false, Cue::Horn),
-                RaidSeen { from, men } => {
-                    (format!("{from}: {men} men are gathering against us. See the army page."), true, Cue::Horn)
+                Drought => (tr("The rains have failed. Look to your cisterns.").into_owned(), true, Cue::News),
+                Demanded { from, good, loads } => (
+                    t!("{from} asks for {loads} {loads|load|loads} of {good:low}.", from, loads, good = good.label()),
+                    false,
+                    Cue::News,
+                ),
+                DemandMet { from } => (t!("{from} is satisfied.", from), false, Cue::Coin),
+                DemandFailed { from } => (t!("{from} waited in vain, and is angry.", from), true, Cue::News),
+                RouteOpened { partner } => (t!("{partner} will trade with us.", partner), false, Cue::Coin),
+                ShipBuilt => {
+                    (tr("A ship of our own has left the slip. Give it a route.").into_owned(), false, Cue::Ship)
                 }
-                RaidBought { from } => (format!("{from} took the silver and went home."), false, Cue::Coin),
-                RaidLanded { from } => (format!("{from} are at the edge of the city!"), true, Cue::Horn),
-                Sacked { kind } => (format!("Raiders have sacked a {}.", name(kind)), true, Cue::Crash),
-                Breach => ("The wall is breached!".into(), true, Cue::Crash),
-                Routed => ("A company has broken and run.".into(), true, Cue::Horn),
-                RaidOver => ("The raiders are gone.".into(), false, Cue::Bell),
+                ShipLost => (tr("One of our ships has not come home.").into_owned(), true, Cue::News),
+                StageDone { kind } => {
+                    (t!("Another stage of the {what:low} is finished.", what = name(kind)), false, Cue::Bell)
+                }
+                MonumentDone { kind } => (t!("The {what:low} is finished!", what = name(kind)), false, Cue::Won),
+                Blessed { god } => (t!("{god} smiles on the city.", god = god.label()), false, Cue::Bell),
+                Feast { god } => (t!("The city keeps the feast of {god}.", god = god.label()), false, Cue::Bell),
+                CompanyReady => (tr("A company stands at full strength.").into_owned(), false, Cue::Horn),
+                RaidSeen { from, men } => (
+                    t!("{from}: {men} {men|man is|men are} gathering against us. See the army page.", from, men),
+                    true,
+                    Cue::Horn,
+                ),
+                RaidBought { from } => (t!("{from} took the silver and went home.", from), false, Cue::Coin),
+                RaidLanded { from } => (t!("{from} are at the edge of the city!", from), true, Cue::Horn),
+                Sacked { kind } => (t!("Raiders have sacked a {what:low}.", what = name(kind)), true, Cue::Crash),
+                Breach => (tr("The wall is breached!").into_owned(), true, Cue::Crash),
+                Routed => (tr("A company has broken and run.").into_owned(), true, Cue::Horn),
+                RaidOver => (tr("The raiders are gone.").into_owned(), false, Cue::Bell),
                 Won => {
                     self.dialog = Some(Dialog::Won);
                     self.cues.push(Cue::Won);
@@ -417,7 +424,7 @@ impl Game {
                 }
                 NewYear if self.profile.settings.autosave => {
                     let bytes = pack(w, self.voyage);
-                    let _ = self.host.write("Autosave.sufet", &bytes);
+                    let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
                     continue;
                 }
                 _ => continue,
@@ -500,9 +507,9 @@ impl Game {
         match self.host.write(&format!("{name}.sufet"), &bytes) {
             Ok(()) => {
                 self.saved = self.world.as_ref().map_or(0, |w| w.tick);
-                self.say(format!("Saved as “{name}”."))
+                self.say(t!("Saved as “{name}”.", name))
             }
-            Err(e) => self.say(format!("Could not save: {e}")),
+            Err(e) => self.say(t!("Could not save: {e}", e)),
         }
     }
     pub fn load(&mut self, name: &str) {
@@ -521,7 +528,7 @@ impl Game {
     /// A name for a new save that does not overwrite another.
     pub(crate) fn fresh_name(&self) -> String {
         let Some(w) = &self.world else { return String::new() };
-        let base = format!("{}, {}", w.city.name, date_text(w));
+        let base = format!("{}, {}", tr(&w.city.name), date_text(w));
         let taken = |n: &str| self.saves.iter().any(|s| s.0 == format!("{n}.sufet"));
         (1..).map(|i| if i == 1 { base.clone() } else { format!("{base} ({i})") }).find(|n| !taken(n)).unwrap()
     }
@@ -617,6 +624,7 @@ impl Game {
             Act::Minimap => self.jump(),
             Act::Deselect => (self.selected, self.walker) = (None, None),
             Act::Set(s) => {
+                words::speak(s.language);
                 self.profile.settings = s;
                 self.keep();
             }
@@ -688,7 +696,7 @@ impl Game {
             }
             Err(r) => {
                 self.cues.push(Cue::Deny);
-                self.say(format!("{}.", r.label()));
+                self.say(format!("{}.", tr(r.label())));
                 false
             }
         }

@@ -21,19 +21,21 @@ const fn site(
 ) -> Site {
     Site { id, name, lon, lat, after, side }
 }
+/// The cities of the Levant stand a little further apart than in truth, so that
+/// their marks do not cover each other.
 pub const SITES: &[Site] = &[
-    site("byblos", "Gebal", 35.65, 34.12, &[], -1),
-    site("sarepta", "Sarepta", 35.30, 33.30, &["byblos"], -1),
+    site("byblos", "Gebal", 35.65, 34.28, &[], -1),
+    site("sarepta", "Sarepta", 35.22, 33.18, &["byblos"], -1),
     site("arwad", "Arwad", 35.86, 35.00, &["sarepta"], -1),
     site("kition", "Kition", 33.63, 34.92, &["sarepta"], -1),
-    site("sidon", "Sidon", 35.37, 33.62, &["arwad", "kition"], 1),
+    site("sidon", "Sidon", 35.42, 33.72, &["arwad", "kition"], 1),
     site("carthage", "Qart-hadasht", 10.33, 36.85, &["arwad", "kition"], 1),
 ];
 /// Other towns of the age, for the traveller's eye.
 pub const TOWNS: &[(&str, f32, f32, i32)] = &[
     ("Athens", 23.73, 37.98, 1),
     ("Knossos", 25.16, 35.30, 1),
-    ("Memphis", 31.25, 29.85, -1),
+    ("Tanis", 31.88, 30.98, 1),
     ("Rhodes", 28.2, 36.4, 1),
     ("Syracuse", 15.29, 37.07, -1),
     ("Troy", 26.2, 39.9, 1),

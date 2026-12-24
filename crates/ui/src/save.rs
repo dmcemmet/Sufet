@@ -116,10 +116,20 @@ pub struct Settings {
     pub edge_scroll: bool,
     pub fullscreen: bool,
     pub autosave: bool,
+    /// Last, so that a profile from before it can still be read.
+    pub language: words::Lang,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { scale: 0, music: 6, sound: 8, edge_scroll: false, fullscreen: false, autosave: true }
+        Settings {
+            scale: 0,
+            music: 6,
+            sound: 8,
+            edge_scroll: false,
+            fullscreen: false,
+            autosave: true,
+            language: words::Lang::English,
+        }
     }
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -128,4 +138,12 @@ pub struct Profile {
     pub done: BTreeSet<String>,
     pub settings: Settings,
 }
+impl Profile {
+    pub fn read(bytes: &[u8]) -> Option<Profile> {
+        // Profiles from before there were languages lack the last byte.
+        let old = || postcard::from_bytes(&[bytes, &[words::Lang::English as u8]].concat());
+        postcard::from_bytes(bytes).or_else(|_| old()).ok()
+    }
+}
 pub const PROFILE: &str = "profile";
+pub const AUTOSAVE: &str = "Autosave";

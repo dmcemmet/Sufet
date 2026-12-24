@@ -5,6 +5,7 @@ use crate::*;
 use data::mapgen::{Land, Plan};
 use scene::*;
 use sim::TICKS_PER_YEAR;
+use words::{Lang, t};
 
 const SIZES: [(&str, usize); 4] = [("Small", 64), ("Middling", 96), ("Large", 128), ("Vast", 160)];
 const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Fair", 6000), ("Rich", 15000)];
@@ -57,7 +58,7 @@ impl Game {
             pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, if over { INK } else { GOLD }, label);
             pen.hit(r, act, key, "");
         }
-        pen.p.text(Style::Small, 16, sh - 24, [246, 233, 203, 170], concat!("Version ", env!("CARGO_PKG_VERSION")));
+        pen.p.text(Style::Small, 16, sh - 24, [246, 233, 203, 170], &t!("Version {v}", v = env!("CARGO_PKG_VERSION")));
         let _ = sw;
     }
 
@@ -81,7 +82,7 @@ impl Game {
             let (x, y) = (ox + x, oy + y);
             pen.p.image("ornament/town", x - 3, y - 3, WHITE);
             let w = pen.p.width(Style::Small, name);
-            halo(pen, Style::Small, if *side > 0 { x + 6 } else { x - 6 - w }, y - 9, FADED, name);
+            halo(pen, Style::Small, if *side > 0 { x + 6 } else { x - 6 - w }, y - 9, INK, name);
         }
         // Voyages, as dotted lines from each city to those it opens.
         for s in SITES {
@@ -186,7 +187,7 @@ impl Game {
         pen.p.text(Style::Head, x, y, INK, "Its size");
         y += 28;
         for (i, (name, size)) in SIZES.into_iter().enumerate() {
-            let tip = format!("{size} × {size} tiles");
+            let tip = t!("{size} × {size} tiles", size);
             pen.button(
                 rect(x + i as i32 * 84, y, 80, 32),
                 name,
@@ -207,7 +208,7 @@ impl Game {
                 name,
                 act,
                 &format!("purse{i}"),
-                &format!("{} shekels", number(money as i64)),
+                &t!("{n} {n|shekel|shekels}", n = money),
                 w.money == money,
                 true,
             );
@@ -216,7 +217,7 @@ impl Game {
         pen.p.text(Style::Head, x, y, INK, "The map");
         let less = shape(Plan { seed: (w.plan.seed + 9997) % 9999 + 1, ..w.plan });
         let more = shape(Plan { seed: w.plan.seed % 9999 + 1, ..w.plan });
-        pen.stepper(x + 112, y - 2, 220, &format!("Number {}", w.plan.seed), less, more, "seed");
+        pen.stepper(x + 112, y - 2, 220, &t!("Number {n}", n = w.plan.seed.to_string()), less, more, "seed");
         let m = rect(r.x + 410, r.y + 84, 420, 210);
         if let Some(t) = &self.sketch {
             self.draw_land(pen, m, t, |_| None);
@@ -246,7 +247,7 @@ impl Game {
         pen.panel(r, &s.name);
         let x = r.x + 28;
         let mut y = r.y + 58;
-        pen.p.text_mid(Style::Bold, r.x + r.w / 2, y, FADED, &format!("{} BCE", s.year));
+        pen.p.text_mid(Style::Bold, r.x + r.w / 2, y, FADED, &t!("{year} BCE", year = s.year.to_string()));
         y += 28;
         y += pen.p.paragraph(Style::Body, x, y, 604, INK, &s.briefing) + 12;
         if half > 0 {
@@ -297,7 +298,7 @@ impl Game {
                     let name = self.fresh_name();
                     pen.button(
                         rect(r.x + 28, y, r.w - 56, 34),
-                        &format!("New save: {name}"),
+                        &t!("New save: {name}", name),
                         Act::SaveAs(name.clone()),
                         "save:new",
                         "",
@@ -315,12 +316,12 @@ impl Game {
                     let b = rect(r.x + 28, y, r.w - 100, 40);
                     pen.p.frame(if pen.over(b) { "slot_on" } else { "slot" }, b);
                     pen.p.text(Style::Bold, b.x + 12, b.y + 3, INK, name);
-                    let line = format!(
-                        "{}, {} · {} people · {} shekels",
-                        m.city,
-                        m.date,
-                        number(m.people as i64),
-                        number(m.money as i64)
+                    let line = t!(
+                        "{city}, {date} · People: {people} · Shekels: {money}",
+                        city = m.city,
+                        date = m.date,
+                        people = m.people,
+                        money = m.money
                     );
                     pen.p.text(Style::Small, b.x + 12, b.y + 21, FADED, &line);
                     let (act, tip) = if saving {
@@ -342,7 +343,7 @@ impl Game {
                 pen.button(rect(r.x + 28, r.y + r.h - 54, 140, 34), "Back", Act::Back, "dialog:back", "", false, true);
             }
             Dialog::Options => {
-                let r = centre(520, 372);
+                let r = centre(520, 410);
                 pen.panel(r, "Options");
                 let s = &self.profile.settings;
                 let x = r.x + 40;
@@ -375,6 +376,13 @@ impl Game {
                         s.scale == i as i32,
                         true,
                     );
+                }
+                y += 38;
+                pen.p.text(Style::Bold, x, y + 2, INK, "Language");
+                for (i, l) in Lang::ALL.into_iter().enumerate() {
+                    let r = rect(x + 230 + i as i32 * 102, y, 98, 26);
+                    let act = with(&|n| n.language = l);
+                    pen.button(r, l.name(), act, &format!("opt:lang{i}"), "", s.language == l, true);
                 }
                 y += 38;
                 let mut toggle = |t: &str, on: bool, a: Act, key: &str, tip: &str| {
@@ -439,10 +447,11 @@ impl Game {
                     r.x + 32,
                     y,
                     FADED,
-                    &format!(
-                        "{} people · {} shekels · {years} years",
-                        number(w.city.people as i64),
-                        number(w.city.money as i64)
+                    &t!(
+                        "People: {people} · Shekels: {money} · Years: {years}",
+                        people = w.city.people,
+                        money = w.city.money,
+                        years
                     ),
                 );
                 let by = r.y + r.h - 56;

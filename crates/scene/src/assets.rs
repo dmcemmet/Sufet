@@ -80,7 +80,7 @@ pub struct Assets {
 }
 
 /// Characters beyond ASCII that the game writes.
-const EXTRA: &str = "–—’‘“”×·•…½→←éā";
+const EXTRA: &str = "–—’‘“”„‹›×·•…½→←éā\u{a0}ąćęłńóśźżĄĆĘŁŃÓŚŹŻ";
 
 impl Assets {
     pub fn load() -> Assets {

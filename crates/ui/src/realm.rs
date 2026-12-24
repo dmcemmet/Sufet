@@ -2,6 +2,7 @@
 use crate::*;
 use scene::*;
 use sim::*;
+use words::{t, tr};
 
 /// Size of the world map on its page, in interface units.
 const MAP: (i32, i32) = (700, 350);
@@ -78,7 +79,8 @@ impl Game {
             if c.trade[i] != Trade::None {
                 let set =
                     |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (c.level[i] + d).max(0) });
-                let text = format!("{} {}", if c.trade[i] == Trade::Export { "keep" } else { "up to" }, c.level[i]);
+                let n = c.level[i];
+                let text = if c.trade[i] == Trade::Export { t!("keep {n}", n) } else { t!("up to {n}", n) };
                 pen.stepper(r.x + 524, y, 176, &text, set(-100), set(100), &format!("level:{g:?}").to_lowercase());
             }
             y += 26;
@@ -90,7 +92,7 @@ impl Game {
 
     pub(crate) fn page_routes(&self, pen: &mut Pen, w: &World, r: Rect) {
         let defs = &self.defs;
-        let o = (r.x + (r.w - MAP.0) / 2, r.y - 6);
+        let o = (r.x + (r.w - MAP.0) / 2, r.y + 4);
         let frame = rect(o.0 - 6, o.1 - 6, MAP.0 + 12, MAP.1 + 12);
         pen.p.frame("inset", frame);
         pen.p.image("map", o.0, o.1, WHITE);
@@ -114,15 +116,28 @@ impl Game {
         }
         pen.city(hx, hy, "home");
         let chosen = known.iter().copied().find(|i| *i == self.partner).or(known.first().copied());
-        for (n, i) in known.iter().enumerate() {
+        let mut taken: Vec<Rect> = vec![];
+        for i in &known {
             let p = &defs.partners[*i];
             let (x, y, west, east) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
             let open = w.city.routes[*i].open;
-            let name = format!("{}{}{}", if west { "‹ " } else { "" }, p.name, if east { " ›" } else { "" });
+            let name = format!("{}{}{}", if west { "‹ " } else { "" }, tr(&p.name), if east { " ›" } else { "" });
             let wide = pen.p.width(Style::Bold, &name) + 16;
-            // The Levant is crowded: its labels fan out to alternate sides.
-            let left = x + 10 + wide > o.0 + MAP.0 || (x > o.0 + MAP.0 * 3 / 4 && n % 2 == 0);
-            let label = rect(if left { x - 13 - wide } else { x + 13 }, y - 12, wide, 24);
+            // The Levant is crowded: each label takes the nearest free place, on
+            // the side with room for it.
+            let right = x + 13 + wide <= o.0 + MAP.0;
+            let place = |k: i32| {
+                let left = (k % 2 == 1) == right;
+                let step = [0, 25, -25, 50, -50, 75, -75][(k / 2) as usize % 7];
+                rect(if left { x - 13 - wide } else { x + 13 }, y - 12 + step, wide, 24)
+            };
+            let fits = |l: &Rect| {
+                let inside = l.x >= o.0 && l.x + l.w <= o.0 + MAP.0 && l.y >= o.1 && l.y + l.h <= o.1 + MAP.1;
+                inside
+                    && !taken.iter().any(|t| t.x < l.x + l.w && l.x < t.x + t.w && t.y < l.y + l.h && l.y < t.y + t.h)
+            };
+            let label = (0..14).map(place).find(fits).unwrap_or_else(|| place(0));
+            taken.push(label);
             let on = chosen == Some(*i);
             pen.city(x, y, if open { "done" } else { "open" });
             pen.button(
@@ -150,27 +165,29 @@ impl Game {
         );
         y += 24;
         y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &p.text) + 4;
-        for (what, list) in [("Buys", &p.buys), ("Sells", &p.sells)] {
+        for (buys, list) in [(true, &p.buys), (false, &p.sells)] {
             let text: Vec<String> = list
                 .iter()
                 .map(|x| {
                     format!(
                         "{} {} ({}/{})",
-                        x.good.label().to_lowercase(),
+                        tr(x.good.label()).to_lowercase(),
                         x.price,
                         route.traded[x.good.i()] / LOAD,
                         w.quota(defs, x)
                     )
                 })
                 .collect();
-            y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &format!("{what}: {}.", text.join(", "))) + 2;
+            let list = text.join(", ");
+            let line = if buys { t!("Buys: {list}.", list) } else { t!("Sells: {list}.", list) };
+            y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &line) + 2;
         }
         let (bx, by) = (r.x + r.w - 190, o.1 + MAP.1 + 18);
         if !route.open {
             let act = Act::Do(Command::Route { partner: p.id.clone() });
             pen.button(
                 rect(bx, by, 190, 32),
-                &format!("Open for {}", number(p.cost as i64)),
+                &t!("Open for {cost}", cost = p.cost),
                 act,
                 "route:open",
                 "Paid once, in gifts and promises",
@@ -181,7 +198,7 @@ impl Game {
             pen.p.text(Style::Bold, bx, by, INK, "Your own ships here");
             let set = |add: bool| Act::Do(Command::Ship { partner: p.id.clone(), add });
             pen.stepper(bx, by + 24, 190, &route.ships.to_string(), set(false), set(true), "ships");
-            let free = format!("{} waiting in port. They sell a third dearer and buy a fifth cheaper.", w.city.ships);
+            let free = t!("{n} waiting in port. They sell a third dearer and buy a fifth cheaper.", n = w.city.ships);
             pen.p.paragraph(Style::Small, bx, by + 52, 190, FADED, &free);
         } else {
             pen.p.paragraph(Style::Small, bx, by, 190, FADED, "Caravans call at a storehouse with room beside a road.");
@@ -215,7 +232,7 @@ impl Game {
             let ready = goal > 0 && w.tick >= w.city.feast_after;
             pen.button(
                 rect(r.x + r.w - 176, y + 28, 160, 30),
-                &format!("Feast, {} shekels", w.feast_cost()),
+                &t!("Feast, {n} {n|shekel|shekels}", n = w.feast_cost()),
                 act,
                 &format!("feast:{g:?}").to_lowercase(),
                 "Pleases the god at once, and the people for a season. Twice a year at most.",
@@ -233,22 +250,26 @@ impl Game {
         let c = &w.city;
         let defs = &self.defs;
         let mut y = r.y;
-        for (n, t) in c.threats.iter().enumerate() {
+        for (at, t) in c.threats.iter().enumerate() {
             let raid = &w.scenario.raids[t.raid as usize];
             let days = t.due.saturating_sub(w.tick) / TICKS_PER_DAY;
             pen.p.frame("slot", rect(r.x, y, r.w, 74));
             pen.p.image("sign/warn", r.x + 12, y + 10, WHITE);
-            let when =
-                if days == 0 { "are here".into() } else { format!("in {} months", days.div_ceil(DAYS_PER_MONTH)) };
-            pen.p.text(Style::Bold, r.x + 44, y + 8, RED, &format!("{}: {} men {when}", raid.from, raid.men));
+            let (from, men, n) = (&raid.from, raid.men, days.div_ceil(DAYS_PER_MONTH));
+            let line = if days == 0 {
+                t!("{from}: {men} {men|man is|men are} here", from, men)
+            } else {
+                t!("{from}: {men} {men|man|men} in {n} {n|month|months}", from, men, n)
+            };
+            pen.p.text(Style::Bold, r.x + 44, y + 8, RED, &line);
             pen.p.paragraph(Style::Small, r.x + 44, y + 30, r.w - 230, INK, &raid.text);
             if raid.ransom > 0 {
-                let act = Act::Do(Command::Ransom { threat: n });
+                let act = Act::Do(Command::Ransom { threat: at });
                 pen.button(
                     rect(r.x + r.w - 170, y + 22, 156, 30),
-                    &format!("Pay {} shekels", raid.ransom),
+                    &t!("Pay {n} {n|shekel|shekels}", n = raid.ransom),
                     act,
-                    &format!("ransom{n}"),
+                    &format!("ransom{at}"),
                     "They will take it and go home",
                     false,
                     c.money >= raid.ransom,
@@ -262,23 +283,20 @@ impl Game {
             y += 28;
         }
         let weapons = w.stored(defs, Good::Weapons);
-        let line = format!(
-            "{} soldiers · {} loads of weapons in store · {} raids beaten off · {} raiders slain",
-            w.soldiers(),
-            weapons / LOAD,
-            c.raids_met,
-            c.slain
+        let line = t!(
+            "Soldiers: {men} · Loads of weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}",
+            men = w.soldiers(),
+            loads = weapons / LOAD,
+            raids = c.raids_met,
+            slain = c.slain
         );
         pen.p.text(Style::Small, r.x, y, FADED, &line);
         y += 28;
         for (n, k) in c.companies.iter().enumerate() {
-            let name = format!(
-                "{} {}",
-                ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"][n.min(5)],
-                k.troop.label().to_lowercase()
-            );
+            let which = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"][n.min(5)];
+            let name = t!("{which} {troop:low}", which, troop = k.troop.label());
             pen.p.text(Style::Bold, r.x, y + 3, INK, &name);
-            pen.p.text_right(Style::Body, r.x + 200, y + 3, INK, &format!("{} of {COMPANY}", k.men));
+            pen.p.text_right(Style::Body, r.x + 200, y + 3, INK, &t!("{have} of {all}", have = k.men, all = COMPANY));
             pen.bar(
                 rect(r.x + 216, y + 7, 100, 12),
                 k.morale,
@@ -341,7 +359,7 @@ impl Game {
         .enumerate()
         {
             let act = Act::Do(Command::Raise { troop: t });
-            let label = format!("Raise {}", t.label().to_lowercase());
+            let label = t!("Raise {troop:low}", troop = t.label());
             pen.button(rect(r.x + n as i32 * 186, y, 178, 30), &label, act, &format!("raise:{t:?}").to_lowercase(), tip, false, barracks);
         }
         y += 44;

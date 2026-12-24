@@ -1,5 +1,6 @@
 //! The draw list.
 use crate::*;
+use words::tr;
 
 pub type Rgba = [u8; 4];
 pub const WHITE: Rgba = [255; 4];
@@ -212,11 +213,12 @@ impl Painter<'_> {
         }
     }
     pub fn width(&self, style: Style, text: &str) -> i32 {
-        (self.assets.width(style, self.scale, text) + self.scale - 1) / self.scale
+        (self.assets.width(style, self.scale, &tr(text)) + self.scale - 1) / self.scale
     }
     pub fn text(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
         let k = self.scale;
         let list = &mut *self.list;
+        let text = &*tr(text);
         self.assets.shape(style, k, text, |g, dx| list.sprite(g, x * k + dx, y * k, color));
     }
     pub fn text_right(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
@@ -229,7 +231,7 @@ impl Painter<'_> {
     }
     pub fn wrap(&self, style: Style, width: i32, text: &str) -> Vec<String> {
         let mut out = vec![];
-        for para in text.split('\n') {
+        for para in tr(text).split('\n') {
             let mut line = String::new();
             for word in para.split(' ') {
                 let longer = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
