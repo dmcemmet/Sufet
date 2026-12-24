@@ -236,8 +236,13 @@ impl Game {
             ("army", Page::Army, "army", "The army: companies and raiders"),
             ("messages", Page::Messages, "messages", "Messages"),
         ];
-        let pages = pages
-            .map(|(sign, p, key, tip)| mark(sign, "", Act::Open(p), key).tip(tip).on(self.page == Some(p)).tall(32));
+        // A city at peace has no use for soldiers, but everything keeps its place.
+        let idle = |army: bool| army && w.fortunes.peace;
+        let pages = pages.map(|(sign, p, key, tip)| {
+            let off = idle(p == Page::Army);
+            let tip = if off { crate::realm::PEACE } else { tip };
+            mark(sign, "", Act::Open(p), key).tip(tip).on(self.page == Some(p)).able(!off).tall(32)
+        });
 
         // Sixteen squares: tools and plots, the shelves, and the gatepost.
         let tool = |t: &Tool| self.tool.as_ref() == Some(t);
@@ -279,7 +284,11 @@ impl Game {
             (Category::Works, "kind/works", "shelf:works"),
         ];
         for (c, icon, key) in shelves {
-            cells.push((icon, Act::Shelf(c), key, c.label(), self.shelf == Some(c)));
+            cells.push(if idle(c == Category::Army) {
+                (icon, Act::Nothing, "", crate::realm::PEACE, false)
+            } else {
+                (icon, Act::Shelf(c), key, c.label(), self.shelf == Some(c))
+            });
         }
         cells.push((
             "kind/gate",

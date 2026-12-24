@@ -20,6 +20,13 @@ struct Control<A> {
     able: bool,
 }
 
+impl<A: Clone + Default> Control<A> {
+    /// What a press does now: nothing, if the control is not able.
+    fn act(&self) -> A {
+        if self.able { self.act.clone() } else { A::default() }
+    }
+}
+
 enum Kind<'a, A> {
     Line(Style, Rgba, String),
     Words(Style, Rgba, String),
@@ -425,9 +432,9 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
                 }
             }
             Kind::Button(c) => pen.button(q, &c.label, c.act.clone(), &c.key, &c.tip, c.on, c.able),
-            Kind::Sign(c) => pen.sign(q, &c.picture, c.act.clone(), &c.key, &c.tip, c.on),
-            Kind::Mark(c) => pen.mark(q, &c.picture, &c.label, c.act.clone(), &c.key, &c.tip, c.on),
-            Kind::Slot(c) => pen.slot(q, &c.picture, c.act.clone(), &c.key, &c.tip, c.on),
+            Kind::Sign(c) => pen.sign(q, &c.picture, c.act(), &c.key, &c.tip, c.on),
+            Kind::Mark(c) => pen.mark(q, &c.picture, &c.label, c.act(), &c.key, &c.tip, c.on),
+            Kind::Slot(c) => pen.slot(q, &c.picture, c.act(), &c.key, &c.tip, c.on),
             Kind::Picture(name, tint) => pen.p.image(name, mid(self.wide - 2 * self.pad.0), q.y, *tint),
             Kind::Bar(n, c, goal) => {
                 pen.bar(q, *n, *c);

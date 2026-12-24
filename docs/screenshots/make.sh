@@ -25,12 +25,16 @@ for id in tyre gadir; do
         | $bin run --load out/$id.world --script /dev/stdin &
 done
 # From the other campaigns.
-for shot in "motya 8 0 41,44" "tyre_alexander 9 0 50,48" "lixus 14 0 56,58"; do
+for shot in "motya 8 0 41,44" "tyre_alexander 9 0 50,48" "lixus 14 0 56,58" "memphis 7 0 36,54" "delos 10 0 28,34"; do
     set -- $shot
     $bin steward --scenario $1 --years $2 --save out/$1.world >/dev/null
     printf '%s\n' '{"ui":"key","key":"1"}' "{\"shot\":\"out/shots/$1.png\",\"size\":[1920,1080],\"zoom\":$3,\"at\":[$4]}" \
         | $bin run --load out/$1.world --script /dev/stdin >/dev/null &
 done
+# Honest Weights: a river, a free port, and word from the markets.
+$bin steward --scenario memphis --years 3 --save out/markets.world >/dev/null
+printf '%s\n' '{"ui":"press","key":"trade"}' '{"shot":"out/shots/markets.png","size":[1280,800]}' \
+    | $bin run --load out/markets.world --script /dev/stdin >/dev/null &
 # A quarter put together by hand to show every kind of building at once. It was
 # arranged, not played.
 cargo run --release -q -p harness --example showcase out/quarter.world

@@ -134,6 +134,26 @@ fn the_player_wins_carthage_last_in_the_wars_with_rome() {
     win("carthage_last", 15);
 }
 #[test]
+fn the_player_wins_shiqmona_with_honest_weights() {
+    win("shiqmona", 10);
+}
+#[test]
+fn the_player_wins_kommos_with_honest_weights() {
+    win("kommos", 12);
+}
+#[test]
+fn the_player_wins_myriandos_with_honest_weights() {
+    win("myriandos", 12);
+}
+#[test]
+fn the_player_wins_memphis_with_honest_weights() {
+    win("memphis", 12);
+}
+#[test]
+fn the_player_wins_delos_with_honest_weights() {
+    win("delos", 18);
+}
+#[test]
 fn a_town_thrives_on_every_land() {
     for land in ["coast", "bay", "island", "peninsula", "valley", "archipelago"] {
         for seed in [3, 21] {
@@ -166,7 +186,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "76d5d63c91e6f47c");
+    assert_eq!(format!("{:016x}", s.world.hash()), "778b63787cb2a2f0");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {

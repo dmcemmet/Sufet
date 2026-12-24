@@ -39,6 +39,9 @@ pub struct Fortunes {
     pub corsairs_after: u64,
     pub short_after: u64,
     pub sour_after: u64,
+    /// No corsairs, no armies, no soldiers.
+    pub peace: bool,
+    pub markets: Vec<Market>,
 }
 
 const MONTH: u64 = DAYS_PER_MONTH * TICKS_PER_DAY;
@@ -79,7 +82,12 @@ impl World {
             (0..defs.partners.len()).any(|i| defs.partners[i].sea && self.city.routes[i].open && self.knows(defs, i));
         let worth_it = sails && self.city.people > 500 && date.year >= 3 && self.city.all_time.exports > 1500;
         let calm = self.tick >= self.fortunes.corsairs_after && self.fortunes.blockade.is_none();
-        if worth_it && calm && !date.is_stormy() && self.rng.below(10_000) < CORSAIR_CHANCE * risk {
+        if !self.fortunes.peace
+            && worth_it
+            && calm
+            && !date.is_stormy()
+            && self.rng.below(10_000) < CORSAIR_CHANCE * risk
+        {
             self.corsairs(defs);
         }
         if !date.is_rainy()

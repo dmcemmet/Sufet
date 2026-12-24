@@ -310,6 +310,9 @@ impl Game {
             let goals = s.goals.iter().map(|g| fact(&g.text, number(g.want), RED)).collect();
             parts.push(col(vec![head("Your charge"), grid(2, goals).gap(28).grow(1)]));
         }
+        if s.peace {
+            parts.push(words(Style::Small, GREEN, crate::realm::PEACE));
+        }
         parts.push(row(vec![head("Difficulty"), spring(), self.levels()]));
         let sheet = Sheet {
             title: s.name.clone(),

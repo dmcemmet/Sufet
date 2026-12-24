@@ -160,6 +160,66 @@
      springs: [(46, 38), (40, 64), (20, 42)],
      fields: [(36, 50, 16), (62, 68, 12), (20, 76, 9), (48, 14, 9)],
      woods: [(74, 64, 11), (10, 42, 8), (58, 84, 8)]),
+    // The cape under Mount Carmel, with the reef before it and the great bay behind.
+    (id: "shiqmona", size: 84, seed: 311, turn: 0, island: false, ores: "", road: ((52, 83), (42, 40)),
+     nature: (rock: 0.12, damp: 0.13, fields: 0.18, woods: 0.2, beach: 1.4),
+     shore: [
+        Land([(30, 93), (33, 74), (28, 62), (34, 51), (25, 43), (19, 33), (23, 23), (36, 20), (46, 13), (60, 11), (70, 19), (82, 24), (93, 20), (93, 93)]),
+        Land([(12, 45), (17, 42), (19, 47), (15, 51)]),
+     ],
+     hills: [(68, 42, 14), (76, 66, 13), (60, 76, 5)],
+     springs: [(46, 34), (46, 62), (64, 26)],
+     fields: [(40, 30, 10), (44, 54, 10), (42, 78, 8)],
+     woods: [(58, 54, 10), (58, 26, 8)]),
+    // The beach at the west end of the Messara plain, between two capes, with the
+    // reef that has since sunk.
+    (id: "kommos", size: 88, seed: 322, turn: 3, island: false, ores: "", road: ((87, 44), (52, 46)),
+     nature: (rock: 0.1, damp: 0.12, fields: 0.26, woods: 0.14, beach: 2.4),
+     shore: [
+        Land([(-9, -9), (97, -9), (97, 97), (10, 97), (8, 86), (18, 78), (30, 74), (38, 62), (40, 48), (38, 34), (30, 22), (16, 14), (-9, 10)]),
+        Land([(25, 49), (30, 47), (31, 54), (26, 55)]),
+     ],
+     hills: [(20, 91, 9), (62, 86, 12), (82, 12, 13)],
+     springs: [(60, 24), (68, 62), (52, 40)],
+     fields: [(66, 44, 16), (54, 18, 10)],
+     woods: [(44, 82, 8), (78, 68, 10), (18, 3, 8)]),
+    // The corner of the gulf: a strip of shore under the Amanus, and the pass.
+    (id: "myriandos", size: 92, seed: 333, turn: 2, island: false, ores: "iic", road: ((91, 46), (58, 48)),
+     nature: (rock: 0.17, damp: 0.13, fields: 0.16, woods: 0.24, beach: 1.3),
+     shore: [
+        Land([(36, 101), (42, 84), (38, 70), (45, 58), (52, 46), (50, 30), (40, 18), (22, 11), (-9, 8), (-9, -9), (101, -9), (101, 101)]),
+        Water([(34, 60), (48, 56), (54, 59), (52, 65), (40, 67)]),
+     ],
+     hills: [(82, 24, 15), (84, 68, 15), (66, 88, 9), (62, 6, 8)],
+     springs: [(70, 40), (68, 58), (64, 20)],
+     fields: [(62, 44, 10), (60, 72, 10), (34, 4, 8)],
+     woods: [(74, 54, 10), (74, 10, 10), (54, 88, 7)]),
+    // The Nile at Memphis, with the harbour basin of the foreigners and desert on
+    // both sides. The sea is four days away.
+    (id: "memphis", size: 96, seed: 344, turn: 1, island: false, ores: "", road: ((20, 0), (24, 38)),
+     nature: (rock: 0.09, damp: 0.2, fields: 0.36, woods: 0.05, beach: 0.7),
+     shore: [
+        Land([(-9, -9), (105, -9), (105, 105), (-9, 105)]),
+        Water([(44, -9), (59, -9), (62, 10), (56, 28), (48, 44), (50, 62), (60, 78), (63, 105), (47, 105), (45, 84), (34, 66), (31, 44), (40, 26), (47, 10)]),
+        Water([(36, 50), (22, 47), (19, 52), (22, 57), (36, 58)]),
+        Land([(51, 80), (54, 86), (55, 96), (52, 95), (50, 87)]),
+     ],
+     hills: [(3, 26, 9), (3, 74, 10), (93, 16, 11), (93, 66, 13)],
+     springs: [(10, 44), (80, 42)],
+     fields: [(24, 24, 14), (22, 74, 13), (70, 50, 13), (76, 84, 9)],
+     woods: [(34, 82, 7), (68, 22, 7), (30, 10, 5)]),
+    // Delos under Kynthos, its harbour to the west, and Rheneia across the strait.
+    (id: "delos", size: 84, seed: 355, turn: 1, island: true, ores: "", road: ((60, 34), (50, 44)),
+     nature: (rock: 0.13, damp: 0.09, fields: 0.14, woods: 0.07, beach: 1),
+     shore: [
+        Land([(44, 7), (55, 5), (63, 15), (62, 28), (69, 40), (68, 56), (61, 70), (52, 78), (43, 74), (40, 62), (36, 51), (39, 38), (37, 22)]),
+        Water([(26, 37), (41, 38), (47, 43), (42, 48), (26, 47)]),
+        Land([(9, 9), (20, 7), (25, 19), (18, 30), (25, 42), (23, 58), (14, 71), (5, 62), (8, 46), (3, 30)]),
+     ],
+     hills: [(58, 52, 6), (13, 22, 5), (48, 12, 4)],
+     springs: [(52, 34), (50, 60)],
+     fields: [(52, 66, 8), (14, 52, 7), (50, 24, 6)],
+     woods: [(56, 20, 6), (16, 62, 5), (46, 56, 5)]),
     // The long beach opposite the island of Tyre, with the old town of Ushu and the
     // springs of Ras el-Ain.
     (id: "old_tyre", size: 88, seed: 153, turn: 2, island: false, ores: "", road: ((52, 0), (52, 87)),

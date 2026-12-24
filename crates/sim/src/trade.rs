@@ -49,20 +49,21 @@ impl World {
             .filter_map(|(i, p)| {
                 let list = if selling { &p.buys } else { &p.sells };
                 let o = list.iter().find(|o| o.good == g)?;
-                let left = self.quota(defs, o) - self.city.routes[i].traded[g.i()] / LOAD;
-                Some((i, self.price(i, o, selling, false), left))
+                let left = self.quota(defs, i, o) - self.city.routes[i].traded[g.i()] / LOAD;
+                Some((i, self.price(defs, i, o, selling, false), left))
             })
             .collect();
         v.sort_by_key(|(i, price, _)| (if selling { -price } else { *price }, *i));
         v
     }
-    /// Loads a year of one offer, with whatever harbour works add.
-    pub fn quota(&self, defs: &Defs, o: &Offer) -> i32 {
+    /// Loads a year of one offer, with whatever harbour works add, as the markets are now.
+    pub fn quota(&self, defs: &Defs, partner: usize, o: &Offer) -> i32 {
         let more: i32 = self.boons(defs).map(|b| if let Boon::Harbour(n) = b { n } else { 0 }).sum();
-        o.loads * (100 + more) / 100
+        o.loads * (100 + more) / 100 * self.market(&defs.partners[partner].id, o.good).1 / 100
     }
-    fn price(&self, _partner: usize, o: &Offer, selling: bool, own: bool) -> i32 {
-        let mut p = o.price;
+    /// What a merchant pays or asks today. The city's `own` ships do better.
+    pub fn price(&self, defs: &Defs, partner: usize, o: &Offer, selling: bool, own: bool) -> i32 {
+        let mut p = o.price * self.market(&defs.partners[partner].id, o.good).0 / 100;
         if selling && self.blessed(God::Melqart) {
             p = p * 110 / 100;
         }
@@ -157,7 +158,7 @@ impl World {
         let partner = w.partner? as usize;
         let p = &defs.partners[partner];
         let done = |o: &Offer| {
-            let (had, most) = (self.city.routes[partner].traded[o.good.i()], self.quota(defs, o) * LOAD);
+            let (had, most) = (self.city.routes[partner].traded[o.good.i()], self.quota(defs, partner, o) * LOAD);
             (had < most).then(|| had * 1000 / most)
         };
         let mut deals: Vec<(i32, bool, usize)> = vec![];
@@ -184,7 +185,7 @@ impl World {
             return None;
         }
         b.stock[i] -= LOAD;
-        let price = self.price(partner, o, true, w.kind == WalkerKind::OwnShip);
+        let price = self.price(defs, partner, o, true, w.kind == WalkerKind::OwnShip);
         self.city.exported[i] += LOAD;
         self.city.routes[partner].traded[i] += LOAD;
         self.city.money += price;
@@ -194,7 +195,7 @@ impl World {
     }
     fn sell_us(&mut self, defs: &Defs, w: &Walker, partner: usize, o: &Offer) -> Option<i32> {
         let i = o.good.i();
-        let price = self.price(partner, o, false, w.kind == WalkerKind::OwnShip);
+        let price = self.price(defs, partner, o, false, w.kind == WalkerKind::OwnShip);
         // Merchants give no credit.
         if self.city.trade[i] != Trade::Import || self.city.money < price {
             return None;

@@ -79,6 +79,12 @@ fn trade(e: &EventKind) -> Option<News> {
         DemandMet { from } => (t!("{from}: what they asked for has arrived.", from), false, Cue::Coin),
         DemandFailed { from } => (t!("{from}: they waited in vain, and will remember it.", from), true, Cue::News),
         RouteOpened { partner } => (t!("{partner} will trade with us.", partner), false, Cue::Coin),
+        MarketTurned { good, text, bad } => {
+            (t!("{good}: {text} See the Trade page.", good = tr(good.label()), text = tr(text)), *bad, Cue::News)
+        }
+        MarketSettled { good } => {
+            (t!("{good}: the price is back to what it was.", good = tr(good.label())), false, Cue::News)
+        }
         ShipBuilt => (tr("A ship of our own has left the slip. Give it a route.").into_owned(), false, Cue::Ship),
         GalleyBuilt => (tr("A war galley has left the slip.").into_owned(), false, Cue::Ship),
         ShipLost => (tr("One of our ships has not come home.").into_owned(), true, Cue::News),

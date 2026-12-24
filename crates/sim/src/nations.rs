@@ -612,6 +612,9 @@ impl World {
     }
     /// An angry rival, or an overlord who is not paid, raises an army.
     fn declare(&mut self, defs: &Defs, i: usize, date: Date) {
+        if self.fortunes.peace {
+            return;
+        }
         let r = &self.city.relations[i];
         let hostile = matches!(r.stance, Stance::Rival | Stance::Lord) && r.regard < HOSTILE;
         if !hostile || !(r.provoked || self.scenario.lively && date.year >= 2 && r.stance == Stance::Rival) {
@@ -643,7 +646,10 @@ impl World {
     /// Friends and vassals ask for help now and then; rivals ask without the please.
     fn plead(&mut self, defs: &Defs, i: usize, date: Date) {
         let r = &self.city.relations[i];
-        if matches!(r.stance, Stance::Lord | Stance::Distant) || r.revolt || self.rng.below(100) > 1 {
+        // Where there is peace, a rival has nothing to threaten with.
+        let mute =
+            matches!(r.stance, Stance::Lord | Stance::Distant) || self.fortunes.peace && r.stance == Stance::Rival;
+        if mute || r.revolt || self.rng.below(100) > 1 {
             return;
         }
         let open = |a: &Asked| self.scenario.demands[a.demand as usize].nation.is_some();

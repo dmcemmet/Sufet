@@ -10,6 +10,8 @@ pub const GOLD: Rgba = [240, 196, 96, 255];
 pub const RED: Rgba = [168, 40, 24, 255];
 pub const GREEN: Rgba = [52, 108, 40, 255];
 pub const BLUE: Rgba = [36, 88, 134, 255];
+/// The tint of a picture on a control that does nothing now.
+const SHADOW: Rgba = [120, 110, 100, 110];
 
 #[derive(Clone, Debug)]
 pub struct Hit<A> {
@@ -161,15 +163,19 @@ impl<A: Clone + Default + PartialEq> Pen<'_, A> {
         self.p.image("ornament/bud_r", r.x + r.w - 29, y, WHITE);
     }
     pub fn sign(&mut self, r: Rect, sign: &str, act: A, key: &str, tip: &str, on: bool) {
-        let d = self.face(r, on, true);
-        self.p.image(&format!("sign/{sign}"), r.x + (r.w - 22) / 2, r.y + (r.h - 22) / 2 + d, WHITE);
+        let able = act != A::default();
+        let d = self.face(r, on, able);
+        let tint = if able { WHITE } else { SHADOW };
+        self.p.image(&format!("sign/{sign}"), r.x + (r.w - 22) / 2, r.y + (r.h - 22) / 2 + d, tint);
         self.hit(r, act, key, tip);
     }
     /// A button with a small painted picture, and a label beside it if there is one.
     pub fn mark(&mut self, r: Rect, mark: &str, label: &str, act: A, key: &str, tip: &str, on: bool) {
-        let d = self.face(r, on, true);
+        let able = act != A::default();
+        let d = self.face(r, on, able);
         let x = if label.is_empty() { r.x + (r.w - 26) / 2 } else { r.x + 5 };
-        self.p.image(&format!("mark/{mark}"), x, r.y + (r.h - 26) / 2 + d, WHITE);
+        let tint = if able { WHITE } else { SHADOW };
+        self.p.image(&format!("mark/{mark}"), x, r.y + (r.h - 26) / 2 + d, tint);
         let style = if self.p.width(Style::Bold, label) > r.w - 42 { Style::Small } else { Style::Bold };
         self.p.text(style, x + 32, r.y + (r.h - style.line()) / 2 + d, INK, label);
         self.hit(r, act, key, tip);
@@ -183,8 +189,7 @@ impl<A: Clone + Default + PartialEq> Pen<'_, A> {
             Some("kind") => 40,
             _ => 44,
         };
-        // What this city cannot have is a shadow of itself.
-        let tint = if act == A::default() { [120, 110, 100, 110] } else { WHITE };
+        let tint = if act == A::default() { SHADOW } else { WHITE };
         self.p.image(picture, r.x + (r.w - k) / 2, r.y + (r.h - k) / 2, tint);
         self.hit(r, act, key, tip);
     }

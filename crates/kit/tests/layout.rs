@@ -44,6 +44,25 @@ fn a_row_shares_its_room_and_goes_on_below_when_there_is_none() {
     assert_eq!(high, 2 * 28 + 4, "three and three");
 }
 #[test]
+fn a_control_that_is_not_able_keeps_its_place_and_does_nothing() {
+    let kinds = |able: bool| {
+        let all = vec![
+            go("Tyre", 1),
+            mark("trade", "", Deed::Sail(1), "mark"),
+            sign("plus", Deed::Sail(1), "sign"),
+            slot("kind/house", Deed::Sail(1), "slot"),
+        ];
+        let r = row(all.into_iter().map(|n| n.able(able).tip("Why")).collect());
+        show(&r, rect(0, 0, 600, 50), Rolls::default()).1
+    };
+    let (yes, no) = (kinds(true), kinds(false));
+    assert_eq!((yes.len(), no.len()), (4, 4));
+    for (a, b) in yes.iter().zip(&no) {
+        assert_eq!((a.r, &a.key, &a.tip), (b.r, &b.key, &b.tip));
+        assert_eq!((&a.act, &b.act), (&Deed::Sail(1), &Deed::Nothing), "{}", a.key);
+    }
+}
+#[test]
 fn a_grid_has_as_many_columns_as_fit() {
     let g = grid(4, (0..4).map(|i| go("A long name for a city", i)).collect());
     let xs = |w: i32| {

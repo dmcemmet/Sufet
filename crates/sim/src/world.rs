@@ -365,6 +365,18 @@ pub struct Scenario {
     /// The way the wind blows on the map.
     #[serde(default = "sea_wind")]
     pub wind: (i16, i16),
+    /// Nobody makes war here, and the city keeps no soldiers. A world moves this
+    /// and the next to its `fortunes`, so saves do not hold them here.
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub peace: bool,
+    /// Prices that rise and fall.
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub markets: Vec<Market>,
+}
+/// For fields that only the data files have. The oldest saves are read by position,
+/// and there is nothing to read in them.
+fn in_data_files<'de, D: serde::Deserializer<'de>, T: Deserialize<'de> + Default>(d: D) -> Result<T, D::Error> {
+    if d.is_human_readable() { T::deserialize(d) } else { Ok(T::default()) }
 }
 /// From the sea at the lower left of the screen towards the hills.
 fn sea_wind() -> (i16, i16) {
@@ -394,6 +406,15 @@ pub enum EventKind {
         kind: String,
     },
     FireOut,
+    /// A price has left its usual level, or come back to it.
+    MarketTurned {
+        good: Good,
+        text: String,
+        bad: bool,
+    },
+    MarketSettled {
+        good: Good,
+    },
     /// The mint has struck silver.
     Minted {
         money: i32,
@@ -603,9 +624,21 @@ pub struct World {
 }
 
 impl World {
-    pub fn new(defs: &Defs, scenario: Scenario, map: TileMap, seed: u64) -> World {
+    pub fn new(defs: &Defs, mut scenario: Scenario, map: TileMap, seed: u64) -> World {
         let start_money = if scenario.money > 0 { scenario.money } else { defs.rules.start_money };
         let (relations, routes) = City::strangers(defs, &scenario);
+        let fortunes = Fortunes {
+            peace: std::mem::take(&mut scenario.peace),
+            markets: std::mem::take(&mut scenario.markets),
+            ..Fortunes::default()
+        };
+        if fortunes.peace {
+            // The list then names whatever is left.
+            let all = scenario.buildings.is_empty();
+            let left = defs.buildings.iter().filter(|b| b.category != Category::Army);
+            let left = left.filter(|b| all || scenario.buildings.contains(&b.id)).map(|b| b.id.clone());
+            scenario.buildings = left.collect();
+        }
         let mut w = World {
             tick: 0,
             rng: Rng::new(seed),
@@ -678,7 +711,7 @@ impl World {
             walkers: Arena::default(),
             undo: vec![],
             homage_after: 0,
-            fortunes: Fortunes::default(),
+            fortunes,
             events: vec![],
             desire: vec![],
             stench: vec![],

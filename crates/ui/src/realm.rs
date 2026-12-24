@@ -7,6 +7,7 @@ use words::{t, tr};
 
 /// Size of the world map on its page, in interface units.
 const MAP: (i32, i32) = (700, 350);
+pub(crate) const PEACE: &str = "This city lives in peace. It keeps no soldiers, and nobody will attack it.";
 
 impl Game {
     pub(crate) fn page_trade<'a>(&self, w: &World) -> Node<'a> {
@@ -45,10 +46,23 @@ impl Game {
             let done: i32 = c.routes.iter().map(|r| r.traded[i] / LOAD).sum();
             let side = if c.trade[i] == Trade::Import || pay.is_empty() { &ask } else { &pay };
             let left: i32 = side.iter().map(|o| o.2.max(0)).sum();
-            let values =
-                [number(w.stored(defs, g) as i64), price(&pay), price(&ask), format!("{done}/{}", done + left)];
+            // Green is good for us: they pay more than usual, or ask less.
+            let tint = |o: &[(usize, i32, i32)], selling: bool| {
+                let now = o.first().map_or(100, |o| w.market(&defs.partners[o.0].id, g).0);
+                match if selling { now - 100 } else { 100 - now } {
+                    0 => INK,
+                    1.. => GREEN,
+                    _ => RED,
+                }
+            };
+            let values = [
+                (number(w.stored(defs, g) as i64), INK),
+                (price(&pay), tint(&pay, true)),
+                (price(&ask), tint(&ask, false)),
+                (format!("{done}/{}", done + left), INK),
+            ];
             let mut cells = vec![line(Style::Bold, INK, g.label())];
-            cells.extend(values.map(|v| line(Style::Body, INK, v).right()));
+            cells.extend(values.map(|(v, tint)| line(Style::Body, tint, v).right()));
             let modes = [
                 (Trade::None, "Neither", "Do not trade", true),
                 (Trade::Export, "Sell", "Sell whatever is above the level kept", !pay.is_empty()),
@@ -76,12 +90,36 @@ impl Game {
         }
         let none = rows.len() == 1;
         let goods = table(rows).striped();
-        col(if none {
-            vec![top, goods, words(Style::Body, RED, "No route is open. Nobody buys or sells here.")]
-        } else {
-            vec![top, goods]
-        })
-        .gap(10)
+        let mut parts = vec![top];
+        parts.extend(self.word_from_markets(w));
+        parts.push(goods);
+        if none {
+            parts.push(words(Style::Body, RED, "No route is open. Nobody buys or sells here."));
+        }
+        col(parts).gap(10)
+    }
+    /// What is dear or cheap at the moment, where, why and for how long.
+    fn word_from_markets<'a>(&self, w: &World) -> Option<Node<'a>> {
+        let mut rows = vec![];
+        for (m, left) in w.markets() {
+            let mut say = vec![];
+            if m.price != 100 {
+                let by = (m.price - 100).abs();
+                say.push(if m.price > 100 { t!("{by}% dearer", by) } else { t!("{by}% cheaper", by) });
+            }
+            if m.loads != 100 {
+                let by = (m.loads - 100).abs();
+                say.push(if m.loads > 100 { t!("{by}% more trade", by) } else { t!("{by}% less trade", by) });
+            }
+            let names = self.defs.partners.iter().filter(|p| m.partners.contains(&p.id)).map(|p| tr(&p.name));
+            let names = names.collect::<Vec<_>>().join(", ");
+            say.push(if names.is_empty() { tr("everywhere").into_owned() } else { names });
+            say.push(t!("{n} more {n|month|months}", n = left));
+            let top = vec![line(Style::Bold, INK, m.good.label()), line(Style::Small, BLUE, say.join(" · "))];
+            rows.push(col(vec![row(top).gap(10), words(Style::Small, INK, &m.text)]).gap(0));
+        }
+        let first = line(Style::Small, FADED, "Word from the markets");
+        (!rows.is_empty()).then(|| col(std::iter::once(first).chain(rows).collect()).gap(4))
     }
 
     pub(crate) fn page_routes<'a>(&'a self, w: &'a World) -> Node<'a> {
@@ -186,11 +224,15 @@ impl Game {
             top.push(row(pips).gap(0).tip(tip));
         }
         top.push(spring());
-        let tabs = [(Affair::Trade, "Trade"), (Affair::Favours, "Favours"), (Affair::War, "War")];
+        let peace = w.fortunes.peace;
+        let affair = if peace && self.affair == Affair::War { Affair::Trade } else { self.affair };
+        let mut tabs = vec![(Affair::Trade, "Trade"), (Affair::Favours, "Favours"), (Affair::War, "War")];
+        tabs.truncate(if peace { 2 } else { 3 });
+        let wide = tabs.len();
         let tabs = tabs.into_iter().map(|(a, name)| {
-            button(name, Act::Affair(a), format!("affair:{name}").to_lowercase()).on(self.affair == a).tall(26)
+            button(name, Act::Affair(a), format!("affair:{name}").to_lowercase()).on(affair == a).tall(26)
         });
-        top.push(grid(3, tabs.collect()).gap(2));
+        top.push(grid(wide, tabs.collect()).gap(2));
         let (state, colour) = match k.stance {
             Stance::Friend if w.is_colony(i) => ("A city of your own founding, and a friend", GREEN),
             Stance::Friend => ("A friend of the city", GREEN),
@@ -211,7 +253,7 @@ impl Game {
             let tip = "What they think of the city. Gifts and kept promises raise it.";
             below.push(row(regard).wide(240).tip(tip));
         }
-        let body = match self.affair {
+        let body = match affair {
             Affair::Trade => self.nation_trade(w, i),
             Affair::Favours => self.nation_favours(w, i),
             Affair::War => self.nation_war(w, i),
@@ -225,7 +267,12 @@ impl Game {
         for (buys, list) in [(true, &p.buys), (false, &p.sells)] {
             let one = |x: &Offer| {
                 let done = route.traded[x.good.i()] / LOAD;
-                format!("{} {} ({done}/{})", words::low(&tr(x.good.label())), x.price, w.quota(&self.defs, x))
+                format!(
+                    "{} {} ({done}/{})",
+                    words::low(&tr(x.good.label())),
+                    w.price(&self.defs, i, x, buys, false),
+                    w.quota(&self.defs, i, x)
+                )
             };
             let list = list.iter().map(one).collect::<Vec<_>>().join(", ");
             about.push(words(
@@ -272,10 +319,14 @@ impl Game {
             button(t!("Gift, {n} {n|shekel|shekels}", n = GIFT), Act::Do(Command::Gift { nation: nation() }), "gift")
                 .tip("Each gift in a year is worth less than the one before")
                 .able(k.gifts < 4 && w.city.money >= GIFT),
-            button("Ask for soldiers", Act::Do(Command::Aid { nation: nation() }), "aid")
-                .tip("Twelve men, when the city is threatened. You need a barracks.")
-                .able((!w.city.threats.is_empty() || w.city.fighting) && w.grants(i, GIVES_AID).is_ok()),
         ];
+        if !w.fortunes.peace {
+            deeds.push(
+                button("Ask for soldiers", Act::Do(Command::Aid { nation: nation() }), "aid")
+                    .tip("Twelve men, when the city is threatened. You need a barracks.")
+                    .able((!w.city.threats.is_empty() || w.city.fighting) && w.grants(i, GIVES_AID).is_ok()),
+            );
+        }
         if k.stance == Stance::Lord && k.owed > 0 {
             let pay = t!("Pay tribute, {n} {n|shekel|shekels}", n = k.owed);
             deeds.push(
@@ -564,6 +615,9 @@ impl Game {
     pub(crate) fn page_army<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let defs = &self.defs;
+        if w.fortunes.peace {
+            return words(Style::Body, GREEN, PEACE);
+        }
         let mut parts = self.dangers(w);
         if c.threats.is_empty() {
             let here = w.raiders() > 0;

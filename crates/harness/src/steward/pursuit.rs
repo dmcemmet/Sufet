@@ -21,6 +21,11 @@ const CHAINS: &[Chain] = &[
     ),
     (Good::Bronze, &[("copper_mine", 1), ("foundry", 1)], &[(Good::Copper, 800), (Good::Tin, 200)]),
     (
+        Good::Iron,
+        &[("woodcutters", 1), ("iron_mine", 1), ("bloomery", 1), ("iron_mine", 2), ("bloomery", 2), ("iron_mine", 3)],
+        &[(Good::IronOre, 800), (Good::Cedar, 400)],
+    ),
+    (
         Good::Barley,
         &[("barley_farm", 6), ("granary", 3), ("barley_farm", 12), ("granary", 4), ("barley_farm", 16)],
         &[],

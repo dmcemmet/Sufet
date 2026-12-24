@@ -37,7 +37,12 @@ const FILES: [(&str, &str); 8] = [
     ("scenarios.ron", file!("scenarios.ron")),
     ("campaigns.ron", file!("campaigns.ron")),
 ];
-const MAPS: [(&str, &str); 31] = [
+const MAPS: [(&str, &str); 36] = [
+    ("shiqmona", file!("maps/shiqmona.txt")),
+    ("kommos", file!("maps/kommos.txt")),
+    ("myriandos", file!("maps/myriandos.txt")),
+    ("memphis", file!("maps/memphis.txt")),
+    ("delos", file!("maps/delos.txt")),
     ("sarepta", file!("maps/sarepta.txt")),
     ("tyre", file!("maps/tyre.txt")),
     ("gadir", file!("maps/gadir.txt")),
@@ -70,7 +75,8 @@ const MAPS: [(&str, &str); 31] = [
     ("carthage_last", file!("maps/carthage_last.txt")),
     ("sandbox", file!("maps/sandbox.txt")),
 ];
-const TOWNS: [(&str, &str); 12] = [
+const TOWNS: [(&str, &str); 13] = [
+    ("delos", file!("towns/delos.txt")),
     ("tyre", file!("towns/tyre.txt")),
     ("tyre_siege", file!("towns/tyre_siege.txt")),
     ("sidon", file!("towns/sidon.txt")),
@@ -84,6 +90,9 @@ const TOWNS: [(&str, &str); 12] = [
     ("carthage_sufet", file!("towns/carthage_sufet.txt")),
     ("carthage_last", file!("towns/carthage_last.txt")),
 ];
+
+/// Goals that nobody can reach in a scenario at peace.
+const WARLIKE: [&str; 5] = ["raids_met", "vassals", "slain", "soldiers", "galleys"];
 
 impl Pack {
     /// Read once, and kept.
@@ -149,6 +158,19 @@ impl Pack {
             }
             for p in s.partners.iter().filter(|p| !pack.defs.partners.iter().any(|q| q.id == **p)) {
                 problems.push(format!("{} knows '{p}', who is nobody", s.id));
+            }
+            for m in &s.markets {
+                let deals = |p: &&sim::Partner| {
+                    let known = s.partners.is_empty() || s.partners.contains(&p.id);
+                    known && p.buys.iter().chain(&p.sells).any(|o| o.good == m.good)
+                };
+                let here: Vec<&str> = pack.defs.partners.iter().filter(deals).map(|p| p.id.as_str()).collect();
+                if here.is_empty() || !m.partners.iter().all(|p| here.contains(&p.as_str())) {
+                    problems.push(format!("{}: nobody there deals in {:?}: {}", s.id, m.good, m.text));
+                }
+            }
+            if s.peace && (!s.raids.is_empty() || s.goals.iter().any(|g| WARLIKE.contains(&g.metric.as_str()))) {
+                problems.push(format!("{} is at peace, and has raids or asks for war", s.id));
             }
         }
         problems.extend(pack.voyages.problems(|id| pack.scenarios.iter().any(|s| s.id == id)));

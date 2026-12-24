@@ -14,7 +14,7 @@
 
 **Click anything** to ask how it is and what it needs.
 
-## Six campaigns
+## Seven campaigns
 
 All are open from the start. One to five shields say how hard each is. *The Long
 Voyage* teaches the game; the others expect you to know it. In the harder ones
@@ -25,6 +25,10 @@ an army comes in the second or third year and takes no silver:
 - An army comes for the counting house or the palace. Robbers take whatever is
   near. Wait for them by the road, then follow the men who come closest.
 - Lay off companies when nobody is left to fight. They cost silver every month.
+
+*Honest Weights* is only about trade. Its cities live in peace: there are no
+soldiers, no raiders and no corsairs, and the army page and shelf are shut. What
+can ruin you there is the [market](#prices-that-change).
 
 ## Controls
 
@@ -193,6 +197,18 @@ empty.
 - **Wages** are the largest cost. An idle workshop still pays its people. Click it
   and choose *Close down* to free them; *Open again* brings them back.
 - You may borrow up to 3,000 shekels. A year of owing more ends your office.
+
+### Prices that change
+
+In some missions the markets move. A glut, a bad harvest or a new fashion makes a
+good dearer or cheaper for some months, at one partner or everywhere. It can also
+change how much they trade in a year. The news tells you when it begins and ends,
+and the Trade page lists what is moving, why, and for how long. There a green price
+is better for you than usual, and a red one worse.
+
+- Keep a level in store of what you make, and lower it when the price is up.
+- Buy raw goods while they are cheap. They do not spoil.
+- A partner still takes only so many loads a year, however well it pays.
 
 ## Metals and timber
 

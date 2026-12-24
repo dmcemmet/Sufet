@@ -24,7 +24,7 @@ names!(EVENTS, event_name, EventKind:
     DemandFailed CaravanArrived CaravanLeft RouteOpened ShipBuilt GalleyBuilt StanceChanged Revolt TributePaid
     TributeDue AidCame Battle ArmyHome CityFell SeaFight ShipLost ColonyFounded VoyageHome VoyageVain VoyageLost
     GamesCalled GamesHeld Quake TombRobbed StageDone MonumentDone Blessed Feast CompanyReady RaidSeen RaidBought
-    RaidLanded Sacked Breach Fell Routed RaidOver Won Lost);
+    RaidLanded Sacked Breach Fell Routed RaidOver Won Lost MarketTurned MarketSettled);
 
 /// How far a kind of building got.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]

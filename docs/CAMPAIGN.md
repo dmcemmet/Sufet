@@ -1,25 +1,26 @@
 # Campaigns
 
-Six sets of missions, thirty in all. Each is a story of its own, with its own
-chart as the hub: win a mission and the next places open. All six are open from
+Seven sets of missions, thirty-five in all. Each is a story of its own, with its own
+chart as the hub: win a mission and the next places open. All seven are open from
 the start, and marked with one to five shields for how hard they are.
 
-![The six campaigns](screenshots/campaigns.jpg)
+![The seven campaigns](screenshots/campaigns.jpg)
 
 | Campaign | Years | Shields | Story | Missions |
 |---|---|:-:|---|---:|
 | [The Long Voyage](#the-long-voyage) | 1070–310 BCE | 1 | From the ruin of the Bronze Age to the wars of Carthage | 10 |
 | [In Search of Europa](#in-search-of-europa) | Myth | 2 | Kadmos looks for his sister and leaves cities behind | 4 |
+| [Honest Weights](#honest-weights) | 890–145 BCE | 2 | One family of merchants, and no war | 5 |
 | [The Flight of Elissa](#the-flight-of-elissa) | 825–814 BCE | 3 | The queen whom the Romans called Dido | 4 |
 | [Islands of the West](#islands-of-the-west) | 770–500 BCE | 3 | Small harbours from Sardinia to the ocean | 4 |
 | [Under the Great Kings](#under-the-great-kings) | 703–332 BCE | 4 | Assyria, Persia and Alexander | 4 |
 | [Carthage and Rome](#carthage-and-rome) | 250–149 BCE | 5 | The three wars | 4 |
 
-The computer player wins all thirty in the tests, so none can become impossible
-unnoticed. The shields are our judgement: nobody has yet played the five newer
+The computer player wins all thirty-five in the tests, so none can become impossible
+unnoticed. The shields are our judgement: nobody has yet played the six newer
 campaigns through by hand.
 
-Twelve missions begin with a town that already stands. It lacks work, trade and
+Thirteen missions begin with a town that already stands. It lacks work, trade and
 defence, and the first years are about finding out what is wrong instead of
 laying the first street. In the tables they are marked with a *T*.
 
@@ -54,6 +55,22 @@ older version stays open.
 | Kalliste (Thera) | 1306 | A burnt island with little water | 600 people, 10 courtyard houses, mood 25 |
 | Thasos | 1301 | Silver in the mountain, Thracians across the strait | 850 people, 3,000 shekels cast, the great temple of Melqart |
 | Thebes | 1295 | Soldiers grow out of the field | 1,000 people, 2 attacks beaten off, 2 schools, the palace |
+
+## Honest Weights
+
+The campaign about trade and nothing else. Its cities are at peace: no raids, no
+corsairs, no army to build and none to fear. In their place the markets move. Each
+mission asks another question about business.
+
+| Mission | Year BCE | About | Goals |
+|---|---:|---|---|
+| Shiqmona | 890 | One precious good, and when to sell it | 500 people, 4 loads of purple sold, 3,000 shekels |
+| Kommos | 800 | Living from what passes: buy here, sell there, in our own ships | 700 people, 15,000 shekels from trade, 5 routes, 2 ships |
+| Myriandos | 700 | One great customer, whose wars make the prices | 800 people, 25 loads of iron sold, 1,500 shekels gained in a year |
+| Memphis | 560 | Grain, a river, and a pharaoh who must be kept content | 1,000 people, 16,000 shekels from trade, favour 60, 2,000 shekels gained in a year |
+| Delos *T* | 152 | An island with nothing but customers | 1,200 people, 24,000 shekels from trade, 7 routes, 1,500 shekels gained in a year |
+
+![Word from the markets, at Memphis](screenshots/markets.jpg)
 
 ## The Flight of Elissa
 
@@ -111,11 +128,15 @@ larger. Sarepta's is the one map that was edited as text.
 | Gadir | Small Erytheia, long Kotinoussa and the channel between them [23], the mainland across the bay | Erytheia was the town; here Kotinoussa has more room. The vein of silver |
 | Carthage | A headland between the Lake of Tunis and the gulf that is now the Sebkha of Ariana, Byrsa hill, Sidi Bou Said, and the isthmus | A vein of iron |
 | Sidon | A headland, the reef that shelters its northern harbour, the round bay to the south, and the river by the temple of Eshmun | The river is wide and near |
-
 | Ialysos | The western tip of Rhodes with its mountain and the strait to Asia | Harbours in reach of the plain |
 | Kalliste | The ring of Thera, open to the west, with cliffs inside and fields outside | A spring, a beach that ships can use |
 | Thasos | A round, wooded mountain island, mines in the east, the mainland across a strait | The vein is one ridge |
 | Thebes | A hill between two streams, a lake to the north-west | **The sea.** It is a day's walk away in truth, and here a strait reaches the plain |
+| Shiqmona | A small cape at the foot of Carmel, the great bay behind it, a reef before it | Fields on both sides |
+| Kommos | The beach at the west end of the plain of Messara, between two capes, with a reef that has since sunk | The hills are nearer |
+| Myriandos | A narrow shore in the corner of the gulf, the Amanus, one pass | The place itself has not been found for certain. Iron in the mountain |
+| Memphis | The Nile between green banks and desert, an islet, a harbour basin on the west bank | The river is narrower. Ships enter where the map ends |
+| Delos | A long, low island under Kynthos, its harbour in the west, Rheneia across the strait | Some soil, woods and a second spring |
 | Old Tyre | A straight beach, a spring behind it, and the island town out at sea | |
 | Paphos | A small harbour on a cape under the Troodos | Copper nearer than it is |
 | Utica | A promontory at the mouth of the Bagradas, since silted up | |
@@ -140,7 +161,8 @@ larger. Sarepta's is the one map that was edited as text.
 | ![Tyre](screenshots/tyre.jpg) Tyre | ![Gadir](screenshots/gadir.jpg) Gadir |
 |---|---|
 | ![Motya](screenshots/motya.jpg) Motya | ![Tyre and the mole](screenshots/tyre_alexander.jpg) Tyre and the mole |
-| ![Lixus](screenshots/lixus.jpg) Lixus | |
+| ![Lixus](screenshots/lixus.jpg) Lixus | ![Memphis](screenshots/memphis.jpg) Memphis, on the Nile |
+| ![Delos](screenshots/delos.jpg) Delos | |
 
 ## History and invention
 
@@ -203,6 +225,39 @@ larger. Sarepta's is the one map that was edited as text.
 40. <https://en.wikipedia.org/wiki/Siege_of_Lilybaeum_(250%E2%80%93241_BC)>
 41. <https://dcc.dickinson.edu/node/4635>
 42. <https://en.wikipedia.org/wiki/Siege_of_Carthage_(Third_Punic_War)>
+
+### Honest Weights
+
+The family, its weights, the governors, every order and every change of price are
+invented. The changes follow things that happened, or that did happen in such times.
+Weights shaped like animals were common in the Levant.
+
+- **Shiqmona**, on the coast at Haifa, made purple for about five hundred years, in
+  vats of some 350 litres. The excavators think that Phoenicians founded the works
+  and that the kingdom of Israel took them over in the first half of the ninth
+  century ([study](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12002455/),
+  [University of Haifa](https://www.haifa.ac.il/en/?p=63810)). Our mission comes just
+  before that.
+- **Kommos** in southern Crete has the only shrine of Phoenician type known in the
+  Aegean, with three upright stones, and many Phoenician jars
+  ([overview](https://en.wikipedia.org/wiki/Kommos_(Crete)),
+  [the excavation](https://kommos.arthistory.utoronto.ca/kommosGreekSanctuary.html)).
+  That a Phoenician town stood there is our invention.
+- **Myriandos** was "inhabited by Phoenicians; it was a trading place, and many
+  merchant ships were lying at anchor there", says
+  [Xenophon](https://cts.perseids.org/read/greekLit/tlg0032/tlg006/perseus-eng2/1.4.1-1.4.7),
+  who passed in 401 BCE. For 700 we have no such witness. Sennacherib did build his
+  palace at Nineveh in those years.
+- **Memphis**: [Herodotus](https://lexundria.com/hdt/2.112/mcly) saw the Camp of the
+  Tyrians and its temple of the Foreign Aphrodite. How the customs worked is known
+  from a [later account](https://www.cabinet.ox.ac.uk/node/5319), of the Persian period.
+- **Delos** became a free port in 167 BCE to hurt Rhodes, and gained again when
+  Carthage and Corinth fell in 146
+  ([Reger](https://publishing.cdlib.org/ucpressebooks/public/book/regionalism-and-change-in-the-economy-of-independent-delos.html)).
+  The merchants, shippers and warehousemen of Berytos, devoted to Poseidon, had
+  [their house](https://philipharland.com/greco-roman-associations/building-b8-meeting-place-of-the-berytian-merchants-devoted-to-poseidon-ca-153-bce/)
+  there from about 153. Delos was also one of the great slave markets. The briefing
+  says so, and the game does not make it something to play.
 
 ### The nations
 
@@ -284,6 +339,9 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 
 1. Add an entry to `data/scenarios.ron`: briefing, silver, goals, lessons,
    demands, raids, partners, `stances`, `lively`, dry years, and a list of buildings if it should be limited.
+   `peace: true` takes away everything military. `markets` is a list of changes:
+   from when, for how many `months`, which `good`, its `price` and yearly `loads` in
+   percent, at which `partners` (none named means all), and a `text` that says why.
 2. Draw a map in `data/maps/<id>.txt`, or add its shape to
    `data/places.ron` and run `cargo run --release -p xtask -- maps`.
 3. List the map in `MAPS` in `crates/data/src/lib.rs`.

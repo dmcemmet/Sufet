@@ -656,6 +656,7 @@ impl World {
 
     fn new_month(&mut self, defs: &Defs) {
         self.requests(defs);
+        self.hear_of_markets();
         self.watch_borders();
         self.affairs(defs);
         self.please_gods(defs);

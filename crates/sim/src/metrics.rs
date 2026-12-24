@@ -81,6 +81,8 @@ impl World {
             "taxes" => c.all_time.taxes as i64,
             "exports" => c.all_time.exports as i64,
             "imports" => c.all_time.imports as i64,
+            // What was left of last year's silver.
+            "balance" => c.last_year.net() as i64,
             "wages" => c.all_time.wages as i64,
             "mood" => c.mood as i64,
             "food" => Good::ALL.iter().filter(|g| g.is_food()).map(|g| w.stored(d, *g) as i64).sum(),

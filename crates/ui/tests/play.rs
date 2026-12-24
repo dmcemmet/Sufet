@@ -195,6 +195,40 @@ fn a_route_is_opened_and_goods_put_up_for_sale() {
     press(&mut g, &sell);
     assert!(world(&g).city.trade.contains(&Trade::Export));
 }
+/// Peace takes war off every page, and the markets speak on the Trade page.
+#[test]
+fn a_city_at_peace_offers_no_war_and_tells_of_the_markets() {
+    let mut g = game();
+    let mut w = data::start("memphis", 1).unwrap();
+    assert!(w.fortunes.peace);
+    w.fortunes.markets[0].year = 0;
+    w.fortunes.markets[0].month = 1;
+    w.city.routes.iter_mut().for_each(|r| r.open = true);
+    g.enter(w);
+    g.draw();
+    let has = |g: &Game, k: &str| g.hits.iter().any(|h| h.key == k);
+    assert!(has(&g, "shelf:storage") && !has(&g, "shelf:army"));
+    press(&mut g, "army");
+    assert_eq!(g.page, None, "the army page is shut");
+    press(&mut g, "routes");
+    press(&mut g, "partner:greece");
+    assert!(has(&g, "affair:favours") && !has(&g, "affair:war"));
+    // Even if the war page was open in another city.
+    g.affair = Affair::War;
+    g.draw();
+    press(&mut g, "affair:favours");
+    assert!(!has(&g, "aid"));
+    key(&mut g, "escape");
+    let before = world(&g).markets().count();
+    let defs = g.defs.clone();
+    for _ in 0..DAYS_PER_MONTH * TICKS_PER_DAY {
+        g.world.as_mut().unwrap().step(&defs);
+    }
+    assert_eq!((before, world(&g).markets().count()), (0, 1));
+    let told = world(&g).events.iter().any(|e| matches!(e.kind, EventKind::MarketTurned { good: Good::Barley, .. }));
+    assert!(told, "the news tells of it");
+    press(&mut g, "trade");
+}
 /// A workplace is closed and opened from its own panel, and says so.
 #[test]
 fn a_workplace_is_closed_and_opened_again() {
@@ -968,6 +1002,26 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 look(&mut g, "walker");
             }
             g.walker = None;
+        }
+        // Word from the markets, two at a time, with every route open.
+        for id in ["shiqmona", "kommos", "myriandos", "memphis", "delos"] {
+            let mut w = data::start(id, 1).unwrap();
+            w.city.routes.iter_mut().for_each(|r| r.open = true);
+            let all = w.fortunes.markets.clone();
+            g.enter(w);
+            press(&mut g, "trade");
+            for two in all.windows(2) {
+                let now = two.iter().map(|m| Market { year: 0, month: 0, months: 14, ..m.clone() }).collect();
+                g.world.as_mut().unwrap().fortunes.markets = now;
+                look(&mut g, &format!("{id} trade, {:?} and {:?}", two[0].good, two[1].good));
+            }
+            press(&mut g, "trade:routes");
+            for i in (0..g.defs.partners.len()).filter(|i| world(&g).knows(&g.defs, *i)).collect::<Vec<_>>() {
+                let k = format!("partner:{}", g.defs.partners[i].id);
+                press(&mut g, &k);
+                look(&mut g, &format!("{id} {k}"));
+            }
+            key(&mut g, "escape");
         }
         let missing = if lang == words::Lang::English { vec![] } else { words::missing() };
         // Each language is offered under its own name.
