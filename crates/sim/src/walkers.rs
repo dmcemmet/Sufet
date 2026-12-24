@@ -63,6 +63,10 @@ pub enum Job {
         money: i32,
     },
     ShipOut,
+    /// A warship at anchor, or on the way there.
+    Moor {
+        at: Pos,
+    },
     /// A soldier's place in the line.
     Stand {
         at: Pos,
@@ -320,7 +324,7 @@ impl World {
             Job::Deliver { to } => door(to),
             Job::Fetch { from, .. } => door(from),
             Job::Settle { house, .. } => self.buildings.get(house).map(|b| b.at),
-            Job::Leave => Some(self.map.land_entry),
+            Job::Leave => Some(self.waiting_ship(w).unwrap_or(self.map.land_entry)),
             Job::FightFire { at } => {
                 let b = self.buildings.get(at)?;
                 ring(b.at, b.size, 1).into_iter().filter(|p| self.map.is_open(*p)).min_by_key(|p| p.dist(w.tile))
@@ -330,7 +334,7 @@ impl World {
             Job::BringHome | Job::ShipIn => self.berth(w.home?),
             Job::Perform { at } => door(at),
             Job::CaravanIn => door(w.home?),
-            Job::Stand { at } => Some(at),
+            Job::Stand { at } | Job::Moor { at } => Some(at),
             Job::Barter { .. } | Job::Raid { .. } => None,
             Job::ShipOut => Some(self.map.sea_entry),
         }
@@ -518,6 +522,7 @@ impl World {
                 false
             }
             Job::Leave => false,
+            Job::Moor { .. } => self.moored(defs, w),
             Job::Stand { .. } | Job::Raid { .. } => {
                 w.wait = 8;
                 true

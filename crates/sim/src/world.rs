@@ -133,10 +133,12 @@ pub struct Ledger {
     pub mint: i32,
     /// Soldiers' pay and ransoms.
     pub army: i32,
+    /// Tribute received, less tribute and gifts sent.
+    pub tribute: i32,
 }
 impl Ledger {
     pub fn net(&self) -> i32 {
-        self.taxes + self.exports + self.mint
+        self.taxes + self.exports + self.mint + self.tribute
             - self.imports
             - self.wages
             - self.building
@@ -191,6 +193,14 @@ pub struct City {
     pub last_company: u16,
     pub threats: Vec<Threat>,
     pub fighting: bool,
+    /// The nation whose men are in the city, and whether it has given in to them.
+    pub foe: Option<u8>,
+    pub yielded: bool,
+    /// How each partner stands to the city, in the order of `Defs::partners`.
+    pub relations: Vec<Relation>,
+    pub campaigns: Vec<Campaign>,
+    /// War galleys in port.
+    pub galleys: i32,
     pub raids_met: i32,
     pub slain: i32,
     pub this_year: Ledger,
@@ -241,6 +251,9 @@ pub struct Demand {
     /// Shekels paid on delivery; 0 for tribute.
     pub pay: i32,
     pub text: String,
+    /// The nation that asks, if the answer changes its regard for the city.
+    #[serde(default)]
+    pub nation: Option<String>,
 }
 
 /// A demand that has been made and not yet settled.
@@ -279,6 +292,12 @@ pub struct Scenario {
     /// Trade partners by id. Empty means all.
     #[serde(default)]
     pub partners: Vec<String>,
+    /// Nations that stand otherwise than usual to this city.
+    #[serde(default)]
+    pub stances: Vec<(String, Stance)>,
+    /// Whether nations make requests and rivals make war by themselves.
+    #[serde(default)]
+    pub lively: bool,
     /// The way the wind blows on the map.
     #[serde(default = "sea_wind")]
     pub wind: (i16, i16),
@@ -371,6 +390,38 @@ pub enum EventKind {
         partner: String,
     },
     ShipBuilt,
+    GalleyBuilt,
+    StanceChanged {
+        nation: String,
+        stance: Stance,
+    },
+    Revolt {
+        nation: String,
+    },
+    TributePaid {
+        nation: String,
+        money: i32,
+    },
+    TributeDue {
+        nation: String,
+        money: i32,
+    },
+    AidCame {
+        nation: String,
+    },
+    Battle {
+        nation: String,
+        won: bool,
+        fallen: i32,
+    },
+    ArmyHome,
+    CityFell {
+        nation: String,
+    },
+    SeaFight {
+        sunk: i32,
+        lost: i32,
+    },
     ShipLost,
     StageDone {
         kind: String,
@@ -443,6 +494,25 @@ pub struct World {
 impl World {
     pub fn new(defs: &Defs, scenario: Scenario, map: TileMap, seed: u64) -> World {
         let start_money = if scenario.money > 0 { scenario.money } else { defs.rules.start_money };
+        let relations = defs
+            .partners
+            .iter()
+            .map(|p| {
+                let stance = scenario.stances.iter().find(|s| s.0 == p.id).map_or(p.stance, |s| s.1);
+                let regard = if stance == Stance::Rival { 35 } else { 50 };
+                Relation {
+                    stance,
+                    regard,
+                    gifts: 0,
+                    ask_after: 0,
+                    owed: 0,
+                    beaten: 0,
+                    hurt: 0,
+                    revolt: false,
+                    provoked: false,
+                }
+            })
+            .collect();
         let mut w = World {
             tick: 0,
             rng: Rng::new(seed),
@@ -474,6 +544,11 @@ impl World {
                 last_company: 0,
                 threats: vec![],
                 fighting: false,
+                foe: None,
+                yielded: false,
+                relations,
+                campaigns: vec![],
+                galleys: 0,
                 raids_met: 0,
                 slain: 0,
                 this_year: Ledger::default(),

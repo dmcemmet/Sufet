@@ -38,7 +38,9 @@ impl World {
             .partners
             .iter()
             .enumerate()
-            .filter(|(i, p)| self.city.routes[*i].open && sea.is_none_or(|s| s == p.sea))
+            .filter(|(i, p)| {
+                self.city.routes[*i].open && self.knows(defs, *i) && self.trades(*i) && sea.is_none_or(|s| s == p.sea)
+            })
             .filter_map(|(i, p)| {
                 let list = if selling { &p.buys } else { &p.sells };
                 let o = list.iter().find(|o| o.good == g)?;
@@ -75,7 +77,12 @@ impl World {
         for i in turn {
             let (p, r) = (&defs.partners[i], &self.city.routes[i]);
             let gap = if p.sea { SHIP_DAYS } else { CARAVAN_DAYS };
-            if !r.open || r.last.is_some_and(|d| today < d + gap) || !today.is_multiple_of(8) {
+            if !r.open
+                || !self.knows(defs, i)
+                || !self.trades(i)
+                || r.last.is_some_and(|d| today < d + gap)
+                || !today.is_multiple_of(8)
+            {
                 continue;
             }
             // Ships sail from April to October. Caravans travel all year.
@@ -231,7 +238,7 @@ impl World {
 
     pub(crate) fn open_route(&mut self, defs: &Defs, id: &str) -> Result<(), Rejected> {
         let i = defs.partners.iter().position(|p| p.id == id).ok_or(Rejected::NothingThere)?;
-        if !self.knows(defs, i) || self.city.routes[i].open {
+        if !self.knows(defs, i) || !self.trades(i) || self.city.routes[i].open {
             return Err(Rejected::NotAvailable);
         }
         let cost = defs.partners[i].cost;

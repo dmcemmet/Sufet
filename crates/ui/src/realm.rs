@@ -102,7 +102,7 @@ impl Game {
             let (x, y) = (x * MAP.0 / campaign::CHART.0, y * MAP.1 / campaign::CHART.1);
             (o.0 + x.clamp(12, MAP.0 - 14), o.1 + y.clamp(12, MAP.1 - 12), x < 0, x > MAP.0)
         };
-        let home = campaign::SITES.iter().find(|s| s.id == w.scenario.id).map_or((35.3, 33.6), |s| (s.lon, s.lat));
+        let home = campaign::SITES.iter().find(|s| s.id == w.scenario.id).map_or((35.9, 35.0), |s| (s.lon, s.lat));
         let (hx, hy, ..) = on_map(home.0, home.1);
         let known: Vec<usize> = (0..defs.partners.len()).filter(|i| w.knows(defs, *i)).collect();
         for i in &known {
@@ -114,95 +114,282 @@ impl Game {
                 pen.route((hx, hy), (x, y), if (x - hx).abs() > 200 { 34.0 } else { 0.0 }, c);
             }
         }
-        pen.city(hx, hy, "home");
         let chosen = known.iter().copied().find(|i| *i == self.partner).or(known.first().copied());
-        let mut taken: Vec<Rect> = vec![];
+        let mut taken = vec![rect(hx - 12, hy - 14, 24, 28)];
+        for i in &known {
+            let p = &defs.partners[*i];
+            let (x, y, ..) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
+            pen.p.image(&format!("ornament/nation/{}", p.mark), x - 20, y - 16, WHITE);
+            let k = w.relation(*i);
+            let flag = match k.stance {
+                Stance::Friend => Some("ally"),
+                Stance::Vassal if k.revolt => Some("rebel"),
+                Stance::Vassal => Some("vassal"),
+                Stance::Lord => Some("lord"),
+                Stance::Rival => Some("rival"),
+                Stance::Distant => None,
+            };
+            if let Some(flag) = flag {
+                pen.p.image(&format!("ornament/stance/{flag}"), x + 8, y - 25, WHITE);
+            }
+            taken.push(rect(x - 19, y - 14, 38, 28));
+        }
+        pen.city(hx, hy, "home");
         for i in &known {
             let p = &defs.partners[*i];
             let (x, y, west, east) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
-            let open = w.city.routes[*i].open;
             let name = format!("{}{}{}", if west { "‹ " } else { "" }, tr(&p.name), if east { " ›" } else { "" });
-            let wide = pen.p.width(Style::Bold, &name) + 16;
-            // The Levant is crowded: each label takes the nearest free place, on
-            // the side with room for it.
-            let right = x + 13 + wide <= o.0 + MAP.0;
-            let place = |k: i32| {
-                let left = (k % 2 == 1) == right;
-                let step = [0, 25, -25, 50, -50, 75, -75][(k / 2) as usize % 7];
-                rect(if left { x - 13 - wide } else { x + 13 }, y - 12 + step, wide, 24)
-            };
-            let fits = |l: &Rect| {
+            let wide = pen.p.width(Style::Small, &name) + 8;
+            // The Levant is crowded: each label takes the first free place around
+            // its mark.
+            let mid = (x - wide / 2).clamp(o.0, o.0 + MAP.0 - wide);
+            let (right, left) = (x + 21, x - 21 - wide);
+            let places = [(right, -10), (left, -10), (mid, 15), (mid, -46), (right, 8), (left, 8), (right, -28)];
+            let spots = places.map(|(at, dy)| rect(at, y + dy, wide, 20));
+            let fits = |l: &&Rect| {
                 let inside = l.x >= o.0 && l.x + l.w <= o.0 + MAP.0 && l.y >= o.1 && l.y + l.h <= o.1 + MAP.1;
                 inside
                     && !taken.iter().any(|t| t.x < l.x + l.w && l.x < t.x + t.w && t.y < l.y + l.h && l.y < t.y + t.h)
             };
-            let label = (0..14).map(place).find(fits).unwrap_or_else(|| place(0));
+            let label = *spots.iter().find(fits).unwrap_or(&spots[2]);
             taken.push(label);
-            let on = chosen == Some(*i);
-            pen.city(x, y, if open { "done" } else { "open" });
-            pen.button(
-                label,
-                &name,
-                Act::Partner(*i),
-                &format!("partner:{}", p.id),
-                if open { "This route is open" } else { "No route yet" },
-                on,
-                true,
-            );
+            let tip = if w.city.routes[*i].open { "This route is open" } else { "No route yet" };
+            let key = format!("partner:{}", p.id);
+            pen.hit(rect(x - 20, y - 16, 40, 32), Act::Partner(*i), "", tip);
+            pen.button(label, &name, Act::Partner(*i), &key, tip, chosen == Some(*i), true);
         }
-        let Some(i) = chosen else { return };
-        let (p, route) = (&defs.partners[i], &w.city.routes[i]);
-        let mut y = o.1 + MAP.1 + 16;
+        for c in &w.city.campaigns {
+            let p = &defs.partners[c.nation as usize];
+            let (x, y, ..) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
+            let way = (p.months as u64 * DAYS_PER_MONTH * TICKS_PER_DAY) as f32;
+            let left = (c.due.saturating_sub(w.tick) as f32 / way).min(1.0);
+            let t = if c.home { left } else { 1.0 - left };
+            let at = |a: i32, b: i32| a + ((b - a) as f32 * (0.15 + t * 0.7)) as i32;
+            let mark = if p.sea { "ornament/march/sea" } else { "ornament/march/land" };
+            pen.route((hx, hy), (x, y), 0.0, RED);
+            pen.p.image(mark, at(hx, x) - 12, at(hy, y) - 12, WHITE);
+        }
+        if let Some(i) = chosen {
+            self.nation(pen, w, i, rect(r.x, o.1 + MAP.1 + 12, r.w, r.y + r.h - o.1 - MAP.1 - 12));
+        }
+    }
+
+    /// Everything about one nation, below the map.
+    fn nation(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+        let (p, k) = (&self.defs.partners[i], w.relation(i));
+        pen.p.text(Style::Head, r.x, r.y, INK, &p.name);
+        let mut x = r.x + pen.p.width(Style::Head, &p.name) + 12;
+        for (n, pip, tip) in [
+            (p.wealth, "ornament/pip/coin", "How rich they are"),
+            ((w.might(&self.defs, i) + 29) / 30, "ornament/pip/shield", "How strong their army is"),
+        ] {
+            let from = x;
+            for _ in 0..n.min(6) {
+                pen.p.image(pip, x, r.y + 5, WHITE);
+                x += 14;
+            }
+            pen.tip(rect(from, r.y, x - from, 24), tip);
+            x += 8;
+        }
+        let tabs = [(Affair::Trade, "Trade"), (Affair::Favours, "Favours"), (Affair::War, "War")];
+        for (n, (a, name)) in tabs.into_iter().enumerate() {
+            let at = rect(r.x + r.w - 264 + n as i32 * 88, r.y - 2, 86, 26);
+            let key = format!("affair:{name}").to_lowercase();
+            pen.button(at, name, Act::Affair(a), &key, "", self.affair == a, true);
+        }
+        let (state, colour) = match k.stance {
+            Stance::Friend => ("A friend of the city", GREEN),
+            Stance::Rival => ("A rival. They send no merchants.", RED),
+            Stance::Vassal if k.revolt => ("In revolt against us", RED),
+            Stance::Vassal => ("Our vassal. Pays tribute each year.", GREEN),
+            Stance::Lord => ("Our overlord. Expects tribute each year.", RED),
+            Stance::Distant => ("Too far away for anything but trade", FADED),
+        };
+        let y = r.y + 27;
+        pen.p.text(Style::Bold, r.x, y, colour, state);
+        if k.stance != Stance::Distant {
+            let x = r.x + r.w - 264;
+            pen.p.text(Style::Small, x, y + 1, FADED, "Regard");
+            let bar = rect(x + 88, y + 3, 174, 11);
+            pen.bar(bar, k.regard, if k.regard < 30 { [200, 90, 50, 255] } else { [92, 150, 60, 255] });
+            pen.tip(rect(x, y, 264, 18), "What they think of the city. Gifts and kept promises raise it.");
+        }
+        let body = rect(r.x, y + 24, r.w, r.y + r.h - y - 24);
+        match self.affair {
+            Affair::Trade => self.nation_trade(pen, w, i, body),
+            Affair::Favours => self.nation_favours(pen, w, i, body),
+            Affair::War => self.nation_war(pen, w, i, body),
+        }
+    }
+
+    fn nation_trade(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+        let (p, route) = (&self.defs.partners[i], &w.city.routes[i]);
         let wide = r.w - 210;
-        pen.p.text(Style::Head, r.x, y, INK, &p.name);
-        let by = r.x + pen.p.width(Style::Head, &p.name) + 12;
-        pen.p.text(
-            Style::Small,
-            by,
-            y + 4,
-            FADED,
-            if p.sea { "by ship, April to October" } else { "by caravan, all year" },
-        );
-        y += 24;
-        y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &p.text) + 4;
+        let mut y = r.y;
+        y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &p.text) + 3;
         for (buys, list) in [(true, &p.buys), (false, &p.sells)] {
-            let text: Vec<String> = list
-                .iter()
-                .map(|x| {
-                    format!(
-                        "{} {} ({}/{})",
-                        tr(x.good.label()).to_lowercase(),
-                        x.price,
-                        route.traded[x.good.i()] / LOAD,
-                        w.quota(defs, x)
-                    )
-                })
-                .collect();
-            let list = text.join(", ");
+            let one = |x: &Offer| {
+                let done = route.traded[x.good.i()] / LOAD;
+                format!("{} {} ({done}/{})", tr(x.good.label()).to_lowercase(), x.price, w.quota(&self.defs, x))
+            };
+            let list = list.iter().map(one).collect::<Vec<_>>().join(", ");
             let line = if buys { t!("Buys: {list}.", list) } else { t!("Sells: {list}.", list) };
             y += pen.p.paragraph(Style::Small, r.x, y, wide, INK, &line) + 2;
         }
-        let (bx, by) = (r.x + r.w - 190, o.1 + MAP.1 + 18);
+        let bx = r.x + r.w - 190;
+        let by = if p.sea { "By ship, April to October" } else { "By caravan, all year" };
         if !route.open {
-            let act = Act::Do(Command::Route { partner: p.id.clone() });
             pen.button(
-                rect(bx, by, 190, 32),
+                rect(bx, r.y, 190, 30),
                 &t!("Open for {cost}", cost = p.cost),
-                act,
+                Act::Do(Command::Route { partner: p.id.clone() }),
                 "route:open",
                 "Paid once, in gifts and promises",
                 false,
-                w.city.money >= p.cost,
+                w.trades(i) && w.city.money >= p.cost,
             );
+            pen.p.text(Style::Small, bx, r.y + 36, FADED, by);
+        } else if !w.trades(i) {
+            pen.p.paragraph(Style::Small, bx, r.y, 190, RED, "The route is closed until they think better of us.");
         } else if p.sea {
-            pen.p.text(Style::Bold, bx, by, INK, "Your own ships here");
             let set = |add: bool| Act::Do(Command::Ship { partner: p.id.clone(), add });
-            pen.stepper(bx, by + 24, 190, &route.ships.to_string(), set(false), set(true), "ships");
+            let ships = t!("our ships: {n}", n = route.ships);
+            pen.stepper(bx, r.y, 190, &ships, set(false), set(true), "ships");
             let free = t!("{n} waiting in port. They sell a third dearer and buy a fifth cheaper.", n = w.city.ships);
-            pen.p.paragraph(Style::Small, bx, by + 52, 190, FADED, &free);
+            pen.p.paragraph(Style::Small, bx, r.y + 30, 190, FADED, &free);
         } else {
-            pen.p.paragraph(Style::Small, bx, by, 190, FADED, "Caravans call at a storehouse with room beside a road.");
+            let text = "Caravans call at a storehouse with room beside a road.";
+            pen.p.paragraph(Style::Small, bx, r.y, 190, FADED, text);
         }
+    }
+
+    fn nation_favours(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+        let (p, k) = (&self.defs.partners[i], w.relation(i));
+        if k.stance == Stance::Distant {
+            let text = "They know us only by our merchants. No gift or army would reach them.";
+            pen.p.text(Style::Body, r.x, r.y, FADED, text);
+            return;
+        }
+        let nation = || p.id.clone();
+        let mut x = r.x;
+        let mut put = |pen: &mut Pen, wide: i32, name: &str, c: Command, key: &str, tip: &str, can: bool| {
+            pen.button(rect(x, r.y, wide, 28), name, Act::Do(c), key, tip, false, can);
+            x += wide + 8;
+        };
+        let gift = t!("Gift, {n} {n|shekel|shekels}", n = GIFT);
+        let tip = "Each gift in a year is worth less than the one before";
+        put(pen, 170, &gift, Command::Gift { nation: nation() }, "gift", tip, k.gifts < 4 && w.city.money >= GIFT);
+        let danger = !w.city.threats.is_empty() || w.city.fighting;
+        let can = danger && w.grants(i, GIVES_AID).is_ok();
+        let tip = "Twelve men, when the city is threatened. You need a barracks.";
+        put(pen, 170, "Ask for soldiers", Command::Aid { nation: nation() }, "aid", tip, can);
+        if k.stance == Stance::Lord && k.owed > 0 {
+            let pay = t!("Pay tribute, {n} {n|shekel|shekels}", n = k.owed);
+            let tip = "Half a year late, and they lose patience";
+            put(pen, 220, &pay, Command::Tribute { nation: nation() }, "tribute", tip, w.city.money >= k.owed);
+        }
+        let y = r.y + 36;
+        pen.p.text(Style::Small, r.x, y + 5, INK, "Ask for four loads of");
+        let mut x = r.x + pen.p.width(Style::Small, "Ask for four loads of") + 10;
+        for o in &p.sells {
+            let name = tr(o.good.label()).to_lowercase();
+            let wide = pen.p.width(Style::Bold, &name) + 24;
+            let act = Act::Do(Command::Ask { nation: nation(), good: o.good });
+            let need = if o.good.is_food() { GIVES_FOOD } else { GIVES_GOODS };
+            let key = format!("ask:{:?}", o.good).to_lowercase();
+            pen.button(rect(x, y, wide, 26), &name, act, &key, "Once a year", false, w.grants(i, need).is_ok());
+            x += wide + 6;
+        }
+        let text = match w.grants(i, GIVES_FOOD) {
+            Err(Rejected::AskedLately) => "They granted us something less than a year ago.",
+            Ok(()) => "Friends share food readily, goods if they like us well, and soldiers if they love us.",
+            Err(_) => "They do not think well enough of us to grant anything. Gifts would help.",
+        };
+        pen.p.text(Style::Small, r.x, y + 32, FADED, text);
+    }
+
+    fn nation_war(&self, pen: &mut Pen, w: &World, i: usize, r: Rect) {
+        let defs = &self.defs;
+        let (p, k) = (&defs.partners[i], w.relation(i));
+        if let Some(c) = w.city.campaigns.iter().find(|c| c.nation as usize == i) {
+            let n = c.due.saturating_sub(w.tick).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+            let text = if c.home {
+                t!("Our army is coming home. It will be here in {n} {n|month|months}.", n)
+            } else {
+                t!("Our army is on the way. It will be there in {n} {n|month|months}.", n)
+            };
+            pen.p.text(Style::Bold, r.x, r.y, INK, &text);
+            return;
+        }
+        let why = match k.stance {
+            Stance::Distant => Some("They know us only by our merchants. No gift or army would reach them."),
+            Stance::Vassal if !k.revolt => Some("They serve us already."),
+            _ if w.ready().next().is_none() => Some("No company is ready to march. Raise one at the barracks."),
+            _ => None,
+        };
+        if let Some(why) = why {
+            pen.p.text(Style::Body, r.x, r.y, FADED, why);
+            return;
+        }
+        pen.p.text(Style::Small, r.x, r.y + 5, INK, "Send");
+        let mut x = r.x + 58;
+        let picked: Vec<u16> = w.ready().map(|c| c.id).filter(|c| self.picked.contains(c)).collect();
+        for c in w.ready() {
+            let name = format!("{} {}", c.men, tr(c.troop.label()).to_lowercase());
+            let key = format!("pick{}", c.id);
+            let on = picked.contains(&c.id);
+            pen.button(rect(x, r.y, 104, 26), &name, Act::Pick(c.id), &key, "Click to pick this company", on, true);
+            x += 108;
+        }
+        let galleys = if p.sea { picked.len() as i32 } else { 0 };
+        let closed = p.sea && w.date().is_rainy();
+        let can = !picked.is_empty() && !w.city.fighting && w.city.galleys >= galleys && !closed;
+        let y = r.y + 32;
+        pen.p.text(Style::Small, r.x, y + 5, INK, "in order to");
+        let mut x = r.x + pen.p.width(Style::Small, "in order to").max(50) + 8;
+        let aims =
+            std::iter::once((Aim::Conquer, tr("conquer").into_owned(), "They will pay tribute every year".to_string()))
+                .chain(p.sells.iter().map(|o| {
+                    let good = tr(o.good.label()).to_lowercase();
+                    (
+                        Aim::Plunder(o.good),
+                        t!("plunder {good}", good),
+                        "Easier than conquest: only half their army will be there".into(),
+                    )
+                }));
+        for (aim, name, tip) in aims {
+            let colour = match w.odds(defs, i, aim, &picked) {
+                _ if picked.is_empty() => FADED,
+                Odds::Good => GREEN,
+                Odds::Even => [176, 116, 20, 255],
+                Odds::Poor => RED,
+            };
+            let wide = pen.p.width(Style::Bold, &name) + 24;
+            let act = Act::Do(Command::March { nation: p.id.clone(), aim, companies: picked.clone() });
+            let key = match aim {
+                Aim::Conquer => "conquer".into(),
+                Aim::Plunder(g) => format!("plunder:{g:?}").to_lowercase(),
+            };
+            pen.button(rect(x, y, wide, 26), &name, act, &key, &tip, false, can);
+            pen.p.fill(rect(x + 8, y + 27, wide - 16, 3), colour);
+            x += wide + 6;
+        }
+        let y = y + 36;
+        let n = p.months;
+        let text = if p.sea && closed {
+            tr("No fleet sails before April.").into_owned()
+        } else if p.sea {
+            t!(
+                "{n} {n|month|months} by sea, with a galley for each company. In port: {have}.",
+                n,
+                have = w.city.galleys
+            )
+        } else {
+            t!("{n} {n|month|months} on foot.", n)
+        };
+        pen.p.text(Style::Small, r.x, y, if closed || w.city.galleys < galleys { RED } else { FADED }, &text);
+        let text = "Under each aim: green, we should win; amber, it could go either way; red, we should not.";
+        pen.p.text(Style::Small, r.x, y + 17, FADED, text);
     }
 
     pub(crate) fn page_gods(&self, pen: &mut Pen, w: &World, r: Rect) {
@@ -253,6 +440,7 @@ impl Game {
         for (at, t) in c.threats.iter().enumerate() {
             let raid = &w.scenario.raids[t.raid as usize];
             let days = t.due.saturating_sub(w.tick) / TICKS_PER_DAY;
+            let nation = w.foe_of(defs, t.raid);
             pen.p.frame("slot", rect(r.x, y, r.w, 74));
             pen.p.image("sign/warn", r.x + 12, y + 10, WHITE);
             let (from, men, n) = (&raid.from, raid.men, days.div_ceil(DAYS_PER_MONTH));
@@ -266,13 +454,24 @@ impl Game {
             if raid.ransom > 0 {
                 let act = Act::Do(Command::Ransom { threat: at });
                 pen.button(
-                    rect(r.x + r.w - 170, y + 22, 156, 30),
+                    rect(r.x + r.w - 170, y + if nation.is_some() { 9 } else { 24 }, 156, 26),
                     &t!("Pay {n} {n|shekel|shekels}", n = raid.ransom),
                     act,
                     &format!("ransom{at}"),
                     "They will take it and go home",
                     false,
                     c.money >= raid.ransom,
+                );
+            }
+            if nation.is_some() {
+                pen.button(
+                    rect(r.x + r.w - 170, y + 40, 156, 26),
+                    "Submit",
+                    Act::Do(Command::Submit { threat: at }),
+                    &format!("submit{at}"),
+                    "Bow to them, and pay tribute every year",
+                    false,
+                    true,
                 );
             }
             y += 82;
@@ -293,8 +492,14 @@ impl Game {
         pen.p.text(Style::Small, r.x, y, FADED, &line);
         y += 28;
         for (n, k) in c.companies.iter().enumerate() {
-            let which = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"][n.min(5)];
-            let name = t!("{which} {troop:low}", which, troop = k.troop.label());
+            let name = match k.guests {
+                Some((i, _)) => t!("Men of {nation}", nation = tr(&defs.partners[i as usize].name)),
+                None => {
+                    let place = c.companies[..n].iter().filter(|c| c.guests.is_none()).count();
+                    let which = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"][place.min(5)];
+                    t!("{which} {troop:low}", which, troop = k.troop.label())
+                }
+            };
             pen.p.text(Style::Bold, r.x, y + 3, INK, &name);
             pen.p.text_right(Style::Body, r.x + 200, y + 3, INK, &t!("{have} of {all}", have = k.men, all = COMPANY));
             pen.bar(
@@ -302,7 +507,9 @@ impl Game {
                 k.morale,
                 if k.morale < 40 { [200, 90, 50, 255] } else { [92, 150, 60, 255] },
             );
-            let at = if k.broken {
+            let at = if k.away {
+                "abroad"
+            } else if k.broken {
                 "broken"
             } else if k.post.is_some() {
                 "in the field"
@@ -310,7 +517,7 @@ impl Game {
                 "at the barracks"
             };
             pen.p.text(Style::Small, r.x + 326, y + 4, if k.broken { RED } else { FADED }, at);
-            let ready = k.men > 0 && !k.broken;
+            let ready = k.men > 0 && !k.broken && !k.away;
             pen.button(
                 rect(r.x + 434, y, 90, 26),
                 "Send…",
@@ -336,7 +543,7 @@ impl Game {
                 &format!("disband{n}"),
                 "The men go back to their trades",
                 false,
-                true,
+                !k.away,
             );
             y += 34;
         }

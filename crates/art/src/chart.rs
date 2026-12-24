@@ -454,7 +454,7 @@ impl Waters {
     pub fn depth(&self, (x, y): P) -> f32 {
         self.0[(y.max(0.0) as usize).min(H - 1) * W + (x.max(0.0) as usize).min(W - 1)]
     }
-    pub fn new() -> Waters {
+    pub fn drawn() -> Waters {
         let mut all = vec![-REACH; W * H];
         let mut splat = |own: Vec<(P, P, f32, f32)>| {
             let mut near = std::collections::HashMap::new();
@@ -748,7 +748,7 @@ pub fn draw() -> Picture {
         })
         .collect();
     let step = |a: f32, b: f32, x: f32| ((x - a) / (b - a)).clamp(0.0, 1.0);
-    let waters = Waters::new();
+    let waters = Waters::drawn();
     let mut c = Canvas::new(W, H, |x, y| {
         let p = (LON.0 + x / W as f32 * (LON.1 - LON.0), LAT.1 - y / H as f32 * (LAT.1 - LAT.0));
         // The sheet: strips laid across strips, worn and stained.

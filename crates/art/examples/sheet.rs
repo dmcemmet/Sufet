@@ -25,6 +25,26 @@ fn main() {
                 }
             }
         }
+        "ships" => {
+            for d in 0..4 {
+                one(&|s| people::ship(s, false, false, d, d % 2 == 0));
+                one(&|s| people::ship(s, true, false, d, d % 2 == 0));
+                one(&|s| people::ship(s, true, true, d, d % 2 == 1));
+                one(&|s| people::galley(s, d % 2 == 1, d, d < 2));
+            }
+        }
+        "galleys" => {
+            for d in 0..8 {
+                one(&|s| people::galley(s, d > 3, d, d % 2 == 0));
+            }
+        }
+        "nations" => {
+            for k in ["egyptian", "assyrian", "greek", "libyan", "philistine", "persian"] {
+                for d in 0..8 {
+                    one(&|s| people::person(s, k, d, d as f32 / 8.0));
+                }
+            }
+        }
         "carts" => {
             for d in 0..8 {
                 one(&|s| {

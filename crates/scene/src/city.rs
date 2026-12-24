@@ -763,15 +763,21 @@ impl View<'_> {
             }
         };
         let kind = match w.kind {
-            WalkerKind::FishingBoat | WalkerKind::Merchantman | WalkerKind::OwnShip => {
+            _ if w.kind.is_vessel() => {
                 let hull = match w.kind {
                     WalkerKind::FishingBoat => "boat",
                     WalkerKind::OwnShip => "own",
+                    WalkerKind::Galley => "galley",
+                    WalkerKind::FoeShip => "foe",
                     _ => "ship",
                 };
                 let sail = if w.next != w.tile && w.wait == 0 { "sail" } else { "moored" };
                 let bob = ((self.time * 1.6 + w.name as f32).sin() * (z as f32 + 1.0) * 0.8).round() as i32;
                 return put(format!("{hull}/{sail}/{d}"), bob);
+            }
+            // Soldiers from abroad wear what their people wear.
+            WalkerKind::Spearman | WalkerKind::Raider if w.partner.is_some() => {
+                &self.defs.partners[w.partner.unwrap() as usize].dress
             }
             WalkerKind::Settler => "settler",
             WalkerKind::Homeless => "homeless",
@@ -794,6 +800,11 @@ impl View<'_> {
             WalkerKind::Woodcutter => "woodcutter",
             WalkerKind::Cart | WalkerKind::Porter => "cart",
             WalkerKind::Thief => "thief",
+            WalkerKind::FishingBoat
+            | WalkerKind::Merchantman
+            | WalkerKind::OwnShip
+            | WalkerKind::Galley
+            | WalkerKind::FoeShip => unreachable!("vessels are drawn above"),
         };
         let person = format!("walker/{kind}/{d}/{step}");
         // What a walker pushes or leads is nearer to us in some directions.

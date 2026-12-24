@@ -77,6 +77,32 @@ pub enum Command {
         company: u16,
         at: Option<Pos>,
     },
+    /// Send silver to a nation.
+    Gift {
+        nation: String,
+    },
+    /// Ask a nation for goods, or for soldiers.
+    Ask {
+        nation: String,
+        good: Good,
+    },
+    Aid {
+        nation: String,
+    },
+    /// Pay what is owed to an overlord.
+    Tribute {
+        nation: String,
+    },
+    /// Send companies abroad.
+    March {
+        nation: String,
+        aim: Aim,
+        companies: Vec<u16>,
+    },
+    /// Bow to an army before it comes.
+    Submit {
+        threat: usize,
+    },
     /// Buy off a threatened raid.
     Ransom {
         threat: usize,
@@ -121,6 +147,15 @@ pub enum Rejected {
     EnoughCompanies,
     Broken,
     UnderAttack,
+    EnoughGifts,
+    LowRegard,
+    AskedLately,
+    NoRoom,
+    NoDanger,
+    NeedsBarracks,
+    NoGalley,
+    SeaClosed,
+    OnCampaign,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -160,6 +195,15 @@ impl Rejected {
             EnoughCompanies => "Six companies are the most a city can keep",
             Broken => "They are beaten men. Give them time",
             UnderAttack => "Not with raiders so near",
+            EnoughGifts => "More gifts this year would only make them wonder",
+            LowRegard => "They do not think well enough of us",
+            AskedLately => "We asked them for something less than a year ago",
+            NoRoom => "The stores have no room for it",
+            NoDanger => "Nobody threatens the city",
+            NeedsBarracks => "Their soldiers would need a barracks to camp in",
+            NoGalley => "Each company needs a war galley in port to cross the sea",
+            SeaClosed => "No fleet sails before April",
+            OnCampaign => "They are on campaign abroad",
         }
     }
 }
@@ -500,7 +544,9 @@ impl World {
                 self.city.money += d.pay;
                 self.city.this_year.exports += d.pay;
                 self.city.all_time.exports += d.pay;
-                self.city.favour = (self.city.favour + 12).min(100);
+                if !self.answered(defs, &d, true) {
+                    self.city.favour = (self.city.favour + 12).min(100);
+                }
                 self.city.asked.remove(*demand);
                 self.event(None, EventKind::DemandMet { from: d.from });
                 Ok(())
@@ -511,6 +557,12 @@ impl World {
             Command::Raise { troop } => self.raise(defs, *troop),
             Command::Disband { company } => self.disband(defs, *company),
             Command::Muster { company, at } => self.muster(defs, *company, *at),
+            Command::Gift { nation } => self.gift(defs, nation),
+            Command::Ask { nation, good } => self.ask(defs, nation, *good),
+            Command::Aid { nation } => self.ask_aid(defs, nation),
+            Command::Tribute { nation } => self.pay_tribute(defs, nation),
+            Command::March { nation, aim, companies } => self.march(defs, nation, *aim, companies),
+            Command::Submit { threat } => self.submit(defs, *threat),
             Command::Ransom { threat } => self.pay_ransom(*threat),
             Command::Undo => {
                 let u = self.undo.pop().ok_or(Rejected::NothingToUndo)?;

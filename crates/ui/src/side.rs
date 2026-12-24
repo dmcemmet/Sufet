@@ -89,7 +89,7 @@ impl Game {
             "The dry season: ships sail, and cisterns only empty."
         };
         pen.hit(rect(dx - 28, 2, dw + 28, TOP - 4), Act::Nothing, "", tip);
-        if self.speed == 0 && self.dialog.is_none() {
+        if self.speed == 0 && self.dialog.is_none() && self.page.is_none() {
             pen.p.text_mid(Style::Title, (sw - SIDE) / 2, TOP + 10, [40, 24, 12, 200], "Paused");
             pen.p.text_mid(Style::Title, (sw - SIDE) / 2 - 1, TOP + 9, GOLD, "Paused");
         }

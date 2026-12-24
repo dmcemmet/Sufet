@@ -29,6 +29,10 @@ pub struct Company {
     /// Where they have been sent to stand; `None` at the barracks.
     pub post: Option<Pos>,
     pub broken: bool,
+    /// On a campaign abroad.
+    pub away: bool,
+    /// Soldiers lent by a nation, and the tick until which they stay.
+    pub guests: Option<(u8, u64)>,
 }
 
 /// An attack written into a scenario.
@@ -41,6 +45,9 @@ pub struct Raid {
     /// Shekels that would send them away; 0 if nothing would.
     pub ransom: i32,
     pub text: String,
+    /// The nation that sends them. It wants the city itself, not only plunder.
+    #[serde(default)]
+    pub nation: Option<String>,
 }
 /// A raid that has been seen coming.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
@@ -67,12 +74,30 @@ impl WalkerKind {
     }
 }
 
-impl World {
-    pub fn raiders(&self) -> usize {
-        self.walkers.iter().filter(|(_, w)| w.kind == WalkerKind::Raider).count()
+impl Walker {
+    pub(crate) fn arm(&mut self) {
+        self.health = self.kind.health();
     }
+}
+
+impl World {
+    /// Raiders in the city, and those still aboard their ships.
+    pub fn raiders(&self) -> usize {
+        self.walkers
+            .iter()
+            .map(|(_, w)| match w.kind {
+                WalkerKind::Raider => 1,
+                WalkerKind::FoeShip => w.served as usize,
+                _ => 0,
+            })
+            .sum()
+    }
+    /// The city's own soldiers, at home or abroad.
     pub fn soldiers(&self) -> i32 {
-        self.city.companies.iter().map(|c| c.men).sum()
+        self.own_companies().map(|c| c.men).sum()
+    }
+    pub(crate) fn own_companies(&self) -> impl Iterator<Item = &Company> {
+        self.city.companies.iter().filter(|c| c.guests.is_none())
     }
     pub fn company(&self, id: u16) -> Option<&Company> {
         self.city.companies.iter().find(|c| c.id == id)
@@ -87,25 +112,38 @@ impl World {
     }
 
     pub(crate) fn raise(&mut self, defs: &Defs, troop: Troop) -> Result<(), Rejected> {
-        if self.city.companies.len() >= MOST_COMPANIES {
+        if self.own_companies().count() >= MOST_COMPANIES {
             return Err(Rejected::EnoughCompanies);
         }
-        let spears = self.city.companies.iter().filter(|c| c.troop == Troop::Spearmen).count();
+        let spears = self.own_companies().filter(|c| c.troop == Troop::Spearmen).count();
         if troop == Troop::Spearmen && spears >= self.captains(defs) {
             return Err(Rejected::NoCaptain);
         }
         let home = self.buildings.iter().find(|(id, b)| {
             defs.b(b.def).kind == Kind::Barracks
-                && self.city.companies.iter().filter(|c| c.home == *id).count() < PER_BARRACKS
+                && self.own_companies().filter(|c| c.home == *id).count() < PER_BARRACKS
         });
         let home = home.ok_or(Rejected::NoBarracks)?.0;
         self.city.last_company += 1;
         let id = self.city.last_company;
-        self.city.companies.push(Company { id, troop, home, men: 0, morale: 60, post: None, broken: false });
+        self.city.companies.push(Company {
+            id,
+            troop,
+            home,
+            men: 0,
+            morale: 60,
+            post: None,
+            broken: false,
+            away: false,
+            guests: None,
+        });
         Ok(())
     }
     pub(crate) fn disband(&mut self, defs: &Defs, id: u16) -> Result<(), Rejected> {
         let i = self.city.companies.iter().position(|c| c.id == id).ok_or(Rejected::NothingThere)?;
+        if self.city.companies[i].away {
+            return Err(Rejected::OnCampaign);
+        }
         self.city.companies.remove(i);
         for w in self.walkers.ids() {
             if self.walkers.get(w).is_some_and(|w| w.company == Some(id)) {
@@ -131,6 +169,9 @@ impl World {
         let i = self.city.companies.iter().position(|c| c.id == id).ok_or(Rejected::NothingThere)?;
         let c = self.city.companies[i].clone();
         let men: Vec<Id> = self.walkers.iter().filter(|(_, w)| w.company == Some(id)).map(|w| w.0).collect();
+        if c.away {
+            return Err(Rejected::OnCampaign);
+        }
         let Some(post) = at else {
             self.city.companies[i].post = None;
             for m in men {
@@ -159,7 +200,8 @@ impl World {
             let w = self.spawn(kind, Some(c.home), door, Job::Stand { at: ranks[n % ranks.len()] });
             let w = self.walkers.get_mut(w).unwrap();
             w.company = Some(id);
-            w.health = kind.health();
+            w.arm();
+            w.partner = c.guests.map(|g| g.0);
             w.wait = (n - men.len()) as u16 * 6;
         }
         let _ = defs;
@@ -184,7 +226,8 @@ impl World {
             let armed = b.stock[Good::Weapons.i()] >= LOAD;
             let soldiers = self.soldiers();
             let place = self.city.companies.iter().position(|c| {
-                c.home == id && c.post.is_none() && c.men < COMPANY && (armed || c.troop == Troop::Archers)
+                let here = c.home == id && c.post.is_none() && !c.away && c.guests.is_none();
+                here && c.men < COMPANY && (armed || c.troop == Troop::Archers)
             });
             let Some(i) = place.filter(|_| soldiers < limit) else { continue };
             let b = self.buildings.get_mut(id).unwrap();
@@ -204,7 +247,7 @@ impl World {
             }
         }
         for c in &mut self.city.companies {
-            if c.post.is_none() {
+            if c.post.is_none() && !c.away {
                 c.morale = (c.morale + 1).min(80.max(c.morale));
                 c.broken &= c.morale < RALLY;
             }
@@ -212,13 +255,8 @@ impl World {
     }
     /// Units of weapons a barracks still wants.
     pub(crate) fn arms_wanted(&self, id: Id) -> i32 {
-        let men: i32 = self
-            .city
-            .companies
-            .iter()
-            .filter(|c| c.home == id && c.troop == Troop::Spearmen)
-            .map(|c| COMPANY - c.men)
-            .sum();
+        let men: i32 =
+            self.own_companies().filter(|c| c.home == id && c.troop == Troop::Spearmen).map(|c| COMPANY - c.men).sum();
         men * LOAD
     }
 
@@ -239,7 +277,7 @@ impl World {
         self.city.money -= pay;
         self.city.book(|l| l.army += pay);
     }
-    pub(crate) fn landings(&mut self) {
+    pub(crate) fn landings(&mut self, defs: &Defs) {
         let tick = self.tick;
         let here: Vec<Threat> = self.city.threats.iter().filter(|t| t.due <= tick).copied().collect();
         self.city.threats.retain(|t| t.due > tick);
@@ -247,11 +285,11 @@ impl World {
             let r = &self.scenario.raids[t.raid as usize];
             let (men, from) = (r.men, r.from.clone());
             let at = self.map.land_entry;
-            for n in 0..men {
-                let w = self.spawn(WalkerKind::Raider, None, at, Job::Raid { target: None, sacked: 0 });
-                let w = self.walkers.get_mut(w).unwrap();
-                w.health = WalkerKind::Raider.health();
-                w.wait = n as u16 * 8;
+            let foe = self.foe_of(defs, t.raid).map(|i| i as u8);
+            self.city.foe = foe;
+            let by_sea = foe.filter(|i| defs.partners[*i as usize].sea);
+            if !by_sea.is_some_and(|i| self.sail_in(i, men)) {
+                self.disembark(at, foe, men);
             }
             self.city.fighting = true;
             self.event(Some(at), EventKind::RaidLanded { from });
@@ -305,28 +343,20 @@ impl World {
     }
     fn fall(&mut self, defs: &Defs, id: Id) {
         let Some(w) = self.walkers.get(id) else { return };
-        let (kind, company, tile) = (w.kind, w.company, w.tile);
+        let (kind, company, tile, w_nation) = (w.kind, w.company, w.tile, w.partner);
         self.dismiss(defs, id);
         self.event(Some(tile), EventKind::Fell { raider: kind == WalkerKind::Raider });
         if kind == WalkerKind::Raider {
             self.city.slain += 1;
             return;
         }
-        // A soldier is a citizen: some household has lost a son.
-        let house = self
-            .buildings
-            .iter()
-            .filter_map(|(i, b)| Some((b.house.as_ref()?.people, i)))
-            .filter(|h| h.0 > 0)
-            .max_by_key(|h| (h.0, std::cmp::Reverse(h.1)));
-        if let Some((_, h)) = house {
-            self.buildings.get_mut(h).unwrap().house.as_mut().unwrap().people -= 1;
-            self.city.people -= 1;
-            self.city.left += 1;
+        if w_nation.is_none() {
+            self.bury(1);
         }
         let Some(c) = self.city.companies.iter_mut().find(|c| Some(c.id) == company) else { return };
         c.men -= 1;
-        c.morale -= 4;
+        // Guests came to fight, and do.
+        c.morale -= if c.guests.is_some() { 0 } else { 4 };
         if c.morale < ROUT && !c.broken {
             c.broken = true;
             let id = c.id;
@@ -401,8 +431,12 @@ impl World {
         let worth = |b: &Building| match defs.b(b.def).kind {
             Kind::Decor | Kind::Wall | Kind::Well { .. } | Kind::Shrine { .. } => None,
             _ if b.burning > 0 => None,
+            // An army comes for the seat of government.
+            Kind::Tax { .. } | Kind::Monument { boon: Boon::Rule(_), .. } if w.partner.is_some() => Some(0),
+            Kind::Store { .. } if w.partner.is_some() => Some(24),
             Kind::Store { .. } | Kind::Tax { .. } => Some(0),
             _ if b.house.as_ref().is_some_and(|h| h.people == 0) => None,
+            _ if w.partner.is_some() => Some(40),
             _ => Some(12u16),
         };
         // They spread out: a place that others have picked is less tempting.
@@ -488,6 +522,7 @@ impl World {
         }
         w.served = 0;
         let (at, kind) = (b.at, defs.b(b.def).id.clone());
+        let seat = matches!(defs.b(b.def).kind, Kind::Tax { .. } | Kind::Monument { boon: Boon::Rule(_), .. });
         let b = self.buildings.get_mut(id).unwrap();
         if w.cargo.is_none()
             && let Some(g) = Good::ALL.iter().max_by_key(|g| b.stock[g.i()] - b.promised[g.i()])
@@ -502,6 +537,10 @@ impl World {
             b.burning = 24;
             b.workers = 0;
             self.event(Some(at), EventKind::Sacked { kind });
+        }
+        if let Some(n) = w.partner.filter(|_| seat) {
+            self.city_falls(defs, n as usize);
+            return self.go(w, Job::Leave);
         }
         if sacked + 1 >= 2 {
             return self.go(w, Job::Leave);
@@ -549,7 +588,7 @@ impl World {
                     c.morale = (c.morale + 20).min(100);
                 }
             }
-            self.city.raids_met += 1;
+            self.raid_beaten(defs);
             self.event(None, EventKind::RaidOver);
         }
     }

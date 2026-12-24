@@ -359,7 +359,7 @@ fn partners_belong_to_their_age() {
 
 fn raid(w: &mut World, men: i32, ransom: i32) {
     let text = String::new();
-    w.scenario.raids = vec![Raid { year: 0, month: 11, from: "Libyans".into(), men, ransom, text }];
+    w.scenario.raids = vec![Raid { year: 0, month: 11, from: "Libyans".into(), men, ransom, text, nation: None }];
 }
 #[test]
 fn a_raid_is_seen_coming_and_can_be_bought_off() {

@@ -39,6 +39,10 @@ impl Pen<'_> {
     pub fn hit(&mut self, r: Rect, act: Act, key: &str, tip: &str) {
         self.hits.push(Hit { r, act, key: key.into(), tip: tip.into() });
     }
+    /// Words that appear when the pointer rests here.
+    pub fn tip(&mut self, r: Rect, tip: &str) {
+        self.hit(r, Act::Nothing, "", tip);
+    }
     pub fn panel(&mut self, r: Rect, title: &str) {
         self.p.fill(rect(r.x + 5, r.y + 5, r.w, r.h), [0, 0, 0, 70]);
         self.p.frame("panel", r);

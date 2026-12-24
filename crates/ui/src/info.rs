@@ -96,6 +96,9 @@ impl Game {
         let posts = w.posts(&self.defs, b);
         let link = match d.kind {
             Kind::Dock => Some(("Trade…", Page::Trade, "info:trade", "Choose what to buy and sell")),
+            Kind::Shipyard { war: true, .. } => {
+                Some(("Nations…", Page::Routes, "info:nations", "Send your galleys to war"))
+            }
             Kind::Shipyard { .. } => Some(("Routes…", Page::Routes, "info:routes", "Give your ships a route")),
             Kind::Barracks | Kind::Tower { .. } => {
                 Some(("The army…", Page::Army, "info:army", "Raise and send companies"))

@@ -39,6 +39,7 @@
     (id: "arwad", name: "Arwad", year: 876,
      briefing: "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAshurnasirpal of Assyria has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and \"Arwad, which is in the midst of the sea\". He will send for it again. Pay him, and he stays on the shore.",
      money: 6000,
+     partners: ["tyre", "egypt", "cyprus", "damascus", "assyria", "greece", "tarshish", "que", "philistia"],
      demands: [
         (year: 2, month: 2, from: "Ashurnasirpal of Assyria", good: pottery, loads: 5, months: 14, pay: 0, text: "Five loads of fine jars, with whatever is in them."),
         (year: 4, month: 2, from: "Ashurnasirpal of Assyria", good: pottery, loads: 10, months: 14, pay: 0, text: "Ten loads this time. The king is building a palace at Kalhu."),
@@ -53,6 +54,7 @@
     (id: "kition", name: "Kition", year: 840,
      briefing: "Copper made Cyprus rich before the palaces fell, and ships of Tyre have been calling at its harbours again. Now the king wants more than a mooring: a colony, with its own workshops, and a temple built over the ruins of an older one.\n\nThere is copper in the red hills, which shows green on the rock, and the plain behind the town is good olive country. Dig, press the oil, fill the jars, and pay the mother city what she asks. Not everyone on the island is glad to see you: keep silver for the hill chiefs, or a company of archers. A colony that sends nothing home is soon forgotten.",
      money: 6000,
+     partners: ["tyre", "egypt", "cyprus", "greece", "tarshish", "que", "philistia"],
      demands: [
         (year: 2, month: 11, from: "The king of Tyre", good: oil, loads: 5, months: 16, pay: 450, text: "Five loads of oil for the temple lamps of Melqart. The king will pay."),
         (year: 4, month: 11, from: "The king of Tyre", good: oil, loads: 8, months: 14, pay: 700, text: "Eight loads of oil, for the feast of the god's awakening."),
@@ -71,9 +73,11 @@
     (id: "carthage", name: "Qart-hadasht", year: 814,
      briefing: "Pygmalion, king of Tyre, had his sister's husband killed for his gold. Elissa put the gold in her ships and sailed by night, and half the great families sailed with her.\n\nOn the coast of Libya she asked for as much land as an oxhide would cover, had the hide cut into the thinnest of strips, and laid them round this hill. So the story goes. The name is plain enough: Qart-hadasht, the New City. Others will say Carthage.\n\nThere is no king above you now. Build a city that never needs one.",
      money: 8000,
+     partners: ["tyre", "egypt", "cyprus", "greece", "tarshish", "libya", "sardinia", "etruria", "sicily"],
+     lively: true,
      demands: [
-        (year: 3, month: 3, from: "The Libyans", good: pottery, loads: 5, months: 14, pay: 0, text: "Rent for the land within the oxhide: five loads of jars."),
-        (year: 6, month: 3, from: "The Libyans", good: oil, loads: 6, months: 14, pay: 0, text: "Rent again, and this time in oil."),
+        (year: 3, month: 3, from: "The Libyans", good: pottery, loads: 5, months: 14, pay: 0, text: "Rent for the land within the oxhide: five loads of jars.", nation: Some("libya")),
+        (year: 6, month: 3, from: "The Libyans", good: oil, loads: 6, months: 14, pay: 0, text: "Rent again, and this time in oil.", nation: Some("libya")),
      ],
      raids: [
         (year: 5, month: 6, from: "Libyan horsemen", men: 14, ransom: 700, text: "The rent was for the hill, they say, and the city has long since left the hill."),
@@ -87,9 +91,11 @@
         (text: "The city's mood", metric: "mood", want: 25),
      ]),
     (id: "sidon", name: "Sidon", year: 452,
-     briefing: "Three hundred and sixty years have passed. Assyria has fallen, Babylon has fallen, and the Great King of Persia rules from the Indus to the Nile. He rules the sea through Phoenician ships, and of all the kings who sail for him, the one he likes best is the king of Sidon.\n\nThe house of Eshmunazar has always built for the gods. Now you are to raise a terrace by the springs outside the city, and on it a great temple for Eshmun, the healer. And the king has seen the little silver owls of the Greeks. Buy ore from Tarshish and strike a coin of your own, with a galley on it. Within a few years no harbour will ask whose it is.",
+     briefing: "Three hundred and sixty years have passed. Assyria has fallen, Babylon has fallen, and the Great King of Persia rules from the Indus to the Nile. He rules the sea through Phoenician ships, and of all the kings who sail for him, the one he likes best is the king of Sidon.\n\nThe house of Eshmunazar has always built for the gods. Now you are to raise a terrace by the springs outside the city, and on it a great temple for Eshmun, the healer. And the king has seen the little silver owls of the Greeks. Buy ore from Tarshish and strike a coin of your own, with a galley on it. Within a few years no harbour will ask whose it is.\n\nThe Great King expects his tribute every spring. His enemies are yours too: Athens is at war with him, and her fleet is off Cyprus. Galleys may hold it off. So may gifts.",
      money: 9000,
-     partners: ["tyre", "egypt", "cyprus", "damascus", "tarshish", "greece"],
+     partners: ["tyre", "egypt", "cyprus", "damascus", "tarshish", "athens", "persia", "etruria"],
+     stances: [("persia", lord), ("athens", rival)],
+     lively: true,
      demands: [
         (year: 2, month: 10, from: "The Great King", good: cedar, loads: 5, months: 20, pay: 500, text: "Five loads of timber for the fleet that watches Cyprus."),
         (year: 5, month: 10, from: "The Great King", good: cedar, loads: 10, months: 16, pay: 900, text: "Ten loads. Triremes do not last, and neither do his admirals."),
@@ -112,6 +118,8 @@
         (text: "Favour", metric: "favour", want: 55),
      ]),
     (id: "sandbox", name: "Open shore", year: 850,
+     partners: ["tyre", "egypt", "cyprus", "damascus", "israel", "assyria", "babylon", "persia", "tarshish", "greece", "athens", "philistia", "que", "sardinia", "sicily", "etruria"],
+     lively: true,
      briefing: "A long shore, a generous plain, and nobody to answer to. Build as you please.",
      goals: []),
 ]

@@ -76,6 +76,52 @@ fn stock(w: &mut World) {
     }
 }
 
+/// Every kind of neighbour, galleys at the nearest shore, an army abroad and an
+/// Egyptian fleet on its way.
+fn neighbours(defs: &Defs, w: &mut World, near: Pos) {
+    let shed = &defs.buildings[defs.find("arsenal").unwrap()];
+    let mut shores: Vec<Pos> = (0..w.map.terrain.len()).map(|i| w.map.at(i)).collect();
+    shores.sort_by_key(|p| (p.dist(near), *p));
+    let shore = shores.into_iter().find(|p| w.can_place(shed, *p).is_ok()).unwrap();
+    w.apply(defs, &Command::Build { kind: shed.id.clone(), at: shore }).unwrap();
+    println!("ship sheds at {shore:?}");
+    let nation = |id: &str| defs.partners.iter().position(|p| p.id == id).unwrap();
+    for (id, stance, regard) in [
+        ("israel", Stance::Vassal, 40),
+        ("cyprus", Stance::Vassal, 8),
+        ("assyria", Stance::Lord, 45),
+        ("egypt", Stance::Rival, 5),
+        ("greece", Stance::Friend, 90),
+    ] {
+        let r = &mut w.city.relations[nation(id)];
+        (r.stance, r.regard, r.revolt) = (stance, regard, id == "cyprus");
+    }
+    w.city.relations[nation("assyria")].owed = 400;
+    w.city.galleys = 5;
+    for c in &mut w.city.companies {
+        (c.men, c.morale) = (COMPANY, 80);
+    }
+    w.tick = 5 * DAYS_PER_MONTH * TICKS_PER_DAY;
+    w.scenario.raids.push(Raid {
+        year: 99,
+        month: 0,
+        from: "Egypt".into(),
+        men: 24,
+        ransom: 900,
+        text: "They want tribute every year, and mean to have it from the governor's own hand.".into(),
+        nation: Some("egypt".into()),
+    });
+    let due = w.tick + 6 * TICKS_PER_DAY;
+    w.city.threats.push(Threat { raid: w.scenario.raids.len() as u16 - 1, due });
+    let company = w.city.companies[1].id;
+    for c in [
+        Command::March { nation: "philistia".into(), aim: Aim::Plunder(Good::Oil), companies: vec![company] },
+        Command::Aid { nation: "greece".into() },
+    ] {
+        w.apply(defs, &c).unwrap_or_else(|e| println!("{c:?}: {}", e.label()));
+    }
+}
+
 fn main() {
     let defs = data::defs().unwrap();
     let plan = Plan { land: Land::Peninsula, size: 96, seed: 5 };
@@ -164,5 +210,6 @@ fn main() {
     }
     let homes: Vec<_> = w.city.companies.iter().map(|c| c.id).collect();
     println!("quarter at {x0},{y0}; companies {homes:?}");
+    neighbours(&defs, &mut w, at(20, 11));
     std::fs::write(std::env::args().nth(1).unwrap(), w.save()).unwrap();
 }

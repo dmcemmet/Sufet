@@ -537,8 +537,23 @@ impl Steward {
         }
         self.deal(s, good, Trade::Import, level);
     }
-    /// Pay raiders while there is silver, for a town of traders has no soldiers.
+    /// Pay overlords and raiders while there is silver, for a town of traders has
+    /// no soldiers. Send gifts where a trading partner grows cold, and what
+    /// nations ask for if it can be spared.
     fn defend(&self, s: &mut Session) {
+        for i in 0..s.defs.partners.len() {
+            let (k, nation) = (s.world.relation(i).clone(), s.defs.partners[i].id.clone());
+            if k.owed > 0 && s.world.city.money > k.owed + 200 {
+                self.give(s, Command::Tribute { nation });
+                continue;
+            }
+            // Rivals are won over where they would otherwise come with an army.
+            let angry = s.world.scenario.lively && k.stance == Stance::Rival;
+            let cold = s.world.city.routes[i].open && k.regard < 25;
+            if s.world.knows(&s.defs, i) && (angry || cold) && k.gifts < 3 && s.world.city.money > 2500 {
+                self.give(s, Command::Gift { nation });
+            }
+        }
         for i in (0..s.world.city.threats.len()).rev() {
             let t = s.world.city.threats[i];
             let price = s.world.scenario.raids[t.raid as usize].ransom;

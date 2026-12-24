@@ -1,4 +1,5 @@
 //! Rules read from data files. The simulation never opens files itself.
+use crate::nations::Stance;
 use crate::types::*;
 use serde::{Deserialize, Serialize};
 
@@ -116,8 +117,10 @@ pub enum Kind {
         capacity: i32,
     },
     Dock,
-    /// Builds the city's own merchant ships.
+    /// Builds the city's own ships: merchantmen, or galleys for war.
     Shipyard {
+        #[serde(default)]
+        war: bool,
         needs: Vec<(Good, i32)>,
         days: i32,
     },
@@ -225,6 +228,16 @@ pub struct Partner {
     pub until: u32,
     /// Place on the chart: longitude and latitude in tenths of a degree.
     pub at: (i32, i32),
+    /// The mark on the map: `ornament/nation/…`.
+    pub mark: String,
+    /// The dress of their soldiers: `walker/…`.
+    pub dress: String,
+    /// Fighting men, and riches from 1 to 5.
+    pub might: i32,
+    pub wealth: i32,
+    /// Months on the march, one way.
+    pub months: u32,
+    pub stance: Stance,
     /// What they buy from the city, and what they sell to it.
     pub buys: Vec<Offer>,
     pub sells: Vec<Offer>,
@@ -332,11 +345,18 @@ simple_enum!(WalkerKind {
     Healer = "Healer", Musician = "Musician", Watchman = "Watchman", Mason = "Mason",
     TaxClerk = "Tax clerk", Scribe = "Scribe", Athlete = "Athlete", Host = "Banquet host", Seller = "Bazaar seller", Buyer = "Bazaar buyer", Cart = "Cart-pusher",
     Porter = "Dock porter", Thief = "Thief", FishingBoat = "Fishing boat", Merchantman = "Merchant ship",
-    OwnShip = "Ship of the city", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter",
+    OwnShip = "Ship of the city", Galley = "War galley", FoeShip = "Enemy galley", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter",
 });
 impl WalkerKind {
     pub fn is_vessel(self) -> bool {
-        matches!(self, WalkerKind::FishingBoat | WalkerKind::Merchantman | WalkerKind::OwnShip)
+        matches!(
+            self,
+            WalkerKind::FishingBoat
+                | WalkerKind::Merchantman
+                | WalkerKind::OwnShip
+                | WalkerKind::Galley
+                | WalkerKind::FoeShip
+        )
     }
     pub fn is_soldier(self) -> bool {
         matches!(self, WalkerKind::Spearman | WalkerKind::Archer)

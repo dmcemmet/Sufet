@@ -30,6 +30,13 @@ pub enum Page {
     Messages,
     Help,
 }
+/// What to do with a nation.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Affair {
+    Trade,
+    Favours,
+    War,
+}
 /// Windows that stop the clock.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Dialog {
@@ -62,6 +69,9 @@ pub enum Act {
     Tool(Tool),
     Shelf(Category),
     Partner(usize),
+    Affair(Affair),
+    /// Pick or drop a company for a campaign.
+    Pick(u16),
     Views,
     View(Overlay),
     Speed(usize),
@@ -165,6 +175,9 @@ pub struct Game {
     pub shelf: Option<Category>,
     /// The partner shown on the page of routes.
     pub partner: usize,
+    /// What the page about nations is dealing with, and the companies picked for war.
+    pub affair: Affair,
+    pub picked: Vec<u16>,
     pub views: bool,
     pub tool: Option<Tool>,
     pub cam: Camera,
@@ -233,6 +246,8 @@ impl Game {
             dialog: None,
             shelf: None,
             partner: 0,
+            affair: Affair::Trade,
+            picked: vec![],
             views: false,
             tool: None,
             cam: Camera::at(pos(36, 37), 1),
@@ -390,6 +405,49 @@ impl Game {
                 ShipBuilt => {
                     (tr("A ship of our own has left the slip. Give it a route.").into_owned(), false, Cue::Ship)
                 }
+                GalleyBuilt => (tr("A war galley has left the slip.").into_owned(), false, Cue::Ship),
+                StanceChanged { nation, stance } => {
+                    let nation = tr(nation);
+                    let text = match stance {
+                        Stance::Friend => t!("{nation} is now a friend of the city.", nation),
+                        Stance::Rival => t!("{nation} is now a rival of the city.", nation),
+                        Stance::Vassal => t!("{nation} bows to the city, and will pay tribute.", nation),
+                        Stance::Lord => t!("The city bows to {nation}, and owes tribute.", nation),
+                        Stance::Distant => continue,
+                    };
+                    (text, matches!(stance, Stance::Rival | Stance::Lord), Cue::Horn)
+                }
+                Revolt { nation } => (t!("{nation} has thrown off our rule!", nation), true, Cue::Horn),
+                TributePaid { nation, money } => {
+                    (t!("Tribute from {nation}: {money} {money|shekel|shekels}.", nation, money), false, Cue::Coin)
+                }
+                TributeDue { nation, money } => (
+                    t!("{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer.", nation, money),
+                    true,
+                    Cue::News,
+                ),
+                AidCame { nation } => (t!("Soldiers from {nation} have come to our aid.", nation), false, Cue::Horn),
+                Battle { nation, won, fallen } => {
+                    let text = if *won {
+                        t!("Victory over {nation}! {fallen} {fallen|man|men} fell.", nation, fallen)
+                    } else {
+                        t!("Defeat by {nation}. {fallen} {fallen|man|men} fell.", nation, fallen)
+                    };
+                    (text, !won, if *won { Cue::Won } else { Cue::Horn })
+                }
+                ArmyHome => (tr("The army has come home.").into_owned(), false, Cue::Horn),
+                CityFell { nation } => {
+                    (t!("The city has fallen to {nation}! It must pay tribute.", nation), true, Cue::Crash)
+                }
+                SeaFight { sunk, lost } => (
+                    t!(
+                        "Our galleys met the enemy at sea: {sunk} of them drowned, {lost} {lost|galley|galleys} lost.",
+                        sunk,
+                        lost
+                    ),
+                    *lost > 0,
+                    Cue::Ship,
+                ),
                 ShipLost => (tr("One of our ships has not come home.").into_owned(), true, Cue::News),
                 StageDone { kind } => {
                     (t!("Another stage of the {what:low} is finished.", what = name(kind)), false, Cue::Bell)
@@ -577,6 +635,13 @@ impl Game {
                 (self.views, self.page) = (false, None);
             }
             Act::Partner(i) => self.partner = i,
+            Act::Affair(a) => self.affair = a,
+            Act::Pick(id) => match self.picked.iter().position(|p| *p == id) {
+                Some(i) => {
+                    self.picked.remove(i);
+                }
+                None => self.picked.push(id),
+            },
             Act::Views => (self.views, self.shelf) = (!self.views, None),
             Act::View(o) => (self.overlay, self.views) = (o, false),
             Act::Speed(s) => self.speed = s,

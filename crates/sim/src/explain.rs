@@ -223,8 +223,9 @@ impl World {
                 let s = &stages[b.stage as usize];
                 self.explain_materials(defs, b, &s.text, s.days * d.workers, &mut out);
             }
-            Kind::Shipyard { days, .. } => {
-                self.explain_materials(defs, b, "A merchant ship is on the slip.", days * d.workers, &mut out);
+            Kind::Shipyard { days, war, .. } => {
+                let text = if *war { "A war galley is on the slip." } else { "A merchant ship is on the slip." };
+                self.explain_materials(defs, b, text, days * d.workers, &mut out);
             }
             Kind::Mint { input: (good, _), .. } if b.stock[good.i()] == 0 => {
                 out.push(Reason::NoRawMaterial { good: *good })

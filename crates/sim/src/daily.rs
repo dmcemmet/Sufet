@@ -19,7 +19,9 @@ impl World {
         self.build_works(defs);
         self.drill(defs);
         self.teach(defs);
-        self.landings();
+        self.landings(defs);
+        self.campaigns(defs);
+        self.moor_galleys(defs);
         self.rain(defs);
         self.live(defs);
         self.risks(defs);
@@ -581,7 +583,7 @@ impl World {
             / 100
     }
 
-    fn requests(&mut self) {
+    fn requests(&mut self, defs: &Defs) {
         let d = self.date();
         for i in 0..self.scenario.demands.len() {
             let r = &self.scenario.demands[i];
@@ -596,8 +598,11 @@ impl World {
         let late: Vec<Asked> = self.city.asked.iter().filter(|a| a.due <= tick).copied().collect();
         self.city.asked.retain(|a| a.due > tick);
         for a in late {
-            self.city.favour -= 20;
-            let from = self.scenario.demands[a.demand as usize].from.clone();
+            let d = self.scenario.demands[a.demand as usize].clone();
+            if !self.answered(defs, &d, false) {
+                self.city.favour -= 20;
+            }
+            let from = d.from;
             self.event(None, EventKind::DemandFailed { from });
         }
         if d.month == 10 && self.rainfall() < 80 {
@@ -606,8 +611,9 @@ impl World {
     }
 
     fn new_month(&mut self, defs: &Defs) {
-        self.requests();
+        self.requests(defs);
         self.watch_borders();
+        self.affairs(defs);
         self.please_gods(defs);
         let c = &mut self.city;
         c.wage_part += c.employed * c.wage * 10 / 12;

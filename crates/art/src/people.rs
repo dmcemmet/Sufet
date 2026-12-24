@@ -38,6 +38,16 @@ fn kit(kind: &str) -> Kit {
         "woodcutter" => k(rgb(0x7E8A4A), rgb(0x5E3C24), 0.21, false, None, true),
         "spearman" => k(WHITE, PURPLE, 0.2, false, Some(rgb(0xB87A34)), true),
         "archer" => k(OCHRE, BLUE, 0.2, false, Some(WHITE), true),
+        "egyptian" => k(WHITE, BLUE, 0.2, false, None, false),
+        "assyrian" => k(rgb(0x8E959C), RED, 0.14, false, None, true),
+        "greek" => k(rgb(0xB9853E), WHITE, 0.2, false, None, true),
+        "libyan" => k(rgb(0xD9B87C), rgb(0x9A4A2A), 0.13, false, None, true),
+        "philistine" => k(rgb(0xB65A34), rgb(0xE8D8B0), 0.2, false, None, false),
+        "persian" => k(rgb(0xD9A03C), rgb(0x4A6FA5), 0.06, false, None, true),
+        "helmsman" => k(BLUE, OCHRE, 0.12, false, Some(RED), true),
+        "sailor" => k(rgb(0xD8C7A0), RED, 0.22, false, None, false),
+        "sailor2" => k(rgb(0xB9784E), rgb(0x4F8FB0), 0.22, false, Some(rgb(0xE8D8B0)), true),
+        "fisher" => k(rgb(0x7B8C5A), rgb(0x5E4A38), 0.22, false, Some(STRAW), true),
         "raider" => k(rgb(0x7A3226), rgb(0x2E2620), 0.19, false, Some(rgb(0x3A322C)), true),
         _ => k(rgb(0x4A4038), rgb(0x2E2620), 0.2, false, Some(rgb(0x3A322C)), false),
     }
@@ -45,8 +55,11 @@ fn kit(kind: &str) -> Kit {
 
 /// One person, walking. `phase` runs 0..1 over a stride of two steps.
 pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
-    let angle = dir as f32 * PI / 4.0;
-    s.at(angle, [0.5, 0.5, 0.0], 1.12, |s| {
+    s.at(dir as f32 * PI / 4.0, [0.5, 0.5, 0.0], 1.12, |s| figure(s, kind, phase));
+}
+/// The same figure at the origin, facing +x, for walkers and ships' crews alike.
+fn figure(s: &mut Scene, kind: &str, phase: f32) {
+    {
         let k = kit(kind);
         let a = phase * 2.0 * PI;
         let bob = 0.012 * (a * 2.0).cos().abs();
@@ -86,6 +99,7 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
             s.cone(-0.006, 0.0, hz + 0.02, hz + 0.1, 0.046, 0.022, Clay(c));
             s.ell([-0.006, 0.0, hz + 0.1], [0.022, 0.022, 0.02], Clay(c));
         }
+        headgear(s, kind, hz);
         // Arms: free ones swing against the legs; busy ones hold a load.
         let free = |s: &mut Scene, side: f32| {
             let f = -swing * if side < 0.0 { 1.0 } else { -1.0 };
@@ -196,6 +210,14 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
                 }
                 reach(s, l, [0.04, -0.12, 0.36]);
             }
+            "egyptian" | "assyrian" | "greek" | "libyan" | "philistine" | "persian" => {
+                let tip = if kind == "assyrian" { rgb(0x9A9EA4) } else { rgb(0xC9A050) };
+                s.cap([0.1, 0.1, 0.04], [0.12, 0.1, 0.84], 0.011, Wood(CEDAR, 2));
+                s.cone(0.12, 0.1, 0.84, 0.95, 0.024, 0.002, Metal(tip));
+                reach(s, r, [0.105, 0.1, 0.4]);
+                nation_shield(s, kind);
+                reach(s, l, [0.04, -0.12, 0.36]);
+            }
             "archer" => {
                 // A bow in the left hand and a quiver behind.
                 for i in 0..8 {
@@ -212,6 +234,29 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
                     s.cap([-0.1, y, 0.53], [-0.1, y, 0.61], 0.007, Flat(WHITE));
                 }
                 free(s, r);
+            }
+            // One hand each on the loom of a steering oar at his side.
+            "helmsman" => {
+                reach(s, l, [0.12, -0.1, 0.37]);
+                reach(s, r, [0.13, 0.02, 0.36]);
+                s.cap([0.13, 0.06, 0.36], [0.1, -0.26, 0.36], 0.012, Wood(CEDAR, 2));
+            }
+            // Hauling on a rope that comes down from the yard.
+            "sailor" | "sailor2" => {
+                reach(s, l, [0.1, -0.03, 0.56]);
+                reach(s, r, [0.12, 0.02, 0.44]);
+                s.cap([0.09, -0.03, 0.72], [0.13, 0.03, 0.18], 0.007, Flat(STRAW));
+            }
+            // Drawing a net over the side, with a fish or two in it.
+            "fisher" => {
+                reach(s, l, [0.14, -0.07, 0.3]);
+                reach(s, r, [0.14, 0.07, 0.3]);
+                for i in 0..5 {
+                    let y = -0.12 + i as f32 * 0.06;
+                    s.cap([0.14, y * 0.7, 0.31], [0.2, y, 0.12], 0.007, Flat(rgb(0xD8C89C)));
+                    s.cap([0.2, y, 0.12], [0.2, y + 0.06, 0.2], 0.006, Flat(rgb(0xD8C89C)));
+                }
+                s.ell([0.18, 0.02, 0.17], [0.02, 0.05, 0.018], Metal(rgb(0xB9C4C4)));
             }
             "tax_clerk" => {
                 s.bx([0.09, -0.06, 0.36], [0.105, 0.05, 0.47], Clay(rgb(0xE8D8B0)));
@@ -239,7 +284,119 @@ pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
                 reach(s, r, [0.12, 0.075, 0.3]);
             }
         }
-    });
+    }
+}
+
+/// What the soldiers of each people wore on their heads.
+fn headgear(s: &mut Scene, kind: &str, hz: f32) {
+    let ring = |i: i32, n: i32| {
+        let t = i as f32 / n as f32 * 2.0 * PI;
+        (t.cos(), t.sin())
+    };
+    match kind {
+        // A cloth striped in blue, falling to the shoulders.
+        "egyptian" => {
+            s.ell([-0.012, 0.0, hz + 0.018], [0.053, 0.052, 0.048], Cloth(BLUE, WHITE, 0.03));
+            for y in [-0.045, 0.045] {
+                s.cap([-0.01, y, hz], [0.0, y * 1.2, hz - 0.1], 0.02, Cloth(BLUE, WHITE, 0.03));
+            }
+        }
+        // The tall pointed helmet of the palace reliefs.
+        "assyrian" => {
+            s.cone(-0.006, 0.0, hz + 0.01, hz + 0.16, 0.053, 0.004, Metal(rgb(0xAEB4BA)));
+            s.cyl(-0.006, 0.0, hz + 0.008, hz + 0.026, 0.055, Metal(GOLD));
+            s.ell([0.035, 0.0, hz - 0.06], [0.028, 0.03, 0.055], Clay(HAIR));
+        }
+        // Bronze, with a horsehair crest from brow to nape.
+        "greek" => {
+            s.ell([-0.004, 0.0, hz + 0.012], [0.055, 0.052, 0.055], Metal(rgb(0xC89040)));
+            for i in 0..9 {
+                let t = PI * (0.12 + i as f32 * 0.105);
+                let (x, z) = (0.066 * t.cos(), 0.075 * t.sin());
+                s.ell([x - 0.004, 0.0, hz + 0.03 + z], [0.02, 0.012, 0.024], Clay(RED));
+            }
+        }
+        // Ostrich feathers in the hair.
+        "libyan" => {
+            for (y, x) in [(-0.02, 0.03), (0.02, -0.02)] {
+                s.cap([0.0, y, hz + 0.04], [x, y * 1.6, hz + 0.17], 0.013, Clay(WHITE));
+            }
+            s.cyl(-0.01, 0.0, hz + 0.02, hz + 0.034, 0.05, Clay(RED));
+        }
+        // A band with a crown of stiff plumes, as on the walls of Medinet Habu.
+        "philistine" => {
+            s.cyl(-0.008, 0.0, hz + 0.014, hz + 0.04, 0.053, Metal(rgb(0xC89040)));
+            for i in 0..12 {
+                let (c, d) = ring(i, 12);
+                let c1 = if i % 2 == 0 { rgb(0xE8D8B0) } else { RED };
+                s.cap(
+                    [-0.008 + 0.046 * c, 0.046 * d, hz + 0.04],
+                    [-0.008 + 0.064 * c, 0.064 * d, hz + 0.12],
+                    0.011,
+                    Clay(c1),
+                );
+            }
+        }
+        // A soft felt cap that falls forward.
+        "persian" => {
+            s.ell([-0.008, 0.0, hz + 0.025], [0.054, 0.052, 0.056], Clay(rgb(0xE8D3A2)));
+            s.ell([0.02, 0.0, hz + 0.075], [0.034, 0.03, 0.026], Clay(rgb(0xE8D3A2)));
+            for y in [-0.044, 0.044] {
+                s.cap([0.0, y, hz], [0.02, y, hz - 0.07], 0.014, Clay(rgb(0xE8D3A2)));
+            }
+        }
+        _ => {}
+    }
+}
+fn nation_shield(s: &mut Scene, kind: &str) {
+    let y = -0.135;
+    match kind {
+        // Hide on a frame, square below and round above.
+        "egyptian" => {
+            let c = Cloth(rgb(0xE6D6B4), rgb(0x7A4A2A), 0.09);
+            s.bx([-0.02, y - 0.012, 0.16], [0.15, y + 0.012, 0.42], c);
+            s.ell([0.065, y, 0.42], [0.085, 0.013, 0.085], c);
+        }
+        // A tower of wicker with a round boss.
+        "assyrian" => {
+            s.bx([-0.03, y - 0.014, 0.08], [0.15, y + 0.014, 0.56], Reed(rgb(0xB08A4E), 2));
+            s.bx([-0.03, y - 0.018, 0.3], [0.15, y + 0.018, 0.33], Clay(RED));
+            s.ell([0.06, y - 0.014, 0.4], [0.045, 0.02, 0.045], Metal(rgb(0xC9CDD0)));
+        }
+        "greek" => {
+            s.ell([0.06, y, 0.34], [0.125, 0.028, 0.14], Metal(rgb(0xC89040)));
+            s.ell([0.06, y - 0.012, 0.34], [0.1, 0.028, 0.112], Clay(rgb(0x2E2620)));
+            for i in 0..3 {
+                let t = i as f32 * 2.0 * PI / 3.0 + 0.5;
+                s.cap(
+                    [0.06, y - 0.03, 0.34],
+                    [0.06 + 0.07 * t.cos(), y - 0.03, 0.34 + 0.08 * t.sin()],
+                    0.013,
+                    Clay(WHITE),
+                );
+            }
+        }
+        "libyan" => {
+            s.ell([0.06, y, 0.33], [0.09, 0.02, 0.1], Clay(rgb(0x8A5A34)));
+            s.ell([0.06, y - 0.01, 0.33], [0.05, 0.02, 0.055], Clay(rgb(0xE6D6B4)));
+        }
+        "philistine" => {
+            s.ell([0.06, y, 0.34], [0.105, 0.025, 0.12], Clay(rgb(0xE8D8B0)));
+            for i in 0..7 {
+                let t = i as f32 * 2.0 * PI / 6.0;
+                let q = if i == 6 { 0.0 } else { 0.065 };
+                s.ell(
+                    [0.06 + q * t.cos(), y - 0.022, 0.34 + q * 1.1 * t.sin()],
+                    [0.018, 0.012, 0.02],
+                    Metal(rgb(0xB87A34)),
+                );
+            }
+        }
+        // The spara: reeds threaded through leather.
+        _ => {
+            s.bx([-0.02, y - 0.012, 0.14], [0.14, y + 0.012, 0.54], Cloth(rgb(0x9A5A34), rgb(0xE0B45C), 0.05));
+        }
+    }
 }
 
 /// The two-wheeled handcart pushed in front, empty or loaded.
@@ -479,11 +636,129 @@ pub fn ship(s: &mut Scene, big: bool, own: bool, dir: usize, sail: bool) {
         } else {
             s.ell([-0.3, 0.0, 0.17], [0.13, 0.09, 0.05], Reed(rgb(0x8B7B5C), 0));
         }
-        // The crew.
-        for (x, y, c) in [(-0.58, 0.05, RED), (0.42, -0.08, OCHRE)] {
-            s.ell([x, y, 0.27], [0.045, 0.05, 0.1], Clay(c));
-            s.ell([x, y, 0.4], [0.034; 3], Skin(SKIN));
-            s.ell([x - 0.005, y, 0.415], [0.034; 3], Clay(HAIR));
+        // The crew, at the size of people in the streets.
+        let mut hand = |kind: &str, x: f32, y: f32, z: f32, turn: f32, step: f32| {
+            s.at(turn, [x, y, z], 1.06 / k * if big { 1.0 } else { 0.84 }, |s| figure(s, kind, step));
+        };
+        if big {
+            hand("helmsman", -0.62, 0.05, 0.17, 0.0, 0.0);
+            hand("sailor", 0.14, 0.12, 0.11, PI, 0.1);
+            hand("sailor2", 0.16, -0.12, 0.11, PI * 0.8, 0.4);
+            hand(if own { "tax_clerk" } else { "buyer" }, 0.6, 0.0, 0.15, 0.4, 0.0);
+        } else {
+            hand("helmsman", -0.55, 0.02, 0.15, 0.0, 0.0);
+            hand("fisher", 0.34, 0.0, 0.11, PI / 2.0, 0.1);
         }
     });
+}
+
+/// A war galley: two banks of oars, a bronze ram, shields along the rail and an
+/// eye to see the way, as on the reliefs of Sennacherib's palace.
+pub fn galley(s: &mut Scene, foe: bool, dir: usize, sail: bool) {
+    let livery = if foe { RED } else { PURPLE };
+    s.at(dir as f32 * PI / 4.0, [0.5, 0.5, 0.0], 1.5, |s| {
+        const N: usize = 16;
+        let hull = if foe { rgb(0x6E4630) } else { rgb(0x8A5630) };
+        let sec = |i: usize| {
+            let t = i as f32 / N as f32 * 2.0 - 1.0;
+            (t * 0.92, 0.155 * (1.0 - t.abs().powf(3.4)).max(0.0).sqrt(), 0.23 + 0.06 * t.abs().powi(4))
+        };
+        for i in 0..N {
+            let ((x0, w0, h0), (x1, w1, h1)) = (sec(i), sec(i + 1));
+            for g in [-1.0f32, 1.0] {
+                s.quad(
+                    [x0, g * w0 * 0.6, -0.05],
+                    [x1, g * w1 * 0.6, -0.05],
+                    [x1, g * w1, h1],
+                    [x0, g * w0, h0],
+                    Wood(hull, 2),
+                );
+                s.cap([x0, g * w0, h0], [x1, g * w1, h1], 0.014, Flat(livery));
+                s.cap([x0, g * w0 * 0.93, h0 * 0.62], [x1, g * w1 * 0.93, h1 * 0.62], 0.01, Flat(GOLD));
+            }
+            s.quad(
+                [x0, -w0 * 0.95, h0 * 0.85],
+                [x1, -w1 * 0.95, h1 * 0.85],
+                [x1, w1 * 0.95, h1 * 0.85],
+                [x0, w0 * 0.95, h0 * 0.85],
+                Wood(rgb(0xC29A64), 1),
+            );
+        }
+        // The ram, at the waterline, and the upright stem above it.
+        for i in 0..5 {
+            let x = |i: i32| 0.88 + i as f32 * 0.036;
+            s.cap([x(i), 0.0, 0.07], [x(i + 1), 0.0, 0.07], 0.034 - 0.005 * i as f32, Metal(rgb(0xB87A34)));
+        }
+        s.cap([0.88, 0.0, 0.05], [0.93, 0.0, 0.42], 0.03, Wood(hull, 2));
+        s.cap([0.93, 0.0, 0.42], [0.87, 0.0, 0.52], 0.022, Clay(livery));
+        for g in [-1.0, 1.0] {
+            s.ell([0.79, g * 0.088, 0.17], [0.04, 0.02, 0.028], Clay(WHITE));
+            s.ell([0.795, g * 0.1, 0.17], [0.016, 0.016, 0.016], Clay(HAIR));
+        }
+        // The stern sweeps up and forward like a scorpion's tail.
+        let tail = |t: f32| [-0.88 - 0.14 * (t * 2.4).sin(), 0.0, 0.2 + 0.42 * t];
+        for i in 0..6 {
+            s.cap(tail(i as f32 / 6.0), tail((i + 1) as f32 / 6.0), 0.028 - 0.002 * i as f32, Wood(hull, 2));
+        }
+        s.ell(tail(1.0), [0.03, 0.02, 0.045], Clay(livery));
+        // Oars in two banks, and the marines' shields above them.
+        for i in 0..11 {
+            let x = -0.62 + i as f32 * 0.115;
+            for g in [-1.0f32, 1.0] {
+                for (dx, z, out) in [(0.0, 0.17, 0.36), (0.055, 0.12, 0.3)] {
+                    s.cap([x + dx, g * 0.13, z], [x + dx - 0.07, g * out, 0.0], 0.008, Wood(rgb(0xD8B07A), 2));
+                }
+                if i < 10 {
+                    s.ell([x + 0.05, g * 0.165, 0.285], [0.042, 0.012, 0.042], Metal(rgb(0xD0A050)));
+                    s.ell([x + 0.05, g * 0.174, 0.285], [0.026, 0.012, 0.026], Clay(livery));
+                }
+            }
+        }
+        for i in 0..10 {
+            for g in [-1.0, 1.0] {
+                rower(s, -0.55 + i as f32 * 0.115, g, if foe { rgb(0x5A4636) } else { [WHITE, OCHRE, BLUE][i % 3] });
+            }
+        }
+        let marine = if foe { "raider" } else { "spearman" };
+        for (kind, x, turn) in
+            [("helmsman", -0.76, 0.0), (marine, 0.62, 0.0), (marine, 0.3, 0.3), (marine, -0.28, -0.3)]
+        {
+            s.at(turn, [x, 0.0, 0.19], 1.06 / 1.5, |s| figure(s, kind, 0.0));
+        }
+        s.cap([0.02, 0.0, 0.1], [0.02, 0.0, 0.98], 0.02, Wood(CEDAR, 2));
+        s.cap([0.05, -0.4, 0.92], [0.05, 0.4, 0.92], 0.016, Wood(CEDAR, 2));
+        let (a, b) = if foe { (rgb(0x3E322C), RED) } else { (PURPLE, rgb(0xE8C868)) };
+        if sail {
+            const M: usize = 6;
+            let p = |i: usize, j: usize| {
+                let (u, v) = (i as f32 / M as f32, j as f32 / M as f32);
+                [0.06 + 0.17 * (u * PI).sin() * (v * PI * 0.8 + 0.3).sin(), (u - 0.5) * 0.78, 0.92 - v * 0.46]
+            };
+            for i in 0..M {
+                for j in 0..M {
+                    s.quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), Cloth(a, b, 0.26));
+                }
+            }
+        } else {
+            s.cap([0.06, -0.37, 0.94], [0.06, 0.37, 0.94], 0.03, Clay(a));
+        }
+        s.cap([0.02, 0.0, 0.97], [0.9, 0.0, 0.42], 0.004, Flat(STRAW));
+        s.cap([0.02, 0.0, 0.97], [-0.9, 0.0, 0.42], 0.004, Flat(STRAW));
+    });
+}
+
+/// An oarsman on his bench, seen from the waist up, leaning into the stroke.
+fn rower(s: &mut Scene, x: f32, side: f32, tunic: V) {
+    let y = side * 0.085;
+    let skin = Skin(SKIN);
+    s.ell([x, y, 0.255], [0.036, 0.042, 0.062], Clay(tunic));
+    s.cap([x + 0.004, y - 0.034, 0.295], [x + 0.004, y + 0.034, 0.295], 0.017, skin);
+    s.ell([x + 0.012, y, 0.35], [0.026, 0.024, 0.029], skin);
+    s.ell([x + 0.002, y, 0.359], [0.027, 0.026, 0.026], Clay(HAIR));
+    let grip = [x + 0.07, side * 0.11, 0.255];
+    for d in [-0.034, 0.034] {
+        s.cap([x + 0.006, y + d, 0.292], [x + 0.045, y + d * 1.2, 0.26], 0.011, skin);
+        s.cap([x + 0.045, y + d * 1.2, 0.26], grip, 0.009, skin);
+    }
+    s.cap(grip, [x + 0.03, side * 0.16, 0.2], 0.008, Wood(rgb(0xD8B07A), 2));
 }

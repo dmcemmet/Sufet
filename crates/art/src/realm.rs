@@ -897,6 +897,44 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
             flowers(s, 0.2, 0.8, RED, 120);
             flowers(s, 0.8, 0.8, rgb(0xF0E0A0), 121);
         }
+        // Two ship sheds with slips running into the water, as at Kition.
+        "arsenal" => {
+            pier(s, 3.0);
+            s.bx([0.05, 0.05, 0.1], [2.95, 2.95, 0.125], Dirt(rgb(0xC4A878)));
+            block(s, [0.1, 0.1], [2.9, 0.5], 0.12, 0.95, Ashlar(rgb(0xDCC59C), 0.14));
+            merlons(s, [0.1, 0.1], [2.9, 0.5], 1.02, LIME, true);
+            band(s, [0.1, 0.1], [2.9, 0.5], 0.8, 0.05, PURPLE);
+            for x in [0.2, 1.1, 2.0] {
+                for i in 0..3 {
+                    let y = 0.75 + i as f32 * 0.55;
+                    s.cyl(x, y, 0.12, 0.92, 0.055, Clay(LIME));
+                    s.bx([x - 0.08, y - 0.08, 0.92], [x + 0.08, y + 0.08, 0.98], Clay(PURPLE));
+                }
+                s.cap([x, 0.5, 1.0], [x, 1.95, 1.0], 0.04, Wood(CEDAR, 1));
+            }
+            for (a, b) in [(0.12, 1.1), (1.1, 2.08)] {
+                let m = (a + b) / 2.0;
+                let roof = Reed(rgb(0xB99A5C), 0);
+                s.quad([a, 0.5, 1.02], [m, 0.5, 1.36], [m, 1.5, 1.36], [a, 1.5, 1.02], roof);
+                s.quad([m, 0.5, 1.36], [b, 0.5, 1.02], [b, 1.5, 1.02], [m, 1.5, 1.36], roof);
+            }
+            // One galley on its slip, the other shed waiting.
+            s.at(PI / 2.0, [0.65 + 0.36, 1.9 - 0.36, 0.16], 0.72, |s| crate::people::galley(s, false, 0, false));
+            for i in 0..6 {
+                let y = 0.9 + i as f32 * 0.32;
+                s.cap([1.35, y, 0.14], [1.85, y, 0.14], 0.03, Wood(rgb(0xA07C54), 2));
+            }
+            block(s, [2.25, 0.5], [2.9, 1.2], 0.12, 0.62, Clay(LIME));
+            band(s, [2.25, 0.5], [2.9, 1.2], 0.5, 0.04, PURPLE);
+            door_l(s, 2.55, 1.2, 0.12, 0.24, 0.36, DARKWOOD);
+            for i in 0..5 {
+                let y = 1.5 + (i % 3) as f32 * 0.16 + (i / 3) as f32 * 0.08;
+                let z = 0.2 + (i / 3) as f32 * 0.13;
+                log(s, [2.2, y, z], [2.85, y, z], 0.07);
+            }
+            spears(s, 2.3, 2.45, 6);
+            shield(s, 2.75, 2.5, 0.2, 1.0, PURPLE);
+        }
         "barracks" => {
             ground(s, 3.0, EARTH);
             block(s, [0.1, 0.1], [2.9, 0.8], 0.0, 0.62, Ashlar(rgb(0xDCC59C), 0.14));

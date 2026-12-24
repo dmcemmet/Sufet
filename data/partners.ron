@@ -1,7 +1,11 @@
 // Trade partners. Prices are shekels a load, quantities loads a year. Places are
-// tenths of a degree of longitude and latitude. See docs/GAME_DESIGN.md for sources.
+// tenths of a degree of longitude and latitude; the Levant is spread out a little, to
+// make room for its marks. `mark` is the picture on the map,
+// `dress` that of their soldiers, `might` their fighting men, `wealth` runs from 1
+// to 5, and `months` is the march there. See docs/GAME_DESIGN.md for sources.
 [
-    (id: "tyre", name: "Tyre", sea: true, cost: 0, since: 9999, until: 0, at: (352, 333),
+    (id: "tyre", name: "Tyre", sea: true, cost: 0, since: 9999, until: 0, at: (350, 333),
+     mark: "phoenicia", dress: "raider", might: 60, wealth: 4, months: 1, stance: friend,
      text: "The mother of cities. Her merchants call at every Phoenician shore, and ask nothing for it.",
      buys: [
         (good: pottery, price: 110, loads: 25),
@@ -24,7 +28,8 @@
         (good: clay, price: 30, loads: 40),
         (good: wool, price: 65, loads: 15),
      ]),
-    (id: "egypt", name: "Egypt", sea: true, cost: 500, since: 9999, until: 0, at: (312, 300),
+    (id: "egypt", name: "Egypt", sea: true, cost: 500, since: 9999, until: 0, at: (312, 302),
+     mark: "egypt", dress: "egyptian", might: 90, wealth: 4, months: 2, stance: friend,
      text: "Pharaoh's officials still want cedar and purple, and have grain and stone to spare.",
      buys: [
         (good: cedar, price: 105, loads: 25),
@@ -37,7 +42,8 @@
         (good: cloth, price: 170, loads: 20),
         (good: stone, price: 75, loads: 40),
      ]),
-    (id: "cyprus", name: "Cyprus", sea: true, cost: 400, since: 9999, until: 0, at: (333, 350),
+    (id: "cyprus", name: "Cyprus", sea: true, cost: 400, since: 9999, until: 0, at: (332, 350),
+     mark: "levant", dress: "raider", might: 28, wealth: 2, months: 1, stance: friend,
      text: "Alashiya of the old letters. Its hills are full of copper.",
      buys: [
         (good: pottery, price: 115, loads: 20),
@@ -49,7 +55,8 @@
         (good: copper, price: 65, loads: 25),
         (good: bronze, price: 360, loads: 8),
      ]),
-    (id: "damascus", name: "Damascus", sea: false, cost: 500, since: 9999, until: 0, at: (363, 335),
+    (id: "damascus", name: "Damascus", sea: false, cost: 500, since: 9999, until: 0, at: (367, 333),
+     mark: "levant", dress: "raider", might: 50, wealth: 3, months: 2, stance: friend,
      text: "The oasis where the caravans meet: wool from the steppe, and buyers for everything from the sea.",
      buys: [
         (good: purple, price: 1150, loads: 3),
@@ -62,7 +69,8 @@
         (good: barley, price: 40, loads: 25),
         (good: weapons, price: 430, loads: 8),
      ]),
-    (id: "israel", name: "Israel", sea: false, cost: 400, since: 1000, until: 722, at: (352, 318),
+    (id: "israel", name: "Israel", sea: false, cost: 400, since: 1000, until: 722, at: (361, 317),
+     mark: "levant", dress: "raider", might: 40, wealth: 2, months: 1, stance: friend,
      text: "Hill farmers who buy timber and bronze work, and pay in grain and oil.",
      buys: [
         (good: cedar, price: 110, loads: 20),
@@ -76,6 +84,7 @@
         (good: oil, price: 140, loads: 10),
      ]),
     (id: "assyria", name: "Assyria", sea: false, cost: 900, since: 935, until: 612, at: (431, 364),
+     mark: "assyria", dress: "assyrian", might: 160, wealth: 5, months: 3, stance: friend,
      text: "The great market of the east. It pays best, and it has tin from beyond the mountains.",
      buys: [
         (good: purple, price: 1250, loads: 5),
@@ -88,6 +97,7 @@
         (good: wool, price: 55, loads: 20),
      ]),
     (id: "tarshish", name: "Tarshish", sea: true, cost: 1200, since: 950, until: 0, at: (-60, 370),
+     mark: "sardinia", dress: "raider", might: 40, wealth: 5, months: 4, stance: distant,
      text: "Silver, iron, tin and lead from the far west: three years there and back, says the Book of Kings.",
      buys: [
         (good: oil, price: 150, loads: 20),
@@ -100,7 +110,8 @@
         (good: silver_ore, price: 85, loads: 20),
         (good: iron_ore, price: 50, loads: 20),
      ]),
-    (id: "greece", name: "Euboea", sea: true, cost: 600, since: 970, until: 0, at: (239, 384),
+    (id: "greece", name: "Euboea", sea: true, cost: 600, since: 970, until: 500, at: (239, 384),
+     mark: "greece", dress: "greek", might: 35, wealth: 2, months: 2, stance: friend,
      text: "The Greeks of Euboea have few cities and no letters yet, but they know what they like.",
      buys: [
         (good: bronze, price: 330, loads: 8),
@@ -112,5 +123,125 @@
         (good: iron_ore, price: 50, loads: 25),
         (good: wool, price: 60, loads: 15),
         (good: silver_ore, price: 100, loads: 8),
+     ]),
+    (id: "athens", name: "Athens", sea: true, cost: 700, since: 499, until: 0, at: (237, 380),
+     mark: "greece", dress: "greek", might: 75, wealth: 4, months: 2, stance: friend,
+     text: "Two hundred warships, a mine full of silver, and a quarrel with the Great King that everyone who sails for him inherits.",
+     buys: [
+        (good: cedar, price: 125, loads: 20),
+        (good: purple, price: 1250, loads: 4),
+        (good: cloth, price: 160, loads: 10),
+        (good: barley, price: 45, loads: 40),
+     ],
+     sells: [
+        (good: silver_ore, price: 95, loads: 15),
+        (good: oil, price: 120, loads: 15),
+        (good: pottery, price: 100, loads: 15),
+     ]),
+    (id: "philistia", name: "Philistia", sea: true, cost: 400, since: 9999, until: 604, at: (343, 319),
+     mark: "levant", dress: "philistine", might: 30, wealth: 3, months: 1, stance: rival,
+     text: "Five cities on the plain, founded by the last of the sea raiders. They hold the coast road and press more oil than anyone.",
+     buys: [
+        (good: cedar, price: 100, loads: 15),
+        (good: copper, price: 70, loads: 10),
+        (good: purple, price: 1100, loads: 2),
+     ],
+     sells: [
+        (good: oil, price: 125, loads: 20),
+        (good: barley, price: 35, loads: 30),
+        (good: iron, price: 230, loads: 6),
+     ]),
+    (id: "que", name: "Que", sea: true, cost: 500, since: 900, until: 585, at: (342, 370),
+     mark: "levant", dress: "raider", might: 34, wealth: 2, months: 1, stance: friend,
+     text: "The plain under the Taurus, whose mountains are full of silver and iron.",
+     buys: [
+        (good: oil, price: 130, loads: 12),
+        (good: cloth, price: 150, loads: 10),
+        (good: purple, price: 1150, loads: 2),
+     ],
+     sells: [
+        (good: silver_ore, price: 95, loads: 12),
+        (good: iron_ore, price: 45, loads: 20),
+        (good: wool, price: 55, loads: 15),
+     ]),
+    (id: "babylon", name: "Babylon", sea: false, cost: 900, since: 611, until: 539, at: (431, 352),
+     mark: "assyria", dress: "assyrian", might: 150, wealth: 5, months: 3, stance: friend,
+     text: "Heir to Assyria, with the same roads and the same appetite.",
+     buys: [
+        (good: purple, price: 1250, loads: 5),
+        (good: cedar, price: 120, loads: 25),
+        (good: cloth, price: 155, loads: 10),
+     ],
+     sells: [
+        (good: tin, price: 200, loads: 6),
+        (good: wool, price: 50, loads: 25),
+        (good: barley, price: 30, loads: 40),
+     ]),
+    (id: "persia", name: "Persia", sea: false, cost: 900, since: 538, until: 332, at: (431, 352),
+     mark: "persia", dress: "persian", might: 200, wealth: 5, months: 3, stance: friend,
+     text: "The King of Kings has more lands than he can name, and no ships but ours.",
+     buys: [
+        (good: purple, price: 1300, loads: 6),
+        (good: cedar, price: 120, loads: 25),
+        (good: weapons, price: 430, loads: 8),
+        (good: oil, price: 130, loads: 15),
+     ],
+     sells: [
+        (good: tin, price: 190, loads: 8),
+        (good: wool, price: 50, loads: 25),
+     ]),
+    (id: "libya", name: "Libya", sea: false, cost: 300, since: 9999, until: 0, at: (96, 358),
+     mark: "libya", dress: "libyan", might: 26, wealth: 1, months: 1, stance: rival,
+     text: "Herdsmen and horsemen of the hills behind the coast. They were here first, and say so.",
+     buys: [
+        (good: pottery, price: 115, loads: 15),
+        (good: cloth, price: 140, loads: 10),
+        (good: bronze, price: 300, loads: 4),
+     ],
+     sells: [
+        (good: wool, price: 45, loads: 25),
+        (good: barley, price: 30, loads: 30),
+        (good: cheese, price: 40, loads: 15),
+     ]),
+    (id: "sardinia", name: "Sardinia", sea: true, cost: 500, since: 1100, until: 0, at: (90, 398),
+     mark: "sardinia", dress: "raider", might: 24, wealth: 2, months: 1, stance: friend,
+     text: "An island of stone towers, with copper, silver and lead in its hills.",
+     buys: [
+        (good: oil, price: 135, loads: 12),
+        (good: pottery, price: 125, loads: 15),
+        (good: cloth, price: 150, loads: 8),
+        (good: bronze, price: 320, loads: 6),
+     ],
+     sells: [
+        (good: copper, price: 55, loads: 20),
+        (good: silver_ore, price: 90, loads: 14),
+        (good: cheese, price: 40, loads: 15),
+     ]),
+    (id: "sicily", name: "Syracuse", sea: true, cost: 500, since: 733, until: 0, at: (153, 371),
+     mark: "greece", dress: "greek", might: 42, wealth: 3, months: 1, stance: rival,
+     text: "Corinth's colony, and the greatest city of the western Greeks. It would like to be the only one.",
+     buys: [
+        (good: cloth, price: 155, loads: 10),
+        (good: purple, price: 1200, loads: 2),
+        (good: copper, price: 75, loads: 10),
+     ],
+     sells: [
+        (good: barley, price: 30, loads: 40),
+        (good: olives, price: 50, loads: 20),
+        (good: wool, price: 55, loads: 10),
+     ]),
+    (id: "etruria", name: "Etruria", sea: true, cost: 600, since: 800, until: 0, at: (118, 424),
+     mark: "etruria", dress: "greek", might: 55, wealth: 4, months: 2, stance: friend,
+     text: "Twelve cities with iron in their hills and a taste for everything from the east.",
+     buys: [
+        (good: purple, price: 1250, loads: 3),
+        (good: oil, price: 130, loads: 15),
+        (good: cloth, price: 160, loads: 10),
+        (good: bronze, price: 310, loads: 6),
+     ],
+     sells: [
+        (good: iron_ore, price: 42, loads: 30),
+        (good: copper, price: 60, loads: 15),
+        (good: iron, price: 225, loads: 8),
      ]),
 ]

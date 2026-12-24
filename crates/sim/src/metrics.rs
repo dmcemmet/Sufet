@@ -92,6 +92,12 @@ impl World {
             "walkers" => w.walkers.len() as i64,
             "arrived" => c.arrived as i64,
             "left" => c.left as i64,
+            "galleys" => c.galleys as i64,
+            "vassals" => c.relations.iter().filter(|r| r.stance == Stance::Vassal && !r.revolt).count() as i64,
+            "friends" => {
+                c.relations.iter().enumerate().filter(|(i, r)| w.knows(d, *i) && r.stance == Stance::Friend).count()
+                    as i64
+            }
             "soldiers" => w.soldiers() as i64,
             "raiders" => w.raiders() as i64,
             "raids_met" => c.raids_met as i64,

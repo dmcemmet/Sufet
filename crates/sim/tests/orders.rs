@@ -107,6 +107,7 @@ fn a_demand_takes_goods_pays_and_pleases() {
         months: 6,
         pay: 90,
         text: String::new(),
+        nation: None,
     }];
     w.city.asked = vec![Asked { demand: 0, due: 100_000 }];
     let s = build(&d, &mut w, "storehouse", 5, 5);

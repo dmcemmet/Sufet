@@ -41,7 +41,15 @@ fn random_orders_never_break_the_city() {
     for seed in 0..6u64 {
         let (d, mut w) = plain();
         w.scenario.raids = (0..3)
-            .map(|i| Raid { year: i, month: 11, from: "Pirates".into(), men: 9, ransom: 200, text: String::new() })
+            .map(|i| Raid {
+                year: i,
+                month: 11,
+                from: "Pirates".into(),
+                men: 9,
+                ransom: 200,
+                text: String::new(),
+                nation: None,
+            })
             .collect();
         let mut g = Rng::new(seed);
         let mut done = 0;
@@ -53,7 +61,7 @@ fn random_orders_never_break_the_city() {
                 let kind = d.buildings[g.below(d.buildings.len() as u32) as usize].id.clone();
                 let good = Good::ALL[g.below(Good::N as u32) as usize];
                 let n = g.below(700) as i32 - 50;
-                let c = match g.below(22) {
+                let c = match g.below(28) {
                     0..3 => Command::Road { from: a, to: b },
                     3..8 => Command::Build { kind, at: a },
                     8 => Command::Fill { kind: "house".into(), from: a, to: near },
@@ -90,6 +98,16 @@ fn random_orders_never_break_the_city() {
                         }
                     }
                     20 => Command::Ransom { threat: g.below(3) as usize },
+                    21 => Command::Gift { nation: d.partners[g.below(16) as usize].id.clone() },
+                    22 => Command::Ask { nation: d.partners[g.below(16) as usize].id.clone(), good },
+                    23 => Command::Aid { nation: d.partners[g.below(16) as usize].id.clone() },
+                    24 => Command::Tribute { nation: d.partners[g.below(16) as usize].id.clone() },
+                    25 => Command::March {
+                        nation: d.partners[g.below(16) as usize].id.clone(),
+                        aim: if n % 2 == 0 { Aim::Conquer } else { Aim::Plunder(good) },
+                        companies: w.ready().map(|c| c.id).collect(),
+                    },
+                    26 => Command::Submit { threat: g.below(3) as usize },
                     _ => Command::Undo,
                 };
                 done += w.apply(&d, &c).is_ok() as i32;

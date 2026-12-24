@@ -68,7 +68,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "172ba875bd6c4cc5");
+    assert_eq!(format!("{:016x}", s.world.hash()), "b8597f0a53314ca1");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {

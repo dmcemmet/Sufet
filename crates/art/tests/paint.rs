@@ -25,7 +25,7 @@ fn rivers_wind_but_begin_and_end_where_they_should() {
 }
 #[test]
 fn rivers_run_into_the_sea_without_a_bank_across_the_mouth() {
-    let w = chart::Waters::new();
+    let w = chart::Waters::drawn();
     // Down the western branch of the Nile, from the fork to open water.
     let nile = chart::RIVERS.iter().position(|r| r.0.contains("Canopic")).unwrap();
     let p = chart::course(chart::RIVERS[nile].2, nile as i32, 0.3);

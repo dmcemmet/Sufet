@@ -207,6 +207,7 @@ fn late_demands_cost_favour_and_end_in_dismissal() {
         months: 2,
         pay: 0,
         text: String::new(),
+        nation: None,
     };
     w.scenario.demands = vec![ask(0, 2), ask(0, 5), ask(0, 8)];
     days(&d, &mut w, 6 * 16);

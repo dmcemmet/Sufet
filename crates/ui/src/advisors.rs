@@ -363,6 +363,7 @@ impl Game {
             ("Wages", -l.wages, -t.wages),
             ("Building and feasts", -l.building, -t.building),
             ("Soldiers and ransoms", -l.army, -t.army),
+            ("Tribute and gifts", l.tribute, t.tribute),
             ("Interest on debt", -l.interest, -t.interest),
             ("Stolen", -l.theft, -t.theft),
         ] {

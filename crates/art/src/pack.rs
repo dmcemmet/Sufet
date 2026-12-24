@@ -84,6 +84,7 @@ pub fn entries() -> Vec<Entry> {
         ("pavilion", 1, 0),
         ("stele", 1, 0),
         ("barracks", 1, 0),
+        ("arsenal", 1, 0),
         ("tower", 1, 0),
         ("wall", 1, 0),
         ("great_house", 1, 0),
@@ -152,7 +153,7 @@ pub fn entries() -> Vec<Entry> {
             }),
         );
     }
-    const KINDS: [&str; 21] = [
+    const KINDS: [&str; 27] = [
         "settler",
         "homeless",
         "emigrant",
@@ -174,6 +175,12 @@ pub fn entries() -> Vec<Entry> {
         "spearman",
         "archer",
         "raider",
+        "egyptian",
+        "assyrian",
+        "greek",
+        "libyan",
+        "philistine",
+        "persian",
     ];
     for k in KINDS {
         for d in 0..8 {
@@ -208,6 +215,8 @@ pub fn entries() -> Vec<Entry> {
             let n = if sail { "sail" } else { "moored" };
             add(format!("boat/{n}/{d}"), false, Box::new(move |s| people::ship(s, false, false, d, sail)));
             add(format!("ship/{n}/{d}"), false, Box::new(move |s| people::ship(s, true, false, d, sail)));
+            add(format!("galley/{n}/{d}"), false, Box::new(move |s| people::galley(s, false, d, sail)));
+            add(format!("foe/{n}/{d}"), false, Box::new(move |s| people::galley(s, true, d, sail)));
             add(format!("own/{n}/{d}"), false, Box::new(move |s| people::ship(s, true, true, d, sail)));
         }
     }

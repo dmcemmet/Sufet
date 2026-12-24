@@ -65,6 +65,9 @@ impl World {
                     Some(at),
                     if done { EventKind::MonumentDone { kind } } else { EventKind::StageDone { kind } },
                 );
+            } else if matches!(d.kind, Kind::Shipyard { war: true, .. }) {
+                self.city.galleys += 1;
+                self.event(Some(at), EventKind::GalleyBuilt);
             } else {
                 self.city.ships += 1;
                 self.event(Some(at), EventKind::ShipBuilt);
