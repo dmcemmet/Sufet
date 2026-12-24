@@ -19,28 +19,46 @@ impl Game {
     }
 
     pub(crate) fn draw_menu(&self, pen: &mut Pen) {
-        let (sw, sh) = self.units();
+        let sh = self.units().1;
         self.dim(pen, 40);
         // A shade on the left, so the letters stand out from the town.
-        for i in 0..48 {
-            pen.p.fill(rect(i * 12, 0, 12, sh + 1), [16, 8, 4, (190 - i * 4).max(0) as u8]);
+        const SHADE: i32 = 170;
+        for i in 0..SHADE {
+            // Full for the width of the name, then fading without an edge.
+            let t = ((SHADE - i) * 256 / (SHADE - 60)).min(256);
+            let a = 215 * t / 256 * t / 256 * (768 - 2 * t) / 256;
+            pen.p.fill(rect(i * 4, 0, 4, sh + 1), [16, 8, 4, a as u8]);
         }
         let x = 88;
-        let y = (sh / 2 - 300).max(16);
-        for (dx, dy, c) in [(3, 4, [10, 5, 2, 200]), (0, 0, [246, 214, 130, 255])] {
-            pen.p.text(Style::Huge, x + dx, y + dy, c, "SUFET");
+        let y = (sh / 2 - 322).max(4);
+        // The name spans the shrine below and shares its axis.
+        const BEAM: i32 = 400;
+        const NAME: [&str; 5] = ["S", "U", "F", "E", "T"];
+        let mid = x + 140;
+        let letters: i32 = NAME.iter().map(|l| pen.p.width(Style::Huge, l)).sum();
+        let gap = (BEAM - 56 - letters) / (NAME.len() as i32 - 1);
+        for (d, c) in [(5, [10, 5, 2, 110]), (3, [10, 5, 2, 210]), (0, [246, 214, 130, 255])] {
+            let mut lx = mid - (letters + gap * (NAME.len() as i32 - 1)) / 2;
+            for l in NAME {
+                pen.p.text(Style::Huge, lx + d, y + d, c, l);
+                lx += pen.p.width(Style::Huge, l) + gap;
+            }
         }
-        let wide = pen.p.width(Style::Huge, "SUFET");
-        pen.p.fill(rect(x + 4, y + 88, wide - 8, 2), [214, 164, 78, 255]);
-        pen.p.fill(rect(x + 4, y + 92, wide - 8, 1), [214, 164, 78, 150]);
-        pen.p.text(Style::Head, x + 4, y + 100, CREAM, "Cities of the Purple Dye");
+        let under = "Cities of the Purple Dye";
+        let half = pen.p.width(Style::Head, under) / 2 + 14;
+        pen.p.text_mid(Style::Head, mid, y + 114, CREAM, under);
+        let line = [214, 164, 78, 255];
+        let long = BEAM / 2 - 28 - half;
+        for from in [mid - half - long, mid + half] {
+            pen.p.fill(rect(from, y + 124, long, 2), line);
+        }
         // The choices stand in a shrine: two columns, a beam and the winged sun.
-        let top = y + 146;
+        let top = y + 158;
         pen.p.fill(rect(x - 24, top + 20, 328, 390), [24, 12, 6, 170]);
         for cx in [x - 56, x + 292] {
             pen.column(cx, top + 30, 384);
         }
-        pen.p.repeat("ornament/lintel", x - 60, top, 400, false);
+        pen.p.repeat("ornament/lintel", x - 60, top, BEAM, false);
         pen.p.image("ornament/sun", x + 65, top + 14, WHITE);
         let fresh = self.profile.done.is_empty();
         let items: [(&str, Act, &str); 6] = [
@@ -59,7 +77,6 @@ impl Game {
             pen.hit(r, act, key, "");
         }
         pen.p.text(Style::Small, 16, sh - 24, [246, 233, 203, 170], &t!("Version {v}", v = env!("CARGO_PKG_VERSION")));
-        let _ = sw;
     }
 
     pub(crate) fn draw_chart(&self, pen: &mut Pen) {

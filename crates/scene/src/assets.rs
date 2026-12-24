@@ -35,7 +35,7 @@ impl Style {
             Style::Body | Style::Bold => 16.5,
             Style::Head => 17.0,
             Style::Title => 26.0,
-            Style::Huge => 72.0,
+            Style::Huge => 112.0,
         }
     }
     /// Distance between lines at interface scale 1.
@@ -45,7 +45,7 @@ impl Style {
             Style::Body | Style::Bold => 20,
             Style::Head => 23,
             Style::Title => 34,
-            Style::Huge => 84,
+            Style::Huge => 130,
         }
     }
 }
