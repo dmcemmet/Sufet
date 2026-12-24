@@ -852,17 +852,19 @@ A historical reviewer should check the codex before release.
 §1–§21 are the plan as first written. Where the two differ, this section and the
 data files are right.
 
-**Built:** 63 kinds of building; eight tiers of common houses and four of great
+**Built:** 67 kinds of building; eight tiers of common houses and four of great
 houses; the walker rules of §5; twenty goods from fish to purple; granaries and
 storehouses with orders; trade by sea and land over routes with seventeen
 nations; ships of your own; gifts, tribute, vassals, overlords and wars abroad;
 raids by land and sea, companies, towers, walls and galleys; four gods with
-feasts; four great works; culture of four kinds; beauty, stench and wind; tax,
+festivals of three sizes; five great works; colonies, voyages of discovery and
+games; ferries and water boats; neighbours in the streets; earthquakes; four
+levels of difficulty and a score; culture of four kinds; beauty, stench and wind; tax,
 wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
 mood and migration; six missions, free play, saving, English and Polish.
 
-**Not built:** wine, glass, furniture, figs and imported wheat; water boats and
-channels; storms, pirates, blockades and sieges; embargoes; persistent colonies;
+**Not built:** wine, glass, furniture, figs and imported wheat;
+channels; storms, pirates, blockades and sieges; embargoes;
 the map editor; the codex; walkers' voices.
 
 **Different for now:**

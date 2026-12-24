@@ -98,6 +98,18 @@ To see another language, press `opt:lang1` in the options.
 The first line arranges a quarter with every kind of building, an army abroad
 and an Egyptian fleet ten days away. It is for looking at art, not for balance.
 
+    cargo run --release -p harness --example festival out/festival.world
+    sufet-headless run --load out/festival.world --script docs/screenshots/festival.jsonl
+
+This one has a grand festival, a street of the arts, a ferry and a royal tomb.
+
+## Who is in the streets
+
+    cargo run --release -p harness --example crowd out/carthage.world
+
+prints the average number of each kind of walker in saved cities, and how often
+each kind of building has somebody out.
+
 ## The steward
 
 A computer player that sees what a person sees and gives the same orders.
@@ -109,7 +121,8 @@ sufet-headless steward --land island --size 128 --seed 5 --years 6
 
 It prints a line a year. `--script` writes its orders as a script which leads to
 exactly the same city. It also
-sends gifts and pays tribute, but starts no wars. It proves that a mission can be
+sends gifts and pays tribute, but starts no wars, sends no voyages and enters no
+games; those are covered by tests of their own. It proves that a mission can be
 won, not that it is fun.
 
 ## Invariants

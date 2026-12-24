@@ -44,6 +44,34 @@ wealth and temper are ours, written from general knowledge and not checked
 against sources.** On the World page the cities of the Levant stand further
 apart than in truth, so that their marks can be told apart.
 
+### Voyages, colonies and games
+
+| In the game | What the sources say | What is ours |
+|---|---|---|
+| The road to Ophir | 1 Kings 9:26–28 sends Hiram's sailors from Ezion-geber to Ophir for gold. Where it was is unknown | Price and length |
+| Around Africa | Herodotus 4.42 alone, in three years, sowing corn on the way [10]. Many find it credible; nothing proves it | The pharaoh's reward |
+| The tin islands | Himilco's report is lost. Pliny mentions him, and Avienus, 900 years later, gives four months and sea beasts [11] | That tin came of it |
+| The burning mountain | The *Periplus* of Hanno, known from one Greek manuscript, begins with 60 ships and 30,000 people [12] | A single ship, and the year |
+| The isle in the ocean | Diodorus 5.19–20 tells of Phoenicians blown out to a great island [13]. Madeira is one guess | What they brought home |
+| Colonies | Ancient dates are about 1104 for Gadir and 1101 for Utica, but finds begin in the ninth century or little before [14] | We use the old dates. All costs and goods |
+| Water from the sea bed | Strabo 16.2.13: a lead funnel and a leather pipe at Arwad [15] | That it needs no war |
+| The games of Melqart | Games at Tyre every four years appear in 2 Maccabees 4:18, in the second century [16]. An "awakening" of Melqart goes back to Hiram in Josephus [17] | **Holding games so early, every second year, with song** |
+| Carthage's tithe to Melqart | Ancient authors mention it (from memory, not looked up) | |
+| Tomb robbers | The coffins of Ahiram and Eshmunazar curse whoever opens them [18][19] | How long robbers need. The tower follows the tombs at Amrit, from memory |
+| Earthquakes | Strabo 1.3.16 tells of one that swallowed a city above Sidon [20] | How often |
+
+10. <https://www.livius.org/sources/content/herodotus/herodotus-on-the-first-circumnavigation-of-africa>
+11. <https://en.wikipedia.org/wiki/Himilco>, <https://www.livius.org/articles/person/himilco/>
+12. <https://en.wikipedia.org/wiki/Hanno_the_Navigator>
+13. <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/5B*.html>
+14. <https://www.worldhistory.org/phoenician_colonization/>
+15. <https://textbase.scriptorium.ro/strabo/the_geography_of_strabo/book_xvi/chapter_ii/13>
+16. <https://biblehub.com/catholic/2_maccabees/4-18.htm>
+17. <https://en.wikipedia.org/wiki/Melqart>
+18. <https://en.wikipedia.org/wiki/Ahiram>
+19. <https://en.wikipedia.org/wiki/Sarcophagus_of_Eshmunazar_II>
+20. <https://deadseaquake.info/EarthquakeCatalogOfTheDeadSea/PosidoniusQuake_Summary.html>
+
 ### Metals
 
 | In the game | Evidence |

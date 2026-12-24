@@ -9,7 +9,8 @@ Windows. The title is a working title.
 **Status: playable prototype.** You can lay streets, house and feed settlers,
 give them water, safety, faith and music, run workshops, store goods and sell
 them by sea. You can mine and smelt copper, iron and silver, dye cloth purple,
-raise temples and great monuments, build your own ships, and befriend, serve or
+raise temples, great monuments and royal tombs, hold festivals, build your own
+ships, found colonies, sail for Ophir or around Africa, and befriend, serve or
 fight seventeen nations. There is a campaign of six missions, free play on
 generated maps, saving and loading, music and sound, in **English and Polish**.
 No person has tested the balance yet. The [roadmap](docs/ROADMAP.md) says
@@ -36,6 +37,8 @@ with *Begin the voyage*; the [player's guide](docs/PLAYING.md) explains the rest
 | ![The known world](docs/screenshots/world.jpg) The world: trade, favours and war | ![The gods](docs/screenshots/gods.jpg) The gods and their blessings |
 | ![An Egyptian fleet lands](docs/screenshots/landing.jpg) An Egyptian fleet lands by the ship sheds * | ![The army](docs/screenshots/army.jpg) The army |
 | ![A quarter with every kind of building](docs/screenshots/quarter.jpg) Every kind of building in one quarter * | ![Polish](docs/screenshots/polish.jpg) The same game in Polish |
+| ![A grand festival](docs/screenshots/festival.jpg) A grand festival, and a street of the arts * | ![A ferry](docs/screenshots/ferry.jpg) A ferry between two shores * |
+| ![Voyages](docs/screenshots/voyages.jpg) Voyages and colonies * | |
 | ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land, four sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
 | ![Carthage from afar](docs/screenshots/carthage_far.jpg) Carthage from afar | ![Carthage](docs/screenshots/carthage.jpg) Carthage, built by the computer player |
 

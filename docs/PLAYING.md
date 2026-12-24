@@ -21,14 +21,22 @@
 | Left click or drag | Build, or look at something |
 | Right click | Put the tool away |
 | Right drag, arrows, `W` `A` `S` `D` | Move the view |
-| Wheel, `+`, `-` | Zoom |
+| Two fingers on a touchpad | Move the view |
+| Mouse wheel, pinch, `Ctrl` and scroll, `+`, `-` | Zoom |
 | `Space` | Pause. You can build while paused |
 | `1` `2` `3` | Speed |
-| `R` `H` `X` `U` | Road, houses, clear, undo |
+| `R` `H` `V` `X` `U` | Road, houses, avenue, clear, undo |
+| `Shift` with `F2` `F3` `F4` | Remember this place |
+| `F2` `F3` `F4` | Go back to it |
 | `Tab` | Views: water, desirability, risks and more |
 | `F1` | Help |
 | `F5`, `F9` | Quick save, quick load |
 | `Esc` | Close, then the game menu |
+
+The game tells a touchpad from a mouse wheel by how it moves. Some touchpads and
+some fine wheels look alike to it; then choose what scrolling does under
+*Options*. Pinching reaches the game on macOS and on most Windows laptops, and
+not yet on Linux.
 
 Full screen, the size of the interface, volumes and the language are under *Options*.
 
@@ -40,9 +48,16 @@ Nothing reaches a house unless somebody carries it past.
   watchmen, masons and clerks) walk the streets and serve houses within two
   tiles. At a crossing they take **the way they have used least lately**, so
   they visit every street in turn. Select a building to see its next patrols.
+- A building with **all its workers** keeps two patrols out, half a round apart.
+  Short of hands, it sends one.
+- Musicians go about with a dancer and a drummer, athletes with their fellows,
+  scribes with pupils. They are company, and serve nobody themselves.
+- **Neighbours** walk to the well, the bazaar, the temple and to work. A full jar
+  or basket on the way home shows that there was something to fetch. They
+  change nothing, so nothing goes wrong if they cannot get through.
 - Dead ends waste their steps. Loops and short blocks serve best.
 - A **gatepost** on a road turns patrols back. Carts and travellers pass.
-- **Carts and buyers** go straight to their target, however far it is.
+- **Carts and buyers**, with their basket boys, go straight to their target, however far it is.
 
 ## Houses
 
@@ -85,6 +100,9 @@ palms, statues, pillars, pools, shrines and temples raise it. A beautiful
 neighbourhood also lifts the mood of those who live there. Steles are the gift
 of the people, one for each great deed.
 
+**Avenues** are roads with cypresses, lamps and sphinxes, and please everyone
+within two tiles.
+
 **Stench** is worse, and the wind carries it: up to ten tiles from a purple
 dyeworks, less from smelters. The Stench view shows it. Build
 the dyeworks downwind of the houses.
@@ -95,6 +113,14 @@ Wells give plain water. Better houses want **sweet water**: a rain cistern, and
 a fountain house within 14 tiles of it. Cisterns fill **only from November to
 March**, from the roofs and roads around them, and must last the summer. Some
 years are dry.
+
+**Water boats** row to a spring in the sea bed and fill a cistern of their own,
+rain or no rain.
+
+## Crossing water
+
+Two **ferry landings** on facing shores, each beside a road and with ferrymen,
+join the roads on both sides. Settlers row themselves.
 
 ## Why people come, and why they leave
 
@@ -159,8 +185,16 @@ it, and at nothing you are dismissed.
 ## The gods
 
 A temple serves 400 people. A god who is honoured well enough (60 of 100) gives
-a blessing; a god without a temple takes no interest and no offence. A feast
-pleases one god at once and the people for a season, at most twice a year.
+a blessing; a god without a temple takes no interest and no offence.
+
+Festivals please one god at once and the people for a season, at most twice a
+year. The two larger ones need a **festival square**, where the procession ends.
+
+| | Ready in | Price | Also needs | The god's regard |
+|---|---|---|---|---:|
+| Common feast | At once | One | – | +30 |
+| Great festival | 2 months | Double | A square | +40 |
+| Grand festival | 3 months | Triple | A square, barley and oil | +60 |
 
 | God | Blessing |
 |---|---|
@@ -176,6 +210,10 @@ rise in stages. Each stage wants stone, timber or finer things from the stores,
 and hands. A great temple counts as four temples and serves every house, the
 palace raises the tax by a fifth, and the mole lets every partner trade half
 as much again.
+
+A **royal tomb** stands beside bare rock. It lifts the people and your name, but
+thieves dig into it wherever no watchman walks: after 144 days without one the
+chamber is emptied and must be furnished again.
 
 ## The neighbours
 
@@ -199,6 +237,45 @@ becomes a rival.
 takes one good and meets only half their army. The line under each aim shows the
 odds. Overseas, each company needs a galley from the ship sheds, and fleets
 sail from April to October. Attack a friend, and all your friends hear of it.
+
+## Voyages
+
+The Voyages tab on the World page lists where a ship of your own can go in the
+year you live in. Each needs silver, goods and months at sea, and shows how many
+such ships never return. A galley alongside halves the danger, and a content
+Melqart takes a quarter off it.
+
+- **Colonies** take settlers from your city and keep the ship. A colony pays and
+  trades like a vassal. Trade with it or send gifts each year: forgotten long
+  enough, it breaks away.
+- **Discoveries** bring silver, goods and renown. One ship in five comes home
+  with nothing but a story.
+- Cities you ruled earlier in the campaign appear as **sister cities**.
+
+## The games of Melqart
+
+Heralds call every second spring. Send a wrestler or a singer before June. The
+chance of the prize grows with your wrestling grounds or stages, with how many
+homes they reach, and with training. Victory brings renown, favour and the
+warm regard of your friends.
+
+## Earthquakes
+
+Rarely the ground shakes, and never in the first two years or twice within four.
+It harms all buildings alike, so those that a mason visits often stay up.
+
+## Difficulty and score
+
+| Level | Silver at the start | Raiders | Misfortune | Score |
+|---|---:|---:|---:|---:|
+| Gentle | 130% | 70% | 50%, no earthquakes | 70% |
+| Fair | 100% | 100% | 100% | 100% |
+| Stern | 85% | 130% | 130% | 140% |
+| Cruel | 70% | 160% | 160% | 180% |
+
+The level can be changed under *Options* at any time; the easiest one used
+counts for the score. A won mission is scored for people, silver, mood, renown,
+great works, colonies and speed, and the chart remembers your best.
 
 ## Defending the city
 

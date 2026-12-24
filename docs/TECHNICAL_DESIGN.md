@@ -129,6 +129,13 @@ saved. The daily check compares desirability and wells with a full rebuild.
 `NoWorkersLinked`. The panel in the game, the warning signs, the harness and the
 computer player all use it. A rule without a reason is not finished.
 
+**Crowds.** Neighbours on errands and basket boys are real walkers, so they can be
+clicked and scripts see them, but they touch no stock and draw no random
+numbers from the city: a test holds that a city without them fares the same.
+Dancers, pupils and those who perform at a stage or court are not simulated at
+all. `scene/src/company.rs` derives them from a leader's last two tiles or from
+a building at work.
+
 **Books.** Every unit made, bought, used, sold or lost is counted, and so is every
 shekel. The invariants in [HARNESS.md](HARNESS.md#invariants) add them up.
 
@@ -140,6 +147,7 @@ shekel. The invariants in [HARNESS.md](HARNESS.md#invariants) add them up.
 | `data/houses.ron` | The tiers and their needs |
 | `data/rules.ron` | Rates, prices, quotas |
 | `data/scenarios.ron` | Missions |
+| `data/ventures.ron` | Voyages and colonies |
 | `data/partners.ron` | Nations: goods, prices, strength, wealth, dates |
 | `data/words/pl.po` | Polish |
 | `data/maps/*.txt` | Maps as text, one letter a tile |
@@ -234,7 +242,7 @@ Measured on a four-core cloud machine without a graphics card, with a city of
 
 | Item | Time |
 |---|---|
-| One tick | 0.017 ms on average, so a year in about 0.13 s |
+| One tick | about 0.03 ms on average in a city of 1,660 with its streets full, so a year in about 0.25 s |
 | Picture of 1280×720, drawn in software and written as PNG | about 27 ms |
 
 The goals are 60 frames a second at 1080p on integrated graphics, and 10,000

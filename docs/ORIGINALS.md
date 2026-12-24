@@ -13,6 +13,8 @@ documentation, so treat numbers here as good approximations.
 | A *random* walker is not random. It repeats a cycle of four walks, whose first leg is fixed by where it leaves the building [1][2] | Also predictable, but by a rule a player can use: at a junction, take the exit this building has used least lately. The next patrols are drawn on the map |
 | Most roam about 26 tiles; engineers, prefects and tax collectors about 43 [3] | 36 to 44 tiles. One way out, then home by the shortest path |
 | They serve houses within two tiles, on the way back too [1] | The same |
+| One patrol leaves each building at a time | Two when it has all its workers, so that staffing shows in the streets |
+| "A trail of granary boys" follows the market buyer with baskets [4] | Basket boys, one for each load up to three. The donkey carries the goods; they are for the eye |
 | *Destination* walkers, such as cart-pushers and buyers, take the shortest road, almost any distance [1] | The same |
 | Closed loops give the surest coverage; crossings spoil it [1][2] | Loops are still best, but a crossing only shares patrols out, evenly |
 | *Pharaoh*'s roadblocks stop roamers but not those walking home or to a target | Gateposts do the same |
@@ -90,7 +92,7 @@ From the manual [8], pp. 135–147 and 161–179.
 
 | In *Zeus* | In SUFET |
 |---|---|
-| Cities are allies, rivals, vassals, colonies, a parent city, or distant and trade only | Friend, rival, vassal, overlord, distant. No colonies |
+| Cities are allies, rivals, vassals, colonies, a parent city, or distant and trade only | Friend, rival, vassal, overlord, distant, and colonies you found |
 | Coins and shields by a city show its wealth and strength; a torch means revolt | The same marks on the World page |
 | You may request goods, ask for defensive aid, send gifts. Too many gifts count for less | The same; each gift in a year is worth less |
 | Ill-treated allies stop trading | A friend below 10 becomes a rival |
@@ -107,6 +109,27 @@ From the manual [8], pp. 135–147 and 161–179.
 From *Caesar III* we took companies of 16, a morale that breaks, towers, and up
 to six companies. Battles abroad are decided by numbers and up to 15% of luck,
 as far as we can tell much as in the originals; their formulas are not published.
+
+## What else we borrowed
+
+Taken from the three games' manuals and from memory of playing them; the numbers
+are ours.
+
+| Idea | From | In SUFET |
+|---|---|---|
+| Colonies that stay on the map | *Zeus* | Founded by ship, or cities won earlier in the campaign |
+| Adventures abroad | *Zeus* sends heroes | Voyages of discovery with one ship. No monsters |
+| Festivals of three sizes, and a square | *Pharaoh* | The same, with a procession that walks there |
+| Ferries and water carried by boat | *Pharaoh* | Ferry landings; the sea spring of Arwad |
+| Royal tombs and robbers | *Pharaoh* | One kind of tomb. Watchmen keep thieves off |
+| Games between cities | *Zeus* | The games of Melqart, every second year |
+| Difficulty and a score | All three | Four levels, and the best score kept for each mission |
+| Avenues | *Zeus* | Lined with trees, lamps and sphinxes |
+| Map bookmarks | *Caesar III* | `F2` to `F4` |
+| Earthquakes | *Caesar III* | They crack buildings; masons decide which fall |
+
+Left out on purpose: monsters and angry gods, a salary for the governor, ratings
+for the city, and a separate dentist and barber.
 
 ## Sources
 
