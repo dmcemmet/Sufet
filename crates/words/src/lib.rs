@@ -11,9 +11,9 @@
 //! ```
 //!
 //! * `{n}` puts a value in. A text is itself looked up first.
-//! * `{good:low}` makes it lower case, for the middle of a sentence.
-//! * `{good:gen}` takes another form of the noun: the entry whose `msgctxt` is
-//!   `gen`. Languages with cases need this; English does not.
+//! * `{good:low}` makes its first letter small, for the middle of a sentence.
+//!   There are no other cases: a translation puts the noun where it can stand in
+//!   the nominative, as after a colon.
 //! * `{n|load|loads}` picks the word that goes with a number, by the language's
 //!   own rule. English has two forms and Polish three.
 //!
@@ -61,12 +61,12 @@ impl Lang {
     }
 }
 
-/// Texts by form ("" for the plain one) and English.
-type Book = HashMap<(String, String), String>;
+/// Texts by their English.
+type Book = HashMap<String, String>;
 pub const POLISH: &str = include_str!("../../../data/words/pl.po");
 static PL: LazyLock<Book> = LazyLock::new(|| {
     let list = po::parse(POLISH).expect("pl.po is tested");
-    list.into_iter().filter(|e| !e.text.is_empty()).map(|e| ((e.form, e.id), e.text)).collect()
+    list.into_iter().filter(|e| !e.text.is_empty()).map(|e| (e.id, e.text)).collect()
 });
 
 /// What a test wants to know: the words produced so far, and the texts that
@@ -96,42 +96,42 @@ pub fn watch() {
 pub fn missing() -> Vec<String> {
     WATCH.with_borrow(|w| w.iter().flat_map(|w| w.missing.iter().cloned()).collect())
 }
-fn atoms(s: &str) -> impl Iterator<Item = &str> {
-    s.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty())
+fn atoms(s: &str) -> impl Iterator<Item = String> {
+    s.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).map(str::to_lowercase)
 }
 fn note(out: &str) {
     WATCH.with_borrow_mut(|w| {
         if let Some(w) = w {
-            w.said.extend(atoms(out).map(str::to_string));
+            w.said.extend(atoms(out));
         }
     });
 }
-fn complain(form: &str, s: &str) {
+fn complain(s: &str) {
     WATCH.with_borrow_mut(|w| {
         if let Some(w) = w
-            && (!form.is_empty() || atoms(s).any(|a| !w.said.contains(a)))
+            && atoms(s).any(|a| !w.said.contains(&a))
         {
-            w.missing.insert(if form.is_empty() { s.into() } else { format!("{form}: {s}") });
+            w.missing.insert(s.into());
         }
     });
 }
 
-fn find(form: &str, s: &str) -> Option<&'static str> {
+fn find(s: &str) -> Option<&'static str> {
     let book = match lang() {
         Lang::English => return None,
         Lang::Polish => &*PL,
     };
-    let found = book.get(&(form.to_string(), s.to_string())).map(String::as_str);
+    let found = book.get(s).map(String::as_str);
     match found {
         Some(t) => note(t),
-        None => complain(form, s),
+        None => complain(s),
     }
     found
 }
 
 /// The text in the language now spoken, or as it is when there is no other.
 pub fn tr(s: &str) -> Cow<'_, str> {
-    find("", s).map_or(Cow::Borrowed(s), Cow::Borrowed)
+    find(s).map_or(Cow::Borrowed(s), Cow::Borrowed)
 }
 
 /// 12345 as "12,345" or "12 345".
@@ -150,6 +150,12 @@ pub fn number(n: i64) -> String {
         out.push(c);
     }
     out
+}
+
+/// For the middle of a sentence. Names inside keep their capitals.
+pub fn low(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or(String::new(), |f| f.to_lowercase().chain(c).collect())
 }
 
 /// A value for a sentence. Made by [`t!`].
@@ -202,14 +208,8 @@ pub fn fill(template: &str, args: &[(&str, Arg)]) -> String {
                 out += forms[lang().form(*n).min(forms.len() - 1)];
             }
             Arg::Num(n) => out += &number(*n),
-            Arg::Text(s) => match how {
-                "" => out += &tr(s),
-                ":low" => out += &tr(s).to_lowercase(),
-                form => match find(&form[1..], s) {
-                    Some(t) => out += t,
-                    None => out += &tr(s).to_lowercase(),
-                },
-            },
+            Arg::Text(s) if how == ":low" => out += &low(&tr(s)),
+            Arg::Text(s) => out += &tr(s),
         }
     }
     out += rest;

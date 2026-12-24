@@ -154,7 +154,7 @@ impl Game {
             let larder: Vec<String> = Good::ALL
                 .iter()
                 .filter(|g| h.stock[g.i()] > 0)
-                .map(|g| format!("{} {}", h.stock[g.i()], tr(g.label()).to_lowercase()))
+                .map(|g| format!("{} {}", h.stock[g.i()], words::low(&tr(g.label()))))
                 .collect();
             let larder = if larder.is_empty() {
                 "Nothing in the larder.".into()

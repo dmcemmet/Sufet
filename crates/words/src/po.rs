@@ -3,8 +3,6 @@
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Entry {
-    /// `msgctxt`: a grammatical form, or empty.
-    pub form: String,
     pub id: String,
     pub text: String,
 }
@@ -37,16 +35,16 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
         let (key, value) = if line.starts_with('"') { ("", line) } else { line.split_once(' ').unwrap_or((line, "")) };
         let value = value.strip_prefix('"').and_then(|v| v.strip_suffix('"'));
         let value = plain(value.ok_or_else(|| format!("line {}: a quoted text is missing", n + 1))?);
-        if (key == "msgctxt" || key == "msgid") && field == "msgstr" {
+        if key == "msgid" && field == "msgstr" {
             out.push(std::mem::take(&mut now));
         }
         match key {
             "" => {}
-            "msgctxt" | "msgid" | "msgstr" => field = key,
-            _ => return Err(format!("line {}: '{key}' is not known", n + 1)),
+            "msgid" => field = key,
+            "msgstr" if field == "msgid" => field = key,
+            _ => return Err(format!("line {}: '{key}' is not expected", n + 1)),
         }
         match field {
-            "msgctxt" => now.form += &value,
             "msgid" => now.id += &value,
             _ => now.text += &value,
         }
@@ -60,16 +58,17 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
 }
 
 pub fn write(entry: &Entry) -> String {
-    let form = if entry.form.is_empty() { String::new() } else { format!("msgctxt {}\n", quote(&entry.form)) };
-    format!("{form}msgid {}\nmsgstr {}\n", quote(&entry.id), quote(&entry.text))
+    format!("msgid {}\nmsgstr {}\n", quote(&entry.id), quote(&entry.text))
 }
 
 /// The files with texts for the player, and the texts, in order.
 pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
     let mut files: Vec<String> =
         ["buildings", "houses", "partners", "scenarios"].map(|f| format!("data/{f}.ron")).into();
-    files
-        .extend(["types", "defs", "world", "commands", "walkers", "explain"].map(|f| format!("crates/sim/src/{f}.rs")));
+    files.extend(
+        ["types", "defs", "world", "commands", "walkers", "nations", "explain"]
+            .map(|f| format!("crates/sim/src/{f}.rs")),
+    );
     files.extend(["crates/data/src/mapgen.rs".into(), "crates/scene/src/city.rs".into()]);
     files.extend(
         ["campaign", "menus", "side", "frame", "info", "advisors", "realm", "game", "save"]
@@ -98,24 +97,41 @@ pub fn merge(old: &[Entry], sources: &[(String, Vec<String>)]) -> (String, usize
     let mut empty = 0;
     for (file, list) in sources {
         for id in list {
-            let plain = old.iter().find(|e| e.form.is_empty() && e.id == *id).cloned();
+            let plain = old.iter().find(|e| e.id == *id).cloned();
             let plain = plain.unwrap_or_else(|| Entry { id: id.clone(), ..Entry::default() });
             empty += plain.text.is_empty() as usize;
             out += &format!("\n#: {file}\n{}", write(&plain));
-            for e in old.iter().filter(|e| !e.form.is_empty() && e.id == *id) {
-                out += &format!("\n{}", write(e));
-            }
         }
     }
     (out, empty)
 }
 
+/// Whether there is anything to translate beside the values.
+fn has_words(s: &str) -> bool {
+    let mut inside = false;
+    s.chars().any(|c| {
+        inside = c == '{' || inside && c != '}';
+        !inside && c.is_alphabetic()
+    })
+}
+
 /// Texts for the player among the string literals of a Rust or RON file: those
-/// with a capital or a space, and whatever is given to `t!`. Error reports for
+/// with a capital or a space, and whatever is given to `t!` or `tr`. Error reports for
 /// programmers are left out.
 pub fn harvest(source: &str) -> Vec<String> {
-    const NOT_FOR_PLAYERS: [&str; 9] =
-        ["expect(", "panic!(", "assert", "map_err(", "ok_or(", "concat!(", "env!(", "out.push(", "words: skip"];
+    const NOT_FOR_PLAYERS: [&str; 11] = [
+        "unreachable!(",
+        "serde(",
+        "expect(",
+        "panic!(",
+        "assert",
+        "map_err(",
+        "ok_or(",
+        "concat!(",
+        "env!(",
+        "out.push(",
+        "words: skip",
+    ];
     let mut out = vec![];
     // Where the last code before a literal was.
     let mut before = String::new();
@@ -137,8 +153,12 @@ pub fn harvest(source: &str) -> Vec<String> {
             let start = source[..i].rfind('\n').map_or(0, |p| p + 1);
             let stop = source[end..].find('\n').map_or(source.len(), |p| end + p);
             let line = &source[start..stop];
-            let marked = before.trim_end().ends_with("t!(");
-            let shown = raw.contains(char::is_alphabetic) && raw.contains([' ']) || raw.starts_with(char::is_uppercase);
+            // `t!(` or `tr(`, and not `format!(`.
+            let call = before.trim_end();
+            let call = call.strip_suffix("t!(").or_else(|| call.strip_suffix("tr("));
+            let marked = call.is_some_and(|c| !c.ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+            let debug = ["{}", ":?}", ":+}", ".sufet"].iter().any(|k| raw.contains(k)) || before.ends_with('b');
+            let shown = !debug && has_words(raw) && (raw.contains(' ') || raw.starts_with(char::is_uppercase));
             if marked || shown && !NOT_FOR_PLAYERS.iter().any(|n| line.contains(n)) {
                 let text = plain(raw);
                 if !out.contains(&text) {

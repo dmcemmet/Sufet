@@ -46,7 +46,7 @@ impl Session {
         let find = |l: &Land| format!("{l:?}").eq_ignore_ascii_case(land);
         let land = Land::ALL.into_iter().find(find).ok_or_else(|| format!("no land '{land}'"))?;
         let defs = data::defs()?;
-        let world = data::free(&defs, Plan { land, size, seed: seed as u32 }, 6000)?;
+        let world = data::free(&defs, Plan { land, size, seed: seed as u32 }, 6000, true)?;
         Ok(Session::of(defs, world, seed))
     }
     fn of(defs: Defs, world: World, seed: u64) -> Session {

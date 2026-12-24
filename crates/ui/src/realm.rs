@@ -24,7 +24,7 @@ impl Game {
                 false,
             )
         };
-        pen.p.text(Style::Small, r.x, y, if bad { RED } else { FADED }, intro);
+        let deep = pen.p.paragraph(Style::Small, r.x, y, r.w - 146, if bad { RED } else { FADED }, intro);
         pen.button(
             rect(r.x + r.w - 130, y - 4, 130, 26),
             "Trade routes…",
@@ -34,7 +34,7 @@ impl Game {
             false,
             true,
         );
-        y += 28;
+        y += deep.max(18) + 10;
         for (x, t) in [(0, "Goods"), (152, "In store"), (204, "They pay"), (256, "They ask"), (318, "This year")] {
             if x == 0 {
                 pen.p.text(Style::Small, r.x, y, FADED, t);
@@ -230,7 +230,7 @@ impl Game {
         for (buys, list) in [(true, &p.buys), (false, &p.sells)] {
             let one = |x: &Offer| {
                 let done = route.traded[x.good.i()] / LOAD;
-                format!("{} {} ({done}/{})", tr(x.good.label()).to_lowercase(), x.price, w.quota(&self.defs, x))
+                format!("{} {} ({done}/{})", words::low(&tr(x.good.label())), x.price, w.quota(&self.defs, x))
             };
             let list = list.iter().map(one).collect::<Vec<_>>().join(", ");
             let line = if buys { t!("Buys: {list}.", list) } else { t!("Sells: {list}.", list) };
@@ -248,7 +248,7 @@ impl Game {
                 false,
                 w.trades(i) && w.city.money >= p.cost,
             );
-            pen.p.text(Style::Small, bx, r.y + 36, FADED, by);
+            pen.p.paragraph(Style::Small, bx, r.y + 36, 190, FADED, by);
         } else if !w.trades(i) {
             pen.p.paragraph(Style::Small, bx, r.y, 190, RED, "The route is closed until they think better of us.");
         } else if p.sea {
@@ -292,7 +292,7 @@ impl Game {
         pen.p.text(Style::Small, r.x, y + 5, INK, "Ask for four loads of");
         let mut x = r.x + pen.p.width(Style::Small, "Ask for four loads of") + 10;
         for o in &p.sells {
-            let name = tr(o.good.label()).to_lowercase();
+            let name = words::low(&tr(o.good.label()));
             let wide = pen.p.width(Style::Bold, &name) + 24;
             let act = Act::Do(Command::Ask { nation: nation(), good: o.good });
             let need = if o.good.is_food() { GIVES_FOOD } else { GIVES_GOODS };
@@ -335,7 +335,7 @@ impl Game {
         let mut x = r.x + 58;
         let picked: Vec<u16> = w.ready().map(|c| c.id).filter(|c| self.picked.contains(c)).collect();
         for c in w.ready() {
-            let name = format!("{} {}", c.men, tr(c.troop.label()).to_lowercase());
+            let name = format!("{} {}", c.men, words::low(&tr(c.troop.label())));
             let key = format!("pick{}", c.id);
             let on = picked.contains(&c.id);
             pen.button(rect(x, r.y, 104, 26), &name, Act::Pick(c.id), &key, "Click to pick this company", on, true);
@@ -350,10 +350,9 @@ impl Game {
         let aims =
             std::iter::once((Aim::Conquer, tr("conquer").into_owned(), "They will pay tribute every year".to_string()))
                 .chain(p.sells.iter().map(|o| {
-                    let good = tr(o.good.label()).to_lowercase();
                     (
                         Aim::Plunder(o.good),
-                        t!("plunder {good}", good),
+                        t!("plunder {good:low}", good = o.good.label()),
                         "Easier than conquest: only half their army will be there".into(),
                     )
                 }));
@@ -508,9 +507,9 @@ impl Game {
                 if k.morale < 40 { [200, 90, 50, 255] } else { [92, 150, 60, 255] },
             );
             let at = if k.away {
-                "abroad"
+                "on campaign"
             } else if k.broken {
-                "broken"
+                "in disorder"
             } else if k.post.is_some() {
                 "in the field"
             } else {

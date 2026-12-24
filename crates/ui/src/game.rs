@@ -69,6 +69,7 @@ pub enum Act {
     Tool(Tool),
     Shelf(Category),
     Partner(usize),
+    Leaf(usize),
     Affair(Affair),
     /// Pick or drop a company for a campaign.
     Pick(u16),
@@ -158,6 +159,7 @@ pub struct Message {
 pub struct Wish {
     pub plan: data::mapgen::Plan,
     pub money: i32,
+    pub lively: bool,
 }
 
 pub struct Game {
@@ -175,6 +177,8 @@ pub struct Game {
     pub shelf: Option<Category>,
     /// The partner shown on the page of routes.
     pub partner: usize,
+    /// The half of the help now open.
+    pub leaf: usize,
     /// What the page about nations is dealing with, and the companies picked for war.
     pub affair: Affair,
     pub picked: Vec<u16>,
@@ -192,6 +196,8 @@ pub struct Game {
     pub saves: Vec<(String, Meta)>,
     pub brief: String,
     pub wish: Wish,
+    /// Set by tests that want to know where the last frame put its words.
+    pub audit: Option<scene::Audit>,
     /// The land that `wish` describes.
     pub(crate) sketch: Option<TileMap>,
     /// Playing as part of the campaign.
@@ -231,7 +237,11 @@ impl Game {
     pub fn new(assets: Arc<Assets>, host: Box<dyn Host>) -> Result<Game, String> {
         let defs = data::defs()?;
         let backdrop = data::demo_town(&defs);
-        let profile = host.read(PROFILE).and_then(|b| Profile::read(&b)).unwrap_or_default();
+        let profile = host.read(PROFILE).and_then(|b| Profile::read(&b)).unwrap_or_else(|| {
+            let mut fresh = Profile::default();
+            fresh.settings.language = host.language();
+            fresh
+        });
         words::speak(profile.settings.language);
         Ok(Game {
             scenarios: data::scenarios()?,
@@ -246,6 +256,8 @@ impl Game {
             dialog: None,
             shelf: None,
             partner: 0,
+            leaf: 0,
+            audit: None,
             affair: Affair::Trade,
             picked: vec![],
             views: false,
@@ -260,7 +272,7 @@ impl Game {
             cues: vec![],
             saves: vec![],
             brief: String::new(),
-            wish: Wish { plan: Plan { land: Land::Coast, size: 96, seed: 1 }, money: 6000 },
+            wish: Wish { plan: Plan { land: Land::Coast, size: 96, seed: 1 }, money: 6000, lively: true },
             sketch: None,
             voyage: false,
             quit: false,
@@ -635,6 +647,7 @@ impl Game {
                 (self.views, self.page) = (false, None);
             }
             Act::Partner(i) => self.partner = i,
+            Act::Leaf(i) => self.leaf = i,
             Act::Affair(a) => self.affair = a,
             Act::Pick(id) => match self.picked.iter().position(|p| *p == id) {
                 Some(i) => {
@@ -661,7 +674,7 @@ impl Game {
                 self.wish = w;
                 self.survey();
             }
-            Act::Settle => match data::free(&self.defs, self.wish.plan, self.wish.money) {
+            Act::Settle => match data::free(&self.defs, self.wish.plan, self.wish.money, self.wish.lively) {
                 Ok(w) => {
                     self.voyage = false;
                     self.enter(w);

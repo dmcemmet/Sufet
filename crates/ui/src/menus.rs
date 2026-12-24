@@ -163,7 +163,7 @@ impl Game {
     pub(crate) fn draw_free(&self, pen: &mut Pen) {
         let (sw, sh) = self.units();
         self.dim(pen, 130);
-        let r = rect((sw - 860) / 2, (sh - 520) / 2, 860, 520);
+        let r = rect((sw - 860) / 2, (sh - 556) / 2, 860, 556);
         pen.panel(r, "Free play");
         let w = self.wish;
         let x = r.x + 28;
@@ -218,6 +218,27 @@ impl Game {
         let less = shape(Plan { seed: (w.plan.seed + 9997) % 9999 + 1, ..w.plan });
         let more = shape(Plan { seed: w.plan.seed % 9999 + 1, ..w.plan });
         pen.stepper(x + 112, y - 2, 220, &t!("Number {n}", n = w.plan.seed.to_string()), less, more, "seed");
+        y += 38;
+        pen.p.text(Style::Head, x, y, INK, "The neighbours");
+        y += 28;
+        for (i, (name, lively, tip)) in [
+            ("Quiet", false, "They trade, and leave you alone unless you wrong them"),
+            ("Lively", true, "They ask for help, and rivals who dislike you come with an army"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let act = Act::Shape(Wish { lively, ..w });
+            pen.button(
+                rect(x + i as i32 * 112, y, 108, 32),
+                name,
+                act,
+                &format!("lively{i}"),
+                tip,
+                w.lively == lively,
+                true,
+            );
+        }
         let m = rect(r.x + 410, r.y + 84, 420, 210);
         if let Some(t) = &self.sketch {
             self.draw_land(pen, m, t, |_| None);
@@ -229,7 +250,7 @@ impl Game {
             m.y + m.h + 66,
             m.w,
             FADED,
-            "There are no goals and no kings to please. The same land, size and number always give the same map.",
+            "There are no goals, and no king to please. The same land, size and number always give the same map.",
         );
         let by = r.y + r.h - 54;
         pen.button(rect(x, by, 140, 34), "Back", Act::Back, "free:back", "", false, true);

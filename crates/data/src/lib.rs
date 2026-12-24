@@ -49,10 +49,10 @@ pub fn start(defs: &Defs, id: &str, seed: u64) -> Result<World, String> {
     Ok(World::new(defs, s, map(id)?, seed))
 }
 
-/// Start a free city on a new map.
-pub fn free(defs: &Defs, plan: mapgen::Plan, money: i32) -> Result<World, String> {
+/// Start a free city on a new map, among neighbours who act by themselves or not.
+pub fn free(defs: &Defs, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
     let mut s = scenarios()?.into_iter().find(|s| s.id == "sandbox").ok_or("no sandbox")?;
-    s.money = money;
+    (s.money, s.lively) = (money, lively);
     Ok(World::new(defs, s, TileMap::parse(&mapgen::free(plan))?, plan.seed as u64))
 }
 
@@ -99,7 +99,7 @@ mod tests {
         for land in Land::ALL {
             for size in [64, 88, 120] {
                 for seed in 0..12 {
-                    let w = crate::free(&defs, Plan { land, size, seed }, 0).unwrap();
+                    let w = crate::free(&defs, Plan { land, size, seed }, 0, true).unwrap();
                     let m = &w.map;
                     let sea = m.flood(m.sea_entry, true, |p| m.is_sailable(p));
                     let shore = m.flood(m.land_entry, false, |p| m.is_open(p));

@@ -1,5 +1,5 @@
 //! The interface, worked as a player works it: by pointing and pressing.
-use scene::Assets;
+use scene::{Assets, Rect};
 use sim::*;
 use std::collections::BTreeSet;
 use std::sync::{Arc, LazyLock};
@@ -194,6 +194,61 @@ fn a_route_is_opened_and_goods_put_up_for_sale() {
     press(&mut g, &sell);
     assert!(world(&g).city.trade.contains(&Trade::Export));
 }
+/// Every nation in every mood, with the page of dealings open: gifts are sent,
+/// armies march, and an invader can be bowed to.
+#[test]
+fn nations_are_courted_and_fought_from_the_world_page() {
+    let mut g = game();
+    let mut w = data::start(&g.defs, "sandbox", 1).unwrap();
+    let known: Vec<usize> = (0..g.defs.partners.len()).filter(|i| w.knows(&g.defs, *i)).collect();
+    let moods = [Stance::Friend, Stance::Rival, Stance::Vassal, Stance::Lord];
+    for (n, i) in known.iter().enumerate() {
+        let r = &mut w.city.relations[*i];
+        if r.stance != Stance::Distant {
+            r.stance = moods[n % 4];
+            (r.revolt, r.owed) = (n % 8 == 2, if n % 4 == 3 { 300 } else { 0 });
+        }
+    }
+    let company = |id| Company {
+        id,
+        troop: Troop::Spearmen,
+        home: Id::default(),
+        men: COMPANY,
+        morale: 80,
+        post: None,
+        broken: false,
+        away: false,
+        guests: None,
+    };
+    w.city.companies = (1..=6).map(company).collect();
+    w.city.galleys = 6;
+    w.tick = 100 * TICKS_PER_DAY;
+    g.enter(w);
+    g.draw();
+    press(&mut g, "routes");
+    for i in &known {
+        let id = g.defs.partners[*i].id.clone();
+        press(&mut g, &format!("partner:{id}"));
+        for a in ["affair:war", "affair:favours", "affair:trade"] {
+            press(&mut g, a);
+        }
+    }
+    let rival = known.iter().copied().find(|i| world(&g).relation(*i).stance == Stance::Rival).unwrap();
+    let id = g.defs.partners[rival].id.clone();
+    press(&mut g, &format!("partner:{id}"));
+    press(&mut g, "affair:favours");
+    let regard = world(&g).relation(rival).regard;
+    press(&mut g, "gift");
+    assert!(world(&g).relation(rival).regard > regard);
+    press(&mut g, "affair:war");
+    for c in 1..=6 {
+        press(&mut g, &format!("pick{c}"));
+    }
+    press(&mut g, "pick6");
+    press(&mut g, "conquer");
+    assert_eq!(world(&g).city.campaigns[0].companies, [1, 2, 3, 4, 5]);
+    press(&mut g, "army");
+}
 #[test]
 fn saving_loading_and_leaving() {
     let mut g = game();
@@ -290,7 +345,9 @@ fn free_play_offers_every_land_and_founds_a_city() {
     press(&mut g, "size0");
     press(&mut g, "purse2");
     press(&mut g, "seed+");
+    press(&mut g, "lively0");
     press(&mut g, "free:start");
+    assert!(!world(&g).scenario.lively);
     assert_eq!((world(&g).map.w, world(&g).city.money, g.voyage), (64, 15000, false));
 }
 #[test]
@@ -299,9 +356,45 @@ fn options_are_kept() {
     press(&mut g, "menu:options");
     press(&mut g, "opt:music-");
     press(&mut g, "opt:edge");
+    press(&mut g, "opt:lang1");
+    assert_eq!(words::lang(), words::Lang::Polish);
     let host = std::mem::replace(&mut g.host, Box::new(Memory::default()));
     let g = Game::new(ART.clone(), host).unwrap();
-    assert_eq!((g.profile.settings.music, g.profile.settings.edge_scroll), (5, true));
+    let s = &g.profile.settings;
+    assert_eq!((s.music, s.edge_scroll, s.language), (5, true, words::Lang::Polish));
+}
+#[test]
+fn a_new_player_is_greeted_in_the_computers_language() {
+    #[derive(Default)]
+    struct Warsaw(Memory);
+    impl Host for Warsaw {
+        fn list(&self) -> Vec<String> {
+            self.0.list()
+        }
+        fn read(&self, name: &str) -> Option<Vec<u8>> {
+            self.0.read(name)
+        }
+        fn write(&mut self, name: &str, bytes: &[u8]) -> Result<(), String> {
+            self.0.write(name, bytes)
+        }
+        fn delete(&mut self, name: &str) {
+            self.0.delete(name)
+        }
+        fn language(&self) -> words::Lang {
+            words::Lang::from_code("pl-PL").unwrap()
+        }
+    }
+    Game::new(ART.clone(), Box::new(Warsaw::default())).unwrap();
+    assert_eq!(words::tr("Tin"), "Cyna");
+    // Whoever chose English keeps it.
+    let mut g = game();
+    press(&mut g, "menu:options");
+    press(&mut g, "opt:lang0");
+    let file = g.host.read(save::PROFILE).unwrap();
+    let mut home = Warsaw::default();
+    home.write(save::PROFILE, &file).unwrap();
+    Game::new(ART.clone(), Box::new(home)).unwrap();
+    assert_eq!(words::tr("Tin"), "Tin");
 }
 #[test]
 fn the_folder_host_keeps_files() {
@@ -318,4 +411,169 @@ fn the_folder_host_keeps_files() {
 #[test]
 fn numbers_are_grouped() {
     assert_eq!([number(0), number(999), number(1000), number(-1234567)], ["0", "999", "1,000", "-1,234,567"]);
+}
+
+/// Words stay on their paper, on their button and off each other. Languages differ
+/// in length, so each one is tried.
+fn tidy(g: &Game, what: &str) -> Vec<String> {
+    let a = g.audit.as_ref().unwrap();
+    assert!(a.texts.len() > 5 && !a.papers.is_empty() || !what.contains("leaf"), "{what}: nothing was seen");
+    // Lines may touch above and below, but not side by side.
+    let apart = |a: &Rect, b: &Rect| {
+        a.x + a.w + 2 <= b.x || b.x + b.w + 2 <= a.x || a.y + a.h <= b.y + 4 || b.y + b.h <= a.y + 4
+    };
+    let within = |t: &Rect, r: &Rect| t.x >= r.x && t.x + t.w <= r.x + r.w && t.y >= r.y && t.y + t.h <= r.y + r.h + 3;
+    let mut out = vec![];
+    for (i, (r, t)) in a.texts.iter().enumerate() {
+        if t.trim().is_empty() {
+            continue;
+        }
+        for p in a.papers.iter().filter(|p| p.has(r.x, r.y)) {
+            if !within(r, &p.inset(8)) {
+                out.push(format!("{what}: '{t}' runs off its paper"));
+            }
+        }
+        // The names on the chart stand beside their marks.
+        for h in
+            g.hits.iter().filter(|h| !h.key.is_empty() && !h.key.starts_with("site:") && h.r.h <= 40 && !apart(r, &h.r))
+        {
+            if r.x < h.r.x || r.x + r.w > h.r.x + h.r.w {
+                out.push(format!("{what}: '{t}' sticks out of the button {}", h.key));
+            }
+        }
+        for (q, u) in a.texts[i + 1..].iter().filter(|(q, u)| !u.trim().is_empty() && !apart(r, q)) {
+            // The shadow under a line that lies on the open city.
+            if t != u {
+                out.push(format!("{what}: '{t}' and '{u}' overlap at {},{}", q.x, q.y));
+            }
+        }
+    }
+    out
+}
+/// A storehouse without a dock, an army in every state, a fleet on its way and
+/// neighbours in every mood.
+fn besieged(d: &Defs, w: &mut World) {
+    w.city.money = 1_234_567;
+    let shed = &d.buildings[d.find("storehouse").unwrap()];
+    let at = (0..w.map.terrain.len()).map(|i| w.map.at(i)).find(|p| w.can_place(shed, *p).is_ok()).unwrap();
+    w.apply(d, &Command::Build { kind: "storehouse".into(), at }).unwrap();
+    for (i, r) in w.city.relations.iter_mut().enumerate().filter(|(_, r)| r.stance != Stance::Distant) {
+        r.stance = [Stance::Rival, Stance::Friend, Stance::Lord, Stance::Vassal][i % 4];
+        (r.revolt, r.owed, r.provoked) = (i % 8 == 3, 1400, i % 4 == 0);
+        r.regard = if i % 4 == 0 { 0 } else { 80 };
+    }
+    // Wait for one of the rivals to declare war.
+    while w.city.threats.is_empty() {
+        w.step(d);
+    }
+    let company = |id: u16| Company {
+        id,
+        troop: Troop::ALL[id as usize % 2],
+        home: Id::default(),
+        men: COMPANY,
+        morale: 10 * id as i32,
+        post: (id == 1).then_some(at),
+        broken: id == 2,
+        away: id == 3,
+        guests: (id == 7).then_some((1, 1 << 40)),
+    };
+    w.city.companies = (1..=7).map(company).collect();
+    let campaign = |nation, home| Campaign {
+        nation,
+        aim: Aim::Conquer,
+        companies: vec![3],
+        due: w.tick + 3000,
+        home,
+        galleys: 1,
+        loot: 0,
+    };
+    w.city.campaigns = vec![campaign(0, false), campaign(1, true)];
+}
+#[test]
+fn words_fit_in_every_language() {
+    let mut bad = BTreeSet::new();
+    for lang in words::Lang::ALL {
+        let mut g = game();
+        g.input(Input::Resize(1024, 720));
+        g.audit = Some(Default::default());
+        words::speak(lang);
+        words::watch();
+        let mut look = |g: &mut Game, what: &str| {
+            g.draw();
+            bad.extend(tidy(g, &format!("{} {what}", lang.name())));
+        };
+        look(&mut g, "menu");
+        for k in ["menu:options", "menu:credits", "menu:load"] {
+            press(&mut g, k);
+            look(&mut g, k);
+            key(&mut g, "escape");
+        }
+        press(&mut g, "menu:free");
+        for i in 0..data::mapgen::Land::ALL.len() {
+            press(&mut g, &format!("land{i}"));
+            look(&mut g, "free play");
+        }
+        key(&mut g, "escape");
+        g.profile.done = campaign::SITES.iter().map(|s| s.id.to_string()).collect();
+        for s in campaign::SITES {
+            press(&mut g, "menu:campaign");
+            look(&mut g, "chart");
+            press(&mut g, &format!("site:{}", s.id));
+            look(&mut g, s.id);
+            key(&mut g, "escape");
+            key(&mut g, "escape");
+        }
+        for id in ["town", "byblos", "sarepta", "arwad", "kition", "carthage", "sidon", "sandbox"] {
+            let mut w = if id == "town" { data::demo_town(&g.defs) } else { data::start(&g.defs, id, 1).unwrap() };
+            // The latest demands and threats of the mission, all at once.
+            let n = w.scenario.demands.len().min(3);
+            w.city.asked = (0..n).map(|i| Asked { demand: i as u16, due: 9 * TICKS_PER_DAY }).collect();
+            let n = w.scenario.raids.len().min(2);
+            w.city.threats = (0..n).map(|i| Threat { raid: i as u16, due: 40 * TICKS_PER_DAY }).collect();
+            if id == "sandbox" {
+                besieged(&g.defs, &mut w);
+            }
+            g.enter(w);
+            look(&mut g, id);
+            for k in
+                ["overview", "labour", "people", "treasury", "trade", "gods", "army", "stores", "messages", "views"]
+            {
+                press(&mut g, k);
+                look(&mut g, &format!("{id} {k}"));
+            }
+            press(&mut g, "routes");
+            for i in 0..g.defs.partners.len() {
+                if !world(&g).knows(&g.defs, i) {
+                    continue;
+                }
+                let k = format!("partner:{}", g.defs.partners[i].id);
+                press(&mut g, &k);
+                for a in ["affair:war", "affair:favours", "affair:trade"] {
+                    press(&mut g, a);
+                    look(&mut g, &format!("{id} {k} {a}"));
+                }
+            }
+            key(&mut g, "f1");
+            for k in ["leaf0", "leaf1"] {
+                press(&mut g, k);
+                look(&mut g, k);
+            }
+            key(&mut g, "escape");
+            for id in world(&g).buildings.ids() {
+                g.selected = Some(id);
+                look(&mut g, "building");
+            }
+            g.selected = None;
+            for id in world(&g).walkers.ids() {
+                g.walker = Some(id);
+                look(&mut g, "walker");
+            }
+            g.walker = None;
+        }
+        let missing = if lang == words::Lang::English { vec![] } else { words::missing() };
+        // Each language is offered under its own name.
+        let own = |m: &String| words::Lang::ALL.iter().any(|l| l.name() == m);
+        bad.extend(missing.into_iter().filter(|m| !own(m)).map(|m| format!("{} lacks '{m}'", lang.name())));
+    }
+    assert!(bad.is_empty(), "{} faults:\n{}", bad.len(), bad.into_iter().collect::<Vec<_>>().join("\n"));
 }

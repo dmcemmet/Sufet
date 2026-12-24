@@ -145,14 +145,32 @@ impl DrawList {
     }
 }
 
+/// Where words and papers were put, for tests of the layout.
+#[derive(Clone, Default)]
+pub struct Audit {
+    pub texts: Vec<(Rect, String)>,
+    pub papers: Vec<Rect>,
+}
+impl Audit {
+    /// A new paper hides what was under it.
+    pub fn paper(&mut self, r: Rect) {
+        self.texts.retain(|(t, _)| t.x + t.w <= r.x || r.x + r.w <= t.x || t.y + t.h <= r.y || r.y + r.h <= t.y);
+        self.papers.push(r);
+    }
+}
+
 /// Draws interface parts in units that do not depend on the display's density.
 pub struct Painter<'a> {
     pub list: &'a mut DrawList,
     pub assets: &'a Assets,
     /// Real pixels per unit: 1 or 2.
     pub scale: i32,
+    pub audit: Option<Audit>,
 }
-impl Painter<'_> {
+impl<'a> Painter<'a> {
+    pub fn new(list: &'a mut DrawList, assets: &'a Assets, scale: i32) -> Self {
+        Painter { list, assets, scale, audit: None }
+    }
     pub fn clip(&mut self, r: Option<Rect>) {
         let k = self.scale;
         self.list.clip(r.map(|r| r.times(k)));
@@ -217,8 +235,12 @@ impl Painter<'_> {
     }
     pub fn text(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
         let k = self.scale;
-        let list = &mut *self.list;
         let text = &*tr(text);
+        if self.audit.is_some() {
+            let r = rect(x, y, self.width(style, text), style.line());
+            self.audit.iter_mut().for_each(|a| a.texts.push((r, text.into())));
+        }
+        let list = &mut *self.list;
         self.assets.shape(style, k, text, |g, dx| list.sprite(g, x * k + dx, y * k, color));
     }
     pub fn text_right(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {

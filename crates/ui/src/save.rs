@@ -10,6 +10,10 @@ pub trait Host {
     fn read(&self, name: &str) -> Option<Vec<u8>>;
     fn write(&mut self, name: &str, bytes: &[u8]) -> Result<(), String>;
     fn delete(&mut self, name: &str);
+    /// The language of the player's computer, for the first run.
+    fn language(&self) -> words::Lang {
+        words::Lang::English
+    }
 }
 
 #[derive(Default)]
@@ -34,6 +38,9 @@ impl Host for Memory {
 /// never leaves half a save.
 pub struct Folder(pub PathBuf);
 impl Host for Folder {
+    fn language(&self) -> words::Lang {
+        sys_locale::get_locale().and_then(|l| words::Lang::from_code(&l)).unwrap_or_default()
+    }
     fn list(&self) -> Vec<String> {
         let mut v: Vec<(std::time::SystemTime, String)> = std::fs::read_dir(&self.0)
             .into_iter()

@@ -45,6 +45,7 @@ impl Pen<'_> {
     }
     pub fn panel(&mut self, r: Rect, title: &str) {
         self.p.fill(rect(r.x + 5, r.y + 5, r.w, r.h), [0, 0, 0, 70]);
+        self.p.audit.iter_mut().for_each(|a| a.paper(r));
         self.p.frame("panel", r);
         self.block(r);
         if !title.is_empty() {

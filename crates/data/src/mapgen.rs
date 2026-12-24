@@ -339,7 +339,7 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
         g[y][x] = '*';
     }
     let mut out = format!(
-        "# {id}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver T tree = road E land entry\n"
+        "# {id}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver T tree = road E land entry\n" // words: skip
     );
     for row in g {
         out.extend(row);

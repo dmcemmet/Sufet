@@ -104,12 +104,10 @@ impl Game {
             _ => self.draw_backdrop(&mut list, &assets),
         }
         let scale = self.scale();
-        let mut pen = Pen {
-            p: Painter { list: &mut list, assets: &assets, scale },
-            hits: vec![],
-            mouse: (self.mouse.0 / scale, self.mouse.1 / scale),
-            down: self.left_down,
-        };
+        let mut painter = Painter::new(&mut list, &assets, scale);
+        painter.audit = self.audit.as_ref().map(|_| Audit::default());
+        let mut pen =
+            Pen { p: painter, hits: vec![], mouse: (self.mouse.0 / scale, self.mouse.1 / scale), down: self.left_down };
         match self.screen {
             Screen::Menu => self.draw_menu(&mut pen),
             Screen::Chart => self.draw_chart(&mut pen),
@@ -132,6 +130,7 @@ impl Game {
         }
         self.draw_pointer(&mut pen, price);
         self.hits = pen.hits;
+        self.audit = pen.p.audit;
         list
     }
 

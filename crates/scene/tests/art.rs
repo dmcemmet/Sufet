@@ -118,7 +118,7 @@ fn the_camera_picks_the_tile_it_projects() {
 fn text_wraps_within_its_width_and_keeps_every_word() {
     let a = Assets::load();
     let mut list = DrawList::new(600, 400);
-    let p = Painter { list: &mut list, assets: &a, scale: 1 };
+    let p = Painter::new(&mut list, &a, 1);
     let text = "At a crossing they take the way they have used least lately, so every street gets its turn.";
     let lines = p.wrap(Style::Body, 180, text);
     assert!(lines.len() > 2 && lines.iter().all(|l| p.width(Style::Body, l) <= 180));
@@ -130,7 +130,7 @@ fn clipping_keeps_quads_inside() {
     let mut list = DrawList::new(200, 200);
     list.clip(Some(rect(50, 50, 20, 20)));
     list.fill(rect(0, 0, 200, 200), WHITE);
-    Painter { list: &mut list, assets: &a, scale: 1 }.text(Style::Title, 45, 45, WHITE, "Sidon");
+    Painter::new(&mut list, &a, 1).text(Style::Title, 45, 45, WHITE, "Sidon");
     for q in &list.quads {
         assert!(q.dst[0] >= 50 && q.dst[1] >= 50 && q.dst[0] + q.dst[2] <= 70 && q.dst[1] + q.dst[3] <= 70);
     }

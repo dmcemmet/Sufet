@@ -28,7 +28,7 @@ fn matches_the_software_renderer() {
             weather: true,
         };
         view.draw(&mut list, &assets);
-        Painter { list: &mut list, assets: &assets, scale: 1 }.text(Style::Title, 20, 20, WHITE, "Tyre");
+        Painter::new(&mut list, &assets, 1).text(Style::Title, 20, 20, WHITE, "Tyre");
         let (a, b) = (raster::render(&assets, &list), gpu.picture(&list));
         // Each overlapping layer may round differently, by one step at most.
         let far = a.chunks(4).zip(b.chunks(4)).filter(|(a, b)| (0..3).any(|k| a[k].abs_diff(b[k]) > 4)).count();

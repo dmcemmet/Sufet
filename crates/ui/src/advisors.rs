@@ -42,8 +42,16 @@ const HELP: &[(&str, &str)] = &[
         "Each god with a temple grows fond of the city, and gives a blessing above 60. A feast helps. Large cities need more temples, or a great one.",
     ),
     (
+        "Nations",
+        "Friends trade, and help if they like you well; gifts and kept promises please them. Rivals close their markets and may come with an army. An overlord wants tribute every year, and a vassal pays it.",
+    ),
+    (
+        "War abroad",
+        "Send companies from the world page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it.",
+    ),
+    (
         "War",
-        "Raiders are seen months ahead. Pay them, or raise companies in a barracks and send them out from the army page. Towers shoot, and walls slow raiders down.",
+        "Raiders are seen months ahead. Pay them, bow to them, or raise companies in a barracks and send them out from the army page. An army that reaches the counting house takes the city; twice, and it is lost.",
     ),
     (
         "Great works",
@@ -89,8 +97,14 @@ impl Game {
             Page::Messages => self.page_messages(pen, w, b),
             Page::Help => {
                 let wide = (b.w - 28) / 2;
-                for (i, col) in HELP.chunks(HELP.len().div_ceil(2)).enumerate() {
-                    let (x, mut y) = (b.x + i as i32 * (wide + 28), b.y);
+                let half = HELP.len().div_ceil(2);
+                for (i, name) in ["The city", "The world"].into_iter().enumerate() {
+                    let r = rect(b.x + i as i32 * 168, b.y, 160, 28);
+                    pen.button(r, name, Act::Leaf(i), &format!("leaf{i}"), "", self.leaf == i, true);
+                }
+                let leaf = HELP.chunks(half).nth(self.leaf).unwrap_or(&[]);
+                for (i, col) in leaf.chunks(half.div_ceil(2)).enumerate() {
+                    let (x, mut y) = (b.x + i as i32 * (wide + 28), b.y + 44);
                     for (h, t) in col {
                         pen.p.text(Style::Bold, x, y, RED, h);
                         y += 21 + pen.p.paragraph(Style::Small, x, y + 21, wide, INK, t) + 10;
