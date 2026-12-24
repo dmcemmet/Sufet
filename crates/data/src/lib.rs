@@ -5,6 +5,7 @@ use sim::{
 };
 
 pub mod mapgen;
+pub mod missions;
 
 fn options() -> ron::Options {
     ron::Options::default()

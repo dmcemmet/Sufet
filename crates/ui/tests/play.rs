@@ -48,14 +48,14 @@ fn world(g: &Game) -> &World {
 fn from_the_menu_to_a_street_of_houses() {
     let mut g = game();
     begin(&mut g, "byblos");
-    g.cam = scene::Camera::at(pos(30, 34), 1);
+    g.cam = scene::Camera::at(pos(34, 30), 1);
     g.draw();
     let roads = world(&g).map.road.iter().filter(|r| **r).count();
     key(&mut g, "r");
-    drag(&mut g, pos(30, 32), pos(30, 38));
+    drag(&mut g, pos(32, 30), pos(38, 30));
     assert_eq!(world(&g).map.road.iter().filter(|r| **r).count(), roads + 7);
     key(&mut g, "h");
-    drag(&mut g, pos(31, 33), pos(32, 38));
+    drag(&mut g, pos(33, 31), pos(38, 32));
     let houses = world(&g).metric(&g.defs, "count.house", None).unwrap();
     assert!(houses >= 2, "{houses}");
     // A right click puts the tool away; a click then looks at a house.
@@ -432,6 +432,9 @@ fn numbers_are_grouped() {
 
 /// Words stay on their paper, on their button and off each other. Languages differ
 /// in length, so each one is tried.
+const SHELVES: [&str; 11] =
+    ["food", "water", "raw", "industry", "storage", "safety", "faith", "culture", "beauty", "army", "works"];
+
 fn tidy(g: &Game, what: &str) -> Vec<String> {
     let a = g.audit.as_ref().unwrap();
     assert!(a.texts.len() > 5 && !a.papers.is_empty() || !what.contains("leaf"), "{what}: nothing was seen");
@@ -451,9 +454,12 @@ fn tidy(g: &Game, what: &str) -> Vec<String> {
             }
         }
         // The names on the chart stand beside their marks.
-        for h in
-            g.hits.iter().filter(|h| !h.key.is_empty() && !h.key.starts_with("site:") && h.r.h <= 40 && !apart(r, &h.r))
-        {
+        for h in g.hits.iter().filter(|h| {
+            !h.key.is_empty()
+                && !h.key.starts_with("site:")
+                && (h.r.h <= 40 || h.key.starts_with("build:"))
+                && !apart(r, &h.r)
+        }) {
             if r.x < h.r.x || r.x + r.w > h.r.x + h.r.w {
                 out.push(format!("{what}: '{t}' sticks out of the button {}", h.key));
             }
@@ -633,11 +639,11 @@ fn begin_again(g: &mut Game) {
 fn an_avenue_is_drawn_along_a_road() {
     let mut g = game();
     begin(&mut g, "byblos");
-    g.cam = scene::Camera::at(pos(30, 34), 1);
+    g.cam = scene::Camera::at(pos(34, 30), 1);
     key(&mut g, "r");
-    drag(&mut g, pos(30, 32), pos(30, 38));
+    drag(&mut g, pos(32, 30), pos(38, 30));
     key(&mut g, "v");
-    drag(&mut g, pos(30, 32), pos(30, 38));
+    drag(&mut g, pos(32, 30), pos(38, 30));
     assert_eq!(world(&g).map.avenue.iter().filter(|a| **a).count(), 7);
 }
 #[test]
@@ -725,6 +731,20 @@ fn a_ship_sails_from_the_page_of_voyages() {
 }
 
 #[test]
+fn buttons_zoom_about_the_middle_of_the_view() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    let middle = |g: &Game| g.cam.pick(g.size(), (g.size().0 - 236 * g.scale()) / 2, g.size().1 / 2);
+    let (zoom, at) = (g.cam.zoom, middle(&g));
+    press(&mut g, "zoom:out");
+    assert_eq!(g.cam.zoom, zoom - 1);
+    assert!(middle(&g).dist(at) <= 1, "{at:?} {:?}", middle(&g));
+    press(&mut g, "zoom:in");
+    press(&mut g, "zoom:in");
+    assert_eq!(g.cam.zoom, zoom + 1);
+    assert!(middle(&g).dist(at) <= 1);
+}
+#[test]
 fn words_fit_in_every_language() {
     let mut bad = BTreeSet::new();
     for lang in words::Lang::ALL {
@@ -781,6 +801,10 @@ fn words_fit_in_every_language() {
                 press(&mut g, k);
                 look(&mut g, k);
                 key(&mut g, "escape");
+            }
+            for k in SHELVES {
+                press(&mut g, &format!("shelf:{k}"));
+                look(&mut g, &format!("{id} shelf {k}"));
             }
             press(&mut g, "shelf:beauty");
             press(&mut g, "tool:avenue");

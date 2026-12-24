@@ -171,6 +171,15 @@ impl TileMap {
     pub fn is_sailable(&self, p: Pos) -> bool {
         self.is_water(p) && self.building[self.i(p)].is_none()
     }
+    /// Water that leads to the open sea, whatever stands on it now.
+    pub fn sea(&self) -> Flood {
+        self.flood(self.sea_entry, true, |p| self.is_water(p))
+    }
+    /// Whether ships can come up to a plot.
+    pub fn by_the_sea(&self, at: Pos, size: i16) -> bool {
+        let sea = self.sea();
+        crate::ring(at, size, 1).into_iter().any(|p| sea.dist(self, p).is_some())
+    }
     /// Breadth-first distances from `start`. Neighbour order is fixed, so paths are too.
     pub fn flood(&self, start: Pos, diagonal: bool, pass: impl Fn(Pos) -> bool) -> Flood {
         self.spread(start, None, diagonal, pass)

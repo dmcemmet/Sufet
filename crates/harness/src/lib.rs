@@ -8,6 +8,9 @@ mod eyes;
 pub mod inspect;
 pub mod steward;
 pub mod textmap;
+pub mod trials;
+
+use data::mapgen::{Land, Plan};
 
 pub struct Session {
     pub defs: Defs,
@@ -38,6 +41,12 @@ fn bad(message: impl Into<String>) -> Failure {
     Failure { code: 2, message: message.into() }
 }
 
+fn plan(land: &str, size: usize, seed: u64) -> Result<Plan, String> {
+    let find = |l: &Land| format!("{l:?}").eq_ignore_ascii_case(land);
+    let land = Land::ALL.into_iter().find(find).ok_or_else(|| format!("no land '{land}'"))?;
+    Ok(Plan { land, size, seed: seed as u32 })
+}
+
 impl Session {
     pub fn new(scenario: &str, seed: u64) -> Result<Session, String> {
         let defs = data::defs()?;
@@ -50,11 +59,14 @@ impl Session {
     }
     /// The same with a purse of one's own choice.
     pub fn endowed(land: &str, size: usize, seed: u64, money: i32) -> Result<Session, String> {
-        use data::mapgen::{Land, Plan};
-        let find = |l: &Land| format!("{l:?}").eq_ignore_ascii_case(land);
-        let land = Land::ALL.into_iter().find(find).ok_or_else(|| format!("no land '{land}'"))?;
         let defs = data::defs()?;
-        let world = data::free(&defs, Plan { land, size, seed: seed as u32 }, money, true)?;
+        let world = data::free(&defs, plan(land, size, seed)?, money, true)?;
+        Ok(Session::of(defs, world, seed))
+    }
+    /// A mission made up for a new map (see `data::missions`).
+    pub fn mission(land: &str, size: usize, seed: u64) -> Result<Session, String> {
+        let defs = data::defs()?;
+        let world = data::missions::start(&defs, plan(land, size, seed)?, None)?;
         Ok(Session::of(defs, world, seed))
     }
     fn of(defs: Defs, world: World, seed: u64) -> Session {

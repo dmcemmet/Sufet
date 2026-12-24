@@ -126,7 +126,7 @@ msgstr "Wełna dla tkaczy z każdej suchej ziemi."
 
 #: data/buildings.ron
 msgid "Murex landing"
-msgstr "Przystań poławiaczy szkarłatników"
+msgstr "Przystań szkarłatników"
 
 #: data/buildings.ron
 msgid "Divers and baited baskets bring up the spiny shells that make purple."
@@ -1270,7 +1270,7 @@ msgstr "Tkanina"
 
 #: crates/sim/src/types.rs
 msgid "Murex shells"
-msgstr "Muszle szkarłatnika"
+msgstr "Szkarłatniki"
 
 #: crates/sim/src/types.rs
 msgid "Purple cloth"
@@ -1699,6 +1699,10 @@ msgstr "Nieznane w tym mieście"
 #: crates/sim/src/commands.rs
 msgid "The storehouses do not hold enough"
 msgstr "W magazynach jest za mało"
+
+#: crates/sim/src/commands.rs
+msgid "No ship could come here: this water does not lead to the sea"
+msgstr "Żaden statek tu nie dopłynie: ta woda nie łączy się z morzem"
 
 #: crates/sim/src/commands.rs
 msgid "Must be cut into bare rock"
@@ -2589,8 +2593,8 @@ msgid "Rich"
 msgstr "Bogato"
 
 #: crates/ui/src/menus.rs
-msgid "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, and Alegreya Sans, by Juan Pablo del Peral.\n\nFree software under the MIT licence."
-msgstr "SUFET to gra o budowaniu miast w duchu wielkich gier z lat dziewięćdziesiątych, osadzona wśród Fenicjan, którzy zostawili światu alfabet i bardzo mało książek.\n\nKażdy obraz, dźwięk i melodię tworzą programy z kodu źródłowego. Kroje pisma to Cinzel Natanaela Gamy i Alegreya Sans Juana Pabla del Peral.\n\nWolne oprogramowanie na licencji MIT."
+msgid "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, Metamorphous, by James Grieshaber, and Gabriela, by Eduardo Tunni.\n\nFree software under the MIT licence."
+msgstr "SUFET to gra o budowaniu miast w duchu wielkich gier z lat dziewięćdziesiątych, osadzona wśród Fenicjan, którzy zostawili światu alfabet i bardzo mało książek.\n\nKażdy obraz, dźwięk i melodię tworzą programy z kodu źródłowego. Kroje pisma to Cinzel Natanaela Gamy, Metamorphous Jamesa Grieshabera i Gabriela Eduarda Tunniego.\n\nWolne oprogramowanie na licencji MIT."
 
 #: crates/ui/src/menus.rs
 msgid "SUFET"
@@ -2979,6 +2983,14 @@ msgstr "Pora sucha: statki pływają, a wody w cysternach tylko ubywa."
 #: crates/ui/src/side.rs
 msgid "Paused"
 msgstr "Pauza"
+
+#: crates/ui/src/side.rs
+msgid "Farther away (-)"
+msgstr "Oddal (-)"
+
+#: crates/ui/src/side.rs
+msgid "Closer (+)"
+msgstr "Przybliż (+)"
 
 #: crates/ui/src/side.rs
 msgid "View: {name}"
@@ -3669,11 +3681,11 @@ msgid "Goods"
 msgstr "Towar"
 
 #: crates/ui/src/realm.rs
-msgid "They pay"
+msgid "Pays"
 msgstr "Płacą"
 
 #: crates/ui/src/realm.rs
-msgid "They ask"
+msgid "Asks"
 msgstr "Żądają"
 
 #: crates/ui/src/realm.rs

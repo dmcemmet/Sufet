@@ -204,10 +204,12 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
                 let d = (((x - c / 2.0) / 1.25).powi(2) + (y - c / 2.0).powi(2)).sqrt();
                 25.0 - d + wob * 0.7
             }
-            // A small headland between two coves.
+            // A narrow plain under the mountain, with a headland between two coves.
             "byblos" => {
-                let head = 9.0 - ((x - 40.0).powi(2) + (y - 54.0).powi(2)).sqrt() * 0.9;
-                c * 0.66 - y + wob * 0.5 + head.max(0.0) * 1.3
+                let head = 13.0 - (((x - 42.0) / 1.2).powi(2) + (y - 52.0).powi(2)).sqrt();
+                let coves = [(22.0, 10.0), (62.0, 9.0)]
+                    .map(|(a, r): (f32, f32)| (r - ((x - a).powi(2) + (y - 56.0).powi(2)).sqrt()).max(0.0));
+                c * 0.62 - y + wob * 0.6 + head.max(0.0) * 1.5 - (coves[0] + coves[1]) * 1.4
             }
             // A blunt headland with an islet before it, which shelters the harbour.
             "sidon" => {
@@ -268,9 +270,17 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
                 g[y][x] = '^';
                 continue;
             }
+            // The foot of Lebanon: crags at the edge of the map, then cedars.
+            let mountain = if id == "byblos" { 17.0 - fy + (wood - 0.5) * 16.0 } else { -9.0 };
+            if mountain > 5.0 && rock > 0.36 {
+                g[y][x] = '^';
+                continue;
+            }
             // Woods, with a few trees standing alone at their edges.
             let dice = hash(x as i32, y as i32, 9);
-            let trees = (wood > 0.62 && dice < 0.72 && h > 4.0) || (wood > 0.45 && dice < 0.05);
+            let trees = (mountain > -2.0 && dice < 0.62)
+                || (wood > 0.62 && dice < 0.72 && h > 4.0)
+                || (wood > 0.45 && dice < 0.05);
             // Arwad has a single spring.
             let damp = if id == "arwad" {
                 (fx - c * 0.42).hypot(fy - c * 0.45) < 3.5
@@ -376,6 +386,10 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
     }
     for (x, y) in found {
         g[y][x] = '*';
+    }
+    // The sea lies to the lower left of the screen, but at Byblos to the lower right.
+    if id == "byblos" {
+        g = (0..n).map(|y| (0..n).map(|x| g[x][y]).collect()).collect();
     }
     let mut out = format!(
         "# {id}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver T tree = road E land entry\n" // words: skip

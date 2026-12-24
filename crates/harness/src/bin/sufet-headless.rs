@@ -62,6 +62,9 @@ enum Task {
         land: Option<String>,
         #[arg(long, default_value_t = 96)]
         size: usize,
+        /// Play a mission made up for the land, with goals of its own.
+        #[arg(long)]
+        mission: bool,
         /// Silver at the start of a free city.
         #[arg(long, default_value_t = 6000)]
         money: i32,
@@ -80,6 +83,20 @@ enum Task {
         script: Option<String>,
         #[arg(long)]
         save: Option<String>,
+    },
+    /// Make up missions for new maps, let the computer player try them all, and
+    /// print how each city fared.
+    Missions {
+        /// How many for each kind of land.
+        #[arg(long, default_value_t = 4)]
+        count: u64,
+        /// The first seed.
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        #[arg(long, default_value_t = 16)]
+        years: u64,
+        #[arg(long, default_value = "careful")]
+        manner: String,
     },
 }
 
@@ -151,8 +168,19 @@ fn main() {
                 }
             }
         }
-        Task::Steward { start, land, size, money, years, manner, level, coverage, script, save } => {
+        Task::Missions { count, seed, years, manner } => {
+            let manner = input(steward::Manner::named(&manner));
+            let trials = input(harness::trials::all(seed..seed + count, years, manner));
+            for t in &trials {
+                println!("{t}");
+            }
+            let won = trials.iter().filter(|t| t.won.is_some()).count();
+            let well = trials.iter().filter(|t| t.ills().is_empty()).count();
+            println!("{won} of {} won, {well} cities in good health", trials.len());
+        }
+        Task::Steward { start, land, size, mission, money, years, manner, level, coverage, script, save } => {
             let mut s = input(match &land {
+                Some(l) if mission => Session::mission(l, size, start.seed),
                 Some(l) => Session::endowed(l, size, start.seed, money),
                 None => Session::new(&start.scenario, start.seed),
             });

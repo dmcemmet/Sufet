@@ -112,12 +112,27 @@ impl Pen<'_> {
         self.p.image(&format!("sign/{sign}"), r.x + (r.w - 22) / 2, r.y + (r.h - 22) / 2 + d, WHITE);
         self.hit(r, act, key, tip);
     }
+    /// A button with a small painted picture, and a label beside it if there is one.
+    pub fn mark(&mut self, r: Rect, mark: &str, label: &str, act: Act, key: &str, tip: &str, on: bool) {
+        let d = self.face(r, on, true);
+        let x = if label.is_empty() { r.x + (r.w - 26) / 2 } else { r.x + 5 };
+        self.p.image(&format!("mark/{mark}"), x, r.y + (r.h - 26) / 2 + d, WHITE);
+        let style = if self.p.width(Style::Bold, label) > r.w - 42 { Style::Small } else { Style::Bold };
+        self.p.text(style, x + 32, r.y + (r.h - style.line()) / 2 + 1 + d, INK, label);
+        self.hit(r, act, key, tip);
+    }
     /// A papyrus square with a picture.
     pub fn slot(&mut self, r: Rect, picture: &str, act: Act, key: &str, tip: &str, on: bool) {
         let over = self.over(r);
         self.p.frame(if on || over { "slot_on" } else { "slot" }, r);
-        let k = if picture.starts_with("sign") { 22 } else { 44 };
-        self.p.image(picture, r.x + (r.w - k) / 2, r.y + (r.h - k) / 2, WHITE);
+        let k = match picture.split('/').next() {
+            Some("sign") => 22,
+            Some("kind") => 40,
+            _ => 44,
+        };
+        // What this city cannot have is a shadow of itself.
+        let tint = if matches!(act, Act::Nothing) { [120, 110, 100, 110] } else { WHITE };
+        self.p.image(picture, r.x + (r.w - k) / 2, r.y + (r.h - k) / 2, tint);
         self.hit(r, act, key, tip);
     }
     /// A filled bar from 0 to 100.

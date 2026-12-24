@@ -753,7 +753,7 @@ parchment around the city. What we change:
 | One size of tile, about 58×30 pixels | Three: 32×16, 64×32 and 128×64, each rendered on its own, never stretched |
 | 640×480 to 1024×768, fixed panels | Any size of window from 1024×720; interface scale 1 to 3 |
 | 256 to 65,000 colours, hard edges | Full colour, smooth edges, soft shadows on a separate layer |
-| Bitmap type | Two free typefaces, Cinzel for titles and Alegreya Sans for text |
+| Bitmap type | Free typefaces of an old cut throughout: Metamorphous for headings, Gabriela for text, Cinzel for the title |
 | Stiff steps between tiles | Walkers move smoothly between ticks |
 
 | Item | Specification |

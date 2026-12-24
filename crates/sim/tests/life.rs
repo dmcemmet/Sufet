@@ -232,3 +232,22 @@ fn goals_win_once_and_lessons_follow_in_order() {
     }
     assert_eq!(wins, 1);
 }
+#[test]
+fn settlers_never_walk_across_a_plot() {
+    let (d, mut w) = plain();
+    // Rows on both sides of the road, and one behind that is two tiles from it.
+    for x in 0..8 {
+        build(&d, &mut w, "house", 10 + x * 2, 8);
+        build(&d, &mut w, "house", 10 + x * 2, 11);
+        build(&d, &mut w, "house", 10 + x * 2, 5);
+    }
+    let mut seen = 0;
+    for _ in 0..40 * TICKS_PER_DAY {
+        w.step(&d);
+        for (_, s) in w.walkers.iter().filter(|(_, s)| s.kind == WalkerKind::Settler) {
+            seen += 1;
+            assert!(w.map.building_at(s.tile).is_none() && w.map.building_at(s.next).is_none(), "{:?}", s.tile);
+        }
+    }
+    assert!(seen > 100 && w.city.people > 60, "{seen} sightings, {} people", w.city.people);
+}

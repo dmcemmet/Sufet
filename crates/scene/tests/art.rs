@@ -61,41 +61,18 @@ fn every_building_good_and_walker_has_its_pictures() {
                 need(format!("ornament/{o}"));
             }
             for s in [
-                "pause",
-                "play",
-                "fast",
-                "faster",
-                "undo",
-                "clear",
-                "road",
-                "close",
-                "check",
-                "warn",
-                "plus",
-                "minus",
-                "gear",
-                "coin",
-                "person",
-                "sun",
-                "rain",
-                "up",
-                "down",
-                "scroll",
-                "eye",
-                "ship",
-                "jar",
-                "mood_good",
-                "mood_fair",
-                "mood_bad",
-                "map",
-                "pillar",
-                "shield",
-                "great",
-                "star",
-                "serpent",
-                "storm",
+                "pause", "play", "fast", "faster", "undo", "close", "check", "warn", "plus", "minus", "gear", "sun",
+                "rain", "up", "down", "ship", "pillar", "star", "serpent", "storm",
             ] {
                 need(format!("sign/{s}"));
+            }
+            for k in "food water raw industry storage safety faith culture beauty army works house great road clear gate \
+                      overview labour people treasury stores trade routes messages city stench fire damage crime health \
+                      tax problems mood_good mood_fair mood_bad"
+                .split_whitespace()
+            {
+                need(format!("kind/{k}"));
+                need(format!("mark/{k}"));
             }
         }
     }

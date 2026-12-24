@@ -1148,12 +1148,29 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
                 }
             });
         }
+        // A boundary post with the raised hand on it, and stones at the other
+        // corners, so that it bars a road the same whichever way that runs.
         "gatepost" => {
-            for (x, y) in [(0.12, 0.5), (0.88, 0.5)] {
-                s.bx([x - 0.08, y - 0.08, 0.0], [x + 0.08, y + 0.08, 0.62], Ashlar(LIME, 0.12));
-                s.ell([x, y, 0.68], [0.08; 3], Ashlar(WHITE, 0.4));
+            for (x, y) in [(0.13, 0.87), (0.87, 0.13), (0.87, 0.87)] {
+                s.cone(x, y, 0.0, 0.2, 0.07, 0.06, Ashlar(LIME, 0.4));
+                s.ell([x, y, 0.2], [0.062, 0.062, 0.05], Clay(RED));
             }
-            s.cap([0.2, 0.5, 0.36], [0.8, 0.5, 0.36], 0.035, Wood(RED, 0));
+            let (x, y, k) = (0.17, 0.17, 0.13);
+            s.bx([x - k - 0.04, y - k - 0.04, 0.0], [x + k + 0.04, y + k + 0.04, 0.1], Ashlar(LIME, 0.2));
+            s.bx([x - k, y - k, 0.1], [x + k, y + k, 0.98], Rock(rgb(0xEFE2C4)));
+            s.bx([x - k - 0.012, y - k - 0.012, 0.86], [x + k + 0.012, y + k + 0.012, 0.95], Plaster(RED));
+            s.bx([x - k - 0.04, y - k - 0.04, 0.98], [x + k + 0.04, y + k + 0.04, 1.04], Ashlar(WHITE, 0.4));
+            s.cone(x, y, 1.04, 1.24, 0.13, 0.01, Metal(GOLD));
+            // A palm and five fingers on each of the two faces in view.
+            for side in 0..2 {
+                let at = |u: f32, z: f32| if side == 0 { [x + u, y + k, z] } else { [x + k, y - u, z] };
+                let flat = |r: f32, h: f32| if side == 0 { [r, 0.014, h] } else { [0.014, r, h] };
+                s.ell(at(0.0, 0.5), flat(0.062, 0.075), Clay(RED));
+                for (u, h) in [(-0.045, 0.66), (-0.015, 0.7), (0.016, 0.69), (0.046, 0.64)] {
+                    s.cap(at(u, 0.54), at(u * 1.25, h), 0.013, Clay(RED));
+                }
+                s.cap(at(0.05, 0.48), at(0.095, 0.56), 0.013, Clay(RED));
+            }
         }
         "rubble" => {
             for i in 0..16 {

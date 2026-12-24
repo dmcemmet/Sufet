@@ -291,6 +291,10 @@ pub fn entries() -> Vec<Entry> {
         let p = uiart::panel(n, 2.0).half();
         out.push((format!("ui/{n}"), [None, Some(p.half()), Some(p)]));
     }
+    for n in crate::kinds::KINDS {
+        out.push((format!("mark/{n}"), [None, Some(crate::kinds::kind(n, 26)), Some(crate::kinds::kind(n, 52))]));
+        out.push((format!("kind/{n}"), [None, Some(crate::kinds::kind(n, 40)), Some(crate::kinds::kind(n, 80))]));
+    }
     for n in uiart::SYMBOLS {
         out.push((format!("sign/{n}"), [None, Some(uiart::symbol(n, 0.5)), Some(uiart::symbol(n, 1.0))]));
     }

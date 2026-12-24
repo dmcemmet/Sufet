@@ -197,7 +197,7 @@ impl Steward {
     }
 
     /// The street corner nearest to the road from abroad.
-    fn gate(&self, s: &Session) -> Pos {
+    pub(super) fn gate(&self, s: &Session) -> Pos {
         let near = |p: &&Pos| p.dist(s.world.map.land_entry);
         self.streets.iter().filter(|p| s.world.map.is_road(**p)).min_by_key(near).copied().unwrap_or(self.middle())
     }
@@ -578,7 +578,7 @@ impl Steward {
         for c in s.world.city.companies.clone().iter().filter(|c| c.post.is_some()) {
             self.give(s, Command::Muster { company: c.id, at: None });
         }
-        if s.world.day().is_multiple_of(8) {
+        if self.manner == Manner::Thorough && s.world.day().is_multiple_of(8) {
             self.campaign(s);
         }
     }

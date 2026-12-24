@@ -332,12 +332,9 @@ impl World {
     fn passable(&self, w: &Walker, p: Pos) -> bool {
         match w.job {
             _ if w.kind.is_vessel() => self.map.is_sailable(p),
-            Job::Settle { house, .. } => {
-                self.map.is_open(p) || self.map.is_crossing(p) || self.map.building_at(p) == Some(house)
-            }
             Job::Revel { square, .. } => self.map.is_way(p) || self.map.building_at(p) == Some(square),
             Job::Raid { .. } => self.map.is_undefended(p),
-            Job::Leave | Job::FightFire { .. } | Job::CaravanIn | Job::Stand { .. } => {
+            Job::Settle { .. } | Job::Leave | Job::FightFire { .. } | Job::CaravanIn | Job::Stand { .. } => {
                 self.map.is_open(p) || self.map.is_crossing(p)
             }
             Job::Home if w.kind.is_soldier() => self.map.is_open(p) || self.map.is_crossing(p),
@@ -355,7 +352,7 @@ impl World {
             Job::Deliver { to } | Job::Errand { to, back: false, .. } => door(to),
             Job::Home | Job::Errand { .. } => door(w.home?),
             Job::Fetch { from, .. } => door(from),
-            Job::Settle { house, .. } => self.buildings.get(house).map(|b| b.at),
+            Job::Settle { house, .. } => self.buildings.get(house).and_then(|b| self.doorstep(b)),
             Job::Leave => Some(self.waiting_ship(w).unwrap_or(self.map.land_entry)),
             Job::FightFire { at } => {
                 let b = self.buildings.get(at)?;
@@ -399,6 +396,14 @@ impl World {
             }
             None => false,
         }
+    }
+
+    /// Where newcomers go in: beside the wall that faces the door on the street,
+    /// or in the street itself when something stands between.
+    fn doorstep(&self, b: &Building) -> Option<Pos> {
+        let door = b.door?;
+        let beside = |p: &Pos| self.map.is_open(*p) && (p.x - door.x).abs() + (p.y - door.y).abs() <= 1;
+        Some(ring(b.at, b.size, 1).into_iter().filter(beside).min_by_key(|p| p.dist(door)).unwrap_or(door))
     }
 
     pub(crate) fn go(&self, w: &mut Walker, job: Job) -> bool {

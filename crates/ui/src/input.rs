@@ -25,14 +25,21 @@ impl Game {
         self.cam = Camera::at(p, self.cam.zoom);
     }
 
+    /// The middle of the city on screen, left of the sidebar.
+    pub(crate) fn middle(&self) -> (i32, i32) {
+        ((self.size.0 - SIDE * self.scale()) / 2, self.size.1 / 2)
+    }
     pub(crate) fn zoom(&mut self, by: i32) {
+        self.zoom_at(by, self.mouse);
+    }
+    pub(crate) fn zoom_at(&mut self, by: i32, at: (i32, i32)) {
         let Some(w) = &self.world else { return };
         let z = (self.cam.zoom as i32 + by).clamp(0, 2) as usize;
         if z == self.cam.zoom {
             return;
         }
-        // Keep the ground under the pointer still.
-        let (dx, dy) = ((self.mouse.0 - self.size.0 / 2) as f64, (self.mouse.1 - self.size.1 / 2) as f64);
+        // Keep the ground at this point still.
+        let (dx, dy) = ((at.0 - self.size.0 / 2) as f64, (at.1 - self.size.1 / 2) as f64);
         self.cam.pan(&w.map, dx, dy);
         self.cam.zoom = z;
         self.cam.pan(&w.map, -dx, -dy);

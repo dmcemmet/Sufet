@@ -22,7 +22,7 @@
 | Right click | Put the tool away |
 | Right drag, arrows, `W` `A` `S` `D` | Move the view |
 | Two fingers on a touchpad | Move the view |
-| Mouse wheel, pinch, `Ctrl` and scroll, `+`, `-` | Zoom |
+| Mouse wheel, pinch, `Ctrl` and scroll, `+`, `-`, or the buttons on the small map | Zoom |
 | `Space` | Pause. You can build while paused |
 | `1` `2` `3` | Speed |
 | `R` `H` `V` `X` `U` | Road, houses, avenue, clear, undo |

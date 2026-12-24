@@ -67,9 +67,10 @@ impl Steward {
         let m = &s.world.map;
         let reach = m.flood(m.land_entry, false, |p| m.is_open(p));
         let ok = |p: Pos| m.inside(p) && !m.is_road(p) && reach.dist(m, p).is_some();
+        let sea = m.sea();
         let beach: Vec<Pos> = (0..m.terrain.len())
             .map(|i| m.at(i))
-            .filter(|p| ok(*p) && ring(*p, 1, 1).iter().any(|q| m.is_sailable(*q)))
+            .filter(|p| ok(*p) && ring(*p, 1, 1).iter().any(|q| m.is_sailable(*q) && sea.dist(m, *q).is_some()))
             .collect();
         let mut best = (i32::MIN, pos(0, 0));
         for y in 1..m.h - most * BLOCK - 1 {
@@ -116,7 +117,7 @@ impl Steward {
         for _ in 0..years * DAYS_PER_YEAR / 8 {
             self.think(s);
             for _ in 0..8 {
-                if self.manner == Manner::Thorough {
+                if self.manner == Manner::Thorough || Self::must_fight(s) {
                     self.guard(s);
                 }
                 s.run(TICKS_PER_DAY)?;
@@ -129,6 +130,11 @@ impl Steward {
             }
         }
         Ok(false)
+    }
+
+    /// Whether raids must be beaten off, not paid off.
+    fn must_fight(s: &Session) -> bool {
+        s.world.scenario.goals.iter().any(|g| g.metric == "raids_met")
     }
 
     fn give(&self, s: &mut Session, c: Command) -> bool {
@@ -277,6 +283,7 @@ impl Steward {
         // Small things that need no road may stand among the houses.
         let small = d.size == 1 && d.workers == 0;
         let mid = self.middle();
+        let sea = matches!(d.kind, Kind::Dock | Kind::Shipyard { .. }).then(|| m.sea());
         let mut best: Option<(i32, Pos, Option<Pos>)> = None;
         for i in 0..m.terrain.len() {
             let at = m.at(i);
@@ -284,6 +291,10 @@ impl Steward {
                 continue;
             }
             if s.world.can_place(&d, at).is_err() || footprint(at, d.size).any(|p| self.streets.contains(&p)) {
+                continue;
+            }
+            let ashore = |sea: &Flood| !ring(at, d.size, 1).into_iter().any(|p| sea.dist(m, p).is_some());
+            if sea.as_ref().is_some_and(ashore) {
                 continue;
             }
             let inside = footprint(at, d.size).filter(|p| self.homes.contains(p)).count() as i32;
@@ -553,6 +564,16 @@ impl Steward {
         if (mint || work.is_some()) && people > 450 && s.world.city.money > 3000 && self.count(s, "dock") < 2 {
             return self.build(s, "dock", self.middle(), 10);
         }
+        if Self::must_fight(s) && s.world.city.money > 1200 {
+            let gate = self.gate(s);
+            if self.count(s, "barracks") == 0 {
+                return self.build(s, "barracks", gate, 8);
+            }
+            self.obtain(s, Good::Weapons, 1200);
+            if self.count(s, "tower") < 2 && self.waited(s, "tower", 60) && self.build(s, "tower", gate, 0) {
+                return true;
+            }
+        }
         if copper {
             self.deal(s, Good::Copper, Trade::Export, 0);
             if far(self, s, "copper_mine", 2) {
@@ -631,7 +652,7 @@ impl Steward {
                 continue;
             }
             let price = s.world.scenario.raids[t.raid as usize].ransom;
-            if price > 0 && s.world.city.money > price + 300 {
+            if price > 0 && s.world.city.money > price + 300 && !Self::must_fight(s) {
                 self.give(s, Command::Ransom { threat: i });
             }
         }

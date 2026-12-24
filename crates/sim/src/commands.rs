@@ -158,6 +158,7 @@ pub enum Rejected {
     CityIsOver,
     NotAvailable,
     NotEnoughGoods,
+    NoWayToSea,
     NeedsRock,
     NeedsCopper,
     NeedsIron,
@@ -211,6 +212,7 @@ impl Rejected {
             CityIsOver => "The city's story has ended",
             NotAvailable => "Not known in this city",
             NotEnoughGoods => "The storehouses do not hold enough",
+            NoWayToSea => "No ship could come here: this water does not lead to the sea",
             NeedsRock => "Must be cut into bare rock",
             NeedsCopper => "Must be cut into green copper-bearing rock",
             NeedsIron => "Must be cut into red iron-bearing rock",
@@ -325,6 +327,9 @@ impl World {
         self.can_place(d, at)?;
         if self.raiders_near(at, d.size) {
             return Err(Rejected::UnderAttack);
+        }
+        if matches!(d.kind, Kind::Dock | Kind::Shipyard { .. }) && !self.map.by_the_sea(at, d.size) {
+            return Err(Rejected::NoWayToSea);
         }
         let same = || self.buildings.iter().any(|(_, b)| defs.b(b.def).id == d.id);
         if matches!(d.kind, Kind::Monument { .. }) && same() {

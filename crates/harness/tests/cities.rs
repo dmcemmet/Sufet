@@ -68,7 +68,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "7e1cc350f5ad0fb0");
+    assert_eq!(format!("{:016x}", s.world.hash()), "eada6d39c058b0df");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {
@@ -96,7 +96,7 @@ fn the_window_can_be_worked_and_photographed() {
     let file = std::env::temp_dir().join(format!("sufet-{}.png", std::process::id()));
     s.line(r#"{"ui":"press","key":"tool:road"}"#).unwrap();
     let before = s.world.map.road.iter().filter(|r| **r).count();
-    s.line(r#"{"ui":"drag","tile":[40,33],"to_tile":[40,36]}"#).unwrap();
+    s.line(r#"{"ui":"drag","tile":[33,40],"to_tile":[36,40]}"#).unwrap();
     assert!(s.world.map.road.iter().filter(|r| **r).count() > before, "a drag in the window reaches the city");
     let r = s.line(&format!(r#"{{"shot":{file:?},"size":[1100,730]}}"#)).unwrap();
     assert_eq!(r["size"][0], 1100);

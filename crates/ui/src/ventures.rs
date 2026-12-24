@@ -34,7 +34,7 @@ impl Game {
             let slot = rect(r.x, y, r.w, 46);
             pen.p.frame("slot", slot);
             let colony = matches!(v.prize, Prize::Colony(_));
-            pen.p.image(if colony { "sign/person" } else { "sign/eye" }, r.x + 12, y + 11, WHITE);
+            pen.p.image(if colony { "mark/people" } else { "mark/city" }, r.x + 10, y + 9, WHITE);
             pen.p.text(Style::Bold, r.x + 46, y + 5, INK, &v.name);
             pen.tip(slot, &v.text);
             // What is missing is named by the refusal; here, all that is needed.

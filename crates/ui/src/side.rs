@@ -6,6 +6,27 @@ use words::{t, tr};
 
 const AVENUE: &str = "Drag along a road to line it with cypresses, lamps and small sphinxes. The street and the houses on it grow more pleasant.";
 
+/// The picture of a view of the city.
+fn view_mark(o: Overlay) -> &'static str {
+    match o {
+        Overlay::None => "city",
+        Overlay::Water => "water",
+        Overlay::Food => "food",
+        Overlay::Beauty => "beauty",
+        Overlay::Stench => "stench",
+        Overlay::Culture => "culture",
+        Overlay::Fire => "fire",
+        Overlay::Damage => "damage",
+        Overlay::Crime => "crime",
+        Overlay::Health => "health",
+        Overlay::Faith => "faith",
+        Overlay::Mood => "mood_good",
+        Overlay::Tax => "tax",
+        Overlay::Workers => "labour",
+        Overlay::Problems => "problems",
+    }
+}
+
 impl Game {
     pub(crate) fn minimap_rect(&self) -> Rect {
         rect(self.units().0 - SIDE + 12, 10, 212, 106)
@@ -20,7 +41,7 @@ impl Game {
         pen.p.text(Style::Head, 14, 7, GOLD, &c.name);
         let mut x = 14 + pen.p.width(Style::Head, &c.name) + 26;
         let mut item = |pen: &mut Pen, sign: &str, text: String, color: Rgba, page: Page, key: &str, tip: &str| {
-            pen.p.image(&format!("sign/{sign}"), x, 5, WHITE);
+            pen.p.image(&format!("mark/{sign}"), x - 3, 3, WHITE);
             pen.p.text(Style::Bold, x + 26, 6, color, &text);
             let wide = 26 + pen.p.width(Style::Bold, &text) + 22;
             pen.hit(rect(x - 4, 2, wide - 8, TOP - 4), Act::Open(page), key, tip);
@@ -29,7 +50,7 @@ impl Game {
         let money = if c.money < 0 { [255, 140, 110, 255] } else { CREAM };
         item(
             pen,
-            "coin",
+            "treasury",
             number(c.money as i64),
             money,
             Page::Treasury,
@@ -40,7 +61,7 @@ impl Game {
                 "Silver in the treasury. A shekel is a weight, not a coin: silver is cut and weighed on the scale. The first Phoenician coins come about 450 BCE."
             },
         );
-        item(pen, "person", number(c.people as i64), CREAM, Page::People, "top:people", "People living in the city");
+        item(pen, "people", number(c.people as i64), CREAM, Page::People, "top:people", "People living in the city");
         let mood = if c.mood >= 20 {
             "mood_good"
         } else if c.mood >= 0 {
@@ -60,7 +81,7 @@ impl Game {
         if !w.scenario.demands.is_empty() {
             item(
                 pen,
-                "scroll",
+                "messages",
                 c.favour.to_string(),
                 CREAM,
                 Page::Overview,
@@ -72,7 +93,7 @@ impl Game {
             let men = w.scenario.raids[t.raid as usize].men;
             item(
                 pen,
-                "shield",
+                "army",
                 men.to_string(),
                 [255, 140, 110, 255],
                 Page::Army,
@@ -175,6 +196,10 @@ impl Game {
             pen.p.list.fill(rect(x, y, w, h), [255, 240, 170, 255]);
         }
         pen.hit(r, Act::Minimap, "minimap", "");
+        // The land is a diamond, which leaves the corners free.
+        let y = r.y + r.h - 24;
+        pen.sign(rect(r.x, y, 26, 24), "minus", Act::Zoom(-1), "zoom:out", "Farther away (-)", false);
+        pen.sign(rect(r.x + r.w - 26, y, 26, 24), "plus", Act::Zoom(1), "zoom:in", "Closer (+)", false);
     }
 
     pub(crate) fn draw_side(&self, pen: &mut Pen, w: &World) {
@@ -187,14 +212,14 @@ impl Game {
 
         let y = 126;
         let label = t!("View: {name}", name = self.overlay.label());
-        pen.button(
+        pen.mark(
             rect(x0 + 10, y, 174, 28),
+            view_mark(self.overlay),
             &label,
             Act::Views,
             "views",
             "Look at the city another way (Tab)",
             self.views,
-            true,
         );
         pen.sign(
             rect(x0 + 188, y, 38, 28),
@@ -206,39 +231,39 @@ impl Game {
         );
 
         let pages = [
-            ("eye", Page::Overview, "overview", "Overview: goals, demands and troubles"),
-            ("person", Page::Labour, "labour", "Labour: who works where"),
-            ("mood_good", Page::People, "people", "People: homes, mood and newcomers"),
-            ("coin", Page::Treasury, "treasury", "Treasury: taxes, wages and accounts"),
-            ("jar", Page::Stores, "stores", "Stores: what the city has laid by"),
-            ("ship", Page::Trade, "trade", "Trade: what to buy and sell"),
-            ("map", Page::Routes, "routes", "World: partners, routes and your own ships"),
-            ("pillar", Page::Gods, "gods", "The gods: temples, blessings and feasts"),
-            ("shield", Page::Army, "army", "The army: companies and raiders"),
-            ("scroll", Page::Messages, "messages", "Messages"),
+            ("overview", Page::Overview, "overview", "Overview: goals, demands and troubles"),
+            ("labour", Page::Labour, "labour", "Labour: who works where"),
+            ("people", Page::People, "people", "People: homes, mood and newcomers"),
+            ("treasury", Page::Treasury, "treasury", "Treasury: taxes, wages and accounts"),
+            ("stores", Page::Stores, "stores", "Stores: what the city has laid by"),
+            ("trade", Page::Trade, "trade", "Trade: what to buy and sell"),
+            ("routes", Page::Routes, "routes", "World: partners, routes and your own ships"),
+            ("faith", Page::Gods, "gods", "The gods: temples, blessings and feasts"),
+            ("army", Page::Army, "army", "The army: companies and raiders"),
+            ("messages", Page::Messages, "messages", "Messages"),
         ];
         for (i, (sign, p, key, tip)) in pages.into_iter().enumerate() {
             let (cx, cy) = (i as i32 % 5, i as i32 / 5);
-            let r = rect(x0 + 10 + cx * 43, y + 32 + cy * 30, 42, 28);
-            pen.sign(r, sign, Act::Open(p), key, tip, self.page == Some(p));
+            let r = rect(x0 + 10 + cx * 43, y + 32 + cy * 34, 42, 32);
+            pen.mark(r, sign, "", Act::Open(p), key, tip, self.page == Some(p));
         }
 
         // Sixteen squares: tools and plots, the shelves, and the gatepost.
-        let y = y + 96;
+        let y = y + 104;
         let tool = |t: &Tool| self.tool.as_ref() == Some(t);
         let house = Tool::Build("house".into());
         let great = Tool::Build("great_house".into());
         let mut cells: Vec<(&str, Act, &str, &str, bool)> = vec![
             (
-                "sign/road",
+                "kind/road",
                 Act::Tool(Tool::Road),
                 "tool:road",
                 "Road, 4 shekels a tile (R). Drag to lay it.",
                 tool(&Tool::Road),
             ),
-            ("sign/clear", Act::Tool(Tool::Clear), "tool:clear", "Clear land and buildings (X)", tool(&Tool::Clear)),
+            ("kind/clear", Act::Tool(Tool::Clear), "tool:clear", "Clear land and buildings (X)", tool(&Tool::Clear)),
             (
-                "icon/house",
+                "kind/house",
                 Act::Tool(house.clone()),
                 "tool:house",
                 "House plot, 15 shekels each (H). Drag to mark out several.",
@@ -246,28 +271,28 @@ impl Game {
             ),
         ];
         if w.may_build("great_house") {
-            cells.push(("icon/great_house", Act::Tool(great.clone()), "tool:great", "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores.", tool(&great)));
+            cells.push(("kind/great", Act::Tool(great.clone()), "tool:great", "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores.", tool(&great)));
         } else {
-            cells.push(("sign/great", Act::Nothing, "", "Great houses are not known in this city.", false));
+            cells.push(("kind/great", Act::Nothing, "", "Great houses are not known in this city.", false));
         }
         let shelves = [
-            (Category::Food, "icon/barley_farm", "shelf:food"),
-            (Category::Water, "icon/fountain", "shelf:water"),
-            (Category::Raw, "icon/quarry", "shelf:raw"),
-            (Category::Industry, "icon/potter", "shelf:industry"),
-            (Category::Storage, "icon/granary", "shelf:storage"),
-            (Category::Safety, "icon/watchpost", "shelf:safety"),
-            (Category::Faith, "icon/temple", "shelf:faith"),
-            (Category::Culture, "icon/stage", "shelf:culture"),
-            (Category::Beauty, "icon/garden", "shelf:beauty"),
-            (Category::Army, "icon/tower", "shelf:army"),
-            (Category::Works, "icon/great_temple", "shelf:works"),
+            (Category::Food, "kind/food", "shelf:food"),
+            (Category::Water, "kind/water", "shelf:water"),
+            (Category::Raw, "kind/raw", "shelf:raw"),
+            (Category::Industry, "kind/industry", "shelf:industry"),
+            (Category::Storage, "kind/storage", "shelf:storage"),
+            (Category::Safety, "kind/safety", "shelf:safety"),
+            (Category::Faith, "kind/faith", "shelf:faith"),
+            (Category::Culture, "kind/culture", "shelf:culture"),
+            (Category::Beauty, "kind/beauty", "shelf:beauty"),
+            (Category::Army, "kind/army", "shelf:army"),
+            (Category::Works, "kind/works", "shelf:works"),
         ];
         for (c, icon, key) in shelves {
             cells.push((icon, Act::Shelf(c), key, c.label(), self.shelf == Some(c)));
         }
         cells.push((
-            "icon/gatepost",
+            "kind/gate",
             Act::Tool(Tool::Gate),
             "tool:gate",
             "Gatepost, 20 shekels. Patrols turn back here; carts and travellers pass.",
@@ -305,18 +330,18 @@ impl Game {
         }
         if self.views {
             let n = Overlay::ALL.len() as i32;
-            let r = rect(x0 - 176, 120, 172, n * 28 + 24);
+            let r = rect(x0 - 216, 120, 212, n * 30 + 22);
             pen.panel(r, "");
             for (i, o) in Overlay::ALL.into_iter().enumerate() {
-                let b = rect(r.x + 14, r.y + 12 + i as i32 * 28, r.w - 28, 26);
-                pen.button(
+                let b = rect(r.x + 14, r.y + 12 + i as i32 * 30, r.w - 28, 29);
+                pen.mark(
                     b,
+                    view_mark(o),
                     o.label(),
                     Act::View(o),
                     &format!("view:{}", o.label()),
                     o.legend(),
                     self.overlay == o,
-                    true,
                 );
             }
         }
@@ -395,7 +420,10 @@ impl Game {
         let items: Vec<&BuildingDef> = self.defs.buildings.iter().filter(|b| b.category == c).collect();
         let first = (c == Category::Beauty) as i32;
         let h = (items.len() as i32 + first) * 54 + 58;
-        let r = rect(x0 - 268, 180.min(self.units().1 - h - 6).max(TOP + 2), 264, h);
+        // Wide enough for the longest name, whatever the language.
+        let names = items.iter().map(|d| pen.p.width(Style::Bold, self.called(w, d))).max().unwrap_or(0);
+        let wide = (names + 94).max(264);
+        let r = rect(x0 - wide - 4, 180.min(self.units().1 - h - 6).max(TOP + 2), wide, h);
         pen.panel(r, "");
         pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, INK, c.label());
         if first > 0 {
@@ -443,7 +471,7 @@ impl Game {
             let w = pen.p.width(Style::Body, &m.text) + 44;
             let r = rect(10, y, w, 28);
             pen.p.frame("tip", r);
-            pen.p.image(if m.bad { "sign/warn" } else { "sign/scroll" }, r.x + 6, r.y + 3, WHITE);
+            pen.p.image(if m.bad { "mark/problems" } else { "mark/messages" }, r.x + 4, r.y + 1, WHITE);
             pen.p.text(Style::Body, r.x + 34, r.y + 4, if m.bad { RED } else { INK }, &m.text);
             let (act, tip) = if let Some(p) = m.at {
                 (Act::Center(p), "Click to look there")

@@ -35,7 +35,7 @@ impl Game {
             true,
         );
         y += deep.max(18) + 10;
-        for (x, t) in [(0, "Goods"), (152, "In store"), (204, "They pay"), (256, "They ask"), (318, "This year")] {
+        for (x, t) in [(0, "Goods"), (152, "In store"), (204, "Pays"), (256, "Asks"), (318, "This year")] {
             if x == 0 {
                 pen.p.text(Style::Small, r.x, y, FADED, t);
             } else {
@@ -477,7 +477,7 @@ impl Game {
             let days = t.due.saturating_sub(w.tick) / TICKS_PER_DAY;
             let nation = w.foe_of(defs, t.raid);
             pen.p.frame("slot", rect(r.x, y, r.w, 74));
-            pen.p.image("sign/warn", r.x + 12, y + 10, WHITE);
+            pen.p.image("mark/problems", r.x + 10, y + 8, WHITE);
             let (from, men, n) = (&raid.from, raid.men, days.div_ceil(DAYS_PER_MONTH));
             let line = if days == 0 {
                 t!("{from}: {men} {men|man is|men are} here", from, men)

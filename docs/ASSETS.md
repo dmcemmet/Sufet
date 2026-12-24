@@ -2,9 +2,11 @@
 
 No picture or sound in this game was drawn, recorded or downloaded. Each is
 made by a program in this repository, so the source of every asset is code,
-under the same MIT licence as the rest. The only outside files are two
-typefaces in `assets/fonts` (Cinzel and Alegreya Sans), under the SIL Open
-Font License kept beside them.
+under the same MIT licence as the rest. The only outside files are three
+typefaces in `assets/fonts`, under the SIL Open Font License kept beside them:
+Metamorphous for headings, Gabriela for all other text, and Cinzel for the name
+of the game. Each has every Polish letter; a test checks that. They come in one
+weight, so `Assets::set_type` widens the strokes for bold text.
 
 | Output, committed | Source | Rebuild with |
 |---|---|---|

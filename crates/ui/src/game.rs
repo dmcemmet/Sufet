@@ -64,6 +64,8 @@ pub enum Tool {
 #[derive(Clone, Debug)]
 pub enum Act {
     Nothing,
+    /// Closer to the middle of the view, or farther away.
+    Zoom(i32),
     Go(Screen),
     Open(Page),
     Dialog(Dialog),
@@ -775,6 +777,7 @@ impl Game {
                 }
             }
             Act::Minimap => self.jump(),
+            Act::Zoom(by) => self.zoom_at(by, self.middle()),
             Act::Deselect => (self.selected, self.walker) = (None, None),
             Act::Set(s) => {
                 words::speak(s.language);

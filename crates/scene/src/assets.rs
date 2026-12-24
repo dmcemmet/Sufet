@@ -31,11 +31,20 @@ impl Style {
     pub const ALL: [Style; 6] = [Style::Small, Style::Body, Style::Bold, Style::Head, Style::Title, Style::Huge];
     fn px(self) -> f32 {
         match self {
-            Style::Small => 14.0,
-            Style::Body | Style::Bold => 16.5,
+            Style::Small => 14.5,
+            Style::Body | Style::Bold => 17.0,
             Style::Head => 17.0,
             Style::Title => 26.0,
             Style::Huge => 112.0,
+        }
+    }
+    /// How much wider than drawn a stroke is, in pixels at interface scale 1.
+    fn weight(self) -> f32 {
+        match self {
+            Style::Small | Style::Body => 0.25,
+            Style::Bold | Style::Head => 0.6,
+            Style::Title => 0.8,
+            Style::Huge => 0.0,
         }
     }
     /// Distance between lines at interface scale 1.
@@ -80,7 +89,7 @@ pub struct Assets {
 }
 
 /// Characters beyond ASCII that the game writes.
-const EXTRA: &str = "–—’‘“”„‹›×·•…½→←éā\u{a0}ąćęłńóśźżĄĆĘŁŃÓŚŹŻ";
+const EXTRA: &str = "–—’‘“”„‹›×·•…½éā\u{a0}ąćęłńóśźżĄĆĘŁŃÓŚŹŻ";
 
 impl Assets {
     pub fn load() -> Assets {
@@ -127,8 +136,8 @@ impl Assets {
     fn set_type(&mut self) {
         let load = |b: &'static [u8]| FontRef::try_from_slice(b).expect("font");
         let cinzel = load(include_bytes!("../../../assets/fonts/Cinzel-Bold.ttf"));
-        let medium = load(include_bytes!("../../../assets/fonts/AlegreyaSans-Medium.ttf"));
-        let bold = load(include_bytes!("../../../assets/fonts/AlegreyaSans-Bold.ttf"));
+        let heads = load(include_bytes!("../../../assets/fonts/Metamorphous-Regular.ttf"));
+        let text = load(include_bytes!("../../../assets/fonts/Gabriela-Regular.ttf"));
         let page = &mut self.pages[0];
         // A white block for plain rectangles.
         for y in 0..4 {
@@ -138,28 +147,38 @@ impl Assets {
         for scale in 1..=2u8 {
             for style in Style::ALL {
                 let font = match style {
-                    Style::Head | Style::Title | Style::Huge => &cinzel,
-                    Style::Bold => &bold,
-                    _ => &medium,
+                    Style::Huge => &cinzel,
+                    Style::Head | Style::Title => &heads,
+                    _ => &text,
                 };
                 let f = font.as_scaled(style.px() * scale as f32);
                 let base = f.ascent();
-                for c in (' '..='~').chain(EXTRA.chars()) {
+                // The largest size spells the name of the game and nothing else.
+                let wanted = |c: &char| style != Style::Huge || c.is_ascii_uppercase() || *c == '?';
+                for c in (' '..='~').chain(EXTRA.chars()).filter(wanted) {
                     let id = f.glyph_id(c);
-                    let mut g = Glyph { advance: f.h_advance(id), ..Default::default() };
+                    let wider = style.weight() * scale as f32;
+                    let mut g = Glyph { advance: f.h_advance(id) + wider * 0.6, ..Default::default() };
                     if let Some(o) = font.outline_glyph(id.with_scale(f.scale())) {
                         let b = o.px_bounds();
-                        let (w, h) = (b.width().ceil() as usize + 1, b.height().ceil() as usize + 1);
+                        let (w, h) = ((b.width() + wider).ceil() as usize + 2, b.height().ceil() as usize + 1);
                         if x + w + 1 > PAGE {
                             (x, y, row) = (0, y + row, 0);
                         }
                         row = row.max(h + 1);
                         assert!(y + h < PAGE, "text page is full");
-                        o.draw(|px, py, v| {
-                            let i = ((y + py as usize) * PAGE + x + px as usize) * 4;
-                            page[i..i + 3].fill(255);
-                            page[i + 3] = (v.clamp(0.0, 1.0) * 255.0) as u8;
-                        });
+                        // The faces come in one weight: a stroke grows by being drawn again beside itself.
+                        let mut ink = vec![0.0f32; w * h];
+                        o.draw(|px, py, v| ink[py as usize * w + px as usize] = v.clamp(0.0, 1.0));
+                        for i in 0..w * h {
+                            let left = |n: usize| if i % w >= n { ink[i - n] } else { 0.0 };
+                            let (whole, part) = (wider as usize, wider.fract());
+                            let near = (0..=whole).map(left).fold(0.0, f32::max);
+                            let v = near.max(near * (1.0 - part) + left(whole + 1) * part).max(left(whole + 1) * part);
+                            let at = ((y + i / w) * PAGE + x + i % w) * 4;
+                            page[at..at + 3].fill(255);
+                            page[at + 3] = (v * 255.0) as u8;
+                        }
                         g.sprite = Sprite {
                             layer: 0,
                             x: x as u16,
@@ -221,6 +240,24 @@ impl Tiles {
             road: road("road"),
             paved: road("paved"),
             blank: get("blank".into()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn both_typefaces_have_every_letter_that_the_game_writes() {
+        let faces: [(&str, &[u8]); 2] = [
+            ("headings", include_bytes!("../../../assets/fonts/Metamorphous-Regular.ttf")),
+            ("text", include_bytes!("../../../assets/fonts/Gabriela-Regular.ttf")),
+        ];
+        for (name, bytes) in faces {
+            let font = FontRef::try_from_slice(bytes).unwrap();
+            let gone: String = (' '..='~').chain(EXTRA.chars()).filter(|c| font.glyph_id(*c).0 == 0).collect();
+            assert!(gone.is_empty(), "{name} lack {gone}");
         }
     }
 }
