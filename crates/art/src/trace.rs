@@ -312,6 +312,10 @@ const VIEW: V = [-0.612_372, -0.612_372, -0.5];
 pub const Z_PX: f32 = 78.384;
 
 impl Scene {
+    /// How many shapes it holds.
+    pub fn count(&self) -> usize {
+        self.objs.len()
+    }
     pub fn push(&mut self, prim: Prim, mat: Mat) {
         let (lo, hi) = prim.bounds();
         let (mut wl, mut wh) = ([f32::MAX; 3], [f32::MIN; 3]);

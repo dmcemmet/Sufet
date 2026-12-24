@@ -1,6 +1,6 @@
 //! Renders everything and packs it into one atlas per zoom level.
 use crate::trace::*;
-use crate::{models, people, tiles, uiart};
+use crate::{models, people, realm, tiles, uiart};
 use rayon::prelude::*;
 use std::fmt::Write;
 
@@ -22,7 +22,7 @@ type Draw = Box<dyn Fn(&mut Scene) + Send + Sync>;
 pub fn entries() -> Vec<Entry> {
     let mut models: Vec<(String, bool, Draw)> = vec![];
     let mut add = |n: String, icon: bool, f: Draw| models.push((n, icon, f));
-    for t in 0..8 {
+    for t in 0..13 {
         for v in 0..2 {
             add(format!("house/{t}/{v}"), t == 5 && v == 0, Box::new(move |s| models::house(s, t, v)));
         }
@@ -54,6 +54,43 @@ pub fn entries() -> Vec<Entry> {
         ("statue", 1, 0),
         ("gatepost", 1, 0),
         ("rubble", 3, 0),
+        ("woodcutters", 1, 0),
+        ("quarry", 1, 0),
+        ("copper_mine", 1, 0),
+        ("iron_mine", 1, 0),
+        ("silver_mine", 1, 0),
+        ("sheepfold", 1, 0),
+        ("murex_landing", 1, 0),
+        ("foundry", 1, 0),
+        ("bloomery", 1, 0),
+        ("bronzesmith", 1, 0),
+        ("blacksmith", 1, 0),
+        ("weaver", 1, 0),
+        ("dyeworks", 1, 0),
+        ("mint", 1, 0),
+        ("shipyard", 1, 0),
+        ("temple_astarte", 1, 0),
+        ("temple_eshmun", 1, 0),
+        ("temple_baal", 1, 0),
+        ("wrestling_ground", 1, 0),
+        ("scribal_school", 1, 0),
+        ("letters_court", 1, 0),
+        ("singers_school", 1, 0),
+        ("banquet_hall", 1, 0),
+        ("palms", 3, 1),
+        ("pillar", 1, 0),
+        ("sphinx", 1, 0),
+        ("lotus_pool", 1, 0),
+        ("pavilion", 1, 0),
+        ("stele", 1, 0),
+        ("barracks", 1, 0),
+        ("tower", 1, 0),
+        ("wall", 1, 0),
+        ("great_house", 1, 0),
+        ("great_temple", 5, 4),
+        ("great_temple_eshmun", 5, 4),
+        ("palace", 4, 3),
+        ("mole", 4, 3),
     ];
     for (id, stages, icon) in staged {
         for g in 0..*stages {
@@ -85,6 +122,11 @@ pub fn entries() -> Vec<Entry> {
             }),
         );
     }
+    for ore in ["copper", "ironore", "silverore"] {
+        for i in 0..3usize {
+            add(format!("ore/{ore}/{i}"), false, Box::new(move |s| realm::ore(s, ore, i)));
+        }
+    }
     for i in 0..6usize {
         add(
             format!("tuft/{i}"),
@@ -110,7 +152,7 @@ pub fn entries() -> Vec<Entry> {
             }),
         );
     }
-    const KINDS: [&str; 14] = [
+    const KINDS: [&str; 21] = [
         "settler",
         "homeless",
         "emigrant",
@@ -125,6 +167,13 @@ pub fn entries() -> Vec<Entry> {
         "buyer",
         "cart",
         "thief",
+        "scribe",
+        "athlete",
+        "host",
+        "woodcutter",
+        "spearman",
+        "archer",
+        "raider",
     ];
     for k in KINDS {
         for d in 0..8 {
@@ -133,7 +182,9 @@ pub fn entries() -> Vec<Entry> {
             }
         }
     }
-    for load in ["none", "fish", "barley", "cheese", "clay", "pottery", "olives", "oil"] {
+    let loads = "none fish barley cheese clay pottery olives oil copper tin ironore bronze iron weapons stone cedar \
+                 wool cloth murex purple silverore";
+    for load in loads.split_whitespace() {
         for d in 0..8 {
             for f in 0..2 {
                 let phase = f as f32 / 4.0;
@@ -155,8 +206,9 @@ pub fn entries() -> Vec<Entry> {
         }
         for sail in [true, false] {
             let n = if sail { "sail" } else { "moored" };
-            add(format!("boat/{n}/{d}"), false, Box::new(move |s| people::ship(s, false, d, sail)));
-            add(format!("ship/{n}/{d}"), false, Box::new(move |s| people::ship(s, true, d, sail)));
+            add(format!("boat/{n}/{d}"), false, Box::new(move |s| people::ship(s, false, false, d, sail)));
+            add(format!("ship/{n}/{d}"), false, Box::new(move |s| people::ship(s, true, false, d, sail)));
+            add(format!("own/{n}/{d}"), false, Box::new(move |s| people::ship(s, true, true, d, sail)));
         }
     }
     let mut out: Vec<Entry> = models
@@ -201,9 +253,15 @@ pub fn entries() -> Vec<Entry> {
         out.push(world(format!("smoke/{f}"), tiles::smoke(f)));
     }
     let chart = crate::chart::draw();
+    let small = crate::chart::reduced(&chart, 1400, 700);
+    out.push(("map".into(), [None, Some(small.half()), Some(small)]));
     out.push(("chart".into(), [None, Some(chart.half()), Some(chart)]));
+    for (n, p) in crate::ornament::all() {
+        out.push((format!("ornament/{n}"), [None, Some(p.half()), Some(p)]));
+    }
     for n in uiart::PANELS {
-        out.push((format!("ui/{n}"), [None, Some(uiart::panel(n, 0.5)), Some(uiart::panel(n, 1.0))]));
+        let p = uiart::panel(n, 2.0).half();
+        out.push((format!("ui/{n}"), [None, Some(p.half()), Some(p)]));
     }
     for n in uiart::SYMBOLS {
         out.push((format!("sign/{n}"), [None, Some(uiart::symbol(n, 0.5)), Some(uiart::symbol(n, 1.0))]));

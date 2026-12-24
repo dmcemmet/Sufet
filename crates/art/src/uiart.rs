@@ -43,6 +43,39 @@ fn bevel(x: f32, y: f32, w: f32, h: f32, b: f32) -> f32 {
     }
 }
 
+/// A row of petals, blue and red by turns, with a rosette in each corner. Edges
+/// run from 2.5 to 12.5 and the row repeats every 32.
+fn inlay(x: f32, y: f32, f: f32, edge: f32) -> V {
+    let (ivory, gold) = (hex(0xEBDAB0), hex(0xB8873A));
+    let (dx, dy) = (x.min(f - x), y.min(f - y));
+    if dx.max(dy) < 13.0 {
+        let (u, v) = (dx - 7.5, dy - 7.5);
+        let r = u.hypot(v);
+        let petal = 3.2 + 1.5 * (v.atan2(u) * 8.0).cos();
+        return if r < 1.3 {
+            hex(0xA8402A)
+        } else if r < petal {
+            ivory
+        } else {
+            mul(gold, 0.8)
+        };
+    }
+    let t = (if dx < dy { y } else { x }) - BORDER as f32;
+    let i = (t / 16.0).floor();
+    let u = (t - (i + 0.5) * 16.0) / 7.0;
+    let v = (edge - 2.5) / 10.0;
+    // A tongue: straight sides with a round end.
+    let d = if v < 0.45 { u.abs() } else { u.hypot((v - 0.45) * 1.7) };
+    if d < 0.68 {
+        let c = if (i as i32).rem_euclid(2) == 0 { hex(0x2E5E86) } else { hex(0x9C3A2A) };
+        add(c, [(0.5 - v) * 0.12; 3])
+    } else if d < 0.98 {
+        ivory
+    } else {
+        mul(gold, 0.72)
+    }
+}
+
 /// Names, at tile width 128 and 64. All nine-slices share a 24-pixel border at
 /// double size.
 pub const PANELS: &[&str] =
@@ -58,33 +91,35 @@ pub fn panel(kind: &str, k: f32) -> Picture {
         let edge = x.min(y).min(f - x).min(f - y) / k;
         let b = |w: f32| bevel(x, y, f, f, w * k);
         match kind {
-            // Papyrus in a cedar frame with a bronze fillet.
+            // Papyrus in a frame of ivory petals inlaid with colour, as on the
+            // furniture from Nimrud and Arslan Tash.
             "panel" => {
-                if edge > 13.0 {
-                    let shade = ((18.0 - edge) / 5.0).clamp(0.0, 1.0);
+                if edge > 15.0 {
+                    let shade = ((20.0 - edge) / 5.0).clamp(0.0, 1.0);
                     out(mul(papyrus(x, y, k), 1.0 - 0.3 * shade), 1.0)
-                } else if edge > 10.0 {
-                    out(
-                        add(
-                            hex(0xC79A45),
-                            [bevel(x - 10.0 * k, y - 10.0 * k, f - 20.0 * k, f - 20.0 * k, 3.0 * k) * 0.2; 3],
-                        ),
-                        1.0,
-                    )
+                } else if edge > 12.5 {
+                    let inner = bevel(x - 12.5 * k, y - 12.5 * k, f - 25.0 * k, f - 25.0 * k, 2.5 * k);
+                    out(add(hex(0xC79A45), [inner * 0.2; 3]), 1.0)
+                } else if edge < 2.5 {
+                    out(add(wood(x, y, k), [b(2.5) * 0.2; 3]), 1.0)
                 } else {
-                    let corner = (x.min(f - x) / k).max(y.min(f - y) / k) < 10.0;
-                    let c = if corner {
-                        add(hex(0xB8873A), [noise([x * 0.3, y * 0.3, 0.0]) * 0.1; 3])
-                    } else {
-                        wood(x, y, k)
-                    };
-                    out(add(c, [b(3.0) * 0.2; 3]), 1.0)
+                    out(inlay(x / k, y / k, f / k, edge), 1.0)
                 }
             }
             "wood" | "bar" => {
                 let c = wood(x, y, k);
-                let line = (edge - 7.0).abs() < 0.8;
-                out(if line { mix(c, hex(0xD9AE57), 0.75) } else { add(c, [b(3.0) * 0.16; 3]) }, 1.0)
+                // Teeth of ivory let into the cedar.
+                let t = if x.min(f - x) < y.min(f - y) { y } else { x } / k;
+                let tooth = ((t - BORDER as f32) / 8.0).rem_euclid(1.0);
+                let into = edge - 4.5;
+                let c = if (0.0..5.0).contains(&into) && (tooth - 0.5).abs() * 2.0 < 1.0 - into / 5.0 {
+                    mix(c, hex(0xE6D2A2), 0.85)
+                } else if (edge - 3.8).abs() < 0.7 {
+                    mix(c, hex(0xD9AE57), 0.8)
+                } else {
+                    add(c, [b(3.0) * 0.16; 3])
+                };
+                out(c, 1.0)
             }
             "inset" => out(add(mul(wood(x, y, k), 0.42), [-b(3.0) * 0.12; 3]), 1.0),
             "tip" => out(if edge < 1.5 { hex(0x5B3820) } else { papyrus(x, y, k) }, 1.0),
@@ -139,6 +174,13 @@ pub const SYMBOLS: &[&str] = &[
     "mood_good",
     "mood_fair",
     "mood_bad",
+    "map",
+    "pillar",
+    "shield",
+    "great",
+    "star",
+    "serpent",
+    "storm",
 ];
 
 /// Signs drawn from distance fields in a unit square, -1..1.
@@ -277,6 +319,97 @@ pub fn symbol(name: &str, k: f32) -> Picture {
                 let grip = ((p[0].abs() - 0.24).hypot(p[1] + 0.42) - 0.17).abs() - 0.05;
                 let band = (p[1] - 0.02).abs() < 0.06 || (p[1] - 0.22).abs() < 0.03;
                 ((body * 0.4).min(neck).min(grip), if band { hex(0x5A2A1A) } else { hex(0xC0683C) })
+            }
+            "map" => {
+                let d = boxd(p, [0.0, 0.0], [0.66, 0.5]);
+                // A coast across the sheet, and a road of dots over the sea.
+                let coast = p[1] - 0.1 - 0.16 * (p[0] * 5.0).sin();
+                let route = (p[0] * 3.4).rem_euclid(1.0) < 0.5 && (p[1] - p[0] * 0.2 + 0.26).abs() < 0.055;
+                let c = if d > -0.09 {
+                    hex(0xE8D4A0)
+                } else if route {
+                    hex(0xA8322A)
+                } else if coast.abs() < 0.04 {
+                    ink
+                } else if coast > 0.0 {
+                    hex(0xD9BE7E)
+                } else {
+                    hex(0x6FA9C4)
+                };
+                (d, c)
+            }
+            "pillar" => {
+                let q = [p[0].abs(), p[1]];
+                let shaft = boxd(p, [0.0, 0.2], [0.15, 0.44]);
+                let slab = boxd(p, [0.0, -0.66], [0.5, 0.07]).min(boxd(p, [0.0, 0.68], [0.36, 0.08]));
+                let curl = (q[0] - 0.3).hypot(q[1] + 0.33) - 0.25;
+                let hole = (q[0] - 0.3).hypot(q[1] + 0.33);
+                let d = shaft.min(slab).min(curl).min(boxd(p, [0.0, -0.45], [0.3, 0.16]));
+                let c = if hole < 0.07 || (0.13..0.17).contains(&hole) { hex(0x9A4A2A) } else { hex(0xF0E2BD) };
+                (d, c)
+            }
+            "shield" => {
+                let ring = (r - 0.42).abs() < 0.05;
+                let a = (p[1].atan2(p[0]) * 8.0).cos() > 0.0;
+                let c = if r < 0.16 {
+                    hex(0xE3B04A)
+                } else if ring {
+                    hex(0xF0E2BD)
+                } else if r > 0.48 && a {
+                    hex(0xC24A32)
+                } else {
+                    hex(0x9C3226)
+                };
+                (r - 0.68, c)
+            }
+            "great" => {
+                // A great house with a tower.
+                let low = boxd(p, [0.1, 0.32], [0.58, 0.32]);
+                let high = boxd(p, [-0.24, -0.06], [0.26, 0.6]);
+                let teeth = boxd([(p[0] + 0.24).abs() - 0.17, p[1]], [0.0, -0.7], [0.09, 0.09]);
+                let door = boxd(p, [0.32, 0.46], [0.11, 0.18]) < 0.0;
+                let window = boxd(p, [-0.24, -0.28], [0.08, 0.1]) < 0.0;
+                let band = (p[1] + 0.52).abs() < 0.05 || (p[1] - 0.1).abs() < 0.04;
+                let c = if door || window {
+                    ink
+                } else if band {
+                    hex(0x8E3A80)
+                } else {
+                    hex(0xF0E2BD)
+                };
+                (low.min(high).min(teeth), c)
+            }
+            // The star of Astarte.
+            "star" => {
+                let a = p[1].atan2(p[0]);
+                let d = r - 0.3 - 0.4 * (a * 4.0).cos().abs().powi(6);
+                (d, if r < 0.13 { hex(0xC24A6A) } else { hex(0xF2C64A) })
+            }
+            // The serpent of Eshmun on his staff.
+            "serpent" => {
+                let staff = line(seg(p, [0.0, -0.7], [0.0, 0.72]), 0.055);
+                let x = 0.27 * (p[1] * 5.6).sin();
+                let body = ((p[0] - x).abs() * 0.62 - 0.085).max(p[1].abs() - 0.52);
+                let head = (p[0] - 0.12).hypot((p[1] + 0.56) * 1.3) - 0.14;
+                let snake = body.min(head);
+                // The snake passes before the staff and behind it by turns.
+                let front = (p[1] * 5.6).cos() > 0.0;
+                if snake < 0.0 && (front || staff > 0.0) {
+                    (snake, hex(0x4F9A6C))
+                } else {
+                    (staff.min(snake), if staff < 0.0 { hex(0xC0853A) } else { hex(0x4F9A6C) })
+                }
+            }
+            // The storm of Baal.
+            "storm" => {
+                let cloud = (p[0] + 0.28).hypot(p[1] + 0.3).min((p[0] - 0.22).hypot(p[1] + 0.36) - 0.06) - 0.3;
+                let cloud = cloud.min(boxd(p, [0.0, -0.12], [0.46, 0.08]));
+                let bolt = seg(p, [0.12, -0.1], [-0.12, 0.24]).min(seg(p, [-0.12, 0.24], [0.14, 0.24])).min(seg(
+                    p,
+                    [0.14, 0.24],
+                    [-0.08, 0.7],
+                ));
+                if cloud < 0.0 { (cloud, hex(0x8FA0B4)) } else { (cloud.min(line(bolt, 0.075)), hex(0xF5BE36)) }
             }
             face => {
                 let (c, curve) = match face {

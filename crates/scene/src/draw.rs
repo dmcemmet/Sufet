@@ -170,6 +170,22 @@ impl Painter<'_> {
             self.list.sprite(s, x * self.scale, y * self.scale, tint);
         }
     }
+    /// A picture repeated to the right or downwards until it fills this length.
+    pub fn repeat(&mut self, name: &str, x: i32, y: i32, long: i32, down: bool) {
+        let Some(s) = self.assets.sprite(self.scale as usize, name) else { return };
+        let (w, h) = (s.w as i32, s.h as i32);
+        let (x, y, long) = (x * self.scale, y * self.scale, long * self.scale);
+        let mut at = 0;
+        while at < long {
+            let l = (if down { h } else { w }).min(long - at);
+            if down {
+                self.list.piece(s, 0, 0, w, l, x, y + at, WHITE, None);
+            } else {
+                self.list.piece(s, 0, 0, l, h, x + at, y, WHITE, None);
+            }
+            at += l;
+        }
+    }
     /// A frame from nine pieces, whose middle repeats.
     pub fn frame(&mut self, name: &str, r: Rect) {
         let s = self.assets.sprite(self.scale as usize, &format!("ui/{name}")).expect("frame exists");

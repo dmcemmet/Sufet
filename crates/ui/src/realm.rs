@@ -108,19 +108,11 @@ impl Game {
             let (x, y, ..) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
             let route = &w.city.routes[*i];
             if route.open {
-                let n = (((x - hx) as f32).hypot((y - hy) as f32) / 8.0) as i32;
-                let sag = if n > 25 { 34.0 } else { 0.0 };
-                for k in 1..n {
-                    let t = k as f32 / n as f32;
-                    let bend = (t * std::f32::consts::PI).sin() * sag;
-                    let (px, py) = (hx as f32 + (x - hx) as f32 * t, hy as f32 + (y - hy) as f32 * t + bend);
-                    let c = if p.sea { [122, 42, 107, 255] } else { [150, 84, 30, 255] };
-                    pen.p.fill(rect(px as i32 - 1, py as i32 - 1, 3, 3), c);
-                }
+                let c = if p.sea { [122, 42, 107, 255] } else { [150, 84, 30, 255] };
+                pen.route((hx, hy), (x, y), if (x - hx).abs() > 200 { 34.0 } else { 0.0 }, c);
             }
         }
-        pen.p.fill(rect(hx - 5, hy - 5, 10, 10), INK);
-        pen.p.fill(rect(hx - 3, hy - 3, 6, 6), GOLD);
+        pen.city(hx, hy, "home");
         let chosen = known.iter().copied().find(|i| *i == self.partner).or(known.first().copied());
         for (n, i) in known.iter().enumerate() {
             let p = &defs.partners[*i];
@@ -130,10 +122,9 @@ impl Game {
             let wide = pen.p.width(Style::Bold, &name) + 16;
             // The Levant is crowded: its labels fan out to alternate sides.
             let left = x + 10 + wide > o.0 + MAP.0 || (x > o.0 + MAP.0 * 3 / 4 && n % 2 == 0);
-            let label = rect(if left { x - 10 - wide } else { x + 10 }, y - 12, wide, 24);
+            let label = rect(if left { x - 13 - wide } else { x + 13 }, y - 12, wide, 24);
             let on = chosen == Some(*i);
-            pen.p.fill(rect(x - 6, y - 6, 12, 12), if on { GOLD } else { INK });
-            pen.p.fill(rect(x - 4, y - 4, 8, 8), if open { [70, 126, 52, 255] } else { [176, 44, 30, 255] });
+            pen.city(x, y, if open { "done" } else { "open" });
             pen.button(
                 label,
                 &name,

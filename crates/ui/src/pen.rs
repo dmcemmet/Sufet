@@ -44,9 +44,39 @@ impl Pen<'_> {
         self.p.frame("panel", r);
         self.block(r);
         if !title.is_empty() {
-            self.p.text_mid(Style::Title, r.x + r.w / 2, r.y + 14, INK, title);
-            self.p.fill(rect(r.x + 24, r.y + 48, r.w - 48, 1), [150, 104, 50, 255]);
+            let mid = r.x + r.w / 2;
+            let half = self.p.width(Style::Title, title) / 2;
+            self.p.text_mid(Style::Title, mid, r.y + 14, INK, title);
+            if half + 76 < r.w / 2 {
+                self.p.image("ornament/palmette_l", mid - half - 32, r.y + 19, WHITE);
+                self.p.image("ornament/palmette_r", mid + half + 10, r.y + 19, WHITE);
+            }
+            self.p.repeat("ornament/frieze", r.x + 24, r.y + 46, r.w - 48, false);
+            // The larger papers carry the winged sun, as doorways did.
+            if r.w >= 500 {
+                self.p.image("ornament/sun", mid - 75, r.y - 17, WHITE);
+            }
         }
+    }
+    /// A column with a volute capital: 44 wide and this high.
+    pub fn column(&mut self, x: i32, y: i32, h: i32) {
+        self.p.repeat("ornament/shaft", x, y + 41, h - 57, true);
+        self.p.image("ornament/capital", x, y, WHITE);
+        self.p.image("ornament/base", x, y + h - 16, WHITE);
+    }
+    /// A route over a map, in dabs of paint. Long ones bend to the south.
+    pub fn route(&mut self, a: (i32, i32), b: (i32, i32), bend: f32, c: Rgba) {
+        let (dx, dy) = ((b.0 - a.0) as f32, (b.1 - a.1) as f32);
+        let n = (dx.hypot(dy) / 8.0) as i32;
+        for i in 1..n {
+            let t = i as f32 / n as f32;
+            let sag = (t * std::f32::consts::PI).sin() * bend;
+            self.p.image("ornament/dot", a.0 + (dx * t) as i32 - 2, a.1 + (dy * t + sag) as i32 - 2, c);
+        }
+    }
+    /// The little walled city that marks a place on a map.
+    pub fn city(&mut self, x: i32, y: i32, kind: &str) {
+        self.p.image(&format!("ornament/city_{kind}"), x - 12, y - 14, WHITE);
     }
     fn face(&mut self, r: Rect, on: bool, enabled: bool) -> i32 {
         let over = enabled && self.over(r);

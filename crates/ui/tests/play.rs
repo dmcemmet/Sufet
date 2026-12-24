@@ -103,11 +103,22 @@ fn every_page_view_and_shelf_opens_in_a_lively_city_and_an_empty_one() {
                 "people",
                 "treasury",
                 "trade",
+                "routes",
+                "gods",
+                "army",
                 "stores",
                 "messages",
                 "shelf:food",
+                "shelf:water",
+                "shelf:raw",
                 "shelf:industry",
                 "shelf:storage",
+                "shelf:safety",
+                "shelf:faith",
+                "shelf:culture",
+                "shelf:beauty",
+                "shelf:army",
+                "shelf:works",
                 "views",
             ];
             for k in keys {
@@ -142,7 +153,9 @@ fn every_page_view_and_shelf_opens_in_a_lively_city_and_an_empty_one() {
 fn every_control_can_be_pressed() {
     // A fresh game for each control, so that one press does not hide another.
     let base = data::demo_town(&game().defs);
-    for page in ["overview", "labour", "treasury", "trade", "shelf:culture", "menu", ""] {
+    for page in
+        ["overview", "labour", "treasury", "trade", "routes", "gods", "army", "shelf:culture", "shelf:army", "menu", ""]
+    {
         let open = |g: &mut Game| {
             g.enter(base.clone());
             g.draw();
@@ -159,6 +172,27 @@ fn every_control_can_be_pressed() {
             g.draw();
         }
     }
+}
+#[test]
+fn a_route_is_opened_and_goods_put_up_for_sale() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    press(&mut g, "shelf:storage");
+    press(&mut g, "routes");
+    let partner =
+        g.hits.iter().find_map(|h| h.key.strip_prefix("partner:").map(String::from)).expect("someone lives abroad");
+    press(&mut g, &format!("partner:{partner}"));
+    let i = g.defs.partners.iter().position(|p| p.id == partner).unwrap();
+    if !world(&g).city.routes[i].open {
+        let money = world(&g).city.money;
+        press(&mut g, "route:open");
+        assert_eq!(world(&g).city.money, money - g.defs.partners[i].cost);
+    }
+    assert!(world(&g).city.routes[i].open);
+    press(&mut g, "trade");
+    let sell = g.hits.iter().map(|h| h.key.clone()).find(|k| k.starts_with("trade:") && k.ends_with(":sell")).unwrap();
+    press(&mut g, &sell);
+    assert!(world(&g).city.trade.contains(&Trade::Export));
 }
 #[test]
 fn saving_loading_and_leaving() {

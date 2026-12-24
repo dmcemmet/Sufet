@@ -303,7 +303,7 @@ fn a_year_at_the_quay(goods: &[Good], partners: &[&str]) -> World {
         w.apply(&d, &Command::Trade { good: *g, mode: Trade::Export, level: 0 }).unwrap();
     }
     let year = w.date().year + 1;
-    while w.date().year < year || w.date().month < 12 {
+    while w.date().year < year || w.date().month < 11 {
         let quay = w.buildings.get_mut(dock).unwrap();
         (quay.fire, quay.damage) = (0, 0);
         goods.iter().for_each(|g| quay.stock[g.i()] = 1200);

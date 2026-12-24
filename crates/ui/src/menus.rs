@@ -24,8 +24,8 @@ impl Game {
         for i in 0..48 {
             pen.p.fill(rect(i * 12, 0, 12, sh + 1), [16, 8, 4, (190 - i * 4).max(0) as u8]);
         }
-        let x = 64;
-        let y = (sh / 2 - 270).max(24);
+        let x = 88;
+        let y = (sh / 2 - 300).max(16);
         for (dx, dy, c) in [(3, 4, [10, 5, 2, 200]), (0, 0, [246, 214, 130, 255])] {
             pen.p.text(Style::Huge, x + dx, y + dy, c, "SUFET");
         }
@@ -33,6 +33,14 @@ impl Game {
         pen.p.fill(rect(x + 4, y + 88, wide - 8, 2), [214, 164, 78, 255]);
         pen.p.fill(rect(x + 4, y + 92, wide - 8, 1), [214, 164, 78, 150]);
         pen.p.text(Style::Head, x + 4, y + 100, CREAM, "Cities of the Purple Dye");
+        // The choices stand in a shrine: two columns, a beam and the winged sun.
+        let top = y + 146;
+        pen.p.fill(rect(x - 24, top + 20, 328, 390), [24, 12, 6, 170]);
+        for cx in [x - 56, x + 292] {
+            pen.column(cx, top + 30, 384);
+        }
+        pen.p.repeat("ornament/lintel", x - 60, top, 400, false);
+        pen.p.image("ornament/sun", x + 65, top + 14, WHITE);
         let fresh = self.profile.done.is_empty();
         let items: [(&str, Act, &str); 6] = [
             (if fresh { "Begin the voyage" } else { "Continue the voyage" }, Act::Go(Screen::Chart), "menu:campaign"),
@@ -43,10 +51,10 @@ impl Game {
             ("Quit", Act::Quit, "menu:quit"),
         ];
         for (i, (label, act, key)) in items.into_iter().enumerate() {
-            let r = rect(x, y + 146 + i as i32 * 52, 280, 44);
+            let r = rect(x, top + 58 + i as i32 * 56, 280, 46);
             let over = pen.over(r) && self.dialog.is_none();
             pen.p.frame(if over { "button_hover" } else { "wood" }, r);
-            pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 13, if over { INK } else { GOLD }, label);
+            pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, if over { INK } else { GOLD }, label);
             pen.hit(r, act, key, "");
         }
         pen.p.text(Style::Small, 16, sh - 24, [246, 233, 203, 170], concat!("Version ", env!("CARGO_PKG_VERSION")));
@@ -71,7 +79,7 @@ impl Game {
         for (name, lon, lat, side) in TOWNS {
             let (x, y) = place(*lon, *lat);
             let (x, y) = (ox + x, oy + y);
-            pen.p.fill(rect(x - 2, y - 2, 4, 4), [96, 66, 40, 230]);
+            pen.p.image("ornament/town", x - 3, y - 3, WHITE);
             let w = pen.p.width(Style::Small, name);
             halo(pen, Style::Small, if *side > 0 { x + 6 } else { x - 6 - w }, y - 9, FADED, name);
         }
@@ -82,18 +90,10 @@ impl Game {
                 let (x0, y0) = place(f.lon, f.lat);
                 let (x1, y1) = place(s.lon, s.lat);
                 let lit = self.profile.done.contains(*a);
-                let n = (((x1 - x0) as f32).hypot((y1 - y0) as f32) / 9.0) as i32;
                 // Long routes bend south round Crete and Sicily.
-                let bend = if n > 30 { 46.0 } else { 5.0 };
-                for i in 1..n {
-                    let t = i as f32 / n as f32;
-                    let sag = (t * std::f32::consts::PI).sin() * bend;
-                    let (x, y) = (x0 as f32 + (x1 - x0) as f32 * t, y0 as f32 + (y1 - y0) as f32 * t + sag);
-                    pen.p.fill(
-                        rect(ox + x as i32 - 1, oy + y as i32 - 1, 3, 3),
-                        if lit { [150, 38, 28, 255] } else { [120, 92, 60, 120] },
-                    );
-                }
+                let bend = if (x1 - x0).abs() > 270 { 46.0 } else { 5.0 };
+                let c = if lit { [150, 38, 28, 255] } else { [96, 72, 48, 130] };
+                pen.route((ox + x0, oy + y0), (ox + x1, oy + y1), bend, c);
             }
         }
         for s in SITES {
@@ -104,23 +104,21 @@ impl Game {
             let w = pen.p.width(Style::Bold, s.name);
             let label = if s.side > 0 { rect(x + 15, y - 11, w, 22) } else { rect(x - 15 - w, y - 11, w, 22) };
             let over = pen.over(r) || pen.over(label);
-            // The next cities pulse.
-            let pulse = if open && !done { ((self.time * 3.0).sin() * 2.0 + 3.0) as i32 } else { 0 };
-            let c = if done {
-                [70, 126, 52, 255]
-            } else if open {
-                [176, 44, 30, 255]
-            } else {
-                [120, 104, 84, 255]
+            // Sparks go round the next cities.
+            if open && !done {
+                for i in 0..8 {
+                    let a = i as f32 * std::f32::consts::FRAC_PI_4 + self.time;
+                    let (dx, dy) = ((a.cos() * 17.0) as i32, (a.sin() * 15.0) as i32);
+                    pen.p.image("ornament/dot", x + dx - 2, y + dy - 3, [255, 226, 130, 255]);
+                }
+            }
+            let kind = match (done, open) {
+                _ if over && open => "home",
+                (true, _) => "done",
+                (_, true) => "open",
+                _ => "shut",
             };
-            if open {
-                pen.p.fill(rect(x - 8 - pulse, y - 8 - pulse, 16 + 2 * pulse, 16 + 2 * pulse), [255, 220, 120, 90]);
-            }
-            pen.p.fill(rect(x - 7, y - 7, 14, 14), if over && open { GOLD } else { INK });
-            pen.p.fill(rect(x - 5, y - 5, 10, 10), c);
-            if done {
-                pen.p.image("sign/check", x - 11, y - 12, WHITE);
-            }
+            pen.city(x, y, kind);
             halo(pen, Style::Bold, label.x, label.y, if open { INK } else { FADED }, s.name);
             let tip = if done {
                 "Won. Click to play again."
@@ -137,11 +135,15 @@ impl Game {
         let text = match won {
             0 => "Egypt has gone home and the old palaces are ash. Begin at Gebal.",
             1 => "Gebal lives again. Tyre has heard of you.",
-            n if n < 4 && !self.profile.done.contains("carthage") => {
-                "Choose your road: tribute for Assyria at Arwad, or a colony on Cyprus. Either opens the way west."
+            _ if won == SITES.len() => "The New City stands, and Sidon strikes its own silver. The voyage is complete.",
+            _ if self.profile.done.contains("carthage") => {
+                "The New City stands. There are still orders to answer in the east."
             }
-            _ if self.profile.done.contains("carthage") => "The New City stands. The voyage is complete.",
-            _ => "Elissa's ships are waiting. Sail west.",
+            2 => "Choose your road: tribute for Assyria at Arwad, or a colony on Cyprus. Either opens the way on.",
+            _ if self.profile.done.contains("sidon") => {
+                "Sidon strikes its own silver. Elissa's ships are waiting. Sail west."
+            }
+            _ => "Elissa's ships are waiting to sail west, and Sidon wants a temple and a mint.",
         };
         let foot = (oy + ch + 24).min(sh - 40);
         pen.p.text_mid(Style::Bold, sw / 2 - 70, foot + 4, CREAM, text);
@@ -419,6 +421,9 @@ impl Game {
                         }
                         "kition" => {
                             "Kition sends oil to Tyre and keeps the best for itself. The temple on the old ruins will be used for five hundred years."
+                        }
+                        "sidon" => {
+                            "Water runs through the terraces of Eshmun, and the merchants of the whole sea count out coins with a galley of Sidon on them."
                         }
                         "carthage" => {
                             "The New City has outgrown the oxhide many times over. In years to come Tyre will be glad to call it daughter."

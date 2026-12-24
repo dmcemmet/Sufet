@@ -19,19 +19,7 @@ fn main() {
             }
         }
         "people" => {
-            for k in [
-                "settler",
-                "emigrant",
-                "water_carrier",
-                "priest",
-                "healer",
-                "musician",
-                "watchman",
-                "mason",
-                "tax_clerk",
-                "seller",
-                "thief",
-            ] {
+            for k in ["scribe", "athlete", "host", "woodcutter", "spearman", "archer", "raider"] {
                 for d in 0..8 {
                     one(&|s| people::person(s, k, d, d as f32 / 8.0));
                 }
@@ -47,8 +35,16 @@ fn main() {
                     people::person(s, "buyer", d, 0.2);
                     people::donkey(s, d, 0.2, "fish")
                 });
-                one(&|s| people::ship(s, false, d, true));
-                one(&|s| people::ship(s, true, d, d % 2 == 0));
+                one(&|s| people::ship(s, false, false, d, true));
+                one(&|s| people::ship(s, true, d > 3, d, d % 2 == 0));
+            }
+        }
+        "loads" => {
+            for load in
+                "copper tin ironore bronze iron weapons stone cedar wool cloth murex purple silverore".split(' ')
+            {
+                one(&|s| people::cart(s, 1, 0.2, load));
+                one(&|s| people::cart(s, 7, 0.2, load));
             }
         }
         list => {
@@ -58,6 +54,9 @@ fn main() {
                     "cedar" => models::cedar(s, 0.5, 0.5, 1.3, 3),
                     "olive" => models::olive(s, 0.5, 0.5, 1.3, 3),
                     "rock" => models::rock(s, 2),
+                    "house" => models::house(s, st.parse().unwrap(), 0),
+                    "house2" => models::house(s, st.parse().unwrap(), 1),
+                    "copper" | "ironore" | "silverore" => art::realm::ore(s, n, 1),
                     _ => models::building(s, n, st.parse().unwrap()),
                 });
             }

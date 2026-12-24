@@ -1,12 +1,17 @@
-//! The campaign chart: the eastern and middle Mediterranean, painted from
-//! hand-placed coastlines in degrees of longitude and latitude.
+//! The world chart: the eastern and middle Mediterranean, painted on papyrus.
+//!
+//! No Phoenician map survives. The coasts are true, in degrees of longitude and
+//! latitude; the manner is borrowed from the neighbours who did leave pictures of
+//! land: water as rows of zigzags and hills as heaps of scales, as in Egypt and
+//! Assyria, a hippocamp and a horse-headed ship from coins and reliefs, and a
+//! border of palmettes and lotus from Phoenician ivories and bowls.
+use crate::brush::*;
 use crate::trace::*;
 
 /// Must match `ui::campaign`.
 const LON: (f32, f32) = (7.5, 37.5);
 const LAT: (f32, f32) = (29.5, 41.5);
 
-type P = (f32, f32);
 const LAND: &[&[P]] = &[
     // Italy
     &[
@@ -266,9 +271,123 @@ const ISLES: &[(f32, f32, f32)] = &[
     (35.86, 34.87, 0.05),
     (10.95, 33.8, 0.12),
 ];
-const NILE: &[P] = &[(31.3, 28.5), (31.2, 29.5), (31.25, 30.1), (30.9, 30.7), (30.4, 31.45)];
-const NILE_EAST: &[P] = &[(31.25, 30.1), (31.5, 30.8), (31.8, 31.5)];
-const JORDAN: &[P] = &[(35.6, 33.2), (35.55, 32.7), (35.5, 31.8), (35.45, 31.2)];
+/// Rivers from source to mouth: name for the reader, width at the mouth, course.
+pub const RIVERS: &[(&str, f32, &[P])] = &[
+    ("Nile", 14.0, &[(31.35, 28.6), (31.1, 29.0), (31.3, 29.45), (31.2, 29.8), (31.2, 30.1)]),
+    ("Nile, Canopic mouth", 8.0, &[(31.2, 30.05), (30.85, 30.35), (30.5, 30.65), (30.25, 31.1), (29.95, 31.6)]),
+    ("Nile, Bolbitine mouth", 6.0, &[(30.62, 30.54), (30.7, 30.9), (30.55, 31.25), (30.5, 31.9)]),
+    ("Nile, Sebennytic mouth", 7.5, &[(31.2, 30.05), (31.22, 30.45), (31.1, 30.9), (31.15, 31.3), (31.08, 32.0)]),
+    ("Nile, Phatnitic mouth", 6.5, &[(31.21, 30.4), (31.55, 30.75), (31.62, 31.15), (31.8, 31.9)]),
+    ("Nile, Pelusiac mouth", 7.0, &[(31.2, 30.05), (31.6, 30.35), (32.05, 30.7), (32.6, 31.5)]),
+    ("Jordan", 4.5, &[(35.85, 33.1), (35.62, 32.98), (35.6, 32.85), (35.52, 32.5), (35.58, 32.1), (35.5, 31.55)]),
+    ("Orontes", 5.0, &[(36.4, 34.2), (36.55, 34.7), (36.7, 35.1), (36.35, 35.6), (36.3, 36.1), (35.6, 36.05)]),
+    ("Litani", 3.0, &[(36.1, 34.0), (35.75, 33.65), (35.5, 33.42), (35.0, 33.42)]),
+    ("Euphrates", 9.0, &[(38.0, 38.9), (37.3, 38.3), (37.7, 37.6), (37.0, 37.2), (37.3, 36.5), (38.2, 35.9)]),
+    ("Pyramus", 5.0, &[(36.9, 38.1), (36.3, 37.7), (35.8, 37.3), (35.5, 36.95), (35.5, 36.3)]),
+    (
+        "Halys",
+        8.0,
+        &[
+            (37.2, 39.8),
+            (35.9, 39.1),
+            (34.6, 38.9),
+            (33.7, 39.5),
+            (33.9, 40.3),
+            (34.8, 40.7),
+            (35.4, 41.2),
+            (35.9, 41.8),
+        ],
+    ),
+    ("Sangarius", 6.0, &[(31.2, 38.9), (31.9, 39.5), (30.9, 39.9), (30.2, 40.3), (30.6, 40.8), (30.6, 41.3)]),
+    ("Maeander", 5.0, &[(30.0, 38.2), (29.4, 38.1), (28.9, 37.85), (28.2, 37.9), (27.7, 37.7), (26.9, 37.5)]),
+    ("Hermus", 5.0, &[(29.6, 39.0), (28.8, 38.65), (28.0, 38.6), (27.4, 38.65), (26.7, 38.6)]),
+    ("Hebrus", 6.0, &[(24.6, 42.2), (25.6, 42.0), (26.5, 41.6), (26.35, 41.1), (26.0, 40.4)]),
+    ("Strymon", 5.0, &[(23.0, 42.3), (23.2, 41.6), (23.5, 41.2), (23.95, 40.45)]),
+    ("Axius", 6.0, &[(21.5, 42.0), (22.0, 41.6), (22.5, 41.1), (22.8, 40.2)]),
+    ("Achelous", 4.0, &[(21.3, 39.7), (21.25, 39.2), (21.4, 38.8), (21.0, 38.2)]),
+    ("Peneius", 4.0, &[(21.5, 39.75), (22.0, 39.55), (22.5, 39.7), (23.0, 39.95)]),
+    ("Volturnus", 3.5, &[(14.3, 41.5), (14.5, 41.2), (13.7, 41.0)]),
+    ("Bagradas", 6.0, &[(7.4, 36.0), (8.2, 36.4), (8.8, 36.35), (9.4, 36.7), (9.9, 36.75), (10.35, 37.15)]),
+];
+/// Mountain ranges: a ridge, how many rows of hills deep, and the size of a hill.
+const RANGES: &[(&[P], i32, f32)] = &[
+    (&[(15.4, 41.3), (15.7, 40.6), (16.2, 40.0), (16.35, 39.1), (16.2, 38.5)], 1, 17.0),
+    (&[(13.6, 37.85), (14.4, 37.85), (14.95, 37.75)], 1, 17.0),
+    (&[(9.1, 40.7), (9.2, 40.0), (9.0, 39.6)], 1, 15.0),
+    (&[(20.3, 41.3), (20.9, 40.5), (21.1, 39.9), (21.7, 39.0)], 2, 18.0),
+    (&[(23.6, 41.9), (24.6, 41.6), (25.4, 41.5)], 2, 17.0),
+    (&[(22.1, 37.85), (22.3, 37.3)], 1, 15.0),
+    (&[(24.0, 35.3), (24.8, 35.2), (25.5, 35.15)], 1, 13.0),
+    (&[(32.75, 34.95), (33.15, 34.93)], 1, 14.0),
+    (&[(28.7, 40.1), (29.4, 39.85)], 1, 17.0),
+    (&[(28.4, 37.3), (29.3, 37.0), (30.2, 37.1)], 2, 16.0),
+    (&[(31.5, 37.4), (32.4, 37.0), (33.5, 37.0), (34.4, 37.4), (35.1, 37.7), (36.2, 38.4)], 3, 18.0),
+    (&[(33.0, 40.7), (34.4, 41.3), (36.6, 40.9)], 2, 17.0),
+    (&[(36.45, 37.1), (36.25, 36.5)], 1, 13.0),
+    (&[(36.05, 34.5), (35.85, 34.0), (35.65, 33.65)], 1, 14.0),
+    (&[(36.5, 34.0), (36.2, 33.6), (35.95, 33.35)], 1, 14.0),
+    (&[(35.2, 32.3), (35.1, 31.8), (35.0, 31.4)], 1, 12.0),
+    (&[(36.0, 31.6), (35.8, 30.9), (35.6, 30.2)], 2, 15.0),
+    (&[(33.6, 29.9), (34.2, 29.5)], 2, 17.0),
+    (&[(7.6, 35.4), (8.5, 35.6), (9.3, 35.9)], 3, 18.0),
+    (&[(21.2, 32.4), (22.2, 32.5)], 1, 14.0),
+    (&[(11.0, 32.0), (12.4, 31.8), (13.4, 32.2)], 1, 15.0),
+];
+/// Trees: 0 cedar, 1 date palm, 2 olive, 3 papyrus.
+const TREES: &[(u8, f32, f32)] = &[
+    (0, 36.35, 34.75),
+    (0, 36.15, 34.12),
+    (0, 35.95, 33.75),
+    (0, 36.55, 36.0),
+    (0, 32.0, 37.9),
+    (0, 35.4, 38.3),
+    (1, 29.9, 30.35),
+    (1, 30.4, 30.1),
+    (1, 32.1, 30.1),
+    (1, 32.7, 30.45),
+    (1, 27.3, 30.15),
+    (1, 27.5, 30.75),
+    (1, 23.2, 31.0),
+    (1, 21.2, 31.5),
+    (1, 14.4, 31.6),
+    (1, 17.0, 30.1),
+    (1, 18.6, 30.1),
+    (1, 8.4, 33.7),
+    (1, 9.1, 33.4),
+    (1, 35.85, 32.0),
+    (1, 33.2, 30.6),
+    (1, 36.9, 33.6),
+    (2, 23.4, 38.3),
+    (2, 21.8, 37.6),
+    (2, 27.9, 38.3),
+    (2, 28.0, 39.3),
+    (2, 14.0, 37.5),
+    (2, 17.7, 40.5),
+    (2, 10.4, 35.3),
+    (2, 10.2, 36.2),
+    (2, 9.8, 34.8),
+    (2, 30.6, 38.1),
+    (2, 32.6, 38.2),
+    (2, 33.9, 38.3),
+    (2, 22.0, 40.4),
+    (2, 27.3, 41.2),
+    (3, 30.86, 30.95),
+    (3, 31.37, 31.1),
+    (3, 31.92, 30.98),
+];
+
+const PAPYRUS: u32 = 0xE6D2A2;
+const INK: u32 = 0x3A2416;
+const OCHRE: u32 = 0xB4532B;
+const GREEN: u32 = 0x5F7F45;
+const BLUE: u32 = 0x5E9AA5;
+const LAPIS: u32 = 0x2F6480;
+const CREAM: u32 = 0xF3E7C6;
+const GOLD: u32 = 0xD49A3A;
+const W: usize = 2000;
+const H: usize = 1000;
+/// The painted border.
+const EDGE: f32 = 34.0;
 
 fn to_line(p: P, a: P, b: P) -> f32 {
     // Degrees of longitude are shorter than degrees of latitude here.
@@ -277,14 +396,11 @@ fn to_line(p: P, a: P, b: P) -> f32 {
     let t = ((px * bx + py * by) / (bx * bx + by * by).max(1e-9)).clamp(0.0, 1.0);
     (px - bx * t).hypot(py - by * t)
 }
-fn path(p: P, line: &[P]) -> f32 {
-    line.windows(2).map(|w| to_line(p, w[0], w[1])).fold(99.0, f32::min)
-}
 /// Degrees inland; negative at sea.
-fn inland(p: P) -> f32 {
+fn inland(land: &[Vec<P>], p: P) -> f32 {
     let mut d = 99.0f32;
     let mut inside = false;
-    for poly in LAND {
+    for poly in land {
         let mut odd = false;
         for i in 0..poly.len() {
             let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
@@ -301,76 +417,468 @@ fn inland(p: P) -> f32 {
     }
     v
 }
+/// Where a place falls on the sheet.
+fn at(p: P) -> P {
+    ((p.0 - LON.0) / (LON.1 - LON.0) * W as f32, (LAT.1 - p.1) / (LAT.1 - LAT.0) * H as f32)
+}
 
-pub fn draw() -> Picture {
-    let (w, h) = (2000usize, 1000usize);
-    let c = |v: u32| [(v >> 16 & 255) as f32 / 255.0, (v >> 8 & 255) as f32 / 255.0, (v & 255) as f32 / 255.0];
-    let step = |a: f32, b: f32, x: f32| ((x - a) / (b - a)).clamp(0.0, 1.0);
-    // Mountains rise away from the coast, most of all in the north and east.
-    let height = |p: P, d: f32| -> f32 {
-        let n = fbm([p.0 * 1.7, p.1 * 2.1, 4.0]) * 0.65 + fbm([p.0 * 5.0, p.1 * 6.0, 8.0]) * 0.35;
-        let ridge = 0.95 - (n - 0.5).abs() * 2.4;
-        let range = step(33.0, 36.5, p.1).max(1.0 - (p.0 - 36.05).abs() * 1.4 - (34.0 - p.1).max(0.0) * 0.5).max(0.12);
-        ridge.max(0.0) * range * step(0.05, 0.55, d)
-    };
-    Picture::new(w, h, 0, 0, |px, py| {
-        let (x, y) = (px as f32 + 0.5, py as f32 + 0.5);
-        let p = (LON.0 + x / w as f32 * (LON.1 - LON.0), LAT.1 - y / h as f32 * (LAT.1 - LAT.0));
-        // Ragged by a few pixels, as a hand-drawn coast is.
-        let rag = (fbm([p.0 * 7.0, p.1 * 7.0, 1.0]) - 0.5) * 0.16 + (noise([p.0 * 30.0, p.1 * 30.0, 2.0]) - 0.5) * 0.03;
-        let d = inland(p) + rag;
-        let grain = noise([x * 0.55, y * 0.55, 0.0]) - 0.5;
-        let fibre = noise([x * 0.5, y * 0.02, 5.0]) + noise([x * 0.02, y * 0.5, 6.0]) - 1.0;
-        let mut col;
-        if d > 0.0 {
-            let desert = step(33.4, 31.2, p.1 + (fbm([p.0, p.1, 3.0]) - 0.5) * 2.0);
-            let wet = fbm([p.0 * 2.0, p.1 * 2.0, 12.0]);
-            let green = mix(c(0xA9A862), c(0x8A9A55), wet);
-            col = mix(green, c(0xDDBE86), desert);
-            col = mix(col, c(0xCDB27A), step(0.45, 0.7, wet) * 0.6);
-            let k = height(p, d);
-            let lit = height((p.0 - 0.05, p.1 + 0.05), d) - k;
-            col = mix(col, c(0xB39A72), step(0.25, 0.8, k) * 0.7);
-            col = mix(col, c(0xEFE6D4), step(0.86, 0.98, k) * step(35.8, 37.0, p.1) * 0.8);
-            col = add(col, [(-lit * 0.9).clamp(-0.15, 0.12); 3]);
-            // Fields along the rivers.
-            let nile = path(p, NILE).min(path(p, NILE_EAST));
-            let delta =
-                step(0.9, 0.0, (p.0 - 31.1).abs() + (31.4 - p.1).max(0.0) * 0.8 + (p.1 - 31.6).max(0.0) * 9.0 - 0.1)
-                    * step(30.0, 30.4, p.1);
-            col = mix(col, c(0x7F9A4C), step(0.24, 0.06, nile).max(delta) * 0.85);
-            let river = nile.min(path(p, JORDAN));
-            col = mix(col, c(0x3F7F93), step(0.035, 0.018, river));
-            col = mix(col, c(0x5B3A20), step(0.045, 0.0, d) * 0.75);
-        } else {
-            let deep = step(0.0, 1.5, -d);
-            col = mix(c(0x86BDB4), c(0x3F7F93), deep.powf(0.5));
-            col = add(col, [(fbm([p.0 * 0.9, p.1 * 1.4, 20.0]) - 0.5) * 0.09; 3]);
-            // Engraver's lines along the shore, and short strokes for waves.
-            for (k, at) in [0.07, 0.15, 0.25].into_iter().enumerate() {
-                let line = 1.0 - ((-d - at).abs() / 0.011).min(1.0);
-                col = mix(col, c(0xE4EEDC), line * (0.5 - 0.14 * k as f32));
-            }
-            let (cx, cy) = ((x / 46.0).floor(), (y / 26.0).floor());
-            let r = hash(cx as i32, cy as i32, 40);
-            if r > 0.72 && d < -0.45 {
-                let (u, v) = (x - (cx + 0.5) * 46.0, y - (cy + 0.5) * 26.0);
-                let wave = (v + (u * 0.42).cos() * 2.4).abs() < 1.1 && u.abs() < 9.0 + r * 5.0;
-                if wave {
-                    col = mix(col, c(0xD6E8DC), 0.45);
+/// A river's course with its bends, which no straight line between points has.
+pub fn course(line: &[P], seed: i32, wild: f32) -> Vec<P> {
+    let on: Vec<P> = line.iter().map(|p| at(*p)).collect();
+    let p = curve(&on, 24);
+    let n = p.len();
+    let mut far = 0.0;
+    (0..n)
+        .map(|i| {
+            let (a, b) = (p[i.saturating_sub(1)], p[(i + 1).min(n - 1)]);
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+            let long = dx.hypot(dy).max(1e-3);
+            far += long / 2.0;
+            // The ends stay where they were put.
+            let hold = (i.min(n - 1 - i) as f32 / 12.0).min(1.0);
+            let of = |k: f32, z: f32| noise([far * k, seed as f32 * 7.3, z]) - 0.5;
+            let bend = (of(0.022, 3.0) * 34.0 + of(0.07, 9.0) * 17.0) * hold * wild;
+            (p[i].0 - dy / long * bend, p[i].1 + dx / long * bend)
+        })
+        .collect()
+}
+
+/// Lakes on the Jordan: the middle and the half axes, in pixels.
+const LAKES: &[(P, P)] = &[((35.6, 32.83), (6.0, 10.0)), ((35.48, 31.48), (8.0, 25.0))];
+/// How deep inside a river each pixel lies, or how far from one: positive in the
+/// water. Beyond `REACH` it is just far.
+pub struct Waters(Vec<f32>);
+const REACH: f32 = 46.0;
+impl Waters {
+    /// At a place on the sheet, in pixels.
+    pub fn depth(&self, (x, y): P) -> f32 {
+        self.0[(y.max(0.0) as usize).min(H - 1) * W + (x.max(0.0) as usize).min(W - 1)]
+    }
+    pub fn new() -> Waters {
+        let mut all = vec![-REACH; W * H];
+        let mut splat = |own: Vec<(P, P, f32, f32)>| {
+            let mut near = std::collections::HashMap::new();
+            for (a, b, wa, wb) in own {
+                let (lx, ly) = (b.0 - a.0, b.1 - a.1);
+                let long = (lx * lx + ly * ly).max(1e-6);
+                let clip = |v: f32, n: usize| (v.max(0.0) as usize).min(n);
+                for y in clip(a.1.min(b.1) - REACH, H)..clip(a.1.max(b.1) + REACH, H) {
+                    for x in clip(a.0.min(b.0) - REACH, W)..clip(a.0.max(b.0) + REACH, W) {
+                        let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+                        let t = (((px - a.0) * lx + (py - a.1) * ly) / long).clamp(0.0, 1.0);
+                        let v = wa + (wb - wa) * t - (px - a.0 - lx * t).hypot(py - a.1 - ly * t);
+                        let q: &mut f32 = near.entry(y * W + x).or_insert(-REACH);
+                        *q = q.max(v);
+                    }
                 }
             }
-            col = mix(col, c(0x2C4A50), step(0.03, 0.0, -d) * 0.5);
+            // Where two waters meet the bank between them is rounded off.
+            for (i, v) in near {
+                all[i] = swell(all[i], v, 5.0);
+            }
+        };
+        for (i, (name, wide, line)) in RIVERS.iter().enumerate() {
+            let great = name.starts_with("Nile");
+            // The branches of the delta fan out calmly, or they would tangle.
+            let p = course(line, i as i32, if great { 0.3 } else { 1.0 });
+            let n = (p.len() - 1) as f32;
+            // A river rises as a thread and opens at its mouth.
+            let half = |i: usize| {
+                let t = i as f32 / n;
+                let grow = if great { 1.0 } else { t.powf(0.6) };
+                (wide / 2.0 + 0.8) * grow * (1.0 + 0.5 * ((t - 0.8) / 0.2).max(0.0))
+            };
+            splat(p.windows(2).enumerate().map(|(i, s)| (s[0], s[1], half(i), half(i + 1))).collect());
         }
-        col = add(col, [grain * 0.05 + fibre * 0.035; 3]);
-        // Parallels and meridians every five degrees, and an aged border.
-        let near = |v: f32, px: f32| ((v / 5.0).fract() - 0.5).abs() > 0.5 - px / 5.0;
-        if near(p.0, 0.0085) || near(p.1, 0.0068) {
-            col = mix(col, c(0x6A4A2C), 0.22);
+        for (p, r) in LAKES {
+            let c = at(*p);
+            splat(vec![((c.0, c.1 - r.1 + r.0), (c.0, c.1 + r.1 - r.0), r.0, r.0)]);
         }
-        let edge = x.min(y).min(w as f32 - x).min(h as f32 - y);
-        col = mix(c(0xC9A66A), col, step(-40.0, 90.0, edge));
-        let col = col.map(|v| v.clamp(0.0, 1.0));
-        [col[0], col[1], col[2], 1.0]
-    })
+        Waters(all)
+    }
+}
+/// The larger of two, with the corner between them filled over `k`.
+fn swell(a: f32, b: f32, k: f32) -> f32 {
+    let h = (k - (a - b).abs()).max(0.0) / k;
+    a.max(b) + h * h * k * 0.25
+}
+
+/// One hill, as Assyrian carvers heaped them: a rounded scale with a rim.
+fn hill(c: &mut Canvas, (x, y): P, r: f32, tint: V) {
+    let dome = |k: f32| -> Vec<P> {
+        (0..=14)
+            .map(|i| i as f32 / 14.0 * std::f32::consts::PI)
+            .map(|a| (x - a.cos() * r * k, y - a.sin().powf(0.8) * r * 1.25 * k))
+            .collect()
+    };
+    c.fill(&dome(1.0), tint, 1.0);
+    c.line(&dome(0.62), 1.6, mix(tint, hex(INK), 0.45));
+    c.line(&dome(1.0), 2.4, hex(INK));
+}
+fn tree(c: &mut Canvas, kind: u8, (x, y): P) {
+    let ink = hex(INK);
+    match kind {
+        0 => {
+            c.line(&[(x, y), (x, y - 40.0)], 4.0, ink);
+            for (i, w) in [17.0, 15.0, 11.0, 6.0].into_iter().enumerate() {
+                let t = y - 11.0 - i as f32 * 9.5;
+                c.shape(
+                    &[(x - w, t), (x - w * 0.5, t - 7.0), (x + w * 0.5, t - 7.0), (x + w, t)],
+                    hex(0x4F7148),
+                    ink,
+                    1.6,
+                );
+            }
+        }
+        1 => {
+            c.stroke(&curve(&[(x, y), (x + 1.5, y - 14.0), (x, y - 30.0)], 6), |t| 5.5 - 2.5 * t, hex(0x7A4A28), 1.0);
+            for a in [-2.0f32, -1.25, -0.5, 0.5, 1.25, 2.0] {
+                let (dx, dy) = (a * 10.0, -13.0 + a.abs() * 8.5);
+                let leaf = curve(&[(x, y - 30.0), (x + dx * 0.55, y - 37.0 + dy * 0.45), (x + dx, y - 28.0 + dy)], 6);
+                c.stroke(&leaf, |t| 5.5 - 4.0 * t, hex(GREEN), 1.0);
+            }
+            for s in [-1.0, 1.0] {
+                c.fill(&ellipse((x + s * 4.0, y - 26.0), (2.6, 3.6), 10), hex(OCHRE), 1.0);
+            }
+        }
+        2 => {
+            c.line(&curve(&[(x, y), (x - 2.0, y - 8.0), (x + 1.0, y - 15.0)], 5), 3.6, hex(0x6A4428));
+            for (dx, dy) in [(-8.0, -17.0), (8.0, -17.0), (0.0, -24.0)] {
+                c.shape(&ellipse((x + dx, y + dy), (8.5, 7.0), 14), hex(0x7F9158), ink, 1.5);
+            }
+        }
+        _ => {
+            for a in [-1.0f32, 0.0, 1.0] {
+                let top = (x + a * 9.0, y - 24.0 + a.abs() * 4.0);
+                c.line(&curve(&[(x + a * 3.0, y), (x + a * 5.0, y - 12.0), top], 5), 2.0, hex(GREEN));
+                let fan = [top, (top.0 - 6.0, top.1 - 8.0), (top.0, top.1 - 10.5), (top.0 + 6.0, top.1 - 8.0)];
+                c.shape(&fan, hex(0x7C9A4E), ink, 1.2);
+            }
+        }
+    }
+}
+/// A round ship under sail. `s` is 1 facing right and -1 facing left.
+fn ship(c: &mut Canvas, (x, y): P, k: f32, s: f32) {
+    let ink = hex(INK);
+    let q = |u: f32, v: f32| (x + u * k * s, y + v * k);
+    let hull = curve(&[q(-34.0, -10.0), q(-27.0, 4.0), q(-10.0, 10.0), q(12.0, 10.0), q(28.0, 3.0), q(34.0, -12.0)], 6);
+    let mut body = hull.clone();
+    body.extend([q(26.0, -5.0), q(0.0, 0.0), q(-26.0, -4.0)]);
+    c.line(&[q(0.0, 0.0), q(0.0, -50.0)], 3.0 * k, ink);
+    let sail = [q(-21.0, -46.0), q(21.0, -46.0), q(18.0, -30.0), q(22.0, -12.0), q(-22.0, -12.0), q(-18.0, -30.0)];
+    c.fill(&sail, hex(CREAM), 1.0);
+    for u in [-15.0, -3.0, 9.0] {
+        c.fill(&[q(u, -46.0), q(u + 6.0, -46.0), q(u + 6.0, -12.0), q(u, -12.0)], hex(0x7A3A68), 1.0);
+    }
+    c.shape(&sail, hex(CREAM), ink, 0.1);
+    for u in [-17.0, -5.0, 7.0] {
+        c.fill(&[q(u, -45.5), q(u + 6.5, -45.5), q(u + 6.5, -12.5), q(u, -12.5)], hex(0x7A3A68), 1.0);
+    }
+    let mut ring = sail.to_vec();
+    ring.push(sail[0]);
+    c.line(&ring, 2.0 * k, ink);
+    c.shape(&body, hex(OCHRE), ink, 2.2 * k);
+    c.line(&[q(-24.0, 1.0), q(0.0, 5.0), q(25.0, 0.0)], 2.0 * k, hex(CREAM));
+    // The horse's head at the prow, and a stern that curls inboard.
+    let neck = curve(&[q(32.0, -8.0), q(37.0, -20.0), q(38.0, -29.0)], 5);
+    c.stroke(&neck, |t| (8.0 - 2.0 * t) * k, ink, 1.0);
+    c.stroke(&[q(37.0, -29.0), q(46.0, -24.0)], |t| (6.5 - 2.5 * t) * k, ink, 1.0);
+    c.line(&[q(37.0, -30.0), q(36.0, -36.0)], 2.4 * k, ink);
+    c.stroke(
+        &curve(&[q(-33.0, -8.0), q(-40.0, -20.0), q(-36.0, -31.0), q(-29.0, -28.0)], 6),
+        |t| (6.0 - 3.0 * t) * k,
+        ink,
+        1.0,
+    );
+    // Two steering oars.
+    c.line(&[q(-27.0, -8.0), q(-34.0, 14.0)], 2.4 * k, ink);
+}
+fn fish(c: &mut Canvas, (x, y): P, k: f32, s: f32, tint: V) {
+    let q = |u: f32, v: f32| (x + u * k * s, y + v * k);
+    let body =
+        curve(&[q(20.0, 0.0), q(8.0, -7.0), q(-8.0, -4.0), q(-15.0, 0.0), q(-8.0, 4.0), q(8.0, 7.0), q(20.0, 0.0)], 5);
+    c.shape(&[q(-13.0, 0.0), q(-23.0, -8.0), q(-20.0, 0.0), q(-23.0, 8.0)], tint, hex(INK), 1.6 * k);
+    c.shape(&body, tint, hex(INK), 1.8 * k);
+    c.line(&curve(&[q(9.0, -6.0), q(7.0, 0.0), q(9.0, 6.0)], 4), 1.5 * k, hex(INK));
+    c.fill(&ellipse(q(13.5, -1.5), (1.6 * k, 1.6 * k), 8), hex(INK), 1.0);
+}
+/// The winged horse of the sea that Tyre and Arwad put on their coins.
+fn hippocamp(c: &mut Canvas, (x, y): P, k: f32) {
+    let ink = hex(INK);
+    let q = |u: f32, v: f32| (x + u * k, y + v * k);
+    let spine = curve(
+        &[q(20.0, -14.0), q(8.0, -4.0), q(-10.0, 4.0), q(-30.0, 2.0), q(-44.0, -8.0), q(-40.0, -20.0), q(-32.0, -17.0)],
+        8,
+    );
+    c.stroke(&spine, |t| (19.0 * (1.0 - t).powf(0.8) + 3.5) * k, ink, 1.0);
+    c.stroke(&spine, |t| (14.0 * (1.0 - t).powf(0.8) + 1.0) * k, hex(0xD8C08C), 1.0);
+    let neck = curve(&[q(17.0, -12.0), q(24.0, -26.0), q(27.0, -36.0)], 6);
+    c.stroke(&neck, |t| (16.0 - 5.0 * t) * k, ink, 1.0);
+    c.stroke(&neck, |t| (11.5 - 4.5 * t) * k, hex(0xD8C08C), 1.0);
+    let head = [q(24.0, -42.0), q(30.0, -42.0), q(43.0, -31.0), q(40.0, -26.0), q(29.0, -31.0)];
+    c.shape(&head, hex(0xD8C08C), ink, 2.0 * k);
+    c.fill(&ellipse(q(31.0, -37.0), (1.5 * k, 1.5 * k), 8), ink, 1.0);
+    c.line(&[q(25.0, -42.0), q(25.0, -49.0)], 2.6 * k, ink);
+    for i in 0..5 {
+        let (u, v) = (22.0 - i as f32 * 2.6, -40.0 + i as f32 * 6.0);
+        c.line(&[q(u, v), q(u - 7.0, v + 1.0)], 2.6 * k, hex(OCHRE));
+    }
+    for (a, b) in [((26.0, -6.0), (38.0, -10.0)), ((22.0, -2.0), (35.0, 1.0))] {
+        c.line(&[q(18.0, -8.0), q(a.0, a.1), q(b.0, b.1)], 3.6 * k, ink);
+    }
+    for i in 0..5 {
+        let f = i as f32;
+        let feather =
+            curve(&[q(8.0, -8.0), q(-2.0 - f * 3.0, -26.0 + f * 3.0), q(-14.0 - f * 4.0, -36.0 + f * 7.0)], 5);
+        c.stroke(&feather, |t| (6.5 - 2.0 * t) * k, ink, 1.0);
+        c.stroke(&feather, |t| (3.6 - 1.0 * t) * k, hex([LAPIS, OCHRE][i % 2]), 1.0);
+    }
+    c.shape(&[q(-34.0, -17.0), q(-26.0, -28.0), q(-28.0, -16.0), q(-22.0, -9.0)], hex(LAPIS), ink, 1.8 * k);
+}
+/// The winged disc that spreads over Phoenician doorways.
+pub fn winged_sun(c: &mut Canvas, (x, y): P, k: f32) {
+    let ink = hex(INK);
+    for s in [-1.0f32, 1.0] {
+        let q = |u: f32, v: f32| (x + u * k * s, y + v * k);
+        for (row, tint) in [(2, LAPIS), (1, OCHRE), (0, GREEN)] {
+            let (long, deep) = (70.0 + row as f32 * 42.0, 13.0 + row as f32 * 9.0);
+            let wing =
+                [q(12.0, -10.0), q(long, -15.0), q(long + 7.0, -8.0), q(long * 0.75, deep * 0.55), q(14.0, deep)];
+            c.shape(&wing, hex(tint), ink, 2.0 * k);
+            let n = 6 + row * 4;
+            for i in 1..n {
+                let u = 14.0 + (long - 14.0) * i as f32 / n as f32;
+                c.line(
+                    &[q(u, -11.0 - 3.0 * i as f32 / n as f32), q(u * 0.96, deep * (1.0 - 0.75 * i as f32 / n as f32))],
+                    1.3 * k,
+                    hex(CREAM),
+                );
+            }
+        }
+        // A cobra on each side of the disc.
+        let snake = curve(&[q(9.0, 14.0), q(20.0, 24.0), q(12.0, 32.0), q(22.0, 38.0), q(28.0, 28.0)], 6);
+        c.stroke(&snake, |t| (3.0 + 4.0 * t * t) * k, ink, 1.0);
+    }
+    c.shape(&ellipse((x, y), (17.0 * k, 17.0 * k), 28), hex(OCHRE), ink, 2.6 * k);
+    c.shape(&ellipse((x, y), (10.5 * k, 10.5 * k), 24), hex(GOLD), ink, 1.4 * k);
+}
+/// A fan of petals over two curling leaves: the palmette of the ivories.
+pub fn palmette(c: &mut Canvas, (x, y): P, k: f32, up: (f32, f32), tint: V) {
+    let ink = hex(INK);
+    let q = |u: f32, v: f32| (x + (u * -up.1 + v * up.0) * k, y + (u * up.0 + v * up.1) * k);
+    for a in [-1.15f32, 1.15, -0.75, 0.75, -0.36, 0.36, 0.0] {
+        let tip = (a.sin() * 13.0, 3.0 + a.cos() * 13.0);
+        let side = (a.cos() * 2.6, -a.sin() * 2.6);
+        let mid = (tip.0 * 0.72, 3.0 + (tip.1 - 3.0) * 0.72);
+        let petal =
+            [q(0.0, 2.0), q(mid.0 + side.0, mid.1 + side.1), q(tip.0, tip.1), q(mid.0 - side.0, mid.1 - side.1)];
+        c.shape(&petal, tint, ink, 1.2 * k);
+    }
+    for s in [-1.0, 1.0] {
+        let curl = [q(0.0, 0.0), q(s * 6.0, -1.0), q(s * 10.0, 2.5), q(s * 8.5, 6.0), q(s * 6.0, 4.0)];
+        c.line(&curve(&curl, 5), 2.0 * k, ink);
+    }
+}
+fn border(c: &mut Canvas) {
+    let (w, h, e) = (W as f32, H as f32, EDGE);
+    for (a, b) in [((0.0, 0.0), (w, e)), ((0.0, h - e), (w, h)), ((0.0, 0.0), (e, h)), ((w - e, 0.0), (w, h))] {
+        c.fill(&[(a.0, a.1), (b.0, a.1), (b.0, b.1), (a.0, b.1)], hex(0xDDBF86), 1.0);
+    }
+    let ring = |m: f32| [(m, m), (w - m, m), (w - m, h - m), (m, h - m), (m, m)];
+    c.line(&ring(4.0), 5.0, hex(OCHRE));
+    c.line(&ring(e), 5.0, hex(INK));
+    c.line(&ring(e - 5.5), 2.4, hex(LAPIS));
+    // Buds and palmettes by turns, joined by arcs, all growing inwards.
+    let mut side = |from: P, to: P, up: P| {
+        let long = (to.0 - from.0).abs() + (to.1 - from.1).abs();
+        let n = (long / 36.0).round() as i32;
+        let step = ((to.0 - from.0) / n as f32, (to.1 - from.1) / n as f32);
+        for i in 0..n {
+            let p = (from.0 + step.0 * (i as f32 + 0.5), from.1 + step.1 * (i as f32 + 0.5));
+            if i + 1 < n {
+                let arc: Vec<P> = (0..=8)
+                    .map(|j| j as f32 / 8.0)
+                    .map(|t| {
+                        let lift = (t * std::f32::consts::PI).sin() * 3.0 - 1.0;
+                        (p.0 + step.0 * t - up.0 * lift, p.1 + step.1 * t - up.1 * lift)
+                    })
+                    .collect();
+                c.line(&arc, 1.8, hex(INK));
+            }
+            if i % 2 == 0 {
+                palmette(c, p, 1.08, up, hex([GREEN, LAPIS][(i / 2 % 2) as usize]));
+            } else {
+                let q = |u: f32, v: f32| (p.0 - u * up.1 + v * up.0, p.1 + u * up.0 + v * up.1);
+                c.shape(
+                    &[q(-2.0, 0.0), q(-5.5, 9.0), q(0.0, 17.0), q(5.5, 9.0), q(2.0, 0.0)],
+                    hex(OCHRE),
+                    hex(INK),
+                    1.4,
+                );
+            }
+        }
+    };
+    let m = 9.0;
+    side((e, m), (w - e, m), (0.0, 1.0));
+    side((e, h - m), (w - e, h - m), (0.0, -1.0));
+    side((m, e), (m, h - e), (1.0, 0.0));
+    side((w - m, e), (w - m, h - e), (-1.0, 0.0));
+    for x in [e / 2.0, w - e / 2.0] {
+        for y in [e / 2.0, h - e / 2.0] {
+            c.shape(&ellipse((x, y), (11.0, 11.0), 20), hex(GOLD), hex(INK), 2.0);
+            for a in 0..8 {
+                let t = a as f32 * std::f32::consts::FRAC_PI_4;
+                c.line(
+                    &[(x + t.cos() * 3.5, y + t.sin() * 3.5), (x + t.cos() * 9.0, y + t.sin() * 9.0)],
+                    2.0,
+                    hex(OCHRE),
+                );
+            }
+        }
+    }
+}
+
+pub fn draw() -> Picture {
+    // Rounded, as a brush would take them.
+    let land: Vec<Vec<P>> = LAND
+        .iter()
+        .map(|l| {
+            let ring: Vec<P> = l.iter().chain(&l[..1]).copied().collect();
+            curve(&ring, 4)
+        })
+        .collect();
+    let step = |a: f32, b: f32, x: f32| ((x - a) / (b - a)).clamp(0.0, 1.0);
+    let waters = Waters::new();
+    let mut c = Canvas::new(W, H, |x, y| {
+        let p = (LON.0 + x / W as f32 * (LON.1 - LON.0), LAT.1 - y / H as f32 * (LAT.1 - LAT.0));
+        // The sheet: strips laid across strips, worn and stained.
+        let strips = noise([x * 0.9, y * 0.012, 5.0]) + noise([x * 0.012, y * 0.9, 6.0]) - 1.0;
+        let sheets = ((x / 250.0).fract() < 0.008) as i32 as f32;
+        let stain = fbm([x * 0.004, y * 0.004, 7.0]) - 0.5;
+        let mut paper = add(hex(PAPYRUS), [strips * 0.085 + stain * 0.17 - sheets * 0.06; 3]);
+        paper = mix(paper, hex(0xB98B4E), step(0.62, 0.8, fbm([x * 0.006, y * 0.006, 19.0])) * 0.3);
+        // The brush rounds a coast and trembles a little.
+        let tremble = (fbm([p.0 * 4.0, p.1 * 4.0, 1.0]) - 0.5) * 0.13;
+        let shore = inland(&land, p) + tremble + (noise([p.0 * 9.0, p.1 * 9.0, 2.0]) - 0.5) * 0.07;
+        // Rivers are cut out of the land, so that bank and coast are one line.
+        let river = waters.depth((x, y)) * (LAT.1 - LAT.0) / H as f32;
+        let d = -swell(-shore, river, 0.09);
+        let uneven = fbm([x * 0.012, y * 0.02, 3.0]);
+        let mut col = paper;
+        if d > 0.0 {
+            // A thin wash of green where rain falls, and bare sheet in the desert.
+            let desert = step(33.6, 31.4, p.1 + (fbm([p.0, p.1, 3.0]) - 0.5) * 2.0);
+            let wash = mix(hex(0xB9BC78), hex(0xE3BE7C), desert);
+            col = mix(col, wash, 0.30 + 0.5 * uneven);
+            // The delta, black with silt and green with crops.
+            let delta = step(1.05, 0.55, (p.0 - 31.2).abs() * (1.1 + (31.5 - p.1).max(0.0) * 0.55))
+                * step(30.1, 30.5, p.1)
+                * step(32.0, 31.8, p.1);
+            col = mix(col, hex(0x8FA35A), delta * 0.65);
+            // Fields along the banks.
+            col = mix(col, hex(0x8FA35A), step(-0.36, -0.04, river) * 0.5);
+            col = mix(col, hex(0xC98F52), step(0.16, 0.0, shore) * 0.45);
+        } else {
+            col = mix(col, hex(BLUE), 0.62 + 0.45 * uneven);
+            col = mix(col, hex(LAPIS), step(0.2, 2.2, -d) * 0.24);
+            // Rows of zigzags stand for water, as they do in Egyptian writing.
+            let row = (y / 17.0).floor();
+            let shift = hash(row as i32, 0, 60) * 24.0;
+            let tooth = (((x + shift) / 24.0).fract() - 0.5).abs() * 4.0 - 1.0;
+            let off = (y - (row + 0.5) * 17.0 - tooth * 3.6).abs();
+            let here = hash(((x + shift) / 24.0 / 9.0).floor() as i32, row as i32, 61);
+            let ink = (1.7 - off).clamp(0.0, 1.0) * step(0.12, 0.3, -d) * if here > 0.12 { 0.38 } else { 0.0 };
+            col = mix(col, hex(0x23506A), ink);
+            // A pale line along the shore, as a painter leaves between two washes.
+            let open = step(0.0, 0.05, -shore);
+            col = mix(col, hex(CREAM), step(0.075, 0.045, -d) * 0.75 * open);
+            col = mix(col, hex(0x7DB4BE), (1.0 - open) * 0.45);
+        }
+        // The coast itself, in black ink that thins and thickens.
+        let nib = 0.008 + 0.016 * noise([x * 0.03, y * 0.03, 8.0]);
+        // On a river the ink keeps to the bank, or it would fill the narrow ones.
+        let bank = step(0.0, 0.05, shore);
+        let line = d.abs().max(-d * bank * 9.0);
+        let nib = nib * (1.0 - 0.3 * bank);
+        mix(col, hex(INK), step(nib + 0.012, nib, line) * 0.9)
+    });
+
+    let tints = [0xB9764C, 0xC99261, 0xA88A5C, 0xBB6B52];
+    for (n, (ridge, rows, size)) in RANGES.iter().enumerate() {
+        let line = curve(&ridge.iter().map(|p| at(*p)).collect::<Vec<_>>(), 12);
+        // Even steps along the ridge, then from the back to the front.
+        let mut hills: Vec<P> = vec![];
+        let mut next = 0.0;
+        for s in line.windows(2) {
+            next -= (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1);
+            if next <= 0.0 {
+                next += size * 1.25;
+                for r in 0..*rows {
+                    let odd = if r % 2 == 1 { size * 0.62 } else { 0.0 };
+                    hills.push((s[0].0 + odd, s[0].1 + (r as f32 - (*rows - 1) as f32 / 2.0) * size * 0.85));
+                }
+            }
+        }
+        hills.sort_by(|a, b| a.1.total_cmp(&b.1).then(a.0.total_cmp(&b.0)));
+        for (i, p) in hills.into_iter().enumerate() {
+            let r = size * (0.9 + 0.25 * hash(n as i32, i as i32, 5));
+            hill(&mut c, (p.0, p.1 + size * 0.5), r, hex(tints[(hash(i as i32, n as i32, 6) * 3.99) as usize]));
+        }
+    }
+    let mut trees = TREES.to_vec();
+    trees.sort_by(|a, b| b.2.total_cmp(&a.2));
+    for (kind, x, y) in trees {
+        tree(&mut c, kind, at((x, y)));
+    }
+
+    ship(&mut c, at((18.6, 35.6)), 1.15, -1.0);
+    ship(&mut c, at((30.0, 33.9)), 1.0, -1.0);
+    ship(&mut c, at((12.0, 39.9)), 0.9, 1.0);
+    hippocamp(&mut c, at((17.4, 33.1)), 1.35);
+    for (x, y, k, s, tint) in [
+        (28.4, 32.2, 1.2, 1.0, OCHRE),
+        (27.0, 32.7, 1.0, 1.0, GOLD),
+        (26.7, 33.9, 0.9, -1.0, 0xC7B07A),
+        (13.0, 34.6, 1.0, 1.0, OCHRE),
+        (11.0, 38.6, 1.1, -1.0, GOLD),
+        (18.6, 38.4, 1.1, 1.0, 0xC7B07A),
+        (20.4, 34.3, 0.9, -1.0, OCHRE),
+        (25.2, 38.75, 0.7, 1.0, GOLD),
+        (31.6, 35.8, 0.8, 1.0, OCHRE),
+    ] {
+        fish(&mut c, at((x, y)), k, s, hex(tint));
+    }
+    winged_sun(&mut c, at((24.6, 30.68)), 0.85);
+
+    border(&mut c);
+    // Years of hands: darker towards the edges, and lighter where it was folded.
+    let mut out = c.picture();
+    for (i, q) in out.px.iter_mut().enumerate() {
+        let (x, y) = ((i % W) as f32, (i / W) as f32);
+        let edge = x.min(y).min(W as f32 - x).min(H as f32 - y);
+        let fold = [500.0, 1000.0, 1500.0].iter().map(|f| (x - f).abs()).fold(99.0, f32::min);
+        let worn = noise([x * 0.05, y * 0.05, 90.0]) * noise([x * 0.4, y * 0.4, 91.0]);
+        let light = (1.0 - fold / 3.0).max(0.0) * worn * 0.35 - (1.0 - edge / 120.0).max(0.0) * 0.10;
+        for v in &mut q[..3] {
+            *v = (*v + light).clamp(0.0, 1.0);
+        }
+    }
+    out
+}
+
+/// The chart at another width, for the routes page.
+pub fn reduced(p: &Picture, w: usize, h: usize) -> Picture {
+    let (kx, ky) = (p.w as f32 / w as f32, p.h as f32 / h as f32);
+    let mut o = Picture::new(w, h, 0, 0, |x, y| {
+        let mut c = [0.0; 3];
+        for k in 0..9 {
+            let sx = ((x as f32 + ((k % 3) as f32 + 0.5) / 3.0) * kx) as usize;
+            let sy = ((y as f32 + ((k / 3) as f32 + 0.5) / 3.0) * ky) as usize;
+            let q = p.px[sy.min(p.h - 1) * p.w + sx.min(p.w - 1)];
+            c = add(c, [q[0], q[1], q[2]]);
+        }
+        [c[0] / 9.0, c[1] / 9.0, c[2] / 9.0, 1.0]
+    });
+    o.sharpen(0.2);
+    o
 }

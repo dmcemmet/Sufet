@@ -18,19 +18,19 @@ pub const TERRA: V = rgb(0xBC6239);
 pub const GOLD: V = rgb(0xE8B93F);
 pub const LEAF: V = rgb(0x5C7A2E);
 pub const DARKLEAF: V = rgb(0x35562B);
-const HOLE: V = rgb(0x2C1E16);
+pub(crate) const HOLE: V = rgb(0x2C1E16);
 
 /// A deterministic scatter value.
-fn r(i: usize, k: usize) -> f32 {
+pub(crate) fn r(i: usize, k: usize) -> f32 {
     hash(i as i32 * 7 + 1, k as i32 * 13 + 5, 91)
 }
 
-fn ground(s: &mut Scene, n: f32, c: V) {
+pub(crate) fn ground(s: &mut Scene, n: f32, c: V) {
     s.push(Prim::Ground(n), Dirt(c));
 }
 
 /// A flat-roofed block with a parapet, beams and a mud roof.
-fn block(s: &mut Scene, a: [f32; 2], b: [f32; 2], z0: f32, z1: f32, wall: Mat) {
+pub(crate) fn block(s: &mut Scene, a: [f32; 2], b: [f32; 2], z0: f32, z1: f32, wall: Mat) {
     let t = 0.055;
     s.bx([a[0], a[1], z0], [b[0], b[1], z1], wall);
     let p = z1 + 0.075;
@@ -52,24 +52,24 @@ fn block(s: &mut Scene, a: [f32; 2], b: [f32; 2], z0: f32, z1: f32, wall: Mat) {
     }
 }
 /// Openings on the lower-left face (y = `y`) and the lower-right face (x = `x`).
-fn door_l(s: &mut Scene, x: f32, y: f32, z: f32, w: f32, h: f32, leaf: V) {
+pub(crate) fn door_l(s: &mut Scene, x: f32, y: f32, z: f32, w: f32, h: f32, leaf: V) {
     s.bx([x - 0.03, y - 0.03, z], [x + w + 0.03, y + 0.022, z + h + 0.035], Wood(CEDAR, 0));
     s.bx([x, y - 0.02, z], [x + w, y + 0.026, z + h], Wood(leaf, 0));
 }
-fn door_r(s: &mut Scene, x: f32, y: f32, z: f32, w: f32, h: f32, leaf: V) {
+pub(crate) fn door_r(s: &mut Scene, x: f32, y: f32, z: f32, w: f32, h: f32, leaf: V) {
     s.bx([x - 0.03, y - 0.03, z], [x + 0.022, y + w + 0.03, z + h + 0.035], Wood(CEDAR, 1));
     s.bx([x - 0.02, y, z], [x + 0.026, y + w, z + h], Wood(leaf, 1));
 }
-fn win_l(s: &mut Scene, x: f32, y: f32, z: f32) {
+pub(crate) fn win_l(s: &mut Scene, x: f32, y: f32, z: f32) {
     s.bx([x - 0.018, y - 0.03, z - 0.018], [x + 0.108, y + 0.014, z + 0.138], Wood(CEDAR, 0));
     s.bx([x, y - 0.03, z], [x + 0.09, y + 0.018, z + 0.12], Flat(HOLE));
 }
-fn win_r(s: &mut Scene, x: f32, y: f32, z: f32) {
+pub(crate) fn win_r(s: &mut Scene, x: f32, y: f32, z: f32) {
     s.bx([x - 0.03, y - 0.018, z - 0.018], [x + 0.014, y + 0.108, z + 0.138], Wood(CEDAR, 1));
     s.bx([x - 0.03, y, z], [x + 0.018, y + 0.09, z + 0.12], Flat(HOLE));
 }
 /// A cloth shade on posts, sloping towards +y.
-fn shade(s: &mut Scene, a: [f32; 2], b: [f32; 2], z: f32, drop: f32, c1: V, c2: V) {
+pub(crate) fn shade(s: &mut Scene, a: [f32; 2], b: [f32; 2], z: f32, drop: f32, c1: V, c2: V) {
     const N: usize = 5;
     let y = |i: usize| a[1] + (b[1] - a[1]) * i as f32 / N as f32;
     let h = |i: usize| {
@@ -99,21 +99,21 @@ pub fn amphora(s: &mut Scene, x: f32, y: f32, z: f32, k: f32, c: V) {
         s.cap([-0.028, 0.0, 0.215], [-0.062, 0.0, 0.15], 0.009, Clay(mul(c, 0.85)));
     });
 }
-fn basket(s: &mut Scene, x: f32, y: f32, z: f32, fill: V) {
+pub(crate) fn basket(s: &mut Scene, x: f32, y: f32, z: f32, fill: V) {
     s.cone(x, y, z, z + 0.1, 0.055, 0.075, Reed(STRAW, 2));
     for i in 0..5 {
         let a = i as f32 * 1.26;
         s.ell([x + 0.035 * a.cos(), y + 0.035 * a.sin(), z + 0.105], [0.03; 3], Clay(fill));
     }
 }
-fn crate_(s: &mut Scene, x: f32, y: f32, z: f32, k: f32) {
+pub(crate) fn crate_(s: &mut Scene, x: f32, y: f32, z: f32, k: f32) {
     s.bx([x, y, z], [x + k, y + k, z + k * 0.8], Wood(rgb(0xA97A48), 2));
 }
-fn sack(s: &mut Scene, x: f32, y: f32, z: f32, c: V) {
+pub(crate) fn sack(s: &mut Scene, x: f32, y: f32, z: f32, c: V) {
     s.ell([x, y, z + 0.06], [0.065, 0.055, 0.07], Clay(c));
     s.cone(x, y, z + 0.115, z + 0.15, 0.018, 0.03, Clay(c));
 }
-fn ladder(s: &mut Scene, x: f32, y: f32, h: f32) {
+pub(crate) fn ladder(s: &mut Scene, x: f32, y: f32, h: f32) {
     for dx in [0.0, 0.1] {
         s.cap([x + dx, y + 0.13, 0.0], [x + dx, y + 0.03, h + 0.12], 0.012, Wood(CEDAR, 2));
     }
@@ -169,7 +169,7 @@ pub fn palm(s: &mut Scene, x: f32, y: f32, h: f32, k: usize) {
         }
     }
 }
-fn bush(s: &mut Scene, x: f32, y: f32, k: f32, c: V, i: usize) {
+pub(crate) fn bush(s: &mut Scene, x: f32, y: f32, k: f32, c: V, i: usize) {
     for j in 0..6 {
         let a = r(i, j) * 2.0 * PI;
         let d = r(i, j + 8) * 0.09 * k;
@@ -180,7 +180,7 @@ fn bush(s: &mut Scene, x: f32, y: f32, k: f32, c: V, i: usize) {
         );
     }
 }
-fn flowers(s: &mut Scene, x: f32, y: f32, c: V, i: usize) {
+pub(crate) fn flowers(s: &mut Scene, x: f32, y: f32, c: V, i: usize) {
     bush(s, x, y, 0.8, LEAF, i);
     for j in 0..9 {
         let a = r(i, j + 20) * 2.0 * PI;
@@ -221,11 +221,15 @@ pub fn cedar(s: &mut Scene, x: f32, y: f32, k: f32, i: usize) {
 }
 /// A crag: faceted boulders leaning together.
 pub fn rock(s: &mut Scene, i: usize) {
+    let c = rgb(0xA8977E);
+    crag(s, i, c, c);
+}
+/// The same with some facets of another colour.
+pub fn crag(s: &mut Scene, i: usize, shade: V, vein: V) {
     for j in 0..5 {
         let (x, y) = (0.24 + 0.52 * r(i, j), 0.24 + 0.52 * r(i, j + 10));
         let k = 0.24 + 0.16 * r(i, j + 20);
         let tall = k * if j < 2 { 1.7 } else { 0.9 } * (0.7 + 0.5 * r(i, j + 30));
-        let shade = rgb(0xA8977E);
         const N: usize = 7;
         let ring = |z: f32, wide: f32, salt: usize| -> [V; N] {
             std::array::from_fn(|n| {
@@ -237,13 +241,14 @@ pub fn rock(s: &mut Scene, i: usize) {
         let (low, mid, top) = (ring(0.0, 1.05, 50), ring(tall * 0.62, 0.86, 70), ring(tall, 0.42, 90));
         for n in 0..N {
             let m = (n + 1) % N;
-            s.quad(low[n], low[m], mid[m], mid[n], Rock(shade));
-            s.quad(mid[n], mid[m], top[m], top[n], Rock(shade));
+            let of = |k: usize| Rock(if (n + j + k).is_multiple_of(3) { vein } else { shade });
+            s.quad(low[n], low[m], mid[m], mid[n], of(0));
+            s.quad(mid[n], mid[m], top[m], top[n], of(1));
             s.push(Prim::Tri(top[n], top[m], [x, y, tall * 1.04]), Rock(shade));
         }
     }
 }
-fn fence(s: &mut Scene, a: [f32; 2], b: [f32; 2]) {
+pub(crate) fn fence(s: &mut Scene, a: [f32; 2], b: [f32; 2]) {
     let n = (((b[0] - a[0]).abs() + (b[1] - a[1]).abs()) / 0.16) as usize;
     for i in 0..=n {
         let t = i as f32 / n as f32;
@@ -254,7 +259,7 @@ fn fence(s: &mut Scene, a: [f32; 2], b: [f32; 2]) {
         s.cap([a[0], a[1], z], [b[0], b[1], z], 0.01, Wood(CEDAR, 2));
     }
 }
-fn goat(s: &mut Scene, x: f32, y: f32, a: f32, c: V) {
+pub(crate) fn goat(s: &mut Scene, x: f32, y: f32, a: f32, c: V) {
     s.at(a, [x, y, 0.0], 1.0, |s| {
         s.ell([0.0, 0.0, 0.13], [0.1, 0.048, 0.055], Clay(c));
         s.cap([0.08, 0.0, 0.16], [0.13, 0.0, 0.21], 0.026, Clay(c));
@@ -270,6 +275,9 @@ fn goat(s: &mut Scene, x: f32, y: f32, a: f32, c: V) {
 
 /// House tiers 1 to 7 on a 2x2 plot, in two arrangements. 0 is the empty plot.
 pub fn house(s: &mut Scene, tier: usize, v: usize) {
+    if tier > 7 {
+        return crate::realm::mansion_of(s, tier, v);
+    }
     s.seed = (tier * 2 + v) as f32;
     let wild = 0x5EED + v;
     match tier {
@@ -1168,11 +1176,11 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
                 );
             }
         }
-        _ => panic!("no model for '{id}'"),
+        _ => crate::realm::building(s, id, stage),
     }
 }
 
-fn column(s: &mut Scene, x: f32, y: f32, z0: f32, z1: f32, rad: f32) {
+pub(crate) fn column(s: &mut Scene, x: f32, y: f32, z0: f32, z1: f32, rad: f32) {
     s.cyl(x, y, z0, z0 + 0.04, rad * 1.5, Ashlar(WHITE, 0.4));
     s.cone(x, y, z0 + 0.04, z1 - 0.1, rad, rad * 0.88, Plaster(WHITE));
     // Paired volutes, the Levantine capital that Greece borrowed.
@@ -1187,7 +1195,7 @@ fn column(s: &mut Scene, x: f32, y: f32, z0: f32, z1: f32, rad: f32) {
     }
 }
 /// A timber platform on piles, level with the shore.
-fn pier(s: &mut Scene, n: f32) {
+pub(crate) fn pier(s: &mut Scene, n: f32) {
     s.bx([0.03, 0.03, 0.06], [n - 0.03, n - 0.03, 0.12], Wood(rgb(0xB19468), 0));
     s.bx([0.03, n - 0.05, 0.0], [n - 0.03, n - 0.02, 0.12], Wood(CEDAR, 2));
     s.bx([n - 0.05, 0.03, 0.0], [n - 0.02, n - 0.03, 0.12], Wood(CEDAR, 2));

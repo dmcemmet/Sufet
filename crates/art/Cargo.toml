@@ -8,3 +8,6 @@ workspace = true
 [dependencies]
 rayon.workspace = true
 image.workspace = true
+[dev-dependencies]
+data.workspace = true
+sim.workspace = true

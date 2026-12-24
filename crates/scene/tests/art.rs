@@ -15,6 +15,12 @@ fn every_building_good_and_walker_has_its_pictures() {
         for b in &defs.buildings {
             if b.id != "house" {
                 need(format!("{}/0", b.id));
+                need(format!("shadow/{}/0", b.id));
+            }
+            if let sim::Kind::Monument { stages, .. } = &b.kind {
+                for i in 0..=stages.len() {
+                    need(format!("{}/{i}", b.id));
+                }
             }
             if z > 0 {
                 need(format!("icon/{}", b.id));
@@ -22,9 +28,38 @@ fn every_building_good_and_walker_has_its_pictures() {
         }
         for t in 0..=defs.tiers.len() {
             need(format!("house/{t}/0"));
+            need(format!("house/{t}/1"));
+        }
+        for i in 0..3 {
+            for ore in ["copper", "ironore", "silverore"] {
+                need(format!("ore/{ore}/{i}"));
+            }
+            need(format!("palms/{i}"));
+        }
+        for d in 0..8 {
+            for g in sim::Good::ALL {
+                need(format!("cart/{}/{d}/0", format!("{g:?}").to_lowercase()));
+            }
+            for hull in ["boat", "ship", "own"] {
+                need(format!("{hull}/sail/{d}"));
+                need(format!("{hull}/moored/{d}"));
+            }
+            let people = "settler emigrant water_carrier priest healer musician watchman mason tax_clerk seller buyer \
+                          cart thief scribe athlete host woodcutter spearman archer raider";
+            for k in people.split_whitespace() {
+                for step in 0..4 {
+                    need(format!("walker/{k}/{d}/{step}"));
+                }
+            }
         }
         if z > 0 {
             need("chart".into());
+            need("map".into());
+            for o in "sun palmette_l palmette_r frieze capital shaft base lintel dot town city_shut city_open city_done city_home"
+                .split_whitespace()
+            {
+                need(format!("ornament/{o}"));
+            }
             for s in [
                 "pause",
                 "play",
@@ -52,6 +87,13 @@ fn every_building_good_and_walker_has_its_pictures() {
                 "mood_good",
                 "mood_fair",
                 "mood_bad",
+                "map",
+                "pillar",
+                "shield",
+                "great",
+                "star",
+                "serpent",
+                "storm",
             ] {
                 need(format!("sign/{s}"));
             }
