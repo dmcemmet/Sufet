@@ -107,7 +107,7 @@
      ],
      lessons: [
         (text: "Start with streets, homes, water and food, as always.", metric: "people", want: 200),
-        (text: "The temple needs stone and timber. Build a quarry beside bare rock and a woodcutters' camp by the trees, with a storehouse for both.", metric: "count.quarry", want: 1),
+        (text: "The temple needs stone and timber. Cut a quarry into bare rock and build a woodcutters' camp by the trees, with a storehouse for both.", metric: "count.quarry", want: 1),
         (text: "Open the route to Tarshish on the world page, buy silver ore, and build the mint.", metric: "count.mint", want: 1),
         (text: "Lay the foundations of the great temple. You will find it among the great works.", metric: "count.great_temple_eshmun", want: 1),
      ],

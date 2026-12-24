@@ -146,7 +146,8 @@ fn main() {
         }
     }
     for (y, g) in [(1, Good::Copper), (8, Good::IronOre), (15, Good::SilverOre)] {
-        for (dx, dy) in [(3, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 3), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0)] {
+        // The mine is cut into the corner of its outcrop, beside the street.
+        for (dx, dy) in (0..16).map(|i| (i % 4, i / 4)).filter(|t| !matches!(t, (0 | 1, 1))) {
             let i = w.map.i(pos(x0 + 37 + dx, y0 + y + dy));
             w.map.terrain[i] = Terrain::Rock;
             w.map.ore[i] = Some(g);
@@ -156,7 +157,7 @@ fn main() {
         let i = w.map.i(pos(x0 + dx, y0 + dy));
         w.map.tree[i] = true;
     }
-    for (dx, dy) in [(35, 18), (34, 18), (33, 18)] {
+    for (dx, dy) in [(35, 18), (34, 18), (33, 18), (34, 19), (35, 19)] {
         let i = w.map.i(pos(x0 + dx, y0 + dy));
         w.map.terrain[i] = Terrain::Rock;
     }

@@ -93,12 +93,12 @@ pub fn free(plan: Plan) -> String {
     draw(id, plan.size.clamp(48, 160), plan.seed.wrapping_mul(97).wrapping_add(1000))
 }
 
-/// Put a vein of each ore into rock that a mine can stand beside. Where the land
-/// has no such rock left, a small outcrop is added.
-fn add_ores(g: &mut [Vec<char>], ores: &str, seed: u32) {
+fn dry(c: char) -> bool {
+    !matches!(c, '~' | '-' | '^' | 'c' | 'i' | 's')
+}
+/// The ground that settlers reach.
+fn reached(g: &[Vec<char>]) -> Vec<Vec<bool>> {
     let n = g.len();
-    let dry = |c: char| !matches!(c, '~' | '-' | '^' | 'c' | 'i' | 's');
-    // The ground that settlers reach.
     let mut seen = vec![vec![false; n]; n];
     let mut next: Vec<(usize, usize)> = (0..n * n).map(|i| (i % n, i / n)).filter(|(x, y)| g[*y][*x] == 'E').collect();
     while let Some((x, y)) = next.pop() {
@@ -107,6 +107,38 @@ fn add_ores(g: &mut [Vec<char>], ores: &str, seed: u32) {
             next.extend(near.into_iter().filter(|(a, b)| *a < n && *b < n && dry(g[*b][*a])));
         }
     }
+    seen
+}
+
+/// Kings are buried in rock. Where no crag beside open ground is large enough
+/// for a tomb, one is raised.
+fn add_crag(g: &mut [Vec<char>], seed: u32) {
+    let n = g.len();
+    let seen = reached(g);
+    let spots = || (3..n - 7).flat_map(|y| (3..n - 7).map(move |x| (x, y)));
+    let open = |x: usize, y: usize| seen[y][x] && !matches!(g[y][x], '=' | 'E');
+    let tomb = |x: usize, y: usize| {
+        let rock = |i: usize| !dry(g[y + i / 4][x + i % 4]) && !matches!(g[y + i / 4][x + i % 4], '~' | '-');
+        (0..16).all(|i| rock(i) || open(x + i % 4, y + i / 4))
+            && (4..=8).contains(&(0..16).filter(|i| !rock(*i)).count())
+    };
+    if spots().any(|(x, y)| tomb(x, y)) {
+        return;
+    }
+    let room = |x: usize, y: usize| (0..42).all(|i| open(x - 1 + i % 6, y - 1 + i / 6));
+    let dice = |x: usize, y: usize| (hash(x as i32, y as i32, seed + 300) * 1000.0) as usize;
+    if let Some((x, y)) = spots().filter(|(x, y)| room(*x, *y)).max_by_key(|(x, y)| dice(*x, *y)) {
+        for i in 0..12 {
+            g[y + i / 4][x + i % 4] = '^';
+        }
+    }
+}
+
+/// Put a vein of each ore into rock that a mine can be cut into from open ground. Where the land
+/// has no such rock left, a small outcrop is added.
+fn add_ores(g: &mut [Vec<char>], ores: &str, seed: u32) {
+    let n = g.len();
+    let seen = reached(g);
     let mut veins: Vec<(usize, usize)> = vec![];
     for (k, ore) in ores.chars().enumerate() {
         let free = |x: usize, y: usize| seen[y][x] && dry(g[y][x]) && !matches!(g[y][x], '=' | 'E');
@@ -116,7 +148,13 @@ fn add_ores(g: &mut [Vec<char>], ores: &str, seed: u32) {
         let spots = (3..n - 5).flat_map(|y| (3..n - 5).map(move |x| (x, y))).filter(|(x, y)| apart(*x, *y) > 7);
         let rock = |x: usize, y: usize| {
             let beside = [(x + 1, y), (x - 2, y), (x, y + 1), (x, y - 2)];
-            g[y][x] == '^' && beside.iter().any(|(a, b)| square(*a, *b, 2))
+            // Two tiles of rock, and nothing but rock and open ground.
+            let cut = |a: usize, b: usize| {
+                let c: Vec<_> = (0..4).map(|i| (a + i % 2, b + i / 2)).collect();
+                c.iter().all(|(a, b)| g[*b][*a] == '^' || free(*a, *b))
+                    && c.iter().filter(|(a, b)| g[*b][*a] == '^').count() >= 2
+            };
+            g[y][x] == '^' && beside.iter().any(|(a, b)| square(*a, *b, 2)) && (0..4).any(|i| cut(x - i % 2, y - i / 2))
         };
         let vein = spots.clone().filter(|(x, y)| rock(*x, *y)).max_by_key(|(x, y)| dice(*x, *y)).or_else(|| {
             // An outcrop of its own, with room all round it.
@@ -317,6 +355,7 @@ fn draw(id: &str, n: usize, seed: u32) -> String {
         _ => "cis",
     };
     add_ores(&mut g, ores, seed);
+    add_crag(&mut g, seed);
     g[n - 1][2] = 'S';
     // Fishing grounds: shallow water a little way out.
     let mut found: Vec<(usize, usize)> = vec![];

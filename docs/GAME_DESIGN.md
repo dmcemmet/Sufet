@@ -349,7 +349,7 @@ Imported wheat is a fifth food type and the main one for island cities.
 | Wool | Sheepfold | 24 | 8 |
 | Murex | Murex landing, by a bed | 12 | 10 |
 | Cedar | Cedar camp, by forest | 12 | 12 |
-| Stone | Quarry, by rock | 16 | 14 |
+| Stone | Quarry, cut into rock | 16 | 14 |
 | Copper | Copper mine, by ore | 12 | 14 |
 | Silver | Silver mine, by ore | 8 | 16 |
 | Tin, ivory | Import only | – | – |

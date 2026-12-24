@@ -247,6 +247,9 @@ impl View<'_> {
             if m.tree[i] && !ghosted.contains(&p) {
                 put(Thing::Tree(p));
             } else if m.terrain[i] == Terrain::Rock {
+                if m.building[i].is_some() || ghosted.contains(&p) {
+                    continue;
+                }
                 put(Thing::Rock(p));
             } else if m.rubble[i] {
                 put(Thing::Rubble(p));
@@ -356,6 +359,11 @@ impl View<'_> {
         let m = &self.world.map;
         let t = &a.tiles[self.cam.zoom];
         let half = self.cam.tile_width() / 4;
+        // A quarry shows the rock that it is cut into, over all of its ground.
+        let mut cut = vec![false; m.terrain.len()];
+        for (_, b) in self.world.buildings.iter().filter(|(_, b)| self.defs.b(b.def).site.in_rock()) {
+            footprint(b.at, b.size).for_each(|p| cut[m.i(p)] = true);
+        }
         let terrain = |x: i16, y: i16| m.i(pos(x.clamp(0, m.w - 1), y.clamp(0, m.h - 1)));
         let frame = (self.time * 5.0) as usize % 8;
         // Grass is greenest at the end of the rains and palest before them.
@@ -370,7 +378,7 @@ impl View<'_> {
                 }
                 let at = [terrain(x - 1, y - 1), terrain(x, y - 1), terrain(x, y), terrain(x - 1, y)];
                 let bits = |f: &dyn Fn(usize) -> bool| (0..4).filter(|i| f(at[*i])).fold(0, |b, i| b | 1 << i);
-                let k = |i: usize| m.terrain[i];
+                let k = |i: usize| if cut[i] { Terrain::Rock } else { m.terrain[i] };
                 let layers = [
                     (0, bits(&|i| !k(i).is_water())),
                     (1, bits(&|i| matches!(k(i), Terrain::Grass | Terrain::Fertile | Terrain::Rock))),

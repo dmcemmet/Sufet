@@ -208,7 +208,7 @@ impl Steward {
             return false;
         }
         // Every city has its own order.
-        let first = self.site.x as usize % GREAT_WORKS.len();
+        let first = s.seed as usize % GREAT_WORKS.len();
         for kind in GREAT_WORKS.iter().cycle().skip(first).take(GREAT_WORKS.len()) {
             if self.count(s, kind) == 0 {
                 let cost = s.defs.buildings[s.defs.find(kind).unwrap()].cost;

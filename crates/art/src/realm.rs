@@ -93,43 +93,93 @@ fn spears(s: &mut Scene, x: f32, y: f32, n: usize) {
         s.cone(x + 0.02, y, 0.56, 0.66, 0.018, 0.002, Metal(SILVER));
     }
 }
-/// The mouth of a mine in its hillside, with the ore that comes out.
-fn mine(s: &mut Scene, ore: V, spoil: V) {
-    ground(s, 2.0, spoil);
-    for (i, (x, y, k)) in [(0.35, 0.35, 0.52), (0.95, 0.3, 0.46), (0.3, 0.95, 0.42), (0.75, 0.7, 0.4), (1.4, 0.3, 0.32)]
-        .into_iter()
-        .enumerate()
-    {
-        const N: usize = 8;
-        let ring = |z: f32, w: f32, salt: usize| -> [V; N] {
-            std::array::from_fn(|n| {
-                let a = n as f32 / N as f32 * 2.0 * PI;
-                let d = k * w * (0.8 + 0.4 * r(i * 5 + n, salt));
-                [x + a.cos() * d, y + a.sin() * d, z * (0.85 + 0.3 * r(i * 3 + n, salt + 9))]
-            })
-        };
-        let (low, mid, top) = (ring(0.0, 1.0, 50), ring(k * 0.85, 0.8, 70), ring(k * 1.5, 0.4, 90));
-        for n in 0..N {
-            let m = (n + 1) % N;
-            s.quad(low[n], low[m], mid[m], mid[n], Rock(ROCKY));
-            s.quad(mid[n], mid[m], top[m], top[n], Rock(if n % 3 == 0 { mix(ROCKY, ore, 0.55) } else { ROCKY }));
-            s.push(Prim::Tri(top[n], top[m], [x, y, k * 1.56]), Rock(ROCKY));
+/// A trodden patch on bare rock, with no edge that follows the tiles.
+fn trodden(s: &mut Scene, x: f32, y: f32, k: f32, c: V, salt: usize) {
+    for i in 0..9 {
+        let (a, d) = (r(salt + i, 1) * 2.0 * PI, 0.45 * k * r(salt + i, 2));
+        let (w, h) = (k * (0.3 + 0.2 * r(salt + i, 3)), k * (0.26 + 0.16 * r(salt + i, 4)));
+        s.ell([x + a.cos() * d, y + a.sin() * d, 0.0], [w, h, 0.012 + 0.001 * i as f32], Dirt(c));
+    }
+}
+/// Crags like those of the open rock, so that a cutting looks part of them:
+/// where each one stands, and how large it is.
+fn crags(s: &mut Scene, at: &[(f32, f32, f32)], shade: V, vein: V) {
+    for (i, (x, y, k)) in at.iter().enumerate() {
+        s.at(0.0, [*x, *y, 0.0], *k, |s| crag(s, i + 1, shade, vein));
+    }
+}
+/// The colours of an ore: the vein, and the rock that holds it.
+fn vein(kind: &str) -> (V, V) {
+    match kind {
+        "copper" => (rgb(0x3FA088), rgb(0xA08A6C)),
+        "ironore" => (rgb(0xA8402A), rgb(0x9A8068)),
+        _ => (rgb(0xE2E8EE), rgb(0x8E8A86)),
+    }
+}
+/// The mouth of a mine in the crag that holds its ore, and what comes out.
+fn mine(s: &mut Scene, kind: &str) {
+    let (ore, base) = vein(kind);
+    let spoil = mix(base, rgb(0xC9A878), 0.45);
+    trodden(s, 1.3, 1.4, 0.75, spoil, 3);
+    crags(
+        s,
+        &[(-0.08, -0.08, 1.15), (0.85, -0.1, 1.0), (-0.12, 0.85, 0.85), (0.35, 0.3, 0.95), (1.4, 0.45, 0.5)],
+        base,
+        ore,
+    );
+    // Props and a dark opening.
+    s.bx([0.68, 0.7, 0.0], [1.14, 1.26, 0.52], Rock(base));
+    s.bx([0.72, 0.9, 0.0], [1.1, 1.27, 0.46], Flat(HOLE));
+    for x in [0.7, 1.12] {
+        s.cyl(x, 1.28, 0.0, 0.48, 0.035, Bark);
+    }
+    s.cap([0.62, 1.28, 0.5], [1.2, 1.28, 0.5], 0.04, Bark);
+    s.bx([0.8, 1.28, 0.0], [1.04, 1.8, 0.025], Wood(rgb(0x9A7A54), 1));
+    heap(s, 1.55, 1.05, 0.0, 1.1, ore, 3);
+    heap(s, 1.6, 1.55, 0.0, 0.85, ore, 23);
+    heap(s, 0.45, 1.62, 0.0, 0.9, base, 43);
+    for i in 0..3 {
+        basket(s, 1.24 + i as f32 * 0.05, 1.35 + i as f32 * 0.17, 0.0, ore);
+    }
+    s.cap([0.5, 1.5, 0.0], [0.64, 1.31, 0.4], 0.012, Wood(CEDAR, 2));
+}
+/// A crag cut back in benches, with squared blocks waiting on the floor.
+fn quarry(s: &mut Scene) {
+    let (bare, fresh) = (rgb(0xA8977E), rgb(0xD6C7A6));
+    trodden(s, 1.25, 1.3, 0.85, mix(bare, fresh, 0.6), 5);
+    crags(
+        s,
+        &[(-0.1, -0.1, 1.2), (0.75, -0.12, 1.05), (-0.12, 0.75, 1.05), (1.35, 0.0, 0.7), (0.0, 1.4, 0.65)],
+        bare,
+        bare,
+    );
+    // Benches of fresh stone, each a course lower and ragged at its ends.
+    for i in 0..4 {
+        let (d, h) = (0.52 + 0.17 * i as f32, 0.68 - 0.17 * i as f32);
+        for j in 0..7 {
+            let a = 0.3 + 0.17 * j as f32;
+            let cut = 0.05 * r(i * 9 + j, 61);
+            let top = h - 0.05 * r(i * 9 + j, 62);
+            let c = Rock(mix(fresh, bare, 0.35 * r(i * 9 + j, 63)));
+            if a + 0.17 < 1.62 - 0.12 * i as f32 {
+                s.bx([a, 0.25, 0.0], [a + 0.168, d - cut, top], c);
+                s.bx([0.25, a, 0.0], [d - cut, a + 0.168, top], c);
+            }
         }
     }
-    // Props and a dark opening.
-    s.bx([0.72, 1.0, 0.0], [1.12, 1.12, 0.46], Flat(HOLE));
-    for x in [0.7, 1.12] {
-        s.cyl(x, 1.13, 0.0, 0.48, 0.035, Bark);
+    for (i, (x, y)) in [(1.35, 1.3), (1.68, 1.2), (1.4, 1.65), (1.74, 1.58)].into_iter().enumerate() {
+        s.bx([x - 0.13, y - 0.1, 0.0], [x + 0.13, y + 0.1, 0.17], Ashlar(LIME, 0.5));
+        if i == 3 {
+            s.bx([x - 0.12, y - 0.09, 0.17], [x + 0.11, y + 0.09, 0.33], Ashlar(LIME, 0.5));
+        }
     }
-    s.cap([0.62, 1.13, 0.5], [1.2, 1.13, 0.5], 0.04, Bark);
-    s.bx([0.78, 1.12, 0.0], [1.06, 1.9, 0.02], Wood(rgb(0x9A7A54), 1));
-    heap(s, 1.5, 1.05, 0.0, 1.1, ore, 3);
-    heap(s, 1.55, 1.55, 0.0, 0.85, ore, 23);
-    heap(s, 0.35, 1.6, 0.0, 0.8, spoil, 43);
-    for i in 0..3 {
-        basket(s, 1.2 + i as f32 * 0.05, 1.35 + i as f32 * 0.17, 0.0, ore);
-    }
-    s.cap([0.5, 1.45, 0.0], [0.62, 1.28, 0.4], 0.012, Wood(CEDAR, 2));
+    // Shear-legs over the cut.
+    s.cap([1.0, 1.15, 0.0], [1.15, 1.2, 1.1], 0.026, Wood(CEDAR, 2));
+    s.cap([1.5, 0.95, 0.0], [1.15, 1.2, 1.1], 0.026, Wood(CEDAR, 2));
+    s.cap([1.15, 1.2, 1.08], [1.35, 1.3, 0.2], 0.007, Flat(STRAW));
+    ladder(s, 0.85, 1.12, 0.45);
+    heap(s, 0.6, 1.72, 0.0, 0.8, fresh, 7);
+    heap(s, 1.75, 0.75, 0.0, 0.6, bare, 19);
 }
 /// A workshop: a room behind and an open hearth yard in front.
 fn workshop(s: &mut Scene, wall: Mat, leaf: V) {
@@ -251,30 +301,10 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
             s.bx([1.55, 1.52, 0.12], [1.63, 1.58, 0.2], Metal(BRONZE));
             bush(s, 1.75, 1.8, 0.8, DARKLEAF, 4);
         }
-        "quarry" => {
-            ground(s, 2.0, rgb(0xCDB68C));
-            for i in 0..4 {
-                let (a, h) = (0.1 + i as f32 * 0.02, 0.85 - i as f32 * 0.2);
-                let d = 0.45 + i as f32 * 0.22;
-                s.bx([a, a, 0.0], [1.75 - i as f32 * 0.12, d, h], Ashlar(STONE, 0.21));
-                s.bx([a, a, 0.0], [d, 1.6 - i as f32 * 0.12, h], Ashlar(STONE, 0.21));
-            }
-            for (i, (x, y)) in [(1.25, 1.2), (1.6, 1.15), (1.3, 1.6), (1.65, 1.55)].into_iter().enumerate() {
-                s.bx([x - 0.14, y - 0.11, 0.0], [x + 0.14, y + 0.11, 0.18], Ashlar(LIME, 0.5));
-                if i == 3 {
-                    s.bx([x - 0.13, y - 0.1, 0.18], [x + 0.12, y + 0.1, 0.35], Ashlar(LIME, 0.5));
-                }
-            }
-            // Shear-legs over the cut.
-            s.cap([1.0, 1.0, 0.0], [1.15, 1.15, 1.1], 0.026, Wood(CEDAR, 2));
-            s.cap([1.45, 0.9, 0.0], [1.15, 1.15, 1.1], 0.026, Wood(CEDAR, 2));
-            s.cap([1.15, 1.15, 1.08], [1.25, 1.2, 0.2], 0.007, Flat(STRAW));
-            ladder(s, 0.85, 1.12, 0.45);
-            heap(s, 0.45, 1.75, 0.0, 0.7, STONE, 7);
-        }
-        "copper_mine" => mine(s, rgb(0x4F9A7C), rgb(0xB5834E)),
-        "iron_mine" => mine(s, rgb(0x9A4A30), rgb(0xA5714A)),
-        "silver_mine" => mine(s, rgb(0x9FA8B0), rgb(0xB8A788)),
+        "quarry" => quarry(s),
+        "copper_mine" => mine(s, "copper"),
+        "iron_mine" => mine(s, "ironore"),
+        "silver_mine" => mine(s, "silverore"),
         "sheepfold" => {
             ground(s, 2.0, rgb(0xA9A560));
             block(s, [0.12, 0.12], [0.95, 0.7], 0.0, 0.44, Mudbrick);
@@ -1151,14 +1181,10 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
 /// still stand at Amrit, with lions round its foot. Stages: a marked rock, the
 /// shaft with its coffin, half the tower, finished.
 fn royal_tomb(s: &mut Scene, stage: usize) {
-    ground(s, 4.0, rgb(0xC9B48C));
-    for i in 0..14 {
-        let (x, y) = (0.2 + 3.6 * r(i, 41), 0.2 + 3.6 * r(i, 42));
-        if (x - 2.0).abs() > 1.3 || (y - 2.0).abs() > 1.3 {
-            let k = 0.07 + 0.09 * r(i, 43);
-            s.ell([x, y, 0.02], [k * 1.3, k, k * 0.8], Rock(ROCKY));
-        }
-    }
+    let bare = rgb(0xA8977E);
+    trodden(s, 2.0, 2.1, 2.2, mix(bare, rgb(0xD6C7A6), 0.6), 11);
+    let back = [(-0.1, -0.1, 0.95), (0.95, -0.15, 0.75), (2.1, -0.12, 0.7), (3.15, -0.05, 0.75), (-0.15, 0.95, 0.75)];
+    crags(s, &[&back[..], &[(-0.12, 2.1, 0.7), (-0.05, 3.2, 0.65)]].concat(), bare, bare);
     let shaft = |s: &mut Scene| {
         s.bx([0.75, 2.75, 0.0], [2.0, 3.6, 0.05], Ashlar(LIME, 0.2));
         s.bx([0.88, 2.87, 0.0], [1.87, 3.48, 0.055], Flat(HOLE));
@@ -1666,11 +1692,7 @@ pub fn mansion_of(s: &mut Scene, tier: usize, v: usize) {
 /// Bare veins of ore in the rock: what a mine must stand on.
 pub fn ore(s: &mut Scene, kind: &str, i: usize) {
     s.seed = i as f32;
-    let (c, base) = match kind {
-        "copper" => (rgb(0x3FA088), rgb(0xA08A6C)),
-        "ironore" => (rgb(0xA8402A), rgb(0x9A8068)),
-        _ => (rgb(0xE2E8EE), rgb(0x8E8A86)),
-    };
+    let (c, base) = vein(kind);
     crag(s, i, base, c);
     for j in 0..7 {
         let (x, y) = (0.2 + 0.11 * j as f32, 0.84 + 0.1 * r(j + i, 3));

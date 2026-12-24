@@ -89,32 +89,32 @@ msgid "Stone quarry"
 msgstr "Kamieniołom"
 
 #: data/buildings.ron
-msgid "Cuts squared blocks for monuments. Must stand beside bare rock."
-msgstr "Tnie ciosy na pomniki. Musi stać przy nagiej skale."
+msgid "Cuts squared blocks for monuments. Must be cut into bare rock, where a street can reach it."
+msgstr "Tnie ciosy na pomniki. Musi być wykuty w nagiej skale, dokąd dojdzie ulica."
 
 #: data/buildings.ron
 msgid "Copper mine"
 msgstr "Kopalnia miedzi"
 
 #: data/buildings.ron
-msgid "Digs copper ore. Must stand beside rock stained green with copper."
-msgstr "Wydobywa rudę miedzi. Musi stać przy skale z zielonym nalotem miedzi."
+msgid "Digs copper ore. Must be cut into rock stained green with copper."
+msgstr "Wydobywa rudę miedzi. Musi być wykuta w skale z zielonym nalotem miedzi."
 
 #: data/buildings.ron
 msgid "Iron mine"
 msgstr "Kopalnia żelaza"
 
 #: data/buildings.ron
-msgid "Digs iron ore. Must stand beside rock rusted red with iron."
-msgstr "Wydobywa rudę żelaza. Musi stać przy skale rdzawej od żelaza."
+msgid "Digs iron ore. Must be cut into rock rusted red with iron."
+msgstr "Wydobywa rudę żelaza. Musi być wykuta w skale rdzawej od żelaza."
 
 #: data/buildings.ron
 msgid "Silver mine"
 msgstr "Kopalnia srebra"
 
 #: data/buildings.ron
-msgid "Digs lead-grey silver ore for the mint, or for sale. Must stand beside rock with pale veins."
-msgstr "Wydobywa szarą rudę srebra dla mennicy albo na sprzedaż. Musi stać przy skale z jasnymi żyłami."
+msgid "Digs lead-grey silver ore for the mint, or for sale. Must be cut into rock with pale veins."
+msgstr "Wydobywa szarą rudę srebra dla mennicy albo na sprzedaż. Musi być wykuta w skale z jasnymi żyłami."
 
 #: data/buildings.ron
 msgid "Sheepfold"
@@ -1085,8 +1085,8 @@ msgid "Start with streets, homes, water and food, as always."
 msgstr "Zacznij jak zawsze od ulic, domów, wody i żywności."
 
 #: data/scenarios.ron
-msgid "The temple needs stone and timber. Build a quarry beside bare rock and a woodcutters' camp by the trees, with a storehouse for both."
-msgstr "Świątynia potrzebuje kamienia i drewna. Zbuduj kamieniołom przy nagiej skale, obóz drwali przy lesie i magazyn na jedno i drugie."
+msgid "The temple needs stone and timber. Cut a quarry into bare rock and build a woodcutters' camp by the trees, with a storehouse for both."
+msgstr "Świątynia potrzebuje kamienia i drewna. Wykuj kamieniołom w nagiej skale, zbuduj obóz drwali przy lesie i magazyn na jedno i drugie."
 
 #: data/scenarios.ron
 msgid "Open the route to Tarshish on the world page, buy silver ore, and build the mint."
@@ -1701,20 +1701,20 @@ msgid "The storehouses do not hold enough"
 msgstr "W magazynach jest za mało"
 
 #: crates/sim/src/commands.rs
-msgid "Must stand beside bare rock"
-msgstr "Musi stać przy nagiej skale"
+msgid "Must be cut into bare rock"
+msgstr "Trzeba wykuć w nagiej skale"
 
 #: crates/sim/src/commands.rs
-msgid "Must stand beside green copper-bearing rock"
-msgstr "Musi stać przy zielonej skale z miedzią"
+msgid "Must be cut into green copper-bearing rock"
+msgstr "Trzeba wykuć w zielonej skale z miedzią"
 
 #: crates/sim/src/commands.rs
-msgid "Must stand beside red iron-bearing rock"
-msgstr "Musi stać przy czerwonej skale z żelazem"
+msgid "Must be cut into red iron-bearing rock"
+msgstr "Trzeba wykuć w czerwonej skale z żelazem"
 
 #: crates/sim/src/commands.rs
-msgid "Must stand beside pale silver-bearing rock"
-msgstr "Musi stać przy jasnej skale ze srebrem"
+msgid "Must be cut into pale silver-bearing rock"
+msgstr "Trzeba wykuć w jasnej skale ze srebrem"
 
 #: crates/sim/src/commands.rs
 msgid "Granted for a great deed: 500 people, 1000 people, a raid beaten off, or a prize at the games"

@@ -165,8 +165,12 @@ households pack and go. Unhappy houses also breed thieves.
 | 12 murex + 3 cloth → 3 purple | The dearest cargo, and the worst smell |
 | 12 wool → 12 cloth | Also for sails |
 
-Mines stand beside coloured rock: green for copper, red for iron, pale for
-silver. Woodcutters need four trees within three tiles, and the forest grows back.
+Quarries, mines and royal tombs are **cut into the rock itself**: at least half
+of their ground must be rock, and the edge of an outcrop is where streets reach
+them. Nothing else can be built there. Quarries take any rock; mines need theirs
+to show green for copper, red for iron, or pale for silver.
+
+Woodcutters need four trees within three tiles, and the forest grows back.
 Timber goes into ships, great works and iron.
 
 ## Stores
@@ -212,7 +216,7 @@ and hands. A great temple counts as four temples and serves every house, the
 palace raises the tax by a fifth, and the mole lets every partner trade half
 as much again.
 
-A **royal tomb** stands beside bare rock. It lifts the people and your name, but
+A **royal tomb** is cut into bare rock. It lifts the people and your name, but
 thieves dig into it wherever no watchman walks: after 144 days without one the
 chamber is emptied and must be furnished again.
 

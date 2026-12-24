@@ -79,7 +79,7 @@ pub fn demo_town(defs: &Defs) -> World {
 #[cfg(test)]
 mod tests {
     use crate::mapgen::*;
-    use sim::{Terrain, footprint, pos};
+    use sim::{Good, Site, Terrain, footprint, pos, ring};
 
     /// The committed maps are what the generator draws today.
     #[test]
@@ -107,8 +107,8 @@ mod tests {
                     let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
                     let quay = &defs.buildings[defs.find("fishing_quay").unwrap()];
                     let (mut open, mut wells, mut fields, mut quays) = (0, 0, 0, 0);
-                    let mines = ["copper_mine", "iron_mine", "silver_mine", "quarry", "woodcutters"];
-                    let mut mined = [0; 5];
+                    let mines = ["copper_mine", "iron_mine", "silver_mine", "quarry", "woodcutters", "royal_tomb"];
+                    let mut mined = [0; 6];
                     for i in 0..m.terrain.len() {
                         let p = m.at(i);
                         if shore.dist(m, p).is_some() {
@@ -120,7 +120,8 @@ mod tests {
                         quays += (near && w.can_place(quay, p).is_ok()) as i32;
                         for (n, id) in mined.iter_mut().zip(mines) {
                             let d = &defs.buildings[defs.find(id).unwrap()];
-                            *n += (shore.dist(m, p).is_some() && w.can_place(d, p).is_ok()) as i32;
+                            let reached = || ring(p, d.size, 1).into_iter().any(|q| shore.dist(m, q).is_some());
+                            *n += (w.can_place(d, p).is_ok() && reached()) as i32;
                         }
                     }
                     let shoals = m.shoals.iter().filter(|p| sea.dist(m, **p).is_some()).count();
@@ -155,6 +156,24 @@ mod tests {
             let sea = m.flood(m.sea_entry, true, |p| m.is_sailable(p));
             assert!(m.shoals.iter().all(|p| sea.dist(&m, *p).is_some()), "{}: landlocked shoal", s.id);
             assert!(m.is_road(m.land_entry), "{}: settlers need a road in", s.id);
+            // Whatever the mission lets the player dig, there is rock to dig it from.
+            let (defs, id) = (crate::defs().unwrap(), s.id.clone());
+            let w = crate::start(&defs, &id, 1).unwrap();
+            let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
+            for d in defs.buildings.iter().filter(|d| d.site.in_rock() && w.may_build(&d.id)) {
+                let ore = match d.site {
+                    Site::Copper => Some(Good::Copper),
+                    Site::Iron => Some(Good::IronOre),
+                    Site::Silver => Some(Good::SilverOre),
+                    _ => None,
+                };
+                if ore.is_some() && !m.ore.contains(&ore) {
+                    continue;
+                }
+                let reached = |p| ring(p, d.size, 1).into_iter().any(|q| shore.dist(&m, q).is_some());
+                let spots = (0..m.terrain.len()).map(|i| m.at(i)).filter(|p| w.can_place(d, *p).is_ok() && reached(*p));
+                assert!(spots.count() > 0, "{id}: nowhere to put a {}", d.id);
+            }
         }
     }
 }

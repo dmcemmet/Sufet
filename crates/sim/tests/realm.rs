@@ -13,13 +13,17 @@ fn has(w: &World, id: Id, g: Good) -> i32 {
 fn mines_need_their_own_ore_and_woodcutters_a_wood() {
     let (d, w) = plain();
     let can = |kind: &str, x, y| w.can_place(&d.buildings[d.find(kind).unwrap()], pos(x, y));
-    assert_eq!(can("copper_mine", 37, 2), Ok(()));
-    assert_eq!(can("copper_mine", 43, 2), Err(Rejected::NeedsCopper));
-    assert_eq!(can("iron_mine", 41, 2), Ok(()));
-    assert_eq!(can("iron_mine", 37, 2), Err(Rejected::NeedsIron));
-    assert_eq!(can("silver_mine", 44, 2), Ok(()));
-    assert_eq!(can("silver_mine", 41, 2), Err(Rejected::NeedsSilver));
-    assert_eq!(can("quarry", 39, 2), Ok(()));
+    assert_eq!(can("copper_mine", 37, 1), Ok(()));
+    assert_eq!(can("copper_mine", 43, 1), Err(Rejected::NeedsCopper));
+    assert_eq!(can("iron_mine", 41, 1), Ok(()));
+    assert_eq!(can("iron_mine", 37, 1), Err(Rejected::NeedsIron));
+    assert_eq!(can("silver_mine", 44, 1), Ok(()));
+    assert_eq!(can("silver_mine", 41, 1), Err(Rejected::NeedsSilver));
+    assert_eq!(can("quarry", 39, 1), Ok(()));
+    assert_eq!(can("quarry", 39, 0), Ok(()), "wholly in the rock");
+    assert_eq!(can("quarry", 39, 2), Err(Rejected::NeedsRock), "beside it is not enough");
+    assert_eq!(can("copper_mine", 38, 2), Err(Rejected::NeedsCopper));
+    assert_eq!(can("potter", 39, 1), Err(Rejected::NotBuildable), "nothing else stands on rock");
     assert_eq!(can("quarry", 10, 20), Err(Rejected::NeedsRock));
     assert_eq!(can("woodcutters", 31, 4), Ok(()));
     assert_eq!(can("woodcutters", 10, 20), Err(Rejected::NeedsTrees));

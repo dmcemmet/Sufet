@@ -211,10 +211,10 @@ impl Rejected {
             CityIsOver => "The city's story has ended",
             NotAvailable => "Not known in this city",
             NotEnoughGoods => "The storehouses do not hold enough",
-            NeedsRock => "Must stand beside bare rock",
-            NeedsCopper => "Must stand beside green copper-bearing rock",
-            NeedsIron => "Must stand beside red iron-bearing rock",
-            NeedsSilver => "Must stand beside pale silver-bearing rock",
+            NeedsRock => "Must be cut into bare rock",
+            NeedsCopper => "Must be cut into green copper-bearing rock",
+            NeedsIron => "Must be cut into red iron-bearing rock",
+            NeedsSilver => "Must be cut into pale silver-bearing rock",
             NotEarned => {
                 "Granted for a great deed: 500 people, 1000 people, a raid beaten off, or a prize at the games"
             }
@@ -268,7 +268,7 @@ pub struct Plan {
 
 impl World {
     pub fn can_place(&self, d: &BuildingDef, at: Pos) -> Result<(), Rejected> {
-        let (mut fertile, mut damp, mut wet, mut dry) = (0, 0, 0, 0);
+        let (mut fertile, mut damp, mut wet, mut dry, mut rock) = (0, 0, 0, 0, 0);
         for p in footprint(at, d.size) {
             if !self.map.inside(p) {
                 return Err(Rejected::OutsideMap);
@@ -278,6 +278,7 @@ impl World {
                 return Err(Rejected::Occupied);
             }
             match self.map.terrain[i] {
+                Terrain::Rock if d.site.in_rock() => rock += 1,
                 Terrain::Rock | Terrain::Deep => return Err(Rejected::NotBuildable),
                 Terrain::Shallow if d.site != Site::Shore => return Err(Rejected::NotBuildable),
                 Terrain::Shallow => wet += 1,
@@ -290,10 +291,12 @@ impl World {
         }
         let near =
             |r: i32, f: &dyn Fn(usize) -> bool| area(&self.map, at, d.size, r).filter(|p| f(self.map.i(*p))).count();
-        let ore = |g: Good| near(1, &|i| self.map.ore[i] == Some(g)) > 0;
+        let half = (d.size * d.size) as i32;
+        let rock = rock * 2 >= half;
+        let ore = |g: Good| rock && footprint(at, d.size).any(|p| self.map.ore[self.map.i(p)] == Some(g));
         match d.site {
             Site::Land => Ok(()),
-            Site::Rock if near(1, &|i| self.map.terrain[i] == Terrain::Rock) > 0 => Ok(()),
+            Site::Rock if rock => Ok(()),
             Site::Rock => Err(Rejected::NeedsRock),
             Site::Copper if ore(Good::Copper) => Ok(()),
             Site::Copper => Err(Rejected::NeedsCopper),
@@ -303,7 +306,7 @@ impl World {
             Site::Silver => Err(Rejected::NeedsSilver),
             Site::Trees if near(3, &|i| self.map.tree[i]) >= 4 => Ok(()),
             Site::Trees => Err(Rejected::NeedsTrees),
-            Site::Fertile if fertile * 2 >= (d.size * d.size) as i32 => Ok(()),
+            Site::Fertile if fertile * 2 >= half => Ok(()),
             Site::Fertile => Err(Rejected::NeedsFertileLand),
             Site::Groundwater if damp > 0 => Ok(()),
             Site::Groundwater => Err(Rejected::NeedsGroundwater),

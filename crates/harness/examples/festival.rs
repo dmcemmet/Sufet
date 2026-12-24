@@ -24,7 +24,8 @@ fn main() {
         }
     }
     // Kings are buried in rock.
-    for (x, y) in [(18, 1), (18, 2), (18, 3), (18, 4), (19, 2), (19, 3), (17, 1), (16, 1)] {
+    let crag = [(18, 1), (18, 2), (18, 3), (18, 4), (19, 2), (19, 3), (17, 1), (16, 1)];
+    for (x, y) in crag.into_iter().chain((0..8).map(|i| (14 + i % 4, 2 + i / 4))) {
         let i = w.map.i(at(x, y));
         w.map.terrain[i] = Terrain::Rock;
     }

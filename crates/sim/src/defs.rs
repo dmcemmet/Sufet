@@ -19,13 +19,20 @@ pub enum Site {
     Groundwater,
     /// On the waterline: some land, and some water beneath or beside it.
     Shore,
-    /// Beside bare rock, or beside rock that holds an ore.
+    /// Cut into bare rock: at least half of the footprint. A mine must also lie
+    /// over a tile that holds its ore.
     Rock,
     Copper,
     Iron,
     Silver,
     /// With at least four trees within three tiles.
     Trees,
+}
+impl Site {
+    /// Cut into rock, on which nothing else can be built.
+    pub fn in_rock(self) -> bool {
+        matches!(self, Site::Rock | Site::Copper | Site::Iron | Site::Silver)
+    }
 }
 
 /// One step in the building of a monument.
