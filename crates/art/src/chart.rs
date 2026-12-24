@@ -519,15 +519,16 @@ fn tree(c: &mut Canvas, kind: u8, (x, y): P) {
     let ink = hex(INK);
     match kind {
         0 => {
-            c.line(&[(x, y), (x, y - 40.0)], 4.0, ink);
-            for (i, w) in [17.0, 15.0, 11.0, 6.0].into_iter().enumerate() {
-                let t = y - 11.0 - i as f32 * 9.5;
-                c.shape(
-                    &[(x - w, t), (x - w * 0.5, t - 7.0), (x + w * 0.5, t - 7.0), (x + w, t)],
-                    hex(0x4F7148),
-                    ink,
-                    1.6,
-                );
+            // Flat shelves on a forked trunk, wide at the top.
+            let bark = hex(0x6A4428);
+            c.stroke(&[(x, y), (x, y - 17.0)], |t| 6.5 - 1.5 * t, bark, 1.0);
+            c.stroke(&[(x, y - 15.0), (x - 7.0, y - 31.0)], |t| 4.0 - 1.5 * t, bark, 1.0);
+            c.stroke(&[(x, y - 15.0), (x + 4.0, y - 38.0)], |t| 4.0 - 1.5 * t, bark, 1.0);
+            for (dx, dy, w) in [(12.0, -17.0, 11.0), (-11.0, -21.0, 13.0), (9.0, -28.0, 14.0), (-4.0, -37.0, 14.0)] {
+                let (a, b) = (x + dx, y + dy);
+                let shelf =
+                    [(a - w, b), (a - w * 0.6, b - 5.0), (a + w * 0.1, b - 7.0), (a + w * 0.7, b - 4.5), (a + w, b)];
+                c.shape(&shelf, hex(0x4F7148), ink, 1.5);
             }
         }
         1 => {

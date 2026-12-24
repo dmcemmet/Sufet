@@ -1,5 +1,5 @@
-//! Draws maps: the campaign's, once and offline, and a new one for each free
-//! city. Both come out as text in the format that `TileMap::parse` reads. A map
+//! What a free city's map can be, and the parts that every map is made with. The
+//! drawing itself is in `land.rs`. A map is text that `TileMap::parse` reads. A map
 //! is stored whole in saves, so the floating-point numbers here cannot make two
 //! computers disagree about a city.
 

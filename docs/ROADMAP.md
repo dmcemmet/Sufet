@@ -167,7 +167,7 @@ won with the lowest colony ratings.
 | 6.6 | Walkers and ships | L | 6.2 |
 | 6.7 | Interface art and illustrations | L | 6.1 |
 | 6.8 | Music | L | 3.10 |
-| 6.9 | Ambience, effects, walker lines | L | 3.10 |
+| 6.9 | Ambience, effects, walker lines (written lines done: `data/voices.ron`) | L | 3.10 |
 
 **Accept when:** the asset check reports no placeholders.
 
