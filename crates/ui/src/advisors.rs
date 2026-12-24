@@ -193,6 +193,22 @@ impl Game {
             );
             dy += 58;
         }
+        if w.has_king() {
+            let favour = w.city.favour;
+            pen.row(dx, dy, half, "The king's favour", &favour.to_string(), if favour < 30 { RED } else { INK });
+            pen.bar(rect(dx, dy + 22, half, 10), favour, [206, 150, 50, 255]);
+            let waits = w.tick < w.homage_after;
+            pen.button(
+                rect(dx, dy + 38, 270, 26),
+                &t!("Gift to the king, {n} {n|shekel|shekels}", n = HOMAGE),
+                Act::Do(Command::Homage),
+                "homage",
+                if waits { "He has had a gift this half-year" } else { "Makes up for a demand you missed" },
+                false,
+                !waits && w.city.money >= HOMAGE,
+            );
+            dy += 74;
+        }
         y = gy.max(dy) + 10;
         pen.p.text(Style::Head, r.x, y, INK, "Troubles");
         y += 28;

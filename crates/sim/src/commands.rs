@@ -102,6 +102,8 @@ pub enum Command {
         company: u16,
         at: Option<Pos>,
     },
+    /// Send silver to the king of this mission.
+    Homage,
     /// Send silver to a nation.
     Gift {
         nation: String,
@@ -630,6 +632,7 @@ impl World {
             Command::Raise { troop } => self.raise(defs, *troop),
             Command::Disband { company } => self.disband(defs, *company),
             Command::Muster { company, at } => self.muster(defs, *company, *at),
+            Command::Homage => self.homage(),
             Command::Gift { nation } => self.gift(defs, nation),
             Command::Ask { nation, good } => self.ask(defs, nation, *good),
             Command::Aid { nation } => self.ask_aid(defs, nation),

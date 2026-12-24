@@ -217,6 +217,29 @@ fn late_demands_cost_favour_and_end_in_dismissal() {
     assert_eq!(w.apply(&d, &Command::Tax { rate: 5 }), Err(Rejected::CityIsOver));
 }
 #[test]
+fn a_gift_to_the_king_wins_back_favour_twice_a_year() {
+    let (d, mut w) = plain();
+    w.city.favour = 42;
+    let money = w.city.money;
+    w.apply(&d, &Command::Homage).unwrap();
+    assert_eq!((w.city.favour, w.city.money, w.city.this_year.tribute), (48, money - 400, -400));
+    assert_eq!(w.apply(&d, &Command::Homage), Err(Rejected::EnoughGifts));
+    days(&d, &mut w, 6 * 16);
+    w.apply(&d, &Command::Homage).unwrap();
+    assert_eq!(w.city.favour, 54);
+    days(&d, &mut w, 6 * 16);
+    w.city.money = 399;
+    assert_eq!(w.apply(&d, &Command::Homage), Err(Rejected::NotEnoughMoney));
+}
+#[test]
+fn saves_from_before_gifts_to_the_king_still_open() {
+    let (d, mut w) = plain();
+    days(&d, &mut w, 3);
+    let new = w.save();
+    let old = &new[..new.len() - 1];
+    assert_eq!(World::load(&d, old).unwrap().save(), new);
+}
+#[test]
 fn goals_win_once_and_lessons_follow_in_order() {
     let (d, mut w) = plain();
     let goal = |metric: &str, want| Goal { text: metric.into(), metric: metric.into(), want };

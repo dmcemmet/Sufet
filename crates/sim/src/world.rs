@@ -520,6 +520,9 @@ pub struct World {
     pub walkers: Arena<Walker>,
     pub city: City,
     pub(crate) undo: Vec<Undo>,
+    /// No gift to the king before this tick. Last, so that older saves can be
+    /// read: they end just before it.
+    pub homage_after: u64,
     #[serde(skip)]
     pub events: Vec<Event>,
     /// Desirability per tile. A cache.
@@ -628,6 +631,7 @@ impl World {
             buildings: Arena::default(),
             walkers: Arena::default(),
             undo: vec![],
+            homage_after: 0,
             events: vec![],
             desire: vec![],
             stench: vec![],
@@ -819,7 +823,8 @@ impl World {
         postcard::to_stdvec(self).expect("world always serialises")
     }
     pub fn load(defs: &Defs, bytes: &[u8]) -> Result<World, String> {
-        let mut w: World = postcard::from_bytes(bytes).map_err(|e| e.to_string())?;
+        let older = || postcard::from_bytes(&[bytes, &[0]].concat());
+        let mut w: World = postcard::from_bytes(bytes).or_else(|_| older()).map_err(|e| e.to_string())?;
         w.rebuild(defs);
         Ok(w)
     }

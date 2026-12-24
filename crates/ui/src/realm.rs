@@ -74,14 +74,14 @@ impl Game {
             {
                 let act = Act::Do(Command::Trade { good: g, mode, level: c.level[i] });
                 let key = format!("trade:{g:?}:{name}").to_lowercase();
-                pen.button(rect(r.x + 342 + j as i32 * 58, y, 56, 24), name, act, &key, tip, c.trade[i] == mode, can);
+                pen.button(rect(r.x + 334 + j as i32 * 66, y, 64, 24), name, act, &key, tip, c.trade[i] == mode, can);
             }
             if c.trade[i] != Trade::None {
                 let set =
                     |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (c.level[i] + d).max(0) });
                 let n = c.level[i];
                 let text = if c.trade[i] == Trade::Export { t!("keep {n}", n) } else { t!("up to {n}", n) };
-                pen.stepper(r.x + 524, y, 176, &text, set(-100), set(100), &format!("level:{g:?}").to_lowercase());
+                pen.stepper(r.x + 540, y, 160, &text, set(-100), set(100), &format!("level:{g:?}").to_lowercase());
             }
             y += 26;
         }
@@ -156,7 +156,7 @@ impl Game {
             let tip = if w.city.routes[*i].open { "This route is open" } else { "No route yet" };
             let key = format!("partner:{}", p.id);
             pen.hit(rect(x - 20, y - 16, 40, 32), Act::Partner(*i), "", tip);
-            pen.button(label, &name, Act::Partner(*i), &key, tip, chosen == Some(*i), true);
+            pen.plate(label, &name, Act::Partner(*i), &key, tip, chosen == Some(*i));
         }
         for c in &w.city.campaigns {
             let p = &defs.partners[c.nation as usize];

@@ -41,12 +41,12 @@ impl Land {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Plan {
     pub land: Land,
-    /// Tiles along each side, 48 to 160.
+    /// Tiles along each side, 48 to 224.
     pub size: usize,
     pub seed: u32,
 }
 
-fn hash(x: i32, y: i32, s: u32) -> f32 {
+pub(crate) fn hash(x: i32, y: i32, s: u32) -> f32 {
     let mut h =
         (x as u32).wrapping_mul(0x9E37_79B1) ^ (y as u32).wrapping_mul(0x85EB_CA77) ^ s.wrapping_mul(0xC2B2_AE3D);
     h = (h ^ (h >> 15)).wrapping_mul(0x2C1B_3C6D);
@@ -61,7 +61,7 @@ fn noise(x: f32, y: f32, s: u32) -> f32 {
     let l = |a: f32, b: f32, t: f32| a + (b - a) * t;
     l(l(hash(i, j, s), hash(i + 1, j, s), u), l(hash(i, j + 1, s), hash(i + 1, j + 1, s), u), v)
 }
-fn fbm(x: f32, y: f32, s: u32) -> f32 {
+pub(crate) fn fbm(x: f32, y: f32, s: u32) -> f32 {
     noise(x, y, s) * 0.6 + noise(x * 2.1, y * 2.1, s + 1) * 0.28 + noise(x * 4.3, y * 4.3, s + 2) * 0.12
 }
 
@@ -82,22 +82,14 @@ pub fn campaign(id: &str) -> String {
 
 /// A free city's map. The same plan always gives the same map.
 pub fn free(plan: Plan) -> String {
-    let id = match plan.land {
-        Land::Coast => "coast",
-        Land::Bay => "bay",
-        Land::Island => "island",
-        Land::Peninsula => "peninsula",
-        Land::Valley => "valley",
-        Land::Archipelago => "archipelago",
-    };
-    draw(id, plan.size.clamp(48, 160), plan.seed.wrapping_mul(97).wrapping_add(1000))
+    crate::land::draw(Plan { size: plan.size.clamp(48, 224), ..plan })
 }
 
 fn dry(c: char) -> bool {
     !matches!(c, '~' | '-' | '^' | 'c' | 'i' | 's')
 }
 /// The ground that settlers reach.
-fn reached(g: &[Vec<char>]) -> Vec<Vec<bool>> {
+pub(crate) fn reached(g: &[Vec<char>]) -> Vec<Vec<bool>> {
     let n = g.len();
     let mut seen = vec![vec![false; n]; n];
     let mut next: Vec<(usize, usize)> = (0..n * n).map(|i| (i % n, i / n)).filter(|(x, y)| g[*y][*x] == 'E').collect();
@@ -112,7 +104,7 @@ fn reached(g: &[Vec<char>]) -> Vec<Vec<bool>> {
 
 /// Kings are buried in rock. Where no crag beside open ground is large enough
 /// for a tomb, one is raised.
-fn add_crag(g: &mut [Vec<char>], seed: u32) {
+pub(crate) fn add_crag(g: &mut [Vec<char>], seed: u32) {
     let n = g.len();
     let seen = reached(g);
     let spots = || (3..n - 7).flat_map(|y| (3..n - 7).map(move |x| (x, y)));
@@ -136,7 +128,7 @@ fn add_crag(g: &mut [Vec<char>], seed: u32) {
 
 /// Put a vein of each ore into rock that a mine can be cut into from open ground. Where the land
 /// has no such rock left, a small outcrop is added.
-fn add_ores(g: &mut [Vec<char>], ores: &str, seed: u32) {
+pub(crate) fn add_ores(g: &mut [Vec<char>], ores: &str, seed: u32) {
     let n = g.len();
     let seen = reached(g);
     let mut veins: Vec<(usize, usize)> = vec![];

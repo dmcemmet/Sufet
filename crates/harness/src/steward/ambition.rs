@@ -388,7 +388,7 @@ impl Steward {
     }
 
     /// Close workplaces whose goods nobody waits for, and open them in need.
-    fn throttle(&self, s: &mut Session) {
+    pub(super) fn throttle(&self, s: &mut Session) {
         let food = |g: &Good| g.is_food();
         let eaten = s.world.city.people * s.defs.rules.food_use;
         let larder: i32 = Good::ALL.iter().filter(|g| food(g)).map(|g| s.world.stored(&s.defs, *g)).sum();
@@ -409,11 +409,16 @@ impl Steward {
             };
             let closed = if have > high {
                 true
-            } else if have < low {
+            } else if have < low || (hands && self.manner == Manner::Careful) {
                 false
             } else {
                 continue;
             };
+            // With hands to spare, a full store is no reason to send people home.
+            let idle = s.world.jobless_percent() > 6 && self.manner == Manner::Careful;
+            if closed && idle {
+                continue;
+            }
             // Homes fall without jars, oil and cloth, whoever has to give way.
             use Good::*;
             let vital = g.is_food() || matches!(g, Pottery | Oil | Cloth | Clay | Olives | Wool);
@@ -443,22 +448,6 @@ impl Steward {
                 self.deal(s, *g, Trade::Export, want);
             } else {
                 self.deal(s, *g, Trade::None, want);
-            }
-        }
-        // Clay and olives would fill every bay: keep them out of the last two stores.
-        let raw = [Good::Clay, Good::Olives];
-        let stores: Vec<(u64, Pos, bool)> = s
-            .world
-            .buildings
-            .iter()
-            .filter(|(_, b)| s.defs.b(b.def).id == "storehouse")
-            .map(|(_, b)| (b.built, b.at, b.orders[Good::Clay.i()] == Order::Refuse))
-            .collect();
-        if stores.len() > 2 {
-            for (_, at, _) in stores[stores.len() - 2..].iter().filter(|x| !x.2) {
-                raw.iter().for_each(|g| {
-                    self.give(s, Command::Order { at: *at, good: *g, order: Order::Refuse });
-                });
             }
         }
     }

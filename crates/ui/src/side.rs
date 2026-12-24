@@ -50,7 +50,7 @@ impl Game {
         let money = if c.money < 0 { [255, 140, 110, 255] } else { CREAM };
         item(
             pen,
-            "treasury",
+            if self.coins(w) { "coins" } else { "treasury" },
             number(c.money as i64),
             money,
             Page::Treasury,
@@ -78,15 +78,15 @@ impl Game {
             "top:mood",
             "The city's mood. Above 20 it draws as many settlers as there is room for; below zero nobody comes.",
         );
-        if !w.scenario.demands.is_empty() {
+        if w.has_king() {
             item(
                 pen,
-                "messages",
+                "favour",
                 c.favour.to_string(),
                 CREAM,
                 Page::Overview,
                 "top:favour",
-                "Your favour with kings and neighbours. At zero you are dismissed.",
+                "What the king thinks of you, from 0 to 100. At zero you are dismissed.",
             );
         }
         if let Some(t) = w.city.threats.first() {
@@ -234,7 +234,12 @@ impl Game {
             ("overview", Page::Overview, "overview", "Overview: goals, demands and troubles"),
             ("labour", Page::Labour, "labour", "Labour: who works where"),
             ("people", Page::People, "people", "People: homes, mood and newcomers"),
-            ("treasury", Page::Treasury, "treasury", "Treasury: taxes, wages and accounts"),
+            (
+                if self.coins(w) { "coins" } else { "treasury" },
+                Page::Treasury,
+                "treasury",
+                "Treasury: taxes, wages and accounts",
+            ),
             ("stores", Page::Stores, "stores", "Stores: what the city has laid by"),
             ("trade", Page::Trade, "trade", "Trade: what to buy and sell"),
             ("routes", Page::Routes, "routes", "World: partners, routes and your own ships"),

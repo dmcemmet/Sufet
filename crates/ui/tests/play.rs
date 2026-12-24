@@ -359,13 +359,23 @@ fn free_play_offers_every_land_and_founds_a_city() {
     for i in 0..data::mapgen::Land::ALL.len() {
         press(&mut g, &format!("land{i}"));
     }
+    // Chance leads to every land and size in time.
+    let mut met = BTreeSet::new();
+    for _ in 0..60 {
+        press(&mut g, "surprise");
+        let p = g.wish.plan;
+        met.insert((0, p.land as usize));
+        met.insert((1, p.size));
+        assert!((1..=9999).contains(&p.seed));
+    }
+    assert_eq!(met.len(), 12, "{met:?}");
     press(&mut g, "size0");
     press(&mut g, "purse2");
     press(&mut g, "seed+");
     press(&mut g, "lively0");
     press(&mut g, "free:start");
     assert!(!world(&g).scenario.lively);
-    assert_eq!((world(&g).map.w, world(&g).city.money, g.voyage), (64, 15000, false));
+    assert_eq!((world(&g).map.w, world(&g).city.money, g.voyage), (48, 15000, false));
 }
 #[test]
 fn options_are_kept() {
@@ -448,20 +458,20 @@ fn tidy(g: &Game, what: &str) -> Vec<String> {
         if t.trim().is_empty() {
             continue;
         }
+        let (sw, sh) = g.units();
+        if !within(r, &scene::rect(0, 0, sw, sh)) {
+            out.push(format!("{what}: '{t}' runs off the screen"));
+        }
         for p in a.papers.iter().filter(|p| p.has(r.x, r.y)) {
             if !within(r, &p.inset(8)) {
                 out.push(format!("{what}: '{t}' runs off its paper"));
             }
         }
-        // The names on the chart stand beside their marks.
-        for h in g.hits.iter().filter(|h| {
-            !h.key.is_empty()
-                && !h.key.starts_with("site:")
-                && (h.r.h <= 40 || h.key.starts_with("build:"))
-                && !apart(r, &h.r)
-        }) {
-            if r.x < h.r.x || r.x + r.w > h.r.x + h.r.w {
-                out.push(format!("{what}: '{t}' sticks out of the button {}", h.key));
+        // The bronze rim is four units wide.
+        for f in a.faces.iter().filter(|f| !apart(r, f)) {
+            if r.x < f.x + 5 || r.x + r.w > f.x + f.w - 5 || r.y < f.y || r.y + r.h > f.y + f.h + 1 {
+                let key = g.hits.iter().find(|h| h.r == *f).map_or("?", |h| &h.key);
+                out.push(format!("{what}: '{t}' does not fit the button {key}"));
             }
         }
         for (q, u) in a.texts[i + 1..].iter().filter(|(q, u)| !u.trim().is_empty() && !apart(r, q)) {
@@ -746,16 +756,27 @@ fn buttons_zoom_about_the_middle_of_the_view() {
 }
 #[test]
 fn words_fit_in_every_language() {
+    let bad: Vec<String> = std::thread::scope(|t| {
+        let sizes = [(1024, 720), (1366, 768), (1920, 1080), (3840, 2160)];
+        let runs: Vec<_> = words::Lang::ALL
+            .into_iter()
+            .flat_map(|lang| sizes.map(|size| t.spawn(move || misfits(lang, size))))
+            .collect();
+        runs.into_iter().flat_map(|r| r.join().unwrap()).collect()
+    });
+    assert!(bad.is_empty(), "{} faults:\n{}", bad.len(), bad.join("\n"));
+}
+fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
     let mut bad = BTreeSet::new();
-    for lang in words::Lang::ALL {
+    {
         let mut g = game();
-        g.input(Input::Resize(1024, 720));
+        g.input(Input::Resize(size.0, size.1));
         g.audit = Some(Default::default());
         words::speak(lang);
         words::watch();
         let mut look = |g: &mut Game, what: &str| {
             g.draw();
-            bad.extend(tidy(g, &format!("{} {what}", lang.name())));
+            bad.extend(tidy(g, &format!("{} {}x{} {what}", lang.name(), size.0, size.1)));
         };
         look(&mut g, "menu");
         for k in ["menu:options", "menu:credits", "menu:load"] {
@@ -856,5 +877,5 @@ fn words_fit_in_every_language() {
         let own = |m: &String| words::Lang::ALL.iter().any(|l| l.name() == m);
         bad.extend(missing.into_iter().filter(|m| !own(m)).map(|m| format!("{} lacks '{m}'", lang.name())));
     }
-    assert!(bad.is_empty(), "{} faults:\n{}", bad.len(), bad.into_iter().collect::<Vec<_>>().join("\n"));
+    bad
 }

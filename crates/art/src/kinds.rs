@@ -1,6 +1,7 @@
 //! The pictures on the shelves of the build menu. A shelf holds many buildings,
 //! so it shows what they are for, not one of them: a fish and grain for food.
 use crate::trace::*;
+use std::f32::consts::PI;
 
 type P = [f32; 2];
 
@@ -28,10 +29,12 @@ pub const KINDS: &[&str] = &[
     "labour",
     "people",
     "treasury",
+    "coins",
     "stores",
     "trade",
     "routes",
     "messages",
+    "favour",
     // The views of the city.
     "city",
     "stench",
@@ -63,6 +66,13 @@ fn disc(p: P, c: P, r: f32) -> f32 {
 }
 fn oval(p: P, c: P, r: P) -> f32 {
     (((p[0] - c[0]) / r[0]).hypot((p[1] - c[1]) / r[1]) - 1.0) * r[0].min(r[1])
+}
+/// An almond from `c` outwards, `a` turned to the right from straight up.
+fn petal(p: P, c: P, a: f32, long: f32, half: f32) -> f32 {
+    let (x, y) = (p[0] - c[0], p[1] - c[1]);
+    let (u, v) = (x * a.cos() + y * a.sin(), y * a.cos() - x * a.sin() + long / 2.0);
+    let r = (long * long / 4.0 + half * half) / (2.0 * half);
+    (u.abs() + r - half).hypot(v) - r
 }
 /// Inside a shape with corners given clockwise on the screen.
 fn poly(p: P, c: &[P]) -> f32 {
@@ -108,10 +118,6 @@ fn bust(p: P, c: P, k: f32, robe: u32) -> [(f32, V); 3] {
 fn flame(p: P, c: P, k: f32) -> f32 {
     let q = [(p[0] - c[0]) / k - 0.12 * ((p[1] - 0.4) * 4.0).sin(), (p[1] - c[1]) / k];
     disc(q, [0.0, 0.0], 0.48).min(poly(q, &[[0.05, -1.05], [0.44, -0.18], [-0.44, -0.18]])) * k
-}
-fn coin(p: P, c: P, r: P) -> (f32, V) {
-    let d = oval(p, c, r);
-    (d, pick(d > -0.1 && d < -0.06, 0x9A6A20, 0xF6CC52))
 }
 fn papyrus(p: P) -> Vec<(f32, V)> {
     vec![
@@ -362,10 +368,38 @@ fn layers(name: &str, p: P) -> Vec<(f32, V)> {
             out.extend(bust(p, [0.0, 0.18], 1.06, 0xC4583A));
             out
         }
+        // Silver before coins: cast bars, one of them cut, and a ring.
         "treasury" => {
-            let pile = |x: f32, n: i32, base: f32| (0..n).map(move |i| [x, base - i as f32 * 0.2]);
-            let all = pile(0.36, 6, 0.42).chain(pile(-0.42, 3, 0.5)).chain(pile(0.02, 2, 0.76));
-            all.flat_map(|c| [coin(p, [c[0], c[1] + 0.09], [0.42, 0.17]), coin(p, c, [0.42, 0.17])]).collect()
+            let bar = |x: f32, y: f32| {
+                let front =
+                    poly(p, &[[x - 0.5, y - 0.12], [x + 0.36, y - 0.12], [x + 0.46, y + 0.2], [x - 0.6, y + 0.2]]);
+                let top =
+                    poly(p, &[[x - 0.3, y - 0.34], [x + 0.5, y - 0.34], [x + 0.36, y - 0.12], [x - 0.5, y - 0.12]]);
+                let end =
+                    poly(p, &[[x + 0.5, y - 0.34], [x + 0.62, y - 0.06], [x + 0.46, y + 0.2], [x + 0.36, y - 0.12]]);
+                [(front, hex(0xB9C2CC)), (top, hex(0xEEF3F6)), (end, hex(0x8D98A6))]
+            };
+            let ring = disc(p, [0.5, 0.52], 0.24).abs() - 0.085;
+            let bit = poly(p, &[[-0.16, 0.5], [0.12, 0.46], [0.16, 0.8], [-0.22, 0.8]]);
+            [bar(-0.3, 0.42).to_vec(), bar(0.3, 0.3).to_vec(), bar(-0.02, -0.24).to_vec()]
+                .concat()
+                .into_iter()
+                .chain([(bit, hex(0xDCE4EA)), (ring, hex(0xD3DCE4))])
+                .collect()
+        }
+        // The double shekel of Sidon: a galley over waves.
+        "coins" => {
+            let face = |c: P, r: f32| {
+                let q = [(p[0] - c[0]) / r, (p[1] - c[1]) / r];
+                let hull = disc(q, [0.0, -0.5], 0.78).max(-(q[1] - 0.02)).max(q[0].abs() - 0.62);
+                let stern = seg(q, [0.56, 0.06], [0.62, -0.3], 0.07);
+                let mast = seg(q, [0.0, 0.0], [0.0, -0.56], 0.05).min(seg(q, [-0.4, -0.5], [0.4, -0.5], 0.05));
+                let wave = (q[1] - 0.52 - 0.06 * (q[0] * 14.0).sin()).abs().max(q[0].abs() - 0.58) - 0.03;
+                let rim = q[0].hypot(q[1]) > 0.84;
+                let mark = hull.min(stern).min(mast).min(wave) < 0.0;
+                (disc(p, c, r), if mark { hex(0x5E6875) } else { pick(rim, 0xAEB8C2, 0xE3EAEF) })
+            };
+            vec![face([0.36, -0.34], 0.5), face([-0.24, 0.2], 0.68)]
         }
         // A sack of grain and an open jar.
         "stores" => {
@@ -489,7 +523,7 @@ fn layers(name: &str, p: P) -> Vec<(f32, V)> {
                 (neck, hex(0xB9793E)),
                 (bag, hex(0xC98A4A)),
                 (block(p, [-0.12, -0.22], [0.27, 0.07]), hex(0x8E3A80)),
-                coin(p, [0.5, 0.56], [0.36, 0.36]),
+                (disc(p, [0.5, 0.56], 0.3), pick(disc(p, [0.5, 0.56], 0.13) < 0.0, 0x8D98A6, 0xDCE4EA)),
             ]
         }
         "problems" => {
@@ -497,14 +531,58 @@ fn layers(name: &str, p: P) -> Vec<(f32, V)> {
             let bang = block(p, [0.0, -0.04], [0.06, 0.26]).min(disc(p, [0.0, 0.46], 0.09));
             vec![(sign, hex(0xF6BC2E)), (bang, hex(0x3B2314))]
         }
-        "mood_good" | "mood_fair" | "mood_bad" => {
-            let (c, bend) = match name {
-                "mood_good" => (0x9CC648, 0.6),
-                "mood_fair" => (0xF2C64A, 0.0),
-                _ => (0xE0663E, -0.6),
-            };
-            let mouth = (p[1] - 0.34 - bend * (0.16 - p[0] * p[0])).abs().max(p[0].abs() - 0.36) - 0.02;
-            vec![(disc(p, [0.0, 0.0], 0.84), hex(c)), (oval(m, [0.3, -0.2], [0.1, 0.15]).min(mouth), hex(0x3B2314))]
+        // The city's mood is a lotus: open, half shut, or hanging its head.
+        "mood_good" => {
+            let base = [0.0, 0.52];
+            let of = |a: f32, l: f32| petal(p, base, a, l, 0.2).min(petal(p, base, -a, l, 0.2));
+            vec![
+                (of(1.32, 0.86), hex(0x7A2F72)),
+                (of(0.92, 1.05), hex(0xB4478F)),
+                (of(0.46, 1.2), hex(0xE58FB4)),
+                (petal(p, base, 0.0, 1.32, 0.23), hex(0xF7DCE0)),
+                (oval(p, [0.0, 0.6], [0.34, 0.2]), hex(0x5F9A3C)),
+            ]
+        }
+        "mood_fair" => {
+            let base = [0.0, 0.5];
+            let of = |a: f32, l: f32, w: f32| petal(p, base, a, l, w).min(petal(p, base, -a, l, w));
+            vec![
+                (seg(p, [0.0, 0.5], [0.0, 0.9], 0.07), hex(0x5F9A3C)),
+                (of(0.36, 1.12, 0.2), hex(0x9C4A86)),
+                (petal(p, base, 0.0, 1.3, 0.24), hex(0xE7A6BE)),
+                (of(0.5, 0.72, 0.17), hex(0x6FA544)),
+            ]
+        }
+        "mood_bad" => {
+            let head = [0.36, -0.42];
+            let stem = seg(p, [-0.42, 0.88], [-0.4, -0.1], 0.07)
+                .min(seg(p, [-0.4, -0.1], [-0.18, -0.6], 0.07))
+                .min(seg(p, [-0.18, -0.6], [0.14, -0.72], 0.07))
+                .min(seg(p, [0.14, -0.72], head, 0.07));
+            let of = |a: f32, l: f32| petal(p, head, PI + a, l, 0.17).min(petal(p, head, PI - a, l, 0.17));
+            vec![
+                (petal(p, [-0.2, 0.84], 1.5, 0.62, 0.12), hex(0x9A6B4C)),
+                (stem, hex(0x7F7A3A)),
+                (of(0.46, 0.8), hex(0x7C5240)),
+                (petal(p, head, PI, 0.98, 0.19), hex(0xB58563)),
+                (oval(p, head, [0.24, 0.15]), hex(0x7F7A3A)),
+            ]
+        }
+        // The king's favour is his crown.
+        "favour" => {
+            let x = p[0].abs();
+            let spike = |x0: f32, top: f32, w: f32| poly([x, p[1]], &[[x0, top], [x0 + w, 0.3], [x0 - w, 0.3]]);
+            let points = spike(0.0, -0.66, 0.3).min(spike(0.72, -0.52, 0.34).max(x - 0.8)).min(spike(0.4, -0.28, 0.24));
+            let balls = disc(p, [0.0, -0.7], 0.13).min(disc([x, p[1]], [0.73, -0.56], 0.12));
+            let gems = disc(p, [0.0, 0.5], 0.13);
+            vec![
+                (oval(p, [0.0, 0.02], [0.6, 0.44]), hex(0x7A2F72)),
+                (points, hex(0xF2BE42)),
+                (balls, hex(0xF7E3A0)),
+                (block(p, [0.0, 0.5], [0.8, 0.24]), hex(0xE2A32E)),
+                (gems, hex(0xC23A2C)),
+                (disc([x, p[1]], [0.46, 0.5], 0.11), hex(0x2E6E9E)),
+            ]
         }
         // A tomb tower like those of Amrit, with its lions left out.
         _ => {

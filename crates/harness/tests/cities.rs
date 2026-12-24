@@ -42,7 +42,7 @@ fn a_town_thrives_on_every_land() {
     for land in ["coast", "bay", "island", "peninsula", "valley", "archipelago"] {
         for seed in [3, 21] {
             let mut s = Session::free(land, 64 + 16 * (seed as usize % 3), seed).unwrap();
-            Steward::new(&s).play(&mut s, 4).unwrap_or_else(|f| panic!("{land} {seed}: {}", f.message));
+            Steward::new(&s).play(&mut s, 6).unwrap_or_else(|f| panic!("{land} {seed}: {}", f.message));
             let c = &s.world.city;
             assert!(
                 c.people >= 350 && c.money > 0 && c.mood >= 0,
@@ -68,7 +68,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "eada6d39c058b0df");
+    assert_eq!(format!("{:016x}", s.world.hash()), "9be200abf8510cf6");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {

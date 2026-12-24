@@ -4,8 +4,10 @@ use sim::{
     TileMap, Venture, World,
 };
 
+mod land;
 pub mod mapgen;
 pub mod missions;
+pub mod survey;
 
 fn options() -> ron::Options {
     ron::Options::default()
@@ -54,9 +56,13 @@ pub fn start(defs: &Defs, id: &str, seed: u64) -> Result<World, String> {
 
 /// Start a free city on a new map, among neighbours who act by themselves or not.
 pub fn free(defs: &Defs, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
+    free_on(defs, &mapgen::free(plan), plan.seed as u64, money, lively)
+}
+/// The same on a map of one's own, as text.
+pub fn free_on(defs: &Defs, map: &str, seed: u64, money: i32, lively: bool) -> Result<World, String> {
     let mut s = scenarios()?.into_iter().find(|s| s.id == "sandbox").ok_or("no sandbox")?;
     (s.money, s.lively) = (money, lively);
-    Ok(World::new(defs, s, TileMap::parse(&mapgen::free(plan))?, plan.seed as u64))
+    Ok(World::new(defs, s, TileMap::parse(map)?, seed))
 }
 
 /// The reference town of the test scripts, played up to a lively moment. It is
@@ -80,7 +86,7 @@ pub fn demo_town(defs: &Defs) -> World {
 #[cfg(test)]
 mod tests {
     use crate::mapgen::*;
-    use sim::{Good, Site, Terrain, footprint, pos, ring};
+    use sim::{Good, Site, ring};
 
     /// The committed maps are what the generator draws today.
     #[test]
@@ -94,52 +100,51 @@ mod tests {
         }
     }
 
+    fn every_plan(sizes: &[usize], seeds: std::ops::Range<u32>) -> Vec<Plan> {
+        let lands = Land::ALL.into_iter();
+        let sized = lands.flat_map(|land| sizes.iter().map(move |size| (land, *size)));
+        sized.flat_map(|(land, size)| seeds.clone().map(move |seed| Plan { land, size, seed })).collect()
+    }
+
     /// Every free map must offer what a city needs, on the ground settlers reach.
     #[test]
     fn free_maps_are_playable() {
         let defs = crate::defs().unwrap();
-        let mut bad = vec![];
+        let poor = |plan: &Plan| {
+            let w = crate::free(&defs, *plan, 0, true).unwrap();
+            let s = crate::survey::survey(&defs, &w);
+            let whole = s.hearts.len() >= 40 && s.docks >= 6 && s.shoals > 0 && s.trees > 8;
+            let good = whole && s.dug.iter().all(|d| d.1 > 0) && w.map.is_road(w.map.land_entry);
+            (!good).then(|| format!("{plan:?}: {} town sites, {} docks, {:?}", s.hearts.len(), s.docks, s.dug))
+        };
+        let plans = every_plan(&[48, 64, 88, 120, 200], 0..8);
+        let bad: Vec<String> = std::thread::scope(|t| {
+            let work: Vec<_> = plans
+                .chunks(plans.len().div_ceil(4))
+                .map(|c| t.spawn(|| c.iter().filter_map(poor).collect::<Vec<_>>()))
+                .collect();
+            work.into_iter().flat_map(|w| w.join().unwrap()).collect()
+        });
+        assert!(bad.is_empty(), "{} poor maps:\n{}", bad.len(), bad.join("\n"));
+    }
+    /// Two numbers must not give the same place twice.
+    #[test]
+    fn free_maps_differ_in_outline_and_in_what_grows_there() {
         for land in Land::ALL {
-            for size in [64, 88, 120] {
-                for seed in 0..12 {
-                    let w = crate::free(&defs, Plan { land, size, seed }, 0, true).unwrap();
-                    let m = &w.map;
-                    let sea = m.flood(m.sea_entry, true, |p| m.is_sailable(p));
-                    let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
-                    let quay = &defs.buildings[defs.find("fishing_quay").unwrap()];
-                    let (mut open, mut wells, mut fields, mut quays) = (0, 0, 0, 0);
-                    let mines = ["copper_mine", "iron_mine", "silver_mine", "quarry", "woodcutters", "royal_tomb"];
-                    let mut mined = [0; 6];
-                    for i in 0..m.terrain.len() {
-                        let p = m.at(i);
-                        if shore.dist(m, p).is_some() {
-                            open += 1;
-                            wells += m.groundwater[i] as i32;
-                            fields += (m.terrain[i] == Terrain::Fertile) as i32;
-                        }
-                        let near = footprint(pos(p.x - 1, p.y - 1), 4).any(|q| shore.dist(m, q).is_some());
-                        quays += (near && w.can_place(quay, p).is_ok()) as i32;
-                        for (n, id) in mined.iter_mut().zip(mines) {
-                            let d = &defs.buildings[defs.find(id).unwrap()];
-                            let reached = || ring(p, d.size, 1).into_iter().any(|q| shore.dist(m, q).is_some());
-                            *n += (w.can_place(d, p).is_ok() && reached()) as i32;
-                        }
-                    }
-                    let shoals = m.shoals.iter().filter(|p| sea.dist(m, **p).is_some()).count();
-                    if mined.contains(&0)
-                        || open < 700
-                        || wells < 8
-                        || fields < 20
-                        || quays < 6
-                        || shoals == 0
-                        || !m.is_road(m.land_entry)
-                    {
-                        bad.push(format!("{land:?} {size} seed {seed}: open {open} wells {wells} fields {fields} quays {quays} shoals {shoals} mines {mined:?}"));
-                    }
+            let maps: Vec<sim::TileMap> =
+                (1..13).map(|seed| sim::TileMap::parse(&free(Plan { land, size: 80, seed })).unwrap()).collect();
+            let mut alike = 0;
+            for (i, a) in maps.iter().enumerate() {
+                for b in &maps[..i] {
+                    let same = (0..80 * 80).filter(|t| a.terrain[*t].is_water() == b.terrain[*t].is_water()).count();
+                    alike += (same * 100 > 80 * 80 * 88) as i32;
                 }
             }
+            assert!(alike <= 3, "{land:?}: {alike} of 66 pairs have nearly the same shore");
+            let woods = maps.iter().map(|m| m.tree.iter().filter(|t| **t).count());
+            let (least, most) = (woods.clone().min().unwrap(), woods.max().unwrap());
+            assert!(most > least * 3, "{land:?}: woods from {least} to {most} tiles");
         }
-        assert!(bad.is_empty(), "{} poor maps:\n{}", bad.len(), bad.join("\n"));
     }
     #[test]
     fn the_same_plan_gives_the_same_map() {

@@ -243,27 +243,32 @@ impl View<'_> {
         for p in tiles().filter(|p| shown(*p, reach)) {
             let i = m.i(p);
             let key = (p.x + p.y) as i32 * 16;
-            let mut put = |t: Thing| things.push((key, 0, t));
+            let mut put = |after: i32, t: Thing| things.push((key + after, 0, t));
             if m.tree[i] && !ghosted.contains(&p) {
-                put(Thing::Tree(p));
+                put(0, Thing::Tree(p));
             } else if m.terrain[i] == Terrain::Rock {
                 if m.building[i].is_some() || ghosted.contains(&p) {
                     continue;
                 }
-                put(Thing::Rock(p));
+                match self.great(p) {
+                    // Sorted by the corner nearest to the viewer.
+                    Some(at) if at == p => put(32, Thing::Rock(p)),
+                    Some(_) => {}
+                    None => put(0, Thing::Rock(p)),
+                }
             } else if m.rubble[i] {
-                put(Thing::Rubble(p));
+                put(0, Thing::Rubble(p));
             } else if m.gate[i] {
-                put(Thing::Gate(p));
+                put(0, Thing::Gate(p));
             } else if m.building[i].is_none()
                 && !m.road[i]
                 && matches!(m.terrain[i], Terrain::Grass | Terrain::Fertile | Terrain::Sand)
                 && mixed(p.x as i32, p.y as i32, 3).is_multiple_of(if m.terrain[i] == Terrain::Sand { 19 } else { 6 })
             {
-                put(Thing::Tuft(p));
+                put(0, Thing::Tuft(p));
             }
             if m.avenue[i] {
-                put(Thing::Avenue(p));
+                put(0, Thing::Avenue(p));
             }
         }
         for (id, b) in self.world.buildings.iter() {
@@ -444,23 +449,45 @@ impl View<'_> {
     }
     fn tree(&self, p: Pos) -> String {
         let r = mixed(p.x as i32, p.y as i32, 1);
-        // Cedars on high ground, palms by the shore, olives between.
+        // Cedars on high ground, palms by the shore, olives and cypresses between.
         let m = &self.world.map;
         let near = |t: Terrain| area(m, p, 1, 4).any(|q| m.terrain[m.i(q)] == t);
         let i = if near(Terrain::Rock) {
-            r % 3
+            [0, 1, 2, 0, 1, 2, 7][r as usize % 7]
         } else if near(Terrain::Sand) {
             5 + r % 2
         } else {
-            [0, 1, 2, 3, 4, 3][r as usize % 6]
+            [0, 3, 1, 4, 7, 2, 3, 8][r as usize % 8]
         };
         format!("tree/{i}")
+    }
+    /// The corner of the great rock that covers this tile, where there is one:
+    /// four tiles of open rock with nothing on them.
+    fn great(&self, p: Pos) -> Option<Pos> {
+        let m = &self.world.map;
+        let at = pos(p.x & !1, p.y & !1);
+        let open = |q: Pos| {
+            let i = m.i(q);
+            m.terrain[i] == Terrain::Rock && m.ore[i].is_none() && m.building[i].is_none() && !m.tree[i]
+        };
+        let inside = m.inside(pos(at.x + 1, at.y + 1));
+        (inside && mixed(at.x as i32, at.y as i32, 12) % 5 < 3 && footprint(at, 2).all(open)).then_some(at)
     }
     fn rock(&self, p: Pos) -> String {
         let r = mixed(p.x as i32, p.y as i32, 2);
         match self.world.map.ore[self.world.map.i(p)] {
             Some(g) => format!("ore/{}/{}", format!("{g:?}").to_lowercase(), r % 3),
-            None => format!("rock/{}", r % 5),
+            None if self.great(p).is_some() => format!("rock/great/{}", r % 6),
+            None => {
+                // Low at the edge of a crag and high in its heart.
+                let m = &self.world.map;
+                let bare = |far: i32| area(m, p, 1, far).any(|q| m.terrain[m.i(q)] != Terrain::Rock);
+                match () {
+                    _ if bare(1) => format!("rock/low/{}", r % 9),
+                    _ if bare(2) || !r.is_multiple_of(4) => format!("rock/mid/{}", r / 3 % 9),
+                    _ => format!("rock/peak/{}", r / 3 % 5),
+                }
+            }
         }
     }
 

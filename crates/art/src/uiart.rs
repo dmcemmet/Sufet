@@ -76,10 +76,62 @@ fn inlay(x: f32, y: f32, f: f32, edge: f32) -> V {
     }
 }
 
+/// A tablet with its corners cut in, a round bronze rim, and a face that swells
+/// towards the viewer. `lift` below nothing presses it in.
+fn plaque(x: f32, y: f32, f: f32, lift: f32, shine: f32, face: V) -> [f32; 4] {
+    let (dx, dy) = (x.min(f - x), y.min(f - y));
+    let (left, top) = (x < f / 2.0, y < f / 2.0);
+    // How far in from the edge, and which way the edge faces.
+    let corner = dx.hypot(dy) - 7.0;
+    let (edge, n) = if corner < dx.min(dy) {
+        let r = dx.hypot(dy).max(0.01);
+        (corner, (-dx / r, -dy / r))
+    } else if dx < dy {
+        (dx, (-1.0, 0.0))
+    } else {
+        (dy, (0.0, -1.0))
+    };
+    let n = (if left { n.0 } else { -n.0 }, if top { n.1 } else { -n.1 });
+    // Light falls from the upper left.
+    let lit = -(n.0 * 0.5 + n.1 * 0.86);
+    let c = if edge < 1.6 {
+        hex(0x3A2212)
+    } else if edge < 7.4 {
+        // The rim is a rod: its outer half faces out, its inner half in.
+        let t = (edge - 4.5) / 2.9;
+        let light = -t * lit * 0.34 + (1.0 - t * t) * 0.16;
+        let glint = (1.0 - ((t + 0.45 * lit.signum()) * 2.6).powi(2)).max(0.0) * 0.22;
+        add(mul(hex(0xB07C34), 0.85 + 0.15 * shine), [light + glint * shine, light + glint * shine, light * 0.8])
+    } else if edge < 9.0 {
+        mul(hex(0x4A2D18), 1.0)
+    } else {
+        // Shade falls from the rim on the face, which is brightest near the top.
+        let rim = (1.0 - (edge - 9.0) / 4.0).max(0.0);
+        let fall = (1.0 - (y.min(24.0) - 9.0) / 15.0).max(0.0) - (1.0 - (f - y).min(24.0) / 24.0) * 1.2;
+        let c = add(face, [fall * 0.13 * lift - rim * rim * 0.12; 3]);
+        // A fine engraved line follows the rim.
+        if (edge - 12.4).abs() < 0.6 { mix(c, hex(0x8A5A2C), 0.4) } else { c }
+    };
+    out(c, (edge + 0.5).clamp(0.0, 1.0))
+}
+
 /// Names, at tile width 128 and 64. All nine-slices share a 24-pixel border at
 /// double size.
-pub const PANELS: &[&str] =
-    &["panel", "wood", "inset", "button", "button_hover", "button_down", "button_off", "slot", "slot_on", "tip", "bar"];
+pub const PANELS: &[&str] = &[
+    "panel",
+    "wood",
+    "inset",
+    "button",
+    "button_hover",
+    "button_down",
+    "button_on",
+    "button_off",
+    "plank",
+    "slot",
+    "slot_on",
+    "tip",
+    "bar",
+];
 pub const BORDER: usize = 24;
 pub const CENTRE: usize = 128;
 
@@ -123,22 +175,23 @@ pub fn panel(kind: &str, k: f32) -> Picture {
             }
             "inset" => out(add(mul(wood(x, y, k), 0.42), [-b(3.0) * 0.12; 3]), 1.0),
             "tip" => out(if edge < 1.5 { hex(0x5B3820) } else { papyrus(x, y, k) }, 1.0),
-            "slot" | "slot_on" => {
-                let on = kind == "slot_on";
-                let c = if on { mix(papyrus(x, y, k), hex(0xF3C766), 0.45) } else { mul(papyrus(x, y, k), 0.88) };
-                let rim = if on { hex(0xE9B443) } else { hex(0x7A5230) };
-                out(if edge < 3.0 { add(rim, [b(3.0) * if on { 0.15 } else { -0.18 }; 3]) } else { c }, 1.0)
-            }
+            // What can be pressed is a plaque of ivory in a bronze rim.
+            // The doors of the menu are cedar.
+            "plank" => plaque(x / k, y / k, f / k, 1.0, 1.1, mul(wood(x, y, k), 0.92)),
+            "slot" => plaque(x / k, y / k, f / k, 1.0, 1.0, mul(papyrus(x, y, k), 0.93)),
+            "slot_on" => plaque(x / k, y / k, f / k, 1.0, 1.25, mix(papyrus(x, y, k), hex(0xF3C766), 0.5)),
             _ => {
-                let (base, lift) = match kind {
-                    "button" => (hex(0xC9A766), 1.0),
-                    "button_hover" => (hex(0xE2C078), 1.0),
-                    "button_down" => (hex(0xB08C4C), -1.0),
-                    _ => (hex(0x9E9078), 0.35),
+                let (base, lift, shine) = match kind {
+                    "button" => (hex(0xE0C791), 1.0, 1.0),
+                    "button_hover" => (hex(0xF3E0AE), 1.0, 1.25),
+                    "button_down" => (hex(0xC9A866), -1.0, 0.9),
+                    "button_on" => (hex(0xF0C05A), -0.6, 1.3),
+                    _ => (hex(0xB7AB92), 0.4, 0.5),
                 };
-                let g = cells(x / k, y / k, 4, 40, 5) - 0.5;
-                let c = add(base, [g * 0.07 + b(5.0) * 0.2 * lift; 3]);
-                out(if edge < 1.4 { hex(0x4A2D18) } else { c }, 1.0)
+                let (u, v) = (x / k, y / k);
+                // Ivory has a fine wavy grain.
+                let grain = cells(u, v, 3, 32, 5) * 0.6 + cells(u, v, 8, 64, 6) * 0.4 - 0.5;
+                plaque(u, v, f / k, lift, shine, add(base, [grain * 0.09, grain * 0.09, grain * 0.075]))
             }
         }
     })

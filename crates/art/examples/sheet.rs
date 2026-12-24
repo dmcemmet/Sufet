@@ -92,7 +92,7 @@ fn main() {
                     "barge" => people::barge(s, st.parse().unwrap()),
                     "cedar" => models::cedar(s, 0.5, 0.5, 1.3, 3),
                     "olive" => models::olive(s, 0.5, 0.5, 1.3, 3),
-                    "rock" => models::rock(s, 2),
+                    "rock" => models::rock(s, "great", 1),
                     "house" => models::house(s, st.parse().unwrap(), 0),
                     "house2" => models::house(s, st.parse().unwrap(), 1),
                     "copper" | "ironore" | "silverore" => art::realm::ore(s, n, 1),

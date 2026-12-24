@@ -43,6 +43,8 @@ pub fn all() -> Vec<(&'static str, Picture)> {
         ("sun", cut_out(300, 56, |c| winged_sun(c, (150.0, 18.0), 0.88))),
         ("palmette_l", cut_out(44, 40, |c| palmette(c, (6.0, 20.0), 1.35, (1.0, 0.0), hex(LAPIS)))),
         ("palmette_r", cut_out(44, 40, |c| palmette(c, (38.0, 20.0), 1.35, (-1.0, 0.0), hex(LAPIS)))),
+        ("bud_l", bud(1.0)),
+        ("bud_r", bud(-1.0)),
         ("frieze", frieze()),
         ("capital", capital()),
         ("shaft", shaft()),
@@ -58,6 +60,29 @@ pub fn all() -> Vec<(&'static str, Picture)> {
     }
     out.extend(nations());
     out
+}
+
+/// A lotus bud on its side, for the ends of a button. It opens to the right for 1.
+fn bud(way: f32) -> Picture {
+    let at = |x: f32, y: f32| (16.0 + (x - 16.0) * way, 12.0 + y);
+    let leaf = |tip: P, a: P, b: P| -> Vec<P> {
+        let curve = |c: P, back: bool| {
+            (0..=8).map(move |i| {
+                let t = if back { 8 - i } else { i } as f32 / 8.0;
+                let (p, q, r) = ((1.0 - t) * (1.0 - t), 2.0 * t * (1.0 - t), t * t);
+                at(p * 5.0 + q * c.0 + r * tip.0, q * c.1 + r * tip.1)
+            })
+        };
+        curve(a, false).chain(curve(b, true)).collect()
+    };
+    cut_out(32, 24, |c| {
+        for side in [-1.0, 1.0] {
+            c.shape(&leaf((22.0, side * 8.5), (9.0, side * 9.0), (17.0, side * 2.0)), hex(LAPIS), hex(INK), 1.4);
+        }
+        c.shape(&leaf((28.0, 0.0), (15.0, -8.0), (15.0, 8.0)), hex(RED), hex(INK), 1.4);
+        let (x, y) = at(5.0, 0.0);
+        c.shape(&ellipse((x, y), (3.0, 3.0), 12), hex(OCHRE), hex(INK), 1.4);
+    })
 }
 
 /// Lotus and buds hanging from a double line. Repeats every 64 units.

@@ -51,6 +51,20 @@ enum Task {
     },
     /// Check the data files and maps.
     Check,
+    /// Draw maps for free cities and say what each offers: every land and size.
+    Maps {
+        /// How many of each land and size.
+        #[arg(long, default_value_t = 4)]
+        count: u32,
+        #[arg(long, default_value_t = 1)]
+        seed: u32,
+        /// Sizes, with commas between.
+        #[arg(long, default_value = "64,96,128,160")]
+        sizes: String,
+        /// Write them all on one sheet, a row for each land.
+        #[arg(long)]
+        image: Option<String>,
+    },
     /// Say what ails a saved city.
     Inspect { file: String },
     /// Let the computer player try to win, and print a line for each year.
@@ -274,6 +288,17 @@ fn main() {
             let bytes = input(std::fs::read(&file).map_err(|e| format!("{file}: {e}")));
             let w = input(sim::World::load(&d, &bytes).map_err(|e| format!("{file}: {e:?}")));
             print!("{}", inspect::report(&w, &d));
+        }
+        Task::Maps { count, seed, sizes, image } => {
+            let sizes: Vec<usize> =
+                sizes.split(',').map(|n| input(n.parse().map_err(|e| format!("{n}: {e}")))).collect();
+            let maps = harness::atlas::atlas(&sizes, seed, count);
+            maps.iter().for_each(|m| println!("{m}"));
+            let good = maps.iter().filter(|m| m.good()).count();
+            println!("{good} of {} are good land for a city", maps.len());
+            if let Some(file) = image {
+                input(harness::atlas::sheet(&maps, sizes.len() * count as usize).save(file).map_err(|e| e.to_string()));
+            }
         }
         Task::Check => {
             let d = input(data::defs());

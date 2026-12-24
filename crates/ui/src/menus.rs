@@ -7,7 +7,16 @@ use scene::*;
 use sim::TICKS_PER_YEAR;
 use words::{Lang, t, tr};
 
-const SIZES: [(&str, usize); 4] = [("Small", 64), ("Middling", 96), ("Large", 128), ("Vast", 160)];
+/// Some other place: a walk through the plans that looks like chance.
+fn chance(p: Plan) -> Plan {
+    let from = p.seed.wrapping_mul(31).wrapping_add(p.size as u32 * 7 + p.land as u32);
+    let next = |k: u32| (from ^ k).wrapping_mul(2_654_435_761).rotate_left(13).wrapping_mul(97) >> 8;
+    let pick = |k: u32, n: usize| next(k) as usize % n;
+    Plan { land: Land::ALL[pick(1, Land::ALL.len())], size: SIZES[pick(2, SIZES.len())].1, seed: 1 + next(3) % 9999 }
+}
+
+const SIZES: [(&str, usize); 6] =
+    [("Tiny", 48), ("Small", 64), ("Middling", 96), ("Large", 128), ("Vast", 160), ("Boundless", 224)];
 const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Fair", 6000), ("Rich", 15000)];
 
 const CREDITS: &str = "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, Metamorphous, by James Grieshaber, and Gabriela, by Eduardo Tunni.\n\nFree software under the MIT licence.";
@@ -65,7 +74,7 @@ impl Game {
         for (i, (label, act, key)) in items.into_iter().enumerate() {
             let r = rect(x, top + 58 + i as i32 * 56, 280, 46);
             let over = pen.over(r) && self.dialog.is_none();
-            pen.p.frame(if over { "button_hover" } else { "wood" }, r);
+            pen.p.frame(if over { "button_hover" } else { "plank" }, r);
             pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, if over { INK } else { GOLD }, label);
             pen.hit(r, act, key, "");
         }
@@ -177,7 +186,7 @@ impl Game {
     pub(crate) fn draw_free(&self, pen: &mut Pen) {
         let (sw, sh) = self.units();
         self.dim(pen, 130);
-        let r = rect((sw - 860) / 2, (sh - 624) / 2, 860, 624);
+        let r = rect((sw - 860) / 2, (sh - 660) / 2, 860, 660);
         pen.panel(r, "Free play");
         let w = self.wish;
         let x = r.x + 28;
@@ -203,7 +212,7 @@ impl Game {
         for (i, (name, size)) in SIZES.into_iter().enumerate() {
             let tip = t!("{size} × {size} tiles", size);
             pen.button(
-                rect(x + i as i32 * 84, y, 80, 32),
+                rect(x + i as i32 % 3 * 112, y + i as i32 / 3 * 36, 108, 32),
                 name,
                 shape(Plan { size, ..w.plan }),
                 &format!("size{i}"),
@@ -212,7 +221,7 @@ impl Game {
                 true,
             );
         }
-        y += 48;
+        y += 84;
         pen.p.text(Style::Head, x, y, INK, "Silver in hand");
         y += 28;
         for (i, (name, money)) in PURSES.into_iter().enumerate() {
@@ -232,6 +241,15 @@ impl Game {
         let less = shape(Plan { seed: (w.plan.seed + 9997) % 9999 + 1, ..w.plan });
         let more = shape(Plan { seed: w.plan.seed % 9999 + 1, ..w.plan });
         pen.stepper(x + 112, y - 2, 220, &t!("Number {n}", n = w.plan.seed.to_string()), less, more, "seed");
+        pen.button(
+            rect(r.x + 520, r.y + 424, 200, 34),
+            "Surprise me",
+            shape(chance(w.plan)),
+            "surprise",
+            "Another land, of any size, somewhere on this sea",
+            false,
+            true,
+        );
         y += 38;
         pen.p.text(Style::Head, x, y, INK, "The neighbours");
         y += 28;

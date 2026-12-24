@@ -219,7 +219,7 @@ impl Game {
         }
         for g in goods {
             pen.p.text(Style::Small, x, y + 2, INK, g.label());
-            pen.p.text_right(Style::Bold, x + 122, y + 1, INK, &b.stock[g.i()].to_string());
+            pen.p.text_right(Style::Bold, x + 114, y + 1, INK, &b.stock[g.i()].to_string());
             for (i, (o, name, tip)) in [
                 (Order::Accept, "Accept", "Take what is brought"),
                 (Order::Refuse, "Refuse", "Take no more"),
@@ -231,7 +231,7 @@ impl Game {
             {
                 let act = Act::Do(Command::Order { at: b.at, good: g, order: o });
                 let key = format!("order:{g:?}:{name}").to_lowercase();
-                pen.button(rect(x + 128 + i as i32 * 56, y, 54, 22), name, act, &key, tip, b.orders[g.i()] == o, true);
+                pen.button(rect(x + 120 + i as i32 * 59, y, 58, 22), name, act, &key, tip, b.orders[g.i()] == o, true);
             }
             y += 24;
         }

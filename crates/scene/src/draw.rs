@@ -150,11 +150,15 @@ impl DrawList {
 pub struct Audit {
     pub texts: Vec<(Rect, String)>,
     pub papers: Vec<Rect>,
+    /// The faces of buttons.
+    pub faces: Vec<Rect>,
 }
 impl Audit {
     /// A new paper hides what was under it.
     pub fn paper(&mut self, r: Rect) {
-        self.texts.retain(|(t, _)| t.x + t.w <= r.x || r.x + r.w <= t.x || t.y + t.h <= r.y || r.y + r.h <= t.y);
+        let clear = |t: &Rect| t.x + t.w <= r.x || r.x + r.w <= t.x || t.y + t.h <= r.y || r.y + r.h <= t.y;
+        self.texts.retain(|(t, _)| clear(t));
+        self.faces.retain(clear);
         self.papers.push(r);
     }
 }

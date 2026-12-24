@@ -14,6 +14,10 @@ simple_enum!(
 );
 
 pub const GIFT: i32 = 200;
+/// What the king expects of a gift, and what it does for the governor's favour.
+pub const HOMAGE: i32 = 400;
+pub const HOMAGE_FAVOUR: i32 = 6;
+const HOMAGE_MONTHS: u64 = 6;
 /// Regard at which things are granted, or go wrong.
 pub const GIVES_FOOD: i32 = 45;
 pub const GIVES_GOODS: i32 = 60;
@@ -160,6 +164,26 @@ impl World {
             self.turn(defs, i, Stance::Friend);
         }
         Ok(())
+    }
+
+    /// A gift to the king, which makes up for a demand that was missed.
+    pub(crate) fn homage(&mut self) -> Result<(), Rejected> {
+        if self.tick < self.homage_after {
+            return Err(Rejected::EnoughGifts);
+        }
+        if self.city.money < HOMAGE {
+            return Err(Rejected::NotEnoughMoney);
+        }
+        self.city.money -= HOMAGE;
+        self.city.book(|l| l.tribute -= HOMAGE);
+        self.city.favour = (self.city.favour + HOMAGE_FAVOUR).min(100);
+        self.homage_after = self.tick + HOMAGE_MONTHS * DAYS_PER_MONTH * TICKS_PER_DAY;
+        Ok(())
+    }
+    /// Whether this city answers to a king whose favour counts.
+    pub fn has_king(&self) -> bool {
+        let s = &self.scenario;
+        !s.demands.is_empty() || s.goals.iter().any(|g| g.metric == "favour")
     }
 
     /// Whether they would grant a favour that needs this much regard.

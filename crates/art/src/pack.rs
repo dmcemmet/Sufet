@@ -105,29 +105,25 @@ pub fn entries() -> Vec<Entry> {
             add(format!("{id}/{g}"), g == *icon, Box::new(move |s| models::building(s, id, g)));
         }
     }
-    for i in 0..7usize {
+    for i in 0..9usize {
         add(
             format!("tree/{i}"),
             false,
             Box::new(move |s| {
                 s.seed = i as f32;
                 match i {
-                    0..3 => models::cedar(s, 0.5, 0.5, 1.15 + 0.2 * i as f32, i),
+                    0..3 => models::cedar(s, 0.5, 0.5, 1.2 + 0.15 * i as f32, i),
                     3..5 => models::olive(s, 0.5, 0.5, 1.2 + 0.2 * (i - 3) as f32, i),
+                    7.. => models::cypress(s, 0.5, 0.5, 1.1 + 0.25 * (i - 7) as f32, i),
                     _ => models::palm(s, 0.5, 0.5, 1.0 + 0.25 * (i - 5) as f32, i),
                 }
             }),
         );
     }
-    for i in 0..5usize {
-        add(
-            format!("rock/{i}"),
-            false,
-            Box::new(move |s| {
-                s.seed = i as f32;
-                models::rock(s, i)
-            }),
-        );
+    for (kind, n) in models::ROCKS {
+        for i in 0..n {
+            add(format!("rock/{kind}/{i}"), false, Box::new(move |s| models::rock(s, kind, i)));
+        }
     }
     for ore in ["copper", "ironore", "silverore"] {
         for i in 0..3usize {

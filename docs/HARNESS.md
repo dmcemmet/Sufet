@@ -11,6 +11,8 @@ needs no display, graphics card or sound device.
 | `run` | Plays a script, then optionally runs on |
 | `serve` | Reads JSON lines on stdin and answers each on stdout |
 | `steward` | Lets the computer player try to win |
+| `missions` | Makes up missions for new maps and lets the computer player try them all |
+| `maps` | Draws maps for free cities on one sheet, and says what each offers |
 | `inspect` | Says what ails a saved city |
 | `check` | Validates the data files and maps |
 
@@ -155,6 +157,27 @@ the whole map twice a day.
 
 counts the houses by kind, what they go without, what is in store, and what
 stops each kind of workplace.
+
+## Maps and missions in bulk
+
+    sufet-headless maps --count 8 --sizes 96 --image out/maps.png
+    sufet-headless missions --count 12 --years 14
+
+`maps` draws every kind of land and prints for each map how many places suit a
+town (open ground, springs, fields and a quay in reach), and what it has of
+fields, trees, shoals and ore. A map marked `POOR` should never appear: the
+generator throws such land away and tries again.
+
+`missions` makes up goals for each map (growth, pottery, oil, copper, the mint,
+a great work, a warlike frontier, a stately town), plays them with the computer
+player, and prints who won, when, and what ails the city. Of 72 missions it wins
+67; the rest go into debt on small maps. `tests/missions.rs` holds 24 of them to
+a level just below that. `steward --mission --land bay --size 96 --seed 3` plays
+one of them, and `--save` keeps the city so that it can be looked at.
+
+Reading the losses has been worth more than the wins. They showed that favour
+lost to one missed demand could never be won back (so there are now gifts to the
+king), and that stores fill with clay until there is no room for the pots.
 
 ## Invariants
 

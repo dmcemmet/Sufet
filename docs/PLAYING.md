@@ -185,7 +185,8 @@ Timber goes into ships, great works and iron.
 
 Some missions have a king who wants goods. Send them from the messages page
 before the time is up. Meeting a demand raises your favour; missing one lowers
-it, and at nothing you are dismissed.
+it, and at nothing you are dismissed. A **gift to the king** (400 shekels, on
+the same page) wins back 6 favour, once every half-year.
 
 ## The gods
 
@@ -299,7 +300,10 @@ great works, colonies and speed, and the chart remembers your best.
 
 ## Free play
 
-Choose a coast, bay, island, peninsula, river mouth or archipelago, one of four
-sizes, how much silver you start with, and a map number. The same choices always
+Choose a coast, bay, island, peninsula, river mouth or archipelago, one of six
+sizes, how much silver you start with, and a map number. Each kind of land comes
+in several forms (a bay may be a gulf, a round harbour or a wide bight) and may
+be highland, forest, green plain, dry country or lakeland. **Surprise me** picks
+for you. The same choices always
 make the same map. **Quiet** neighbours trade and leave you alone unless you
 wrong them; **lively** ones ask for help and go to war.

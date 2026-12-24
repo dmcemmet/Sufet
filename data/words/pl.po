@@ -2569,6 +2569,10 @@ msgid "Cyrene"
 msgstr "Cyrena"
 
 #: crates/ui/src/menus.rs
+msgid "Tiny"
+msgstr "Maleńka"
+
+#: crates/ui/src/menus.rs
 msgid "Small"
 msgstr "Mały"
 
@@ -2583,6 +2587,10 @@ msgstr "Duży"
 #: crates/ui/src/menus.rs
 msgid "Vast"
 msgstr "Ogromny"
+
+#: crates/ui/src/menus.rs
+msgid "Boundless"
+msgstr "Bezkresna"
 
 #: crates/ui/src/menus.rs
 msgid "Lean"
@@ -2715,6 +2723,14 @@ msgstr "Mapa"
 #: crates/ui/src/menus.rs
 msgid "Number {n}"
 msgstr "Numer {n}"
+
+#: crates/ui/src/menus.rs
+msgid "Surprise me"
+msgstr "Zaskocz mnie"
+
+#: crates/ui/src/menus.rs
+msgid "Another land, of any size, somewhere on this sea"
+msgstr "Inna kraina, dowolnej wielkości, gdzieś nad tym morzem"
 
 #: crates/ui/src/menus.rs
 msgid "The neighbours"
@@ -2965,8 +2981,8 @@ msgid "The city's mood. Above 20 it draws as many settlers as there is room for;
 msgstr "Nastrój miasta. Powyżej 20 przyciąga tylu osadników, ilu się zmieści; poniżej zera nie przychodzi nikt."
 
 #: crates/ui/src/side.rs
-msgid "Your favour with kings and neighbours. At zero you are dismissed."
-msgstr "Twoja łaska u królów i sąsiadów. Gdy spadnie do zera, stracisz urząd."
+msgid "What the king thinks of you, from 0 to 100. At zero you are dismissed."
+msgstr "Co myśli o tobie król, od 0 do 100. Przy zerze tracisz urząd."
 
 #: crates/ui/src/side.rs
 msgid "Raiders are on their way."
@@ -3479,6 +3495,22 @@ msgstr "Wyślij"
 #: crates/ui/src/advisors.rs
 msgid "Goods leave from the storehouses"
 msgstr "Towar wyjeżdża z magazynów"
+
+#: crates/ui/src/advisors.rs
+msgid "The king's favour"
+msgstr "Łaska króla"
+
+#: crates/ui/src/advisors.rs
+msgid "Gift to the king, {n} {n|shekel|shekels}"
+msgstr "Dar dla króla: {n} {n|sykl|sykle|sykli}"
+
+#: crates/ui/src/advisors.rs
+msgid "He has had a gift this half-year"
+msgstr "Dostał już dar w tym półroczu"
+
+#: crates/ui/src/advisors.rs
+msgid "Makes up for a demand you missed"
+msgstr "Wynagradza niespełnione żądanie"
 
 #: crates/ui/src/advisors.rs
 msgid "Troubles"

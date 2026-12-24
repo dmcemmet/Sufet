@@ -1,13 +1,11 @@
 //! A grand festival, a ferry, a royal tomb and an avenue, arranged by hand and
 //! not earned by play: for looking at art and for the pictures in the documents.
 //! `cargo run --release -p harness --example festival out/festival.world`
-use data::mapgen::{Land, Plan};
 use sim::*;
 
 fn main() {
     let defs = data::defs().unwrap();
-    let plan = Plan { land: Land::Coast, size: 64, seed: 3 };
-    let mut w = data::free(&defs, plan, 500_000, true).unwrap();
+    let mut w = data::free_on(&defs, include_str!("maps/festival.txt"), 3, 500_000, true).unwrap();
     let (x0, y0) = (10i16, 8i16);
     let at = |x: i16, y: i16| pos(x0 + x, y0 + y);
     // Two banks with a channel between them, joined by a sound to the open sea.

@@ -3,6 +3,7 @@ use serde_json::{Value, json};
 use sim::*;
 use std::io::Write;
 
+pub mod atlas;
 pub mod coverage;
 mod eyes;
 pub mod inspect;

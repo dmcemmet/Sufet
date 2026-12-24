@@ -39,7 +39,7 @@ with *Begin the voyage*; the [player's guide](docs/PLAYING.md) explains the rest
 | ![A quarter with every kind of building](docs/screenshots/quarter.jpg) Every kind of building in one quarter * | ![Polish](docs/screenshots/polish.jpg) The same game in Polish |
 | ![A grand festival](docs/screenshots/festival.jpg) A grand festival, and a street of the arts * | ![A ferry](docs/screenshots/ferry.jpg) A ferry between two shores * |
 | ![Voyages](docs/screenshots/voyages.jpg) Voyages and colonies * | |
-| ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land, four sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
+| ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land in many forms, six sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
 | ![Carthage from afar](docs/screenshots/carthage_far.jpg) Carthage from afar | ![Carthage](docs/screenshots/carthage.jpg) Carthage, built by the computer player |
 
 Every picture was taken by `docs/screenshots/make.sh`, without a window.

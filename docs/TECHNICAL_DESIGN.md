@@ -208,7 +208,7 @@ Run everything with `cargo test --release --workspace`.
 | Crate | Tests |
 |---|---|
 | `sim` | Each refusal and order; growth and decline; labour; patrols against their preview; gateposts; stores; hazards; trade; mood; rain; demands; goals; gods, monuments, armies, nations and wars. A loaded city goes on as the saved one. Thousands of random orders never break the books |
-| `data` | Files are valid; maps match their generator; 216 generated maps offer what a city needs |
+| `data` | Files are valid; maps match their generator; 240 generated maps offer what a city needs, and no two have the same shore |
 | `scene`, `raster` | Every building, tier and sign has a picture; picking a tile; wrapping; clipping; the same picture twice |
 | `gpu` | A town drawn by both renderers, compared. Skipped without an adapter |
 | `ui` | A mission played with the mouse; every control pressed; layouts at three sizes; every screen in both languages; saving, loading, deleting; the campaign can be finished |

@@ -61,7 +61,7 @@ fn random_orders_never_break_the_city() {
                 let kind = d.buildings[g.below(d.buildings.len() as u32) as usize].id.clone();
                 let good = Good::ALL[g.below(Good::N as u32) as usize];
                 let n = g.below(700) as i32 - 50;
-                let c = match g.below(32) {
+                let c = match g.below(33) {
                     0..3 => Command::Road { from: a, to: b },
                     3..8 => Command::Build { kind, at: a },
                     8 => Command::Fill { kind: "house".into(), from: a, to: near },
@@ -121,6 +121,7 @@ fn random_orders_never_break_the_city() {
                         Command::Compete { art: Art::ALL[g.below(Art::ALL.len() as u32) as usize], trained: n % 2 == 0 }
                     }
                     30 => Command::Level { level: Level::ALL[g.below(Level::ALL.len() as u32) as usize] },
+                    31 => Command::Homage,
                     _ => Command::Undo,
                 };
                 done += w.apply(&d, &c).is_ok() as i32;

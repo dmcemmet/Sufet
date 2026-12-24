@@ -83,29 +83,51 @@ impl Pen<'_> {
     pub fn city(&mut self, x: i32, y: i32, kind: &str) {
         self.p.image(&format!("ornament/city_{kind}"), x - 12, y - 14, WHITE);
     }
+    fn rimmed(&mut self, name: &str, r: Rect) {
+        self.p.audit.iter_mut().for_each(|a| a.faces.push(r));
+        self.p.frame(name, r);
+    }
     fn face(&mut self, r: Rect, on: bool, enabled: bool) -> i32 {
         let over = enabled && self.over(r);
         let name = if !enabled {
             "button_off"
-        } else if on || (over && self.down) {
+        } else if over && self.down {
             "button_down"
+        } else if on {
+            "button_on"
         } else if over {
             "button_hover"
         } else {
             "button"
         };
-        self.p.frame(name, r);
-        if on {
-            self.p.outline(r.inset(1), GOLD);
-        }
+        self.rimmed(name, r);
         (over && self.down) as i32
     }
     pub fn button(&mut self, r: Rect, label: &str, act: Act, key: &str, tip: &str, on: bool, enabled: bool) {
         let d = self.face(r, on, enabled);
-        let style = if self.p.width(Style::Bold, label) > r.w - 8 { Style::Small } else { Style::Bold };
+        let style = if self.p.width(Style::Bold, label) > r.w - 14 { Style::Small } else { Style::Bold };
         let c = if enabled { INK } else { [90, 78, 64, 255] };
-        self.p.text_mid(style, r.x + r.w / 2, r.y + (r.h - style.line()) / 2 + 1 + d, c, label);
+        let (mid, wide) = (r.x + r.w / 2, self.p.width(style, label));
+        self.p.text_mid(style, mid, r.y + (r.h - style.line()) / 2 + 1 + d, c, label);
+        if enabled && r.w >= 150 && wide + 64 < r.w {
+            self.buds(r, d);
+        }
         self.hit(r, if enabled { act } else { Act::Nothing }, key, tip);
+    }
+    /// A name on a map: a slip of papyrus that can be clicked.
+    pub fn plate(&mut self, r: Rect, name: &str, act: Act, key: &str, tip: &str, on: bool) {
+        let paper = if on || self.over(r) { [248, 214, 128, 255] } else { [236, 220, 178, 240] };
+        self.p.fill(rect(r.x + 1, r.y + 2, r.w, r.h), [0, 0, 0, 60]);
+        self.p.fill(r, paper);
+        self.p.outline(r, if on { RED } else { [122, 82, 48, 255] });
+        self.p.text_mid(Style::Small, r.x + r.w / 2, r.y + 2, INK, name);
+        self.hit(r, act, key, tip);
+    }
+    /// Lotus buds at either end of a wide button, `d` lower when it is pressed.
+    pub fn buds(&mut self, r: Rect, d: i32) {
+        let y = r.y + (r.h - 12) / 2 + d;
+        self.p.image("ornament/bud_l", r.x + 13, y, WHITE);
+        self.p.image("ornament/bud_r", r.x + r.w - 29, y, WHITE);
     }
     pub fn sign(&mut self, r: Rect, sign: &str, act: Act, key: &str, tip: &str, on: bool) {
         let d = self.face(r, on, true);
@@ -124,7 +146,7 @@ impl Pen<'_> {
     /// A papyrus square with a picture.
     pub fn slot(&mut self, r: Rect, picture: &str, act: Act, key: &str, tip: &str, on: bool) {
         let over = self.over(r);
-        self.p.frame(if on || over { "slot_on" } else { "slot" }, r);
+        self.rimmed(if on || over { "slot_on" } else { "slot" }, r);
         let k = match picture.split('/').next() {
             Some("sign") => 22,
             Some("kind") => 40,
