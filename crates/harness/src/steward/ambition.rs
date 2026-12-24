@@ -567,7 +567,7 @@ impl Steward {
         for c in s.world.city.companies.clone().iter().filter(|c| c.post.is_some()) {
             self.give(s, Command::Muster { company: c.id, at: None });
         }
-        if self.manner == Manner::Thorough && s.world.day().is_multiple_of(8) {
+        if (Self::conquers(s) || self.manner == Manner::Thorough) && s.world.day().is_multiple_of(8) {
             self.campaign(s);
         }
     }
@@ -590,13 +590,14 @@ impl Steward {
     fn campaign(&mut self, s: &mut Session) {
         let w = &s.world;
         let mut men: Vec<&Company> = w.ready().filter(|c| c.men * 3 >= COMPANY * 2).collect();
-        if !w.city.threats.is_empty() || !w.city.campaigns.is_empty() || men.len() < 2 || w.city.money < 1500 {
+        if !w.city.threats.is_empty() || !w.city.campaigns.is_empty() || men.len() < 2 || w.city.money < 900 {
             return;
         }
         men.sort_by_key(|c| std::cmp::Reverse(c.men * if c.troop == Troop::Spearmen { 10 } else { 7 }));
         let hostile = |i: &usize| {
             let r = w.relation(*i);
-            w.knows(&s.defs, *i) && (r.stance == Stance::Rival || r.stance == Stance::Vassal && r.revolt)
+            let yoke = Self::conquers(s) && r.stance == Stance::Lord;
+            w.knows(&s.defs, *i) && (yoke || r.stance == Stance::Rival || r.stance == Stance::Vassal && r.revolt)
         };
         let Some(i) = (0..s.defs.partners.len()).filter(hostile).min_by_key(|i| w.might(&s.defs, *i)) else { return };
         let p = &s.defs.partners[i];

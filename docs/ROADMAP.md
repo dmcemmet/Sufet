@@ -19,7 +19,7 @@ each to play, with final-style art from the start.
 | M2 Economy | **Done for the goods we kept**, with schools, wrestling and all twelve kinds of house. Missing: wine, glass, furniture; save migration |
 | M3 Sea | **Mostly:** cisterns, water boats, ferries, dry years, world map, routes, own ships, colonies, voyages of discovery, harbour mole, purple and its stench. Missing: storms |
 | M4 Power and faith | **Mostly:** four gods, three festivals, games, nations, tribute, five great works, walls, companies, galleys, wars abroad. Missing: pirates, blockade and siege, embargoes |
-| M5 Campaign | **Begun:** mission format, chart, six missions, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. Missing: map editor, codex |
+| M5 Campaign | **Begun:** mission format, chart, ten missions on maps after the real places, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. Missing: map editor, codex |
 | M6 Art and sound | **In place for all that is built.** Missing: walkers' voices, illustrations |
 | M7 Beta | **Only 7.5:** the text can be translated, and Polish is in |
 | M8 | Not begun |

@@ -11,7 +11,7 @@ give them water, safety, faith and music, run workshops, store goods and sell
 them by sea. You can mine and smelt copper, iron and silver, dye cloth purple,
 raise temples, great monuments and royal tombs, hold festivals, build your own
 ships, found colonies, sail for Ophir or around Africa, and befriend, serve or
-fight seventeen nations. There is a campaign of six missions, free play on
+fight seventeen nations. There is a campaign of ten missions, free play on
 generated maps, saving and loading, music and sound, in **English and Polish**.
 No person has tested the balance yet. The [roadmap](docs/ROADMAP.md) says
 exactly what is done.

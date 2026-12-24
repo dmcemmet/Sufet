@@ -26,10 +26,15 @@ const fn site(
 pub const SITES: &[Site] = &[
     site("byblos", "Gebal", 35.65, 34.28, &[], -1),
     site("sarepta", "Sarepta", 35.22, 33.18, &["byblos"], -1),
-    site("arwad", "Arwad", 35.86, 35.00, &["sarepta"], -1),
-    site("kition", "Kition", 33.63, 34.92, &["sarepta"], -1),
-    site("sidon", "Sidon", 35.42, 33.72, &["arwad", "kition"], -1),
+    site("tyre", "Tyre", 35.00, 32.70, &["sarepta"], -1),
+    site("arwad", "Arwad", 35.86, 35.00, &["tyre"], -1),
+    site("kition", "Kition", 33.63, 34.92, &["tyre"], -1),
     site("carthage", "Qart-hadasht", 10.33, 36.85, &["arwad", "kition"], 1),
+    // Gadir lies far beyond the edge of the chart. The mark is where ships leave it.
+    site("gadir", "To Gadir", 8.35, 37.85, &["arwad", "kition"], 1),
+    site("tyre_siege", "Tyre besieged", 34.90, 31.95, &["carthage", "gadir"], -1),
+    site("sidon", "Sidon", 35.42, 33.72, &["tyre_siege"], -1),
+    site("carthage_war", "Carthage at war", 10.00, 36.15, &["sidon"], 1),
 ];
 /// Other towns of the age, for the traveller's eye.
 pub const TOWNS: &[(&str, f32, f32, i32)] = &[
@@ -53,6 +58,16 @@ pub fn place(lon: f32, lat: f32) -> (i32, i32) {
         ((LAT.1 - lat) / (LAT.1 - LAT.0) * CHART.1 as f32) as i32,
     )
 }
+/// Where a city lies, in degrees. Some marks on the chart stand beside the true place.
+pub fn seat(id: &str) -> (f32, f32) {
+    match id {
+        "gadir" => (-6.3, 36.5),
+        "tyre" | "tyre_siege" => (35.0, 33.3),
+        "carthage_war" => seat("carthage"),
+        _ => SITES.iter().find(|s| s.id == id).map_or((35.9, 35.0), |s| (s.lon, s.lat)),
+    }
+}
+/// Whatever has been won stays open, even if the way there has changed since.
 pub fn open(s: &Site, done: &std::collections::BTreeSet<String>) -> bool {
-    s.after.is_empty() || s.after.iter().any(|a| done.contains(*a))
+    done.contains(s.id) || s.after.is_empty() || s.after.iter().any(|a| done.contains(*a))
 }

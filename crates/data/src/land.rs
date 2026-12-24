@@ -6,6 +6,7 @@
 //! How much of each there is does not depend on luck: the best tiles for it are
 //! taken until there is enough. Only where it lies differs from map to map.
 use crate::mapgen::{Land, Plan, add_crag, add_ores, fbm, hash, reached};
+use crate::places::{Place, Spots, close};
 use crate::survey::Ground;
 use std::collections::{BinaryHeap, VecDeque};
 use std::f32::consts::{PI, TAU};
@@ -84,14 +85,14 @@ fn groups(n: usize, f: impl Fn(usize, usize) -> bool) -> Vec<Vec<(usize, usize)>
 
 /// What the country is like, whatever its outline: the share of the land, from
 /// and to, that is rock, damp, fertile and wooded.
-struct Nature {
-    rock: (f32, f32),
-    damp: (f32, f32),
-    fields: (f32, f32),
-    woods: (f32, f32),
-    lakes: usize,
+pub(crate) struct Nature {
+    pub rock: (f32, f32),
+    pub damp: (f32, f32),
+    pub fields: (f32, f32),
+    pub woods: (f32, f32),
+    pub lakes: usize,
     /// Tiles of sand along the shore.
-    beach: f32,
+    pub beach: f32,
 }
 const NATURES: [Nature; 6] = [
     // Rolling country with something of everything.
@@ -418,21 +419,52 @@ fn attempt(plan: Plan, again: u32) -> Grid {
     let seed =
         (plan.seed.wrapping_mul(7919)).wrapping_add(plan.land as u32 * 131 + n as u32 * 977 + again * 50_021 + 17);
     let luck = Luck(seed);
+    let nature = &NATURES[(luck.of(8, 0.0, 6.0) as usize).min(5)];
+    let g = shape(n, seed, nature, (plan.land, matches!(plan.land, Land::Island | Land::Archipelago)), None);
+    // The sea may lie on any side of the screen.
+    let (swap, flip, turn) = (luck.chance(230, 0.5), luck.chance(231, 0.5), luck.chance(232, 0.5));
+    let at = |x: usize, y: usize| {
+        let (a, b) = if swap { (y, x) } else { (x, y) };
+        g[if turn { n - 1 - b } else { b }][if flip { n - 1 - a } else { a }]
+    };
+    (0..n).map(|y| (0..n).map(|x| at(x, y)).collect()).collect()
+}
+
+/// Draw a place of the campaign.
+pub fn chart(place: &Place) -> String {
+    let n = place.size;
+    let mut g = shape(n, place.seed, &place.nature, (Land::Coast, place.island), Some(place));
+    for _ in 0..place.turn {
+        g = (0..n).map(|y| (0..n).map(|x| g[x][n - 1 - y]).collect()).collect();
+    }
+    let mut out = format!(
+        "# {}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver T tree = road E land entry\n", // words: skip
+        place.id
+    );
+    for row in g {
+        out.extend(row);
+        out.push('\n');
+    }
+    out
+}
+
+/// The land inside an outline, with all that lies on it.
+fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), place: Option<&Place>) -> Grid {
+    let luck = Luck(seed);
     let wild =
         |x: usize, y: usize, wave: f32, k: u32| fbm(x as f32 / wave, y as f32 / wave, seed.wrapping_add(k)) - 0.5;
 
-    let nature = &NATURES[(luck.of(8, 0.0, 6.0) as usize).min(5)];
-    let island = matches!(plan.land, Land::Island | Land::Archipelago);
-
     // The shore: the outline, bent by slow noise and broken by quick noise.
-    let inside = outline(plan.land, n, luck);
-    let bend = 9.0 + n as f32 / 16.0;
+    let free = outline(land, n, luck);
+    let inside = |x: f32, y: f32| place.map_or_else(|| free(x, y), |p| p.inside(x, y));
+    // The shore of a real place is known, and is roughened only a little.
+    let (bend, rough) = if place.is_some() { (1.5, 2.0) } else { (9.0 + n as f32 / 16.0, 5.0) };
     let mut dry: Vec<Vec<bool>> = (0..n)
         .map(|y| {
             (0..n)
                 .map(|x| {
                     let (dx, dy) = (wild(x, y, 23.0, 1) * bend * 1.6, wild(x, y, 23.0, 2) * bend * 1.6);
-                    inside(x as f32 + dx, y as f32 + dy) + wild(x, y, 7.0, 3) * 5.0 > 0.0
+                    inside(x as f32 + dx, y as f32 + dy) + wild(x, y, 7.0, 3) * rough > 0.0
                 })
                 .collect()
         })
@@ -497,6 +529,9 @@ fn attempt(plan: Plan, again: u32) -> Grid {
     let deep = from_water.iter().flatten().filter(|d| **d < FAR).max().copied().unwrap_or(1).max(1) as f32;
     let wave = luck.of(200, 15.0, 26.0);
     let height = |x: usize, y: usize| {
+        if let Some(p) = place {
+            return close(p.hills, x, y) + wild(x, y, 6.0, 11) * 0.9;
+        }
         let ridge = 1.0 - (wild(x, y, wave, 10) * 5.0).abs();
         let inland = (from_water[y][x] as f32 / deep).min(1.0);
         let rough = wild(x, y, 6.0, 11) * 1.3;
@@ -528,14 +563,18 @@ fn attempt(plan: Plan, again: u32) -> Grid {
     let main = groups(n, |x, y| dry[y][x] && g[y][x] != '^').into_iter().next().unwrap_or_default();
     let mut bed = vec![vec![false; n]; n];
     let mut springs: Vec<(usize, usize)> = vec![];
-    let wanted = 2 + n / 40 + luck.chance(210, 0.5) as usize;
-    for _ in 0..wanted {
+    let wanted = place.map_or(2 + n / 40 + luck.chance(210, 0.5) as usize, |p| p.springs.len());
+    for i in 0..wanted {
         let score = |x: usize, y: usize| {
             let apart = springs.iter().map(|s| s.0.abs_diff(x) + s.1.abs_diff(y)).min().unwrap_or(n).min(n / 2);
             from_water[y][x] as f32 * 0.7 + apart as f32 + wild(x, y, 5.0, 20 + springs.len() as u32) * 24.0
         };
         let top = main.iter().filter(|(x, y)| from_water[*y][*x] > 6);
-        let Some(&spring) = top.max_by(|a, b| score(a.0, a.1).total_cmp(&score(b.0, b.1))) else { break };
+        let spring = match place {
+            Some(p) => Some((p.springs[i].0 as usize, p.springs[i].1 as usize)),
+            None => top.max_by(|a, b| score(a.0, a.1).total_cmp(&score(b.0, b.1))).copied(),
+        };
+        let Some(spring) = spring else { break };
         springs.push(spring);
         let (mut x, mut y) = spring;
         for _ in 0..3 * n {
@@ -556,6 +595,7 @@ fn attempt(plan: Plan, again: u32) -> Grid {
     }
     let from_bed = steps(n, |x, y| bed[y][x]);
     let soft = |x: usize, y: usize| g[y][x] == ',' && from_water[y][x] > 2;
+    let known = |of: fn(&Place) -> Spots, x: usize, y: usize| place.map_or(0.0, |p| close(of(p), x, y).max(-0.5));
     // Islands have thin soil.
     let poor = if island { 0.75 } else { 1.0 };
     let damp = best(n, share(211, nature.damp.0, nature.damp.1), |x, y| {
@@ -567,7 +607,7 @@ fn attempt(plan: Plan, again: u32) -> Grid {
     // The plain beside a stream is the best soil; further off there are fields by chance.
     let fields = best(n, share(212, nature.fields.0 * poor, nature.fields.1 * poor), |x, y| {
         let near = from_wet[y][x].min(12) as f32;
-        (soft(x, y) && !wet[y][x]).then(|| wild(x, y, 12.0, 41) * 22.0 - near * 0.8)
+        (soft(x, y) && !wet[y][x]).then(|| wild(x, y, 12.0, 41) * 22.0 - near * 0.8 + known(|p| p.fields, x, y) * 14.0)
     });
     for (x, y) in damp {
         g[y][x] = ':';
@@ -594,7 +634,10 @@ fn attempt(plan: Plan, again: u32) -> Grid {
     let woods = best(n, share(220, nature.woods.0, nature.woods.1), |x, y| {
         let slope = 1.0 - from_rock[y][x].min(9) as f32 / 9.0;
         let ground = matches!(g[y][x], ',' | ':') && from_water[y][x] > 2;
-        ground.then(|| wild(x, y, 8.0, 50) * 2.2 + slope * 0.7 - (g[y][x] == ':') as i32 as f32 * 0.35)
+        ground.then(|| {
+            wild(x, y, 8.0, 50) * 2.2 + slope * 0.7 - (g[y][x] == ':') as i32 as f32 * 0.35
+                + known(|p| p.woods, x, y) * 1.4
+        })
     });
     for (x, y) in woods {
         if hash(x as i32, y as i32, seed + 51) < 0.8 {
@@ -609,8 +652,9 @@ fn attempt(plan: Plan, again: u32) -> Grid {
         }
     }
 
-    add_road(&mut g, &from_water, &main, island, luck, |x, y| wild(x, y, 10.0, 60));
-    add_ores(&mut g, "cis", seed);
+    let ends = place.map(|p| (p.road[0], p.road[1]));
+    add_road(&mut g, &from_water, (&main, island, ends), luck, |x, y| wild(x, y, 10.0, 60));
+    add_ores(&mut g, place.map_or("cis", |p| p.ores), seed);
     add_crag(&mut g, seed);
 
     // Ships come in at the corner of the open sea that lies farthest off.
@@ -635,22 +679,17 @@ fn attempt(plan: Plan, again: u32) -> Grid {
     for (x, y) in found {
         g[y][x] = '*';
     }
-
-    // The sea may lie on any side of the screen.
-    let (swap, flip, turn) = (luck.chance(230, 0.5), luck.chance(231, 0.5), luck.chance(232, 0.5));
-    let at = |x: usize, y: usize| {
-        let (a, b) = if swap { (y, x) } else { (x, y) };
-        g[if turn { n - 1 - b } else { b }][if flip { n - 1 - a } else { a }]
-    };
-    (0..n).map(|y| (0..n).map(|x| at(x, y)).collect()).collect()
+    g
 }
+
+/// Where a road begins and ends.
+type Ends = ((usize, usize), (usize, usize));
 
 /// The road: across the mainland from edge to edge, or up from the beach of an island.
 fn add_road(
     g: &mut Grid,
     from_water: &[Vec<i32>],
-    main: &[(usize, usize)],
-    island: bool,
+    (main, island, ends): (&[(usize, usize)], bool, Option<Ends>),
     luck: Luck,
     rough: impl Fn(usize, usize) -> f32,
 ) {
@@ -673,7 +712,9 @@ fn add_road(
         .copied()
         .filter(|(x, y)| (*x == 0 || *y == 0 || *x == n - 1 || *y == n - 1) && from_water[*y][*x] > 5)
         .collect();
-    let (from, to) = if island || rim.is_empty() {
+    let (from, to) = if let Some(ends) = ends {
+        ends
+    } else if island || rim.is_empty() {
         let angle = luck.of(240, 0.0, TAU);
         let out = |p: &(usize, usize)| (p.0 as f32 * angle.cos() + p.1 as f32 * angle.sin()) as i32;
         let Some(&beach) = main.iter().filter(|(x, y)| from_water[*y][*x] == 1).max_by_key(|p| out(p)) else { return };

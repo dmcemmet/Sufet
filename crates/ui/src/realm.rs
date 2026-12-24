@@ -104,7 +104,7 @@ impl Game {
             let (x, y) = (x * MAP.0 / campaign::CHART.0, y * MAP.1 / campaign::CHART.1);
             (o.0 + x.clamp(12, MAP.0 - 14), o.1 + y.clamp(12, MAP.1 - 12), x < 0, x > MAP.0)
         };
-        let home = campaign::SITES.iter().find(|s| s.id == w.scenario.id).map_or((35.9, 35.0), |s| (s.lon, s.lat));
+        let home = campaign::seat(&w.scenario.id);
         let (hx, hy, ..) = on_map(home.0, home.1);
         for i in known {
             let p = &defs.partners[*i];

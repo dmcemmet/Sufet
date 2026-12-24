@@ -1,23 +1,53 @@
 # Campaign
 
 You are a governor of the Phoenician cities, from the ruin of the Bronze Age to
-the founding of Carthage, and then to Sidon under Persia. The chart of the Great Sea is the hub: win a mission
-and the next places open. After Sarepta you choose Arwad or Kition; either one
-opens both Carthage and Sidon.
+the wars of Carthage, seven and a half centuries later. The chart of the Great
+Sea is the hub: win a mission and the next places open. The first seven missions
+are about trade. Then the empires come, and with them walls, armies and great
+works.
 
 ![The chart](screenshots/campaign.jpg)
 
-| Mission | Year BCE | Teaches | Goals |
-|---|---:|---|---|
-| Gebal (Byblos) | 1070 | Streets, houses, wells, food, safety | 200 people, 8 mudbrick cabins |
-| Sarepta | 980 | Workshops, stores, trade, tax, sweet water | 500 people, 8 plastered houses, 2,000 shekels |
-| Arwad | 876 | Living on rain; tribute | 450 people, 6 courtyard houses, favour 60 |
-| Kition | 840 | Mines, farms and presses; paid orders; the first raid | 600 people, 25 loads of oil and 15 of copper sold, a temple of Melqart, favour 60 |
-| Qart-hadasht (Carthage) | 814 | Everything, on a large map; Libyan neighbours | 1,000 people, 6 two-storey houses, 5,000 shekels, mood 25 |
-| Sidon | 452 | Silver and coins, a great work, an overlord and a war | 900 people, 3,000 shekels struck, the great temple of Eshmun, favour 55 |
+| Mission | Year BCE | Opens after | About | Goals |
+|---|---:|---|---|---|
+| Gebal (Byblos) | 1070 | | Streets, houses, wells, food, safety | 200 people, 8 mudbrick cabins |
+| Sarepta | 980 | Gebal | Workshops, stores, tax, sweet water | 500 people, 8 plastered houses, 2,000 shekels |
+| Tyre | 960 | Sarepta | An island that must buy its bread; Solomon's orders | 550 people, 9,000 shekels from trade, 3 routes, a temple |
+| Arwad | 876 | Tyre | Living on rain; tribute | 450 people, 6 courtyard houses, favour 60 |
+| Kition | 840 | Tyre | Mines, farms and presses; the first raid | 600 people, 25 loads of oil and 15 of copper sold, a temple, favour 60 |
+| Qart-hadasht (Carthage) | 814 | Arwad or Kition | A large city; Libyan neighbours | 1,000 people, 6 two-storey houses, 5,000 shekels, mood 25 |
+| Gadir (Cádiz) | 770 | Arwad or Kition | Silver from Tarshish, and the first great work | 700 people, 3,000 shekels cast, 15 loads of oil sold, the great temple of Melqart |
+| Tyre besieged | 586 | Carthage or Gadir | Babylon lands three times and takes no silver | 700 people, 3 attacks beaten off, 3,000 shekels |
+| Sidon | 452 | The siege | Coins, a great work, an overlord and a war | 900 people, 3,000 shekels struck, the great temple of Eshmun, favour 55 |
+| Carthage at war | 310 | Sidon | Agathocles lands in Africa; conquest | 1,000 people, 2 attacks beaten off, the harbour mole, one nation that bows |
 
-The computer player wins all six in the tests, so none can become impossible
-unnoticed. It says nothing about how hard they are for a person.
+A city that was won in an older version stays open. The computer player wins all
+ten in the tests, so none can become impossible unnoticed. It says nothing about
+how hard they are for a person.
+
+## The places
+
+Each map is drawn from an outline of the real coast in
+[`crates/data/src/places.rs`](../crates/data/src/places.rs), by hand and from
+general knowledge of the sites, not traced from a survey. **Distances are wrong
+on purpose:** what a city needs lies closer together, and small islands are
+larger. Sarepta's is the one map that was edited as text.
+
+| Map | From the real place | Changed for play |
+|---|---|---|
+| Gebal | A headland with a spring on it, a small cove to the north and a wide bay to the south, Lebanon close behind | Fields on a plain that is narrower in truth |
+| Sarepta | A headland south of a bay used as a harbour, and the plain behind | Rock and trees |
+| Tyre | An island of two joined reefs, 500 to 800 m off the coast [21], the Sidonian harbour in the north-east and the Egyptian in the south, and springs on the mainland | Wells, some soil and a small wood on the island |
+| Arwad | An oblong rock whose double harbour faces the mainland, with one spring | Two small fields. The mainland is out of sight |
+| Kition | A lagoon harbour behind a spit of pebbles [22], and the salt lake to the south-west | Copper hills that are a day's walk away |
+| Gadir | Small Erytheia, long Kotinoussa and the channel between them [23], the mainland across the bay | Erytheia was the town; here Kotinoussa has more room. The vein of silver |
+| Carthage | A headland between the Lake of Tunis and the gulf that is now the Sebkha of Ariana, Byrsa hill, Sidi Bou Said, and the isthmus | A vein of iron |
+| Sidon | A headland, the reef that shelters its northern harbour, the round bay to the south, and the river by the temple of Eshmun | The river is wide and near |
+
+21. <https://livius.org/articles/place/tyre>,
+    <https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Levant/Tyr/Tyr-Aubet2024.pdf>
+22. <https://cris.haifa.ac.il/en/publications/recent-holocene-paleo-environmental-evolution-and-coastline-chang/>
+23. <https://link.springer.com/article/10.1007/s11457-020-09258-w>
 
 ## History and invention
 
@@ -25,14 +55,25 @@ unnoticed. It says nothing about how hard they are for a person.
 |---|---|---|
 | Gebal | The Egyptian *Report of Wenamun*, set about 1070, has its envoy kept waiting 29 days at the harbour and made to pay for cedar. Whether it is a real report or a story is debated | The empty houses, and you |
 | Sarepta | Excavated at modern Sarafand, with a large quarter of pottery kilns. Tyre was rising in the tenth century | A governor sent from Tyre |
+| Tyre | Josephus quotes Dius and Menander: Hiram enlarged the city, joined an island to it, felled cedar on Lebanon and built the temples of Melqart and Astarte [24]. 1 Kings 5 has him sell timber to Solomon for wheat and oil. How much of this is history is debated | The size of the orders |
 | Arwad | Ashurnasirpal II lists tribute from "Arwad, which is in the midst of the sea". Strabo describes its cisterns and its water from a sea spring | The size of each demand, and the dry years |
 | Kition | A Phoenician town on Cyprus, with a large temple built over a Late Bronze Age one. It is usually dated to the ninth century | The king's orders for oil |
 | Qart-hadasht | Ancient authors tell of Elissa (Dido), her brother Pygmalion, the oxhide, and a yearly rent to the Libyans. The traditional date is 814 | The goods asked as rent, and the raids |
+| Gadir | Finds begin in the late ninth or early eighth century [25], though ancient authors give about 1104. Strabo tells of two bronze pillars eight cubits high in its temple of Melqart [26]. The oracle and three voyages (Strabo 3.5.5) and the anchors of silver (Diodorus 5.35) are **from memory, not looked up** | The orders of the temple in Tyre |
+| Tyre besieged | Josephus alone gives thirteen years, some 650 years later; a recent study doubts a siege of that length [27]. Ezekiel 29:18 has the shoulders rubbed raw and no reward. It ended in terms | **Every landing.** No source has Babylon reach the island |
 | Sidon | The family of Eshmunazar built for Eshmun at the spring outside the city. Sidon served Persia with its fleet, and struck some of the first Phoenician coins about 450 [1][2] | Athens attacking the city itself. Its fleet did fight around Cyprus in those years (from memory, not looked up). The deserters, and every order of the king |
+| Carthage at war | Agathocles escaped the blockade of Syracuse in 310, landed in Africa, won at Tunis, and left his army behind in 307. Peace restored what had been before [28] | The size and dates of the attacks. Carthage's famous round harbour is usually dated later than this |
 
 1. <https://www.coinweek.com/ancient-phoenician-coins/>
 2. <https://collections.ecu.edu/os/s/EarlyPhoenicianCoins>
 3. The temple: <https://en.wikipedia.org/wiki/Temple_of_Eshmun>
+24. <https://lexundria.com/j_ap/1.106-1.127/wst>
+25. <https://revistas.ucm.es/index.php/GERI/article/viewFile/46664/43802>
+26. <https://en.wikipedia.org/wiki/Temple_of_Hercules_Gaditanus>
+27. <https://www.degruyterbrill.com/document/doi/10.1515/jah-2022-0007/html>,
+    <https://en.wikipedia.org/wiki/Siege_of_Tyre_(586%E2%80%93573_BC)>
+28. <https://en.wikipedia.org/wiki/Agathocles_of_Syracuse>,
+    <https://en.wikipedia.org/wiki/Battle_of_White_Tunis>
 
 ### The nations
 
@@ -113,9 +154,9 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 
 1. Add an entry to `data/scenarios.ron`: briefing, silver, goals, lessons,
    demands, raids, partners, `stances`, `lively`, dry years, and a list of buildings if it should be limited.
-2. Draw a map in `data/maps/<id>.txt`, or add its shape to `campaign` in
-   `crates/data/src/mapgen.rs` and run `cargo run --release -p xtask -- maps`.
-3. Place it on the chart in `crates/ui/src/campaign.rs`.
+2. Draw a map in `data/maps/<id>.txt`, or add its shape to
+   `crates/data/src/places.rs` and run `cargo run --release -p xtask -- maps`.
+3. List the map in `MAPS` in `crates/data/src/lib.rs`, and place it on the chart in `crates/ui/src/campaign.rs`.
 4. Translate its texts ([how](TRANSLATING.md)).
 5. Add it to `crates/harness/tests/cities.rs`, and see that the steward wins.
 

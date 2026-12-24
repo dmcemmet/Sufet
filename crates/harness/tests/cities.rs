@@ -38,6 +38,22 @@ fn sidon_can_be_won() {
     win("sidon", 16);
 }
 #[test]
+fn tyre_can_be_won() {
+    win("tyre", 11);
+}
+#[test]
+fn gadir_can_be_won() {
+    win("gadir", 13);
+}
+#[test]
+fn tyre_can_be_held_against_babylon() {
+    win("tyre_siege", 13);
+}
+#[test]
+fn carthage_can_win_its_war() {
+    win("carthage_war", 16);
+}
+#[test]
 fn a_town_thrives_on_every_land() {
     for land in ["coast", "bay", "island", "peninsula", "valley", "archipelago"] {
         for seed in [3, 21] {
@@ -68,7 +84,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "9be200abf8510cf6");
+    assert_eq!(format!("{:016x}", s.world.hash()), "e62e2382ef5307f5");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {

@@ -862,7 +862,7 @@ festivals of three sizes; five great works; colonies, voyages of discovery and
 games; ferries and water boats; neighbours in the streets; earthquakes; four
 levels of difficulty and a score; culture of four kinds; beauty, stench and wind; tax,
 wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
-mood and migration; six missions, free play, saving, English and Polish.
+mood and migration; ten missions, free play, saving, English and Polish.
 
 **Not built:** wine, glass, furniture, figs and imported wheat;
 channels; storms, pirates, blockades and sieges; embargoes;

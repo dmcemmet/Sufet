@@ -8,7 +8,7 @@
     (id: "found_utica", name: "A harbour in Africa", since: 1101,
      money: 900, people: 24, goods: [(barley, 4), (pottery, 2)], months: 6, risk: 6, prize: Colony("utica"),
      text: "Half way to the west, ships want water, bread and a beach to winter on."),
-    (id: "found_gadir", name: "The island beyond the Pillars", since: 1104,
+    (id: "found_gadir", name: "The island beyond the Pillars", since: 1104, not_from: "gadir",
      money: 1400, people: 32, goods: [(barley, 5), (cedar, 2), (pottery, 2)], months: 9, risk: 10, prize: Colony("gadir"),
      text: "An oracle told the men of Tyre to settle at the Pillars. Twice they turned back, and the third time they found the island."),
     (id: "found_motya", name: "The lagoon of Sicily", since: 800,

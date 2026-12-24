@@ -97,7 +97,7 @@ impl Game {
         pen.p.text_mid(Style::Title, sw / 2, (oy - 52).max(4), GOLD, "The Great Sea");
         let halo = |pen: &mut Pen, style: Style, x: i32, y: i32, c: Rgba, t: &str| {
             for (dx, dy) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
-                pen.p.text(style, x + dx, y + dy, [244, 228, 188, 150], t);
+                pen.p.text(style, x + dx, y + dy, [244, 228, 188, 190], t);
             }
             pen.p.text(style, x, y, c, t);
         };
@@ -108,17 +108,18 @@ impl Game {
             let w = pen.p.width(Style::Small, name);
             halo(pen, Style::Small, if *side > 0 { x + 6 } else { x - 6 - w }, y - 9, INK, name);
         }
-        // Voyages, as dotted lines from each city to those it opens.
+        // Voyages, as dotted lines from each city that is won to those it opens.
         for s in SITES {
             for a in s.after {
                 let f = SITES.iter().find(|q| q.id == *a).unwrap();
                 let (x0, y0) = place(f.lon, f.lat);
                 let (x1, y1) = place(s.lon, s.lat);
-                let lit = self.profile.done.contains(*a);
+                if !self.profile.done.contains(*a) {
+                    continue;
+                }
                 // Long routes bend south round Crete and Sicily.
                 let bend = if (x1 - x0).abs() > 270 { 46.0 } else { 5.0 };
-                let c = if lit { [150, 38, 28, 255] } else { [96, 72, 48, 130] };
-                pen.route((ox + x0, oy + y0), (ox + x1, oy + y1), bend, c);
+                pen.route((ox + x0, oy + y0), (ox + x1, oy + y1), bend, [150, 38, 28, 255]);
             }
         }
         for s in SITES {
@@ -144,7 +145,7 @@ impl Game {
                 _ => "shut",
             };
             pen.city(x, y, kind);
-            halo(pen, Style::Bold, label.x, label.y, if open { INK } else { FADED }, s.name);
+            halo(pen, Style::Bold, label.x, label.y, if open { INK } else { [104, 74, 44, 255] }, s.name);
             let best = self.profile.best.get(s.id).map(|n| number(*n as i64));
             let best = best.map(|n| t!("Won, with {n} points. Click to play again.", n));
             let tip = if let Some(best) = &best {
@@ -160,19 +161,22 @@ impl Game {
             pen.hit(r, act.clone(), &format!("site:{}", s.id), tip);
             pen.hit(label, act, "", tip);
         }
-        let won = SITES.iter().filter(|s| self.profile.done.contains(s.id)).count();
-        let text = match won {
-            0 => "Egypt has gone home and the old palaces are ash. Begin at Gebal.",
-            1 => "Gebal lives again. Tyre has heard of you.",
-            _ if won == SITES.len() => "The New City stands, and Sidon strikes its own silver. The voyage is complete.",
-            _ if self.profile.done.contains("carthage") => {
-                "The New City stands. There are still orders to answer in the east."
+        // The first city that waits for its governor.
+        let next = SITES.iter().find(|s| open(s, &self.profile.done) && !self.profile.done.contains(s.id));
+        let text = match next.map_or("", |s| s.id) {
+            "byblos" => "Egypt has gone home and the old palaces are ash. Begin at Gebal.",
+            "sarepta" => "Gebal lives again. Tyre has heard of you.",
+            "tyre" => "Hiram calls you to Tyre itself. There is a city to feed, and a god to house.",
+            "arwad" => {
+                "Choose your road: tribute for Assyria at Arwad, or a colony on Cyprus. Either opens the way on."
             }
-            2 => "Choose your road: tribute for Assyria at Arwad, or a colony on Cyprus. Either opens the way on.",
-            _ if self.profile.done.contains("sidon") => {
-                "Sidon strikes its own silver. Elissa's ships are waiting. Sail west."
-            }
-            _ => "Elissa's ships are waiting to sail west, and Sidon wants a temple and a mint.",
+            "kition" => "Tyre still wants its colony on Cyprus.",
+            "carthage" => "Elissa's ships are waiting to sail west.",
+            "gadir" => "Beyond the pillars of Melqart they pay for oil with silver.",
+            "tyre_siege" => "The years of trade are over. Babylon stands before Tyre.",
+            "sidon" => "Persia rules now, and lets its sailors be. Sidon wants a temple and a mint.",
+            "carthage_war" => "The Greeks have landed in Africa. Carthage calls.",
+            _ => "From Gebal to the ocean, nearly eight hundred years. The voyage is complete.",
         };
         let foot = (oy + ch + 24).min(sh - 40);
         pen.p.text_mid(Style::Bold, sw / 2 - 70, foot + 4, CREAM, text);
@@ -400,6 +404,18 @@ impl Game {
                 }
                 "sarepta" => {
                     "The kilns of Sarepta burn day and night, and jars with your potters' marks are drying on every shore from here to the pillars of Melqart."
+                }
+                "tyre" => {
+                    "Grain comes in and purple goes out, and the smoke of the new altar can be seen from Cyprus. Kings write to Tyre as to a brother."
+                }
+                "gadir" => {
+                    "Two pillars of bronze stand at the end of the world, with the price of everything written on them. The silver goes east on every tide."
+                }
+                "tyre_siege" => {
+                    "Babylon has made its peace and gone home, with nothing in its hands. The harbours never closed for a day."
+                }
+                "carthage_war" => {
+                    "Agathocles has fled by night and left his army and his sons on the shore. The harbour is full of ships, and for fifty years nobody will dare to land here again."
                 }
                 "arwad" => {
                     "The Assyrian has his silver and his jars, and has gone home. Arwad keeps its walls, its ships and its name."

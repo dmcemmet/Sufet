@@ -347,10 +347,13 @@ fn the_campaign_has_a_way_through() {
         }
     }
     assert_eq!(done.len(), campaign::SITES.len());
-    // Arwad and Kition each lead west.
+    // Arwad and Kition each lead west, and what was won before stays open.
+    let site = |id: &str| campaign::SITES.iter().find(|s| s.id == id).unwrap();
     for one in ["arwad", "kition"] {
-        assert!(campaign::open(campaign::SITES.last().unwrap(), &BTreeSet::from([one.to_string()])));
+        assert!(campaign::open(site("carthage"), &BTreeSet::from([one.to_string()])));
     }
+    let old = BTreeSet::from(["byblos".to_string(), "sidon".to_string()]);
+    assert!(campaign::open(site("sidon"), &old) && !campaign::open(site("tyre_siege"), &old));
 }
 #[test]
 fn free_play_offers_every_land_and_founds_a_city() {
@@ -533,7 +536,9 @@ fn afar(d: &Defs, w: &mut World, moment: usize) {
             w.city.voyages = vec![Voyage { venture: 6, due: w.tick + 9000, escort: true }];
             w.city.festival = Some(Festival { god: God::Eshmun, scale: Scale::Grand, due: w.tick + 900 });
             (w.city.games_won, w.city.renown) = (2, 48);
-            for (n, id) in ["utica", "qart"].iter().enumerate() {
+            // Carthage cannot be its own colony.
+            let second = if w.scenario.id.starts_with("carthage") { "nora" } else { "qart" };
+            for (n, id) in ["utica", second].iter().enumerate() {
                 let i = d.partners.iter().position(|p| p.id == *id).unwrap();
                 w.inherit(d, id, 70);
                 w.city.relations[i].stance = Stance::Vassal;
@@ -835,7 +840,20 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             key(&mut g, "escape");
             key(&mut g, "escape");
         }
-        for id in ["town", "byblos", "sarepta", "arwad", "kition", "carthage", "sidon", "sandbox"] {
+        for id in [
+            "town",
+            "byblos",
+            "sarepta",
+            "tyre",
+            "arwad",
+            "kition",
+            "carthage",
+            "gadir",
+            "tyre_siege",
+            "sidon",
+            "carthage_war",
+            "sandbox",
+        ] {
             let mut w = if id == "town" { data::demo_town(&g.defs) } else { data::start(&g.defs, id, 1).unwrap() };
             // The latest demands and threats of the mission, all at once.
             let n = w.scenario.demands.len().min(3);

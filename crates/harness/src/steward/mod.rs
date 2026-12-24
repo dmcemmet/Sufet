@@ -134,9 +134,13 @@ impl Steward {
 
     /// Whether raids must be beaten off, not paid off.
     fn must_fight(s: &Session) -> bool {
-        s.world.scenario.goals.iter().any(|g| g.metric == "raids_met")
+        s.world.scenario.goals.iter().any(|g| matches!(g.metric.as_str(), "raids_met" | "vassals"))
     }
 
+    /// Whether some nation must be made to bow.
+    fn conquers(s: &Session) -> bool {
+        s.world.scenario.goals.iter().any(|g| g.metric == "vassals")
+    }
     fn give(&self, s: &mut Session, c: Command) -> bool {
         s.command(c).is_ok()
     }
@@ -521,6 +525,28 @@ impl Steward {
         } else if people >= 110 && has("counting_house") && self.count(s, "counting_house") == 0 {
             return self.build(s, "counting_house", self.middle(), 0);
         }
+        // Somebody has to come for the jars. Tyre asks nothing; the others want a gift first.
+        let open = s.world.city.routes.iter().filter(|r| r.open).count() as i64;
+        let asked = s.world.scenario.goals.iter().find(|g| g.metric == "routes").map_or(1, |g| g.want.max(1));
+        // Without the mother city's free trade, one partner is not enough to live on.
+        let alone = !(0..s.defs.partners.len()).any(|i| s.defs.partners[i].cost == 0 && s.world.knows(&s.defs, i));
+        let rich = s.world.city.money > if alone { 1300 } else { 4500 };
+        let wanted = asked.max(if rich { 3 } else { 1 });
+        if open < wanted && self.count(s, "dock") > 0 && s.world.city.money > 1300 {
+            let buys = |i: &usize| {
+                let p = &s.defs.partners[*i];
+                let at_peace = s.world.relation(*i).stance != Stance::Rival;
+                s.world.knows(&s.defs, *i)
+                    && at_peace
+                    && !s.world.city.routes[*i].open
+                    && p.buys.iter().any(|o| matches!(o.good, Good::Pottery | Good::Oil))
+            };
+            let pick = (0..s.defs.partners.len()).filter(buys).min_by_key(|i| s.defs.partners[*i].cost);
+            if let Some(i) = pick {
+                let partner = s.defs.partners[i].id.clone();
+                self.give(s, Command::Route { partner });
+            }
+        }
         // Room in the stores comes before anything that would fill them.
         let (mut held, mut room) = (0, 0);
         for (_, b) in s.world.buildings.iter() {
@@ -562,7 +588,7 @@ impl Steward {
         } else {
             "clay_pit"
         };
-        let ok = has(pick) && self.build(s, pick, near, 15);
+        let ok = self.build(s, pick, near, 15);
         if ok {
             self.last.insert("work".into(), s.world.day());
         }
@@ -619,7 +645,9 @@ impl Steward {
         }
         if Self::must_fight(s) && s.world.city.money > 1200 {
             let gate = self.gate(s);
-            if self.count(s, "barracks") == 0 {
+            // Two companies hold a landing; to march out takes four.
+            let halls = if Self::conquers(s) && people > 600 { 2 } else { 1 };
+            if self.count(s, "barracks") < halls {
                 return self.build(s, "barracks", gate, 8);
             }
             self.obtain(s, Good::Weapons, 1200);
@@ -698,7 +726,10 @@ impl Steward {
                 continue;
             }
             // Rivals are won over where they would otherwise come with an army.
-            let angry = self.manner == Manner::Careful && s.world.scenario.lively && k.stance == Stance::Rival;
+            let angry = self.manner == Manner::Careful
+                && s.world.scenario.lively
+                && k.stance == Stance::Rival
+                && !Self::conquers(s);
             let cold = s.world.city.routes[i].open && k.regard < 25;
             if s.world.knows(&s.defs, i) && (angry || cold) && k.gifts < 3 && s.world.city.money > 2500 {
                 self.give(s, Command::Gift { nation });

@@ -176,8 +176,12 @@ impl Profile {
     }
     /// Cities founded in earlier missions are on the map of later ones.
     pub fn bequeath(&self, defs: &Defs, w: &mut World) {
-        for (won, colony, heirs) in [("kition", "kition", &["carthage", "sidon"][..]), ("carthage", "qart", &["sidon"])]
-        {
+        let bonds = [
+            ("kition", "kition", &["carthage", "gadir", "tyre_siege", "sidon"][..]),
+            ("carthage", "qart", &["tyre_siege", "sidon"]),
+            ("gadir", "gadir", &["tyre_siege", "sidon", "carthage_war"]),
+        ];
+        for (won, colony, heirs) in bonds {
             if self.done.contains(won) && heirs.contains(&w.scenario.id.as_str()) {
                 w.inherit(defs, colony, self.regard.get(won).copied().unwrap_or(60));
             }

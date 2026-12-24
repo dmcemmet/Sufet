@@ -4,9 +4,10 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::OnceLock;
 
-mod land;
+pub mod land;
 pub mod mapgen;
 pub mod missions;
+pub mod places;
 pub mod survey;
 
 /// A game made with this engine: its rules, its missions and their maps. The
@@ -30,8 +31,12 @@ const FILES: [(&str, &str); 6] = [
     ("ventures.ron", file!("ventures.ron")),
     ("scenarios.ron", file!("scenarios.ron")),
 ];
-const MAPS: [(&str, &str); 7] = [
+const MAPS: [(&str, &str); 11] = [
     ("sarepta", file!("maps/sarepta.txt")),
+    ("tyre", file!("maps/tyre.txt")),
+    ("gadir", file!("maps/gadir.txt")),
+    ("tyre_siege", file!("maps/tyre_siege.txt")),
+    ("carthage_war", file!("maps/carthage_war.txt")),
     ("arwad", file!("maps/arwad.txt")),
     ("byblos", file!("maps/byblos.txt")),
     ("kition", file!("maps/kition.txt")),
@@ -161,12 +166,10 @@ mod tests {
     /// The committed maps are what the generator draws today.
     #[test]
     fn campaign_maps_are_up_to_date() {
-        for f in std::fs::read_dir("../../data/maps").unwrap() {
-            let f = f.unwrap().path();
-            let id = f.file_stem().unwrap().to_str().unwrap();
+        for p in crate::places::PLACES {
             // Windows checkouts may change the line ends.
-            let kept = std::fs::read_to_string(&f).unwrap().replace('\r', "");
-            assert!(kept == campaign(id), "{id} differs: run `cargo run -p xtask -- maps`");
+            let kept = std::fs::read_to_string(format!("../../data/maps/{}.txt", p.id)).unwrap().replace('\r', "");
+            assert!(kept == crate::land::chart(p), "{} differs: run `cargo run -p xtask -- maps`", p.id);
         }
     }
 

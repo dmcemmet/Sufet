@@ -22,3 +22,23 @@ fn maps_of_every_size_are_good_land_and_can_be_drawn_on_a_sheet() {
     let img = atlas::sheet(&all[..10], 5);
     assert_eq!((img.width(), img.height()), (5 * 168, 2 * 168));
 }
+#[test]
+fn every_place_of_the_campaign_has_what_a_city_needs() {
+    let pack = data::Pack::ours().unwrap();
+    for p in data::places::PLACES {
+        let w = pack.start(p.id, 1).unwrap();
+        let s = data::survey::survey(&pack.defs, &w);
+        println!(
+            "{}: sites {} docks {} shoals {} trees {} {:?}",
+            p.id,
+            s.hearts.len(),
+            s.docks,
+            s.shoals,
+            s.trees,
+            s.dug
+        );
+        assert!(s.hearts.len() >= 40 && s.docks >= 20 && s.shoals >= 2 && s.trees >= 12, "{}: {s:?}", p.id);
+        // Rock for a quarry, and for the tomb of a king.
+        assert!(s.dug.iter().all(|(k, n)| *n > 0 || k.ends_with("_mine")), "{}: {:?}", p.id, s.dug);
+    }
+}
