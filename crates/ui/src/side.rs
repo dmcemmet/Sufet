@@ -141,6 +141,7 @@ impl Game {
                             Some(_) => [214, 220, 226, 255],
                             None => [150, 136, 116, 255],
                         },
+                        _ if m.is_clay(i) => [186, 122, 84, 255],
                         Terrain::Fertile => [96, 130, 56, 255],
                         Terrain::Grass if m.tree[i] => [72, 96, 46, 255],
                         Terrain::Grass if m.groundwater[i] => [104, 146, 92, 255],

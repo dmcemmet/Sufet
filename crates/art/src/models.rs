@@ -954,27 +954,104 @@ fn goat_fold(s: &mut Scene) {
     fence(s, [0.12, 1.88], [1.88, 1.88]);
 }
 
+/// A hole dug in steps into bands of clay, with water standing at the bottom.
+/// The ground round it is part of the model, and hides the near walls.
 fn clay_pit(s: &mut Scene) {
-    ground(s, 2.0, rgb(0xA9683F));
+    const N: usize = 28;
+    let (bare, wet) = (rgb(0xB88058), rgb(0x7C452B));
+    let bands = [rgb(0x9C6A44), rgb(0xB9693F), rgb(0x8F4A2E)];
+    // An uneven outline: how far from the middle it runs, by step.
+    let edge = |i: usize, wide: f32, salt: usize| -> [f32; 2] {
+        let a = (i % N) as f32 / N as f32 * 2.0 * PI;
+        let k = wide * (1.0 + 0.07 * (a * 2.0 + 0.6).sin() + 0.05 * (a * 3.0 + 2.0).cos());
+        let k = k + 0.035 * (r(i % N, salt) - 0.5);
+        [0.93 + a.cos() * k * 1.08, 0.93 + a.sin() * k]
+    };
+    let at = |p: [f32; 2], z: f32| [p[0], p[1], z];
+    // Each step: how wide it is, its floor, and the band of clay in its wall.
+    let steps = [(0.66, 0.0), (0.52, -0.15), (0.37, -0.29), (0.25, -0.4)];
+    for i in 0..N {
+        let j = i + 1;
+        let out = |i: usize| at(edge(i, 0.93 + 0.1 * r(i % N, 41), 42), 0.0);
+        let (p, q) = (edge(i, steps[0].0, 1), edge(j, steps[0].0, 1));
+        s.quad(out(i), out(j), at(q, 0.004), at(p, 0.004), Dirt(bare));
+        for k in 0..3 {
+            let ((wide, top), (next, floor)) = (steps[k], steps[k + 1]);
+            let (p, q) = (edge(i, wide, 1 + k), edge(j, wide, 1 + k));
+            // The wall leans in a little; the step below it is trodden flat.
+            let (a, b) = (edge(i, wide - 0.035, 1 + k), edge(j, wide - 0.035, 1 + k));
+            s.quad(at(p, top), at(q, top), at(b, floor), at(a, floor), Dirt(bands[k]));
+            let (c, d) = (edge(i, next, 2 + k), edge(j, next, 2 + k));
+            s.quad(
+                at(a, floor),
+                at(b, floor),
+                at(d, floor),
+                at(c, floor),
+                Dirt(mix(bare, wet, 0.25 + 0.25 * k as f32)),
+            );
+        }
+        let (p, q) = (edge(i, 0.26, 4), edge(j, 0.26, 4));
+        s.quad(at(p, -0.4), at(q, -0.4), [0.93, 0.93, -0.4], [0.93, 0.93, -0.4], Dirt(wet));
+    }
+    s.ell([0.84, 0.88, -0.4], [0.15, 0.1, 0.01], Flat(rgb(0x7E8A7A)));
+    // Lumps that broke off, on the steps and along the rim.
+    for i in 0..22 {
+        let ring = [(0.46, -0.15), (0.32, -0.3), (0.74, 0.0)][i % 3];
+        let p = edge((i * 11) % N, ring.0 + 0.04 * r(i, 5), 6);
+        let k = 0.016 + 0.02 * r(i, 7);
+        s.ell(at(p, ring.1 + k * 0.2), [k * 1.3, k, k * 0.6], Rock(mix(bands[1], bare, r(i, 8))));
+    }
+    // What was dug lies heaped behind, and cut blocks wait in front.
+    let bank = |t: f32, salt: usize| {
+        // High in the middle, running out at its ends: how high, and how wide.
+        let k = (t * PI).sin().max(0.0).sqrt();
+        (0.17 * k * (0.75 + 0.5 * r((t * 16.0) as usize, salt)), 0.05 + 0.1 * k)
+    };
     for i in 0..16 {
-        let a = i as f32 * 0.393;
-        s.ell(
-            [0.85 + 0.6 * a.cos(), 0.95 + 0.6 * a.sin(), 0.0],
-            [0.2, 0.2, 0.12 + 0.07 * r(i, 3)],
-            Dirt(rgb(0xB5714A)),
-        );
+        for side in 0..2 {
+            let line = |i: usize, across: f32| -> V {
+                let t = i as f32 / 16.0;
+                let (up, wide) = bank(t, 21 + side);
+                let along = 0.1 + 1.3 * t;
+                let off = 0.17 + across * wide + 0.03 * (r(i, 23 + side) - 0.5);
+                let z = up * (1.0 - across * across);
+                if side == 0 { [off, along, z] } else { [along, off, z] }
+            };
+            for j in 0..6 {
+                let (a, b) = (j as f32 / 3.0 - 1.0, (j + 1) as f32 / 3.0 - 1.0);
+                let c = Dirt(mix(bare, bands[2], 0.1 + 0.25 * r(i * 6 + j, 24)));
+                s.quad(line(i, a), line(i + 1, a), line(i + 1, b), line(i, b), c);
+            }
+        }
     }
-    s.cyl(0.85, 0.95, 0.0, 0.03, 0.52, Dirt(rgb(0x7E4629)));
-    s.ell([0.95, 1.05, 0.03], [0.26, 0.2, 0.012], Water);
-    s.cap([0.5, 0.6, 0.0], [0.95, 0.75, 0.55], 0.016, Wood(CEDAR, 2));
-    for i in 0..9 {
-        let (a, b, c) = ((i % 3) as f32, (i / 3 % 2) as f32, (i / 6) as f32);
-        s.ell([1.5 + a * 0.13, 1.5 + b * 0.13 + c * 0.07, 0.05 + c * 0.09], [0.075, 0.07, 0.055], Clay(rgb(0xAE6A45)));
+    for i in 0..26 {
+        let (t, o) = (0.1 + 0.8 * r(i, 25), 0.17 + 0.2 * (r(i, 26) - 0.5));
+        let (x, y) = if i % 2 == 0 { (o, 0.1 + 1.3 * t) } else { (0.1 + 1.3 * t, o) };
+        let up = bank(t, 21 + i % 2).0 * (1.0 - ((o - 0.17) * 8.0).powi(2)).max(0.0);
+        let k = 0.018 + 0.022 * r(i, 27);
+        s.ell([x, y, up], [k * 1.3, k * 1.1, k * 0.8], Dirt(mix(bands[1], bare, r(i, 28))));
     }
-    s.bx([1.35, 0.2, 0.0], [1.85, 0.65, 0.04], Wood(rgb(0xA98B66), 0));
-    shade(s, [1.35, 0.2], [1.85, 0.68], 0.5, 0.06, rgb(0xC9A15A), WHITE);
-    basket(s, 1.6, 1.05, 0.0, rgb(0xAE6A45));
-    basket(s, 0.3, 1.75, 0.0, rgb(0xAE6A45));
+    for dx in [0.0, 0.11] {
+        s.cap([0.48 + dx, 0.5, 0.1], [0.62 + dx, 0.68, -0.29], 0.013, Wood(CEDAR, 2));
+    }
+    for i in 0..5 {
+        let t = 0.12 + 0.19 * i as f32;
+        let (x, y, z) = (0.48 + 0.14 * t, 0.5 + 0.18 * t, 0.1 - 0.39 * t);
+        s.cap([x, y, z], [x + 0.11, y, z], 0.009, Wood(CEDAR, 0));
+    }
+    s.cap([0.5, 0.86, -0.3], [0.36, 0.76, 0.12], 0.014, Wood(CEDAR, 2));
+    s.bx([1.18, 1.62, 0.0], [1.86, 1.9, 0.03], Wood(rgb(0xA98B66), 0));
+    for i in 0..11 {
+        let (a, b, c) = ((i % 4) as f32, (i / 4 % 2) as f32, (i / 8) as f32);
+        let (x, y, z) = (1.23 + a * 0.155 + c * 0.07, 1.65 + b * 0.12 + c * 0.05, 0.03 + c * 0.085);
+        s.bx([x, y, z], [x + 0.135, y + 0.1, z + 0.08], Clay(mix(bands[1], bands[2], 0.6 * r(i, 14))));
+    }
+    s.bx([1.5, 0.12, 0.0], [1.9, 0.5, 0.03], Wood(rgb(0xA98B66), 0));
+    shade(s, [1.45, 0.1], [1.92, 0.56], 0.5, 0.06, rgb(0xC9A15A), WHITE);
+    basket(s, 1.6, 0.3, 0.03, bands[1]);
+    basket(s, 1.78, 0.36, 0.03, bands[1]);
+    basket(s, 1.72, 1.2, 0.0, bands[1]);
+    basket(s, 1.62, 1.36, 0.0, bands[1]);
 }
 
 fn potter(s: &mut Scene) {

@@ -34,8 +34,11 @@ pub struct TileMap {
     pub h: i16,
     pub terrain: Vec<Terrain>,
     pub tree: Vec<bool>,
-    /// Ore in the rock: copper, iron or silver.
+    /// Ore in the rock: copper, iron or silver. On open land: clay.
     pub ore: Vec<Option<Good>>,
+    /// Whether there is clay anywhere. A cache.
+    #[serde(skip)]
+    pub has_clay: bool,
     pub groundwater: Vec<bool>,
     pub rubble: Vec<bool>,
     pub road: Vec<bool>,
@@ -65,6 +68,7 @@ impl TileMap {
             terrain: Vec::with_capacity(n),
             tree: vec![false; n],
             ore: vec![None; n],
+            has_clay: false,
             groundwater: vec![false; n],
             rubble: vec![false; n],
             road: vec![false; n],
@@ -101,6 +105,10 @@ impl TileMap {
                         Terrain::Grass
                     }
                     ';' => Terrain::Fertile,
+                    'k' => {
+                        (m.ore[i], m.has_clay) = (Some(Good::Clay), true);
+                        Terrain::Grass
+                    }
                     '^' => Terrain::Rock,
                     'c' | 'i' | 's' => {
                         m.ore[i] = Some(match c {
@@ -149,6 +157,9 @@ impl TileMap {
     /// Whether a ferry could carry somebody over this tile.
     pub fn is_crossing(&self, p: Pos) -> bool {
         self.lane(p) != Lane::None
+    }
+    pub fn is_clay(&self, i: usize) -> bool {
+        self.ore[i] == Some(Good::Clay)
     }
     pub fn is_water(&self, p: Pos) -> bool {
         self.inside(p) && self.terrain[self.i(p)].is_water()

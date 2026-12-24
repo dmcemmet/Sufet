@@ -27,6 +27,9 @@ pub enum Site {
     Silver,
     /// With at least four trees within three tiles.
     Trees,
+    /// Clay ground under at least half of the footprint. On old maps, which show
+    /// none, any dry land will do.
+    Clay,
 }
 impl Site {
     /// Cut into rock, on which nothing else can be built.

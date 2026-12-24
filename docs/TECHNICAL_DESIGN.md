@@ -152,7 +152,7 @@ shekel. The invariants in [HARNESS.md](HARNESS.md#invariants) add them up.
 | `data/voices.ron` | What people say, by who they are and what troubles them |
 | `data/partners.ron` | Nations: goods, prices, strength, wealth, dates |
 | `data/words/pl.po` | Polish |
-| `data/maps/*.txt` | Maps as text, one letter a tile |
+| `data/maps/*.txt` | Maps as text, one letter a tile (`k` is clay ground); each file begins with its key |
 
 They are built into the program and checked when loaded: unknown names, needs
 nothing can meet, and maps without a road or sea entry are errors.

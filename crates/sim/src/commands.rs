@@ -196,6 +196,7 @@ pub enum Rejected {
     NoSquare,
     NoRoadHere,
     PortClosed,
+    NeedsClay,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -225,6 +226,7 @@ impl Rejected {
             NotEarned => {
                 "Granted for a great deed: 500, 1000 or 2000 people, a raid beaten off, or a first prize at the games"
             }
+            NeedsClay => "Must be dug in clay: bare, red-brown ground",
             NeedsTrees => "Needs a wood: four trees within three tiles",
             NeedsBeauty => "The great families want a finer neighbourhood (desirability 6)",
             NeedsStores => "The great families want pottery and oil in the storehouses first",
@@ -276,7 +278,7 @@ pub struct Plan {
 
 impl World {
     pub fn can_place(&self, d: &BuildingDef, at: Pos) -> Result<(), Rejected> {
-        let (mut fertile, mut damp, mut wet, mut dry, mut rock) = (0, 0, 0, 0, 0);
+        let (mut fertile, mut damp, mut wet, mut dry, mut rock, mut clay) = (0, 0, 0, 0, 0, 0);
         for p in footprint(at, d.size) {
             if !self.map.inside(p) {
                 return Err(Rejected::OutsideMap);
@@ -296,6 +298,7 @@ impl World {
                 }
             }
             damp += self.map.groundwater[i] as i32;
+            clay += self.map.is_clay(i) as i32;
         }
         let near =
             |r: i32, f: &dyn Fn(usize) -> bool| area(&self.map, at, d.size, r).filter(|p| f(self.map.i(*p))).count();
@@ -314,6 +317,8 @@ impl World {
             Site::Silver => Err(Rejected::NeedsSilver),
             Site::Trees if near(3, &|i| self.map.tree[i]) >= 4 => Ok(()),
             Site::Trees => Err(Rejected::NeedsTrees),
+            Site::Clay if clay * 2 >= half || !self.map.has_clay => Ok(()),
+            Site::Clay => Err(Rejected::NeedsClay),
             Site::Fertile if fertile * 2 >= half => Ok(()),
             Site::Fertile => Err(Rejected::NeedsFertileLand),
             Site::Groundwater if damp > 0 => Ok(()),

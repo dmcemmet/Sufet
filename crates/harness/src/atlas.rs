@@ -67,6 +67,7 @@ fn color(m: &TileMap, i: usize) -> [u8; 3] {
         Terrain::Sand => [220, 198, 146],
         Terrain::Rock if m.ore[i].is_some() => [220, 60, 40],
         Terrain::Rock => [128, 116, 100],
+        _ if m.is_clay(i) => [196, 112, 66],
         Terrain::Fertile => [86, 130, 46],
         Terrain::Grass if m.tree[i] => [40, 74, 36],
         Terrain::Grass if m.groundwater[i] => [104, 160, 150],

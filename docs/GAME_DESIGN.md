@@ -342,7 +342,7 @@ Imported wheat is a fifth food type and the main one for island cities.
 
 | Raw material | From | Loads per year | Workers |
 |---|---|---:|---:|
-| Clay | Clay pit | 24 | 10 |
+| Clay | Clay pit, on clay ground | 24 | 10 |
 | Sand | Sand pit, by beach | 24 | 8 |
 | Olives | Olive grove | 24 | 8 |
 | Grapes | Vineyard | 24 | 10 |

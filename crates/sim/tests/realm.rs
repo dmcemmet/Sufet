@@ -480,3 +480,23 @@ fn raiders_walk_to_a_gate_and_break_it() {
     assert!(breach < sacked);
     assert!(seen.contains(&EventKind::RaidOver));
 }
+#[test]
+fn clay_is_dug_where_it_lies_and_anywhere_on_maps_that_show_none() {
+    let (d, mut w) = plain();
+    let can = |w: &World, kind: &str, x, y| w.can_place(&d.buildings[d.find(kind).unwrap()], pos(x, y));
+    assert_eq!(can(&w, "clay_pit", 10, 12), Ok(()), "a map from before there was clay ground");
+    for p in [pos(20, 12), pos(20, 13), pos(21, 13)] {
+        let i = w.map.i(p);
+        w.map.ore[i] = Some(Good::Clay);
+    }
+    // The map learns of it when it is read again, as from a save.
+    let w = World::load(&d, &w.save(&d)).unwrap();
+    assert!(w.map.has_clay);
+    assert_eq!(can(&w, "clay_pit", 10, 12), Err(Rejected::NeedsClay));
+    assert_eq!(can(&w, "clay_pit", 20, 12), Ok(()));
+    assert_eq!(can(&w, "clay_pit", 19, 12), Ok(()), "half of it will do");
+    assert_eq!(can(&w, "clay_pit", 21, 12), Err(Rejected::NeedsClay), "a quarter will not");
+    assert_eq!(can(&w, "potter", 20, 12), Ok(()), "others may stand there too");
+    assert_eq!(can(&w, "copper_mine", 20, 12), Err(Rejected::NeedsCopper));
+    assert!(TileMap::parse("k,\nE,").unwrap().has_clay);
+}

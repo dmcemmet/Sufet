@@ -1175,3 +1175,71 @@ fn quick_presses_repeat_a_button_but_do_not_undo_a_page() {
     click(&mut g, "treasury", 1);
     assert_eq!(g.page, None, "a later press closes it");
 }
+/// Every button answers over all of its face, corners excepted.
+#[test]
+fn buttons_answer_wherever_they_are_pressed() {
+    let mut bad: Vec<String> = vec![];
+    let mut tried = 0;
+    let mut scan = |g: &mut Game, name: &str| {
+        g.draw();
+        let k = g.size().0 / g.units().0;
+        let all: Vec<_> = g
+            .hits
+            .iter()
+            .filter(|h| h.act != ui::Act::default() && h.act != ui::Act::Minimap && h.r.w > 0)
+            .map(|h| (h.r, h.key.clone()))
+            // A window in front of everything keeps the rest from being pressed.
+            .filter(|(_, key)| !name.ends_with("pause") || key.starts_with("pause"))
+            .collect();
+        for (r, key) in all {
+            let mut miss = vec![];
+            for i in 0..11 {
+                for j in 0..5 {
+                    let (x, y) = (r.x + 2 + (r.w - 5) * i / 10, r.y + 2 + (r.h - 5) * j / 4);
+                    g.input(Input::Move(x * k, y * k));
+                    g.input(Input::Down(Button::Left));
+                    let got = g.pressed.as_ref().map(|p| p.0.clone());
+                    // Slide off, so that nothing happens.
+                    g.input(Input::Move(-100, -100));
+                    g.input(Input::Up(Button::Left));
+                    tried += 1;
+                    if got.as_deref() != Some(key.as_str()) {
+                        miss.push((i, j, got.unwrap_or("nothing".into())));
+                    }
+                }
+            }
+            if !miss.is_empty() {
+                bad.push(format!("{name}: '{key}' misses {} of 55, e.g. {:?}", miss.len(), miss[0]));
+            }
+        }
+    };
+    for size in [(1024, 720), (1440, 900), (2880, 1800)] {
+        let mut g = game();
+        g.input(Input::Resize(size.0, size.1));
+        scan(&mut g, "menu");
+        g.enter(data::demo_town(&g.defs));
+        scan(&mut g, &format!("{size:?} city"));
+        let mut kinds = std::collections::BTreeSet::new();
+        let all: Vec<_> =
+            world(&g).buildings.iter().filter(|(_, b)| kinds.insert(b.def)).map(|(id, b)| (id, b.def)).collect();
+        for (id, def) in all {
+            g.selected = Some(id);
+            let name = format!("{size:?} {}", g.defs.b(def).id);
+            scan(&mut g, &name);
+        }
+        g.selected = None;
+        for page in ["overview", "labour", "people", "treasury", "stores", "trade", "routes", "gods", "messages"] {
+            press(&mut g, page);
+            scan(&mut g, &format!("{size:?} {page}"));
+            press(&mut g, page);
+        }
+        for shelf in ["views", "shelf:food", "shelf:raw", "shelf:industry", "shelf:beauty", "shelf:works"] {
+            press(&mut g, shelf);
+            scan(&mut g, &format!("{size:?} {shelf}"));
+            press(&mut g, shelf);
+        }
+        press(&mut g, "menu");
+        scan(&mut g, &format!("{size:?} pause"));
+    }
+    assert!(bad.is_empty(), "{} buttons, {tried} presses:\n{}", bad.len(), bad.join("\n"));
+}

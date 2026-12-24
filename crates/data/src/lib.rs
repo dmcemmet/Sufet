@@ -330,11 +330,13 @@ mod tests {
             let sea = m.flood(m.sea_entry, true, |p| m.is_sailable(p));
             assert!(m.shoals.iter().all(|p| sea.dist(&m, *p).is_some()), "{}: landlocked shoal", s.id);
             assert!(m.is_road(m.land_entry), "{}: settlers need a road in", s.id);
+            assert!(m.has_clay, "{}: no clay", s.id);
             // Whatever the mission lets the player dig, there is rock to dig it from.
             let (defs, id) = (crate::defs().unwrap(), s.id.clone());
             let w = crate::start(&id, 1).unwrap();
             let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
-            for d in defs.buildings.iter().filter(|d| d.site.in_rock() && w.may_build(&d.id)) {
+            for d in defs.buildings.iter().filter(|d| (d.site.in_rock() || d.site == Site::Clay) && w.may_build(&d.id))
+            {
                 let ore = match d.site {
                     Site::Copper => Some(Good::Copper),
                     Site::Iron => Some(Good::IronOre),

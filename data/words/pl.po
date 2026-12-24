@@ -193,8 +193,8 @@ msgid "Clay pit"
 msgstr "Glinianka"
 
 #: data/buildings.ron
-msgid "Digs clay for potters. One pit feeds two potters."
-msgstr "Wydobywa glinę dla garncarzy. Jedna starcza dla dwóch warsztatów."
+msgid "Dug in bare, red-brown clay ground. One pit feeds two potters."
+msgstr "Kopie się ją tam, gdzie glina leży odsłonięta: na nagiej, rdzawej ziemi. Jedna starcza dla dwóch garncarzy."
 
 #: data/buildings.ron
 msgid "Potter"
@@ -1493,8 +1493,8 @@ msgid "Start as at Gebal: a street, house plots, wells and food."
 msgstr "Zacznij jak w Gebal: ulica, działki, studnie i żywność."
 
 #: data/scenarios.ron
-msgid "Dig a clay pit and build a potter beside it, with a storehouse to receive the jars."
-msgstr "Wykop gliniankę, a obok zbuduj warsztat garncarza i magazyn na dzbany."
+msgid "Dig a clay pit where the ground is bare and red-brown, and build a potter near it, with a storehouse to receive the jars."
+msgstr "Wykop gliniankę tam, gdzie ziemia jest naga i rdzawa, a w pobliżu zbuduj warsztat garncarza i magazyn na dzbany."
 
 #: data/scenarios.ron
 msgid "Build a trade dock on the shore. On the Trade page, choose to export pottery."
@@ -2129,8 +2129,8 @@ msgid "Ships come up the river to a trade dock. Sell grain, and buy what Egypt l
 msgstr "Statki płyną w górę rzeki do przystani handlowej. Sprzedawaj zboże i kupuj to, czego brak Egiptowi."
 
 #: data/scenarios.ron
-msgid "Four hundred years after Memphis, Rome gives the orders at sea. To punish Rhodes, the great port of the Aegean, it has given the small island of Delos to Athens and forbidden anyone to charge a toll there. That was fifteen years ago. Now every merchant on the sea comes to Delos.\n\nThe family has come too. The merchants of Berytos were here before us, and now you are to govern the town that is growing round the harbour. One thing we leave alone: Delos has one of the greatest slave markets in the world, and the family has never bought or sold there.\n\nThe island itself is rock and wind. It grows almost no food, and has little wood and no clay to speak of. You will buy what the town needs and live by trade alone: many routes, ships of your own, and an eye on the prices."
-msgstr "Czterysta lat po Memfis na morzu rządzi Rzym. Żeby ukarać Rodos, wielki port Morza Egejskiego, oddał małą wyspę Delos Atenom i zakazał pobierać na niej cła. Było to piętnaście lat temu. Teraz na Delos przypływa każdy kupiec na morzu.\n\nPrzybył i nasz ród. Kupcy z Berytos byli tu przed nami, a teraz ty masz zarządzać miastem, które rośnie wokół portu. Jednego nie ruszamy: na Delos jest jeden z największych targów niewolników na świecie i nasz ród nigdy na nim nie kupował ani nie sprzedawał.\n\nSama wyspa to skały i wiatr. Prawie nic do jedzenia tu nie rośnie, drewna jest mało, a gliny właściwie wcale. To, czego miasto potrzebuje, trzeba kupić i żyć z samego handlu: z wielu szlaków, własnych statków i pilnowania cen."
+msgid "Four hundred years after Memphis, Rome gives the orders at sea. To punish Rhodes, the great port of the Aegean, it has given the small island of Delos to Athens and forbidden anyone to charge a toll there. That was fifteen years ago. Now every merchant on the sea comes to Delos.\n\nThe family has come too. The merchants of Berytos were here before us, and now you are to govern the town that is growing round the harbour. One thing we leave alone: Delos has one of the greatest slave markets in the world, and the family has never bought or sold there.\n\nThe island itself is rock and wind. It grows almost no food, and has little wood and only a patch or two of clay. You will buy what the town needs and live by trade alone: many routes, ships of your own, and an eye on the prices."
+msgstr "Czterysta lat po Memfis na morzu rządzi Rzym. Żeby ukarać Rodos, wielki port Morza Egejskiego, oddał małą wyspę Delos Atenom i zakazał pobierać na niej cła. Było to piętnaście lat temu. Teraz na Delos przypływa każdy kupiec na morzu.\n\nPrzybył i nasz ród. Kupcy z Berytos byli tu przed nami, a teraz ty masz zarządzać miastem, które rośnie wokół portu. Jednego nie ruszamy: na Delos jest jeden z największych targów niewolników na świecie i nasz ród nigdy na nim nie kupował ani nie sprzedawał.\n\nSama wyspa to skały i wiatr. Prawie nic do jedzenia tu nie rośnie, drewna jest mało, a gliny ledwie skrawek czy dwa. To, czego miasto potrzebuje, trzeba kupić i żyć z samego handlu: z wielu szlaków, własnych statków i pilnowania cen."
 
 #: data/scenarios.ron
 msgid "A banker from Rome"
@@ -4399,6 +4399,10 @@ msgstr "Trzeba wykuć w jasnej skale ze srebrem"
 #: crates/sim/src/commands.rs
 msgid "Granted for a great deed: 500, 1000 or 2000 people, a raid beaten off, or a first prize at the games"
 msgstr "Przyznawane za wielki czyn: 500, 1000 lub 2000 mieszkańców, odparty najazd albo pierwszą nagrodę na igrzyskach"
+
+#: crates/sim/src/commands.rs
+msgid "Must be dug in clay: bare, red-brown ground"
+msgstr "Trzeba kopać w glinie: na nagiej, rdzawej ziemi"
 
 #: crates/sim/src/commands.rs
 msgid "Needs a wood: four trees within three tiles"

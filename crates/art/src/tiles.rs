@@ -88,6 +88,19 @@ pub fn ground(kind: &str, phase: usize, tw: usize) -> Picture {
                     let glint = smooth(0.74, 0.86, wrap(x, y, 9, 72));
                     mix(add(c, [(g - 0.5) * 0.14; 3]), hex(0x7FB0A0), glint * 0.5)
                 }
+                "clay" => {
+                    // Bare and cracked by the sun, darker where it is wet, with
+                    // a little grass that has crept in.
+                    let wet = smooth(0.52, 0.72, wrap(x, y, 3, 75));
+                    let c = mix(hex(0xB07A52), hex(0xC59268), s);
+                    let c = mix(c, hex(0x8E5636), wet * 0.45);
+                    let edge = |f: i32, k: i32| (wrap(x, y, f, k) - 0.5).abs();
+                    let crack = edge(7, 76).min(edge(9, 78)) < 0.018;
+                    let c = add(c, [(g - 0.5) * 0.13; 3]);
+                    let c = if crack { mul(c, 0.78) } else { c };
+                    let grass = smooth(0.70, 0.78, wrap(x, y, 5, 79));
+                    mix(c, hex(0x8C9450), grass * 0.7)
+                }
                 "stone" => {
                     let crack = (wrap(x, y, 6, 73) - 0.5).abs() < 0.025;
                     let c = mix(hex(0xA3937B), hex(0xC2B296), s);

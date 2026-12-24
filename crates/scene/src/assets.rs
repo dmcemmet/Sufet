@@ -265,7 +265,7 @@ impl Tiles {
         Tiles {
             sea: water("sea"),
             shallow: water("shallow"),
-            ground: ["sand", "grass", "damp", "fertile", "stone"]
+            ground: ["sand", "grass", "damp", "fertile", "stone", "clay"]
                 .iter()
                 .map(|k| (0..16).map(|p| get(format!("ground/{k}/{p}"))).collect())
                 .collect(),

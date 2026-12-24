@@ -47,6 +47,11 @@ shows each cause with its weight, which the originals left to guesswork.
 
 We kept these. Our quotas are 25 for finished goods and 40 for bulk.
 
+Our clay pits need clay ground, seen on the map. We remember that the originals
+asked for water nearby, but found no page of theirs to confirm it; a remake of
+*Pharaoh* [lists clay deposits near water](https://dalerank.github.io/Akhenaten/wiki/player/buildings/clay-pit.html),
+which run out. Ours do not.
+
 ## Storage
 
 - A warehouse has eight bays of four loads, one good to a bay; a granary holds

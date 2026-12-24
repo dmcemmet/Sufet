@@ -414,6 +414,11 @@ impl View<'_> {
         for (_, b) in self.world.buildings.iter().filter(|(_, b)| self.defs.b(b.def).site.in_rock()) {
             footprint(b.at, b.size).for_each(|p| cut[m.i(p)] = true);
         }
+        // So does a clay pit its clay.
+        let mut clay: Vec<bool> = (0..m.terrain.len()).map(|i| m.is_clay(i)).collect();
+        for (_, b) in self.world.buildings.iter().filter(|(_, b)| self.defs.b(b.def).site == Site::Clay) {
+            footprint(b.at, b.size).for_each(|p| clay[m.i(p)] = true);
+        }
         let terrain = |x: i16, y: i16| m.i(pos(x.clamp(0, m.w - 1), y.clamp(0, m.h - 1)));
         let eye = self.cam.eye(list.size);
         let frame = (self.time * 5.0) as usize % 8;
@@ -435,6 +440,7 @@ impl View<'_> {
                     (1, bits(&|i| matches!(k(i), Terrain::Grass | Terrain::Fertile | Terrain::Rock))),
                     (2, bits(&|i| m.groundwater[i] && k(i) == Terrain::Grass)),
                     (3, bits(&|i| k(i) == Terrain::Fertile)),
+                    (5, bits(&|i| clay[i] && !k(i).is_water())),
                     (4, bits(&|i| k(i) == Terrain::Rock)),
                 ];
                 let shallow = bits(&|i| k(i) != Terrain::Deep);

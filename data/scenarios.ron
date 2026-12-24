@@ -27,7 +27,7 @@
      partners: ["tyre", "egypt", "cyprus", "israel"],
      lessons: [
         (text: "Start as at Gebal: a street, house plots, wells and food.", metric: "people", want: 100),
-        (text: "Dig a clay pit and build a potter beside it, with a storehouse to receive the jars.", metric: "count.potter", want: 1),
+        (text: "Dig a clay pit where the ground is bare and red-brown, and build a potter near it, with a storehouse to receive the jars.", metric: "count.potter", want: 1),
         (text: "Build a trade dock on the shore. On the Trade page, choose to export pottery.", metric: "count.dock", want: 1),
         (text: "Build a counting house. A clerk collects tax from every house he passes.", metric: "count.counting_house", want: 1),
         (text: "Murex shells and cloth make purple, the dearest cargo there is. Build the dyeworks where the wind will carry its stench away from the houses.", metric: "count.dyeworks", want: 1),
@@ -373,7 +373,7 @@
         (text: "Silver gained in the last year", metric: "balance", want: 2000),
      ]),
     (id: "delos", name: "Delos", year: 152,
-     briefing: "Four hundred years after Memphis, Rome gives the orders at sea. To punish Rhodes, the great port of the Aegean, it has given the small island of Delos to Athens and forbidden anyone to charge a toll there. That was fifteen years ago. Now every merchant on the sea comes to Delos.\n\nThe family has come too. The merchants of Berytos were here before us, and now you are to govern the town that is growing round the harbour. One thing we leave alone: Delos has one of the greatest slave markets in the world, and the family has never bought or sold there.\n\nThe island itself is rock and wind. It grows almost no food, and has little wood and no clay to speak of. You will buy what the town needs and live by trade alone: many routes, ships of your own, and an eye on the prices.",
+     briefing: "Four hundred years after Memphis, Rome gives the orders at sea. To punish Rhodes, the great port of the Aegean, it has given the small island of Delos to Athens and forbidden anyone to charge a toll there. That was fifteen years ago. Now every merchant on the sea comes to Delos.\n\nThe family has come too. The merchants of Berytos were here before us, and now you are to govern the town that is growing round the harbour. One thing we leave alone: Delos has one of the greatest slave markets in the world, and the family has never bought or sold there.\n\nThe island itself is rock and wind. It grows almost no food, and has little wood and only a patch or two of clay. You will buy what the town needs and live by trade alone: many routes, ships of your own, and an eye on the prices.",
      money: 8000,
      peace: true,
      lively: true,

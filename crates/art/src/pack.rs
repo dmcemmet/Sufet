@@ -255,7 +255,7 @@ pub fn entries() -> Vec<Entry> {
         .collect();
     let mut tile = |name: String, f: &dyn Fn(usize) -> Picture| out.push((name, TILES.map(|t| Some(f(t)))));
     for p in 0..16 {
-        for k in ["sand", "grass", "fertile", "damp", "stone"] {
+        for k in ["sand", "grass", "fertile", "damp", "stone", "clay"] {
             tile(format!("ground/{k}/{p}"), &|t| tiles::ground(k, p, t));
         }
         for f in 0..8 {

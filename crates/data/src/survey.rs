@@ -14,7 +14,7 @@ pub struct Survey {
     pub docks: i32,
     pub shoals: i32,
     pub trees: i32,
-    /// Places for each building that needs rock or trees.
+    /// Places for each building that needs rock, clay or trees.
     pub dug: Vec<(String, i32)>,
     /// Tiles from which a whole town is in reach: room for its houses, wells,
     /// fields and a dock.
@@ -82,10 +82,11 @@ pub fn survey(defs: &Defs, w: &World) -> Survey {
                 && ring(p, dock.size, 1).into_iter().any(|q| sea.dist(m, q).is_some())
         })
         .collect();
-    let dug = ["copper_mine", "iron_mine", "silver_mine", "quarry", "woodcutters", "royal_tomb"].map(|id| {
-        let d = def(id);
-        (id.to_string(), all().filter(|p| w.can_place(d, *p).is_ok() && beside(*p, d.size)).count() as i32)
-    });
+    let dug =
+        ["clay_pit", "copper_mine", "iron_mine", "silver_mine", "quarry", "woodcutters", "royal_tomb"].map(|id| {
+            let d = def(id);
+            (id.to_string(), all().filter(|p| w.can_place(d, *p).is_ok() && beside(*p, d.size)).count() as i32)
+        });
     let tiles = 0..m.terrain.len();
     let ground = Ground {
         damp: tiles.clone().map(|i| open[i] && m.groundwater[i]).collect(),

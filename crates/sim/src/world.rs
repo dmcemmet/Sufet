@@ -861,6 +861,7 @@ impl World {
     /// mark the tiles their boats cross.
     pub(crate) fn lay_lanes(&mut self, defs: &Defs) {
         self.map.lane = vec![Lane::None; self.map.terrain.len()];
+        self.map.has_clay = self.map.ore.contains(&Some(Good::Clay));
         let mut ends: Vec<(Id, Pos)> = vec![];
         for (id, b) in self.buildings.iter().filter(|(_, b)| defs.b(b.def).kind == Kind::Ferry) {
             if let Some(door) = ring(b.at, b.size, 1).into_iter().find(|p| self.map.is_road(*p)) {

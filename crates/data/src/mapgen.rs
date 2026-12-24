@@ -53,7 +53,7 @@ pub(crate) fn hash(x: i32, y: i32, s: u32) -> f32 {
     h = (h ^ (h >> 12)).wrapping_mul(0x297A_2D39);
     ((h ^ (h >> 15)) & 0xFFFF) as f32 / 65535.0
 }
-fn noise(x: f32, y: f32, s: u32) -> f32 {
+pub(crate) fn noise(x: f32, y: f32, s: u32) -> f32 {
     let (xi, yi) = (x.floor(), y.floor());
     let f = |t: f32| t * t * (3.0 - 2.0 * t);
     let (u, v) = (f(x - xi), f(y - yi));

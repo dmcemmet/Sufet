@@ -117,7 +117,8 @@ Each map is drawn from an outline of the real coast in
 [`data/places.ron`](../data/places.ron), by hand and from
 general knowledge of the sites, not traced from a survey. **Distances are wrong
 on purpose:** what a city needs lies closer together, and small islands are
-larger.
+larger. The patches of clay were put where a town could use them; nothing is
+claimed about the real ones.
 
 | Map | From the real place | Changed for play |
 |---|---|---|

@@ -248,7 +248,7 @@ pub struct Game {
     pub(crate) pan: Option<(i32, i32, bool)>,
     pub(crate) left_down: bool,
     /// The button being pressed, and where: its key and what it does.
-    pub(crate) pressed: Option<(String, Act, (i32, i32))>,
+    pub pressed: Option<(String, Act, (i32, i32))>,
     /// The button pressed last, where and when.
     pub(crate) last: Option<(String, (i32, i32), f32)>,
     pub(crate) on_minimap: bool,

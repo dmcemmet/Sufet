@@ -357,9 +357,13 @@ impl Steward {
             if s.world.can_place(&d, at).is_err() || footprint(at, d.size).any(|p| self.streets.contains(&p)) {
                 continue;
             }
-            let ashore = |sea: &Flood| !ring(at, d.size, 1).into_iter().any(|p| sea.dist(m, p).is_some());
-            if sea.as_ref().is_some_and(ashore) {
-                continue;
+            // A quay is worth more the sooner ships reach it from the open sea.
+            let mut sail = 0;
+            if let Some(sea) = &sea {
+                match ring(at, d.size, 1).into_iter().filter_map(|p| sea.dist(m, p)).min() {
+                    Some(n) => sail = n as i32 / 4,
+                    None => continue,
+                }
             }
             let inside = footprint(at, d.size).filter(|p| self.homes.contains(p)).count() as i32;
             if inside > 0 && !small {
@@ -382,7 +386,15 @@ impl Steward {
             // must be a door on the town's own streets.
             let calls = matches!(d.sector, Some(Sector::Services)) || matches!(d.kind, Kind::Fountain { .. });
             let shut_out = calls && door.is_none_or(|p| !self.streets.contains(&p));
-            let score = at.dist(near) * 2 + far * 2 + inside * 6 + keep_off * 6 + shut_out as i32 * 80;
+            // Clay that is built over cannot be dug.
+            let wasted = d.site != Site::Clay && footprint(at, d.size).any(|p| m.is_clay(m.i(p)));
+            let score = at.dist(near) * 2
+                + far * 2
+                + inside * 6
+                + keep_off * 6
+                + shut_out as i32 * 80
+                + wasted as i32 * 16
+                + sail;
             if best.is_none_or(|b| score < b.0) {
                 best = Some((score, at, door));
             }
@@ -561,15 +573,28 @@ impl Steward {
         let spare = c.last_year.net() + c.last_year.building;
         s.world.day() > DAYS_PER_YEAR && spare < 0 && c.money < 4000
     }
+    /// The newest clay pit, on a map where clay lies in patches.
+    fn pit(&self, s: &Session) -> Option<Pos> {
+        let pits = s.world.buildings.iter().map(|b| b.1).filter(|b| s.defs.b(b.def).id == "clay_pit");
+        pits.max_by_key(|b| b.built).filter(|_| s.world.map.has_clay).map(|b| b.at)
+    }
     /// Work and silver.
     fn trade(&mut self, s: &mut Session) -> bool {
         let people = s.world.city.people;
         let idle = s.world.jobless_percent();
         let has = |g: &str| s.world.may_build(g);
         if people >= 110 && has("clay_pit") {
-            for k in ["storehouse", "clay_pit", "potter", "counting_house", "dock"] {
+            // Where clay lies in patches, find it first and put the works round it.
+            let patches = s.world.map.has_clay;
+            let first = if patches { ["clay_pit", "storehouse"] } else { ["storehouse", "clay_pit"] };
+            for k in first.into_iter().chain(["potter", "counting_house", "dock"]) {
                 if self.count(s, k) == 0 {
-                    return self.build(s, k, self.middle(), if k == "counting_house" { 0 } else { 15 });
+                    let (near, apart) = match k {
+                        "storehouse" | "potter" if patches => (self.pit(s).unwrap_or(self.middle()), 15),
+                        "counting_house" => (self.middle(), 0),
+                        _ => (self.middle(), 15),
+                    };
+                    return self.build(s, k, near, apart);
                 }
             }
         } else if people >= 110 && has("counting_house") && self.count(s, "counting_house") == 0 {

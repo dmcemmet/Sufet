@@ -225,6 +225,11 @@ of their ground must be rock, and the edge of an outcrop is where streets reach
 them. Nothing else can be built there. Quarries take any rock; mines need theirs
 to show green for copper, red for iron, or pale for silver.
 
+**Clay** lies bare in red-brown patches on open ground, often beside a stream. At
+least half of a clay pit must stand on it. Anything else may be built there too, but
+the clay beneath is then out of reach. Cities begun before clay had its own ground
+may still dig anywhere.
+
 Woodcutters need four trees within three tiles, and the forest grows back.
 Timber goes into ships, great works and iron.
 

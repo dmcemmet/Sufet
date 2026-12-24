@@ -16,6 +16,7 @@ pub fn draw(d: &Defs, w: &World, kind: &str, from: Pos, to: Pos) -> Option<Vec<S
             Terrain::Sand => '.',
             Terrain::Rock => '^',
             _ if m.tree[i] => 'T',
+            _ if m.is_clay(i) => 'k',
             Terrain::Fertile => ';',
             _ if m.groundwater[i] => ':',
             _ => ',',

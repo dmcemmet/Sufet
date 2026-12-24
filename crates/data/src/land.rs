@@ -5,7 +5,7 @@
 //!
 //! How much of each there is does not depend on luck: the best tiles for it are
 //! taken until there is enough. Only where it lies differs from map to map.
-use crate::mapgen::{Land, Plan, add_crag, add_ores, fbm, hash, reached};
+use crate::mapgen::{Land, Plan, add_crag, add_ores, fbm, hash, noise, reached};
 use crate::places::{Place, Spots, close};
 use crate::survey::Ground;
 use std::collections::{BinaryHeap, VecDeque};
@@ -438,7 +438,7 @@ pub fn chart(place: &Place) -> String {
         g = (0..n).map(|y| (0..n).map(|x| g[x][n - 1 - y]).collect()).collect();
     }
     let mut out = format!(
-        "# {}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver T tree = road E land entry\n", // words: skip
+        "# {}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver k clay T tree = road E land entry\n", // words: skip
         place.id
     );
     for row in g {
@@ -656,6 +656,7 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     add_road(&mut g, &from_water, (&main, island, ends), luck, |x, y| wild(x, y, 10.0, 60));
     add_ores(&mut g, place.map_or("cis", |p| p.ores.as_str()), seed);
     add_crag(&mut g, seed);
+    add_clay(&mut g, place.map(|p| p.clay.as_slice()), &from_bed, luck, seed);
 
     // Ships come in at the corner of the open sea that lies farthest off.
     let rim = sea.iter().filter(|(x, y)| (*x == 0 || *y == 0 || *x == n - 1 || *y == n - 1) && g[*y][*x] == '~');
@@ -680,6 +681,41 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
         g[y][x] = '*';
     }
     g
+}
+
+/// Patches of bare clay: where the chart has them, or else beside the streams,
+/// well apart, and always where people can reach them.
+fn add_clay(g: &mut Grid, chosen: Option<&[(f32, f32)]>, from_bed: &[Vec<i32>], luck: Luck, seed: u32) {
+    let n = g.len();
+    let seen = reached(g);
+    let soft = |g: &Grid, x: usize, y: usize| seen[y][x] && matches!(g[y][x], ',' | ':' | ';' | 'T');
+    let mut spots: Vec<(usize, usize)> = chosen.into_iter().flatten().map(|p| (p.0 as usize, p.1 as usize)).collect();
+    if chosen.is_none() {
+        for _ in 0..3 + n / 32 {
+            // How much of the ground round a spot could be clay.
+            let room = |x: usize, y: usize| (0..25).filter(|i| soft(g, x + i % 5 - 2, y + i / 5 - 2)).count();
+            let next = best(n, 1, |x, y| {
+                let inside = x.min(y) > 5 && x.max(y) + 6 < n;
+                let far = spots.iter().map(|s| s.0.abs_diff(x) + s.1.abs_diff(y)).min().unwrap_or(n);
+                (inside && soft(g, x, y) && room(x, y) >= 20).then(|| {
+                    let lone = far.min(n / 3) as f32 * 40.0 / n as f32;
+                    lone - from_bed[y][x].min(20) as f32 + noise(x as f32 / 6.0, y as f32 / 6.0, seed + 80) * 16.0
+                })
+            });
+            spots.extend(next);
+        }
+    }
+    for (k, (a, b)) in spots.into_iter().enumerate() {
+        let (r, flat) = (luck.of(270 + k as i32, 2.4, 3.4), luck.of(290 + k as i32, 0.75, 1.3));
+        for y in b.saturating_sub(5)..(b + 6).min(n) {
+            for x in a.saturating_sub(5)..(a + 6).min(n) {
+                let far = ((x as f32 - a as f32) * flat).hypot((y as f32 - b as f32) / flat);
+                if soft(g, x, y) && far < r + (noise(x as f32 / 2.5, y as f32 / 2.5, seed + 81) - 0.5) * 3.0 {
+                    g[y][x] = 'k';
+                }
+            }
+        }
+    }
 }
 
 /// Where a road begins and ends.

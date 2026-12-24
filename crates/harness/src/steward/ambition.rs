@@ -185,8 +185,12 @@ impl Steward {
             let Some(cost) = Self::known(s, kind).map(|d| d.cost) else { continue };
             let due = people >= *from && self.count(s, kind) < *n && s.world.city.money > cost + 900;
             if due && self.waited(s, kind, 40) {
-                // Towers look the way that raiders come.
-                let near = if *kind == "tower" { self.gate(s) } else { self.middle() };
+                // Towers look the way that raiders come, and kilns stand by the clay.
+                let near = match *kind {
+                    "tower" => self.gate(s),
+                    "potter" => self.pit(s).unwrap_or(self.middle()),
+                    _ => self.middle(),
+                };
                 if !self.attempt(s, kind, near, *apart) {
                     continue;
                 }

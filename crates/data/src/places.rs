@@ -40,6 +40,8 @@ pub struct Place {
     pub(crate) woods: Spots,
     pub(crate) road: ((usize, usize), (usize, usize)),
     pub(crate) ores: String,
+    /// Where clay lies bare.
+    pub(crate) clay: Points,
 }
 /// All of ours.
 pub fn places() -> Vec<Place> {
