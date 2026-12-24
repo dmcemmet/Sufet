@@ -281,7 +281,7 @@ fn an_unwatched_tomb_is_robbed_and_a_watched_one_is_not() {
     let (d, mut w) = plain();
     town(&d, &mut w);
     w.apply(&d, &Command::Clear { from: pos(1, 9), to: pos(1, 9) }).unwrap();
-    road(&d, &mut w, (39, 9), (39, 6));
+    road(&d, &mut w, (39, 9), (39, 4));
     let tomb = build(&d, &mut w, "royal_tomb", 40, 0);
     let k = w.buildings.get(tomb).unwrap().def;
     let Kind::Monument { stages, .. } = &d.b(k).kind else { panic!() };
