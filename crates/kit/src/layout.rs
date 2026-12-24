@@ -467,7 +467,7 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
                     let high = line.iter().map(|c| c.high(&pen.p, w)).max().unwrap_or(0);
                     for (i, c) in line.iter().enumerate() {
                         let h = if c.face.is_some() { high } else { c.high(&pen.p, w) };
-                        c.put_in(pen, rect(q.x + i as i32 * (w + self.gap), y, w, h), false);
+                        c.put(pen, rect(q.x + i as i32 * (w + self.gap), y, w, h));
                     }
                     y += high + self.gap.min(8);
                 }

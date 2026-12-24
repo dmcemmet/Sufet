@@ -139,7 +139,7 @@ impl<A: Clone + Default + PartialEq> Pen<'_, A> {
         let style = if self.p.width(Style::Bold, label) > r.w - 14 { Style::Small } else { Style::Bold };
         let c = if enabled { INK } else { [90, 78, 64, 255] };
         let (mid, wide) = (r.x + r.w / 2, self.p.width(style, label));
-        self.p.text_mid(style, mid, r.y + (r.h - style.line()) / 2 + 1 + d, c, label);
+        self.p.text_mid(style, mid, r.y + (r.h - style.line()) / 2 + d, c, label);
         if enabled && r.w >= 150 && wide + 64 < r.w {
             self.buds(r, d);
         }
@@ -171,7 +171,7 @@ impl<A: Clone + Default + PartialEq> Pen<'_, A> {
         let x = if label.is_empty() { r.x + (r.w - 26) / 2 } else { r.x + 5 };
         self.p.image(&format!("mark/{mark}"), x, r.y + (r.h - 26) / 2 + d, WHITE);
         let style = if self.p.width(Style::Bold, label) > r.w - 42 { Style::Small } else { Style::Bold };
-        self.p.text(style, x + 32, r.y + (r.h - style.line()) / 2 + 1 + d, INK, label);
+        self.p.text(style, x + 32, r.y + (r.h - style.line()) / 2 + d, INK, label);
         self.hit(r, act, key, tip);
     }
     /// A papyrus square with a picture.

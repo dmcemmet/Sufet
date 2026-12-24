@@ -157,3 +157,40 @@ fn given_its_least_width_or_more_no_tree_cuts_overlaps_or_leaves_its_box() {
         }
     }
 }
+/// Where the ink of a node lies: the top and bottom of every letter in it.
+fn ink(n: &Part, r: Rect, scale: i32) -> Vec<(i32, i32)> {
+    let mut list = DrawList::new(2000, 2000);
+    let mut pen = Pen {
+        p: Painter::new(&mut list, &ART, scale),
+        hits: vec![],
+        rolls: Rolls::default(),
+        mouse: (-1, -1),
+        down: false,
+    };
+    n.put(&mut pen, r);
+    list.quads.iter().map(|q| (q.dst[1] as i32, (q.dst[1] + q.dst[3]) as i32)).collect()
+}
+#[test]
+fn letters_of_every_size_stand_level_in_the_middle_of_a_row() {
+    for scale in [1, 2] {
+        for style in [Style::Small, Style::Body, Style::Bold, Style::Head, Style::Title] {
+            let n: Part = row(vec![line(style, INK, "H"), line(Style::Bold, INK, "H")]);
+            for (top, foot) in ink(&n, rect(0, 0, 200, 60), scale) {
+                let off = top + foot - 60 * scale;
+                assert!(off.abs() <= 3, "{style:?} at scale {scale} is {off} half pixels off the middle");
+            }
+        }
+    }
+}
+#[test]
+fn cards_side_by_side_are_equally_high() {
+    let card = |n: u32| {
+        let lines = (0..=n).map(|_| line(Style::Body, INK, "A ship")).collect();
+        col(lines).face("slot").press(Deed::Sail(n), format!("go{n}"), "")
+    };
+    let g = grid(3, (0..3).map(card).collect());
+    let high = measure(|p| g.high(p, 600));
+    let hits = show(&g, rect(0, 0, 600, high), Rolls::default()).1;
+    assert_eq!(hits.len(), 3);
+    assert!(hits.iter().all(|h| (h.r.y, h.r.h) == (0, high)), "{:?}", hits.iter().map(|h| h.r).collect::<Vec<_>>());
+}

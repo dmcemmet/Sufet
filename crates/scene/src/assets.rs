@@ -152,7 +152,15 @@ impl Assets {
                     _ => &text,
                 };
                 let f = font.as_scaled(style.px() * scale as f32);
-                let base = f.ascent();
+                // Capitals and figures lie in the middle of their line, so that
+                // sizes and signs in one row stand level.
+                let tall =
+                    |c| font.outline_glyph(f.glyph_id(c).with_scale(f.scale())).map_or(0.0, |o| -o.px_bounds().min.y);
+                let base = match style {
+                    Style::Huge => f.ascent(),
+                    _ => ((style.line() * scale as i32) as f32 + tall('H')) / 2.0,
+                };
+                let base = base.round();
                 // The largest size spells the name of the game and nothing else.
                 let wanted = |c: &char| style != Style::Huge || c.is_ascii_uppercase() || *c == '?';
                 for c in (' '..='~').chain(EXTRA.chars()).filter(wanted) {

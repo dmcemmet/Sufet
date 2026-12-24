@@ -362,3 +362,20 @@ fn ship_sheds_build_galleys_that_lie_at_anchor() {
     days(&d, &mut w, 20);
     assert_eq!(w.walkers.iter().filter(|(_, x)| x.kind == WalkerKind::Galley).count(), 1);
 }
+#[test]
+fn a_seafaring_nation_that_is_already_ashore_comes_by_road() {
+    let (mut d, mut w) = quiet();
+    let egypt = at(&d, "egypt");
+    threaten(&d, &mut w, "egypt", 6);
+    let raid = w.city.threats[0].raid;
+    assert_ne!(w.arrival(&d, raid), w.map.land_entry, "from its ships");
+    d.partners[egypt].ashore.push(w.scenario.id.clone());
+    assert_eq!(w.arrival(&d, raid), w.map.land_entry);
+    let mut most = 0;
+    for _ in 0..40 {
+        days(&d, &mut w, 1);
+        assert!(!w.walkers.iter().any(|(_, x)| x.kind == WalkerKind::FoeShip));
+        most = most.max(w.walkers.iter().filter(|x| x.1.kind == WalkerKind::Raider).count());
+    }
+    assert_eq!(most, 6);
+}
