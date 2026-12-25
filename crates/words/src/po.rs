@@ -68,14 +68,39 @@ pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
             .map(|f| format!("data/{f}.ron"))
             .into();
     files.extend(
-        ["types", "defs", "world", "commands", "walkers", "nations", "explain", "faith", "ventures"]
-            .map(|f| format!("crates/sim/src/{f}.rs")),
+        [
+            "types",
+            "defs",
+            "world",
+            "world/events",
+            "commands",
+            "walkers",
+            "walkers/arrivals",
+            "walkers/errands",
+            "nations",
+            "explain",
+            "faith",
+            "ventures",
+        ]
+        .map(|f| format!("crates/sim/src/{f}.rs")),
     );
     files.extend(["crates/data/src/mapgen.rs".into(), "crates/scene/src/city.rs".into()]);
     files.extend(
         [
-            "campaign", "menus", "side", "frame", "info", "advisors", "realm", "game", "keys", "codex", "ventures",
-            "save", "news",
+            "campaign",
+            "menus",
+            "side",
+            "frame",
+            "info",
+            "advisors",
+            "realm",
+            "game",
+            "game/acts",
+            "keys",
+            "codex",
+            "ventures",
+            "save",
+            "news",
         ]
         .map(|f| format!("crates/ui/src/{f}.rs")),
     );

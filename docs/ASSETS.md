@@ -21,6 +21,22 @@ after changing a source, and commit both together. `assets/atlas/list.rs` is
 written by the packer too, and tells the game which pages to build in. A test
 fails if a building, tier or button has no picture, or if a map is out of date.
 
+## Keeping the repository small
+
+The atlas is about 50 MB, and Git keeps every version of it for ever. By the end
+of 2026 old versions made up most of a 500 MB repository, so the history was
+rewritten: **commits from before then name their pictures and sounds, but no
+longer hold them**. Their code is all there to read and compare, but those
+commits do not build, because the game takes its pictures in when it compiles.
+
+So that it does not happen again:
+
+- Commit the atlas, the sounds and the screenshots once, when a piece of work is
+  done, not after each try. `examples/sheet` shows a model without the atlas.
+- A change to `trace.rs` or `soft.rs` redraws everything and costs the whole
+  50 MB. Gather such changes.
+- `docs/screenshots/make.sh` retakes all pictures. Run it for a release.
+
 ## Where to change a picture
 
 | File in `crates/art/src` | What it holds |
@@ -30,7 +46,7 @@ fails if a building, tier or button has no picture, or if a map is out of date.
 | `trace.rs` | The ray tracer: shapes, materials, sun and sky light, shadows |
 | `models.rs` | The shared palette, and parts such as walls, doors and jars. In `models/`: `homes`, `land` (water, farms, clay), `street` (workshops, stores, services), `nature` (trees and rocks) |
 | `realm.rs` | More parts. In `realm/`: `crafts`, `culture` (temples and venues), `grounds` (beauty), `guard` (army and boats), `mansions`, `monuments` |
-| `figure.rs` | People: bones and joints, bodies, clothes, hair and beards, and what each kind carries |
+| `figure.rs` | People: bones and joints, bodies, clothes, hair and beards; `figure/gear.rs` holds what each kind carries |
 | `soft.rs` | Rounded shapes that melt into each other and fall in folds, for bodies and cloth |
 | `people.rs` | Carts, donkeys, ferries, boats, and ships with their crews |
 | `cache.rs` | Skips models that have not changed since the last run |
@@ -51,7 +67,7 @@ To see a model without rebuilding everything:
 
 A number after the slash is the stage, such as how full a granary is; 256 draws
 twice as large as the game does, and `:2` turns a person that many eighths. To
-add a person: a kit and a burden in `figure.rs`, a name in `pack.rs`. A test
+add a person: a kit in `figure.rs`, a burden in `figure/gear.rs`, a name in `pack.rs`. A test
 fails if anything carried cuts through the body.
 
 ## Conventions

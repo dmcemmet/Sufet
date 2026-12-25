@@ -1,0 +1,281 @@
+//! What a button does.
+use super::*;
+
+impl Game {
+    /// The shelf that a tool lies on. Roads, plots and the like lie on none.
+    pub(super) fn shelf_of(&self, t: &Tool) -> Option<Category> {
+        match t {
+            Tool::Build(k) if k != "house" && k != "great_house" => {
+                self.defs.buildings.iter().find(|b| b.id == *k).map(|b| b.category)
+            }
+            Tool::Avenue => Some(Category::Beauty),
+            _ => None,
+        }
+    }
+
+    pub fn act(&mut self, a: Act) {
+        if !matches!(a, Act::Nothing | Act::Do(_) | Act::Minimap) {
+            self.cues.push(Cue::Click);
+        }
+        if !matches!(a, Act::Delete(_) | Act::LeaveCity) {
+            self.sure = None;
+        }
+        // Whatever is not a submenu closes the one that is open. A shelf stays while
+        // things are taken from it.
+        let stays = match &a {
+            Act::Nothing | Act::Minimap | Act::Shelf(_) | Act::Views => true,
+            Act::Tool(t) => self.shelf.is_some() && self.shelf == self.shelf_of(t),
+            _ => false,
+        };
+        if !stays {
+            (self.shelf, self.views) = (None, false);
+        }
+        match a {
+            Act::Nothing => {}
+            Act::Go(s) => {
+                self.screen = s;
+                if s == Screen::Free {
+                    self.wish.plan.seed = 1 + (self.time * 10.0) as u32 % 9999;
+                    self.survey();
+                }
+                self.dialog = None;
+            }
+            Act::Voyage(id) => {
+                self.course = id;
+                self.screen = Screen::Chart;
+            }
+            Act::Open(p) => {
+                self.page = if self.page == Some(p) { None } else { Some(p) };
+                (self.shelf, self.views, self.tool) = (None, false, None);
+            }
+            Act::Dialog(d) => {
+                if matches!(d, Dialog::Save | Dialog::Load) {
+                    self.list_saves();
+                }
+                self.dialog = Some(d);
+            }
+            Act::Back => self.back(),
+            Act::Tool(t) => self.take(t),
+            Act::Shelf(c) => {
+                self.shelf = if self.shelf == Some(c) { None } else { Some(c) };
+                (self.views, self.page) = (false, None);
+            }
+            Act::Partner(i) => self.partner = i,
+            Act::Leaf(i) => self.leaf = i,
+            Act::Affair(a) => self.affair = a,
+            Act::Pick(id) => match self.picked.iter().position(|p| *p == id) {
+                Some(i) => {
+                    self.picked.remove(i);
+                }
+                None => self.picked.push(id),
+            },
+            Act::Rite(s) => self.rite = s,
+            Act::Views => (self.views, self.shelf) = (!self.views, None),
+            Act::View(o) => (self.overlay, self.views) = (o, false),
+            Act::Speed(s) => self.speed = s,
+            Act::Do(c) => {
+                self.command(c);
+            }
+            Act::Center(p) => {
+                self.cam = Camera::at(p, self.cam.zoom);
+                self.page = None;
+            }
+            Act::Brief(id) => {
+                self.set_course(&id);
+                self.brief = id;
+                self.dialog = None;
+                self.screen = Screen::Briefing;
+            }
+            Act::Shape(w) => {
+                self.wish = w;
+                self.survey();
+            }
+            Act::Settle => match self.pack.free(self.wish.plan, self.wish.money, self.wish.lively) {
+                Ok(mut w) => {
+                    self.voyage = false;
+                    self.set_level(&mut w);
+                    self.enter(w);
+                }
+                Err(e) => self.say(e),
+            },
+            Act::Start => {
+                self.voyage = self.pack.voyages.of(&self.brief).is_some();
+                let id = self.brief.clone();
+                if let Err(e) = self.start(&id) {
+                    self.say(e);
+                }
+            }
+            Act::SaveAs(n) => {
+                self.save(&n);
+                self.dialog = None;
+            }
+            Act::LoadFrom(n) => self.load(&n),
+            Act::Delete(n) => {
+                if self.certain(&n, "Press again to delete this save.") {
+                    self.host.delete(&n);
+                    self.list_saves();
+                }
+            }
+            Act::Minimap => self.jump(),
+            Act::Zoom(by) => self.zoom_at(by, self.middle()),
+            Act::Deselect => (self.selected, self.walker) = (None, None),
+            Act::Set(s) => self.set(s),
+            Act::AllYears(all) => self.all_years = all,
+            Act::Codex(part) => {
+                (self.part, self.open, self.listed) = (part, None, true);
+                self.dialog = Some(Dialog::Codex);
+            }
+            Act::Read(id) => {
+                self.listed &= self.dialog == Some(Dialog::Codex);
+                self.read(&id);
+            }
+            Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
+            Act::OldKeys => {
+                let mut s = self.profile.settings.clone();
+                s.keys.clear();
+                self.set(s);
+            }
+            Act::PlayOn => self.dialog = None,
+            Act::LeaveCity => self.leave_city(),
+            Act::Quit => self.quit = true,
+        }
+    }
+
+    /// Lay out the chart that a mission is on.
+    pub(super) fn set_course(&mut self, scenario: &str) {
+        if let Some(c) = self.pack.voyages.of(scenario) {
+            self.course = c.id.clone();
+        }
+    }
+
+    /// Take a tool in hand, or put it away if it is there already.
+    pub(super) fn take(&mut self, t: Tool) {
+        self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
+        (self.page, self.selected, self.walker, self.views) = (None, None, None, false);
+        // Show what matters for the thing in hand.
+        let near = match &self.tool {
+            Some(Tool::Build(k)) if k == "well" => Overlay::Water,
+            _ if self.overlay == Overlay::Water => Overlay::None,
+            _ => self.overlay,
+        };
+        self.overlay = near;
+    }
+
+    /// New settings hold at once, and are kept.
+    pub(crate) fn set(&mut self, s: Settings) {
+        words::speak(s.language);
+        // A city already begun takes the new level too.
+        if s.level != self.level()
+            && self.screen == Screen::City
+            && let Some(w) = &mut self.world
+        {
+            let _ = w.apply(&self.defs, &Command::Level { level: s.level });
+        }
+        self.profile.settings = s;
+        self.keep();
+    }
+
+    /// Back to the chart or the menu. What is not saved is asked about once.
+    pub(super) fn leave_city(&mut self) {
+        let new = self.world.as_ref().is_some_and(|w| w.tick > self.saved && !w.city.over);
+        if new
+            && self.dialog == Some(Dialog::Pause)
+            && !self.certain("leave", "Not saved. Press again to leave anyway.")
+        {
+            return;
+        }
+        self.world = None;
+        self.dialog = None;
+        // Nothing of the city stays open behind the menus.
+        (self.page, self.shelf, self.tool, self.views) = (None, None, None, false);
+        (self.selected, self.walker, self.overlay) = (None, None, Overlay::None);
+        self.screen = if self.voyage { Screen::Chart } else { Screen::Menu };
+    }
+
+    pub(crate) fn back(&mut self) {
+        self.asking = None;
+        if self.dialog == Some(Dialog::Codex) && self.listed && self.open.take().is_some() {
+            return;
+        }
+        if let Some(d) = self.dialog {
+            let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);
+            self.dialog = if d == Dialog::Keys {
+                Some(Dialog::Options)
+            } else if inner && self.screen == Screen::City {
+                Some(Dialog::Pause)
+            } else if d == Dialog::Lost {
+                Some(d)
+            } else {
+                None
+            };
+        } else if self.page.is_some() {
+            self.page = None;
+        } else if self.tool.is_some() || self.shelf.is_some() || self.views {
+            (self.tool, self.shelf, self.views, self.drag) = (None, None, false, None);
+        } else if self.selected.is_some() || self.walker.is_some() {
+            (self.selected, self.walker) = (None, None);
+        } else {
+            match self.screen {
+                Screen::City => self.dialog = Some(Dialog::Pause),
+                Screen::Briefing => {
+                    let sailing = self.pack.voyages.of(&self.brief).is_some();
+                    self.screen = if sailing { Screen::Chart } else { Screen::Menu };
+                }
+                Screen::Chart => self.screen = Screen::Voyages,
+                Screen::Voyages | Screen::Free => self.screen = Screen::Menu,
+                Screen::Menu => {}
+            }
+        }
+    }
+
+    /// Give an order to the city, with a sound and an explanation if refused.
+    pub fn command(&mut self, c: Command) -> bool {
+        let Some(w) = &mut self.world else { return false };
+        let cue = match &c {
+            Command::Road { .. } | Command::Avenue { .. } | Command::Gatepost { .. } => Cue::Road,
+            Command::Build { .. } | Command::Fill { .. } => Cue::Build,
+            Command::Clear { .. } => Cue::Clear,
+            Command::Route { .. } | Command::Ransom { .. } | Command::Compete { .. } => Cue::Coin,
+            Command::Venture { .. } => Cue::Ship,
+            Command::Muster { .. } | Command::Raise { .. } => Cue::Horn,
+            _ => Cue::Click,
+        };
+        match w.apply(&self.defs, &c) {
+            Ok(()) => {
+                self.cues.push(cue);
+                if matches!(c, Command::Muster { .. }) {
+                    self.tool = None;
+                }
+                self.hear();
+                true
+            }
+            Err(r) => {
+                self.cues.push(Cue::Deny);
+                self.say(format!("{}.", tr(r.label())));
+                false
+            }
+        }
+    }
+
+    /// The order a tool would give for a drag between two tiles.
+    pub(crate) fn intent(&self, from: Pos, to: Pos) -> Option<Command> {
+        Some(match self.tool.as_ref()? {
+            Tool::Road => Command::Road { from, to },
+            Tool::Avenue => Command::Avenue { from, to },
+            Tool::Clear => Command::Clear { from, to },
+            Tool::Gate => Command::Gatepost { at: to },
+            Tool::Muster(c) => Command::Muster { company: *c, at: Some(to) },
+            Tool::Build(k) => {
+                let size = self.defs.buildings[self.defs.find(k)?].size;
+                let d = &self.defs.buildings[self.defs.find(k)?];
+                // Small things that need no hands are laid out by dragging.
+                if k == "house" || size == 1 && d.workers == 0 && matches!(d.kind, Kind::Decor | Kind::Wall) {
+                    Command::Fill { kind: k.clone(), from, to }
+                } else {
+                    let back = (size - 1) / 2;
+                    Command::Build { kind: k.clone(), at: pos(to.x - back, to.y - back) }
+                }
+            }
+        })
+    }
+}

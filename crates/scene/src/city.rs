@@ -1,6 +1,8 @@
 //! The isometric city view.
 use crate::*;
 use sim::*;
+mod folk;
+mod land;
 
 /// What the ground shows besides itself.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -397,141 +399,9 @@ impl View<'_> {
         self.air(list, a);
     }
 
-    fn ground(&self, list: &mut DrawList, a: &Assets, r: (i16, i16, i16, i16), shown: &dyn Fn(Pos) -> bool) {
-        let m = &self.world.map;
-        let t = &a.tiles[self.cam.zoom];
-        let half = self.cam.tile_width() / 4;
-        // A quarry shows the rock that it is cut into, over all of its ground.
-        let mut cut = vec![false; m.terrain.len()];
-        for (_, b) in self.world.buildings.iter().filter(|(_, b)| self.defs.b(b.def).site.in_rock()) {
-            footprint(b.at, b.size).for_each(|p| cut[m.i(p)] = true);
-        }
-        // So does a clay pit its clay.
-        let mut clay: Vec<bool> = (0..m.terrain.len()).map(|i| m.is_clay(i)).collect();
-        for (_, b) in self.world.buildings.iter().filter(|(_, b)| self.defs.b(b.def).site == Site::Clay) {
-            footprint(b.at, b.size).for_each(|p| clay[m.i(p)] = true);
-        }
-        let terrain = |x: i16, y: i16| m.i(pos(x.clamp(0, m.w - 1), y.clamp(0, m.h - 1)));
-        let eye = self.cam.eye(list.size);
-        let frame = (self.time * 5.0) as usize % 8;
-        let grass = self.grass();
-        // Each diamond is centred on the point where four tiles meet, and
-        // blends the ground of those four.
-        for y in r.1.max(0)..=r.3.min(m.h) {
-            for x in r.0.max(0)..=r.2.min(m.w) {
-                if !shown(pos(x, y)) {
-                    continue;
-                }
-                let at = [terrain(x - 1, y - 1), terrain(x, y - 1), terrain(x, y), terrain(x - 1, y)];
-                let bits = |f: &dyn Fn(usize) -> bool| (0..4).filter(|i| f(at[*i])).fold(0, |b, i| b | 1 << i);
-                let k = |i: usize| if cut[i] { Terrain::Rock } else { m.terrain[i] };
-                let layers = [
-                    (0, bits(&|i| !k(i).is_water())),
-                    (1, bits(&|i| matches!(k(i), Terrain::Grass | Terrain::Fertile | Terrain::Rock))),
-                    (2, bits(&|i| m.groundwater[i] && k(i) == Terrain::Grass)),
-                    (3, bits(&|i| k(i) == Terrain::Fertile)),
-                    (5, bits(&|i| clay[i] && !k(i).is_water())),
-                    (4, bits(&|i| k(i) == Terrain::Rock)),
-                ];
-                let shallow = bits(&|i| k(i) != Terrain::Deep);
-                let phase = (y.rem_euclid(4) * 4 + x.rem_euclid(4)) as usize;
-                let (sx, sy) = eye.at(pos(x, y));
-                let sy = sy - half;
-                let full = layers.iter().rposition(|l| l.1 == 15);
-                if full.is_none() {
-                    if shallow == 15 {
-                        list.sprite(t.shallow[phase][frame], sx, sy, WHITE);
-                    } else {
-                        list.sprite(t.sea[phase][frame], sx, sy, WHITE);
-                        if shallow > 0 {
-                            list.masked(t.shallow[phase][frame], t.mask[shallow][phase], CUT, sx, sy, WHITE);
-                        }
-                    }
-                    let land = layers[0].1;
-                    if land > 0 {
-                        // Waves wash up at a different moment along the shore.
-                        let wave = (self.time * 2.2 + (mixed(x as i32 / 2, y as i32 / 2, 8) % 8) as f32) as u8 % 8;
-                        list.masked(t.ground[0][phase], t.mask[land][phase], SURF + wave, sx, sy, [255, 255, 255, 220]);
-                    }
-                }
-                for (i, (kind, b)) in layers.iter().enumerate().skip(full.unwrap_or(0)) {
-                    let s = t.ground[*kind][phase];
-                    let tint = if (1..=3).contains(kind) { grass } else { WHITE };
-                    if Some(i) == full {
-                        list.sprite(s, sx, sy, tint);
-                    } else if *b > 0 && *b < 15 {
-                        list.masked(s, t.mask[*b][phase], CUT, sx, sy, tint);
-                    }
-                }
-            }
-        }
-    }
-
-    fn roads(&self, list: &mut DrawList, a: &Assets, tiles: impl Iterator<Item = Pos>) {
-        let m = &self.world.map;
-        let t = &a.tiles[self.cam.zoom];
-        let eye = self.cam.eye(list.size);
-        for p in tiles.filter(|p| m.is_road(*p)) {
-            let links = DIRS4.iter().enumerate().filter(|(_, d)| {
-                let q = p.step(**d);
-                // Roads run off the edge of the map.
-                m.is_road(q) || (p == m.land_entry && !m.inside(q))
-            });
-            let links = links.fold(0, |b, (i, _)| b | 1 << i);
-            let phase = (p.y.rem_euclid(2) * 2 + p.x.rem_euclid(2)) as usize;
-            let (x, y) = eye.at(p);
-            // A pleasant street earns its paving, as in the old games.
-            let set = if self.world.desire[m.i(p)] >= 6 { &t.paved } else { &t.road };
-            list.sprite(set[links][phase], x, y, WHITE);
-        }
-    }
-
     fn middle(&self, id: Id) -> Pos {
         let b = self.world.buildings.get(id).unwrap();
         pos(b.at.x + b.size / 2, b.at.y + b.size / 2)
-    }
-    fn tree(&self, p: Pos) -> String {
-        let r = mixed(p.x as i32, p.y as i32, 1);
-        // Cedars on high ground, palms by the shore, olives and cypresses between.
-        let m = &self.world.map;
-        let near = |t: Terrain| area(m, p, 1, 4).any(|q| m.terrain[m.i(q)] == t);
-        let i = if near(Terrain::Rock) {
-            [0, 1, 2, 0, 1, 2, 7][r as usize % 7]
-        } else if near(Terrain::Sand) {
-            5 + r % 2
-        } else {
-            [0, 3, 1, 4, 7, 2, 3, 8][r as usize % 8]
-        };
-        format!("tree/{i}")
-    }
-    /// The corner of the great rock that covers this tile, where there is one:
-    /// four tiles of open rock with nothing on them.
-    fn great(&self, p: Pos) -> Option<Pos> {
-        let m = &self.world.map;
-        let at = pos(p.x & !1, p.y & !1);
-        let open = |q: Pos| {
-            let i = m.i(q);
-            m.terrain[i] == Terrain::Rock && m.ore[i].is_none() && m.building[i].is_none() && !m.tree[i]
-        };
-        let inside = m.inside(pos(at.x + 1, at.y + 1));
-        (inside && mixed(at.x as i32, at.y as i32, 12) % 5 < 3 && footprint(at, 2).all(open)).then_some(at)
-    }
-    fn rock(&self, p: Pos) -> String {
-        let r = mixed(p.x as i32, p.y as i32, 2);
-        match self.world.map.ore[self.world.map.i(p)] {
-            Some(g) => format!("ore/{}/{}", format!("{g:?}").to_lowercase(), r % 3),
-            None if self.great(p).is_some() => format!("rock/great/{}", r % 6),
-            None => {
-                // Low at the edge of a crag and high in its heart.
-                let m = &self.world.map;
-                let bare = |far: i32| area(m, p, 1, far).any(|q| m.terrain[m.i(q)] != Terrain::Rock);
-                match () {
-                    _ if bare(1) => format!("rock/low/{}", r % 9),
-                    _ if bare(2) || !r.is_multiple_of(4) => format!("rock/mid/{}", r / 3 % 9),
-                    _ => format!("rock/peak/{}", r / 3 % 5),
-                }
-            }
-        }
     }
 
     /// Which picture shows a building in its present state.
@@ -643,73 +513,6 @@ impl View<'_> {
                 keep(self.world.explain(self.defs, id).iter().any(Reason::is_problem))
             }
         }
-    }
-
-    /// Shading that belongs under the buildings.
-    fn under(&self, list: &mut DrawList, a: &Assets, tiles: impl Iterator<Item = Pos>) {
-        let w = self.world;
-        let blank = a.tiles[self.cam.zoom].blank;
-        let eye = self.cam.eye(list.size);
-        let mut paint = |p: Pos, c: Rgba| {
-            let (x, y) = eye.at(p);
-            list.sprite(blank, x, y, c);
-        };
-        for p in tiles {
-            let i = w.map.i(p);
-            match self.overlay {
-                Overlay::Water if w.wells[i] => paint(p, [70, 140, 230, 120]),
-                Overlay::Faith if w.shrines[i] => paint(p, [180, 110, 220, 110]),
-                Overlay::Beauty => {
-                    let d = w.desire[i] as i32;
-                    if d != 0 && !w.map.terrain[i].is_water() {
-                        paint(
-                            p,
-                            if d > 0 {
-                                {
-                                    let [r, g, b] = if self.safe { [40, 110, 220] } else { [90, 200, 80] };
-                                    [r, g, b, (50 + d * 8).min(190) as u8]
-                                }
-                            } else {
-                                {
-                                    let [r, g, b] = if self.safe { [240, 120, 10] } else { [225, 70, 40] };
-                                    [r, g, b, (50 - d * 14).min(200) as u8]
-                                }
-                            },
-                        );
-                    }
-                }
-                Overlay::Stench if w.stench[i] > 0 => {
-                    paint(p, [120, 92, 30, (50 + w.stench[i] as i32 * 14).min(200) as u8])
-                }
-                _ => {}
-            }
-        }
-        for p in &self.marks.area {
-            paint(*p, [90, 180, 240, 90]);
-        }
-        for (n, route) in self.marks.patrols.iter().enumerate() {
-            for p in route {
-                paint(*p, [[250, 210, 70, 110], [90, 190, 250, 90], [240, 130, 200, 80], [160, 230, 110, 70]][n % 4]);
-            }
-        }
-        if let Some(p) = self.marks.hover.filter(|p| w.map.inside(*p)) {
-            paint(p, [255, 255, 255, 90]);
-        }
-        if let Some(b) = self.marks.selected.and_then(|id| w.buildings.get(id)) {
-            for p in area(&w.map, b.at, b.size, 0) {
-                paint(p, [255, 235, 130, 150]);
-            }
-        }
-    }
-
-    /// Ground position in tiles and stride, between ticks.
-    pub fn position(&self, w: &Walker) -> (f32, f32, f32) {
-        let moving = w.next != w.tile && w.wait == 0;
-        let f = if moving { ((w.prog as f32 + self.between) / w.ticks_per_tile() as f32).min(1.0) } else { 0.0 };
-        // People keep a little apart rather than walking through each other.
-        let side = if w.kind.is_vessel() { 0.0 } else { (w.name % 5) as f32 * 0.07 - 0.14 };
-        let l = |a: i16, b: i16| a as f32 + (b - a) as f32 * f;
-        (l(w.tile.x, w.next.x) + side, l(w.tile.y, w.next.y) - side, f)
     }
 
     fn thing(&self, list: &mut DrawList, a: &Assets, t: &Thing) {
@@ -862,113 +665,6 @@ impl View<'_> {
         }
     }
 
-    fn walker(&self, list: &mut DrawList, a: &Assets, w: &Walker) {
-        let z = self.cam.zoom;
-        let (fx, fy, f) = self.position(w);
-        let (x, y) = self.cam.project(list.size, fx, fy);
-        let d = w.facing as usize % 8;
-        let mut step = (f * 8.0) as usize % 8;
-        if let Some(p) = w.aim {
-            // Fighting: feet and arms work while the man stands his ground.
-            step = (self.time * 9.0 + w.name as f32) as usize % 8;
-            if w.kind == WalkerKind::Archer && z > 0 {
-                let up = self.cam.tile_width() / 4;
-                let t = (self.time * 1.6 + w.name as f32 * 0.37).fract();
-                self.arrow(list, (fx + 0.5, fy + 0.5, up), (p.x as f32 + 0.5, p.y as f32 + 0.5, up), t);
-            }
-        }
-        let mut put = |name: String, bob: i32| {
-            let Some((s, shadow)) = a.shaded(z, &name) else { return };
-            if let Some(shadow) = shadow {
-                list.sprite(shadow, x, y, if w.kind.is_vessel() { [255, 255, 255, 150] } else { WHITE });
-            }
-            list.sprite(s, x, y + bob, WHITE);
-        };
-        let kind = match w.kind {
-            _ if w.kind.is_vessel() => {
-                let hull = match w.kind {
-                    WalkerKind::FishingBoat | WalkerKind::WaterBoat => "boat",
-                    WalkerKind::OwnShip => "own",
-                    WalkerKind::Galley => "galley",
-                    WalkerKind::FoeShip => "foe",
-                    _ => "ship",
-                };
-                let sail = if w.next != w.tile && w.wait == 0 { "sail" } else { "moored" };
-                let bob = ((self.time * 1.6 + w.name as f32).sin() * (z as f32 + 1.0) * 0.8).round() as i32;
-                return put(format!("{hull}/{sail}/{d}"), bob);
-            }
-            // Soldiers from abroad wear what their people wear.
-            WalkerKind::Spearman | WalkerKind::Raider if w.partner.is_some() => {
-                &self.defs.partners[w.partner.unwrap() as usize].dress
-            }
-            WalkerKind::Settler => "settler",
-            WalkerKind::Citizen => match w.job {
-                Job::Errand { to, laden: true, .. } => {
-                    let stall = |b: &Building| matches!(self.defs.b(b.def).kind, Kind::Bazaar { .. });
-                    if self.world.buildings.get(to).is_some_and(stall) { "basket_woman" } else { "jar_woman" }
-                }
-                Job::Errand { .. } => ["citizen", "townsman", "matron"][w.name as usize % 3],
-                _ => ["citizen", "townsman", "basket_woman"][w.name as usize % 3],
-            },
-            WalkerKind::BasketBoy => "basket_boy",
-            WalkerKind::Homeless => "homeless",
-            WalkerKind::Emigrant => "emigrant",
-            WalkerKind::WaterCarrier => "water_carrier",
-            WalkerKind::Priest => "priest",
-            WalkerKind::Healer => "healer",
-            WalkerKind::Musician => "musician",
-            WalkerKind::Watchman => "watchman",
-            WalkerKind::Mason => "mason",
-            WalkerKind::TaxClerk => "tax_clerk",
-            WalkerKind::Seller => "seller",
-            WalkerKind::Buyer | WalkerKind::Caravan => "buyer",
-            WalkerKind::Scribe => "scribe",
-            WalkerKind::Athlete => "athlete",
-            WalkerKind::Host => "host",
-            WalkerKind::Spearman => "spearman",
-            WalkerKind::Archer => "archer",
-            WalkerKind::Raider => "raider",
-            WalkerKind::Woodcutter => "woodcutter",
-            WalkerKind::Cart | WalkerKind::Porter => "cart",
-            WalkerKind::Thief => "thief",
-            WalkerKind::FishingBoat
-            | WalkerKind::WaterBoat
-            | WalkerKind::Merchantman
-            | WalkerKind::OwnShip
-            | WalkerKind::Galley
-            | WalkerKind::FoeShip => unreachable!("vessels are drawn above"),
-        };
-        let over = |p: Pos| self.world.map.is_water(p) && self.world.map.is_crossing(p);
-        if over(w.tile) || over(w.next) {
-            put(format!("barge/{d}"), 0);
-        }
-        let person = format!("walker/{kind}/{d}/{step}");
-        // What a walker pushes or leads is nearer to us in some directions.
-        let (beside, ahead) = match w.kind {
-            WalkerKind::Woodcutter if w.cargo.is_none() => (None, false),
-            WalkerKind::Cart | WalkerKind::Porter | WalkerKind::Woodcutter => {
-                let load = w.cargo.map_or("none".into(), |c| format!("{:?}", c.0).to_lowercase());
-                (Some(format!("cart/{load}/{d}/{}", step / 2 % 2)), d <= 2 || d == 7)
-            }
-            WalkerKind::Buyer | WalkerKind::Caravan => {
-                let load = if w.cargo.is_some() || w.kind == WalkerKind::Caravan { "full" } else { "empty" };
-                (Some(format!("donkey/{load}/{d}/{}", step / 2)), !(d <= 2 || d == 7))
-            }
-            _ => (None, false),
-        };
-        match beside {
-            Some(b) if ahead => {
-                put(person, 0);
-                put(b, 0);
-            }
-            Some(b) => {
-                put(b, 0);
-                put(person, 0);
-            }
-            None => put(person, 0),
-        }
-    }
-
     /// A ring around the selected walker, drawn last.
     fn over(&self, list: &mut DrawList, a: &Assets) {
         if let Some(w) = self.marks.walker.and_then(|id| self.world.walkers.get(id)) {
@@ -979,22 +675,5 @@ impl View<'_> {
                 list.sprite(s, x - s.w as i32 / 2, y - t / 2 - s.h as i32 / 2, [255, 225, 90, 255]);
             }
         }
-    }
-
-    /// The walker drawn nearest to a screen point.
-    pub fn walker_at(&self, size: (i32, i32), x: i32, y: i32) -> Option<Id> {
-        let t = self.cam.tile_width();
-        self.world
-            .walkers
-            .iter()
-            .filter_map(|(id, w)| {
-                let (fx, fy, _) = self.position(w);
-                let (sx, sy) = self.cam.project(size, fx + 0.5, fy + 0.5);
-                let (rx, ry) = if w.kind.is_vessel() { (t / 2, t / 2) } else { (t / 7, t / 5) };
-                let (dx, dy) = ((x - sx).abs(), (y - (sy - ry)).abs());
-                (dx <= rx && dy <= ry + t / 16).then_some((dx + dy, id))
-            })
-            .min()
-            .map(|v| v.1)
     }
 }

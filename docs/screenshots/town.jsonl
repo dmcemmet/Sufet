@@ -9,3 +9,7 @@
 {"shot":"out/shots/trade.png","size":[1280,720],"overlay":"none"}
 {"ui":"press","key":"people"}
 {"shot":"out/shots/people.png","size":[1280,720]}
+{"ui":"key","key":"escape"}
+{"ui":"key","key":"escape"}
+{"run":"3m"}
+{"shot":"out/shots/evening.png","size":[1280,720],"at":[34,36],"zoom":1,"weather":true,"time":433,"bare":1}

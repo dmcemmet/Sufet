@@ -7341,20 +7341,20 @@ msgid "Loaded. The clock is stopped: press {key} to go on."
 msgstr "Wczytano. Zegar stoi: naciśnij {key}, żeby ruszyć."
 
 #: crates/ui/src/game.rs
-msgid "Press again to delete this save."
-msgstr "Naciśnij jeszcze raz, żeby usunąć ten zapis."
-
-#: crates/ui/src/game.rs
-msgid "Not saved. Press again to leave anyway."
-msgstr "Nie zapisano. Naciśnij jeszcze raz, żeby mimo to wyjść."
-
-#: crates/ui/src/game.rs
 msgid "Mint"
 msgstr "Mennica"
 
 #: crates/ui/src/game.rs
 msgid "Silver house"
 msgstr "Dom srebra"
+
+#: crates/ui/src/game/acts.rs
+msgid "Press again to delete this save."
+msgstr "Naciśnij jeszcze raz, żeby usunąć ten zapis."
+
+#: crates/ui/src/game/acts.rs
+msgid "Not saved. Press again to leave anyway."
+msgstr "Nie zapisano. Naciśnij jeszcze raz, żeby mimo to wyjść."
 
 #: crates/ui/src/keys.rs
 msgid "Look left"
