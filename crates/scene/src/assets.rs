@@ -92,7 +92,8 @@ pub(crate) struct Tiles {
     pub sea: Vec<[Sprite; 8]>,
     pub shallow: Vec<[Sprite; 8]>,
     /// sand, grass, damp, fertile, stone: [kind][phase]
-    pub ground: Vec<Vec<Sprite>>,
+    /// By kind and place in the pattern, in four versions.
+    pub ground: Vec<Vec<[Sprite; 4]>>,
     /// [corners][phase]
     pub mask: Vec<Vec<Sprite>>,
     /// [links][phase]
@@ -272,7 +273,7 @@ impl Tiles {
             shallow: water("shallow"),
             ground: ["sand", "grass", "damp", "fertile", "stone", "clay"]
                 .iter()
-                .map(|k| (0..16).map(|p| get(format!("ground/{k}/{p}"))).collect())
+                .map(|k| (0..16).map(|p| std::array::from_fn(|v| get(format!("ground/{k}/{p}/{v}")))).collect())
                 .collect(),
             mask: (0..15)
                 .map(|m| {

@@ -196,6 +196,8 @@ pub const ALL: &[(&str, Maker)] = &[
     ("at_sheep", places::sheep),
     ("at_donkey", places::donkey),
     ("at_dog", places::dog),
+    ("at_roar", places::roar),
+    ("at_hiss", places::hiss),
     ("at_gulls", places::gulls),
 ];
 

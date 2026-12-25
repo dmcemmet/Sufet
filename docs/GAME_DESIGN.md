@@ -695,7 +695,7 @@ change the rules.
 
 ## 17. Campaign
 
-This was the first plan. What was built is seven campaigns, described in
+This was the first plan. What was built is eight campaigns, described in
 [CAMPAIGN.md](CAMPAIGN.md).
 
 The player leads a family of governors over several generations. Dates are
@@ -867,7 +867,7 @@ games; ferries and water boats; neighbours in the streets; earthquakes; four
 levels of difficulty and a score; storms, corsairs and shut harbours; towns that
 stand when a mission begins; culture of four kinds; beauty, stench and wind; tax,
 wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
-mood and migration; prices that change with the news, and cities at peace; seven campaigns, free play, saving,
+mood and migration; prices that change with the news, and cities at peace; heroes, their halls, quests and beasts; eight campaigns, free play, saving,
 English and Polish; lines for every kind of walker; a codex; graphs of the years;
 a map editor; controllers and the Steam Deck ([how](CONTROLLER.md)).
 

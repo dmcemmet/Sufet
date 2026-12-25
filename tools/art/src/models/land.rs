@@ -89,6 +89,10 @@ pub(super) fn fishing_quay(s: &mut Scene) {
 }
 
 pub(super) fn barley_farm(s: &mut Scene, stage: usize) {
+    grain_field(s, stage, 1.0, rgb(0xE0B650));
+}
+/// A field from the seed to the harvest, with grain of some height and colour.
+pub(super) fn grain_field(s: &mut Scene, stage: usize, tall: f32, gold: V) {
     ground(s, 3.0, rgb(0x9A7444));
     let ripe = stage as f32 / 4.0;
     s.bx([0.08, 0.08, 0.0], [2.92, 2.92, 0.02], Field(ripe));
@@ -96,8 +100,8 @@ pub(super) fn barley_farm(s: &mut Scene, stage: usize) {
     block(s, [0.15, 0.15], [0.95, 0.85], 0.0, 0.45, Mudbrick);
     door_l(s, 0.45, 0.85, 0.0, 0.18, 0.32, DARKWOOD);
     win_r(s, 0.95, 0.4, 0.2);
-    let c = mix(rgb(0x7FA23C), rgb(0xE0B650), ((ripe - 0.4) * 1.8).clamp(0.0, 1.0));
-    let h = 0.05 + 0.2 * ripe;
+    let c = mix(rgb(0x7FA23C), gold, ((ripe - 0.4) * 1.8).clamp(0.0, 1.0));
+    let h = (0.05 + 0.2 * ripe) * tall;
     if stage > 0 {
         for i in 0..20 {
             for j in 0..26 {

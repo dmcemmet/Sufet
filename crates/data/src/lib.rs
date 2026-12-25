@@ -29,18 +29,24 @@ macro_rules! file {
         include_str!(concat!("../../../data/", $name))
     };
 }
-const FILES: [(&str, &str); 9] = [
+const FILES: [(&str, &str); 10] = [
     ("buildings.ron", file!("buildings.ron")),
     ("houses.ron", file!("houses.ron")),
     ("rules.ron", file!("rules.ron")),
     ("partners.ron", file!("partners.ron")),
     ("ventures.ron", file!("ventures.ron")),
+    ("heroes.ron", file!("heroes.ron")),
     ("voices.ron", file!("voices.ron")),
     ("scenarios.ron", file!("scenarios.ron")),
     ("campaigns.ron", file!("campaigns.ron")),
     ("codex.ron", file!("codex.ron")),
 ];
-const MAPS: [(&str, &str); 36] = [
+const MAPS: [(&str, &str); 41] = [
+    ("ugarit", file!("maps/ugarit.txt")),
+    ("kinneret", file!("maps/kinneret.txt")),
+    ("joppa", file!("maps/joppa.txt")),
+    ("olbia", file!("maps/olbia.txt")),
+    ("bouthoe", file!("maps/bouthoe.txt")),
     ("shiqmona", file!("maps/shiqmona.txt")),
     ("kommos", file!("maps/kommos.txt")),
     ("myriandos", file!("maps/myriandos.txt")),
@@ -115,6 +121,9 @@ impl Pack {
             if p.ends_with("campaigns.ron") && !p.exists() {
                 return Ok("(charts: [], campaigns: [])".into());
             }
+            if p.ends_with("heroes.ron") && !p.exists() {
+                return Ok("(heroes: [], beasts: [])".into());
+            }
             if p.ends_with("codex.ron") && !p.exists() {
                 return Ok("[]".into());
             }
@@ -152,6 +161,7 @@ impl Pack {
             rules: part(text, "rules.ron")?,
             partners: part(text, "partners.ron")?,
             ventures: part(text, "ventures.ron")?,
+            lore: part(text, "heroes.ron")?,
             voices: part(text, "voices.ron")?,
         };
         let scenarios: Vec<Scenario> = part(text, "scenarios.ron")?;
@@ -180,6 +190,17 @@ impl Pack {
                 let here: Vec<&str> = pack.defs.partners.iter().filter(deals).map(|p| p.id.as_str()).collect();
                 if here.is_empty() || !m.partners.iter().all(|p| here.contains(&p.as_str())) {
                     problems.push(format!("{}: nobody there deals in {:?}: {}", s.id, m.good, m.text));
+                }
+            }
+            for h in s.heroes.iter().chain(s.quests.iter().map(|q| &q.hero)) {
+                if pack.defs.lore.hero(h).is_none() || !s.heroes.contains(h) {
+                    problems.push(format!("{}: '{h}' is no hero who can be called there", s.id));
+                }
+            }
+            for o in &s.omens {
+                let slayer = pack.defs.lore.beast(&o.beast).and_then(|b| pack.defs.lore.slayer(b));
+                if slayer.is_none_or(|h| !s.heroes.contains(&pack.defs.lore.heroes[h].id)) {
+                    problems.push(format!("{}: nobody there can slay '{}'", s.id, o.beast));
                 }
             }
             if s.peace && (!s.raids.is_empty() || s.goals.iter().any(|g| WARLIKE.contains(&g.metric.as_str()))) {
@@ -356,6 +377,44 @@ mod tests {
         for s in super::scenarios().unwrap().iter().filter(|s| !s.buildings.is_empty() && !s.peace) {
             assert!(s.buildings.iter().any(|b| b == "barracks"), "{}", s.id);
         }
+    }
+    /// Every mission grows several foods on its land, and with what is sold there
+    /// a house can go up to the last floor.
+    #[test]
+    fn every_mission_feeds_its_houses_well() {
+        let defs = crate::defs().unwrap();
+        let best = |elite| defs.tiers.iter().filter(|t| t.elite == elite).map(|t| t.foods).max().unwrap();
+        let foods = || Good::ALL.iter().copied().filter(|g| g.is_food());
+        let mut bad = vec![];
+        for s in super::scenarios().unwrap() {
+            let mut w = crate::ours().unwrap().bare(&s.id, 1).unwrap();
+            // The herds are looked for on the first day.
+            w.step(&defs);
+            let shore = w.map.flood(w.map.land_entry, false, |p| w.map.is_open(p));
+            let spots = |d: &sim::BuildingDef| {
+                let reached = |p| ring(p, d.size, 1).into_iter().any(|q| shore.dist(&w.map, q).is_some());
+                let all = (0..w.map.terrain.len()).map(|i| w.map.at(i));
+                let hunt = matches!(d.kind, sim::Kind::Producer { hunt: true, .. });
+                all.filter(|p| w.can_place(d, *p).is_ok() && reached(*p) && (!hunt || w.has_game(*p))).count()
+            };
+            let mut grown = 0;
+            for d in &defs.buildings {
+                let sim::Kind::Producer { output: (g, _), .. } = d.kind else { continue };
+                if g.is_food() && w.may_build(&d.id) {
+                    let n = spots(d);
+                    grown += (n > 0) as usize;
+                    // Room for some of them, not for a single one in a corner.
+                    if n < 12 {
+                        bad.push(format!("{}: {n} places for a {}", s.id, d.id));
+                    }
+                }
+            }
+            let all = foods().filter(|g| w.can_have(&defs, *g)).count();
+            if grown < 3 || all < best(false).max(if w.may_build("great_house") { best(true) } else { 0 }) {
+                bad.push(format!("{}: {grown} foods grown, {all} with trade", s.id));
+            }
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
     }
     #[test]
     fn data_is_valid() {

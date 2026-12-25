@@ -50,6 +50,27 @@ fn load_on(s: &mut Scene, load: &str, z: f32) {
                 }
             }
             "barley" => s.ell([x, y, z + 0.05], [0.07, 0.065, 0.06], Clay(rgb(0xE2BC5E))),
+            "wheat" => {
+                s.cone(x, y, z, z + 0.08, 0.05, 0.022, Reed(rgb(0xD9A84C), 2));
+                s.cone(x, y, z + 0.08, z + 0.15, 0.022, 0.06, Reed(rgb(0xD99A3C), 2));
+            }
+            "vegetables" => {
+                s.ell([x - 0.02, y, z + 0.045], [0.05, 0.05, 0.045], Leaf(rgb(0x9ABF52)));
+                s.ell([x + 0.045, y + 0.03, z + 0.035], [0.032; 3], Clay(rgb(0xB5657A)));
+                s.ell([x + 0.04, y - 0.035, z + 0.035], [0.032; 3], Clay(rgb(0xB5657A)));
+            }
+            "figs" | "grapes" | "dates" => {
+                let c = match load {
+                    "figs" => rgb(0x5B2F5E),
+                    "grapes" => rgb(0x7E9A3C),
+                    _ => rgb(0x9A5226),
+                };
+                basket(s, x, y, z, c);
+            }
+            "meat" => {
+                s.ell([x, y, z + 0.045], [0.07, 0.05, 0.045], Clay([rgb(0x9A3E30), rgb(0xB05A44)][i % 2]));
+                s.cap([x + 0.05, y, z + 0.05], [x + 0.1, y, z + 0.07], 0.012, Clay(WHITE));
+            }
             "cheese" => s.ell([x, y, z + 0.04], [0.055, 0.055, 0.04], Clay(rgb(0xEFE3B8))),
             "olives" => s.ell([x, y, z + 0.04], [0.07, 0.065, 0.05], Leaf(rgb(0x55602C))),
             "copper" | "tin" | "bronze" | "iron" => {

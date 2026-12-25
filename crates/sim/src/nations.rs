@@ -382,17 +382,17 @@ impl World {
         if list.is_empty() || !list.iter().all(|c| self.ready().any(|k| k.id == *c)) {
             return Err(Rejected::NoSoldiers);
         }
-        let galleys = if p.sea { list.len() as i32 } else { 0 };
+        let galleys = if self.by_sea(p) { list.len() as i32 } else { 0 };
         if self.city.galleys < galleys {
             return Err(Rejected::NoGalley);
         }
-        if p.sea && self.date().is_rainy() {
+        if self.by_sea(p) && self.date().is_rainy() {
             return Err(Rejected::SeaClosed);
         }
         self.city.galleys -= galleys;
         let due = self.tick + p.months as u64 * DAYS_PER_MONTH * TICKS_PER_DAY;
         for c in &list {
-            self.parade(defs, *c, true, p.sea);
+            self.parade(defs, *c, true, self.by_sea(p));
             self.city.companies.iter_mut().find(|k| k.id == *c).unwrap().away = true;
         }
         self.city.campaigns.push(Campaign {
@@ -501,7 +501,7 @@ impl World {
         if let Aim::Plunder(g) = c.aim {
             self.unload(defs, g, c.loot);
         }
-        let sea = defs.partners[c.nation as usize].sea;
+        let sea = self.by_sea(&defs.partners[c.nation as usize]);
         for k in c.companies {
             let Some(at) = self.city.companies.iter().position(|q| q.id == k) else { continue };
             self.city.companies[at].away = false;
@@ -695,13 +695,13 @@ impl World {
         true
     }
 
-    /// Whether this nation's armies come to us in ships.
-    pub(crate) fn lands(&self, p: &Partner) -> bool {
+    /// Whether ships go between this nation and the city, and not caravans.
+    pub fn by_sea(&self, p: &Partner) -> bool {
         p.sea && !p.ashore.contains(&self.scenario.id)
     }
     /// Where the men of a raid will set foot on our ground.
     pub fn arrival(&self, defs: &Defs, raid: u16) -> Pos {
-        let ships = self.foe_of(defs, raid).is_some_and(|i| self.lands(&defs.partners[i]));
+        let ships = self.foe_of(defs, raid).is_some_and(|i| self.by_sea(&defs.partners[i]));
         self.beach().filter(|_| ships).map_or(self.map.land_entry, |b| b.0)
     }
     /// The nearest beach to the open sea: where to land, and the water before it.

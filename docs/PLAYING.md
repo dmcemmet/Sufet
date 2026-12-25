@@ -16,7 +16,7 @@
 over what you chose. On a large enough screen the latest news stand under the
 goals; the Messages page keeps the rest.
 
-## Seven campaigns
+## Eight campaigns
 
 All are open from the start. One to five shields say how hard each is. *The Long
 Voyage* teaches the game; the others expect you to know it. In the harder ones
@@ -47,7 +47,7 @@ Who played *Caesar III* or *Pharaoh* will find most keys where they were.
 | `[` `]` | Slower, faster |
 | `1` to `5` | Labour, army, the known world, the years in graphs, trade |
 | `6` to `0` | People, stores, messages, codex, gods |
-| `-` `=` | Treasury, overview |
+| `-` `=` `B` | Treasury, overview, heroes |
 | `W` `F` `D` `C` `T` | Views of water, fire, damage, crime and troubles |
 | `X` `Z` | Views of taxes and health |
 | `Space` | The last view, and back to the city |
@@ -367,6 +367,32 @@ Melqart takes a quarter off it.
   with nothing but a story.
 - Cities you ruled earlier in the campaign appear as **sister cities**.
 
+## Heroes and beasts
+
+In the campaign *Songs of the Heroes*, and in free play, heroes may be called. The
+page of heroes (`b`, or the third tab of the World page) shows each of them.
+
+1. Build a **hall** on a street where people live. Each hero needs their own.
+2. Fetch **what they ask for**: people in the city, a building, a good in store.
+3. **Call** them. They are at the gates in twelve days.
+
+| Hero | Wants | Helps | Kills |
+|---|---|---|---|
+| Aqhat, the archer | 300 people, a wrestling ground, 2 loads of cedar | Archers and towers hit a third harder | The lion of the hills |
+| Pughat, his sister | 400 people, a temple of Astarte, 2 loads of cloth | Fields bear a quarter more | The Devourer |
+| Iolaos, friend of Melqart | 500 people, a temple of Melqart, 3 loads of oil | Fever spreads half as fast | Litan of the seven heads |
+| Kadmos, the wanderer | 600 people, a school of letters, 3 loads of weapons | Taxes bring in 15% more | The serpent of the spring |
+
+A **beast** lies down near the city and sleeps for five months. Then it comes in,
+pulls down two buildings and goes back to sleep for four. Soldiers cannot kill
+it; one hero can, and goes after it by themselves. A badly wounded hero comes
+home to rest, and tries again.
+
+A **quest** takes a hero away for some months and brings silver, goods or renown.
+Do not send away the only one who can stop the beast.
+
+In free play, choose **Beasts: some**, and one comes every three years.
+
 ## The games of Melqart
 
 Heralds call every second spring. Send a wrestler or a singer before June. The
@@ -439,7 +465,7 @@ in several forms (a bay may be a gulf, a round harbour or a wide bight) and may
 be highland, forest, green plain, dry country or lakeland. **Surprise me** picks
 for you. The same choices always
 make the same map. **Quiet** neighbours trade and leave you alone unless you
-wrong them; **lively** ones ask for help and go to war.
+wrong them; **lively** ones ask for help and go to war. **Beasts** come only if you ask for them.
 
 ## Your own maps
 

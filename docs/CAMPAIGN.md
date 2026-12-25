@@ -1,10 +1,10 @@
 # Campaigns
 
-Seven sets of missions, thirty-five in all. Each is a story of its own, with its own
-chart as the hub: win a mission and the next places open. All seven are open from
+Eight sets of missions, forty in all. Each is a story of its own, with its own
+chart as the hub: win a mission and the next places open. All eight are open from
 the start, and marked with one to five shields for how hard they are.
 
-![The seven campaigns](screenshots/campaigns.jpg)
+![The eight campaigns](screenshots/campaigns.jpg)
 
 | Campaign | Years | Shields | Story | Missions |
 |---|---|:-:|---|---:|
@@ -12,12 +12,13 @@ the start, and marked with one to five shields for how hard they are.
 | [In Search of Europa](#in-search-of-europa) | Myth | 2 | Kadmos looks for his sister and leaves cities behind | 4 |
 | [Honest Weights](#honest-weights) | 890–145 BCE | 2 | One family of merchants, and no war | 5 |
 | [The Flight of Elissa](#the-flight-of-elissa) | 825–814 BCE | 3 | The queen whom the Romans called Dido | 4 |
+| [Songs of the Heroes](#songs-of-the-heroes) | Myth | 3 | Aqhat, Pughat, Iolaos and old Kadmos, and the beasts they fight | 5 |
 | [Islands of the West](#islands-of-the-west) | 770–500 BCE | 3 | Small harbours from Sardinia to the ocean | 4 |
 | [Under the Great Kings](#under-the-great-kings) | 703–332 BCE | 4 | Assyria, Persia and Alexander | 4 |
 | [Carthage and Rome](#carthage-and-rome) | 250–149 BCE | 5 | The three wars | 4 |
 
-The computer player wins all thirty-five in the tests, so none can become impossible
-unnoticed. The shields are our judgement: nobody has yet played the six newer
+The computer player wins all forty in the tests, so none can become impossible
+unnoticed. The shields are our judgement: nobody has yet played the seven newer
 campaigns through by hand.
 
 Thirteen missions begin with a town that already stands. It lacks work, trade and
@@ -72,6 +73,21 @@ mission asks another question about business.
 | Delos *T* | 152 | An island with nothing but customers | 1,200 people, 24,000 shekels from trade, 7 routes, 1,500 shekels gained in a year |
 
 ![Word from the markets, at Memphis](screenshots/markets.jpg)
+
+## Songs of the Heroes
+
+The one campaign about [heroes and beasts](PLAYING.md#heroes-and-beasts). The years are
+only a place in the calendar.
+
+| Mission | Year BCE | About | Goals |
+|---|---:|---|---|
+| Ugarit | 1350 | A lion, a boy, and a bow made by a god | 500 people, the lion killed, the bow of Kothar |
+| Kinneret | 1340 | Dry years, no harbour, and a sister's revenge | 600 people, the Devourer killed, Aqhat avenged |
+| Joppa | 1330 | Seven heads on the reef, and an errand at the wrong time | 750 people, Litan killed, 6,000 shekels |
+| Olbia | 1320 | A home for fifty sons of Melqart, who has just died | 900 people, Melqart woken, the young of Litan killed, the great temple |
+| Bouthoe | 1270 | Kadmos grows old under the mountains of Illyria | 1,000 people, both beasts killed, a victory from an ox cart, the palace |
+
+![Iolaos and Litan](screenshots/litan.jpg)
 
 ## The Flight of Elissa
 
@@ -155,6 +171,11 @@ claimed about the real ones.
 | Tyre and Alexander | The island of Tyre, tied to the shore by the mole | |
 | Lilybaeum | The western cape of Sicily, shoals and islands before it | |
 | New Carthage | A bay like a bottle, five hills and a lagoon [38] | |
+| Ugarit | A hill between two brooks, a small round harbour with white cliffs, a long cape to the south | The harbour is closer to the hill |
+| Kinneret | The south-western shore of the lake, the plain of Ginosar under its cliff, the Jordan flowing out | The lake runs off the map |
+| Joppa | A headland with a reef before it, a straight coast of sand, the Yarkon in the north | |
+| Olbia | The head of a deep gulf with islands in it, granite all around | |
+| Bouthoe | Budva: a rock tied to the shore by sand, an island before it, mountains close behind | The iron and silver in them are ours |
 | Hannibal sufet, The last siege | Carthage with its harbours cut into the shore, and the isthmus | |
 
 21. <https://livius.org/articles/place/tyre>,
@@ -246,6 +267,37 @@ mission, god and kind of building, with what is known and what we made up kept
 apart. What the pages on missions say comes from the table above. The pages on
 things and gods are written **from general knowledge**, apart from what is linked
 on this page. They were not reviewed by a historian.
+
+### Songs of the Heroes
+
+These are myths, so "attested" here means that somebody in antiquity told it.
+
+- **Ugarit and Kinneret** follow the [Tale of
+  Aqhat](https://en.wikipedia.org/wiki/Tale_of_Aqhat)
+  ([another summary](https://www.ebsco.com/research-starters/literature-and-writing/aqhat-epic-composed-ugarit)),
+  written on tablets found at Ugarit: [Danel](https://en.wikipedia.org/wiki/Danel) judges at the
+  gate, Kothar brings a bow, Anat covets it, Yatpan kills Aqhat, the bow is lost,
+  drought follows, the remains are buried at Kinneret, and Pughat goes to
+  Yatpan in disguise. There the tablet breaks off. **Ours:** the lion, the journey for the
+  bow, and how the revenge ends. The Devourers come from another text of
+  Ugarit; their horns, and that Baal falls hunting them, are **from memory, not
+  looked up**, as are Pughat's daily tasks and her dagger.
+- **Joppa**: Roman writers knew of [the monster and the chains of
+  Andromeda](https://blogs.exeter.ac.uk/ogdensdragonsdens/?p=937) there.
+  [Litan](https://en.wikipedia.org/wiki/Lotan) is the serpent of Ugarit; that its heads are
+  seven is the usual reading. **Ours:** that all these, and the serpent whose
+  necks Iolaos burned, are one beast. That story and Geryon's cattle are from memory.
+- **Olbia**: [Pausanias 10.17](https://cts.perseids.org/read/greekLit/tlg0525/tlg001/perseus-eng2/10.17.2-10.17.12)
+  has Iolaos lead the sons of Herakles to Sardinia and found it. That Typhon killed Melqart in
+  Libya and that Iolaos woke him with a quail is told by
+  [Athenaeus after Eudoxus](https://en.wikipedia.org/wiki/Melqart). The fifty sons, and that
+  Phoenicians settled there in the eighth century, are from memory.
+- **Bouthoe**: [Apollodorus 3.5.4](https://cts.perseids.org/read/greekLit/tlg0548/tlg001/perseus-eng2/3.4.2-3.5.4)
+  has the oracle, the Encheleans, the kingdom, Illyrios and the serpents;
+  Bouthoe is named in [other
+  sources](https://en.wikipedia.org/wiki/Cadmus)
+  ([a study](https://www.cnr.it/sites/default/files/public/media/attivita/editoria/collana_bridges/3_Ribichini-Kadmos.pdf)).
+  **Ours:** the serpent at the spring, Litan in the bay, and that Iolaos is there.
 
 ### Honest Weights
 

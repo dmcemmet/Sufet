@@ -35,6 +35,9 @@ impl Game {
     }
 
     fn draw_walker(&self, pen: &mut Pen, w: &World, x: &Walker) {
+        if let Some((name, body)) = self.tale(w, x) {
+            return self.corner(pen, &name, body);
+        }
         let from = x
             .home
             .and_then(|h| w.buildings.get(h))
@@ -80,7 +83,11 @@ impl Game {
         let mut body = vec![col(texts.into_iter().map(point).collect()).gap(0)];
         let house = b.house.as_ref().filter(|h| h.people > 0);
         let goods: Vec<Good> = match &d.kind {
-            Kind::Store { food, .. } => Good::ALL.iter().copied().filter(|g| g.is_food() == *food).collect(),
+            Kind::Store { food, .. } => Good::ALL
+                .iter()
+                .copied()
+                .filter(|g| g.is_food() == *food && (b.stock[g.i()] > 0 || w.can_have(&self.defs, *g)))
+                .collect(),
             _ => vec![],
         };
         let held: Vec<Good> =
@@ -98,6 +105,7 @@ impl Game {
                 Some(("The army…", Page::Army, "info:army", "Raise and send companies"))
             }
             Kind::Temple { .. } => Some(("The gods…", Page::Gods, "info:gods", "Devotion and feasts")),
+            Kind::Hall => Some(("Heroes…", Page::Heroes, "info:heroes", "Call a hero to live here")),
             Kind::Square => Some(("Festivals…", Page::Gods, "info:gods", "Choose a god and a kind of feast")),
             Kind::Service { walker: WalkerKind::Athlete | WalkerKind::Musician, .. } if w.games_open() => {
                 Some(("The games…", Page::Voyages, "info:games", "Send a champion to Tyre"))

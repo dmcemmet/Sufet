@@ -30,6 +30,11 @@ fn every_building_good_and_walker_has_its_pictures() {
             need(format!("house/{t}/0"));
             need(format!("house/{t}/1"));
         }
+        for (farm, stages) in
+            [("barley_farm", 5), ("wheat_field", 5), ("fig_orchard", 2), ("vineyard", 2), ("date_grove", 2)]
+        {
+            (0..stages).for_each(|i| need(format!("{farm}/{i}")));
+        }
         for i in 0..3 {
             for ore in ["copper", "ironore", "silverore"] {
                 need(format!("ore/{ore}/{i}"));
@@ -44,8 +49,15 @@ fn every_building_good_and_walker_has_its_pictures() {
                 need(format!("{hull}/sail/{d}"));
                 need(format!("{hull}/moored/{d}"));
             }
+            for g in ["gazelle", "deer", "boar"] {
+                for pose in ["walk", "run"] {
+                    (0..4).for_each(|f| need(format!("game/{g}/{pose}/{d}/{f}")));
+                }
+                (0..2).for_each(|f| need(format!("game/{g}/graze/{d}/{f}")));
+                need(format!("game/{g}/fallen/{d}"));
+            }
             let people = "settler emigrant water_carrier priest healer musician watchman mason tax_clerk seller buyer \
-                          cart thief scribe athlete host woodcutter spearman archer raider";
+                          cart thief scribe athlete host woodcutter hunter hunter_draws hunter_laden spearman archer raider";
             for k in people.split_whitespace() {
                 for step in 0..4 {
                     need(format!("walker/{k}/{d}/{step}"));

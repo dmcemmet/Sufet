@@ -109,6 +109,20 @@ fn afar(d: &Defs, w: &mut World, moment: usize) {
         }
     }
 }
+/// Every beast has come, and every quest is asked for.
+fn legends(d: &Defs, w: &mut World) {
+    let date = w.date();
+    for o in &mut w.legends.omens {
+        (o.year, o.month) = (date.year, date.month);
+    }
+    for q in &mut w.legends.quests {
+        (q.year, q.month) = (date.year, date.month);
+    }
+    (0..DAYS_PER_MONTH * TICKS_PER_DAY).for_each(|_| w.step(d));
+    for q in &mut w.legends.quests {
+        q.year = 0;
+    }
+}
 /// A city where everything that can be built is short of workers.
 #[test]
 fn a_long_list_of_troubles_stands_in_two_columns_and_scrolls() {
@@ -356,6 +370,30 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             }
             g.walker = None;
         }
+        // Heroes at home, wounded and away, beasts asleep and awake, and every quest.
+        for id in ["ugarit", "kinneret", "joppa", "olbia", "bouthoe"] {
+            let w = data::start(id, 1).unwrap();
+            let heroes = w.legends.known.clone();
+            g.enter(w);
+            key(&mut g, "b");
+            look(&mut g, &format!("{id} heroes"));
+            legends(&g.defs, g.world.as_mut().unwrap());
+            for at in [Whereabouts::Coming(TICKS_PER_YEAR), Whereabouts::Hurt(9000), Whereabouts::Away(0, 60_000)] {
+                let halls = Id { idx: 0, generation: 0 };
+                g.world.as_mut().unwrap().legends.champions =
+                    heroes.iter().map(|h| Champion { hero: *h, hall: halls, at }).collect();
+                look(&mut g, &format!("{id} heroes {at:?}"));
+            }
+            key(&mut g, "escape");
+            for x in world(&g).walkers.ids() {
+                g.walker = Some(x);
+                look(&mut g, "a beast");
+            }
+            g.walker = None;
+            press(&mut g, "messages");
+            look(&mut g, &format!("{id} messages"));
+            key(&mut g, "escape");
+        }
         // Word from the markets, two at a time, with every route open.
         for id in ["shiqmona", "kommos", "myriandos", "memphis", "delos"] {
             let mut w = data::start(id, 1).unwrap();
@@ -366,7 +404,12 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             for two in all.windows(2) {
                 let now = two.iter().map(|m| Market { year: 0, month: 0, months: 14, ..m.clone() }).collect();
                 g.world.as_mut().unwrap().fortunes.markets = now;
-                look(&mut g, &format!("{id} trade, {:?} and {:?}", two[0].good, two[1].good));
+                for part in ["trade:wares", "trade:food"] {
+                    if g.hits.iter().any(|h| h.key == part) {
+                        press(&mut g, part);
+                    }
+                    look(&mut g, &format!("{id} {part}, {:?} and {:?}", two[0].good, two[1].good));
+                }
             }
             press(&mut g, "trade:routes");
             for i in (0..g.defs.partners.len()).filter(|i| world(&g).knows(&g.defs, *i)).collect::<Vec<_>>() {

@@ -258,6 +258,12 @@ impl World {
             Kind::Producer { boat: true, .. } | Kind::Cistern { boats: 1.., .. } if self.port_closed() => {}
             Kind::Producer { boat, .. } if *boat && b.rest == 0 && b.roamer.is_none() => self.go_fishing(id),
             Kind::Cistern { boats: 1.., .. } if b.rest == 0 && b.roamer.is_none() => self.go_to_spring(id),
+            // Nobody goes after a gazelle that there is no time to skin.
+            Kind::Producer { hunt: true, .. } => {
+                if b.rest == 0 && b.roamer.is_none() && b.progress >= LOAD * work_per_unit(d) {
+                    self.go_hunting(id, door);
+                }
+            }
             Kind::Producer { .. } if d.gathers() && b.rest == 0 && b.roamer.is_none() => self.go_to_woods(id, door),
             _ => {}
         }
@@ -308,17 +314,22 @@ impl World {
                 }
             }
             Kind::Bazaar { .. } => {
-                // Fetch whatever is shortest, food first when equal.
+                // Fetch whatever is shortest, food first when equal or when there is
+                // little of any kind to eat on the stall.
+                let larder: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| b.stock[g.i()]).sum();
                 let mut wanted: Vec<(i32, Good)> = Good::ALL
                     .iter()
                     .filter(|g| defs.is_household(**g))
                     .map(|g| (b.stock[g.i()], *g))
                     .filter(|(n, _)| *n < 400)
                     .collect();
-                wanted.sort();
-                for (_, g) in wanted {
-                    if self.send_buyer(defs, id, door, g, 0) {
-                        return;
+                wanted.sort_by_key(|(n, g)| (larder < 300 && !g.is_food(), *n, *g));
+                // Nobody walks for a handful while there is a proper load of something else.
+                for least in [LOAD / 2, 1] {
+                    for (_, g) in &wanted {
+                        if self.stored(defs, *g) >= least && self.send_buyer(defs, id, door, *g, 0) {
+                            return;
+                        }
                     }
                 }
             }

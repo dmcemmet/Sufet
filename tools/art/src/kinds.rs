@@ -35,6 +35,7 @@ pub const KINDS: &[&str] = &[
     "routes",
     "messages",
     "favour",
+    "heroes",
     // The views of the city.
     "city",
     "stench",
@@ -151,6 +152,7 @@ fn layers(name: &str, p: P) -> Vec<(f32, V)> {
         "culture" => culture(p, m),
         "beauty" => beauty(p),
         "army" => army(p),
+        "heroes" => heroes(p),
         "house" => house(p),
         "great" => great(p),
         "road" => road(p),
@@ -346,6 +348,21 @@ fn army(p: P) -> Vec<(f32, V)> {
     };
     out.push((r - 0.58, c));
     out
+}
+
+/// A bow with an arrow on it.
+fn heroes(p: P) -> Vec<(f32, V)> {
+    let q = turn(p, [0.0, 0.0], PI / 4.0);
+    // The bow is a part of a ring, open to the left.
+    let ring = ((q[0] + 0.45).hypot(q[1]) - 1.0).abs() - 0.1;
+    let bow = ring.max(q[1].abs() - 0.86).max(-q[0] - 0.1);
+    vec![
+        (seg(q, [0.04, -0.84], [-0.42, 0.0], 0.03).min(seg(q, [-0.42, 0.0], [0.04, 0.84], 0.03)), hex(0xF6E8C2)),
+        (bow, pick(q[1].abs() < 0.2 || q[1].abs() > 0.7, 0xF2C64A, 0xA9502A)),
+        (seg(q, [-0.8, 0.0], [0.86, 0.0], 0.05), hex(0xC08A4A)),
+        (poly(q, &[[1.16, 0.0], [0.78, 0.18], [0.78, -0.18]]), hex(0xDCE4E8)),
+        (poly(q, &[[-0.98, 0.17], [-0.62, 0.0], [-0.98, -0.17], [-0.8, 0.0]]), hex(0xB23424)),
+    ]
 }
 
 fn house(p: P) -> Vec<(f32, V)> {

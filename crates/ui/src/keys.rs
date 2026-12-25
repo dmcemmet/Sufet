@@ -18,7 +18,7 @@ const PAGE_UP: &str = "page up"; // words: skip
 const PAGE_DOWN: &str = "page down"; // words: skip
 /// The usual keys are those of the old city builders wherever these had one: the
 /// clock, the advisors on the row of numbers, the views, the marked places.
-pub const KEYS: [Key; 48] = [
+pub const KEYS: [Key; 49] = [
     key("pause", "Stop or start the clock", "p"),
     key("slower", "Slower", "["),
     key("faster", "Faster", "]"),
@@ -45,6 +45,7 @@ pub const KEYS: [Key; 48] = [
     key("messages", "Messages", "8"),
     key("codex", "Codex", "9"),
     key("gods", "The gods", "0"),
+    key("heroes", "Heroes", "b"),
     key("treasury", "Treasury", "-"),
     key("overview", "Overview", "="),
     key("company", "Go to the next company", "l"),
@@ -206,6 +207,7 @@ impl Game {
             "trade" => Page::Trade,
             "world" => Page::Routes,
             "gods" => Page::Gods,
+            "heroes" => Page::Heroes,
             "army" => Page::Army,
             "messages" => Page::Messages,
             "years" => Page::Years,

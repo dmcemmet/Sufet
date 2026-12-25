@@ -48,6 +48,7 @@ fn file(c: Cue) -> &'static [u8] {
         Cue::Bell => ogg!("bell"),
         Cue::Won => ogg!("won"),
         Cue::Lost => ogg!("lost"),
+        Cue::Roar => ogg!("at_roar"),
     }
 }
 
@@ -90,6 +91,8 @@ fn place(n: Noise) -> &'static [u8] {
         Noise::Donkey => ogg!("at_donkey"),
         Noise::Dog => ogg!("at_dog"),
         Noise::Gulls => ogg!("at_gulls"),
+        Noise::Roar => ogg!("at_roar"),
+        Noise::Hiss => ogg!("at_hiss"),
     }
 }
 

@@ -69,6 +69,8 @@ impl WalkerKind {
         match self {
             WalkerKind::Spearman => (6, 1, 12),
             WalkerKind::Archer => (4, BOWSHOT, 26),
+            WalkerKind::Hero => (14, 1, 12),
+            WalkerKind::Beast => (9, 1, 16),
             _ => (5, 1, 14),
         }
     }
@@ -208,7 +210,7 @@ impl World {
         Ok(())
     }
     /// Change a walker's errand without making it jump between tiles.
-    fn redirect(&mut self, id: Id, job: Job) {
+    pub(crate) fn redirect(&mut self, id: Id, job: Job) {
         let Some(mut w) = self.walkers.take(id) else { return };
         w.path.clear();
         w.job = job;
@@ -287,7 +289,7 @@ impl World {
             let at = self.map.land_entry;
             let foe = self.foe_of(defs, t.raid).map(|i| i as u8);
             self.city.foe = foe;
-            let by_sea = foe.filter(|i| self.lands(&defs.partners[*i as usize]));
+            let by_sea = foe.filter(|i| self.by_sea(&defs.partners[*i as usize]));
             if !by_sea.is_some_and(|i| self.sail_in(i, men)) {
                 self.disembark(at, foe, men);
             }
@@ -322,16 +324,21 @@ impl World {
         let raider = w.kind == WalkerKind::Raider;
         self.walkers
             .iter()
-            .filter(|(_, o)| if raider { o.kind.is_soldier() } else { o.kind == WalkerKind::Raider })
+            .filter(|(_, o)| {
+                if raider { o.kind.is_soldier() || o.kind == WalkerKind::Hero } else { o.kind == WalkerKind::Raider }
+            })
             .filter(|(_, o)| o.health > 0)
             .map(|(id, o)| ((o.tile.dist(w.tile), id), o.tile))
             .filter(|(k, _)| k.0 <= reach)
             .min_by_key(|(k, _)| *k)
             .map(|((_, id), p)| (id, p))
     }
-    fn strike(&mut self, defs: &Defs, w: &mut Walker, foe: Id, at: Pos) {
+    pub(crate) fn strike(&mut self, defs: &Defs, w: &mut Walker, foe: Id, at: Pos) {
         let (blow, _, rest) = w.kind.blow();
-        let blow = blow - 1 + self.rng.below(4) as i16;
+        let mut blow = blow - 1 + self.rng.below(4) as i16;
+        if w.kind == WalkerKind::Archer {
+            blow = self.aimed(defs, blow);
+        }
         w.wait = rest;
         w.aim = Some(at);
         if w.tile != at {
@@ -340,10 +347,16 @@ impl World {
         }
         self.wound(defs, foe, blow);
     }
+    /// Archers hit harder where a great archer lives.
+    fn aimed(&self, defs: &Defs, blow: i16) -> i16 {
+        let more: i32 = self.gifts(defs).map(|g| if let Gift::Aim(n) = g { n } else { 0 }).sum();
+        (blow as i32 * (100 + more) / 100) as i16
+    }
     fn wound(&mut self, defs: &Defs, id: Id, blow: i16) {
         let Some(t) = self.walkers.get_mut(id) else { return };
         t.health -= blow;
-        if t.health <= 0 {
+        let dead = t.health <= 0;
+        if !self.story_wound(defs, id) && dead {
             self.fall(defs, id);
         }
     }
@@ -386,7 +399,7 @@ impl World {
     }
 
     /// One step greedily towards a place, over open ground.
-    fn close_in(&self, w: &Walker, at: Pos) -> Option<Pos> {
+    pub(crate) fn close_in(&self, w: &Walker, at: Pos) -> Option<Pos> {
         let far = |p: Pos| (p.x - at.x).abs() as i32 + (p.y - at.y).abs() as i32;
         DIRS8
             .iter()
@@ -597,6 +610,7 @@ impl World {
                 self.buildings.get_mut(id).unwrap().aim = shot;
                 if let Some(((_, foe), _)) = near {
                     let blow = 5 + self.rng.below(3) as i16;
+                    let blow = self.aimed(defs, blow);
                     self.wound(defs, foe, blow);
                 }
             }

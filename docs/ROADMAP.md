@@ -19,7 +19,7 @@ each to play, with final-style art from the start.
 | M2 Economy | **Done for the goods we kept**, with schools, wrestling and all twelve kinds of house. Saves survive new versions. Missing: wine, glass, furniture |
 | M3 Sea | **Mostly:** cisterns, water boats, ferries, dry years, world map, routes, own ships, colonies, voyages of discovery, harbour mole, purple and its stench, storms |
 | M4 Power and faith | **Mostly:** four gods, three festivals, games, nations, tribute, five great works, walls, companies, galleys, wars abroad, corsairs and blockades. Missing: embargoes |
-| M5 Campaign | **Begun:** seven campaigns with thirty-five missions, one of them only about trade, on two charts and on maps after the real places, thirteen of them with a town that stands, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. A codex of 67 pages. A map editor for maps of one's own. Missing: a historian's review |
+| M5 Campaign | **Begun:** eight campaigns with forty missions, one of them only about trade and one about heroes and beasts, on two charts and on maps after the real places, thirteen of them with a town that stands, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. A codex of 67 pages. A map editor for maps of one's own. Missing: a historian's review |
 | M6 Art and sound | **In place for all that is built** |
 | M7 Beta | **Begun:** Polish, keys, colour-blind views, crash reports, controllers and the size of a Steam Deck. Missing: everything that needs players |
 | M8 Release | **Begun:** packages for three systems and an installer for SteamOS. Missing: signing, and tries on clean machines |

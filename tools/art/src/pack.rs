@@ -1,6 +1,7 @@
 //! Renders everything and packs it into one atlas per zoom level.
+use crate::game::{self, Gait};
 use crate::trace::*;
-use crate::{cache, chart, figure, models, people, realm, tiles, uiart};
+use crate::{beasts, cache, chart, figure, models, people, realm, tiles, uiart};
 use rayon::prelude::*;
 use std::fmt::Write;
 
@@ -34,6 +35,12 @@ pub fn entries() -> Vec<Entry> {
         ("fishing_quay", 1, 0),
         ("barley_farm", 5, 4),
         ("olive_grove", 1, 0),
+        ("wheat_field", 5, 4),
+        ("vegetable_garden", 1, 0),
+        ("fig_orchard", 2, 1),
+        ("vineyard", 2, 1),
+        ("date_grove", 2, 1),
+        ("hunters_lodge", 1, 0),
         ("goat_fold", 1, 0),
         ("clay_pit", 1, 0),
         ("potter", 1, 0),
@@ -73,6 +80,7 @@ pub fn entries() -> Vec<Entry> {
         ("temple_eshmun", 1, 0),
         ("temple_baal", 1, 0),
         ("wrestling_ground", 1, 0),
+        ("hero_hall", 1, 0),
         ("scribal_school", 1, 0),
         ("letters_court", 1, 0),
         ("singers_school", 1, 0),
@@ -126,11 +134,11 @@ pub fn entries() -> Vec<Entry> {
         }
     }
     for ore in ["copper", "ironore", "silverore"] {
-        for i in 0..3usize {
+        for i in 0..realm::ORES {
             add(format!("ore/{ore}/{i}"), false, Box::new(move |s| realm::ore(s, ore, i)));
         }
     }
-    for i in 0..6usize {
+    for i in 0..10usize {
         add(
             format!("tuft/{i}"),
             false,
@@ -138,8 +146,18 @@ pub fn entries() -> Vec<Entry> {
                 for j in 0..7 + i % 3 {
                     let h = |k: usize| hash(i as i32, j as i32, k as i32);
                     let (x, y) = (0.5 + (h(1) - 0.5) * 0.3, 0.5 + (h(2) - 0.5) * 0.3);
-                    if i == 5 {
+                    let flower = match i {
+                        6 => Some(rgb(0xC23B2E)),
+                        7 => Some(rgb(0xE6C64A)),
+                        8 => Some(rgb(0x9A6FA8)),
+                        _ => None,
+                    };
+                    if i == 5 || (i == 9 && j < 4) {
                         s.ell([x, y, 0.0], [0.05 * (0.6 + h(3)), 0.05, 0.035], Mat::Rock(rgb(0xB5A78E)));
+                    } else if let Some(c) = flower {
+                        let z = 0.07 + 0.06 * h(4);
+                        s.cone(x, y, 0.0, z, 0.009, 0.006, Mat::Flat(rgb(0x6F8A3C)));
+                        s.ell([x, y, z], [0.022, 0.022, 0.015], Mat::Flat(c));
                     } else {
                         s.cone(
                             x,
@@ -155,7 +173,11 @@ pub fn entries() -> Vec<Entry> {
             }),
         );
     }
-    const KINDS: [&str; 41] = [
+    const KINDS: [&str; 48] = [
+        "aqhat",
+        "pughat",
+        "iolaos",
+        "kadmos",
         "dancer",
         "drummer",
         "wrestler",
@@ -187,6 +209,9 @@ pub fn entries() -> Vec<Entry> {
         "athlete",
         "host",
         "woodcutter",
+        "hunter",
+        "hunter_draws",
+        "hunter_laden",
         "spearman",
         "archer",
         "raider",
@@ -205,8 +230,31 @@ pub fn entries() -> Vec<Entry> {
             }
         }
     }
+    for k in game::GAME {
+        for d in 0..8 {
+            for f in 0..4 {
+                let t = f as f32 / 4.0;
+                add(format!("game/{k}/walk/{d}/{f}"), false, Box::new(move |s| game::animal(s, k, d, Gait::Walk(t))));
+                add(format!("game/{k}/run/{d}/{f}"), false, Box::new(move |s| game::animal(s, k, d, Gait::Run(t))));
+            }
+            for f in 0..2 {
+                let gait = Gait::Graze(f == 0);
+                add(format!("game/{k}/graze/{d}/{f}"), false, Box::new(move |s| game::animal(s, k, d, gait)));
+            }
+            add(format!("game/{k}/fallen/{d}"), false, Box::new(move |s| game::animal(s, k, d, Gait::Fallen)));
+        }
+    }
+    for k in beasts::BEASTS {
+        for d in 0..8 {
+            for f in 0..4 {
+                let phase = Some(f as f32 / 4.0);
+                add(format!("beast/{k}/{d}/{f}"), false, Box::new(move |s| beasts::beast(s, k, d, phase)));
+            }
+        }
+        add(format!("beast/{k}/asleep"), false, Box::new(move |s| beasts::beast(s, k, 1, None)));
+    }
     let loads = "none fish barley cheese clay pottery olives oil copper tin ironore bronze iron weapons stone cedar \
-                 wool cloth murex purple silverore";
+                 wool cloth murex purple silverore meat wheat vegetables figs grapes dates";
     for load in loads.split_whitespace() {
         for d in 0..8 {
             for f in 0..2 {
@@ -256,7 +304,9 @@ pub fn entries() -> Vec<Entry> {
     let mut tile = |name: String, f: &dyn Fn(usize) -> Picture| out.push((name, TILES.map(|t| Some(f(t)))));
     for p in 0..16 {
         for k in ["sand", "grass", "fertile", "damp", "stone", "clay"] {
-            tile(format!("ground/{k}/{p}"), &|t| tiles::ground(k, p, t));
+            for v in 0..tiles::VERSIONS {
+                tile(format!("ground/{k}/{p}/{v}"), &|t| tiles::ground(k, p, v, t));
+            }
         }
         for f in 0..8 {
             tile(format!("sea/{p}/{f}"), &|t| tiles::water(false, p, f, t));

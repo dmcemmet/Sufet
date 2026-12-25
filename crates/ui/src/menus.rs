@@ -262,6 +262,14 @@ impl Game {
                 .on(w.lively == lively)
                 .tall(32)
         });
+        let fears = [
+            ("None", false, "You may still call heroes"),
+            ("Some", true, "Every few years a beast comes, and only one hero can kill it"),
+        ];
+        let fears = fears.into_iter().enumerate().map(|(i, (name, beasts, tip))| {
+            let act = Act::Shape(Wish { beasts, ..w });
+            button(name, act, format!("beasts{i}")).tip(tip).on(w.beasts == beasts).tall(32)
+        });
         let less = shape(Plan { seed: (w.plan.seed + 9997) % 9999 + 1, ..w.plan });
         let more = shape(Plan { seed: w.plan.seed % 9999 + 1, ..w.plan });
         let number = stepper(t!("Number {n}", n = w.plan.seed.to_string()), less, more, "seed").wide(200);
@@ -270,7 +278,8 @@ impl Game {
             part("Its size", 3, sizes.collect()),
             part("Silver in hand", 3, purses.collect()),
             row(vec![head("The map"), spring(), number]),
-            part("The neighbours", 3, moods.collect()),
+            row(vec![part("The neighbours", 2, moods.collect()).grow(1), part("Beasts", 2, fears.collect()).grow(1)])
+                .gap(12),
             col(vec![head("Difficulty"), self.levels()]).gap(2),
         ])
         .gap(10);

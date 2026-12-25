@@ -255,7 +255,7 @@ impl Session {
     fn query(&self, q: &str, at: Option<Pos>) -> Result<Value, Failure> {
         let (w, d) = (&self.world, &self.defs);
         Ok(match q {
-            "city" => json!({"date": w.date(), "city": w.city, "fortunes": w.fortunes, "goals": w.progress(d)}),
+            "city" => json!({"date": w.date(), "city": w.city, "fortunes": w.fortunes, "legends": w.legends, "goals": w.progress(d)}),
             "building" => {
                 let id = at.and_then(|p| w.map.building_at(p)).ok_or_else(|| bad("nothing at that tile"))?;
                 let b = w.buildings.get(id).unwrap();

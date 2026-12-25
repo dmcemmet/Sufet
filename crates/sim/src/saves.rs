@@ -66,9 +66,9 @@ impl World {
             // oldest of those saves end just before `homage_after`, and none has
             // what has been added behind it since.
             None => {
-                let world: World = [0, 1, 16]
+                let world: World = [32]
                     .iter()
-                    .find_map(|n| postcard::from_bytes(&[bytes, &vec![0; *n]].concat()).ok())
+                    .find_map(|n| list::of_old(|| postcard::from_bytes(&[bytes, &vec![0; *n]].concat()).ok()))
                     .ok_or("damaged, or from another version")?;
                 In { names: Names::first(), world }
             }
@@ -155,6 +155,18 @@ pub mod list {
                 Ok(out)
             }
         }
-        d.deserialize_tuple(N, Fill(std::marker::PhantomData))
+        // Bytes without names do not say how long a list is.
+        let n = if N == crate::Good::N && OLD.get() { GOODS_THEN } else { N };
+        d.deserialize_tuple(n, Fill(std::marker::PhantomData))
+    }
+    /// How many goods there were when saves held numbers alone.
+    const GOODS_THEN: usize = 20;
+    thread_local! { static OLD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) } }
+    /// Read something from the time when saves held numbers alone.
+    pub fn of_old<T>(read: impl FnOnce() -> T) -> T {
+        OLD.set(true);
+        let out = read();
+        OLD.set(false);
+        out
     }
 }

@@ -67,7 +67,8 @@ fn a_save_remembers_the_markets_and_the_peace() {
 #[test]
 fn a_city_at_peace_builds_everything_but_what_is_for_war() {
     let (d, w) = with(|s| s.peace = true);
-    for b in &d.buildings {
+    // Halls are for cities that know a hero.
+    for b in d.buildings.iter().filter(|b| b.id != HALL) {
         assert_eq!(w.may_build(&b.id), b.category != Category::Army, "{}", b.id);
     }
     // A list of buildings still holds.

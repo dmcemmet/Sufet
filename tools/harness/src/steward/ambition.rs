@@ -177,7 +177,7 @@ impl Steward {
 
     fn project(&mut self, s: &mut Session) -> bool {
         // Luxuries wait until the city can earn its bread.
-        if self.count(s, "dock") == 0 || self.count(s, "counting_house") == 0 {
+        if !self.in_reach(s) || self.count(s, "counting_house") == 0 {
             return false;
         }
         let people = s.world.city.people;
@@ -411,9 +411,11 @@ impl Steward {
                 let want = stocks[g.i()].0;
                 (s.world.stored(&s.defs, g), want, want + 1200)
             };
-            let closed = if have > high {
+            // Demands, voyages and festivals ask for this one by name.
+            let short = g.is_food() && s.world.stored(&s.defs, g) < stocks[g.i()].0;
+            let closed = if have > high && !short {
                 true
-            } else if have < low || (hands && self.manner == Manner::Careful) {
+            } else if have < low || short || (hands && self.manner == Manner::Careful) {
                 false
             } else {
                 continue;
@@ -515,7 +517,7 @@ impl Steward {
             }
         }
         if s.world.city.ships > waiting as i32 {
-            let open = |i: &usize| s.world.city.routes[*i].open && s.defs.partners[*i].sea;
+            let open = |i: &usize| s.world.city.routes[*i].open && s.world.by_sea(&s.defs.partners[*i]);
             let route = (0..s.defs.partners.len()).filter(open).min_by_key(|i| s.world.city.routes[*i].ships);
             if let Some(i) = route {
                 let partner = s.defs.partners[i].id.clone();
@@ -627,7 +629,7 @@ impl Steward {
         };
         let Some(i) = (0..s.defs.partners.len()).filter(hostile).min_by_key(|i| w.might(&s.defs, *i)) else { return };
         let p = &s.defs.partners[i];
-        let most = if p.sea { men.len().min(w.city.galleys as usize) } else { men.len() };
+        let most = if w.by_sea(p) { men.len().min(w.city.galleys as usize) } else { men.len() };
         let list: Vec<u16> = men.iter().take(most).map(|c| c.id).collect();
         let loot = p.sells.iter().max_by_key(|o| o.price).map(|o| Aim::Plunder(o.good));
         let nation = p.id.clone();

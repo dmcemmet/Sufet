@@ -88,7 +88,7 @@ runs anywhere.
 In `sim`, `world.rs` holds the state, `world/events.rs` what can happen,
 `world/caches.rs` what is worked out again after a change; `walkers.rs` moves
 people, `walkers/errands.rs` sends them out and `walkers/arrivals.rs` says what
-they do there. In `scene`, `city.rs` puts the picture in order, `city/land.rs`
+they do there. `heroes.rs` has heroes, beasts and quests. In `scene`, `city.rs` puts the picture in order, `city/land.rs`
 and `city/folk.rs` draw its parts, and `air.rs` what moves above it.
 
 In `ui`, by what they do:
@@ -98,7 +98,7 @@ In `ui`, by what they do:
 | `game.rs`, `game/acts.rs`, `game/files.rs` | The state of the interface; what every control does (`Act`); cities kept in files |
 | `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `pad/layout.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, keys, controller; and fields for names |
 | `frame.rs`, `pad/hints.rs` | Puts a frame together; the names of the controller's buttons |
-| `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `menus.rs`, `codex.rs`, `atelier.rs` | The panels, pages and windows; the codex; the map editor |
+| `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `heroes.rs`, `menus.rs`, `codex.rs`, `atelier.rs` | The panels, pages and windows; the codex; the map editor |
 | `news.rs`, `noise.rs` | Events of the city as messages; what can be heard, and the music |
 | `save.rs`, `campaign.rs` | The form of files and the profile; how places fall on the chart |
 

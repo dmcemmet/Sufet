@@ -34,6 +34,7 @@ pub enum Page {
     Trade,
     Routes,
     Voyages,
+    Heroes,
     Gods,
     Army,
     Stores,
@@ -123,6 +124,8 @@ pub enum Act {
     /// Show one of the layouts of a controller.
     PadSheet(usize),
     AllYears(bool),
+    /// The trade page: foods, or everything else.
+    Foods(bool),
     /// The list of a part of the codex, and one leaf of it.
     Codex(data::codex::Part),
     Read(String),
@@ -201,6 +204,8 @@ pub enum Cue {
     Bell,
     Won,
     Lost,
+    /// A beast.
+    Roar,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Message {
@@ -219,6 +224,8 @@ pub struct Wish {
     pub plan: data::mapgen::Plan,
     pub money: i32,
     pub lively: bool,
+    /// Whether beasts of legend come, one after another.
+    pub beasts: bool,
 }
 
 /// The page of free play: what is wished for, and the land that it gives.
@@ -309,6 +316,7 @@ pub struct Game {
     pub asking: Option<&'static str>,
     /// The years on the page of history: the last ten, or all.
     pub all_years: bool,
+    pub trade_foods: bool,
     /// Off to make pictures repeatable.
     pub weather: bool,
     pub time: f32,
@@ -390,7 +398,12 @@ impl Game {
             saves: vec![],
             brief: String::new(),
             free: Free {
-                wish: Wish { plan: Plan { land: Land::Coast, size: 96, seed: 1 }, money: 6000, lively: true },
+                wish: Wish {
+                    plan: Plan { land: Land::Coast, size: 96, seed: 1 },
+                    money: 6000,
+                    lively: true,
+                    beasts: false,
+                },
                 map: None,
                 own: None,
             },
@@ -411,6 +424,7 @@ impl Game {
             wreck: String::new(),
             asking: None,
             all_years: false,
+            trade_foods: false,
             weather: true,
             time: 0.0,
             note: None,

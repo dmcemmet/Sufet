@@ -1,6 +1,31 @@
 //! The ground, roads and what grows on it.
 use super::*;
 
+/// A tint a little darker or paler, in wide patches: no two fields look quite
+/// alike. It changes so little from tile to tile that no edge shows.
+fn tone(c: Rgba, x: i16, y: i16) -> Rgba {
+    let patch = |size: i32, salt: i32| {
+        let (x, y) = (x as i32, y as i32);
+        let (i, j) = (x.div_euclid(size), y.div_euclid(size));
+        let ease = |n: i32| {
+            let t = n.rem_euclid(size) as f32 / size as f32;
+            t * t * (3.0 - 2.0 * t)
+        };
+        let (u, v) = (ease(x), ease(y));
+        let h = |a: i32, b: i32| (mixed(i + a, j + b, salt) % 1000) as f32 / 1000.0;
+        (h(0, 0) * (1.0 - u) + h(1, 0) * u) * (1.0 - v) + (h(0, 1) * (1.0 - u) + h(1, 1) * u) * v
+    };
+    let dark = patch(13, 22) * 0.6 + patch(7, 23) * 0.4;
+    let warm = patch(17, 24);
+    let part = |v: u8, k: f32| (v as f32 * (1.0 - k)) as u8;
+    [
+        part(c[0], dark * 0.13 + (1.0 - warm) * 0.05),
+        part(c[1], dark * 0.13),
+        part(c[2], dark * 0.13 + warm * 0.10),
+        c[3],
+    ]
+}
+
 impl View<'_> {
     pub(super) fn ground(&self, list: &mut DrawList, a: &Assets, r: (i16, i16, i16, i16), shown: &dyn Fn(Pos) -> bool) {
         let m = &self.world.map;
@@ -40,6 +65,7 @@ impl View<'_> {
                 ];
                 let shallow = bits(&|i| k(i) != Terrain::Deep);
                 let phase = (y.rem_euclid(4) * 4 + x.rem_euclid(4)) as usize;
+                let version = mixed(x as i32, y as i32, 21) as usize % 4;
                 let (sx, sy) = eye.at(pos(x, y));
                 let sy = sy - half;
                 let full = layers.iter().rposition(|l| l.1 == 15);
@@ -56,12 +82,19 @@ impl View<'_> {
                     if land > 0 {
                         // Waves wash up at a different moment along the shore.
                         let wave = (self.time * 2.2 + (mixed(x as i32 / 2, y as i32 / 2, 8) % 8) as f32) as u8 % 8;
-                        list.masked(t.ground[0][phase], t.mask[land][phase], SURF + wave, sx, sy, [255, 255, 255, 220]);
+                        list.masked(
+                            t.ground[0][phase][version],
+                            t.mask[land][phase],
+                            SURF + wave,
+                            sx,
+                            sy,
+                            [255, 255, 255, 220],
+                        );
                     }
                 }
                 for (i, (kind, b)) in layers.iter().enumerate().skip(full.unwrap_or(0)) {
-                    let s = t.ground[*kind][phase];
-                    let tint = if (1..=3).contains(kind) { grass } else { WHITE };
+                    let s = t.ground[*kind][phase][version];
+                    let tint = tone(if (1..=3).contains(kind) { grass } else { WHITE }, x, y);
                     if Some(i) == full {
                         list.sprite(s, sx, sy, tint);
                     } else if *b > 0 && *b < 15 {
@@ -122,16 +155,16 @@ impl View<'_> {
     pub(super) fn rock(&self, p: Pos) -> String {
         let r = mixed(p.x as i32, p.y as i32, 2);
         match self.world.map.ore[self.world.map.i(p)] {
-            Some(g) => format!("ore/{}/{}", format!("{g:?}").to_lowercase(), r % 3),
-            None if self.great(p).is_some() => format!("rock/great/{}", r % 6),
+            Some(g) => format!("ore/{}/{}", format!("{g:?}").to_lowercase(), r % 10),
+            None if self.great(p).is_some() => format!("rock/great/{}", r % 10),
             None => {
                 // Low at the edge of a crag and high in its heart.
                 let m = &self.world.map;
                 let bare = |far: i32| area(m, p, 1, far).any(|q| m.terrain[m.i(q)] != Terrain::Rock);
                 match () {
-                    _ if bare(1) => format!("rock/low/{}", r % 9),
-                    _ if bare(2) || !r.is_multiple_of(4) => format!("rock/mid/{}", r / 3 % 9),
-                    _ => format!("rock/peak/{}", r / 3 % 5),
+                    _ if bare(1) => format!("rock/low/{}", r % 15),
+                    _ if bare(2) || !r.is_multiple_of(4) => format!("rock/mid/{}", r / 4 % 15),
+                    _ => format!("rock/peak/{}", r / 4 % 10),
                 }
             }
         }

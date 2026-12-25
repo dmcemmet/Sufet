@@ -33,6 +33,7 @@ impl World {
         self.watch_the_sea(defs);
         self.landings(defs);
         self.campaigns(defs);
+        self.tell_stories(defs);
         self.landfalls(defs);
         self.revel(defs);
         self.rob_tombs(defs);
@@ -111,6 +112,7 @@ impl World {
     fn produce(&mut self, defs: &Defs) {
         let month_start = self.day().is_multiple_of(DAYS_PER_MONTH);
         let month = self.date().month;
+        let fertile = 100 + self.gifts(defs).map(|g| if let Gift::Harvest(n) = g { n } else { 0 }).sum::<i32>();
         for id in self.buildings.ids() {
             let b = self.buildings.get_mut(id).unwrap();
             let d = defs.b(b.def);
@@ -168,6 +170,7 @@ impl World {
             if ripe || (harvest.is_none() && !d.gathers()) {
                 let n = b.progress / unit;
                 b.progress -= n * unit;
+                let n = if ripe { n * fertile / 100 } else { n };
                 b.stock[g.i()] += n;
                 self.city.made[g.i()] += n;
                 if ripe && n > 0 {
@@ -246,7 +249,7 @@ impl World {
         }
         let foods = Good::ALL.iter().filter(|g| g.is_food() && h.stock[g.i()] > 0).count();
         if foods < t.foods {
-            out.push(if foods == 0 { Need::Food } else { Need::MoreFood });
+            out.push(if foods == 0 { Need::Food } else { Need::MoreFood { have: foods as u8, want: t.foods as u8 } });
         }
         for g in &t.goods {
             if h.stock[g.i()] <= 0 {
@@ -400,6 +403,9 @@ impl World {
     fn risks(&mut self, defs: &Defs) {
         let dry = !self.date().is_rainy();
         let health = if self.blessed(God::Eshmun) { 1 } else { 2 };
+        // Days on which the fever rests.
+        let slower: i32 = self.gifts(defs).map(|g| if let Gift::Health(n) = g { n } else { 0 }).sum();
+        let fever = self.day() as i32 * 37 % 100 >= slower;
         for id in self.buildings.ids() {
             let roll = self.rng.below(5) as i32;
             let city_mood = self.city.mood;
@@ -450,7 +456,7 @@ impl World {
             // A household turns to theft when it is angry or idle, but a contented
             // city restrains its neighbours. Crowding without a healer brings fever.
             h.crime += harder(((-h.mood / 8).max(0) + ((jobless - 12) / 6).max(0)).min((60 - city_mood).max(0) / 5));
-            if h.services[Service::Healer.i()] == 0 && h.people >= 20 {
+            if fever && h.services[Service::Healer.i()] == 0 && h.people >= 20 {
                 h.sickness += harder(health + roll / 4);
             }
             let (crime, sick, people) = (h.crime, h.sickness, h.people);
@@ -522,7 +528,8 @@ impl World {
         common[MoodCause::Feast.i()] = feast + dead + self.blessed(God::Astarte) as i32 * 6;
         common[MoodCause::War.i()] = {
             let grief = if self.tick < self.fortunes.grief_until { crate::fortunes::GRIEF } else { 0 };
-            -grief - if c.fighting { 15 } else { 0 }
+            let dread = if self.legends.dens.is_empty() { 0 } else { crate::heroes::DREAD };
+            -grief - dread - if c.fighting { 15 } else { 0 }
         };
         let people = c.people.max(1);
         // The great houses are another world; neighbours compare with each other.
@@ -684,7 +691,9 @@ impl World {
         let rate = self.city.tax_rate;
         let mut dry = vec![];
         let mut hungry = 0;
-        let rule: i32 = 100 + self.boons(defs).map(|b| if let Boon::Rule(n) = b { n } else { 0 }).sum::<i32>();
+        let rule: i32 = 100
+            + self.boons(defs).map(|b| if let Boon::Rule(n) = b { n } else { 0 }).sum::<i32>()
+            + self.gifts(defs).map(|g| if let Gift::Rule(n) = g { n } else { 0 }).sum::<i32>();
         // People pay more gladly where it is pleasant to live.
         let desire: Vec<i32> = self.buildings.iter().map(|(_, b)| self.house_desire(b).clamp(-20, 20)).collect();
         for ((_, b), desire) in self.buildings.iter_mut().zip(desire) {

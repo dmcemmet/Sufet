@@ -54,64 +54,126 @@ fn aa(tw: usize, f: impl Fn(f32, f32) -> [f32; 4]) -> impl Fn(f32, f32) -> [f32;
     }
 }
 
-pub fn ground(kind: &str, phase: usize, tw: usize) -> Picture {
+/// Each ground tile comes in this many versions, which the game mixes freely.
+pub const VERSIONS: usize = 4;
+
+/// One tile of ground. All versions are alike along their edges, so any two
+/// meet without a seam; inside, each has its own grain and small finds.
+pub fn ground(kind: &str, phase: usize, version: usize, tw: usize) -> Picture {
     let (px, py) = ((phase % PERIOD) as f32, (phase / PERIOD) as f32);
     diamond(
         tw,
         aa(tw, |x, y| {
-            let (x, y) = (x + px, y + py);
-            let (s, g) = (soft(x, y, 10), grain(x, y, 30));
-            // Light comes from the left, so slopes facing it are paler.
-            let lit = (soft(x + 0.05, y - 0.05, 10) - s) * 1.6 + (grain(x + 0.02, y - 0.02, 30) - g) * 0.35;
-            let mut c = match kind {
-                "sand" => {
-                    let ripple = ((x - y) * 26.0 + wrap(x, y, 3, 77) * 9.0).sin() * 0.018;
-                    let c = mix(hex(0xD9BF8B), hex(0xE9D5A8), s);
-                    add(c, [ripple + (g - 0.5) * 0.09; 3])
-                }
-                "grass" => {
-                    let blades = wrap(x, y, 36, 50);
-                    let dry = smooth(0.50, 0.78, wrap(x, y, 2, 60) * 0.6 + wrap(x, y, 6, 61) * 0.4);
-                    let c = mix(hex(0x7E8F45), hex(0x98A455), s);
-                    let c = mix(c, hex(0xB9A864), dry * 0.55);
-                    add(c, [(blades - 0.5) * 0.13 + (g - 0.5) * 0.08; 3])
-                }
-                "fertile" => {
-                    let blades = wrap(x, y, 40, 51);
-                    let c = mix(hex(0x5E7F33), hex(0x7DA041), s);
-                    let bloom = wrap(x, y, 22, 71) > 0.90;
-                    let c = add(c, [(blades - 0.5) * 0.17 + (g - 0.5) * 0.07; 3]);
-                    if bloom { mix(c, hex(0xE3D77A), 0.6) } else { c }
-                }
-                "damp" => {
-                    let c = mix(hex(0x5D8A4A), hex(0x4E7C4C), s);
-                    let glint = smooth(0.74, 0.86, wrap(x, y, 9, 72));
-                    mix(add(c, [(g - 0.5) * 0.14; 3]), hex(0x7FB0A0), glint * 0.5)
-                }
-                "clay" => {
-                    // Bare and cracked by the sun, darker where it is wet, with
-                    // a little grass that has crept in.
-                    let wet = smooth(0.52, 0.72, wrap(x, y, 3, 75));
-                    let c = mix(hex(0xB07A52), hex(0xC59268), s);
-                    let c = mix(c, hex(0x8E5636), wet * 0.45);
-                    let edge = |f: i32, k: i32| (wrap(x, y, f, k) - 0.5).abs();
-                    let crack = edge(7, 76).min(edge(9, 78)) < 0.018;
-                    let c = add(c, [(g - 0.5) * 0.13; 3]);
-                    let c = if crack { mul(c, 0.78) } else { c };
-                    let grass = smooth(0.70, 0.78, wrap(x, y, 5, 79));
-                    mix(c, hex(0x8C9450), grass * 0.7)
-                }
-                "stone" => {
-                    let crack = (wrap(x, y, 6, 73) - 0.5).abs() < 0.025;
-                    let c = mix(hex(0xA3937B), hex(0xC2B296), s);
-                    mul(add(c, [(g - 0.5) * 0.16; 3]), if crack { 0.8 } else { 1.0 })
-                }
-                _ => panic!("no ground '{kind}'"),
-            };
-            c = add(c, [lit * 0.42; 3]).map(|v| v.clamp(0.0, 1.0));
+            let (u, v) = (x + px, y + py);
+            let mut c = earth(kind, u, v, 0);
+            if version > 0 {
+                let own = version as i32 * 1000;
+                let border = x.min(y).min(1.0 - x).min(1.0 - y) + (wrap(u, v, 8, own + 90) - 0.5) * 0.12;
+                let inside = smooth(0.04, 0.16, border) * smooth(0.0, 0.03, x.min(y).min(1.0 - x).min(1.0 - y));
+                c = mix(c, finds(kind, version, u, v, earth(kind, u, v, own)), inside);
+            }
             [c[0], c[1], c[2], 1.0]
         }),
     )
+}
+
+/// What lies on the ground here and there: pebbles, flowers, bare patches.
+fn finds(kind: &str, version: usize, x: f32, y: f32, c: V) -> V {
+    let own = version as i32 * 1000;
+    let patch = smooth(0.52, 0.70, wrap(x, y, 2, own + 91) * 0.6 + wrap(x, y, 7, own + 92) * 0.4);
+    let dots = |freq: i32, k: i32| {
+        // One round dot at most in each cell of a lattice, away from its edges.
+        let f = freq as f32;
+        let (i, j) = ((x * f).floor(), (y * f).floor());
+        let n = PERIOD as i32 * freq;
+        let h = |s: i32| hash((i as i32).rem_euclid(n), (j as i32).rem_euclid(n), own + k + s);
+        let (dx, dy) = (x * f - i - 0.3 - 0.4 * h(0), y * f - j - 0.3 - 0.4 * h(1));
+        let size = 0.12 + 0.16 * h(2);
+        (h(3), (dx * dx + dy * dy).sqrt() / size, dx - dy)
+    };
+    // A dot of stone, pale to the light and dark away from it.
+    let stones = |c: V, freq: i32, share: f32, tone: V| {
+        let (h, d, side) = dots(freq, 93);
+        if h < share && d < 1.0 { mul(tone, 1.0 - side * 1.1) } else { c }
+    };
+    let flowers = |c: V, share: f32, tone: V| {
+        let (h, d, _) = dots(16, 94);
+        if h < share * patch && d < 0.75 { tone } else { c }
+    };
+    match (kind, version) {
+        ("grass", 1) => mix(c, hex(0xB39A6B), patch * 0.5),
+        ("grass", 2) => flowers(mix(c, hex(0x7F9A45), patch * 0.35), 0.4, hex(0xE8D98A)),
+        ("grass", _) => stones(c, 9, 0.16, hex(0xB5A78E)),
+        ("fertile", 1) => mix(c, hex(0x8FA84A), patch * 0.5),
+        ("fertile", 2) => flowers(c, 0.45, hex(0xC9563F)),
+        ("fertile", _) => mix(c, hex(0x52742F), patch * 0.55),
+        ("damp", 1) => mix(c, hex(0x6E9A52), patch * 0.5),
+        ("damp", 2) => flowers(c, 0.4, hex(0xEFEBDC)),
+        ("damp", _) => mix(c, hex(0x6A7A50), patch * 0.45),
+        ("sand", 1) => stones(c, 10, 0.14, hex(0xBFA98A)),
+        ("sand", 2) => mix(c, hex(0xCDB07A), patch * 0.5),
+        ("sand", _) => stones(mix(c, hex(0xEEDDB6), patch * 0.5), 12, 0.07, hex(0xF2E9D8)),
+        ("clay", 1) => mix(c, hex(0x9A5F3C), patch * 0.5),
+        ("clay", 2) => mix(c, hex(0xD0A47A), patch * 0.5),
+        ("clay", _) => stones(c, 9, 0.12, hex(0xA08468)),
+        (_, 1) => mix(c, hex(0x8F806A), patch * 0.45),
+        (_, 2) => mix(c, hex(0x8E9A5C), patch * 0.5),
+        _ => stones(c, 8, 0.2, hex(0xC9BA9E)),
+    }
+}
+
+/// The ground itself, with a grain that depends on `own`.
+fn earth(kind: &str, x: f32, y: f32, own: i32) -> V {
+    let wrap = |x: f32, y: f32, freq: i32, seed: i32| self::wrap(x, y, freq, seed + own);
+    let (s, g) = (soft(x, y, 10 + own), grain(x, y, 30 + own));
+    // Light comes from the left, so slopes facing it are paler.
+    let lit = (soft(x + 0.05, y - 0.05, 10 + own) - s) * 1.6 + (grain(x + 0.02, y - 0.02, 30 + own) - g) * 0.35;
+    let c = match kind {
+        "sand" => {
+            let ripple = ((x - y) * 26.0 + wrap(x, y, 3, 77) * 9.0).sin() * 0.018;
+            let c = mix(hex(0xD9BF8B), hex(0xE9D5A8), s);
+            add(c, [ripple + (g - 0.5) * 0.09; 3])
+        }
+        "grass" => {
+            let blades = wrap(x, y, 36, 50);
+            let dry = smooth(0.50, 0.78, wrap(x, y, 2, 60) * 0.6 + wrap(x, y, 6, 61) * 0.4);
+            let c = mix(hex(0x7E8F45), hex(0x98A455), s);
+            let c = mix(c, hex(0xB9A864), dry * 0.55);
+            add(c, [(blades - 0.5) * 0.13 + (g - 0.5) * 0.08; 3])
+        }
+        "fertile" => {
+            let blades = wrap(x, y, 40, 51);
+            let c = mix(hex(0x5E7F33), hex(0x7DA041), s);
+            let bloom = wrap(x, y, 22, 71) > 0.90;
+            let c = add(c, [(blades - 0.5) * 0.17 + (g - 0.5) * 0.07; 3]);
+            if bloom { mix(c, hex(0xE3D77A), 0.6) } else { c }
+        }
+        "damp" => {
+            let c = mix(hex(0x5D8A4A), hex(0x4E7C4C), s);
+            let glint = smooth(0.74, 0.86, wrap(x, y, 9, 72));
+            mix(add(c, [(g - 0.5) * 0.14; 3]), hex(0x7FB0A0), glint * 0.5)
+        }
+        "clay" => {
+            // Bare and cracked by the sun, darker where it is wet, with
+            // a little grass that has crept in.
+            let wet = smooth(0.52, 0.72, wrap(x, y, 3, 75));
+            let c = mix(hex(0xB07A52), hex(0xC59268), s);
+            let c = mix(c, hex(0x8E5636), wet * 0.45);
+            let edge = |f: i32, k: i32| (wrap(x, y, f, k) - 0.5).abs();
+            let crack = edge(7, 76).min(edge(9, 78)) < 0.018;
+            let c = add(c, [(g - 0.5) * 0.13; 3]);
+            let c = if crack { mul(c, 0.78) } else { c };
+            let grass = smooth(0.70, 0.78, wrap(x, y, 5, 79));
+            mix(c, hex(0x8C9450), grass * 0.7)
+        }
+        "stone" => {
+            let crack = (wrap(x, y, 6, 73) - 0.5).abs() < 0.025;
+            let c = mix(hex(0xA3937B), hex(0xC2B296), s);
+            mul(add(c, [(g - 0.5) * 0.16; 3]), if crack { 0.8 } else { 1.0 })
+        }
+        _ => panic!("no ground '{kind}'"),
+    };
+    add(c, [lit * 0.42; 3]).map(|v| v.clamp(0.0, 1.0))
 }
 
 /// Eight frames of open water, or of the paler shallows.

@@ -21,9 +21,10 @@ enum Beard {
 }
 fn beard(kind: &str) -> Beard {
     match kind {
-        "assyrian" | "tax_clerk" | "host" => Beard::Curled,
+        "assyrian" | "tax_clerk" | "host" | "kadmos" | "devourer" => Beard::Curled,
         "buyer" | "scribe" | "spearman" | "settler" | "libyan" => Beard::Chin,
-        "healer" | "mason" | "helmsman" | "homeless" | "woodcutter" | "raider" => Beard::Round,
+        "healer" | "mason" | "helmsman" | "homeless" | "woodcutter" | "raider" | "iolaos" | "hunter"
+        | "hunter_draws" | "hunter_laden" => Beard::Round,
         "greek" | "persian" | "watchman" | "sailor2" => Beard::Pointed,
         "cart" | "porter" | "fisher" | "thief" | "emigrant" => Beard::Stubble,
         "archer" | "sailor" => Beard::Lip,
@@ -89,6 +90,7 @@ fn kit(kind: &str) -> Kit {
         "athlete" => k(rgb(0xE6DCC4), RED, 0.24, Kilt, None),
         "host" => k(PURPLE, GOLD, 0.05, Mantle, Some(OCHRE)),
         "woodcutter" => k(rgb(0x7E8A4A), rgb(0x5E3C24), 0.21, Kilt, None),
+        "hunter" | "hunter_draws" | "hunter_laden" => k(rgb(0x8A6A3E), rgb(0x4A3422), 0.2, Tunic, Some(rgb(0x6A4A2C))),
         "spearman" => k(WHITE, PURPLE, 0.2, Tunic, Some(rgb(0xB87A34))),
         "archer" => k(OCHRE, BLUE, 0.2, Tunic, Some(WHITE)),
         "egyptian" => k(WHITE, BLUE, 0.2, Kilt, None),
@@ -103,13 +105,23 @@ fn kit(kind: &str) -> Kit {
         "sailor2" => k(rgb(0x5F93AE), rgb(0xE8D8B0), 0.22, Kilt, Some(rgb(0xE8D8B0))),
         "fisher" => k(rgb(0x7B8C5A), rgb(0x5E4A38), 0.22, Kilt, Some(STRAW)),
         "raider" => k(rgb(0x7A3226), rgb(0x2E2620), 0.19, Tunic, Some(rgb(0x3A322C))),
+        "aqhat" => k(rgb(0x3F7A56), GOLD, 0.2, Kilt, None),
+        "pughat" => k(rgb(0xA8283C), GOLD, 0.045, Gown, None),
+        "iolaos" => k(rgb(0xE6DCC4), rgb(0xB5402C), 0.2, Tunic, None),
+        "kadmos" => k(PURPLE, GOLD, 0.06, Mantle, Some(GOLD)),
+        "devourer" => k(rgb(0x5E4026), rgb(0x3A2418), 0.2, Kilt, None),
         _ => k(rgb(0x4A4038), rgb(0x2E2620), 0.2, Tunic, Some(rgb(0x3A322C))),
     }
 }
 
 /// One person, walking. `phase` runs 0..1 over a stride of two steps.
 pub fn person(s: &mut Scene, kind: &str, dir: usize, phase: f32) {
-    let tall = if matches!(kind, "pupil" | "acolyte" | "basket_boy") { 0.94 } else { 1.12 };
+    let tall = match kind {
+        "pupil" | "acolyte" | "basket_boy" => 0.94,
+        // Heroes stand a head above the crowd.
+        "aqhat" | "pughat" | "iolaos" | "kadmos" => 1.3,
+        _ => 1.12,
+    };
     s.at(dir as f32 * PI / 4.0, [0.5, 0.5, 0.0], tall, |s| figure(s, kind, phase));
 }
 
@@ -197,6 +209,7 @@ pub fn figure(s: &mut Scene, kind: &str, phase: f32) {
     let tone = match kind {
         "greek" => rgb(0xC09678),
         "egyptian" | "libyan" => rgb(0x7E563F),
+        "devourer" => rgb(0x7A4A38),
         _ => [rgb(0xAE8062), rgb(0x9A6E52), rgb(0xBA8E70), rgb(0x8C6148)][tan as usize],
     };
     let skin = Skin(tone);
@@ -303,7 +316,7 @@ pub fn figure(s: &mut Scene, kind: &str, phase: f32) {
                 Garb(k.robe, k.trim, -1.0),
             );
         }
-        if matches!(kind, "priest" | "host" | "persian" | "egyptian" | "tax_clerk") {
+        if matches!(kind, "priest" | "host" | "persian" | "egyptian" | "tax_clerk" | "aqhat" | "pughat" | "kadmos") {
             let w = mix(*elbow, *hand, 0.84);
             s.cap(w, mix(*elbow, *hand, 0.89), 0.0155, Metal(GOLD));
         }
@@ -491,7 +504,7 @@ pub fn figure(s: &mut Scene, kind: &str, phase: f32) {
             s.soft(skull.over(0.0066).cut(hz + 0.0215, hz + 0.0305), Garb(mul(c, 0.72), c, -1.0));
         }
     } else if matches!(k.dress, Kilt | Tunic)
-        && !matches!(kind, "egyptian" | "assyrian" | "greek" | "philistine" | "roman")
+        && !matches!(kind, "egyptian" | "assyrian" | "greek" | "philistine" | "roman" | "devourer")
     {
         s.soft(skull.over(0.0066).cut(hz + 0.0215, hz + 0.0305), Garb(k.trim, k.trim, -1.0));
     }
@@ -547,7 +560,7 @@ mod tests {
     use super::*;
     const KINDS: &str = "dancer drummer wrestler runner pupil flutist acolyte jar_woman basket_boy settler homeless emigrant water_carrier priest healer musician watchman mason tax_clerk \
         seller buyer cart porter scribe athlete host woodcutter spearman archer egyptian assyrian greek libyan \
-        philistine persian helmsman sailor sailor2 fisher raider thief";
+        philistine persian helmsman sailor sailor2 fisher raider thief aqhat pughat iolaos kadmos devourer hunter hunter_draws";
 
     #[test]
     fn nothing_carried_goes_through_the_body() {

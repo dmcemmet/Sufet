@@ -186,7 +186,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "f3264991968227a2");
+    assert_eq!(format!("{:016x}", s.world.hash()), "99fad94f311e7615");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {
@@ -226,4 +226,24 @@ fn the_window_can_be_worked_and_photographed() {
     assert_eq!(r["size"][0], 1100);
     assert!(std::fs::metadata(&file).unwrap().len() > 100_000);
     std::fs::remove_file(file).unwrap();
+}
+#[test]
+fn the_lion_of_ugarit_can_be_killed() {
+    win("ugarit", 9);
+}
+#[test]
+fn pughat_can_avenge_her_brother_at_kinneret() {
+    win("kinneret", 10);
+}
+#[test]
+fn litan_can_be_driven_from_joppa() {
+    win("joppa", 9);
+}
+#[test]
+fn iolaos_can_settle_olbia_and_wake_melqart() {
+    win("olbia", 12);
+}
+#[test]
+fn kadmos_can_grow_old_at_bouthoe() {
+    win("bouthoe", 16);
 }

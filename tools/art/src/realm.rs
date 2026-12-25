@@ -175,6 +175,7 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         "temple_eshmun" => temple_eshmun(s),
         "temple_baal" => temple_baal(s),
         "wrestling_ground" => wrestling_ground(s),
+        "hero_hall" => hero_hall(s),
         "scribal_school" => scribal_school(s),
         "letters_court" => letters_court(s),
         "singers_school" => singers_school(s),

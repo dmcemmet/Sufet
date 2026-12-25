@@ -16,8 +16,9 @@ macro_rules! names {
 }
 names!(ORDERS, order_name, Command:
     Road Avenue Build Fill Clear Gatepost Tax Priority Order Close Wage Trade Send Route Ship Feast Venture Compete Level
-    Raise Disband Muster Homage Gift Ask Aid Tribute March Submit Ransom Toll Undo);
+    Raise Disband Muster Homage Gift Ask Aid Tribute March Submit Ransom Toll CallHero Quest Undo);
 names!(EVENTS, event_name, EventKind:
+    BeastSeen Ravaged BeastSlain HeroCame HeroHurt HeroLeft QuestAsked QuestDone
     Storm Blockade PortOpen Skirmish RaidBeaten Plundered ShortOfHands Grumbling
     Placed Cleared Settled Left Upgraded Declined Fire FireOut Minted BurnedDown Collapsed Theft Fever Harvest
     ShipArrived ShipLeft Exported Imported TaxPaid Hungry Deserted CisternDry NewMonth NewYear Debt Drought Demanded DemandMet
@@ -163,6 +164,7 @@ fn works(w: &World, defs: &Defs, id: Id, b: &Building) -> bool {
             w.walkers.iter().any(|(_, x)| x.kind == WalkerKind::Priest && dist_to_rect(x.tile, b.at, b.size) == 0)
         }
         Kind::Monument { .. } => w.finished(defs, b),
+        Kind::Hall => w.legends.champions.iter().any(|c| c.hall == id),
         Kind::Barracks => w.city.companies.iter().any(|c| c.home == id && c.men > 0),
         Kind::Tower { .. } => b.aim.is_some(),
     }

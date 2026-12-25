@@ -66,6 +66,7 @@ fn gap(n: Noise) -> f32 {
     match n {
         Noise::Crackle => 2.2,
         Noise::Clash => 1.4,
+        Noise::Roar | Noise::Hiss => 5.0,
         Noise::Man | Noise::Woman | Noise::Child | Noise::ManCross | Noise::WomanCross => 22.0,
         Noise::Dog | Noise::Donkey | Noise::Goats | Noise::Sheep | Noise::Gulls | Noise::Thunder => 11.0,
         Noise::Chant | Noise::Market | Noise::Pupils | Noise::Cheer | Noise::Strings => 9.0,
@@ -117,7 +118,11 @@ impl Game {
         let cross = w.city.mood < 0;
         Some(match who.kind {
             _ if who.kind.is_vessel() => Noise::Oars,
+            Beast if matches!(who.job, Job::Lie { until, .. } if until > w.tick) => return None,
+            // The two that crawl hiss, and the others roar.
+            Beast => who.beast(&self.defs).filter(|b| b.crawls).map_or(Noise::Roar, |_| Noise::Hiss),
             _ if who.aim.is_some() => Noise::Clash,
+            Hero => voice(who.hero(&self.defs).is_some_and(|h| h.woman), false),
             BasketBoy => Noise::Child,
             WaterCarrier | Priest | Seller => voice(true, cross),
             // As they are dressed in the picture.
@@ -158,7 +163,9 @@ impl Game {
                 WalkerKind::Cart | WalkerKind::Porter if !still => Some((Noise::Cart, 0.7)),
                 WalkerKind::Buyer | WalkerKind::Caravan => Some((Noise::Donkey, 0.6)),
                 _ if who.kind.is_vessel() && still => None,
-                _ => self.noise_from(id).map(|n| (n, if n == Noise::Clash { 1.0 } else { 0.5 })),
+                _ => self
+                    .noise_from(id)
+                    .map(|n| (n, if matches!(n, Noise::Clash | Noise::Roar | Noise::Hiss) { 1.0 } else { 0.5 })),
             };
             out.extend(n.map(|(n, k)| (n, gain * k, pan)));
         }

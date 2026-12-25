@@ -134,6 +134,64 @@ pub(super) fn wrestling_ground(s: &mut Scene) {
     s.bx([1.2, 2.76, 0.05], [2.2, 2.88, 0.14], Ashlar(WHITE, 0.3));
 }
 
+/// A porch of cedar pillars, shields on the wall, and lions at the steps.
+pub(super) fn hero_hall(s: &mut Scene) {
+    ground(s, 3.0, SAND);
+    s.bx([0.08, 0.08, 0.0], [2.92, 2.92, 0.07], Ashlar(SAND, 0.2));
+    s.bx([0.2, 0.2, 0.07], [2.5, 2.15, 0.2], Ashlar(LIME, 0.17));
+    for i in 0..3 {
+        s.bx([0.85, 2.15, 0.07], [1.85, 2.25 + i as f32 * 0.09, 0.2 - i as f32 * 0.04], Ashlar(WHITE, 0.3));
+    }
+    // The hall, with a higher part in the middle for the smoke of the hearth.
+    s.bx([0.3, 0.3, 0.2], [2.4, 1.5, 1.08], Ashlar(rgb(0xE6CFA4), 0.17));
+    band(s, [0.3, 0.3], [2.4, 1.5], 0.86, 0.1, rgb(0x9A2E2A));
+    band(s, [0.3, 0.3], [2.4, 1.5], 0.82, 0.03, GOLD);
+    s.bx([0.25, 0.25, 1.08], [2.45, 1.55, 1.17], Wood(CEDAR, 0));
+    merlons(s, [0.25, 0.25], [2.45, 1.55], 1.17, WHITE, true);
+    s.bx([0.85, 0.55, 1.15], [1.85, 1.2, 1.5], Plaster(rgb(0xE9D6B0)));
+    band(s, [0.85, 0.55], [1.85, 1.2], 1.38, 0.05, rgb(0x9A2E2A));
+    s.bx([0.78, 0.48, 1.5], [1.92, 1.27, 1.57], Wood(CEDAR, 0));
+    for x in [1.05, 1.35, 1.65] {
+        s.bx([x - 0.06, 1.19, 1.24], [x + 0.06, 1.21, 1.36], Flat(SOOT));
+    }
+    s.bx([1.12, 1.49, 0.2], [1.58, 1.52, 0.78], Wood(rgb(0x7A2A1E), 0));
+    // The porch: red pillars, thicker at the top.
+    for x in [0.42, 0.98, 1.72, 2.28] {
+        s.cone(x, 2.02, 0.2, 0.82, 0.05, 0.072, Clay(rgb(0xA83428)));
+        s.cyl(x, 2.02, 0.82, 0.87, 0.095, Metal(GOLD));
+        s.bx([x - 0.09, 1.93, 0.87], [x + 0.09, 2.11, 0.91], Clay(rgb(0x2F4F78)));
+    }
+    s.bx([0.28, 1.5, 0.91], [2.42, 2.14, 1.0], Wood(CEDAR, 0));
+    s.bx([0.3, 1.5, 1.0], [2.4, 2.12, 1.02], MudRoof);
+    for i in 0..9 {
+        s.ell([0.42 + i as f32 * 0.232, 2.145, 0.955], [0.035, 0.012, 0.035], Metal(GOLD));
+    }
+    // Shields of those who were beaten.
+    for (i, y) in [0.55, 0.92, 1.29].into_iter().enumerate() {
+        let c = [PURPLE, rgb(0x2F4F78), RED][i];
+        s.ell([2.41, y, 0.58], [0.03, 0.14, 0.14], Clay(c));
+        s.ell([2.43, y, 0.58], [0.028, 0.09, 0.09], Metal(rgb(0xD0A050)));
+        s.ell([2.45, y, 0.58], [0.024, 0.032, 0.032], Clay(c));
+    }
+    // Two lions of stone, a rack of spears, and a fire that never goes out.
+    for x in [0.55, 2.15] {
+        s.bx([x - 0.15, 2.42, 0.07], [x + 0.15, 2.8, 0.2], Ashlar(WHITE, 0.2));
+        s.at(PI / 2.0, [x, 2.6, 0.2], 0.72, crate::beasts::stone_lion);
+    }
+    s.cyl(1.35, 2.72, 0.07, 0.3, 0.09, Ashlar(WHITE, 0.3));
+    s.cone(1.35, 2.72, 0.3, 0.38, 0.06, 0.13, Metal(BRONZE));
+    fire(s, 1.35, 2.72, 0.38);
+    for i in 0..5 {
+        let y = 0.45 + i as f32 * 0.13;
+        s.cap([2.72, y, 0.07], [2.62, y, 0.82], 0.013, Wood(CEDAR, 2));
+        s.cone(2.62, y, 0.82, 0.92, 0.022, 0.002, Metal(rgb(0xC9CDD0)));
+    }
+    s.cap([2.68, 0.38, 0.5], [2.68, 1.05, 0.5], 0.018, Wood(DARKWOOD, 1));
+    for (i, (x, y)) in [(2.72, 1.6), (2.72, 2.05)].into_iter().enumerate() {
+        olive(s, x, y, 0.8, 71 + i);
+    }
+}
+
 pub(super) fn scribal_school(s: &mut Scene) {
     ground(s, 2.0, SAND);
     block(s, [0.12, 0.12], [1.88, 0.8], 0.0, 0.64, Plaster(WHITE));

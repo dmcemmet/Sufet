@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 mod ambition;
 mod dealings;
+mod legends;
 mod needs;
 mod pursuit;
 
@@ -238,7 +239,7 @@ impl Steward {
                 || self.sells(s) && self.pursue(s)
                 || !saving && self.grow(s, &look)
                 || self.trade(s)
-                || !saving && (self.realm(s) || self.pursue(s) || self.wants(s, &look));
+                || !saving && (self.heroes(s) || self.realm(s) || self.pursue(s) || self.wants(s, &look));
         }
         // Gardens come after workshops for a player with great plans.
         if purse > if self.manner == Manner::Thorough { 4000 } else { 900 } && !Self::losing(s) && !saving {

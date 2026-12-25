@@ -11,7 +11,8 @@ give them water, safety, faith and music, run workshops, store goods and sell
 them by sea. You can mine and smelt copper, iron and silver, dye cloth purple,
 raise temples, great monuments and royal tombs, hold festivals, build your own
 ships, found colonies, sail for Ophir or around Africa, and befriend, serve or
-fight twenty-five nations. There are seven campaigns with thirty-five missions, free play on
+fight twenty-five nations. You can call heroes, send them on quests and have them fight
+the beasts of legend. There are eight campaigns with forty missions, free play on
 generated maps, saving and loading, music and sound, in **English and Polish**.
 No person has tested the balance yet. The [roadmap](docs/ROADMAP.md) says
 exactly what is done.
@@ -47,6 +48,7 @@ A [controller or a Steam Deck](docs/CONTROLLER.md) works as well: on a Deck,
 | ![A grand festival](docs/screenshots/festival.jpg) A grand festival, and a street of the arts * | ![A ferry](docs/screenshots/ferry.jpg) A ferry between two shores * |
 | ![Voyages](docs/screenshots/voyages.jpg) Voyages and colonies * | ![Tyre](docs/screenshots/tyre.jpg) Tyre on its island, built by the computer player |
 | ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land in many forms, six sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
+| ![Iolaos and Litan](docs/screenshots/litan.jpg) Iolaos meets Litan of the seven heads | ![The page of heroes](docs/screenshots/heroes.jpg) What a hero asks for |
 | ![An evening](docs/screenshots/evening.jpg) An evening at the end of summer, and storks on their way south | ![The codex](docs/screenshots/codex.jpg) The codex: the history behind the game |
 | ![A Steam Deck](docs/screenshots/deck.jpg) With a controller, at the size of a Steam Deck | ![The map editor](docs/screenshots/editor.jpg) The map editor |
 | ![The controller](docs/screenshots/controller.jpg) What every button does, in the options | ![The covers for a Steam library](assets/steam/wide.jpg) The game in a Steam library |

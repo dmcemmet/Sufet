@@ -141,19 +141,19 @@ pub fn cypress(s: &mut Scene, x: f32, y: f32, k: f32, i: usize) {
 }
 
 /// Limestone of several tones: grey, sandy, brown, pale, ochre.
-pub(super) const STONES: [V; 5] = [rgb(0xA8977E), rgb(0xB6A488), rgb(0x96866F), rgb(0xA39B8C), rgb(0xB59A74)];
+pub(crate) const STONES: [V; 5] = [rgb(0xA8977E), rgb(0xB6A488), rgb(0x96866F), rgb(0xA39B8C), rgb(0xB59A74)];
 
 /// One boulder with flat faces, which narrows upwards.
-pub(super) struct Stone {
-    at: (f32, f32),
-    wide: f32,
-    tall: f32,
+pub(crate) struct Stone {
+    pub at: (f32, f32),
+    pub wide: f32,
+    pub tall: f32,
     /// How much of its width is left at the top: 0.1 is a peak and 0.8 a block.
-    top: f32,
-    salt: usize,
+    pub top: f32,
+    pub salt: usize,
 }
 
-pub(super) fn stone(s: &mut Scene, q: Stone, shade: V) {
+pub(crate) fn stone(s: &mut Scene, q: Stone, shade: V) {
     const N: usize = 7;
     let (x, y) = q.at;
     let ring = |z: f32, wide: f32, salt: usize| -> [V; N] {
@@ -175,6 +175,19 @@ pub(super) fn stone(s: &mut Scene, q: Stone, shade: V) {
 
 /// Beds of stone one on another, each a little smaller and of another tone.
 pub(super) fn beds(s: &mut Scene, at: (f32, f32), wide: f32, tall: f32, n: usize, salt: usize, shade: V) {
+    seams(s, at, wide, tall, n, salt, (shade, mul(shade, 0.87)));
+}
+
+/// Beds of two kinds of stone in turn.
+pub(crate) fn seams(
+    s: &mut Scene,
+    at: (f32, f32),
+    wide: f32,
+    tall: f32,
+    n: usize,
+    salt: usize,
+    (shade, other): (V, V),
+) {
     const N: usize = 9;
     let edge: [f32; N] = std::array::from_fn(|k| 0.78 + 0.34 * r(salt, k + 7));
     for b in 0..n {
@@ -189,7 +202,7 @@ pub(super) fn beds(s: &mut Scene, at: (f32, f32), wide: f32, tall: f32, n: usize
             })
         };
         let (low, top) = (ring(z0, k), ring(z1, k * 0.95));
-        let c = if b % 2 == 0 { shade } else { mul(shade, 0.87) };
+        let c = if b % 2 == 0 { shade } else { other };
         for i in 0..N {
             let j = (i + 1) % N;
             s.quad(low[i], low[j], top[j], top[i], Rock(c));
@@ -207,7 +220,7 @@ pub(super) fn scree(s: &mut Scene, n: usize, side: f32, salt: usize, shade: V) {
 }
 
 /// Grass and a bush that found some earth between the stones.
-pub(super) fn growth(s: &mut Scene, x: f32, y: f32, z: f32, bush: bool, salt: usize) {
+pub(crate) fn growth(s: &mut Scene, x: f32, y: f32, z: f32, bush: bool, salt: usize) {
     for j in 0..6 {
         let (a, b) = (x + 0.16 * (r(salt, j) - 0.5), y + 0.16 * (r(salt, j + 9) - 0.5));
         s.cone(a, b, z, z + 0.09 + 0.07 * r(salt, j + 20), 0.013, 0.002, Mat::Flat(rgb(0x8A9850)));
@@ -222,7 +235,7 @@ pub(super) fn growth(s: &mut Scene, x: f32, y: f32, z: f32, bush: bool, salt: us
     }
 }
 
-pub const ROCKS: [(&str, usize); 4] = [("low", 9), ("mid", 9), ("peak", 5), ("great", 6)];
+pub const ROCKS: [(&str, usize); 4] = [("low", 15), ("mid", 15), ("peak", 10), ("great", 10)];
 
 /// Open rock. `low` lies at the edge of a crag, `mid` within it, `peak` in the
 /// heart of a large one, and `great` covers two tiles by two.
@@ -234,7 +247,7 @@ pub fn rock(s: &mut Scene, kind: &str, i: usize) {
     let put = |s: &mut Scene, x: f32, y: f32, wide: f32, tall: f32, top: f32, k: usize| {
         stone(s, Stone { at: (x, y), wide, tall, top, salt: salt + k }, mix(c, STONES[(i + k) % 5], 0.35));
     };
-    match (kind, i % 3) {
+    match (kind, i % 5) {
         ("low", 0) => {
             // Boulders in the grass.
             put(s, 0.36 + 0.2 * v(1), 0.4, 0.25, 0.3 + 0.12 * v(2), 0.5, 1);
@@ -249,6 +262,20 @@ pub fn rock(s: &mut Scene, kind: &str, i: usize) {
             scree(s, 6, 1.0, salt, c);
             growth(s, 0.3, 0.84, 0.0, i == 7, salt);
         }
+        ("low", 2) => {
+            // Flat slabs, half sunk in the turf.
+            for (j, (x, y)) in [(0.3, 0.32), (0.68, 0.36), (0.36, 0.72), (0.74, 0.74)].into_iter().enumerate() {
+                put(s, x + 0.08 * v(j), y, 0.17 + 0.07 * v(j + 5), 0.07 + 0.05 * v(j + 9), 0.85, j);
+            }
+            growth(s, 0.52, 0.54, 0.0, i == 7, salt);
+        }
+        ("low", 3) => {
+            // Two standing stones.
+            put(s, 0.36, 0.4 + 0.1 * v(1), 0.17, 0.42 + 0.14 * v(2), 0.5, 1);
+            put(s, 0.66, 0.6, 0.14, 0.3 + 0.12 * v(3), 0.45, 2);
+            scree(s, 9, 1.0, salt, c);
+            growth(s, 0.34, 0.76, 0.0, i == 8, salt);
+        }
         ("low", _) => {
             // Scree, and one block that rolled down.
             scree(s, 16, 1.0, salt, c);
@@ -262,12 +289,44 @@ pub fn rock(s: &mut Scene, kind: &str, i: usize) {
             put(s, 0.78, 0.78, 0.2, 0.26, 0.45, 2);
             put(s, 0.2, 0.84, 0.15, 0.2, 0.5, 3);
         }
+        ("mid", 2) => {
+            // A row of teeth.
+            for j in 0..4 {
+                let t = j as f32 / 3.0;
+                let tall = 0.34 + 0.34 * v(j + 1);
+                put(s, 0.22 + 0.56 * t, 0.68 - 0.36 * t + 0.08 * v(j + 9), 0.22, tall, 0.32, j);
+            }
+            put(s, 0.74, 0.8, 0.15, 0.17, 0.5, 6);
+            scree(s, 7, 1.0, salt, c);
+        }
+        ("mid", 3) => {
+            // A flat top with room for a bush.
+            put(s, 0.48, 0.46, 0.46, 0.4 + 0.16 * v(1), 0.84, 1);
+            put(s, 0.76, 0.78, 0.17, 0.2, 0.55, 2);
+            growth(s, 0.42, 0.42, 0.44 + 0.18 * v(1), true, salt);
+        }
         ("mid", _) => {
             // A split rock.
             put(s, 0.32, 0.42, 0.36, 0.42 + 0.16 * v(1), 0.6, 1);
             put(s, 0.74, 0.52, 0.32, 0.32 + 0.16 * v(2), 0.65, 2);
             put(s, 0.5, 0.84, 0.17, 0.2, 0.5, 3);
             growth(s, 0.52, 0.62, 0.1, i.is_multiple_of(2), salt);
+        }
+        ("peak", 0) => {
+            beds(s, (0.5, 0.48), 0.6, 0.95 + 0.3 * v(1), 7, salt, c);
+            put(s, 0.8, 0.8, 0.2, 0.26, 0.45, 2);
+        }
+        ("peak", 1) => {
+            // Twin horns.
+            put(s, 0.34, 0.44, 0.38, 0.9 + 0.25 * v(1), 0.22, 1);
+            put(s, 0.72, 0.42, 0.34, 0.65 + 0.25 * v(2), 0.26, 2);
+            put(s, 0.52, 0.78, 0.26, 0.36, 0.45, 3);
+        }
+        ("peak", 2) => {
+            // A tower with a ledge.
+            put(s, 0.44, 0.42, 0.42, 0.95 + 0.2 * v(1), 0.62, 1);
+            put(s, 0.66, 0.68, 0.32, 0.5 + 0.15 * v(2), 0.7, 2);
+            growth(s, 0.7, 0.72, 0.56 + 0.17 * v(2), i > 4, salt);
         }
         ("peak", _) => {
             put(s, 0.46, 0.44, 0.52, 0.8 + 0.3 * v(1), 0.3 + 0.12 * v(2), 1);
@@ -290,6 +349,26 @@ pub fn rock(s: &mut Scene, kind: &str, i: usize) {
             put(s, 0.62, 1.5, 0.46, 0.65 + 0.2 * v(2), 0.36, 3);
             put(s, 1.4, 1.42, 0.38, 0.5, 0.4, 4);
             growth(s, 1.72, 1.7, 0.0, false, salt);
+        }
+        (_, 2) => {
+            // A tableland with a fallen edge.
+            put(s, 0.84, 0.86, 0.9, 0.7 + 0.2 * v(1), 0.82, 1);
+            put(s, 0.7, 0.66, 0.5, 1.0 + 0.2 * v(2), 0.76, 2);
+            put(s, 1.62, 1.3, 0.28, 0.32, 0.5, 3);
+            put(s, 1.2, 1.7, 0.24, 0.26, 0.5, 4);
+            growth(s, 1.2, 1.1, 0.74 + 0.22 * v(1), true, salt);
+            scree(s, 9, 2.0, salt, c);
+        }
+        (_, 3) => {
+            // A ridge that falls from one end to the other.
+            for j in 0..5 {
+                let t = j as f32 / 4.0;
+                let at = (0.4 + 1.15 * t, 0.62 + 0.5 * t + 0.2 * v(j));
+                put(s, at.0, at.1, 0.5 - 0.16 * t, 1.25 - 0.75 * t + 0.15 * v(j + 7), 0.34, j);
+            }
+            put(s, 0.6, 1.5, 0.32, 0.4, 0.5, 6);
+            growth(s, 1.1, 1.62, 0.0, true, salt);
+            scree(s, 10, 2.0, salt, c);
         }
         _ => {
             // Towers side by side with a gully between.

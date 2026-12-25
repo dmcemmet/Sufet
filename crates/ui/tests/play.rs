@@ -432,8 +432,10 @@ fn free_play_offers_every_land_and_founds_a_city() {
     press(&mut g, "purse2");
     press(&mut g, "seed+");
     press(&mut g, "lively0");
+    press(&mut g, "beasts1");
     press(&mut g, "free:start");
     assert!(!world(&g).scenario.lively);
+    assert_eq!(world(&g).legends.omens.len(), 4);
     assert_eq!((world(&g).map.w, world(&g).city.money, g.voyage), (48, 15000, false));
 }
 #[test]
@@ -1129,4 +1131,54 @@ fn the_latest_news_lie_under_the_goals() {
 #[cfg(debug_assertions)]
 fn unknown_orders_are_noticed() {
     save::Settings::default().key_of("fastest");
+}
+#[test]
+fn a_hero_is_called_and_sent_on_a_quest_from_the_page_of_heroes() {
+    let mut g = game();
+    let mut w = data::start("ugarit", 1).unwrap();
+    w.city.money = 50_000;
+    // Any town will do for this one.
+    let mut defs = g.defs.clone();
+    defs.lore.heroes.iter_mut().for_each(|h| h.wants.clear());
+    g.defs = defs.clone();
+    g.enter(w);
+    key(&mut g, "b");
+    assert_eq!(g.page, Some(Page::Heroes));
+    assert!(g.hits.iter().any(|h| h.key == "call:aqhat"));
+    press(&mut g, "call:aqhat");
+    assert!(world(&g).legends.champions.is_empty(), "there is no hall");
+    let w = g.world.as_mut().unwrap();
+    let hall = &defs.buildings[defs.find("hero_hall").unwrap()];
+    let road = (0..w.map.terrain.len()).map(|i| w.map.at(i)).filter(|p| w.map.is_road(*p)).collect::<Vec<_>>();
+    let mut beside =
+        road.iter().flat_map(|r| [pos(r.x + 1, r.y), pos(r.x, r.y + 1), pos(r.x - 3, r.y), pos(r.x, r.y - 3)]);
+    let at = beside.find(|p| w.can_place(hall, *p).is_ok()).expect("room by the road");
+    w.apply(&defs, &Command::Build { kind: "hero_hall".into(), at }).unwrap();
+    // A street counts once somebody lives on it.
+    let house = &defs.buildings[defs.find("house").unwrap()];
+    let ends = road.iter().flat_map(|r| [pos(r.x + 1, r.y), pos(r.x, r.y + 1), pos(r.x - 2, r.y), pos(r.x, r.y - 2)]);
+    let at = { ends }.find(|p| w.can_place(house, *p).is_ok()).expect("room for a house");
+    w.apply(&defs, &Command::Build { kind: "house".into(), at }).unwrap();
+    for id in w.buildings.ids() {
+        if let Some(h) = &mut w.buildings.get_mut(id).unwrap().house {
+            (h.people, w.city.people, w.city.arrived) = (8, 8, 8);
+        }
+    }
+    w.rebuild(&defs);
+    (0..TICKS_PER_DAY).for_each(|_| w.step(&defs));
+    g.draw();
+    assert!(world(&g).free_hall(&defs).is_some());
+    assert_eq!(world(&g).may_call(&defs, 0).err(), None);
+    press(&mut g, "call:aqhat");
+    let w = g.world.as_mut().unwrap();
+    assert_eq!(w.legends.champions.len(), 1);
+    (0..13 * TICKS_PER_DAY).for_each(|_| w.step(&defs));
+    g.draw();
+    press(&mut g, "find:aqhat");
+    assert_eq!(g.page, None, "the city is shown, with the hero in the middle");
+    let id = world(&g).hero_walker(0).unwrap();
+    g.walker = Some(id);
+    g.draw();
+    press(&mut g, "info:heroes");
+    assert_eq!(g.page, Some(Page::Heroes));
 }

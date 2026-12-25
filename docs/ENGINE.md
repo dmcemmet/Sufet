@@ -26,6 +26,7 @@ A game is a folder:
 buildings.ron  houses.ron  rules.ron  partners.ron  ventures.ron  voices.ron  scenarios.ron
 campaigns.ron                sets of missions on a chart; may be left out
 codex.ron                    pages of history; may be left out
+heroes.ron                   heroes and the beasts they slay; may be left out
 maps/<scenario id>.txt
 towns/<scenario id>.txt      only for missions that begin with a town
 ```

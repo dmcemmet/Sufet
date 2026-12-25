@@ -33,6 +33,12 @@ for shot in "motya 8 0 41,44" "tyre_alexander 9 0 50,48" "lixus 14 0 56,58" "mem
     printf '%s\n' '{"ui":"press","key":"speed1"}' "{\"shot\":\"out/shots/$1.png\",\"size\":[1920,1080],\"zoom\":$3,\"at\":[$4]}" \
         | $bin run --load out/$1.world --script /dev/stdin >/dev/null &
 done
+# Iolaos meets Litan, and his page.
+at=$(cargo run --release -q -p harness --example legends joppa out/legends.world)
+printf '%s\n' "{\"shot\":\"out/shots/litan.png\",\"size\":[1600,900],\"zoom\":1,\"at\":[$at]}" \
+    '{"ui":"press","key":"routes"}' '{"ui":"press","key":"world:heroes"}' \
+    '{"shot":"out/shots/heroes.png","size":[1280,800]}' >out/legends.jsonl
+$bin run --load out/legends.world --script out/legends.jsonl >/dev/null &
 # Honest Weights: a river, a free port, and word from the markets.
 $bin steward --scenario memphis --years 3 --save out/markets.world >/dev/null
 printf '%s\n' '{"ui":"press","key":"trade"}' '{"shot":"out/shots/markets.png","size":[1280,800]}' \

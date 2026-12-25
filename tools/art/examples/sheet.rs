@@ -20,11 +20,61 @@ fn main() {
                 }
             }
         }
+        "game" => {
+            use art::game::{Gait::*, *};
+            for k in GAME {
+                for g in [Walk(0.0), Walk(0.25), Run(0.0), Run(0.25), Run(0.5), Run(0.75), Graze(true), Fallen] {
+                    one(&|s| animal(s, k, 1, g));
+                }
+            }
+            for k in ["hunter", "hunter_draws", "hunter_laden"] {
+                for (d, f) in [(1, 0.0), (1, 0.6), (3, 0.3), (5, 0.3)] {
+                    one(&|s| art::figure::person(s, k, d, f));
+                }
+            }
+        }
+        "crops" => {
+            for (id, n) in [
+                ("wheat_field", 5),
+                ("vegetable_garden", 1),
+                ("fig_orchard", 2),
+                ("vineyard", 2),
+                ("date_grove", 2),
+                ("hunters_lodge", 1),
+            ] {
+                (0..n).for_each(|i| one(&|s| models::building(s, id, i)));
+            }
+        }
+        "rocks" => {
+            for k in ["low", "mid", "peak", "great"] {
+                (0..10).for_each(|i| one(&|s| models::rock(s, k, i)));
+            }
+        }
+        "ores" => {
+            for k in ["copper", "ironore", "silverore"] {
+                (0..art::realm::ORES).for_each(|i| one(&|s| art::realm::ore(s, k, i)));
+            }
+        }
         "people" => {
             for k in ["scribe", "athlete", "host", "woodcutter", "spearman", "archer", "raider"] {
                 for d in 0..8 {
                     one(&|s| art::figure::person(s, k, d, d as f32 / 8.0));
                 }
+            }
+        }
+        "heroes" => {
+            for k in ["aqhat", "pughat", "iolaos", "kadmos"] {
+                for d in [1, 0, 2, 5] {
+                    one(&|s| art::figure::person(s, k, d, 0.12));
+                }
+            }
+        }
+        "beasts" => {
+            for k in art::beasts::BEASTS {
+                for (d, f) in [(1, 0.1), (0, 0.4), (5, 0.8)] {
+                    one(&|s| art::beasts::beast(s, k, d, Some(f)));
+                }
+                one(&|s| art::beasts::beast(s, k, 1, None));
             }
         }
         "one" => {

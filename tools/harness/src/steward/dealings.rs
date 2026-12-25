@@ -12,7 +12,7 @@ impl Steward {
             let patches = s.world.map.has_clay;
             let first = if patches { ["clay_pit", "storehouse"] } else { ["storehouse", "clay_pit"] };
             for k in first.into_iter().chain(["potter", "counting_house", "dock"]) {
-                if self.count(s, k) == 0 {
+                if self.count(s, k) == 0 && s.world.may_build(k) {
                     let (near, apart) = match k {
                         "storehouse" | "potter" if patches => (self.pit(s).unwrap_or(self.middle()), 15),
                         "counting_house" => (self.middle(), 0),
@@ -43,7 +43,7 @@ impl Steward {
         let piled = [Good::Pottery, Good::Oil].iter().map(|g| s.world.stored(&s.defs, *g)).sum::<i32>() > 2500;
         let (money, more) = (s.world.city.money, if great && !piled { 4500 } else { 1300 });
         let short = markets.is_empty() && money > 800 || money > more && markets.len() < if piled { 5 } else { 3 };
-        if (short || open < asked && money > 1300) && self.count(s, "dock") > 0 {
+        if (short || open < asked && money > 1300) && self.in_reach(s) {
             let buys = |i: &usize| {
                 let p = &s.defs.partners[*i];
                 let at_peace = s.world.relation(*i).stance != Stance::Rival;
@@ -107,16 +107,19 @@ impl Steward {
     }
 
     /// Keep clay, olives and timber from filling the stores, or there is no room left for
-    /// the pots and the oil that are made of them.
+    /// the pots and the oil that are made of them. In a granary no food may crowd out the others.
     pub(super) fn sort_stores(&self, s: &mut Session) {
         let mut orders = vec![];
         for (_, b) in s.world.buildings.iter() {
-            let Kind::Store { food: false, capacity } = s.defs.b(b.def).kind else { continue };
-            for good in [Good::Clay, Good::Olives, Good::Cedar] {
+            let Kind::Store { food, capacity } = s.defs.b(b.def).kind else { continue };
+            let raw = |g: Good| if food { g.is_food() } else { [Good::Clay, Good::Olives, Good::Cedar].contains(&g) };
+            for good in Good::ALL.iter().copied().filter(|g| raw(*g)) {
+                // A third of a granary, a quarter of a storehouse.
+                let part = if food { 3 } else { 4 };
                 let (held, now) = (b.stock[good.i()], b.orders[good.i()]);
                 let order = match now {
-                    Order::Accept if held * 4 > capacity => Order::Refuse,
-                    Order::Refuse if held * 8 < capacity => Order::Accept,
+                    Order::Accept if held * part > capacity => Order::Refuse,
+                    Order::Refuse if held * part * 2 < capacity => Order::Accept,
                     _ => continue,
                 };
                 orders.push(Command::Order { at: b.at, good, order });
@@ -147,7 +150,7 @@ impl Steward {
         if timber && people > 150 && s.world.may_build("woodcutters") && far(self, s, "woodcutters", 2) {
             return true;
         }
-        if people < 220 || !has(s, "dock") {
+        if people < 220 || !self.in_reach(s) {
             return false;
         }
         // A second quay once the first is never empty.
@@ -156,7 +159,10 @@ impl Steward {
         if quay && self.build(s, "dock", self.middle(), 10) {
             return true;
         }
-        if Self::must_fight(s) && s.world.city.money > if Self::arming(s) { 500 } else { 1200 } {
+        if Self::must_fight(s)
+            && !Self::arms_for_a_hero(s)
+            && s.world.city.money > if Self::arming(s) { 500 } else { 1200 }
+        {
             let gate = self.gate(s);
             // Two companies hold a landing; to march out takes four.
             // A hall trains one man at a time, so a great host needs a second.
@@ -339,7 +345,7 @@ impl Steward {
             let keep = if good == Good::Cedar && works { 1600 } else { 200 };
             let level = (asked.max(soon) * LOAD).max(keep);
             let c = &s.world.city;
-            if self.count(s, "dock") > 0 && (c.trade[good.i()] != Trade::Export || c.level[good.i()] != level) {
+            if self.in_reach(s) && (c.trade[good.i()] != Trade::Export || c.level[good.i()] != level) {
                 self.give(s, Command::Trade { good, mode: Trade::Export, level });
             }
         }

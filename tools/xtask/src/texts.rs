@@ -12,7 +12,7 @@ fn write(entry: &Entry) -> String {
 /// The files with texts for the player, and the texts, in order.
 pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
     let mut files: Vec<String> =
-        ["buildings", "campaigns", "codex", "houses", "partners", "scenarios", "ventures", "voices"]
+        ["buildings", "campaigns", "codex", "heroes", "houses", "partners", "scenarios", "ventures", "voices"]
             .map(|f| format!("data/{f}.ron"))
             .into();
     files.extend(
@@ -27,6 +27,7 @@ pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
             "walkers/errands",
             "nations",
             "explain",
+            "heroes",
             "faith",
             "ventures",
         ]
@@ -45,6 +46,7 @@ pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
             "pad/hints",
             "pad/layout",
             "typing",
+            "heroes",
             "menus",
             "side",
             "frame",
@@ -184,7 +186,7 @@ mod tests {
     /// A new file with texts would else be forgotten without a word.
     #[test]
     fn every_file_is_read_for_texts_or_known_to_have_none() {
-        const WITHOUT: [&str; 19] = [
+        const WITHOUT: [&str; 20] = [
             "sim/src/army.rs",
             "sim/src/works.rs",
             "sim/src/voices.rs",
@@ -198,6 +200,7 @@ mod tests {
             "sim/src/metrics.rs",
             "sim/src/fortunes.rs",
             "sim/src/town.rs",
+            "sim/src/wild.rs",
             "sim/src/world/caches.rs",
             "ui/src/lib.rs",
             "ui/src/input.rs",

@@ -95,6 +95,17 @@ impl Game {
             let men = w.scenario.raids[t.raid as usize].men;
             item("army", men.to_string(), [255, 140, 110, 255], Page::Army, "top:raid", "Raiders are on their way.");
         }
+        if !w.legends.dens.is_empty() {
+            let n = w.legends.dens.len().to_string();
+            item(
+                "heroes",
+                n,
+                [255, 140, 110, 255],
+                Page::Heroes,
+                "top:beast",
+                "A beast is about. Only the right hero can kill it.",
+            );
+        }
         if let Some(b) = &w.fortunes.blockade {
             let tip = "Strange ships shut the harbour. Pay them, fight them, or wait.";
             item("problems", b.ships.to_string(), [255, 140, 110, 255], Page::Army, "top:blockade", tip);

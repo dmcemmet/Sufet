@@ -57,7 +57,7 @@ One JSON object to a line, the same in a script and in `serve`.
 
 `people`, `money`, `mood`, `jobless`, `food`, `favour` and more; `{"help":true}`
 lists them. Also `count.<building>`, `stored.<good>`, `exported.<good>` and
-`atleast<tier>`, and with `at`: `house.tier`, `house.mood`, `building.stock`.
+`atleast<tier>`, `hero.<id>` (lives here), `beast.<id>` (killed), `quest.<id>` (done), and with `at`: `house.tier`, `house.mood`, `building.stock`.
 
 ## Pictures
 
@@ -112,6 +112,11 @@ This one has a grand festival, a street of the arts, a ferry and a royal tomb.
 
     cargo run --release -p harness --example trouble storm out/storm.world
     cargo run --release -p harness --example trouble corsairs out/corsairs.world
+
+    cargo run --release -p harness --example legends joppa out/joppa.world
+
+The computer player plays a mission until its hero meets the beast, and prints
+the tile where that happens.
 
 Tyre in bad weather and in bad company. Pictures are of calm weather unless a
 `shot` says `"weather": true`.

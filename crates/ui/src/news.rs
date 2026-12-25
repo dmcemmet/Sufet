@@ -8,7 +8,7 @@ pub(crate) type News = (String, bool, Cue);
 
 /// `None` for what is not worth a word.
 pub(crate) fn news(defs: &Defs, e: &EventKind) -> Option<News> {
-    town(defs, e).or_else(|| trade(e)).or_else(|| nations(e)).or_else(|| war(defs, e))
+    town(defs, e).or_else(|| trade(e)).or_else(|| nations(e)).or_else(|| war(defs, e)).or_else(|| legends(defs, e))
 }
 fn name<'a>(defs: &'a Defs, id: &str) -> &'a str {
     defs.find(id).map_or("Building", |i| &defs.buildings[i].name)
@@ -215,6 +215,33 @@ fn war(defs: &Defs, e: &EventKind) -> Option<News> {
             true,
             Cue::Crash,
         ),
+        _ => return None,
+    })
+}
+/// Heroes, quests and beasts.
+fn legends(defs: &Defs, e: &EventKind) -> Option<News> {
+    use EventKind::*;
+    Some(match e {
+        BeastSeen { text } => (tr(text).into_owned(), true, Cue::Roar),
+        Ravaged { beast, kind } => (
+            t!("{beast} has pulled down the {what:low}!", beast = tr(beast), what = name(defs, kind)),
+            true,
+            Cue::Crash,
+        ),
+        BeastSlain { beast, hero } => (
+            t!("{beast} is dead! They sing of {hero} in every street.", beast = tr(beast), hero = tr(hero)),
+            false,
+            Cue::Won,
+        ),
+        HeroCame { hero } => (t!("{hero} has come to live in the city.", hero = tr(hero)), false, Cue::Horn),
+        HeroHurt { hero } => (t!("{hero} is wounded, and has to rest for a month.", hero = tr(hero)), true, Cue::News),
+        HeroLeft { hero } => (t!("{hero} has no hall here any more, and has left.", hero = tr(hero)), true, Cue::News),
+        QuestAsked { name, from } => (
+            t!("{name}: a quest for a hero, from {from}. See the page of heroes.", name = tr(name), from = tr(from)),
+            false,
+            Cue::Horn,
+        ),
+        QuestDone { text } => (tr(text).into_owned(), false, Cue::Won),
         _ => return None,
     })
 }

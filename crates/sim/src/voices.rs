@@ -36,7 +36,7 @@ impl WalkerKind {
         use WalkerKind::*;
         !self.is_vessel()
             && !self.is_soldier()
-            && !matches!(self, Settler | Emigrant | Homeless | Thief | Raider | Caravan)
+            && !matches!(self, Settler | Emigrant | Homeless | Thief | Raider | Caravan | Hero | Beast)
     }
 }
 
@@ -59,6 +59,9 @@ impl World {
         }
         if w.kind == WalkerKind::Raider {
             return vec![(if matches!(w.job, Job::Raid { .. } | Job::Stand { .. }) { Any } else { Empty }, 1)];
+        }
+        if w.kind == WalkerKind::Beast {
+            return vec![(Any, 1)];
         }
         let trouble = !c.threats.is_empty() || c.fighting;
         if w.kind.is_soldier() && (trouble || matches!(w.job, Job::Stand { .. })) {
@@ -122,6 +125,11 @@ impl World {
     /// Something true that this walker might say. It stays the same for a month,
     /// and differs from one walker to the next.
     pub fn walker_line(&self, defs: &Defs, w: &Walker) -> String {
+        if let Some(h) = w.hero(defs) {
+            let month = self.tick / (TICKS_PER_DAY * DAYS_PER_MONTH);
+            let i = (month as usize + w.name as usize) % h.lines.len().max(1);
+            return h.lines.get(i).map_or(String::new(), |l| words::tr(l).into_owned());
+        }
         let about = |on: Topic| {
             let own = defs.voices.iter().filter(|v| v.on == on && v.who.contains(&w.kind));
             let own: Vec<&String> = own.flat_map(|v| &v.lines).collect();

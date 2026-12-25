@@ -38,7 +38,9 @@ fn said(defs: &Defs, w: &mut World, id: Id, kind: WalkerKind, job: Job) -> std::
 fn everyone_has_several_things_to_say() {
     let (defs, mut w, id) = town();
     let job = w.walkers.get(id).unwrap().job.clone();
-    for kind in WalkerKind::ALL {
+    // Heroes have words of their own, in `heroes.ron`, and beasts have none.
+    assert!(defs.lore.heroes.iter().all(|h| h.lines.len() >= 2));
+    for kind in WalkerKind::ALL.iter().filter(|k| !matches!(k, WalkerKind::Hero | WalkerKind::Beast)) {
         let all = said(&defs, &mut w, id, *kind, job.clone());
         assert!(all.len() >= 2 && !all.contains(""), "{kind:?} says only {all:?}");
     }

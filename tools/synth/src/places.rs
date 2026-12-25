@@ -614,6 +614,41 @@ pub fn dog() -> Sound {
     let p = [(0.0, bark(330.0, 431), 1.0, 0.0), (0.32, bark(320.0, 433), 0.9, 0.0), (0.95, bark(340.0, 439), 1.0, 0.0)];
     one(1.5, 0.3, 0.35, &p)
 }
+/// A long roar from a deep chest, and two short ones after it.
+pub fn roar() -> Sound {
+    let one_of = |long: f32, pitch: f32, seed: u32| {
+        voiced(long, 2.4, seed, move |u| {
+            let open = (PI * u.powf(0.6)).sin();
+            (pitch * (0.8 + 0.5 * open), (420.0 + 330.0 * open, 1050.0), (u * 9.0).min(1.0) * (1.0 - u).powf(0.6))
+        })
+    };
+    let p = [
+        (0.0, one_of(1.5, 92.0, 457), 1.0, 0.0),
+        (0.02, one_of(1.45, 61.0, 461), 0.9, 0.1),
+        (1.45, one_of(0.4, 84.0, 463), 0.6, 0.0),
+        (1.9, one_of(0.35, 78.0, 467), 0.45, 0.0),
+    ];
+    one(2.8, 0.45, 0.45, &p)
+}
+/// A big snake: breath through teeth, with a rattle under it.
+pub fn hiss() -> Sound {
+    let mut g = Rng(479);
+    let mut last = 0.0f32;
+    let long = (1.5 * R) as usize;
+    let breath: Vec<f32> = (0..long)
+        .map(|i| {
+            let u = i as f32 / long as f32;
+            let n = g.noise();
+            // Only the high part of the noise is left.
+            let high = n - last;
+            last = n;
+            let loud = (u * 7.0).min(1.0) * (1.0 - u).powf(0.8);
+            high * 0.3 * loud * (0.8 + 0.2 * (u * 60.0).sin())
+        })
+        .collect();
+    let growl = voiced(1.1, 2.0, 487, |u| (70.0 - 15.0 * u, (380.0, 900.0), (PI * u).sin()));
+    one(1.9, 0.35, 0.35, &[(0.0, breath, 0.9, 0.0), (0.15, growl, 0.4, 0.0)])
+}
 pub fn gulls() -> Sound {
     let cry = |f: f32, long: f32, seed: u32| {
         voiced(long, 0.35, seed, move |u| {

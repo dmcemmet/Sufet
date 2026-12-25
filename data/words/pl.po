@@ -45,6 +45,54 @@ msgid "Gives a small, steady supply of cheese. Any dry ground will do."
 msgstr "Daje niewiele sera, ale stale. Wystarczy sucha ziemia."
 
 #: data/buildings.ron
+msgid "Wheat field"
+msgstr "Pole pszenicy"
+
+#: data/buildings.ron
+msgid "Gives more grain than barley, but needs more workers. Harvested once a year, in June. Needs fertile land."
+msgstr "Daje więcej ziarna niż jęczmień, ale potrzebuje więcej pracowników. Zbiory raz w roku, w czerwcu. Wymaga żyznej ziemi."
+
+#: data/buildings.ron
+msgid "Vegetable garden"
+msgstr "Ogród warzywny"
+
+#: data/buildings.ron
+msgid "Gives lentils, onions, leeks and cucumbers all year round. Needs groundwater, shown by damp green grass."
+msgstr "Daje soczewicę, cebulę, pory i ogórki przez cały rok. Wymaga wody gruntowej, którą zdradza wilgotna, zielona trawa."
+
+#: data/buildings.ron
+msgid "Fig orchard"
+msgstr "Sad figowy"
+
+#: data/buildings.ron
+msgid "Figs are picked once a year, in August. Grows on any dry ground, and people like to live near it."
+msgstr "Figi zbiera się raz w roku, w sierpniu. Rośnie na każdym suchym gruncie, a ludzie lubią mieszkać w pobliżu."
+
+#: data/buildings.ron
+msgid "Vineyard"
+msgstr "Winnica"
+
+#: data/buildings.ron
+msgid "Grapes are picked once a year, in September. Grows on any dry ground, and people like to live near it."
+msgstr "Winogrona zbiera się raz w roku, we wrześniu. Rośnie na każdym suchym gruncie, a ludzie lubią mieszkać w pobliżu."
+
+#: data/buildings.ron
+msgid "Date palms"
+msgstr "Palmy daktylowe"
+
+#: data/buildings.ron
+msgid "Dates are picked once a year, in October. People like to live near it. Needs groundwater, shown by damp green grass."
+msgstr "Daktyle zbiera się raz w roku, w październiku. Ludzie lubią mieszkać w pobliżu. Wymaga wody gruntowej, którą zdradza wilgotna, zielona trawa."
+
+#: data/buildings.ron
+msgid "Hunters' lodge"
+msgstr "Chata łowców"
+
+#: data/buildings.ron
+msgid "Sends out hunters, who bring back meat. Build it near a herd of wild animals. Herds keep away from houses. A killed animal is replaced by a new one after five months."
+msgstr "Wysyła łowców, którzy przynoszą mięso. Postaw ją blisko stada dzikich zwierząt. Stada trzymają się z dala od domów. W miejsce zabitego zwierzęcia po pięciu miesiącach przychodzi nowe."
+
+#: data/buildings.ron
 msgid "Well"
 msgstr "Studnia"
 
@@ -357,6 +405,14 @@ msgid "Athletes train here in honour of Melqart, and walk the streets around it.
 msgstr "Zapaśnicy ćwiczą tu na chwałę Melkarta i chodzą po okolicznych ulicach."
 
 #: data/buildings.ron
+msgid "Hall of a hero"
+msgstr "Dom bohatera"
+
+#: data/buildings.ron
+msgid "A home for one hero. Each hero needs a separate hall. The Heroes page shows what each of them asks for before they come."
+msgstr "Dom dla jednego bohatera. Każdy bohater potrzebuje osobnego domu. Na stronie „Bohaterowie” zobaczysz, czego każdy z nich żąda, zanim przyjdzie."
+
+#: data/buildings.ron
 msgid "School of letters"
 msgstr "Szkoła pisma"
 
@@ -419,10 +475,6 @@ msgstr "Posąg"
 #: data/buildings.ron
 msgid "A stone lion for a proud street."
 msgstr "Kamienny lew dla dumnej ulicy."
-
-#: data/buildings.ron
-msgid "Date palms"
-msgstr "Palmy daktylowe"
 
 #: data/buildings.ron
 msgid "Shade for the street. The Greeks will use one word, phoinix, for the palm and for the people."
@@ -921,6 +973,78 @@ msgid "“Merchant, sail in and unload: everything is sold.” So they say on De
 msgstr "„Zawijaj, kupcze, i wyładowuj: wszystko sprzedane”. Tak się teraz mówi na Delos. Ludzie z Berytos zbudowali piękny dom nad jeziorem, a na półce przy drzwiach stoi skrzynka starych brązowych odważników."
 
 #: data/campaigns.ron
+msgid "Songs of the Heroes"
+msgstr "Pieśni o bohaterach"
+
+#: data/campaigns.ron
+msgid "Four heroes against four monsters. Aqhat the hunter refuses a goddess, his sister Pughat has to avenge him, Iolaos helps Melqart in his labours, and old Kadmos only wants some peace. Build halls for them, send them on quests and protect your cities from the beasts."
+msgstr "Czworo bohaterów przeciwko czterem potworom. Łowca Akhat odmawia bogini, jego siostra Pughat musi go pomścić, Jolaos pomaga Melkartowi w jego pracach, a stary Kadmos chce już tylko spokoju. Buduj im domy, wysyłaj ich na wyprawy i broń miast przed bestiami."
+
+#: data/campaigns.ron
+msgid "The beasts are dead, and all five cities are safe."
+msgstr "Bestie nie żyją, a wszystkie pięć miast jest bezpiecznych."
+
+#: data/campaigns.ron
+msgid "Ugarit"
+msgstr "Ugarit"
+
+#: data/campaigns.ron
+msgid "A lion kills people in the hills above Ugarit. Build a town, and call the hunter Aqhat."
+msgstr "Na wzgórzach nad Ugarit lew zabija ludzi. Zbuduj miasto i wezwij łowcę Akhata."
+
+#: data/campaigns.ron
+msgid "The lion is dead, and its skin hangs in Aqhat's hall. The town is safe and growing. Aqhat goes hunting with his new bow every day. But he has refused a goddess who wanted that bow, and his father knows that she will not forget it."
+msgstr "Lew nie żyje, a jego skóra wisi w domu Akhata. Miasto jest bezpieczne i rośnie. Akhat codziennie wychodzi na łowy z nowym łukiem. Odmówił jednak bogini, która chciała ten łuk mieć, a jego ojciec wie, że ona tego nie zapomni."
+
+#: data/campaigns.ron
+msgid "Kinneret"
+msgstr "Kinneret"
+
+#: data/campaigns.ron
+msgid "Aqhat has been murdered, and his father has cursed the rain. His sister Pughat wants justice."
+msgstr "Akhat został zamordowany, a jego ojciec przeklął deszcz. Siostra zabitego, Pughat, chce sprawiedliwości."
+
+#: data/campaigns.ron
+msgid "The Devourer is dead, and Aqhat has been avenged. In the night it rained properly for the first time since his death, and Danel stood in the rain until morning. Pughat has gone back to work in the barley fields."
+msgstr "Pożeracz nie żyje, a Akhat został pomszczony. W nocy po raz pierwszy od jego śmierci porządnie padało i Danel stał na deszczu do rana. Pughat wróciła do pracy na polach jęczmienia."
+
+#: data/campaigns.ron
+msgid "Joppa"
+msgstr "Joppa"
+
+#: data/campaigns.ron
+msgid "A sea serpent with seven heads lies on the reef of Joppa. Call Iolaos: he knows how to fight it."
+msgstr "Na rafie pod Joppą leży morski wąż o siedmiu głowach. Wezwij Jolaosa: on wie, jak z nim walczyć."
+
+#: data/campaigns.ron
+msgid "Litan is dead. Seven skulls lie on the beach, and ships spend the night in the harbour again. The poets of Joppa have written a song about Melqart's victory. Iolaos has asked them to mention him too."
+msgstr "Litan nie żyje. Na plaży leży siedem czaszek, a statki znów nocują w porcie. Poeci z Joppy ułożyli pieśń o zwycięstwie Melkarta. Jolaos poprosił, żeby wspomnieli także o nim."
+
+#: data/campaigns.ron
+msgid "Olbia"
+msgstr "Olbia"
+
+#: data/campaigns.ron
+msgid "Melqart has fifty sons and no land for them. Help Iolaos build them a city on an island in the west."
+msgstr "Melkart ma pięćdziesięciu synów i ani kawałka ziemi dla nich. Pomóż Jolaosowi zbudować im miasto na wyspie na zachodzie."
+
+#: data/campaigns.ron
+msgid "The temple of Melqart stands at the head of the gulf, and the fifty brothers have married and built houses. The islanders now call Iolaos father. He has written to Melqart that he is going to stay here."
+msgstr "Świątynia Melkarta stoi u nasady zatoki, a pięćdziesięciu braci pożeniło się i pobudowało domy. Wyspiarze nazywają teraz Jolaosa ojcem. Napisał do Melkarta, że tu zostaje."
+
+#: data/campaigns.ron
+msgid "Bouthoe"
+msgstr "Buthoe"
+
+#: data/campaigns.ron
+msgid "Kadmos is old and wants to live in peace, in a harbour under the northern mountains. But a serpent lies by its spring."
+msgstr "Kadmos jest stary i chce żyć w spokoju, w porcie pod górami na północy. Ale przy tamtejszym źródle leży wąż."
+
+#: data/campaigns.ron
+msgid "One morning the palace was empty. In the garden two old serpents lay side by side in the sun. Nobody drives them away, and every evening somebody leaves them a bowl of milk. People say that Kadmos and Harmonia have found their peace."
+msgstr "Pewnego ranka pałac był pusty. W ogrodzie leżały obok siebie na słońcu dwa stare węże. Nikt ich nie przegania, a co wieczór ktoś zostawia im miskę mleka. Ludzie mówią, że Kadmos i Harmonia znaleźli wreszcie spokój."
+
+#: data/campaigns.ron
 msgid "The Flight of Elissa"
 msgstr "Ucieczka Elissy"
 
@@ -1341,6 +1465,46 @@ msgid "Writing did come from Phoenicia, but centuries later. That the armed men 
 msgstr "Pismo naprawdę przyszło z Fenicji, ale wieki później. To, że zbrojni wracają, wymyśliliśmy, tak jak morze blisko Teb."
 
 #: data/codex.ron
+msgid "Ugarit was a kingdom on the coast of Syria. Among the clay tablets found there is the tale of Aqhat, whom the gods gave to the just judge Danel. Kothar, the craftsman of the gods, made a bow, and the goddess Anat wanted it. She offered silver, gold and endless life. Aqhat called her a liar, and said that bows are for warriors, not for women."
+msgstr "Ugarit był królestwem na wybrzeżu Syrii. Na znalezionych tam glinianych tabliczkach zapisano opowieść o Akhacie, którego bogowie dali sprawiedliwemu sędziemu Danelowi. Kotar, rzemieślnik bogów, zrobił łuk, a zapragnęła go bogini Anat. Dawała za niego srebro, złoto i życie bez końca. Akhat zarzucił jej kłamstwo i powiedział, że łuki są dla wojowników, a nie dla kobiet."
+
+#: data/codex.ron
+msgid "The lion, and that Aqhat had to fetch the bow himself. In the tale Kothar brings it to the house."
+msgstr "Lew, a także to, że Akhat sam musiał pojechać po łuk. W opowieści Kotar przynosi go do domu."
+
+#: data/codex.ron
+msgid "Anat sent her man Yatpan, who struck Aqhat down like a bird of prey. Drought came over the land. Danel found his son's remains in a vulture and buried them on the shore of Kinneret, the Sea of Galilee. His daughter Pughat dressed as the goddess and went to Yatpan's camp with a weapon hidden under her clothes. She poured him wine, and there the tablet breaks off."
+msgstr "Anat posłała swojego sługę Jatpana, a ten spadł na Akhata jak drapieżny ptak. W kraju nastała susza. Danel znalazł szczątki syna w sępie i pochował je na brzegu Kinneretu, czyli Jeziora Galilejskiego. Jego córka Pughat przebrała się za boginię i poszła do obozu Jatpana z bronią ukrytą pod suknią. Nalała mu wina, i w tym miejscu tabliczka się urywa."
+
+#: data/codex.ron
+msgid "How it ended, since nobody knows. The Devourers belong to another tale from Ugarit. In that one Baal goes out to hunt them, and falls."
+msgstr "Zakończenie, bo nikt go nie zna. Pożeracze pochodzą z innej ugaryckiej opowieści. W niej rusza na nich sam Baal i pada."
+
+#: data/codex.ron
+msgid "Greek and Roman writers placed the rock of Andromeda at Joppa, and travellers were shown the marks of her chains. A sea monster comes into that story. Poems from Ugarit tell of another, Litan, the twisting serpent with seven heads, whom Baal struck down. The Bible calls it Leviathan. The Greeks told of a serpent with many heads that Herakles killed with the help of Iolaos, who burned the necks."
+msgstr "Pisarze greccy i rzymscy umieszczali skałę Andromedy w Joppie, a podróżnym pokazywano tam ślady jej łańcuchów. W tamtej historii jest potwór morski. Poematy z Ugaritu mówią o innym: to Litan, kręty wąż o siedmiu głowach, którego pokonał Baal. Biblia nazywa go Lewiatanem. Grecy opowiadali o wielogłowym wężu, którego Herakles zabił z pomocą Jolaosa, a ten przypalał mu szyje."
+
+#: data/codex.ron
+msgid "That it was the same beast each time."
+msgstr "To, że za każdym razem była to ta sama bestia."
+
+#: data/codex.ron
+msgid "The Greek traveller Pausanias writes that Iolaos led the sons of Herakles to Sardinia and founded Olbia, and that the islanders still honoured him. The Greeks took Melqart for their Herakles. They also told how Typhon killed him in Libya, and how Iolaos woke him with the smell of a quail. That, they said, is why Phoenicians offer quails to the god. Phoenicians did settle at Olbia, in the eighth century."
+msgstr "Grecki podróżnik Pauzaniasz pisze, że Jolaos poprowadził synów Heraklesa na Sardynię i założył Olbię, a wyspiarze nadal otaczają go czcią. Swojego Heraklesa Grecy widzieli w Melkarcie. Opowiadali też, że w Libii zabił go Tyfon i że Jolaos obudził go zapachem przepiórki. Dlatego, mówili, Fenicjanie składają temu bogu przepiórki w ofierze. W VIII wieku p.n.e. Fenicjanie naprawdę osiedli w Olbii."
+
+#: data/codex.ron
+msgid "The year, the young of Litan and the great temple."
+msgstr "Rok, potomstwo Litana i wielka świątynia."
+
+#: data/codex.ron
+msgid "In the Greek story Kadmos and Harmonia left Thebes in old age and led the Encheleans against the Illyrians. Kadmos became king there and had a son, Illyrios. In the end he and Harmonia were turned into serpents. Bouthoe, today Budva in Montenegro, was said to be his foundation, and to be named after his oxen."
+msgstr "W greckiej opowieści Kadmos i Harmonia opuścili na starość Teby i poprowadzili Enchelejów przeciw Ilirom. Kadmos został tam królem i miał syna, Illyriosa. Na koniec oboje z Harmonią zamienili się w węże. Buthoe, dzisiejszą Budvę w Czarnogórze, miał założyć właśnie on, a nazwę miała wziąć od jego wołów."
+
+#: data/codex.ron
+msgid "The serpent by the spring, and Litan in the bay. On the chart the town lies a little too far south, because the real place would not fit on it."
+msgstr "Wąż przy źródle i Litan w zatoce. Na mapie miasto leży trochę za daleko na południe, bo prawdziwe miejsce by się na niej nie zmieściło."
+
+#: data/codex.ron
 msgid "Shiqmona lay on the coast of what is now Haifa. For about five hundred years people made purple there, in clay vats of some 350 litres that are still stained. The excavators think that Phoenicians founded the works, and that the kingdom of Israel took them over in the first half of the ninth century."
 msgstr "Szikmona leżała na wybrzeżu dzisiejszej Hajfy. Przez około pięćset lat wyrabiano tam purpurę, w glinianych kadziach po jakieś 350 litrów, do dziś zabarwionych. Archeolodzy sądzą, że wytwórnię założyli Fenicjanie, a w pierwszej połowie IX wieku przejęło ją królestwo Izraela."
 
@@ -1529,12 +1693,16 @@ msgid "Carriers who go from street to street with jars are a guess, and a custom
 msgstr "Nosiciele, którzy chodzą z dzbanami od ulicy do ulicy, to domysł i zwyczaj gier o budowaniu miast."
 
 #: data/codex.ron
-msgid "Bread, cheese and fish"
-msgstr "Chleb, ser i ryby"
+msgid "Grain, fruit, fish and meat"
+msgstr "Zboże, owoce, ryby i mięso"
 
 #: data/codex.ron
-msgid "The plain between the mountains and the sea is narrow. A large city could not live from it and had to buy grain, from Israel, from Egypt and later from Africa. Barley was the bread of ordinary people, because it bears drought better than wheat. The west lived well from the sea: salted tuna from Gadir was eaten in Greece."
-msgstr "Równina między górami a morzem jest wąska. Duże miasto nie mogło się z niej wyżywić i kupowało zboże w Izraelu, w Egipcie, a później w Afryce. Zwykli ludzie jedli chleb jęczmienny, bo jęczmień znosi suszę lepiej niż pszenica. Zachód dobrze żył z morza: solonego tuńczyka z Gadiru jadano w Grecji."
+msgid "Bread was the main food, mostly of barley, because barley stands drought better than wheat. The coast is narrow, so large cities bought grain: the prophet Ezekiel says that wheat came to Tyre from Israel, and later much came from Africa. Lentils and beans went with the bread. Seeds of figs and grapes turn up wherever Phoenicians lived, and the sea gave fish: tuna salted in Gadir was eaten in Greece."
+msgstr "Podstawą jedzenia był chleb, przeważnie jęczmienny, bo jęczmień lepiej znosi suszę niż pszenica. Wybrzeże jest wąskie, więc duże miasta kupowały ziarno: prorok Ezechiel mówi, że pszenica trafiała do Tyru z Izraela, a później dużo przywożono z Afryki. Do chleba jadano soczewicę i bób. Pestki fig i winogron znajduje się wszędzie tam, gdzie mieszkali Fenicjanie, a morze dawało ryby: solonego tuńczyka z Gadir jadano w Grecji."
+
+#: data/codex.ron
+msgid "Gazelle, fallow deer and boar did live in these hills, but city people ate far less game than the hunters here bring. The game harvests each crop once a year, roughly in its true month."
+msgstr "Gazele, daniele i dziki naprawdę żyły na tych wzgórzach, ale mieszkańcy miast jedli dużo mniej dziczyzny, niż przynoszą łowcy w grze. Każdy plon zbiera się w grze raz w roku, mniej więcej we właściwym miesiącu."
 
 #: data/codex.ron
 msgid "Cedar and stone"
@@ -1689,6 +1857,18 @@ msgid "That such games were held so early, and every second year."
 msgstr "To, że takie igrzyska odbywały się tak wcześnie i co drugi rok."
 
 #: data/codex.ron
+msgid "Heroes and their halls"
+msgstr "Bohaterowie i ich domy"
+
+#: data/codex.ron
+msgid "No hall of a hero has been found. But kings of the coast called upon the dead heroes of old, the Rephaim, and invited them to banquets. Songs about heroes were written down in Ugarit in the fourteenth century, in an alphabet of thirty signs pressed into clay."
+msgstr "Nie znaleziono żadnego domu bohatera. Królowie wybrzeża wzywali jednak zmarłych bohaterów z dawnych czasów, Refaitów, i zapraszali ich na uczty. Pieśni o bohaterach zapisano w Ugaricie w XIV wieku p.n.e., alfabetem z trzydziestu znaków odciskanych w glinie."
+
+#: data/codex.ron
+msgid "The halls, and what heroes ask for before they come. Older city builders had heroes too, and the idea comes from them."
+msgstr "Domy bohaterów i to, czego bohaterowie żądają, zanim przyjdą. Bohaterowie byli też w dawnych grach o budowie miast i stamtąd pochodzi ten pomysł."
+
+#: data/codex.ron
 msgid "Gardens and carved stone"
 msgstr "Ogrody i rzeźbiony kamień"
 
@@ -1767,6 +1947,202 @@ msgstr "Baal znaczy „pan”, a panów było wielu: gór, źródeł, miast. Ten
 #: data/codex.ron
 msgid "That he can be moved to send a fifth more rain."
 msgstr "To, że można go skłonić, by zesłał o jedną piątą więcej deszczu."
+
+#: data/heroes.ron
+msgid "Aqhat"
+msgstr "Akhat"
+
+#: data/heroes.ron
+msgid "son of Danel"
+msgstr "syn Danela"
+
+#: data/heroes.ron
+msgid "Son of the judge Danel, and the best hunter in the hills. A god made his bow. He is young and always says what he thinks, even to a goddess."
+msgstr "Syn sędziego Danela i najlepszy łowca na wzgórzach. Jego łuk zrobił bóg. Jest młody i zawsze mówi, co myśli, nawet bogini."
+
+#: data/heroes.ron
+msgid "People"
+msgstr "Ludność"
+
+#: data/heroes.ron
+msgid "A wrestling ground to train on"
+msgstr "Plac zapaśniczy do ćwiczeń"
+
+#: data/heroes.ron
+msgid "Cedar for arrows, in store"
+msgstr "Zapas cedru na strzały"
+
+#: data/heroes.ron
+msgid "Archers and towers hit a third harder."
+msgstr "Łucznicy i wieże zadają o jedną trzecią większe straty."
+
+#: data/heroes.ron
+msgid "A god made this bow. If I miss, I cannot blame the bow."
+msgstr "Ten łuk zrobił bóg. Jeśli chybię, nie mogę winić łuku."
+
+#: data/heroes.ron
+msgid "A goddess offered me silver, gold and endless life for this bow. I refused. My father is still angry about it."
+msgstr "Bogini dawała mi za ten łuk srebro, złoto i życie bez końca. Odmówiłem. Ojciec do dziś jest o to zły."
+
+#: data/heroes.ron
+msgid "In the hills it is so quiet that you can hear a lion breathe. How do you live with all this noise?"
+msgstr "Na wzgórzach jest tak cicho, że słychać oddech lwa. Jak możecie żyć w takim hałasie?"
+
+#: data/heroes.ron
+msgid "My father judges at the city gate, and I bring him his dinner. That is how we both serve the city."
+msgstr "Ojciec sądzi przy bramie miasta, a ja noszę mu obiad. Tak obaj służymy miastu."
+
+#: data/heroes.ron
+msgid "Pughat"
+msgstr "Pughat"
+
+#: data/heroes.ron
+msgid "daughter of Danel"
+msgstr "córka Danela"
+
+#: data/heroes.ron
+msgid "Sister of Aqhat. She works in the fields, carries water and can read the stars. Under her dress she hides a dagger."
+msgstr "Siostra Akhata. Pracuje w polu, nosi wodę i umie czytać z gwiazd. Pod suknią ukrywa sztylet."
+
+#: data/heroes.ron
+msgid "A temple of Astarte"
+msgstr "Świątynia Asztarte"
+
+#: data/heroes.ron
+msgid "Cloth for a fine dress, in store"
+msgstr "Zapas tkanin na piękną suknię"
+
+#: data/heroes.ron
+msgid "Fields and orchards give a quarter more, because she knows when to sow."
+msgstr "Pola i sady dają o jedną czwartą więcej, bo Pughat wie, kiedy siać."
+
+#: data/heroes.ron
+msgid "I get up while the stars are still out. By the dew I can tell what the harvest will be."
+msgstr "Wstaję, gdy jeszcze świecą gwiazdy. Po rosie poznaję, jakie będą zbiory."
+
+#: data/heroes.ron
+msgid "People ask what I hide under my shawl. It is better not to know."
+msgstr "Ludzie pytają, co chowam pod chustą. Lepiej tego nie wiedzieć."
+
+#: data/heroes.ron
+msgid "My father mourned my brother for seven years. I went to find the man who killed him."
+msgstr "Ojciec opłakiwał mojego brata siedem lat. Ja poszłam szukać człowieka, który go zabił."
+
+#: data/heroes.ron
+msgid "The water here is good. I have carried water since I was a child, so I can tell."
+msgstr "Macie tu dobrą wodę. Noszę wodę od dziecka, więc się na tym znam."
+
+#: data/heroes.ron
+msgid "Iolaos"
+msgstr "Jolaos"
+
+#: data/heroes.ron
+msgid "companion of Melqart"
+msgstr "towarzysz Melkarta"
+
+#: data/heroes.ron
+msgid "Friend of Melqart. He drives the god's chariot and carries his torch. When Melqart cuts off a monster's head, Iolaos burns the neck so that no new one grows. The songs seldom mention him."
+msgstr "Przyjaciel Melkarta. Powozi jego rydwanem i nosi za nim pochodnię. Gdy Melkart odcina potworowi głowę, Jolaos przypala szyję, żeby nie wyrosła nowa. Pieśni rzadko o nim wspominają."
+
+#: data/heroes.ron
+msgid "A temple of Melqart"
+msgstr "Świątynia Melkarta"
+
+#: data/heroes.ron
+msgid "Oil for torches, in store"
+msgstr "Zapas oliwy do pochodni"
+
+#: data/heroes.ron
+msgid "Fever spreads half as fast."
+msgstr "Gorączka szerzy się o połowę wolniej."
+
+#: data/heroes.ron
+msgid "Melqart cuts off the heads, and I burn the necks. Then they sing about Melqart."
+msgstr "Melkart odcina głowy, a ja przypalam szyje. A potem śpiewają o Melqarcie."
+
+#: data/heroes.ron
+msgid "My horses are standing at the gate. Please do not touch them. They bite."
+msgstr "Moje konie stoją przy bramie. Proszę ich nie dotykać. Gryzą."
+
+#: data/heroes.ron
+msgid "A torch, a jar of oil and a steady hand. A hero with nothing but a club does not live long."
+msgstr "Pochodnia, dzban oliwy i pewna ręka. Bohater, który ma tylko maczugę, nie żyje długo."
+
+#: data/heroes.ron
+msgid "Melqart died once, in Libya. I held a roasted quail under his nose, and he woke up hungry."
+msgstr "Melkart raz umarł, w Libii. Podsunąłem mu pod nos pieczoną przepiórkę i obudził się głodny."
+
+#: data/heroes.ron
+msgid "Kadmos"
+msgstr "Kadmos"
+
+#: data/heroes.ron
+msgid "son of Agenor"
+msgstr "syn Agenora"
+
+#: data/heroes.ron
+msgid "He left Tyre to look for his lost sister, and founded cities on the way. He once killed a serpent and had to serve a god for eight years as a punishment. He teaches people to write."
+msgstr "Wyruszył z Tyru szukać zaginionej siostry, a po drodze zakładał miasta. Zabił kiedyś węża i za karę musiał przez osiem lat służyć bogu. Uczy ludzi pisać."
+
+#: data/heroes.ron
+msgid "A school of letters"
+msgstr "Szkoła pisma"
+
+#: data/heroes.ron
+msgid "Weapons for his guard, in store"
+msgstr "Zapas broni dla jego straży"
+
+#: data/heroes.ron
+msgid "Taxes bring in 15% more, because everything is written down."
+msgstr "Podatki przynoszą o 15% więcej, bo wszystko jest zapisane."
+
+#: data/heroes.ron
+msgid "This letter means an ox, and this one a house. There are only twenty-two of them. Anybody can learn."
+msgstr "Ta litera oznacza woła, a ta dom. Jest ich tylko dwadzieścia dwie. Każdy może się nauczyć."
+
+#: data/heroes.ron
+msgid "I looked for my sister in every harbour. I founded cities, but I never found her."
+msgstr "Szukałem siostry w każdym porcie. Założyłem miasta, ale jej nie znalazłem."
+
+#: data/heroes.ron
+msgid "Once I sowed the teeth of a serpent, and armed men grew from the ground. Barley is safer."
+msgstr "Zasiałem kiedyś zęby węża i z ziemi wyrośli uzbrojeni ludzie. Jęczmień jest bezpieczniejszy."
+
+#: data/heroes.ron
+msgid "My wife says that I hiss in my sleep. We are both a little worried."
+msgstr "Żona mówi, że syczę przez sen. Oboje trochę się tym martwimy."
+
+#: data/heroes.ron
+msgid "The lion of the hills"
+msgstr "Lew z gór"
+
+#: data/heroes.ron
+msgid "The biggest lion that anybody has seen. Common arrows get stuck in its thick mane."
+msgstr "Największy lew, jakiego ktokolwiek widział. Zwykłe strzały więzną w jego gęstej grzywie."
+
+#: data/heroes.ron
+msgid "The Devourer"
+msgstr "Pożeracz"
+
+#: data/heroes.ron
+msgid "It has the horns of a bull and the face of a man. It was born in the desert, and it is always hungry."
+msgstr "Ma rogi byka i twarz człowieka. Urodził się na pustyni i zawsze jest głodny."
+
+#: data/heroes.ron
+msgid "Litan of the seven heads"
+msgstr "Litan o siedmiu głowach"
+
+#: data/heroes.ron
+msgid "A sea serpent with seven heads. The songs say that Baal killed it long ago, but perhaps it left young."
+msgstr "Morski wąż o siedmiu głowach. Pieśni mówią, że Baal zabił go dawno temu, ale może zostawił młode."
+
+#: data/heroes.ron
+msgid "The serpent of the spring"
+msgstr "Wąż ze źródła"
+
+#: data/heroes.ron
+msgid "A serpent with a golden crest and three rows of teeth. It guards the spring and lets nobody near the water."
+msgstr "Wąż ze złotym grzebieniem i trzema rzędami zębów. Pilnuje źródła i nikogo nie dopuszcza do wody."
 
 #: data/houses.ron
 msgid "Reed shelter"
@@ -2067,10 +2443,6 @@ msgstr "Dodaj strażnicę, która chroni przed ogniem, i dwór murarza, żeby do
 #: data/scenarios.ron
 msgid "Put a shrine among the houses. Click any house to read what it still wants."
 msgstr "Postaw wśród domów kapliczkę. Kliknij dowolny dom, a dowiesz się, czego mu jeszcze brak."
-
-#: data/scenarios.ron
-msgid "People"
-msgstr "Ludność"
 
 #: data/scenarios.ron
 msgid "Mudbrick cabins or better"
@@ -2537,6 +2909,262 @@ msgid "The palace of Kadmos"
 msgstr "Pałac Kadmosa"
 
 #: data/scenarios.ron
+msgid "Ugarit lies on the coast of Syria, on a hill half an hour's walk from its harbour. One day it will be a rich kingdom. Now it is a small town, and its judge is Danel, an honest man who protects widows and orphans.\n\nFor years Danel had no children. At last the gods gave him a son, Aqhat. Kothar, the craftsman of the gods, was a guest in their house and was received so well that he promised the boy a bow, the best in the world.\n\nNow a lion hunts in the hills above the town, and nobody who went after it has come back. Build a town that can feed itself. Then build a hall for a hero, and call Aqhat: only he can kill the lion."
+msgstr "Ugarit leży na wybrzeżu Syrii, na wzgórzu, pół godziny drogi od swojego portu. Kiedyś będzie bogatym królestwem. Na razie to małe miasto, a sędzią jest w nim Danel, człowiek uczciwy, który broni wdów i sierot.\n\nDanel przez wiele lat nie miał dzieci. W końcu bogowie dali mu syna, Akhata. Kotar, rzemieślnik bogów, był gościem w ich domu i przyjęto go tak dobrze, że obiecał chłopcu łuk, najlepszy na świecie.\n\nTeraz na wzgórzach nad miastem poluje lew i nikt, kto za nim poszedł, nie wrócił. Zbuduj miasto, które potrafi się wyżywić. Potem postaw dom bohatera i wezwij Akhata: tylko on może zabić lwa."
+
+#: data/scenarios.ron
+msgid "Shepherds have lost their sheep in the hills. A lion as big as an ox has made its lair near the town. It has eaten its fill and fallen asleep, but in a few months it will wake up hungry."
+msgstr "Pasterze stracili na wzgórzach owce. Lew wielki jak wół założył legowisko niedaleko miasta. Najadł się i zasnął, ale za kilka miesięcy obudzi się głodny."
+
+#: data/scenarios.ron
+msgid "Kothar, craftsman of the gods"
+msgstr "Kotar, rzemieślnik bogów"
+
+#: data/scenarios.ron
+msgid "The bow of Kothar"
+msgstr "Łuk Kotara"
+
+#: data/scenarios.ron
+msgid "Kothar has kept his promise, and the bow is ready. Aqhat has to come to Egypt for it himself. Kothar asks for a load of cedar in return, because no good timber grows there."
+msgstr "Kotar dotrzymał obietnicy i łuk jest gotowy. Akhat musi po niego przyjechać do Egiptu osobiście. W zamian Kotar prosi o ładunek cedru, bo w Egipcie nie rośnie dobre drewno."
+
+#: data/scenarios.ron
+msgid "Aqhat has come home with a bow of horn and gold. On the way the goddess Anat asked him to sell it to her. He refused, and said that bows are not for women. Danel turned pale when he heard that."
+msgstr "Akhat wrócił do domu z łukiem z rogu i złota. W drodze bogini Anat chciała ten łuk od niego kupić. Odmówił i dodał, że łuki nie są dla kobiet. Gdy Danel to usłyszał, zbladł."
+
+#: data/scenarios.ron
+msgid "Begin with a street, water and food. The lion will sleep for some months yet."
+msgstr "Zacznij od ulicy, wody i jedzenia. Lew pośpi jeszcze kilka miesięcy."
+
+#: data/scenarios.ron
+msgid "Build a hall for a hero. You will find it among the culture buildings. It needs a street and a few workers."
+msgstr "Zbuduj dom bohatera. Znajdziesz go wśród budowli kultury. Potrzebuje ulicy i kilku pracowników."
+
+#: data/scenarios.ron
+msgid "Aqhat will come to a town of 300 people with a wrestling ground and two loads of cedar in store. Nobody sells cedar here, so build a woodcutters' camp near the trees."
+msgstr "Akhat przyjdzie do miasta, które ma 300 mieszkańców, plac zapaśniczy i dwa ładunki cedru w magazynie. Nikt tu nie sprzedaje cedru, więc postaw obóz drwali w pobliżu drzew."
+
+#: data/scenarios.ron
+msgid "Call Aqhat: open the world map and choose Heroes."
+msgstr "Wezwij Akhata: otwórz mapę świata i wybierz „Bohaterowie”."
+
+#: data/scenarios.ron
+msgid "Aqhat goes after the lion by himself. If he is wounded, he comes home, rests and tries again."
+msgstr "Akhat sam wyrusza na lwa. Jeśli zostanie ranny, wraca do domu, odpoczywa i próbuje znowu."
+
+#: data/scenarios.ron
+msgid "The lion of the hills killed"
+msgstr "Zabity lew z gór"
+
+#: data/scenarios.ron
+msgid "The goddess Anat wanted Aqhat's bow, and nobody refuses Anat. She sent her killer Yatpan, who struck Aqhat down while he was eating. The bow fell into the sea and was lost. Danel has buried his son here, on the shore of Lake Kinneret.\n\nIn his grief Danel cursed the clouds: seven years without rain or dew. The clouds have obeyed him, and the winters are dry. Out of the dry land beyond the lake comes a monster, a Devourer, which eats and is never full.\n\nDanel also has a daughter, Pughat. She wants to avenge her brother, and only she can kill the Devourer. Build a town by the lake, and a hall for her."
+msgstr "Bogini Anat chciała dostać łuk Akhata, a jej się nie odmawia. Wysłała swojego zabójcę Jatpana, który zabił Akhata przy jedzeniu. Łuk wpadł do morza i przepadł. Danel pochował syna tutaj, na brzegu jeziora Kinneret.\n\nW rozpaczy Danel przeklął chmury: siedem lat bez deszczu i rosy. Chmury go posłuchały i zimy są suche. Z suchej ziemi za jeziorem wychodzi potwór, Pożeracz, który je i nigdy nie jest syty.\n\nDanel ma też córkę, Pughat. Chce ona pomścić brata i tylko ona może zabić Pożeracza. Zbuduj miasto nad jeziorem i dom dla niej."
+
+#: data/scenarios.ron
+msgid "A monster has come out of the dry land and lain down near the town. It has the horns of a bull and the face of a man. People call it the Devourer. It is asleep now, but it will wake up hungry."
+msgstr "Z suchej ziemi wyszedł potwór i położył się niedaleko miasta. Ma rogi byka i twarz człowieka. Ludzie nazywają go Pożeraczem. Teraz śpi, ale obudzi się głodny."
+
+#: data/scenarios.ron
+msgid "Danel, the judge"
+msgstr "Sędzia Danel"
+
+#: data/scenarios.ron
+msgid "A visit to Yatpan"
+msgstr "Wizyta u Jatpana"
+
+#: data/scenarios.ron
+msgid "Yatpan sits in his camp, drinks, and boasts that he killed Aqhat. Pughat will go to him dressed as Anat, the goddess he serves, and pour him wine until he falls asleep. She has a knife. She still needs a load of cloth for the dress."
+msgstr "Jatpan siedzi w swoim obozie, pije i chwali się, że zabił Akhata. Pughat pójdzie do niego przebrana za Anat, boginię, której on służy, i będzie mu dolewać wina, aż zaśnie. Nóż już ma. Potrzebuje jeszcze ładunku tkaniny na suknię."
+
+#: data/scenarios.ron
+msgid "Pughat came home on foot before dawn. Yatpan is dead, and she has brought his silver with her. She washed her knife in the lake and went to tell her father."
+msgstr "Pughat wróciła pieszo przed świtem. Jatpan nie żyje, a ona przyniosła jego srebro. Umyła nóż w jeziorze i poszła powiedzieć o wszystkim ojcu."
+
+#: data/scenarios.ron
+msgid "No ship can reach this lake, so all trade goes by caravan. Open a trade route, and build a storehouse where the merchants can trade."
+msgstr "Na to jezioro nie wpłynie żaden statek, więc cały handel idzie karawanami. Otwórz szlak handlowy i zbuduj magazyn, w którym kupcy będą handlować."
+
+#: data/scenarios.ron
+msgid "There will be little rain for years. Cisterns need rain, but wells do not."
+msgstr "Przez lata będzie mało deszczu. Cysterny go potrzebują, a studnie nie."
+
+#: data/scenarios.ron
+msgid "Pughat will come to a town of 400 people with a temple of Astarte and two loads of cloth in store. You can weave the cloth or buy it."
+msgstr "Pughat przyjdzie do miasta, które ma 400 mieszkańców, świątynię Asztarte i dwa ładunki tkaniny w magazynie. Tkaninę możesz utkać albo kupić."
+
+#: data/scenarios.ron
+msgid "While Pughat is away, nobody can stop the Devourer. Send her when it has just gone back to sleep."
+msgstr "Gdy Pughat jest w drodze, nikt nie powstrzyma Pożeracza. Wyślij ją, gdy tylko potwór znowu zaśnie."
+
+#: data/scenarios.ron
+msgid "The Devourer killed"
+msgstr "Zabity Pożeracz"
+
+#: data/scenarios.ron
+msgid "Aqhat avenged"
+msgstr "Akhat pomszczony"
+
+#: data/scenarios.ron
+msgid "People in Joppa tell an old story. A queen boasted that her daughter was more beautiful than the daughters of the sea, so the sea sent a monster to eat the girl. A stranger killed it and saved her. They will still show you the rock, and the marks of her chains.\n\nIn Ugarit they know such a monster by name. It is Litan, the twisting serpent, and it has seven heads. Now it has come to the reef of Joppa, and no captain wants to spend the night in the harbour.\n\nThe god Melqart once killed a beast like this, but not alone. When he cut off a head, two grew in its place, until his friend Iolaos burned the necks with a torch. So you need Iolaos. He asks for a hall, a temple of Melqart, and plenty of oil for his torches."
+msgstr "W Joppie opowiada się starą historię. Królowa chwaliła się, że jej córka jest piękniejsza od córek morza, więc morze przysłało potwora, żeby pożarł dziewczynę. Pewien przybysz zabił go i ją ocalił. Do dziś pokazuje się tu skałę i ślady łańcuchów.\n\nW Ugarit znają takiego potwora z imienia. To Litan, wijący się wąż o siedmiu głowach. Teraz przypłynął na rafę pod Joppą i żaden kapitan nie chce nocować w porcie.\n\nBóg Melkart zabił kiedyś podobną bestię, ale nie sam. Gdy odciął jej głowę, na jej miejscu wyrastały dwie, aż jego przyjaciel Jolaos zaczął przypalać szyje pochodnią. Potrzebujesz więc Jolaosa. Prosi o dom, świątynię Melkarta i dużo oliwy do pochodni."
+
+#: data/scenarios.ron
+msgid "Fishermen saw seven swimmers behind the reef. Then they noticed that all seven heads had one body. Litan has crawled ashore. It is asleep, but in a few months it will wake up hungry."
+msgstr "Rybacy zobaczyli za rafą siedmiu pływaków. Potem zauważyli, że wszystkie siedem głów ma jedno ciało. Litan wypełzł na brzeg. Śpi, ale za kilka miesięcy obudzi się głodny."
+
+#: data/scenarios.ron
+msgid "Melqart, lord of Tyre"
+msgstr "Melkart, pan Tyru"
+
+#: data/scenarios.ron
+msgid "The red cattle"
+msgstr "Czerwone woły"
+
+#: data/scenarios.ron
+msgid "At the edge of the ocean lives Geryon, a giant with three bodies and a herd of red cattle. Melqart is going to take the cattle from him, and Iolaos is to drive the chariot. They will be away for six months and need three loads of oil."
+msgstr "Na skraju oceanu żyje Gerion, olbrzym o trzech ciałach, który ma stado czerwonego bydła. Melkart chce mu je zabrać, a Jolaos ma powozić rydwanem. Nie będzie ich sześć miesięcy i potrzebują trzech ładunków oliwy."
+
+#: data/scenarios.ron
+msgid "Iolaos is back from the edge of the world, sunburnt and with a purse full of silver. Geryon has lost his cattle. Melqart sends his thanks, and says that your oil was good."
+msgstr "Jolaos wrócił ze skraju świata, opalony i z sakwą pełną srebra. Gerion stracił bydło. Melkart dziękuje i mówi, że oliwa była dobra."
+
+#: data/scenarios.ron
+msgid "Pharaoh's governor at Gaza"
+msgstr "Namiestnik faraona w Gazie"
+
+#: data/scenarios.ron
+msgid "Six loads of oil. He has heard about the serpent, but the date stays the same."
+msgstr "Sześć ładunków oliwy. Słyszał o wężu, ale termin się nie zmienia."
+
+#: data/scenarios.ron
+msgid "Bandits from the hills"
+msgstr "Bandyci ze wzgórz"
+
+#: data/scenarios.ron
+msgid "They hoped that the serpent would destroy the town for them. Now they are tired of waiting."
+msgstr "Liczyli na to, że wąż zniszczy miasto za nich. Teraz mają dość czekania."
+
+#: data/scenarios.ron
+msgid "Iolaos will come to a town of 500 people with a temple of Melqart and three loads of oil in store. Call him before Litan wakes for the second time."
+msgstr "Jolaos przyjdzie do miasta, które ma 500 mieszkańców, świątynię Melkarta i trzy ładunki oliwy w magazynie. Wezwij go, zanim Litan obudzi się po raz drugi."
+
+#: data/scenarios.ron
+msgid "When Iolaos goes west for the red cattle, nobody here can fight Litan. Kill the serpent first. The cattle can wait."
+msgstr "Gdy Jolaos wyruszy na zachód po czerwone bydło, nikt tu nie stanie do walki z Litanem. Najpierw zabijcie węża. Bydło może poczekać."
+
+#: data/scenarios.ron
+msgid "Litan of the seven heads killed"
+msgstr "Zabity Litan o siedmiu głowach"
+
+#: data/scenarios.ron
+msgid "Melqart has fifty sons, all of the same age, and no land to give them. He has asked his friend Iolaos to find them a home across the sea.\n\nIolaos has chosen a long gulf on the island that will later be called Sardinia. There is granite here, some silver, and flat land at the head of the gulf. The people of the island build round towers of stone and watch every stranger from the top. Iolaos calls the new town Olbia, which means Happy.\n\nThe fifty brothers can fight, but not one of them can bake bread, so they need a governor. Do not let Iolaos go far. Melqart has gone to Libya without him, and may soon need his help."
+msgstr "Melkart ma pięćdziesięciu synów, wszystkich w tym samym wieku, i nie ma im gdzie dać ziemi. Poprosił swojego przyjaciela Jolaosa, żeby znalazł im dom za morzem.\n\nJolaos wybrał długą zatokę na wyspie, którą później nazwą Sardynią. Jest tu granit, trochę srebra i płaska ziemia u nasady zatoki. Mieszkańcy wyspy budują okrągłe kamienne wieże i obserwują z nich każdego obcego. Jolaos nazywa nowe miasto Olbia, czyli Szczęśliwa.\n\nPięćdziesięciu braci umie walczyć, ale żaden nie umie upiec chleba, więc potrzebują namiestnika. Miej Jolaosa w pobliżu. Melkart wyruszył bez niego do Libii i wkrótce może potrzebować pomocy."
+
+#: data/scenarios.ron
+msgid "Litan left young. One of them has swum up the gulf and lain down on the beach. It has seven heads too, and it will wake up hungry."
+msgstr "Litan zostawił młode. Jedno z nich przypłynęło w głąb zatoki i położyło się na plaży. Też ma siedem głów i obudzi się głodne."
+
+#: data/scenarios.ron
+msgid "A sailor from Libya"
+msgstr "Żeglarz z Libii"
+
+#: data/scenarios.ron
+msgid "Melqart is dead"
+msgstr "Melkart nie żyje"
+
+#: data/scenarios.ron
+msgid "The giant Typhon met Melqart in the Libyan desert and killed him. A sailor saw it. Iolaos believes that he can still wake his friend. He is taking a roasted quail with him, because Melqart could never resist one."
+msgstr "Olbrzym Tyfon spotkał Melkarta na pustyni w Libii i zabił go. Widział to pewien żeglarz. Jolaos wierzy, że zdoła jeszcze obudzić przyjaciela. Zabiera ze sobą pieczoną przepiórkę, bo Melkart nigdy nie umiał się jej oprzeć."
+
+#: data/scenarios.ron
+msgid "Iolaos held the roasted quail under the nose of the dead god. Melqart smelled it, sat up and asked for more. In Tyre they will celebrate his awakening every spring."
+msgstr "Jolaos podsunął martwemu bogu pod nos pieczoną przepiórkę. Melkart poczuł zapach, usiadł i poprosił o dokładkę. W Tyrze będą co roku na wiosnę świętować jego przebudzenie."
+
+#: data/scenarios.ron
+msgid "The people of the towers"
+msgstr "Lud wież"
+
+#: data/scenarios.ron
+msgid "They count your people from their towers. There are more of you than last year, and they do not like it."
+msgstr "Liczą was ze swoich wież. Jest was więcej niż rok temu i to im się nie podoba."
+
+#: data/scenarios.ron
+msgid "Two of the brothers climbed a tower at night to visit the girls who live there. Now the girls' fathers have come."
+msgstr "Dwaj bracia wspięli się nocą na wieżę, żeby odwiedzić mieszkające tam dziewczyny. Teraz przyszli ich ojcowie."
+
+#: data/scenarios.ron
+msgid "Iolaos needs a hall in a town of 500 people, with a temple of Melqart and three loads of oil in store."
+msgstr "Jolaos potrzebuje domu w mieście, które ma 500 mieszkańców, świątynię Melkarta i trzy ładunki oliwy w magazynie."
+
+#: data/scenarios.ron
+msgid "Send Iolaos to Libya as soon as you can. He should be back before the next beast comes up the gulf."
+msgstr "Jak najszybciej wyślij Jolaosa do Libii. Powinien wrócić, zanim do zatoki przypłynie następna bestia."
+
+#: data/scenarios.ron
+msgid "Melqart woken from the dead"
+msgstr "Melkart obudzony z martwych"
+
+#: data/scenarios.ron
+msgid "The young of Litan killed"
+msgstr "Zabite młode Litana"
+
+#: data/scenarios.ron
+msgid "Kadmos is an old man. He founded Thebes, buried his children there and gave up the crown. He believes that all his bad luck began on the day when he killed a serpent by a spring, because it belonged to a god. So he and his wife Harmonia have climbed onto an ox cart and gone north.\n\nOn the road they met the Encheleans. An oracle had promised this people that they would defeat their neighbours, the Illyrians, if an old couple on an ox cart led them. They had been waiting for such a couple for years.\n\nKadmos would rather have peace: a small harbour under the mountains, a school and quiet evenings. But there is a spring behind the town, and people say that something lives in it."
+msgstr "Kadmos jest stary. Założył Teby, pochował tam dzieci i oddał koronę. Wierzy, że wszystkie jego nieszczęścia zaczęły się w dniu, gdy zabił węża przy źródle, bo wąż ten należał do boga. Wsiadł więc z żoną Harmonią na wóz zaprzężony w woły i ruszył na północ.\n\nW drodze spotkali Enchelejów. Wyrocznia obiecała temu ludowi, że pokona swoich sąsiadów, Ilirów, jeśli poprowadzi go para staruszków na wozie zaprzężonym w woły. Czekali na taką parę od lat.\n\nKadmos wolałby mieć spokój: mały port pod górami, szkołę i ciche wieczory. Ale za miastem jest źródło i ludzie mówią, że coś w nim mieszka."
+
+#: data/scenarios.ron
+msgid "Women who went for water have run home without their jars. A serpent with a golden crest lies by the spring. When Kadmos heard about it, he had to sit down."
+msgstr "Kobiety, które poszły po wodę, przybiegły do domu bez dzbanów. Przy źródle leży wąż ze złotym grzebieniem. Gdy Kadmos o tym usłyszał, musiał usiąść."
+
+#: data/scenarios.ron
+msgid "Seven heads have appeared in the bay: Litan has come here too. Only Iolaos can kill it. Build him a hall and call him."
+msgstr "W zatoce pojawiło się siedem głów: Litan przypłynął także tutaj. Tylko Jolaos może go zabić. Zbuduj mu dom i wezwij go."
+
+#: data/scenarios.ron
+msgid "The Encheleans"
+msgstr "Enchelejowie"
+
+#: data/scenarios.ron
+msgid "The old man on the ox cart"
+msgstr "Starzec na wozie"
+
+#: data/scenarios.ron
+msgid "The Encheleans are going to war. The oracle says that they will win if Kadmos rides in front of them on his ox cart. He does not have to fight. He asks for two loads of weapons for the others."
+msgstr "Enchelejowie idą na wojnę. Wyrocznia mówi, że wygrają, jeśli Kadmos pojedzie przed nimi na swoim wozie. Nie musi walczyć. Prosi o dwa ładunki broni dla pozostałych."
+
+#: data/scenarios.ron
+msgid "The Illyrians have been beaten, and have asked Kadmos to be their king. He has agreed. He and Harmonia also have a son again, in their old age, and have named him Illyrios."
+msgstr "Ilirowie zostali pokonani i poprosili Kadmosa, żeby był ich królem. Zgodził się. Na starość doczekali się też z Harmonią syna i nazwali go Illyrios."
+
+#: data/scenarios.ron
+msgid "Illyrians from the mountains"
+msgstr "Ilirowie z gór"
+
+#: data/scenarios.ron
+msgid "They have heard about the oracle too, and want to win the war before it comes true."
+msgstr "Oni też słyszeli o wyroczni i chcą wygrać wojnę, zanim się ona spełni."
+
+#: data/scenarios.ron
+msgid "Not all Illyrians want an old stranger for their king."
+msgstr "Nie wszyscy Ilirowie chcą, żeby ich królem był stary cudzoziemiec."
+
+#: data/scenarios.ron
+msgid "Kadmos will come to a town of 600 people with a school of letters and three loads of weapons in store. Nobody sells weapons here. Buy bronze from Mycenae for a smith, or mine iron in the red rock. A barracks takes every weapon it can get, so call Kadmos first."
+msgstr "Kadmos przyjdzie do miasta, które ma 600 mieszkańców, szkołę pisma i trzy ładunki broni w magazynie. Nikt tu nie sprzedaje broni. Kup brąz z Myken dla kowala albo wydobywaj żelazo z czerwonych skał. Koszary zabierają każdą broń, więc najpierw wezwij Kadmosa."
+
+#: data/scenarios.ron
+msgid "Every hero needs a separate hall. Kadmos can kill the serpent of the spring, and Iolaos can kill Litan."
+msgstr "Każdy bohater potrzebuje osobnego domu. Kadmos może zabić węża ze źródła, a Jolaos Litana."
+
+#: data/scenarios.ron
+msgid "The serpent of the spring killed"
+msgstr "Zabity wąż ze źródła"
+
+#: data/scenarios.ron
+msgid "Victory from an ox cart"
+msgstr "Zwycięstwo na wozie"
+
+#: data/scenarios.ron
 msgid "You work for Arishat, an old merchant of Tyre. She taught you the trade with a box of bronze weights shaped like calves and lions, and with one rule: weigh honestly, and they will come back.\n\nShe has bought a beach on a small cape under Mount Carmel, and sends you to build a town on it. No king wanted the place and no enemy will come for it, because it stinks. The reef in front of it is full of murex, the shellfish that purple dye is made of. It takes thousands of them to dye one robe, so nothing at sea is worth more by weight.\n\nLand murex, dye cloth with it, and sell the purple to your neighbours. But do not sell it at any price. What a harbour pays changes from year to year. When purple is cheap, keep it in the storehouse. When it is dear, sell."
 msgstr "Pracujesz dla Ariszat, starej kupcowej z Tyru. Uczyła cię handlu na skrzynce brązowych odważników w kształcie cieląt i lwów, a zasadę miała jedną: waż uczciwie, to wrócą.\n\nTeraz kupiła plażę na małym przylądku pod górą Karmel i posyła cię, żeby stanęło tam miasto. Żaden król nie chciał tego miejsca i żaden wróg po nie nie przyjdzie, bo tu cuchnie. Rafa przed plażą jest pełna szkarłatników, ślimaków, z których robi się purpurę. Na jedną szatę potrzeba ich tysięcy, więc żaden towar na morzu nie jest wart więcej na wagę.\n\nPoławiaj szkarłatniki, farbuj nimi sukno i sprzedawaj purpurę sąsiadom. Ale nie za każdą cenę. To, ile płacą w porcie, zmienia się z roku na rok. Kiedy purpura jest tania, trzymaj ją w magazynie. Kiedy drożeje, sprzedawaj."
 
@@ -2879,10 +3507,6 @@ msgstr "Jarbas idzie przesmykiem. Zbuduj koszary blisko drogi, a obok wieże."
 #: data/scenarios.ron
 msgid "The people of this island have built in stone for a thousand years. There is a round tower on every hill, which they call a nuraghe, and nobody will say what it is for. What they do know is where the ore is: grey and heavy, lead with silver hidden in it, in the hills behind the lagoon.\n\nSulky lies on its own small island, with one harbour that is safe in a north wind and one that is safe in a south wind, and a bar of sand that ties it to Sardinia. Greeks from Euboea share the quay with us, and so far they pay for their wine.\n\nCast silver. Keep the people of the towers friendly. And build as if you meant to stay, for the ships that come after you will need the bread."
 msgstr "Lud tej wyspy od tysiąca lat buduje z kamienia. Na każdym wzgórzu stoi okrągła wieża, którą zwą nuragiem, i nikt nie chce powiedzieć, do czego służy. Wiedzą za to, gdzie jest ruda: szara i ciężka, ołów z ukrytym w środku srebrem, we wzgórzach za laguną.\n\nSulky leży na własnej małej wyspie, ma dwa porty, jeden bezpieczny przy wietrze z północy, drugi przy wietrze z południa, a z Sardynią łączy je piaszczysta mierzeja. Grecy z Eubei dzielą z nami nabrzeże i jak dotąd płacą za wino.\n\nOdlewaj srebro. Żyj w przyjaźni z ludem wież. I buduj tak, jakby to było na zawsze, bo statkom, które przypłyną po tobie, będzie potrzebny chleb."
-
-#: data/scenarios.ron
-msgid "The people of the towers"
-msgstr "Lud wież"
 
 #: data/scenarios.ron
 msgid "Eight loads of jars. They have begun to put wine in them, and like it."
@@ -4221,6 +4845,34 @@ msgid "The axe is sharp, and so is my temper."
 msgstr "Siekiera ostra, a i mnie dziś lepiej nie drażnić."
 
 #: data/voices.ron
+msgid "The gazelle always sees you first. Walk slowly, and only when it eats."
+msgstr "Gazela zawsze zobaczy cię pierwsza. Idź powoli i tylko wtedy, gdy się pasie."
+
+#: data/voices.ron
+msgid "We never take the whole herd. Then there is something to hunt next year too."
+msgstr "Nigdy nie zabijamy całego stada. Dzięki temu za rok też będzie na co polować."
+
+#: data/voices.ron
+msgid "One shot. After that they are all in the next valley."
+msgstr "Jeden strzał. Potem całe stado jest już w sąsiedniej dolinie."
+
+#: data/voices.ron
+msgid "Deer live in the woods, boar by the water, gazelle on open ground."
+msgstr "Jelenie żyją w lesie, dziki nad wodą, a gazele na otwartej równinie."
+
+#: data/voices.ron
+msgid "Do not build where the herds graze. They will not stay near houses."
+msgstr "Nie budujcie tam, gdzie pasą się stada. Zwierzęta nie zostają w pobliżu domów."
+
+#: data/voices.ron
+msgid "I bring home meat, and there is none in my own pot."
+msgstr "Przynoszę do miasta mięso, a w moim garnku pusto."
+
+#: data/voices.ron
+msgid "Even the boar eats better than I do."
+msgstr "Nawet dzik je lepiej ode mnie."
+
+#: data/voices.ron
 msgid "They say there is room here for honest hands."
 msgstr "Mówią, że jest tu miejsce dla uczciwych rąk."
 
@@ -4549,6 +5201,30 @@ msgid "Silver ore"
 msgstr "Ruda srebra"
 
 #: crates/sim/src/types.rs
+msgid "Meat"
+msgstr "Mięso"
+
+#: crates/sim/src/types.rs
+msgid "Wheat"
+msgstr "Pszenica"
+
+#: crates/sim/src/types.rs
+msgid "Vegetables"
+msgstr "Warzywa"
+
+#: crates/sim/src/types.rs
+msgid "Figs"
+msgstr "Figi"
+
+#: crates/sim/src/types.rs
+msgid "Grapes"
+msgstr "Winogrona"
+
+#: crates/sim/src/types.rs
+msgid "Dates"
+msgstr "Daktyle"
+
+#: crates/sim/src/types.rs
 msgid "Sweet water"
 msgstr "Słodka woda"
 
@@ -4779,6 +5455,18 @@ msgstr "Łódź z wodą"
 #: crates/sim/src/defs.rs
 msgid "Basket boy"
 msgstr "Chłopiec z koszem"
+
+#: crates/sim/src/defs.rs
+msgid "Hero"
+msgstr "Bohater"
+
+#: crates/sim/src/defs.rs
+msgid "Beast"
+msgstr "Bestia"
+
+#: crates/sim/src/defs.rs
+msgid "Hunter"
+msgstr "Łowca"
 
 #: crates/sim/src/world.rs
 msgid "Jan"
@@ -5081,6 +5769,18 @@ msgid "So great a festival needs a festival square beside a road"
 msgstr "Tak wielkie święto wymaga placu świątecznego przy drodze"
 
 #: crates/sim/src/commands.rs
+msgid "A hero needs a hall of their own on a street where people live"
+msgstr "Bohater potrzebuje własnego domu przy ulicy, na której mieszkają ludzie"
+
+#: crates/sim/src/commands.rs
+msgid "The city does not yet have all that the hero asks for"
+msgstr "Miasto nie ma jeszcze wszystkiego, czego żąda ten bohater"
+
+#: crates/sim/src/commands.rs
+msgid "Only the right hero can do this, and they must be at home and well"
+msgstr "To zadanie dla jednego bohatera, a musi być w domu i zdrowy"
+
+#: crates/sim/src/commands.rs
 msgid "Avenues are made of roads"
 msgstr "Aleje powstają z dróg"
 
@@ -5253,6 +5953,10 @@ msgid "No fishing ground can be reached by boat."
 msgstr "Łodzią nie da się dopłynąć na żadne łowisko."
 
 #: crates/sim/src/explain.rs
+msgid "No wild animals live near enough. Herds keep away from houses."
+msgstr "W pobliżu nie ma dzikich zwierząt. Stada trzymają się z dala od domów."
+
+#: crates/sim/src/explain.rs
 msgid "No goods are marked for trade. See the Trade page."
 msgstr "Żaden towar nie jest przeznaczony do handlu. Zajrzyj na stronę handlu."
 
@@ -5339,6 +6043,10 @@ msgstr "żywność od przekupki z bazaru"
 #: crates/sim/src/explain.rs
 msgid "a second kind of food"
 msgstr "drugi rodzaj żywności"
+
+#: crates/sim/src/explain.rs
+msgid "more kinds of food, {have} of {want}"
+msgstr "więcej rodzajów żywności, {have} z {want}"
 
 #: crates/sim/src/explain.rs
 msgid "a shrine nearby, or a visiting priestess"
@@ -6180,6 +6888,106 @@ msgstr "Usuń znak"
 msgid "There is a save of that name. Press again to replace it."
 msgstr "Jest już zapis o tej nazwie. Naciśnij jeszcze raz, aby go zastąpić."
 
+#: crates/ui/src/heroes.rs
+msgid "There are no heroes and no beasts in this mission."
+msgstr "W tej misji nie ma bohaterów ani bestii."
+
+#: crates/ui/src/heroes.rs
+msgid "Every hero needs a separate hall. Build it on a street. You will find it among the culture buildings."
+msgstr "Każdy bohater potrzebuje osobnego domu. Zbuduj go przy ulicy. Znajdziesz go wśród budowli kultury."
+
+#: crates/ui/src/heroes.rs
+msgid "Quests"
+msgstr "Wyprawy"
+
+#: crates/ui/src/heroes.rs
+msgid "It sleeps in its lair, and wakes in {n} {n|month|months}. Only {hero} can kill it."
+msgstr "Śpi w legowisku. Obudzi się za {n} {n|miesiąc|miesiące|miesięcy}. Może go zabić tylko {hero}."
+
+#: crates/ui/src/heroes.rs
+msgid "It is awake, and pulls houses down! Only {hero} can kill it."
+msgstr "Nie śpi i burzy domy! Może go zabić tylko {hero}."
+
+#: crates/ui/src/heroes.rs
+msgid "Show"
+msgstr "Pokaż"
+
+#: crates/ui/src/heroes.rs
+msgid "Look at it on the map"
+msgstr "Zobacz go na mapie"
+
+#: crates/ui/src/heroes.rs
+msgid "On the way: {n} {n|day|days}"
+msgstr "W drodze: {n} {n|dzień|dni|dni}"
+
+#: crates/ui/src/heroes.rs
+msgid "In bed, with wounds"
+msgstr "Leży i leczy rany"
+
+#: crates/ui/src/heroes.rs
+msgid "On a quest: {n} {n|month|months}"
+msgstr "Na wyprawie: {n} {n|miesiąc|miesiące|miesięcy}"
+
+#: crates/ui/src/heroes.rs
+msgid "On the hunt"
+msgstr "Na łowach"
+
+#: crates/ui/src/heroes.rs
+msgid "At home"
+msgstr "W domu"
+
+#: crates/ui/src/heroes.rs
+msgid "{have} of {n} {n|load|loads}"
+msgstr "{have} z {n} {n|ładunku|ładunków|ładunków}"
+
+#: crates/ui/src/heroes.rs
+msgid "The hero will be at the gates in twelve days"
+msgstr "Bohater stanie u bram za dwanaście dni"
+
+#: crates/ui/src/heroes.rs
+msgid "Call"
+msgstr "Wezwij"
+
+#: crates/ui/src/heroes.rs
+msgid "Look at them on the map"
+msgstr "Zobacz na mapie"
+
+#: crates/ui/src/heroes.rs
+msgid "{n} {n|load|loads} of {good:low}"
+msgstr "{good}: {n} {n|ładunek|ładunki|ładunków}"
+
+#: crates/ui/src/heroes.rs
+msgid "{hero}: {n} {n|month|months} away"
+msgstr "{hero}: {n} {n|miesiąc|miesiące|miesięcy} w drodze"
+
+#: crates/ui/src/heroes.rs
+msgid "While the hero is away, nobody else can fight a beast"
+msgstr "Kiedy bohatera nie ma, nikt inny nie może walczyć z bestią"
+
+#: crates/ui/src/heroes.rs
+msgid "Send"
+msgstr "Wyślij"
+
+#: crates/ui/src/heroes.rs
+msgid "Strength"
+msgstr "Siła"
+
+#: crates/ui/src/heroes.rs
+msgid "Heroes…"
+msgstr "Bohaterowie…"
+
+#: crates/ui/src/heroes.rs
+msgid "Heroes, quests and beasts"
+msgstr "Bohaterowie, wyprawy i bestie"
+
+#: crates/ui/src/heroes.rs
+msgid "Only {hero} can kill it."
+msgstr "Może go zabić tylko {hero}."
+
+#: crates/ui/src/heroes.rs
+msgid "“{line}”"
+msgstr "„{line}”"
+
 #: crates/ui/src/menus.rs
 msgid "Tiny"
 msgstr "Maleńki"
@@ -6317,6 +7125,22 @@ msgid "They ask for help, and rivals who dislike you come with an army"
 msgstr "Proszą o pomoc, a niechętni rywale przychodzą z wojskiem"
 
 #: crates/ui/src/menus.rs
+msgid "None"
+msgstr "Brak"
+
+#: crates/ui/src/menus.rs
+msgid "You may still call heroes"
+msgstr "Bohaterów i tak można wzywać"
+
+#: crates/ui/src/menus.rs
+msgid "Some"
+msgstr "Są"
+
+#: crates/ui/src/menus.rs
+msgid "Every few years a beast comes, and only one hero can kill it"
+msgstr "Co kilka lat przychodzi bestia, a zabić ją może tylko jeden bohater"
+
+#: crates/ui/src/menus.rs
 msgid "Number {n}"
 msgstr "Numer {n}"
 
@@ -6335,6 +7159,10 @@ msgstr "Mapa"
 #: crates/ui/src/menus.rs
 msgid "The neighbours"
 msgstr "Sąsiedzi"
+
+#: crates/ui/src/menus.rs
+msgid "Beasts"
+msgstr "Bestie"
 
 #: crates/ui/src/menus.rs
 msgid "Surprise me"
@@ -6641,6 +7469,10 @@ msgid "Raiders are on their way."
 msgstr "Najeźdźcy są w drodze."
 
 #: crates/ui/src/side.rs
+msgid "A beast is about. Only the right hero can kill it."
+msgstr "W okolicy jest bestia. Zabić ją może tylko właściwy bohater."
+
+#: crates/ui/src/side.rs
 msgid "Strange ships shut the harbour. Pay them, fight them, or wait."
 msgstr "Obce okręty blokują port. Zapłać, walcz albo czekaj."
 
@@ -6837,10 +7669,6 @@ msgid "{who}, from the {house:low}"
 msgstr "{who} ({house:low})"
 
 #: crates/ui/src/info.rs
-msgid "“{line}”"
-msgstr "„{line}”"
-
-#: crates/ui/src/info.rs
 msgid "Carrying {n} {good:low}"
 msgstr "Niesie: {good:low}, {n}"
 
@@ -6903,6 +7731,10 @@ msgstr "Bogowie…"
 #: crates/ui/src/info.rs
 msgid "Devotion and feasts"
 msgstr "Cześć i święta"
+
+#: crates/ui/src/info.rs
+msgid "Call a hero to live here"
+msgstr "Wezwij bohatera, żeby tu zamieszkał"
 
 #: crates/ui/src/info.rs
 msgid "Festivals…"
@@ -7087,6 +7919,14 @@ msgstr "Wyprawy"
 #: crates/ui/src/advisors.rs
 msgid "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away."
 msgstr "Z własnym statkiem możesz zakładać kolonie i szukać nowych lądów: zajrzyj do Wypraw na stronie świata. Kolonia handluje i co roku śle srebro, ale zaniedbana odłączy się od miasta."
+
+#: crates/ui/src/advisors.rs
+msgid "Heroes"
+msgstr "Bohaterowie"
+
+#: crates/ui/src/advisors.rs
+msgid "In some cities a hero may be called: build a hall and fetch all that they ask for. A hero helps the city, fights raiders and goes on quests. A beast can be killed by one hero only, so do not send that one away."
+msgstr "W niektórych miastach można wezwać bohatera: zbuduj mu dom i zdobądź wszystko, czego żąda. Bohater pomaga miastu, walczy z najeźdźcami i rusza na wyprawy. Każdą bestię może zabić tylko jeden bohater, więc akurat jego nie wysyłaj."
 
 #: crates/ui/src/advisors.rs
 msgid "War abroad"
@@ -7461,6 +8301,10 @@ msgid "up to {n}"
 msgstr "do {n}"
 
 #: crates/ui/src/realm.rs
+msgid "Wares"
+msgstr "Towary"
+
+#: crates/ui/src/realm.rs
 msgid "No route is open. Nobody buys or sells here."
 msgstr "Żaden szlak nie jest otwarty. Nikt tu nie kupuje ani nie sprzedaje."
 
@@ -7659,10 +8503,6 @@ msgstr "Już nam służą."
 #: crates/ui/src/realm.rs
 msgid "No company is ready to march. Raise one at the barracks."
 msgstr "Żadna kompania nie jest gotowa do marszu. Zwołaj ją w koszarach."
-
-#: crates/ui/src/realm.rs
-msgid "Send"
-msgstr "Wyślij"
 
 #: crates/ui/src/realm.rs
 msgid "Click to pick this company"
@@ -8415,3 +9255,27 @@ msgstr "Połowa z nich padła, reszta uciekła. Atak odparty!"
 #: crates/ui/src/news.rs
 msgid "Nobody stopped the raiders. They took {money} {money|shekel|shekels} and {people} {people|person|people}."
 msgstr "Nikt nie zatrzymał najeźdźców. Zabrali {money} {money|szekel|szekle|szekli} i {people} {people|człowieka|ludzi|ludzi}."
+
+#: crates/ui/src/news.rs
+msgid "{beast} has pulled down the {what:low}!"
+msgstr "{beast} niszczy miasto! W gruzach: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "{beast} is dead! They sing of {hero} in every street."
+msgstr "{beast} nie żyje! Na każdej ulicy śpiewają: {hero}!"
+
+#: crates/ui/src/news.rs
+msgid "{hero} has come to live in the city."
+msgstr "W mieście mieszka teraz {hero}."
+
+#: crates/ui/src/news.rs
+msgid "{hero} is wounded, and has to rest for a month."
+msgstr "{hero}: ciężkie rany, miesiąc odpoczynku."
+
+#: crates/ui/src/news.rs
+msgid "{hero} has no hall here any more, and has left."
+msgstr "{hero} nie ma tu już domu i opuszcza miasto."
+
+#: crates/ui/src/news.rs
+msgid "{name}: a quest for a hero, from {from}. See the page of heroes."
+msgstr "{name}: wyprawa dla bohatera. Prosi: {from}. Zajrzyj na stronę bohaterów."

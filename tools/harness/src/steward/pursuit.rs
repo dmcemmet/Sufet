@@ -53,7 +53,8 @@ impl Steward {
                 match metric.as_str() {
                     "ships" => self.fit_out(s),
                     "voyages" => {
-                        let built = self.fit_out(s);
+                        // Ships put to sea with a hold full of barley.
+                        let built = (people > 300 && self.add(s, "barley_farm", 3, 14)) || self.fit_out(s);
                         self.voyages(s);
                         built
                     }

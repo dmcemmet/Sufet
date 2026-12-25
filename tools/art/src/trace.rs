@@ -49,6 +49,24 @@ pub fn noise(p: V) -> f32 {
     }
     out
 }
+/// How near a point is to the middle of its cell, where cells lie as close as
+/// scales, from 1 in the middle to 0 on the seam. The second value is the cell's own.
+fn cells(p: V) -> (f32, f32) {
+    let i = p.map(|c| c.floor() as i32);
+    let (mut first, mut second, mut own) = (9.0f32, 9.0f32, 0.0);
+    for k in 0..27 {
+        let c = [i[0] + k % 3 - 1, i[1] + k / 3 % 3 - 1, i[2] + k / 9 - 1];
+        let at = |s: i32| 0.5 + (hash(c[0] + s, c[1] - s, c[2] + 7 * s) - 0.5) * 0.7;
+        let to = sub([c[0] as f32 + at(11), c[1] as f32 + at(23), c[2] as f32 + at(37)], p);
+        let d = dot(to, to).sqrt();
+        if d < first {
+            (second, first, own) = (first, d, hash(c[2], c[0], c[1]));
+        } else {
+            second = second.min(d);
+        }
+    }
+    (((second - first) * 2.2).min(1.0), own)
+}
 pub fn fbm(p: V) -> f32 {
     noise(p) * 0.55 + noise(mul(p, 2.13)) * 0.28 + noise(mul(p, 4.41)) * 0.17
 }
@@ -76,6 +94,8 @@ pub enum Mat {
     Metal(V),
     Skin(V),
     Hair(V),
+    /// The hide of a serpent: overlapping scales, and a pale belly.
+    Scales(V),
     /// Worn linen or wool, with a border of another colour below a height.
     Garb(V, V, f32),
     Glow(V),
@@ -579,6 +599,10 @@ impl Scene {
                 let r = sub(SUN, mul(n, 2.0 * dot(SUN, n)));
                 c = add(c, mul([1.0, 0.9, 0.75], dot(r, d).max(0.0).powi(9) * 0.07 * (light[0]).min(1.0)));
             }
+            Mat::Scales(_) if ndl > 0.0 => {
+                let r = sub(SUN, mul(n, 2.0 * dot(SUN, n)));
+                c = add(c, mul([1.0, 0.95, 0.8], dot(r, d).max(0.0).powi(12) * 0.16 * light[0].min(1.0)));
+            }
             // Loose fibres catch the sky along the outline.
             Mat::Garb(..) => c = add(c, mul(mix(albedo, [0.8, 0.9, 1.0], 0.3), edge.powi(3) * 0.22 * sky / 0.58)),
             _ => {}
@@ -715,6 +739,13 @@ fn texture(m: Mat, p: V, n: V, seed: f32) -> (V, f32, bool) {
             (mul(flush, 0.66 + grain * 0.36 + fine * 0.26), 0.3, false)
         }
         Mat::Hair(c) => (mul(c, 0.5 + noise([q[0] * 130.0, q[1] * 130.0, q[2] * 46.0]) * 1.4), 1.2, false),
+        Mat::Scales(c) => {
+            let (middle, own) = cells(mul(q, 52.0));
+            let band = ((broad - 0.42) * 3.0).clamp(0.0, 1.0);
+            let c = mix(c, mul(c, 0.4), band * 0.8);
+            let belly = (-n[2] * 1.6 - 0.2).clamp(0.0, 0.75);
+            (mul(mix(c, rgb(0xCDBE8E), belly), (0.3 + 0.75 * middle.sqrt()) * (0.8 + own * 0.5)), 0.5, false)
+        }
         Mat::Garb(c, trim, hem) => {
             // Thread runs down, colour fades in patches, and dust climbs from the street.
             let thread = noise([q[0] * 70.0, q[1] * 70.0, q[2] * 9.0]);

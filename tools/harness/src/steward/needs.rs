@@ -76,9 +76,13 @@ impl Steward {
             return false;
         }
         let eaten = people * s.defs.rules.food_use + 300;
-        let made = self.count(s, "fishing_quay") * 900
-            + self.count(s, "barley_farm") * 1000
-            + self.count(s, "goat_fold") * 700;
+        // Never all that a place can give: hands are short, boats are far out, and
+        // a great harvest is a year away.
+        let gives = |b: &Building| match &s.defs.b(b.def).kind {
+            Kind::Producer { output: (g, n), .. } if g.is_food() => (n * 3 / 4).min(900),
+            _ => 0,
+        };
+        let made: i32 = s.world.buildings.iter().map(|(_, b)| gives(b)).sum();
         let hungry = l.lacking.iter().filter(|n| n.0 == Need::Food).count() as i32;
         if made == 0 || self.count(s, "granary") == 0 {
             return if made == 0 { self.farm(s) } else { self.build(s, "granary", self.middle(), 0) };
@@ -86,10 +90,11 @@ impl Steward {
         if self.count(s, "bazaar") == 0 {
             return self.build(s, "bazaar", self.middle(), 0);
         }
-        if made * 100 < eaten * 125 && self.waited(s, "farm", 12) {
+        let stored: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| s.world.stored(&s.defs, *g)).sum();
+        // Full granaries feed nobody twice.
+        if made * 100 < eaten * 125 && stored < people * 4 && self.waited(s, "farm", 12) {
             return self.farm(s);
         }
-        let stored: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| s.world.stored(&s.defs, *g)).sum();
         if self.count(s, "granary") * 300 < people
             && stored > self.count(s, "granary") * 2100
             && self.waited(s, "granary", 60)
@@ -104,12 +109,27 @@ impl Steward {
         false
     }
 
+    /// For a varied table: a kind of food that nobody grows here yet.
+    fn another_food(&mut self, s: &mut Session) -> bool {
+        self.last.insert("farm".into(), s.world.day());
+        let kinds = Self::fields(s);
+        kinds.into_iter().any(|(k, _)| self.count(s, &k) == 0 && self.build(s, &k, self.middle(), 14))
+    }
     /// Whichever source of food there is least of.
     pub(super) fn farm(&mut self, s: &mut Session) -> bool {
         self.last.insert("farm".into(), s.world.day());
-        let mut kinds = ["fishing_quay", "barley_farm", "goat_fold"];
-        kinds.sort_by_key(|k| (self.count(s, k) - (*k == "fishing_quay") as i32, *k == "barley_farm"));
-        kinds.into_iter().any(|k| self.build(s, k, self.middle(), 14))
+        let mut kinds = Self::fields(s);
+        // One of each, and two of the quays; what is harvested once a year last.
+        kinds.sort_by_key(|(k, slow)| (self.count(s, k) - (k == "fishing_quay") as i32, *slow));
+        kinds.into_iter().any(|(k, _)| self.build(s, &k, self.middle(), 14))
+    }
+    /// All that can give food here, and whether it does so only once a year.
+    fn fields(s: &Session) -> Vec<(String, bool)> {
+        let grows = |d: &&BuildingDef| {
+            matches!(&d.kind, Kind::Producer { output: (g, _), .. } if g.is_food()) && s.world.may_build(&d.id)
+        };
+        let field = |d: &BuildingDef| (d.id.clone(), matches!(d.kind, Kind::Producer { harvest: Some(_), .. }));
+        s.defs.buildings.iter().filter(grows).map(field).collect()
     }
 
     pub(super) fn grow(&mut self, s: &mut Session, l: &Look) -> bool {
@@ -178,7 +198,7 @@ impl Steward {
             let at = Self::crowd(&places, 6).unwrap();
             let done = match need {
                 Need::SweetWater => self.sweet(s, at),
-                Need::MoreFood => self.waited(s, "farm", 60) && self.farm(s),
+                Need::MoreFood { .. } => self.waited(s, "farm", 60) && self.another_food(s),
                 Need::Visit(Service::Faith) => {
                     let w = &s.world;
                     let Some(def) = &Self::known(s, "shrine") else { continue };

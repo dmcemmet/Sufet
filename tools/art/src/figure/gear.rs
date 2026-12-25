@@ -208,6 +208,105 @@ pub(super) fn burden(s: &mut Scene, kind: &str, a: f32, bob: f32, hz: f32) -> (O
                 s.cap([-0.1, y, 0.53], [-0.1, y, 0.61], 0.007, Flat(WHITE));
             }
         }
+        "hunter" => {
+            // A bow in the left hand and a quiver behind.
+            for i in 0..8 {
+                let f = |i: usize| {
+                    let t = i as f32 / 8.0 * 2.0 - 1.0;
+                    [0.17 - 0.09 * t * t, -0.07, 0.38 + t * 0.21]
+                };
+                s.cap(f(i), f(i + 1), 0.011, Wood(DARKWOOD, 2));
+            }
+            s.cap([0.08, -0.07, 0.18], [0.08, -0.07, 0.58], 0.003, Flat(WHITE));
+            left = Some([0.16, -0.07, 0.38]);
+            s.cap([-0.09, 0.05, 0.3], [-0.1, -0.03, 0.53], 0.03, Clay(rgb(0x6E5236)));
+            for y in [-0.05, -0.03, -0.01] {
+                s.cap([-0.1, y, 0.53], [-0.1, y, 0.61], 0.007, Flat(WHITE));
+            }
+        }
+        // The string drawn back to the ear, and an arrow on it.
+        "hunter_draws" => {
+            let pull = 0.07 + 0.07 * (a * 0.16).min(1.0);
+            let bow = |i: usize| {
+                let t = i as f32 / 8.0 * 2.0 - 1.0;
+                [0.24 - 0.12 * t * t, -0.02, 0.475 + t * 0.21]
+            };
+            for i in 0..8 {
+                s.cap(bow(i), bow(i + 1), 0.011, Wood(DARKWOOD, 2));
+            }
+            let hand = [0.16 - pull, 0.0, 0.475];
+            s.cap(bow(0), hand, 0.003, Flat(WHITE));
+            s.cap(bow(8), hand, 0.003, Flat(WHITE));
+            s.cap(hand, [0.29, -0.02, 0.475], 0.006, Wood(CEDAR, 2));
+            left = Some([0.225, -0.02, 0.475]);
+            right = Some(hand);
+            s.cap([-0.09, 0.05, 0.3], [-0.1, -0.03, 0.53], 0.03, Clay(rgb(0x6E5236)));
+        }
+        "hunter_laden" => {
+            crate::game::carcass(s, 0.5 + bob);
+            left = Some([0.08, -0.07, 0.39 + bob]);
+            right = Some([0.08, 0.07, 0.39 + bob]);
+        }
+        // The bow that the craftsman of the gods made, of horn and gold.
+        "aqhat" => {
+            for i in 0..10 {
+                let f = |i: usize| {
+                    let t = i as f32 / 10.0 * 2.0 - 1.0;
+                    let tip = (t.abs() - 0.75).max(0.0) * 0.32;
+                    [0.18 - 0.1 * t * t + tip, -0.075, 0.38 + t * 0.26]
+                };
+                let m = if i % 3 == 0 { Metal(GOLD) } else { Clay(rgb(0xE4D6B4)) };
+                s.cap(f(i), f(i + 1), 0.0125, m);
+            }
+            s.cap([0.11, -0.075, 0.13], [0.11, -0.075, 0.63], 0.003, Flat(WHITE));
+            left = Some([0.17, -0.075, 0.38]);
+            s.cap([-0.095, 0.06, 0.29], [-0.105, -0.03, 0.53], 0.032, Clay(rgb(0x8A2E22)));
+            s.cap([-0.1, -0.01, 0.47], [-0.103, -0.02, 0.5], 0.035, Metal(GOLD));
+            for y in [-0.055, -0.035, -0.012] {
+                s.cap([-0.105, y, 0.53], [-0.105, y, 0.61], 0.008, Flat(WHITE));
+            }
+        }
+        // A dagger held low, and a jar for the dew at her hip.
+        "pughat" => {
+            right = Some([0.11, 0.09, 0.33]);
+            s.cap([0.09, 0.09, 0.33], [0.125, 0.09, 0.335], 0.011, Metal(GOLD));
+            s.cap([0.13, 0.09, 0.335], [0.23, 0.09, 0.355], 0.012, Metal(rgb(0xDDE2E4)));
+            s.cap([0.127, 0.07, 0.335], [0.127, 0.11, 0.335], 0.008, Metal(GOLD));
+            amphora(s, 0.0, -0.145, 0.28, 0.42, BLUE);
+            left = Some([0.02, -0.12, 0.37]);
+        }
+        // A torch in one hand and a short sword in the other.
+        "iolaos" => {
+            left = Some([0.13, -0.1, 0.42]);
+            s.cap([0.11, -0.1, 0.33], [0.16, -0.1, 0.55], 0.012, Wood(CEDAR, 2));
+            s.cone(0.165, -0.1, 0.54, 0.59, 0.018, 0.034, Metal(rgb(0xB87A34)));
+            let lick = 0.012 * f32::sin(a * 2.0);
+            s.ell([0.165, -0.1, 0.62], [0.03, 0.03, 0.045], Flat(rgb(0xF08A24)));
+            s.cone(0.165 - lick, -0.1, 0.62, 0.73, 0.024, 0.002, Flat(rgb(0xF7C848)));
+            right = Some([0.11, 0.1, 0.34]);
+            s.cap([0.1, 0.1, 0.33], [0.125, 0.1, 0.35], 0.011, Wood(DARKWOOD, 2));
+            s.cap([0.13, 0.1, 0.355], [0.25, 0.1, 0.47], 0.0135, Metal(rgb(0xD0A050)));
+        }
+        "kadmos" => {
+            s.cap([0.1, 0.1, 0.03], [0.12, 0.1, 0.86], 0.0115, Wood(CEDAR, 2));
+            s.cone(0.12, 0.1, 0.86, 1.0, 0.028, 0.002, Metal(GOLD));
+            right = Some([0.105, 0.1, 0.42]);
+            // The tablet with his letters, under the other arm.
+            s.bx([-0.02, -0.146, 0.3], [0.1, -0.122, 0.44], Wood(CEDAR, 0));
+            s.bx([-0.01, -0.151, 0.31], [0.09, -0.143, 0.43], Clay(rgb(0xF0E2BD)));
+            left = Some([0.07, -0.13, 0.3]);
+        }
+        // Bare hands, with claws.
+        "devourer" => {
+            let reach = 0.03 * f32::sin(a);
+            left = Some([0.15 + reach, -0.13, 0.36]);
+            right = Some([0.15 - reach, 0.13, 0.36]);
+            for (x, y) in [(0.15 + reach, -0.13), (0.15 - reach, 0.13)] {
+                for d in [-0.012, 0.0, 0.012] {
+                    s.cone(x + 0.022, y + d, 0.315, 0.35, 0.001, 0.006, Clay(rgb(0x2A1C14)));
+                }
+            }
+        }
         // One hand each on the loom of a steering oar at his side.
         "helmsman" => {
             left = Some([0.12, -0.1, 0.37]);
@@ -267,6 +366,9 @@ pub(super) fn headgear(s: &mut Scene, kind: &str, hz: f32) {
         (t.cos(), t.sin())
     };
     match kind {
+        "devourer" => crate::beasts::horns(s, hz),
+        // The headband of a hunter, with a feather.
+        "aqhat" => s.cap([-0.035, 0.035, hz + 0.03], [-0.07, 0.055, hz + 0.13], 0.011, Clay(WHITE)),
         // A cloth striped in blue, falling to the shoulders.
         "egyptian" => {
             s.ell([-0.012, 0.0, hz + 0.018], [0.053, 0.052, 0.048], Cloth(BLUE, WHITE, 0.03));

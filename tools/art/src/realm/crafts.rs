@@ -384,13 +384,52 @@ pub(super) fn shipyard(s: &mut Scene) {
     s.cyl(0.4, 1.3, 0.33, 0.345, 0.14, Clay(rgb(0x1E1814)));
 }
 
-/// Bare veins of ore in the rock: what a mine must stand on.
+pub const ORES: usize = 10;
+
+/// Bare veins of ore in the rock: what a mine must stand on. Five shapes, each
+/// in two sizes and tones.
 pub fn ore(s: &mut Scene, kind: &str, i: usize) {
     s.seed = i as f32;
     let (c, base) = vein(kind);
-    crag(s, i, base, c);
-    for j in 0..7 {
-        let (x, y) = (0.2 + 0.11 * j as f32, 0.84 + 0.1 * r(j + i, 3));
-        s.ell([x, y, 0.03], [0.05, 0.045, 0.045], if kind == "silverore" { Metal(c) } else { Rock(c) });
+    let salt = i * 17 + kind.len() * 31;
+    let base = mix(base, STONES[(i + kind.len()) % 5], 0.3);
+    let v = |k: usize| r(salt, k);
+    let lump = if kind == "silverore" { Metal(c) } else { Rock(c) };
+    let boulder = |s: &mut Scene, at: (f32, f32), wide: f32, tall: f32, top: f32, k: usize, shade: V| {
+        stone(s, Stone { at, wide, tall, top, salt: salt + k }, shade);
+    };
+    match i % 5 {
+        // A crag with coloured faces.
+        0 => crag(s, i + kind.len() * 3, base, c),
+        // Beds of rock with the ore lying between them.
+        1 => seams(s, (0.48, 0.46), 0.5, 0.5 + 0.25 * v(1), 6, salt, (base, c)),
+        // A rock split open, and the ore inside it.
+        2 => {
+            boulder(s, (0.3, 0.5), 0.33, 0.55 + 0.2 * v(1), 0.55, 1, base);
+            boulder(s, (0.52, 0.5), 0.2, 0.4, 0.5, 2, c);
+            boulder(s, (0.74, 0.42), 0.29, 0.42 + 0.2 * v(2), 0.55, 3, base);
+            boulder(s, (0.54, 0.8), 0.13, 0.16, 0.5, 4, mix(base, c, 0.5));
+        }
+        // Low knobs of ore that the weather has laid bare.
+        3 => {
+            for j in 0..6 {
+                let at = (0.2 + 0.3 * (j % 3) as f32 + 0.08 * v(j), 0.27 + 0.4 * (j / 3) as f32 + 0.1 * v(j + 9));
+                let k = 0.13 + 0.1 * v(j + 20);
+                boulder(s, at, k, k * 1.3, 0.55, j, if j % 2 == 0 { c } else { base });
+            }
+            growth(s, 0.52, 0.52, 0.0, i > 4, salt);
+        }
+        // A fang of rock with ore about its foot.
+        _ => {
+            boulder(s, (0.44, 0.42), 0.36, 0.85 + 0.25 * v(1), 0.26, 1, base);
+            boulder(s, (0.72, 0.5), 0.2, 0.36, 0.45, 2, c);
+            boulder(s, (0.38, 0.76), 0.18, 0.28, 0.5, 3, c);
+            boulder(s, (0.7, 0.76), 0.13, 0.17, 0.5, 4, base);
+        }
+    }
+    for j in 0..5 + i % 4 {
+        let (x, y) = (0.14 + 0.72 * r(salt + j, 5), 0.82 + 0.13 * r(salt + j, 3));
+        let k = 0.03 + 0.03 * r(salt + j, 7);
+        s.ell([x, y, k * 0.6], [k, k * 0.9, k * 0.9], lump);
     }
 }

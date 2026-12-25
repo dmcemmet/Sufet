@@ -7,6 +7,7 @@ pub mod campaign;
 mod codex;
 mod frame;
 mod game;
+mod heroes;
 mod info;
 mod input;
 pub mod keys;

@@ -345,6 +345,19 @@
         "The wood goes down to the ships, and I sleep under a leaking roof.",
         "The axe is sharp, and so is my temper.",
     ]),
+    (who: [hunter], on: glad, lines: [
+        "The gazelle always sees you first. Walk slowly, and only when it eats.",
+        "We never take the whole herd. Then there is something to hunt next year too.",
+    ]),
+    (who: [hunter], on: fair, lines: [
+        "One shot. After that they are all in the next valley.",
+        "Deer live in the woods, boar by the water, gazelle on open ground.",
+        "Do not build where the herds graze. They will not stay near houses.",
+    ]),
+    (who: [hunter], on: sour, lines: [
+        "I bring home meat, and there is none in my own pot.",
+        "Even the boar eats better than I do.",
+    ]),
     (who: [settler], on: any, lines: [
         "They say there is room here for honest hands.",
         "Everything we own is on this back, and some of it is asleep.",

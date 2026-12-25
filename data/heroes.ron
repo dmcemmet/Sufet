@@ -1,0 +1,72 @@
+// Heroes and beasts. Saves know them by their place in the list, so new ones go
+// at the end. What the sources say is in docs/CAMPAIGN.md.
+(
+    heroes: [
+        (id: "aqhat", name: "Aqhat", title: "son of Danel", slays: "lion", bow: true,
+         text: "Son of the judge Danel, and the best hunter in the hills. A god made his bow. He is young and always says what he thinks, even to a goddess.",
+         wants: [
+            (text: "People", metric: "people", want: 300),
+            (text: "A wrestling ground to train on", metric: "count.wrestling_ground", want: 1),
+            (text: "Cedar for arrows, in store", metric: "stored.cedar", want: 200),
+         ],
+         gift: Aim(30), gift_text: "Archers and towers hit a third harder.",
+         lines: [
+            "A god made this bow. If I miss, I cannot blame the bow.",
+            "A goddess offered me silver, gold and endless life for this bow. I refused. My father is still angry about it.",
+            "In the hills it is so quiet that you can hear a lion breathe. How do you live with all this noise?",
+            "My father judges at the city gate, and I bring him his dinner. That is how we both serve the city.",
+         ]),
+        (id: "pughat", name: "Pughat", title: "daughter of Danel", slays: "devourer", woman: true,
+         text: "Sister of Aqhat. She works in the fields, carries water and can read the stars. Under her dress she hides a dagger.",
+         wants: [
+            (text: "People", metric: "people", want: 400),
+            (text: "A temple of Astarte", metric: "count.temple_astarte", want: 1),
+            (text: "Cloth for a fine dress, in store", metric: "stored.cloth", want: 200),
+         ],
+         gift: Harvest(25), gift_text: "Fields and orchards give a quarter more, because she knows when to sow.",
+         lines: [
+            "I get up while the stars are still out. By the dew I can tell what the harvest will be.",
+            "People ask what I hide under my shawl. It is better not to know.",
+            "My father mourned my brother for seven years. I went to find the man who killed him.",
+            "The water here is good. I have carried water since I was a child, so I can tell.",
+         ]),
+        (id: "iolaos", name: "Iolaos", title: "companion of Melqart", slays: "litan",
+         text: "Friend of Melqart. He drives the god's chariot and carries his torch. When Melqart cuts off a monster's head, Iolaos burns the neck so that no new one grows. The songs seldom mention him.",
+         wants: [
+            (text: "People", metric: "people", want: 500),
+            (text: "A temple of Melqart", metric: "count.temple", want: 1),
+            (text: "Oil for torches, in store", metric: "stored.oil", want: 300),
+         ],
+         gift: Health(50), gift_text: "Fever spreads half as fast.",
+         lines: [
+            "Melqart cuts off the heads, and I burn the necks. Then they sing about Melqart.",
+            "My horses are standing at the gate. Please do not touch them. They bite.",
+            "A torch, a jar of oil and a steady hand. A hero with nothing but a club does not live long.",
+            "Melqart died once, in Libya. I held a roasted quail under his nose, and he woke up hungry.",
+         ]),
+        (id: "kadmos", name: "Kadmos", title: "son of Agenor", slays: "serpent",
+         text: "He left Tyre to look for his lost sister, and founded cities on the way. He once killed a serpent and had to serve a god for eight years as a punishment. He teaches people to write.",
+         wants: [
+            (text: "People", metric: "people", want: 600),
+            (text: "A school of letters", metric: "count.scribal_school", want: 1),
+            (text: "Weapons for his guard, in store", metric: "stored.weapons", want: 300),
+         ],
+         gift: Rule(15), gift_text: "Taxes bring in 15% more, because everything is written down.",
+         lines: [
+            "This letter means an ox, and this one a house. There are only twenty-two of them. Anybody can learn.",
+            "I looked for my sister in every harbour. I founded cities, but I never found her.",
+            "Once I sowed the teeth of a serpent, and armed men grew from the ground. Barley is safer.",
+            "My wife says that I hiss in my sleep. We are both a little worried.",
+         ]),
+    ],
+    beasts: [
+        (id: "lion", name: "The lion of the hills", health: 260,
+         text: "The biggest lion that anybody has seen. Common arrows get stuck in its thick mane."),
+        (id: "devourer", name: "The Devourer", health: 300,
+         text: "It has the horns of a bull and the face of a man. It was born in the desert, and it is always hungry."),
+        (id: "litan", name: "Litan of the seven heads", health: 340, shore: true, crawls: true,
+         text: "A sea serpent with seven heads. The songs say that Baal killed it long ago, but perhaps it left young."),
+        (id: "serpent", name: "The serpent of the spring", health: 300, crawls: true,
+         text: "A serpent with a golden crest and three rows of teeth. It guards the spring and lets nobody near the water."),
+    ],
+)

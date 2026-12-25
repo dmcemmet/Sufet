@@ -5,6 +5,8 @@ mod nature;
 pub use nature::*;
 mod homes;
 pub use homes::*;
+mod crops;
+use crops::*;
 mod land;
 use land::*;
 mod street;
@@ -174,6 +176,12 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         "fishing_quay" => fishing_quay(s),
         "barley_farm" => barley_farm(s, stage),
         "olive_grove" => olive_grove(s),
+        "wheat_field" => wheat_field(s, stage),
+        "vegetable_garden" => vegetable_garden(s),
+        "fig_orchard" => fig_orchard(s, stage > 0),
+        "vineyard" => vineyard(s, stage > 0),
+        "date_grove" => date_grove(s, stage > 0),
+        "hunters_lodge" => hunters_lodge(s),
         "goat_fold" => goat_fold(s),
         "clay_pit" => clay_pit(s),
         "potter" => potter(s),
