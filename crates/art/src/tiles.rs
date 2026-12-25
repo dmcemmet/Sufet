@@ -249,3 +249,72 @@ pub fn smoke(frame: usize) -> Picture {
         [v, v * 0.97, v * 0.93, (1.0 - smooth(0.35, 1.0, d)) * 0.55 * (1.0 - t * 0.85)]
     })
 }
+/// The soft shadow of a small cloud. The game draws it four times as large.
+pub fn cloud() -> Picture {
+    let (w, h) = (256usize, 128usize);
+    Picture::new(w, h, -(w as i32) / 2, -(h as i32) / 2, |px, py| {
+        let (x, y) = ((px as f32 + 0.5) / 128.0 - 1.0, (py as f32 + 0.5) / 64.0 - 1.0);
+        let n = fbm([x * 2.2 + 9.0, y * 2.2, 3.0]);
+        let d = x.hypot(y) + (n - 0.5) * 0.7;
+        [1.0, 1.0, 1.0, (1.0 - smooth(0.1, 0.92, d)) * (1.0 - smooth(0.75, 0.98, x.hypot(y)))]
+    })
+}
+/// A limb: from where to where, half its width at both ends, and its colour.
+type Limb = ([f32; 2], [f32; 2], f32, f32, V);
+/// A gull or a stork seen from above and the side, wings up, level, down and
+/// level again.
+pub fn bird(stork: bool, dir: usize, frame: usize) -> Picture {
+    let (w, h) = (72usize, 60usize);
+    let turn = dir as f32 * std::f32::consts::FRAC_PI_4;
+    let (f, r) = ([turn.cos(), turn.sin()], [-turn.sin(), turn.cos()]);
+    let lift = [0.55, 0.12, -0.32, 0.12][frame];
+    let k = if stork { 26.0 } else { 19.0 };
+    // Forward, to the right and up, as the city is seen.
+    let at = |a: f32, b: f32, up: f32| {
+        let (x, y) = (f[0] * a + r[0] * b, f[1] * a + r[1] * b);
+        [(x - y) * k * 0.72, (x + y) * k * 0.36 - up * k * 0.8]
+    };
+    let (white, grey, black, red) = (hex(0xF8F6F0), hex(0xC2C8CE), hex(0x2A2A30), hex(0xC8482A));
+    // From, to, half widths at both ends, and colour.
+    let mut parts: Vec<Limb> = vec![];
+    let mut add = |a: [f32; 3], b: [f32; 3], p: f32, q: f32, c: V| {
+        parts.push((at(a[0], a[1], a[2]), at(b[0], b[1], b[2]), p, q, c));
+    };
+    let long = if stork { 1.0 } else { 0.0 };
+    if stork {
+        add([-0.3, 0.05, 0.0], [-0.95, 0.05, -0.05], 0.9, 0.7, red);
+        add([0.7, 0.0, 0.05], [1.05, 0.0, 0.0], 0.9, 0.5, red);
+    }
+    add([-0.42, 0.0, 0.0], [-0.65 + long * 0.1, 0.0, 0.0], 2.4, 1.8, if stork { white } else { grey });
+    add([-0.4, 0.0, 0.0], [0.3, 0.0, 0.0], 2.6, 2.6, white);
+    add([0.3, 0.0, 0.0], [0.5 + long * 0.22, 0.0, 0.05], 2.0, 1.4, white);
+    for side in [-1.0, 1.0] {
+        let (mid, tip) = ([0.16, side * 0.55, lift * 0.7], [-0.12, side * 1.15, lift * 1.15]);
+        add([0.05, 0.0, 0.05], mid, 2.6, 2.4, if stork { white } else { grey });
+        add(mid, tip, 2.4, 0.9, if stork { black } else { grey });
+        if stork {
+            add([-0.2, side * 0.12, 0.0], [-0.12, side * 0.6, lift * 0.7], 1.6, 1.6, black);
+        }
+        add([-0.03, side * 0.98, lift], tip, 1.4, 0.8, black);
+    }
+    Picture::new(w, h, -(w as i32) / 2, -(h as i32) / 2, |px, py| {
+        let p = [px as f32 + 0.5 - w as f32 / 2.0, py as f32 + 0.5 - h as f32 / 2.0];
+        let mut out = [0.0; 4];
+        for (a, b, wa, wb, c) in &parts {
+            let (pa, ba) = ([p[0] - a[0], p[1] - a[1]], [b[0] - a[0], b[1] - a[1]]);
+            let t = ((pa[0] * ba[0] + pa[1] * ba[1]) / (ba[0] * ba[0] + ba[1] * ba[1]).max(1e-4)).clamp(0.0, 1.0);
+            let d = (pa[0] - ba[0] * t).hypot(pa[1] - ba[1] * t) - (wa + (wb - wa) * t);
+            let cover = smooth(0.7, -0.7, d);
+            // The lower edge lies in its own shade.
+            let shade = 1.0 - 0.22 * smooth(-0.5, 2.0, pa[1] - ba[1] * t);
+            let all = cover + out[3] * (1.0 - cover);
+            if all > 0.0 {
+                for i in 0..3 {
+                    out[i] = (c[i] * shade * cover + out[i] * out[3] * (1.0 - cover)) / all;
+                }
+            }
+            out[3] = all;
+        }
+        out
+    })
+}

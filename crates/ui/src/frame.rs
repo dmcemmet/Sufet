@@ -14,6 +14,7 @@ impl Game {
             between: if self.paused() { 0.0 } else { self.acc.min(1.0) },
             marks,
             weather: self.weather,
+            light: self.profile.settings.light,
             safe: self.profile.settings.safe_colours,
         }
     }

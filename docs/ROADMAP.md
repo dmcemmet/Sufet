@@ -186,7 +186,7 @@ without help.
 
 | ID | Task | Size | After |
 |---|---|---|---|
-| 8.1 | Packages, signing, install tests on clean machines | M | M7 |
+| 8.1 | Packages (done, by `.github/workflows/release.yml`), signing, install tests on clean machines | M | M7 |
 | 8.2 | Final title, trademark search, licences, credits | M | M7 |
 | 8.3 | Store page, trailer, manual | L | M7 |
 

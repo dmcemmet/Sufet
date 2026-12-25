@@ -64,7 +64,14 @@ Contents:
 `harness` never depends on `gpu`, `audio` or a window library, so it builds and
 runs anywhere.
 
-In `ui`: `game.rs` holds the state and carries out actions, `input.rs` turns
+In `sim`, `world.rs` holds the state, `world/events.rs` what can happen,
+`world/caches.rs` what is worked out again after a change; `walkers.rs` moves
+people, `walkers/errands.rs` sends them out and `walkers/arrivals.rs` says what
+they do there. In `scene`, `city.rs` puts the picture in order, `city/land.rs`
+and `city/folk.rs` draw its parts, and `air.rs` what moves above it.
+
+In `ui`: `game.rs` holds the state, `game/acts.rs` carries out actions, `keys.rs`
+lists the keys, `codex.rs` shows the codex, `input.rs` turns
 mouse and keys into actions, `frame.rs` puts a frame together, `side.rs`,
 `info.rs`, `advisors.rs`, `realm.rs` and `menus.rs` draw the panels, `pen.rs` has the
 controls, `save.rs` the files and `campaign.rs` how places fall on the chart.
@@ -169,11 +176,14 @@ with a tint, or a plain colour. Both renderers draw exactly this list.
 | Exactness | A test allows small rounding differences | The same on every platform by construction |
 
 - **No scaling.** The art is rendered three times, for tiles 32, 64 and 128 wide,
-  and copied pixel to pixel.
+  and copied pixel to pixel. Only the soft shadows of clouds are stretched.
 - **Shores and fields** use the dual grid: each drawn tile looks at the four
   corners around it, so 16 masks for each pair of grounds give rounded edges.
 - **Order:** ground, roads, shadows; then buildings and walkers by depth; then
   effects, signs and the interface.
+- **Air:** rain, clouds, birds and evening light come last (`air.rs`). They follow
+  from the date, the wind and the clock of the window, and never reach `sim`.
+  Pictures from the harness leave them out unless asked with `"weather":true`.
 - Walkers are drawn between their last tile and the next. Pictures taken by the
   harness fall exactly on a tick.
 
@@ -308,7 +318,12 @@ CI (`.github/workflows/ci.yml`) checks format, lints and all tests on each push.
 Linux needs `libasound2-dev`, `libdbus-1-dev` and `pkg-config` to build `app`;
 `harness` needs none of them.
 
-**Planned:** packages, signing, and an application icon.
+**Downloads.** A tag such as `v0.1.0` starts `.github/workflows/release.yml`. It
+builds the game on three systems, packs it with `packaging/pack.sh`, unpacks it
+again, starts it with `--check` (load, paint one picture, stop) and makes a
+release. Started by hand, it only keeps the archives for a week. The Mac program
+holds both kinds of processor. Nothing is signed with a paid certificate yet, so
+Windows and macOS ask the player before the first start.
 
 The toolchain is pinned in `rust-toolchain.toml` and `Cargo.lock` is committed.
 `unsafe` is forbidden in all our crates.

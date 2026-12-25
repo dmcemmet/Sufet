@@ -24,6 +24,9 @@ struct Args {
     /// Play another game: a folder with the files that docs/ENGINE.md describes.
     #[arg(long)]
     game: Option<PathBuf>,
+    /// Load the game, paint one picture without a window, and stop.
+    #[arg(long)]
+    check: bool,
     /// Do not open a sound device.
     #[arg(long)]
     silent: bool,
@@ -135,6 +138,7 @@ impl ApplicationHandler for App {
         }
         let attrs = Window::default_attributes()
             .with_title("Sufet: Cities of the Purple Dye")
+            .with_window_icon(host::icon())
             .with_inner_size(LogicalSize::new(1440, 900))
             .with_min_inner_size(LogicalSize::new(1024, 720));
         let made = el.create_window(attrs).map_err(|e| e.to_string()).and_then(|w| {
@@ -218,6 +222,11 @@ impl ApplicationHandler for App {
 fn main() {
     let args: Args = clap::Parser::parse();
     let folder = args.data.clone().unwrap_or_else(host::data_dir);
+    if args.check {
+        let ok = check(&args, folder);
+        println!("{}", ok.as_ref().err().map_or("All is well.", |e| e));
+        std::process::exit(ok.is_err() as i32);
+    }
     let before = crash::watch(&folder);
     if let Err(e) = play(args, folder.clone(), before) {
         eprintln!("{e}");
@@ -226,8 +235,9 @@ fn main() {
     }
 }
 
+/// The game as it is when the window opens, and its art for the painter.
 /// `before` is the report of a crash that the player has not been told about.
-fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
+fn load(args: &Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(Game, Vec<Vec<u8>>), String> {
     let (mut art, host) = (scene::Assets::load(), Box::new(ui::Folder(folder)));
     let pages = std::mem::take(&mut art.pages);
     let art = Arc::new(art);
@@ -243,6 +253,26 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
     if let Some(file) = before {
         game.crashed(file.display().to_string());
     }
+    Ok((game, pages))
+}
+
+/// Everything but the window, the sound and the graphics card: load, live
+/// through a second, and paint. Says whether a copy of the program is whole.
+fn check(args: &Args, folder: PathBuf) -> Result<(), String> {
+    let (mut game, pages) = load(args, folder, None)?;
+    game.input(Input::Resize(1280, 800));
+    game.update(1.0);
+    let list = game.draw();
+    let px = raster::render(&pages, &list);
+    let colours: std::collections::HashSet<_> = px.chunks_exact(4).collect();
+    if colours.len() < 1000 {
+        return Err(format!("the first picture has only {} colours", colours.len()));
+    }
+    Ok(())
+}
+
+fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
+    let (game, pages) = load(&args, folder, before)?;
     let sound = if args.silent { None } else { audio::Player::new().inspect_err(|e| eprintln!("No sound: {e}")).ok() };
     let mut app = App {
         args,
@@ -260,5 +290,46 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
     match app.failed {
         Some(e) => Err(e.into()),
         None => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    fn folder(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("sufet-test-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn the_program_starts_paints_and_leaves_nothing_behind() {
+        let dir = folder("check");
+        let args = Args::try_parse_from(["sufet", "--silent"]).unwrap();
+        check(&args, dir.clone()).unwrap();
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0, "a check writes no saves");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn another_game_is_read_from_its_folder_or_refused_with_a_reason() {
+        let dir = folder("game");
+        let args = |d: &std::path::Path| Args::try_parse_from(["sufet", "--game", d.to_str().unwrap()]).unwrap();
+        check(&args(std::path::Path::new("../../data")), dir.clone()).unwrap();
+        let empty = dir.join("nothing");
+        assert!(!check(&args(&empty), dir.clone()).unwrap_err().is_empty());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_crash_of_last_time_is_told_when_the_game_opens() {
+        let dir = folder("told");
+        let args = Args::try_parse_from(["sufet"]).unwrap();
+        let (calm, _) = load(&args, dir.clone(), None).unwrap();
+        let (told, _) = load(&args, dir.clone(), Some(dir.join("last crash.txt"))).unwrap();
+        assert!(calm.dialog.is_none() && told.dialog.is_some());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

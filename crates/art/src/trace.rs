@@ -653,7 +653,8 @@ impl Scene {
         let k = scale / 128.0;
         // Shadows fall to the right of the screen and slightly up.
         let grow = (self.objs.iter().map(|o| o.hi[2]).fold(0.0, f32::max) * 90.0 * k) as usize + 4;
-        let (w, h) = (over.w + grow, over.h);
+        // A broad crown over a thin trunk also throws it below the foot.
+        let (w, h) = (over.w + grow, over.h + (48.0 * k) as usize);
         let mut px = vec![[0f32; 4]; w * h];
         px.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
             for (x, out) in row.iter_mut().enumerate() {

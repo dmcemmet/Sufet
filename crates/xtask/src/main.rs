@@ -8,6 +8,8 @@ enum Task {
     Maps,
     /// Render every sprite and pack the atlases in assets/atlas.
     Art,
+    /// Draw the program's icon into assets/icon, for all three systems.
+    Icon,
     /// Add texts without a translation to data/words/pl.po, and drop those that
     /// the game no longer shows.
     Words,
@@ -63,6 +65,23 @@ fn main() {
                 println!("tile {tile}: {} sprites on {} pages", a.index.lines().count(), a.pages.len());
             }
             std::fs::write("assets/atlas/list.rs", list + "]\n").expect("write list");
+        }
+        Task::Icon => {
+            std::fs::create_dir_all("assets/icon").expect("create assets/icon");
+            let png = |p: &art::trace::Picture| {
+                let px: Vec<u8> = p.px.iter().flatten().map(|v| (v.clamp(0.0, 1.0) * 255.0 + 0.5) as u8).collect();
+                let mut f = vec![];
+                let e = image::codecs::png::PngEncoder::new(&mut f);
+                image::ImageEncoder::write_image(e, &px, p.w as u32, p.h as u32, image::ExtendedColorType::Rgba8)
+                    .expect("write icon");
+                f
+            };
+            let files: Vec<_> = art::icon::sizes().iter().map(|p| (p.w, png(p))).collect();
+            for (w, f) in files.iter().filter(|f| f.0 == 512 || f.0 == 64) {
+                std::fs::write(format!("assets/icon/{w}.png"), f).expect("write icon");
+            }
+            std::fs::write("assets/icon/sufet.ico", art::icon::ico(&files)).expect("write icon");
+            std::fs::write("assets/icon/sufet.icns", art::icon::icns(&files)).expect("write icon");
         }
         Task::Words => {
             let path = "data/words/pl.po";

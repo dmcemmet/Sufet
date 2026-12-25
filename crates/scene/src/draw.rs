@@ -119,6 +119,41 @@ impl DrawList {
     pub fn sprite(&mut self, s: Sprite, x: i32, y: i32, tint: Rgba) {
         self.piece(s, 0, 0, s.w as i32, s.h as i32, x + s.ox as i32, y + s.oy as i32, tint, None);
     }
+    /// The same with every pixel as a square of `k` pixels, for soft things that
+    /// are too large for the atlas.
+    pub fn stretched(&mut self, s: Sprite, x: i32, y: i32, k: i32, tint: Rgba) {
+        let (x, y, c) = (x + s.ox as i32 * k, y + s.oy as i32 * k, self.clip);
+        // Along each side: the part of a square cut off by the clip, then whole ones.
+        let cuts = |at: i32, n: i32, from: i32, to: i32| {
+            let (a, b) = (at.max(from), (at + n * k).min(to));
+            let (p, q) = ((a - at + k - 1).div_euclid(k), (b - at).div_euclid(k));
+            let (p, q) = (at + p * k, at + q * k);
+            if p > q { vec![(a, b)] } else { vec![(a, p), (p, q), (q, b)] }
+        };
+        let across = cuts(x, s.w as i32, c.x, c.x + c.w);
+        for (y0, y1) in cuts(y, s.h as i32, c.y, c.y + c.h) {
+            for &(x0, x1) in &across {
+                if x0 >= x1 || y0 >= y1 {
+                    continue;
+                }
+                let size = |d: i32| (d + k - 1) / k;
+                self.quads.push(Quad {
+                    dst: [x0 as i16, y0 as i16, (x1 - x0) as i16, (y1 - y0) as i16],
+                    src: [
+                        s.x + ((x0 - x) / k) as u16,
+                        s.y + ((y0 - y) / k) as u16,
+                        size(x1 - x0) as u16,
+                        size(y1 - y0) as u16,
+                    ],
+                    mask: [0, 0],
+                    layer: s.layer,
+                    mask_layer: 0,
+                    mode: PLAIN,
+                    tint,
+                });
+            }
+        }
+    }
     pub(crate) fn masked(&mut self, s: Sprite, mask: Sprite, mode: u8, x: i32, y: i32, tint: Rgba) {
         self.piece(s, 0, 0, s.w as i32, s.h as i32, x + s.ox as i32, y + s.oy as i32, tint, Some((mask, mode)));
     }
@@ -330,5 +365,43 @@ impl<'a> Painter<'a> {
             self.text(style, x, y + i as i32 * style.line(), color, l);
         }
         lines.len() as i32 * style.line()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_stretched_sprite_covers_each_pixel_once_and_keeps_its_squares() {
+        let s = Sprite { x: 100, y: 200, w: 5, h: 4, ox: -2, oy: -2, ..Default::default() };
+        for (x, y) in [(10, 10), (1, 2), (30, 21), (-5, 8), (31, 23), (60, 60)] {
+            let mut l = DrawList::new(32, 24);
+            l.stretched(s, x, y, 4, WHITE);
+            let mut seen = std::collections::HashMap::new();
+            for q in &l.quads {
+                assert!(q.dst[0] >= 0 && q.dst[1] >= 0 && q.dst[2] > 0 && q.dst[3] > 0);
+                for j in 0..q.dst[3] {
+                    for i in 0..q.dst[2] {
+                        // As the renderers pick a pixel of the source.
+                        let u = q.src[0] as i32 + i as i32 * q.src[2] as i32 / q.dst[2] as i32;
+                        let v = q.src[1] as i32 + j as i32 * q.src[3] as i32 / q.dst[3] as i32;
+                        let old = seen.insert(((q.dst[0] + i) as i32, (q.dst[1] + j) as i32), (u, v));
+                        assert!(old.is_none(), "drawn twice");
+                    }
+                }
+            }
+            for py in 0..24 {
+                for px in 0..32 {
+                    let (i, j) = ((px - x + 8).div_euclid(4), (py - y + 8).div_euclid(4));
+                    let want = (0..5).contains(&i) && (0..4).contains(&j);
+                    assert_eq!(
+                        seen.get(&(px, py)).copied(),
+                        want.then_some((100 + i, 200 + j)),
+                        "{px},{py} at {x},{y}"
+                    );
+                }
+            }
+        }
     }
 }

@@ -432,6 +432,7 @@ impl Game {
                 "Scroll at the screen's edge",
                 toggle(s.edge_scroll, with(&|n| n.edge_scroll = !n.edge_scroll), "opt:edge"),
             ),
+            ("Clouds, birds and evening light", toggle(s.light, with(&|n| n.light = !n.light), "opt:light")),
             (
                 "Colour-blind friendly views",
                 toggle(s.safe_colours, with(&|n| n.safe_colours = !n.safe_colours), "opt:safe"),

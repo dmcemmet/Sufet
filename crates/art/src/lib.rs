@@ -4,6 +4,7 @@ pub mod brush;
 pub mod cache;
 pub mod chart;
 pub mod figure;
+pub mod icon;
 pub mod kinds;
 pub mod models;
 pub mod ornament;

@@ -179,11 +179,13 @@ pub struct View<'a> {
     pub marks: &'a Marks,
     /// Off for tests that compare pictures of calm weather.
     pub weather: bool,
+    /// Clouds, birds and evening light, in fair weather.
+    pub light: bool,
     /// Good and bad in blue and orange, for those who cannot tell green from red.
     pub safe: bool,
 }
 
-fn mixed(a: i32, b: i32, c: i32) -> u32 {
+pub(crate) fn mixed(a: i32, b: i32, c: i32) -> u32 {
     let mut h = (a as u32).wrapping_mul(0x9E37_79B1)
         ^ (b as u32).wrapping_mul(0x85EB_CA77)
         ^ (c as u32).wrapping_mul(0xC2B2_AE3D);
@@ -239,12 +241,6 @@ enum Thing {
 }
 
 impl View<'_> {
-    fn weather_is_wet(&self) -> bool {
-        // Showers pass over in spells of three days.
-        self.world.storm()
-            || self.world.date().is_rainy() && !mixed((self.world.day() / 3) as i32, 5, 5).is_multiple_of(3)
-    }
-
     pub fn draw(&self, list: &mut DrawList, a: &Assets) {
         let size = list.size;
         list.fill(rect(0, 0, size.0, size.1), [16, 34, 46, 255]);
@@ -398,24 +394,7 @@ impl View<'_> {
             self.thing(list, a, &things[i as usize].2);
         }
         self.over(list, a);
-        if self.weather && self.weather_is_wet() {
-            // A storm is darker, and drives twice the rain before it at a slant.
-            let storm = self.world.storm();
-            list.fill(rect(0, 0, size.0, size.1), if storm { [26, 36, 60, 92] } else { [40, 56, 84, 44] });
-            for i in 0..size.0 * size.1 / if storm { 4500 } else { 9000 } {
-                let r = mixed(i, 1, 2);
-                let speed = 900.0 + (r % 400) as f32;
-                let y = ((r / 7 % 4096) as f32 + self.time * speed) % (size.1 + 60) as f32 - 30.0;
-                let x = (r / 3 % size.0 as u32) as i32;
-                let (long, rain) = (10 + (r % 9) as i32, [205, 225, 240, 105]);
-                if storm {
-                    let x = (x - y as i32 / 3).rem_euclid(size.0);
-                    (0..4).for_each(|k| list.fill(rect(x - k, y as i32 + k * long / 4, 1, long / 4 + 1), rain));
-                } else {
-                    list.fill(rect(x, y as i32, 1, long), rain);
-                }
-            }
-        }
+        self.air(list, a);
     }
 
     fn ground(&self, list: &mut DrawList, a: &Assets, r: (i16, i16, i16, i16), shown: &dyn Fn(Pos) -> bool) {
@@ -435,9 +414,7 @@ impl View<'_> {
         let terrain = |x: i16, y: i16| m.i(pos(x.clamp(0, m.w - 1), y.clamp(0, m.h - 1)));
         let eye = self.cam.eye(list.size);
         let frame = (self.time * 5.0) as usize % 8;
-        // Grass is greenest at the end of the rains and palest before them.
-        let dry = [0, 0, 0, 1, 3, 5, 7, 8, 8, 6, 3, 1][self.world.date().month as usize];
-        let grass = [255, 255 - dry * 2, 255 - dry * 5, 255];
+        let grass = self.grass();
         // Each diamond is centred on the point where four tiles meet, and
         // blends the ground of those four.
         for y in r.1.max(0)..=r.3.min(m.h) {

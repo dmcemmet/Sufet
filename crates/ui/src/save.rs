@@ -169,6 +169,8 @@ pub struct Settings {
     pub level: Level,
     /// Views in blue and orange instead of green and red.
     pub safe_colours: bool,
+    /// Clouds, birds and evening light.
+    pub light: bool,
     /// Orders with another key than the usual one.
     pub keys: BTreeMap<String, String>,
 }
@@ -186,6 +188,7 @@ impl Default for Settings {
             swipe: Swipe::Auto,
             level: Level::Fair,
             safe_colours: false,
+            light: true,
             keys: BTreeMap::new(),
         }
     }

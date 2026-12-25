@@ -27,6 +27,7 @@ fn matches_the_software_renderer() {
             marks: &marks,
             weather: true,
             safe: false,
+            light: true,
         };
         view.draw(&mut list, &assets);
         Painter::new(&mut list, &assets, 1).text(Style::Title, 20, 20, WHITE, "Tyre");

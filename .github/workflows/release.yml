@@ -1,0 +1,81 @@
+# Builds the archives players download. Started by a tag such as v0.1.0, which
+# also makes a release of them; or by hand, which only keeps them for a week.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest system still offered, so that the program starts on others.
+          - { os: ubuntu-22.04, system: linux }
+          - { os: macos-latest, system: macos }
+          - { os: windows-latest, system: windows }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libdbus-1-dev
+      - name: Build for Linux
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release --locked -p app
+          sh packaging/pack.sh linux target/release/sufet
+      - name: Build for both kinds of Mac
+        if: runner.os == 'macOS'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo build --release --locked -p app --target aarch64-apple-darwin --target x86_64-apple-darwin
+          lipo -create -output sufet target/aarch64-apple-darwin/release/sufet target/x86_64-apple-darwin/release/sufet
+          sh packaging/pack.sh macos sufet
+      - name: Build for Windows
+        if: runner.os == 'Windows'
+        env:
+          # No Visual C++ package to install first.
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --release --locked -p app
+          sh packaging/pack.sh windows target/release/sufet.exe
+      - name: Unpack it and start it
+        run: |
+          mkdir try && cd try
+          case ${{ matrix.system }} in
+            linux) tar xzf ../dist/*.tar.gz; program=$(find . -name sufet) ;;
+            macos) ditto -x -k ../dist/*.zip .; program=$(find . -path '*MacOS/sufet') ;;
+            windows) 7z x -bso0 ../dist/*.zip; program=$(find . -name sufet.exe) ;;
+          esac
+          "$program" --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sufet-${{ matrix.system }}
+          path: dist/*
+          retention-days: 7
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum sufet-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Sufet $GITHUB_REF_NAME" --generate-notes sufet-* SHA256SUMS.txt

@@ -5949,6 +5949,10 @@ msgid "Scroll at the screen's edge"
 msgstr "Przewijaj przy krawędzi ekranu"
 
 #: crates/ui/src/menus.rs
+msgid "Clouds, birds and evening light"
+msgstr "Chmury, ptaki i wieczorne światło"
+
+#: crates/ui/src/menus.rs
 msgid "Colour-blind friendly views"
 msgstr "Widoki dla daltonistów"
 

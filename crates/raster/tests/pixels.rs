@@ -37,6 +37,7 @@ fn a_picture_is_the_same_every_time() {
             marks: &marks,
             weather: false,
             safe: false,
+            light: true,
         }
         .draw(&mut l, &a);
         raster::render(&a.pages, &l)

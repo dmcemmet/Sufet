@@ -277,6 +277,14 @@ pub fn entries() -> Vec<Entry> {
         out.push(world(format!("flame/{f}"), tiles::flame(f)));
         out.push(world(format!("smoke/{f}"), tiles::smoke(f)));
     }
+    out.push(world("cloud/0".into(), tiles::cloud()));
+    for (n, stork) in [("gull", false), ("stork", true)] {
+        for d in 0..8 {
+            for f in 0..4 {
+                out.push(world(format!("bird/{n}/{d}/{f}"), tiles::bird(stork, d, f)));
+            }
+        }
+    }
     for (sheet, end) in [(&chart::EAST, ""), (&chart::WEST, "_west")] {
         let whole = chart::draw(sheet);
         let small = chart::reduced(&whole, 1400, 700);

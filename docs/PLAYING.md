@@ -83,6 +83,11 @@ game ran on, and where in the program it stopped. It is never sent anywhere.
 Saves are in `%APPDATA%\sufet` on Windows, `~/Library/Application Support/sufet`
 on macOS and `~/.local/share/sufet` on Linux.
 
+The seasons show: grass is greenest in spring and straw-coloured at the end of the
+summer, and storks pass over in spring and autumn. Clouds, birds and the evening
+light only please the eye, and can be turned off under *Options*. Evenings come
+every nine minutes and have nothing to do with the calendar.
+
 ## How walkers go
 
 Nothing reaches a house unless somebody carries it past.

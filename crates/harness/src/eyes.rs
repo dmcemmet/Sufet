@@ -95,6 +95,7 @@ fn shot(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             marks: &marks,
             weather: g.weather,
             safe: false,
+            light: true,
         };
         view.draw(&mut l, &g.assets);
         raster::render(&g.assets.pages, &l)

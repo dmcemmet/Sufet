@@ -10,7 +10,8 @@ weight, so `Assets::set_type` widens the strokes for bold text.
 
 | Output, committed | Source | Rebuild with |
 |---|---|---|
-| `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (a minute or two on 4 cores, less when few models changed; the cache is in `target/sprites`) |
+| `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
+| `assets/icon/*` | `crates/art/src/icon.rs` | `cargo run --release -p xtask -- icon` |
 | `assets/audio/*.ogg` | `crates/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
 | `data/maps/*.txt` | `data/places.ron`; the open shore was edited as text | `cargo run --release -p xtask -- maps` |
 | `docs/screenshots/*.jpg` | `docs/screenshots/*.jsonl` | `docs/screenshots/make.sh` (needs `ffmpeg`) |
@@ -27,15 +28,16 @@ fails if a building, tier or button has no picture, or if a map is out of date.
 | `brush.rs` | Brush and ink lines for the maps |
 | `ornament.rs` | Phoenician borders, palmettes and winged discs |
 | `trace.rs` | The ray tracer: shapes, materials, sun and sky light, shadows |
-| `models.rs` | Buildings, house tiers, trees, rocks; the shared palette is at the top |
+| `models.rs` | The shared palette, and parts such as walls, doors and jars. In `models/`: `homes`, `land` (water, farms, clay), `street` (workshops, stores, services), `nature` (trees and rocks) |
+| `realm.rs` | More parts. In `realm/`: `crafts`, `culture` (temples and venues), `grounds` (beauty), `guard` (army and boats), `mansions`, `monuments` |
 | `figure.rs` | People: bones and joints, bodies, clothes, hair and beards, and what each kind carries |
 | `soft.rs` | Rounded shapes that melt into each other and fall in folds, for bodies and cloth |
 | `people.rs` | Carts, donkeys, ferries, boats, and ships with their crews |
 | `cache.rs` | Skips models that have not changed since the last run |
-| `tiles.rs` | Ground, water, coast masks, roads, fire and smoke |
+| `tiles.rs` | Ground, water, coast masks, roads, fire, smoke, clouds and birds |
+| `icon.rs` | The icon of the program, for three systems |
 | `uiart.rs` | Frames, buttons, signs and icons |
-| `chart.rs` | The chart of the Mediterranean, from hand-entered coastlines and rivers |
-| `realm.rs` | Marks, flags and badges of the nations |
+| `chart.rs` | The chart of the Mediterranean, from hand-entered coastlines and rivers (`chart/coasts.rs`) and painted marks (`chart/marks.rs`) |
 | `pack.rs` | The list of all sprites, and the atlas packer |
 
 To see a model without rebuilding everything:

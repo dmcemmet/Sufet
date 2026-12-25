@@ -65,9 +65,22 @@ pub fn png(px: &[u8], size: (i32, i32)) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
+/// The picture that Windows and Linux show for the window. macOS takes its own
+/// from the application's folder.
+pub fn icon() -> Option<winit::window::Icon> {
+    let p = image::load_from_memory(include_bytes!("../../../assets/icon/64.png")).ok()?.to_rgba8();
+    let (w, h) = p.dimensions();
+    winit::window::Icon::from_rgba(p.into_raw(), w, h).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_window_has_its_icon() {
+        assert!(icon().is_some());
+    }
 
     #[test]
     fn every_order_has_a_key_that_the_window_can_name() {

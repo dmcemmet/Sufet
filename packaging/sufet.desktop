@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sufet
+GenericName=City builder
+Comment=Build the cities of the Phoenicians
+Comment[pl]=Buduj miasta Fenicjan
+Exec=sufet
+Icon=sufet
+Terminal=false
+Categories=Game;StrategyGame;Simulation;
+StartupWMClass=sufet

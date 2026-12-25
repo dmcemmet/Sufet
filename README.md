@@ -18,7 +18,12 @@ exactly what is done.
 
 ## Play
 
-Install [Rust](https://rustup.rs). On Debian or Ubuntu also run
+**Ready-made downloads** for Windows, macOS and Linux are on the
+[releases page](https://github.com/dmcemmet/Caesar/releases). Each archive holds
+one program that needs nothing else, and a note on how to start it: the program
+is not signed, so Windows and macOS ask the first time.
+
+**From source:** install [Rust](https://rustup.rs). On Debian or Ubuntu also run
 `sudo apt install pkg-config libasound2-dev libdbus-1-dev`. Then:
 
     cargo run --release -p app
