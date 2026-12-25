@@ -24,7 +24,7 @@ Install [Rust](https://rustup.rs). On Debian or Ubuntu also run
     cargo run --release -p app
 
 Without a usable graphics card, add `-- --software`. New players should start
-with *Begin the voyage*; the [player's guide](docs/PLAYING.md) explains the rest.
+with *Campaigns*; the [player's guide](docs/PLAYING.md) explains the rest.
 
 ## Look around
 

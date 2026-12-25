@@ -18,7 +18,7 @@ fn chance(p: Plan) -> Plan {
 
 const SIZES: [(&str, usize); 6] =
     [("Tiny", 48), ("Small", 64), ("Middling", 96), ("Large", 128), ("Vast", 160), ("Boundless", 224)];
-const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Fair", 6000), ("Rich", 15000)];
+const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Enough", 6000), ("Rich", 15000)];
 
 const CREDITS: &str = "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, Metamorphous, by James Grieshaber, and Gabriela, by Eduardo Tunni.\n\nFree software under the MIT licence.";
 
@@ -118,7 +118,7 @@ impl Game {
             wide: 960,
             tall: 0,
             body: col(vec![
-                line(Style::Small, FADED, "Each is a story of its own. New to the city? Begin with the first.").mid(),
+                line(Style::Small, FADED, "Each is a story of its own. New to the game? Begin with the first.").mid(),
                 grid(2, cards.collect()).gap(10).grow(1),
             ])
             .gap(10),

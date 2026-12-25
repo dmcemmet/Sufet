@@ -41,8 +41,8 @@ msgid "Goat fold"
 msgstr "Zagroda dla kóz"
 
 #: data/buildings.ron
-msgid "A small, steady supply of cheese from any dry ground."
-msgstr "Niewielki, ale stały zapas sera z każdej suchej ziemi."
+msgid "Gives a small, steady supply of cheese. Any dry ground will do."
+msgstr "Daje niewiele sera, ale stale. Wystarczy sucha ziemia."
 
 #: data/buildings.ron
 msgid "Well"
@@ -121,8 +121,8 @@ msgid "Sheepfold"
 msgstr "Zagroda dla owiec"
 
 #: data/buildings.ron
-msgid "Wool for the weavers, from any dry ground."
-msgstr "Wełna dla tkaczy z każdej suchej ziemi."
+msgid "Gives wool for the weavers. Any dry ground will do."
+msgstr "Daje wełnę dla tkaczy. Wystarczy sucha ziemia."
 
 #: data/buildings.ron
 msgid "Murex landing"
@@ -145,8 +145,8 @@ msgid "Iron smelter"
 msgstr "Dymarka"
 
 #: data/buildings.ron
-msgid "Ore is common, but a bloom of iron eats a wood of charcoal."
-msgstr "Rudy jest pod dostatkiem, ale na węgiel do jednej bryły żelaza idzie cały las."
+msgid "Smelts iron from ore. Ore is common, but the furnace burns a great deal of timber."
+msgstr "Wytapia żelazo z rudy. Rudy jest pod dostatkiem, ale piec pochłania mnóstwo drewna."
 
 #: data/buildings.ron
 msgid "Bronzesmith"
@@ -169,16 +169,16 @@ msgid "Weaver"
 msgstr "Tkalnia"
 
 #: data/buildings.ron
-msgid "Homer praises the many-coloured robes of Sidonian women. For fine houses, sails, the dyers and export."
-msgstr "Homer chwali wielobarwne szaty sydońskich kobiet. Dla zamożnych domów, na żagle, dla farbiarzy i na wywóz."
+msgid "Weaves wool into cloth for fine houses, sails, the dyers and export. Homer praises the many-coloured robes of Sidonian women."
+msgstr "Tka z wełny tkaniny dla zamożnych domów, na żagle, dla farbiarzy i na wywóz. Homer chwali wielobarwne szaty sydońskich kobiet."
 
 #: data/buildings.ron
 msgid "Purple dyeworks"
 msgstr "Farbiarnia purpury"
 
 #: data/buildings.ron
-msgid "Vats of rotting shells make the dearest cloth in the world, and a stench the wind carries for ten tiles. Keep it downwind."
-msgstr "Z kadzi gnijących muszli wychodzi najdroższa tkanina świata i smród, który wiatr niesie na dziesięć pól. Buduj ją z wiatrem od domów."
+msgid "Dyes cloth with murex shells. Nothing in the world sells dearer, and the wind carries the stench for ten tiles. Keep it downwind of the houses."
+msgstr "Farbuje tkaniny szkarłatnikami. Nic na świecie nie jest droższe, ale wiatr niesie smród na dziesięć pól. Buduj ją tak, by nie wiało od niej na domy."
 
 #: data/buildings.ron
 msgid "Silver house and mint"
@@ -305,8 +305,8 @@ msgid "Temple of Melqart"
 msgstr "Świątynia Melkarta"
 
 #: data/buildings.ron
-msgid "The king of the city and lord of its sea roads. When he is pleased, merchants pay a tenth more and the city's own ships come home."
-msgstr "Król miasta i pan jego morskich dróg. Gdy jest zadowolony, kupcy płacą o jedną dziesiątą więcej, a statki miasta wracają do domu."
+msgid "The king of the city and lord of its sea roads. When he is pleased, merchants pay a tenth more and the city's own ships come home safe."
+msgstr "Król miasta i pan jego morskich dróg. Gdy jest zadowolony, kupcy płacą o jedną dziesiątą więcej, a statki miasta wracają bezpiecznie."
 
 #: data/buildings.ron
 msgid "Temple of Astarte"
@@ -321,8 +321,8 @@ msgid "Temple of Eshmun"
 msgstr "Świątynia Eszmuna"
 
 #: data/buildings.ron
-msgid "The healer. When he is pleased, fever takes twice as long to gather."
-msgstr "Uzdrowiciel. Gdy jest zadowolony, gorączka zbiera się dwa razy dłużej."
+msgid "The healer. When he is pleased, fever takes twice as long to break out."
+msgstr "Uzdrowiciel. Gdy jest zadowolony, gorączka wybucha dwa razy rzadziej."
 
 #: data/buildings.ron
 msgid "Temple of Baal Shamem"
@@ -593,8 +593,8 @@ msgid "The chamber is being furnished for him."
 msgstr "Komora grobowa jest dla niego urządzana."
 
 #: data/buildings.ron
-msgid "The dead are honoured, and the living take heart. Thieves dig wherever no watchman walks, whatever is carved on the lid. The coffin of Ahiram of Gebal curses whoever opens it."
-msgstr "Zmarli mają cześć, a żywi otuchę. Złodzieje kopią tam, gdzie nie chodzi strażnik, cokolwiek wyryto na wieku. Sarkofag Achirama z Gebal przeklina każdego, kto go otworzy."
+msgid "The people are proud of it, and happier. But thieves will dig their way in where no watchman walks. The coffin of Ahiram of Gebal bears a curse on whoever opens it."
+msgstr "Ludzie są z niego dumni i szczęśliwsi. Ale tam, gdzie nie chodzi strażnik, podkopią się złodzieje. Na sarkofagu Achirama z Gebal wyryto klątwę na każdego, kto go otworzy."
 
 #: data/campaigns.ron
 msgid "Athens"
@@ -681,8 +681,8 @@ msgid "Gebal lives again. Tyre has heard of you."
 msgstr "Gebal znowu żyje. Tyr o tobie usłyszał."
 
 #: data/campaigns.ron
-msgid "The kilns of Sarepta burn day and night, and jars with your potters' marks are in use on every shore from here to the pillars of Melqart, where the sea ends."
-msgstr "Piece Sarepty płoną dniem i nocą, a dzbany ze znakami twoich garncarzy trafiają na każdy brzeg stąd aż do słupów Melkarta, gdzie kończy się morze."
+msgid "The kilns of Sarepta burn day and night, and jars with your potters' marks are in use on every shore from here to the Pillars of Melqart, where the sea ends."
+msgstr "Piece Sarepty płoną dniem i nocą, a dzbany ze znakami twoich garncarzy trafiają na każdy brzeg stąd aż do Słupów Melkarta, gdzie kończy się morze."
 
 #: data/campaigns.ron
 msgid "Tyre"
@@ -737,8 +737,8 @@ msgid "To Gadir"
 msgstr "Do Gadiru"
 
 #: data/campaigns.ron
-msgid "Beyond the pillars of Melqart they pay for oil with silver."
-msgstr "Za słupami Melkarta za oliwę płacą srebrem."
+msgid "Beyond the Pillars of Melqart they pay for oil with silver."
+msgstr "Za Słupami Melkarta za oliwę płacą srebrem."
 
 #: data/campaigns.ron
 msgid "Two pillars of bronze stand at the end of the world, with the price of everything written on them. The silver goes east on every tide."
@@ -1673,8 +1673,8 @@ msgid "The city's mood"
 msgstr "Nastrój miasta"
 
 #: data/scenarios.ron
-msgid "Sail to the end of the sea, between the two rocks that we call the pillars of Melqart, and on into the ocean. There, on islands so narrow that you can hear the surf from both shores, stands Gadir, the walled place. An oracle sent the first ships here. Two voyages missed the place, and the third found it.\n\nAcross the bay lies Tarshish, in the south of Iberia. Its people dig silver, and think little of it. They will give a great deal of it for oil, for wine jars, for cloth. Old sailors say that the first merchants took home so much that they cast new anchors out of it.\n\nBuild a mint, send silver home, and set up two pillars for Melqart, here where his road ends."
-msgstr "Płyń na kraniec morza, między dwiema skałami, które nazywamy słupami Melkarta, i dalej na ocean. Tam, na wyspach tak wąskich, że słychać fale z obu brzegów, stoi Gadir, miejsce otoczone murem. Pierwsze statki przysłała tu wyrocznia. Dwie wyprawy chybiły, dopiero trzecia znalazła właściwe miejsce.\n\nPo drugiej stronie zatoki, na południu Iberii, leży Tarszisz. Tamtejsi ludzie kopią srebro i niezbyt je cenią. Dadzą go mnóstwo za oliwę, za dzbany, za tkaniny. Starzy żeglarze mówią, że pierwsi kupcy zabrali go tyle, że odlali sobie z niego nowe kotwice.\n\nZbuduj mennicę, odsyłaj srebro do ojczyzny i postaw Melkartowi dwa słupy, tu, gdzie kończy się jego droga."
+msgid "Sail to the end of the sea, between the two rocks that we call the Pillars of Melqart, and on into the ocean. There, on islands so narrow that you can hear the surf from both shores, stands Gadir, the walled place. An oracle sent the first ships here. Two voyages missed the place, and the third found it.\n\nAcross the bay lies Tarshish, in the south of Iberia. Its people dig silver, and think little of it. They will give a great deal of it for oil, for wine jars, for cloth. Old sailors say that the first merchants took home so much that they cast new anchors out of it.\n\nBuild a silver house to cast it into ingots, send them home, and set up two pillars for Melqart, here where his road ends."
+msgstr "Płyń na kraniec morza, między dwiema skałami, które nazywamy Słupami Melkarta, i dalej na ocean. Tam, na wyspach tak wąskich, że słychać fale z obu brzegów, stoi Gadir, miejsce otoczone murem. Pierwsze statki przysłała tu wyrocznia. Dwie wyprawy chybiły, dopiero trzecia znalazła właściwe miejsce.\n\nPo drugiej stronie zatoki, na południu Iberii, leży Tarszisz. Tamtejsi ludzie kopią srebro i niezbyt je cenią. Dadzą go mnóstwo za oliwę, za dzbany, za tkaniny. Starzy żeglarze mówią, że pierwsi kupcy zabrali go tyle, że odlali sobie z niego nowe kotwice.\n\nZbuduj dom srebra, w którym odleje się je w sztaby, odsyłaj je do ojczyzny i postaw Melkartowi dwa słupy, tu, gdzie kończy się jego droga."
 
 #: data/scenarios.ron
 msgid "The temple of Melqart in Tyre"
@@ -2361,8 +2361,8 @@ msgid "Measures of cloth sold abroad"
 msgstr "Miary sukna sprzedane za granicę"
 
 #: data/scenarios.ron
-msgid "Beyond the pillars of Melqart, where the ocean begins, the water is another colour. It goes out twice a day, and comes back. On the first river of the African coast there is a hill, and on the hill an altar of Melqart which, they say, is older than the one at Gadir. In its garden, the story says, grew the golden apples that Herakles came to steal. All that is left of the garden is a few wild olives, but a story does not need more.\n\nAfter Lixus there is only the coast, and nobody can say how much of it.\n\nCarthage means to find out. Hanno is one of the two sufets, who govern Carthage. He is coming with ships to follow the shore south until it ends. He will need bread, water and men who speak to the river people. Give him all three. Build the god a house at the end of the world. And send your own ship after Hanno, or before him."
-msgstr "Za słupami Melkarta, gdzie zaczyna się ocean, woda ma inny kolor. Dwa razy dziennie odchodzi i wraca. Nad pierwszą rzeką afrykańskiego brzegu jest wzgórze, a na nim ołtarz Melkarta, podobno starszy niż ten w Gadirze. W jego ogrodzie, jak głosi opowieść, rosły złote jabłka, po które przyszedł Herakles. Zostało z niego kilka dzikich oliwek, ale opowieści więcej nie trzeba.\n\nZa Liksusem jest już tylko wybrzeże i nikt nie wie, ile go jeszcze jest.\n\nKartagina chce to sprawdzić. Hannon, jeden z dwóch sufetów, którzy rządzą Kartaginą, rusza ze statkami na południe, wzdłuż brzegu, aż ten się skończy. Będzie potrzebował chleba, wody i ludzi, którzy dogadają się z ludem znad rzeki. Daj mu jedno, drugie i trzecie. Zbuduj bogu dom na końcu świata. I wyślij własny statek za Hannonem albo przed nim."
+msgid "Beyond the Pillars of Melqart, where the ocean begins, the water is another colour. It goes out twice a day, and comes back. On the first river of the African coast there is a hill, and on the hill an altar of Melqart which, they say, is older than the one at Gadir. In its garden, the story says, grew the golden apples that Herakles came to steal. All that is left of the garden is a few wild olives, but a story does not need more.\n\nAfter Lixus there is only the coast, and nobody can say how much of it.\n\nCarthage means to find out. Hanno is one of the two sufets, who govern Carthage. He is coming with ships to follow the shore south until it ends. He will need bread, water and men who speak to the river people. Give him all three. Build the god a house at the end of the world. And send your own ship after Hanno, or before him."
+msgstr "Za Słupami Melkarta, gdzie zaczyna się ocean, woda ma inny kolor. Dwa razy dziennie odchodzi i wraca. Nad pierwszą rzeką afrykańskiego brzegu jest wzgórze, a na nim ołtarz Melkarta, podobno starszy niż ten w Gadirze. W jego ogrodzie, jak głosi opowieść, rosły złote jabłka, po które przyszedł Herakles. Zostało z niego kilka dzikich oliwek, ale opowieści więcej nie trzeba.\n\nZa Liksusem jest już tylko wybrzeże i nikt nie wie, ile go jeszcze jest.\n\nKartagina chce to sprawdzić. Hannon, jeden z dwóch sufetów, którzy rządzą Kartaginą, rusza ze statkami na południe, wzdłuż brzegu, aż ten się skończy. Będzie potrzebował chleba, wody i ludzi, którzy dogadają się z ludem znad rzeki. Daj mu jedno, drugie i trzecie. Zbuduj bogu dom na końcu świata. I wyślij własny statek za Hannonem albo przed nim."
 
 #: data/scenarios.ron
 msgid "Hanno of Carthage"
@@ -2962,7 +2962,7 @@ msgstr "Podobno w skarbcu są już myszy i nie mają co jeść."
 
 #: data/voices.ron
 msgid "The city owes money. I hope nobody comes to collect the city."
-msgstr "Miasto ma długi. Oby nikt nie przyszedł zabrać miasta."
+msgstr "Miasto ma długi. Oby nikt nie zabrał go w zastaw."
 
 #: data/voices.ron
 msgid "Is it true that the governor pays in promises?"
@@ -3002,15 +3002,15 @@ msgstr "Odświętna tunika schnie na dachu. W święto nikt nie pracuje!"
 
 #: data/voices.ron
 msgid "There will be roast lamb. There had better be roast lamb."
-msgstr "Będzie pieczone jagnię. Lepiej, żeby było pieczone jagnię."
+msgstr "Będzie pieczone jagnię. Niech tylko spróbuje go nie być!"
 
 #: data/voices.ron
 msgid "Have you seen the garlands? The whole square smells of myrtle."
-msgstr "Widać girlandy? Cały plac pachnie mirtem."
+msgstr "A te girlandy! Cały plac pachnie mirtem."
 
 #: data/voices.ron
 msgid "Have you seen how high it is already?"
-msgstr "Widać, jak wysoko już sięga?"
+msgstr "Popatrz tylko, jak wysoko to już sięga!"
 
 #: data/voices.ron
 msgid "My children will tell their children who built that."
@@ -3090,7 +3090,7 @@ msgstr "Głośniej! Bogowie mieszkają wysoko!"
 
 #: data/voices.ron
 msgid "One more cup, and I will dance for Astarte myself."
-msgstr "Jeszcze jeden kubek i sam taniec dla Asztarte nie będzie mi straszny."
+msgstr "Jeszcze jeden kubek, a zatańczę dla Asztarte!"
 
 #: data/voices.ron
 msgid "I know every door in this town, and every dog."
@@ -3146,7 +3146,7 @@ msgstr "Trzymajcie pod przykryciem, a dla maluchów gotujcie."
 
 #: data/voices.ron
 msgid "Rain in winter, thirst in summer. I sell the one to the other."
-msgstr "Zimą deszcz, latem pragnienie. Z jednego żyje drugie."
+msgstr "Zimą deszcz, latem pragnienie. Pierwsze sprzedaję drugiemu."
 
 #: data/voices.ron
 msgid "They drink, they grumble, they hand me back the jar."
@@ -3162,7 +3162,7 @@ msgstr "Zbieram z dna, a połowa to błoto."
 
 #: data/voices.ron
 msgid "One jar for each door. No, not two. I am sorry."
-msgstr "Jeden dzban na drzwi. Nie, nie dwa. Przykro mi."
+msgstr "Jeden dzban na dom. Nie, nie dwa. Przykro mi."
 
 #: data/voices.ron
 msgid "Astarte keep this house and all within it."
@@ -3389,8 +3389,8 @@ msgid "They pay, they smile, they ask after my mother."
 msgstr "Płacą, uśmiechają się i pytają o zdrowie mojej matki."
 
 #: data/voices.ron
-msgid "The scales do not lie. People stand on them, though."
-msgstr "Waga nie kłamie. Ludzie za to na niej przystają."
+msgid "The scales do not lie. People lean on them, though."
+msgstr "Waga nie kłamie. Ludzie za to przyciskają ją palcem."
 
 #: data/voices.ron
 msgid "He says the silver is with his brother. His brother says the same."
@@ -3414,7 +3414,7 @@ msgstr "Płacą, ale żebyście słyszeli, co o was mówią."
 
 #: data/voices.ron
 msgid "There is only so much wool on a sheep, governor."
-msgstr "Z jednej owcy nie da się strzyc bez końca, namiestniku."
+msgstr "Jednej owcy nie da się strzyc bez końca, namiestniku."
 
 #: data/voices.ron
 msgid "Twenty-two letters. A child can learn them in a summer."
@@ -3590,11 +3590,11 @@ msgstr "Chcą szybciej, a płacą wolniej."
 
 #: data/voices.ron
 msgid "If the storehouse is full again, I will leave it at the governor's door."
-msgstr "Jeśli skład znowu będzie pełny, zostawię to pod drzwiami namiestnika."
+msgstr "Jeśli magazyn znowu będzie pełny, zostawię to pod drzwiami namiestnika."
 
 #: data/voices.ron
 msgid "Good roads, full stores. I could do this singing."
-msgstr "Dobre drogi, pełne składy. Można to robić ze śpiewem."
+msgstr "Dobre drogi, pełne magazyny. Można to robić ze śpiewem."
 
 #: data/voices.ron
 msgid "Everybody makes way, and somebody gave me a cup of water."
@@ -3801,8 +3801,8 @@ msgid "The shoals are running. Melqart fill our nets!"
 msgstr "Ryba idzie ławicą. Melkarcie, napełnij nasze sieci!"
 
 #: data/voices.ron
-msgid "Quiet. They can hear you."
-msgstr "Cicho. One słyszą."
+msgid "Quiet. The fish can hear you."
+msgstr "Cicho. Ryby wszystko słyszą."
 
 #: data/voices.ron
 msgid "My father fished here, and he never caught anything either."
@@ -4322,7 +4322,7 @@ msgstr "Poza mapą"
 
 #: crates/sim/src/commands.rs
 msgid "Something is in the way"
-msgstr "Coś stoi na drodze"
+msgstr "Coś już tu stoi"
 
 #: crates/sim/src/commands.rs
 msgid "Cannot build on this ground"
@@ -4674,7 +4674,7 @@ msgstr "Cysterna jest pusta. Deszcz pada od listopada do marca."
 
 #: crates/sim/src/explain.rs
 msgid "The stalls are bare. Is there food in a granary it can reach?"
-msgstr "Stragany są puste. Czy w spichlerzu, do którego stąd blisko, jest żywność?"
+msgstr "Stragany są puste. Czy w zasięgu jest spichlerz z żywnością?"
 
 #: crates/sim/src/explain.rs
 msgid "It is full."
@@ -4758,7 +4758,7 @@ msgstr "{text} Gotowe w {percent}%."
 
 #: crates/sim/src/explain.rs
 msgid "water: a well nearby, or water carriers"
-msgstr "woda, czyli studnia w pobliżu albo nosiwoda"
+msgstr "woda (studnia w pobliżu albo nosiwoda)"
 
 #: crates/sim/src/explain.rs
 msgid "sweet water from a fountain house"
@@ -4830,7 +4830,7 @@ msgstr "Łagodny"
 
 #: crates/sim/src/ventures.rs
 msgid "Fair"
-msgstr "W sam raz"
+msgstr "Zwykły"
 
 #: crates/sim/src/ventures.rs
 msgid "Stern"
@@ -4997,8 +4997,8 @@ msgid "The city as it is."
 msgstr "Miasto takie, jakie jest."
 
 #: crates/scene/src/city.rs
-msgid "Blue ground has wells. Damp grass hides groundwater. Columns: sweet water."
-msgstr "Na niebieskiej ziemi sięgają studnie. Wilgotna trawa kryje wodę. Słupki: słodka woda."
+msgid "Blue ground is near a well. Damp grass hides groundwater. Columns: sweet water."
+msgstr "Na niebieskiej ziemi jest blisko do studni. Wilgotna trawa zdradza wodę gruntową. Słupki: słodka woda."
 
 #: crates/scene/src/city.rs
 msgid "Columns show food in the larder. Red is hungry."
@@ -5009,8 +5009,8 @@ msgid "Green ground is pleasant; red ground is not."
 msgstr "Na zielonej ziemi jest miło, na czerwonej nie."
 
 #: crates/scene/src/city.rs
-msgid "Brown air stinks. The wind carries it away from dyeworks, smelters and murex."
-msgstr "Brunatne powietrze cuchnie. Wiatr niesie je od farbiarni, dymarek i muszli."
+msgid "Brown air stinks. The wind carries it from dyeworks, smelters and murex landings."
+msgstr "Brunatne powietrze cuchnie. Wiatr niesie je od farbiarni, dymarek i przystani szkarłatników."
 
 #: crates/scene/src/city.rs
 msgid "Columns: how many of the four kinds of culture have visited."
@@ -5033,8 +5033,8 @@ msgid "Taller columns are nearer to fever."
 msgstr "Im wyższy słupek, tym bliżej do gorączki."
 
 #: crates/scene/src/city.rs
-msgid "Shaded ground has a shrine. Columns: visits by a priestess."
-msgstr "Zacieniona ziemia ma kapliczkę. Słupki: wizyty kapłanki."
+msgid "Shaded ground is near a shrine. Columns: visits by a priestess."
+msgstr "Na zacienionej ziemi jest blisko do kapliczki. Słupki: wizyty kapłanki."
 
 #: crates/scene/src/city.rs
 msgid "Green households are content; red ones are angry."
@@ -5079,6 +5079,10 @@ msgstr "Bezkresny"
 #: crates/ui/src/menus.rs
 msgid "Lean"
 msgstr "Skąpo"
+
+#: crates/ui/src/menus.rs
+msgid "Enough"
+msgstr "Dość"
 
 #: crates/ui/src/menus.rs
 msgid "Rich"
@@ -5141,8 +5145,8 @@ msgid "How hard it is"
 msgstr "Poziom trudności"
 
 #: crates/ui/src/menus.rs
-msgid "Each is a story of its own. New to the city? Begin with the first."
-msgstr "Każda to osobna opowieść. Pierwszy raz w mieście? Zacznij od pierwszej."
+msgid "Each is a story of its own. New to the game? Begin with the first."
+msgstr "Każda to osobna opowieść. Dopiero zaczynasz? Wybierz pierwszą."
 
 #: crates/ui/src/menus.rs
 msgid "Main menu"
@@ -5182,7 +5186,7 @@ msgstr "Handlują i zostawiają cię w spokoju, póki ich nie skrzywdzisz"
 
 #: crates/ui/src/menus.rs
 msgid "Lively"
-msgstr "Czynni"
+msgstr "Niespokojni"
 
 #: crates/ui/src/menus.rs
 msgid "They ask for help, and rivals who dislike you come with an army"
@@ -5310,7 +5314,7 @@ msgstr "Przewijanie zawsze przesuwa widok. Z Ctrl przybliża."
 
 #: crates/ui/src/menus.rs
 msgid "Zoom"
-msgstr "Skala"
+msgstr "Zoom"
 
 #: crates/ui/src/menus.rs
 msgid "Scrolling always zooms"
@@ -5358,7 +5362,7 @@ msgstr "Zapisuj w każdy Nowy Rok"
 
 #: crates/ui/src/menus.rs
 msgid "You have disappointed too many, too often. A messenger has come with a new governor behind him."
-msgstr "Zbyt wielu zbyt często spotkał z twojej strony zawód. Przybył posłaniec, a za nim nowy namiestnik."
+msgstr "Zbyt wielu ludzi zbyt często się na tobie zawiodło. Przybył posłaniec, a za nim nowy namiestnik."
 
 #: crates/ui/src/menus.rs
 msgid "After a year of debt nobody has any patience left. Another will govern here."
@@ -5870,7 +5874,7 @@ msgstr "Wyprawy"
 
 #: crates/ui/src/advisors.rs
 msgid "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away."
-msgstr "Z własnym statkiem możesz zakładać kolonie i szukać nowych lądów: zajrzyj do Wypraw na stronie świata. Kolonia handluje i co roku śle srebro, ale zapomniana odchodzi."
+msgstr "Z własnym statkiem możesz zakładać kolonie i szukać nowych lądów: zajrzyj do Wypraw na stronie świata. Kolonia handluje i co roku śle srebro, ale zaniedbana odłączy się od miasta."
 
 #: crates/ui/src/advisors.rs
 msgid "War abroad"
@@ -5894,7 +5898,7 @@ msgstr "Klawisze"
 
 #: crates/ui/src/advisors.rs
 msgid "R road · H house · V avenue · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Shift with F2, F3 or F4 marks a place, and the key alone goes back to it · Esc back. Two fingers on a touchpad or the right button move the view; Options can change that."
-msgstr "R droga · H dom · V aleja · X usuń · U cofnij · Spacja pauza · 1 2 3 tempo · + - lub kółko skala · W A S D lub strzałki ruch · Tab widoki · F5 zapis · F9 wczytanie · Shift z F2, F3 lub F4 zaznacza miejsce, a sam klawisz do niego wraca · Esc wstecz. Widok przesuwają dwa palce na gładziku lub prawy przycisk; zmienisz to w Opcjach."
+msgstr "R droga · H dom · V aleja · X usuń · U cofnij · Spacja pauza · 1 2 3 tempo · + - lub kółko zoom · W A S D lub strzałki ruch · Tab widoki · F5 zapis · F9 wczytanie · Shift z F2, F3 lub F4 zaznacza miejsce, a sam klawisz do niego wraca · Esc wstecz. Widok przesuwają dwa palce na gładziku lub prawy przycisk; zmienisz to w Opcjach."
 
 #: crates/ui/src/advisors.rs
 msgid "Overview"
@@ -6457,8 +6461,8 @@ msgid "{n} {n|month|months} on foot."
 msgstr "{n} {n|miesiąc|miesiące|miesięcy} marszu."
 
 #: crates/ui/src/realm.rs
-msgid "Under each aim: green, we should win; amber, it could go either way; red, we should not."
-msgstr "Pod każdym celem: zielony to pewna wygrana, żółty to równe szanse, czerwony to klęska."
+msgid "Under each aim: green, we should win; amber, it could go either way; red, we should lose."
+msgstr "Kolor pod celem: zielony, powinniśmy wygrać; żółty, może być różnie; czerwony, raczej przegramy."
 
 #: crates/ui/src/realm.rs
 msgid "Held at once. It needs a temple and nothing more."
@@ -6550,7 +6554,7 @@ msgstr "Korsarze stoją przed portem"
 
 #: crates/ui/src/realm.rs
 msgid "No merchant and no fishing boat can pass. War galleys can drive them off."
-msgstr "Nie przepłynie żaden kupiec ani rybak. Okręty wojenne mogą ich przepędzić."
+msgstr "Nie przepłynie żaden kupiec ani rybak. Mogą ich przepędzić galery wojenne."
 
 #: crates/ui/src/realm.rs
 msgid "Men of {nation}"
@@ -6810,7 +6814,7 @@ msgstr "Zawalił się budynek: {what:low}. Murarz mógł temu zapobiec."
 
 #: crates/ui/src/news.rs
 msgid "Thieves have taken {money} {money|shekel|shekels}."
-msgstr "Złodzieje ukradli {money} {money|szekla|szekle|szekli}."
+msgstr "Złodzieje ukradli {money} {money|szekel|szekle|szekli}."
 
 #: crates/ui/src/news.rs
 msgid "Fever has carried off {people} {people|person|people}."
@@ -6878,7 +6882,7 @@ msgstr "Ze wzgórz przyszła karawana."
 
 #: crates/ui/src/news.rs
 msgid "The merchants paid {money} {money|shekel|shekels}."
-msgstr "Kupcy zapłacili {money} {money|szekla|szekle|szekli}."
+msgstr "Kupcy zapłacili {money} {money|szekel|szekle|szekli}."
 
 #: crates/ui/src/news.rs
 msgid "{from}: {loads} {loads|load|loads} of {good:low} wanted."

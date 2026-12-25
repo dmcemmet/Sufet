@@ -423,7 +423,7 @@ impl Game {
         } else {
             t!("{n} {n|month|months} on foot.", n)
         };
-        let key = "Under each aim: green, we should win; amber, it could go either way; red, we should not.";
+        let key = "Under each aim: green, we should win; amber, it could go either way; red, we should lose.";
         col(vec![
             row(send),
             row(goals),

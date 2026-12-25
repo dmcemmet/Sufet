@@ -238,7 +238,7 @@
         "They pay, they smile, they ask after my mother.",
     ]),
     (who: [tax_clerk], on: fair, lines: [
-        "The scales do not lie. People stand on them, though.",
+        "The scales do not lie. People lean on them, though.",
         "He says the silver is with his brother. His brother says the same.",
         "Everybody is poor on the day I come.",
     ]),
@@ -419,7 +419,7 @@
     ]),
     (who: [fishing_boat], on: empty, lines: [
         "The shoals are running. Melqart fill our nets!",
-        "Quiet. They can hear you.",
+        "Quiet. The fish can hear you.",
         "My father fished here, and he never caught anything either.",
     ]),
     (who: [fishing_boat], on: laden, lines: [

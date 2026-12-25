@@ -25,7 +25,7 @@
          won: "Smoke rises from the hearths of Gebal again. When the next envoy comes from Egypt, he will find a busy harbour, and Gebal will name the price."),
         (id: "sarepta", name: "Sarepta", at: (35.22, 33.18), after: ["byblos"], side: -1,
          call: "Gebal lives again. Tyre has heard of you.",
-         won: "The kilns of Sarepta burn day and night, and jars with your potters' marks are in use on every shore from here to the pillars of Melqart, where the sea ends."),
+         won: "The kilns of Sarepta burn day and night, and jars with your potters' marks are in use on every shore from here to the Pillars of Melqart, where the sea ends."),
         (id: "tyre", name: "Tyre", at: (35.00, 32.70), after: ["sarepta"], side: -1, seat: Some((35.0, 33.3)),
          call: "Hiram calls you to Tyre itself. There is a city to feed, and a god to house.",
          won: "Grain comes in and purple goes out, and the smoke of the new altar can be seen from Cyprus. Kings write to Tyre as to a brother."),
@@ -40,7 +40,7 @@
          won: "The New City has outgrown the oxhide many times over. In years to come Tyre will be glad to call it daughter."),
         // Gadir lies far beyond the edge of the chart. The mark is where ships leave it.
         (id: "gadir", name: "To Gadir", at: (8.35, 37.85), after: ["arwad", "kition"], side: 1, seat: Some((-6.3, 36.5)),
-         call: "Beyond the pillars of Melqart they pay for oil with silver.",
+         call: "Beyond the Pillars of Melqart they pay for oil with silver.",
          won: "Two pillars of bronze stand at the end of the world, with the price of everything written on them. The silver goes east on every tide."),
         (id: "tyre_siege", name: "Tyre besieged", at: (34.90, 31.95), after: ["carthage", "gadir"], side: -1, seat: Some((35.0, 33.3)),
          call: "The years of trade are over. Babylon stands before Tyre.",
