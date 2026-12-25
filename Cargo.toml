@@ -6,7 +6,7 @@ members = ["crates/*"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/dmcemmet/Caesar"
+repository = "https://github.com/dmcemmet/Sufet"
 
 [workspace.dependencies]
 sim = { path = "crates/sim" }
