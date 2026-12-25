@@ -64,8 +64,10 @@ pub fn mission(plan: Plan, theme: Option<Theme>) -> Result<(Theme, Scenario), St
     s.lively = true;
     // Small maps hold small cities.
     let most = (plan.size as i64 * 10).clamp(500, 1000);
+    // Nor can they pay for a great temple.
+    let small = plan.size < 96;
     let people =
-        |d: &mut Dice, share: i64| goal("People", "people", d.round(most * share / 200, most * share / 100, 50));
+        |d: &mut Dice, share: i64| goal("People", "people", d.round(most * share / 10000 * 50, most * share / 100, 50));
     s.money = 6000;
     s.goals = match theme {
         Theme::Growth => vec![people(&mut d, 100), goal("Plastered houses or better", "atleast5", d.round(8, 20, 4))],
@@ -89,7 +91,7 @@ pub fn mission(plan: Plan, theme: Option<Theme>) -> Result<(Theme, Scenario), St
                 ("The royal palace", "palace"),
                 ("The harbour mole", "mole"),
                 ("The royal tomb", "royal_tomb"),
-            ][d.below(5) as usize];
+            ][if small { 2 + d.below(3) } else { d.below(5) } as usize];
             vec![people(&mut d, 90), goal(name, &format!("done.{id}"), 1)]
         }
         Theme::Frontier => {

@@ -106,13 +106,13 @@ impl Steward {
         ok
     }
 
-    /// Keep clay and olives from filling the stores, or there is no room left for
+    /// Keep clay, olives and timber from filling the stores, or there is no room left for
     /// the pots and the oil that are made of them.
     pub(super) fn sort_stores(&self, s: &mut Session) {
         let mut orders = vec![];
         for (_, b) in s.world.buildings.iter() {
             let Kind::Store { food: false, capacity } = s.defs.b(b.def).kind else { continue };
-            for good in [Good::Clay, Good::Olives] {
+            for good in [Good::Clay, Good::Olives, Good::Cedar] {
                 let (held, now) = (b.stock[good.i()], b.orders[good.i()]);
                 let order = match now {
                     Order::Accept if held * 4 > capacity => Order::Refuse,
@@ -151,8 +151,10 @@ impl Steward {
             return false;
         }
         // A second quay once the first is never empty.
-        if (mint || work.is_some()) && people > 450 && s.world.city.money > 3000 && self.count(s, "dock") < 2 {
-            return self.build(s, "dock", self.middle(), 10);
+        // Where there is no room for one, the rest of the list still counts.
+        let quay = (mint || work.is_some()) && people > 450 && s.world.city.money > 3000 && self.count(s, "dock") < 2;
+        if quay && self.build(s, "dock", self.middle(), 10) {
+            return true;
         }
         if Self::must_fight(s) && s.world.city.money > if Self::arming(s) { 500 } else { 1200 } {
             let gate = self.gate(s);
@@ -160,8 +162,8 @@ impl Steward {
             // A hall trains one man at a time, so a great host needs a second.
             let host = s.world.scenario.raids.iter().any(|r| r.men > 24 && r.ransom == 0);
             let halls = if (Self::conquers(s) || host) && people > 600 { 2 } else { 1 };
-            if self.count(s, "barracks") < halls {
-                return self.build(s, "barracks", gate, 8);
+            if self.count(s, "barracks") < halls && self.build(s, "barracks", gate, 8) {
+                return true;
             }
             self.obtain(s, Good::Weapons, 1200);
             let towers = s.world.scenario.raids.iter().map(|r| r.men / 9).max().unwrap_or(2).clamp(2, 4);
@@ -178,8 +180,9 @@ impl Steward {
         }
         if mint && people > 300 && s.world.city.money > 1700 {
             self.obtain(s, Good::SilverOre, 800);
-            if !has(s, "mint") {
-                return s.world.jobless_percent() > 4 && self.build(s, "mint", self.middle(), 10);
+            // It is what the city is for, so it does not wait for idle hands.
+            if !has(s, "mint") && self.build(s, "mint", self.middle(), 10) {
+                return true;
             }
         }
         if let Some(work) = work.filter(|_| people > 350) {
@@ -201,6 +204,13 @@ impl Steward {
             }
             if needs.iter().any(|n| n.0 == Good::Stone) && far(self, s, "quarry", 2) {
                 return true;
+            }
+            // Timber and stone are bought where the land gives none.
+            for g in [Good::Cedar, Good::Stone] {
+                let n: i32 = needs.iter().filter(|n| n.0 == g).map(|n| n.1).sum();
+                if n > 0 && s.world.city.money > 2500 && s.world.stored(&s.defs, g) == 0 {
+                    self.obtain(s, g, n.min(800));
+                }
             }
             for g in [Good::Bronze, Good::Cloth] {
                 let n: i32 = needs.iter().filter(|n| n.0 == g).map(|n| n.1).sum();

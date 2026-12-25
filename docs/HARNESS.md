@@ -143,7 +143,7 @@ build.
 |---|---|---|
 | `careful` | Does what the goals ask. Starts no wars, sends no voyages, enters no games | Proving that missions can be won |
 | `thorough` | Tries every building and order, each for the reason a person would have, and goes on after winning | Finding what does not work |
-| `careless` | Taxes hard, and forgets the watch, the masons and the raiders | Fires, ruins, plunder and people leaving |
+| `careless` | Taxes hard, and forgets the watch, the masons and the raiders | Fires, ruins, plunder, and cities that empty |
 
 `--money` sets the purse of a free city, `--level` the difficulty.
 
@@ -190,14 +190,18 @@ generator throws such land away and tries again.
 
 `missions` makes up goals for each map (growth, pottery, oil, copper, the mint,
 a great work, a warlike frontier, a stately town), plays them with the computer
-player, and prints who won, when, and what ails the city. Of 72 missions it wins
-67; the rest go into debt on small maps. `tests/missions.rs` holds 24 of them to
+player, and prints who won, when, and what ails the city. Of 216 missions on small,
+middling and larger maps it wins 203. Ten of the thirteen losses are on islands and
+archipelagos, mostly through debt. `tests/missions.rs` holds 24 of them to
 a level just below that. `steward --mission --land bay --size 96 --seed 3` plays
 one of them, and `--save` keeps the city so that it can be looked at.
 
 Reading the losses has been worth more than the wins. They showed that favour
 lost to one missed demand could never be won back (so there are now gifts to the
-king), and that stores fill with clay until there is no room for the pots.
+king), and that stores fill with clay until there is no room for the pots. The last
+round showed that a deserted city went on for ever (it is lost after two years now),
+that great temples were asked of maps too small to pay for them, and that the player itself built
+markets on roads without homes, and waited for timber that it could have bought.
 
 ## Orders without sense
 

@@ -209,7 +209,7 @@ fn every_control_can_be_reached_with_a_controller() {
         bad.extend(unreached(&mut g, &format!("{p:?}")));
     }
     g.page = None;
-    for d in [Dialog::Pause, Dialog::Options, Dialog::Keys, Dialog::Save, Dialog::Codex] {
+    for d in [Dialog::Pause, Dialog::Options, Dialog::Keys, Dialog::Pad, Dialog::Save, Dialog::Codex] {
         g.act(Act::Dialog(d));
         bad.extend(unreached(&mut g, &format!("{d:?}")));
     }
@@ -421,4 +421,27 @@ fn the_editor_takes_up_the_ground_under_the_pointer() {
     point(&mut g, pos(49, 48));
     key(&mut g, "q");
     assert_eq!(g.bench.as_ref().unwrap().ground, Ground::Clay);
+}
+
+#[test]
+fn the_page_of_the_controller_turns_and_names_every_button_once() {
+    use ui::controller::{Grip, TIMES, layout};
+    let mut g = game();
+    press(&mut g, "menu:options");
+    press(&mut g, "opt:pad");
+    assert_eq!(g.pad.sheet, 0);
+    pad(&mut g, PadButton::Rb);
+    assert_eq!(g.pad.sheet, 1);
+    pad(&mut g, PadButton::Lb);
+    pad(&mut g, PadButton::Lb);
+    assert_eq!(g.pad.sheet, 2, "it goes round");
+    pad(&mut g, PadButton::B);
+    assert_eq!(g.dialog, Some(Dialog::Options));
+    for i in 0..TIMES.len() {
+        let all: Vec<Grip> = layout(i).concat().into_iter().map(|x| x.0).collect();
+        assert!(all.iter().enumerate().all(|(n, g)| !all[..n].contains(g)), "{all:?}");
+        // In the city every button does something; the arrows are one cross.
+        let named = |b: &PadButton| all.contains(&Grip::Key(*b));
+        assert!(i > 0 || PadButton::ALL.iter().take(16).all(named), "{all:?}");
+    }
 }

@@ -75,7 +75,7 @@ In `ui`, by what they do:
 | Files | Work |
 |---|---|
 | `game.rs`, `game/acts.rs`, `game/files.rs` | The state of the interface; what every control does (`Act`); cities kept in files |
-| `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, keys, controller; and fields for names |
+| `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `pad/layout.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, keys, controller; and fields for names |
 | `frame.rs`, `pad/hints.rs` | Puts a frame together; the names of the controller's buttons |
 | `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `menus.rs`, `codex.rs`, `atelier.rs` | The panels, pages and windows; the codex; the map editor |
 | `news.rs`, `noise.rs` | Events of the city as messages; what can be heard, and the music |
@@ -327,7 +327,7 @@ optimisation was tried and gained nothing that could be told from noise.
 
 CI (`.github/workflows/ci.yml`) checks format, lints and all tests for each pull
 request on three systems, and once more on Linux when it reaches `main`.
-Linux needs `libasound2-dev`, `libdbus-1-dev` and `pkg-config` to build `app`;
+Linux needs `libasound2-dev`, `libdbus-1-dev`, `libudev-dev` and `pkg-config` to build `app`;
 `harness` needs none of them.
 
 **Downloads.** A tag such as `v0.1.0` starts `.github/workflows/release.yml`. It
@@ -337,6 +337,12 @@ release, or adds them to the one that a tag made on GitHub's *Releases* page has
 already. Started by hand, it only keeps the archives for a week. The Mac program
 holds both kinds of processor. Nothing is signed with a paid certificate yet, so
 Windows and macOS ask the player before the first start.
+
+**Steam library.** The Linux archive holds `install_on_steamos.sh` and
+`steamos/install.py`. Steam keeps non-Steam games in a binary file of nested tables,
+`userdata/<account>/config/shortcuts.vdf`. The installer reads it, writes it again and
+compares: only if every byte comes back the same does it change anything. The
+release workflow installs the finished archive into an empty home and starts it.
 
 The toolchain is pinned in `rust-toolchain.toml` and `Cargo.lock` is committed.
 `unsafe` is forbidden in all our crates.

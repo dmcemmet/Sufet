@@ -36,7 +36,7 @@ impl Game {
         match self.part() {
             Some(place) => {
                 v.extend([(A, "Choose"), (B, if place == "side" || place == "info" { "To the map" } else { "Back" })]);
-                if place == "page" {
+                if place == "page" || self.dialog == Some(Dialog::Pad) {
                     v.extend([(Lb, ""), (Rb, "Other pages")]);
                 }
                 if scrolls && place != "side" {
@@ -134,7 +134,7 @@ impl Game {
 }
 
 /// A button as it looks on the controller, 22 high. Gives its width.
-fn cap(pen: &mut Pen, x: i32, y: i32, b: PadButton, deck: bool) -> i32 {
+pub(super) fn cap(pen: &mut Pen, x: i32, y: i32, b: PadButton, deck: bool) -> i32 {
     let dark: Rgba = [58, 52, 50, 255];
     let face = |pen: &mut Pen, c: Rgba| {
         for (r, c) in [(11, [12, 8, 6, 255]), (10, c)] {

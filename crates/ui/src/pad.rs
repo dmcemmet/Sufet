@@ -9,6 +9,7 @@
 //! buttons then act where it points. See docs/CONTROLLER.md.
 use crate::*;
 mod hints;
+pub mod layout;
 use scene::{Rect, Rgba, Style, rect};
 use sim::Command;
 use std::collections::BTreeSet;
@@ -118,6 +119,8 @@ pub struct Pad {
     back: bool,
     /// The control that was chosen last in each place, to come back to.
     been: Vec<(Place, String)>,
+    /// Which layout the page in the options shows.
+    pub sheet: usize,
     /// Where the mouse itself is, and when it and the controller last moved.
     mouse: (i32, i32),
     moved: f32,
@@ -398,7 +401,9 @@ impl Game {
             }
             PadButton::Lb | PadButton::Rb => {
                 let by = if b == PadButton::Rb { 1 } else { -1 };
-                if let (Some(p), None) = (self.page, self.dialog) {
+                if self.dialog == Some(Dialog::Pad) {
+                    self.turn_layout(by);
+                } else if let (Some(p), None) = (self.page, self.dialog) {
                     self.turn_page(p, by);
                 } else if land && editor {
                     self.widen(by);

@@ -59,6 +59,8 @@ pub enum Dialog {
     KeepMap,
     Options,
     Keys,
+    /// What the buttons of a controller do.
+    Pad,
     Codex,
     /// The game broke the last time it ran.
     Crashed,
@@ -117,6 +119,8 @@ pub enum Act {
     /// Wait for a new key for this order.
     Ask(&'static str),
     OldKeys,
+    /// Show one of the layouts of a controller.
+    PadSheet(usize),
     AllYears(bool),
     /// The list of a part of the codex, and one leaf of it.
     Codex(data::codex::Part),

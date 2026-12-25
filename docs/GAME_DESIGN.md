@@ -149,7 +149,8 @@ and it follows the one-title naming of the games that inspired this one.
 
 **Winning:** every goal of the mission is met at the same time.
 **Losing:** debt beyond the limit for 12 months, dismissal by the king when
-favour hits zero, or the governor's residence captured.
+favour hits zero, two years without a single inhabitant, or the counting house
+taken twice by the same enemy. The last page says which of these it was.
 Sandbox maps have no goals.
 
 ---

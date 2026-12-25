@@ -208,7 +208,8 @@ A grievance grows the longer it lasts. What it does:
 | lower | none | Up to four hands in ten do not turn up |
 
 You are warned when people grumble. An empty town is judged by its taxes and
-wages alone, so a better governor can fill it again.
+wages alone, so a better governor can fill it again. After two years with nobody in
+it the city is lost.
 
 ### Too few hands
 

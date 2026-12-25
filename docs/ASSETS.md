@@ -12,6 +12,7 @@ weight, so `Assets::set_type` widens the strokes for bold text.
 |---|---|---|
 | `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
 | `assets/icon/*` | `crates/art/src/icon.rs` | `cargo run --release -p xtask -- icon` |
+| `assets/steam/*` | `crates/xtask/src/library.rs`: a view of the demonstration town, and the name | `cargo run --release -p xtask -- library` (needs `ffmpeg`) |
 | `assets/audio/*.ogg` | `crates/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
 | `data/maps/*.txt` | `data/places.ron`; the open shore was edited as text | `cargo run --release -p xtask -- maps` |
 | `docs/screenshots/*.jpg` | `docs/screenshots/*.jsonl` | `docs/screenshots/make.sh` (needs `ffmpeg`) |

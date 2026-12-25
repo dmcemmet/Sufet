@@ -302,17 +302,37 @@ impl Steward {
 
     // Placing
 
+    /// The streets that people live on. Rock and water may cut the plan in pieces,
+    /// and what stands on a piece without homes finds no workers.
+    fn town_net(&self, s: &Session) -> Option<Flood> {
+        let m = &s.world.map;
+        // The first row opened is the town, until there are homes to tell.
+        let first = self.rows.first().map(|r| pos(self.site.x, self.site.y + r * BLOCK));
+        let mut left: BTreeSet<Pos> = self.streets.iter().filter(|p| m.is_road(**p)).copied().collect();
+        let mut best: Option<((i32, bool, usize), Flood)> = None;
+        while let Some(start) = left.first().copied() {
+            let net = m.road_flood(start);
+            let on = |p: &Pos| net.dist(m, *p).is_some();
+            let homes = s.world.buildings.iter().filter(|(_, b)| b.door.as_ref().is_some_and(on));
+            let people = homes.filter_map(|(_, b)| b.house.as_ref()).map(|h| h.people).sum::<i32>();
+            let all = left.len();
+            left.retain(|p| !on(p));
+            left.remove(&start);
+            let worth = (people, first.as_ref().is_some_and(on), all - left.len());
+            if best.as_ref().is_none_or(|b| worth > b.0) {
+                best = Some((worth, net));
+            }
+        }
+        best.map(|b| b.1)
+    }
+
     /// Steps from the town's streets to each tile that a new road could cross.
     fn distances(&self, s: &Session) -> (Vec<u16>, Vec<u16>) {
         let m = &s.world.map;
         let mut dist = vec![u16::MAX; m.terrain.len()];
         let mut back = vec![u16::MAX; m.terrain.len()];
         let mut q = VecDeque::new();
-        // The first row opened is the town; the old coast road may cross a later one.
-        let town = self.rows.first().map(|r| pos(self.site.x, self.site.y + r * BLOCK));
-        let start = town.filter(|p| m.is_road(*p)).or_else(|| self.streets.iter().find(|p| m.is_road(**p)).copied());
-        if let Some(start) = start {
-            let net = m.road_flood(start);
+        if let Some(net) = self.town_net(s) {
             for i in 0..m.terrain.len() {
                 if net.dist(m, m.at(i)).is_some() {
                     dist[i] = 0;

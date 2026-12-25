@@ -305,6 +305,13 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 g.dialog = Some(d);
                 look(&mut g, &format!("{id} {d:?}"));
             }
+            g.dialog = Some(Dialog::Pad);
+            for (i, deck) in [(0, false), (1, false), (2, false), (0, true), (1, true), (2, true)] {
+                g.deck = deck;
+                g.act(Act::PadSheet(i));
+                look(&mut g, &format!("{id} controller {i}, {deck}"));
+            }
+            g.deck = false;
             // How every mission ends.
             for site in all.iter().flat_map(|c| &c.sites).filter(|_| id == "lixus") {
                 g.dialog = Some(Dialog::Won);

@@ -161,6 +161,7 @@ impl Game {
                 self.read(&id);
             }
             Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
+            Act::PadSheet(i) => self.pad.sheet = i,
             Act::OldKeys => {
                 let mut s = self.profile.settings.clone();
                 s.keys.clear();
@@ -276,7 +277,7 @@ impl Game {
         }
         if let Some(d) = self.dialog {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);
-            self.dialog = if d == Dialog::Keys {
+            self.dialog = if matches!(d, Dialog::Keys | Dialog::Pad) {
                 Some(Dialog::Options)
             } else if inner && self.on_land() {
                 Some(Dialog::Pause)

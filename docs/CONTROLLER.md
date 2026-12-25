@@ -2,7 +2,8 @@
 
 The whole game can be played with a controller. Plug one in and press anything:
 the names of its buttons appear at the foot of the screen, and change with what
-they do at the moment.
+they do at the moment. *Options, Controller* shows the whole layout on a drawing of
+your controller; press a button there to see where it is.
 
 ## Buttons
 
@@ -49,8 +50,10 @@ With a mouse no keyboard opens, for then there is a real one.
 
 ## On a Steam Deck
 
-1. Copy the Linux download to the Deck and unpack it. In Desktop Mode choose
-   *Games, Add a Non-Steam Game* in Steam, and pick `sufet`.
+1. In Desktop Mode unpack the Linux download, and run `install_on_steamos.sh` from
+   the unpacked folder: double-click it and choose to run it, or type
+   `sh install_on_steamos.sh` in a terminal. The game is then in your library under
+   *Non-Steam*, with its pictures. [More below](#what-the-installer-does).
 2. In Gaming Mode open the game's controller settings and choose the template
    **Gamepad with Mouse Trackpad**. The sticks and buttons work as above, and the
    right touchpad moves the pointer like a mouse, with a click for the left button.
@@ -69,13 +72,31 @@ and hints lie at the foot in place of beside the pointer. Larger screens keep th
 layout. A test opens every window at this size in both languages, with the names of
 the buttons shown, and fails if a text is cut or a window has to scroll.
 
+### What the installer does
+
+- It copies the game to `~/Games/Sufet`, adds it to the menu of the desktop, and to
+  the Steam library of whoever signed in last, with a cover, a banner and a logo.
+- Steam reads its list of games only when it starts, so the installer asks, closes
+  Steam and opens it again. In Gaming Mode it refuses, since Steam is the whole screen there.
+- It needs no password and nothing but Python 3, which SteamOS has. It works with
+  Steam on other Linux systems too, also with the one from Flatpak.
+- Run it again to bring a newer version. Your launch options, controller settings
+  and hours stay.
+- `--remove` takes the game off again and leaves your cities. `--folder` puts it
+  elsewhere, such as a memory card. `--help` lists the rest.
+- The old list is kept beside the new one as `shortcuts.vdf.before_sufet`. If the
+  list holds anything the installer does not understand, it changes nothing.
+
+Without the installer: *Games, Add a Non-Steam Game* in Steam, and pick `sufet`.
+
 ## What was tried, and what was not
 
 Tests play the game with a controller: from the menu into a city, laying a road,
 every page and window, naming a map, and the editor. They also check that every
 control can be reached with the four directions. The buttons on the back
 are read by the numbers that [Linux gives them](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h). **Nobody has yet held a real
-controller or a real Deck.** Steam's keyboard is asked for with the links that SDL
+controller or a real Deck.** The installer was tried on a made-up home folder and never
+on a machine with Steam. Steam's keyboard is asked for with the links that SDL
 uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-org/SDL/blob/main/src/video/x11/SDL_x11keyboard.c) shows.
 
 ## How it is made
@@ -85,6 +106,9 @@ uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-or
 - `crates/ui/src/pad.rs` moves the game's own pointer, so that a controller does
   nothing that a mouse could not. Among controls it leaps to the nearest one that way;
   the frame tells it which part of the screen each control belongs to (`Pen::layer`).
+  `pad/hints.rs` names the buttons at the foot, `pad/layout.rs` is the page in the options.
+- `packaging/steamos/install.py` is the installer, with its tests beside it:
+  `python3 -m unittest discover -s packaging/steamos`.
 - `crates/ui/src/typing.rs` is the field and the board of letters.
 - Try it without a window: `{"ui":"pad","key":"a"}`, `{"ui":"stick","key":"left","x":1}` and
   `{"ui":"text","key":"Tyre"}` in a [script](HARNESS.md).

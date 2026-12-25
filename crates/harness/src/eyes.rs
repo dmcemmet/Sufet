@@ -74,6 +74,9 @@ fn shot(g: &mut Game, v: &Value) -> Result<Value, Failure> {
     if let Some(t) = v.get("time").and_then(Value::as_f64) {
         g.time = t as f32;
     }
+    if let Some(d) = v.get("deck").and_then(Value::as_bool) {
+        g.deck = d;
+    }
     if let Some(w) = v.get("weather").and_then(Value::as_bool) {
         g.weather = w;
     }

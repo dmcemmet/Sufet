@@ -6048,6 +6048,130 @@ msgstr "Zatrzymaj"
 msgid "News"
 msgstr "Wieści"
 
+#: crates/ui/src/pad/layout.rs
+msgid "In the city"
+msgstr "W mieście"
+
+#: crates/ui/src/pad/layout.rs
+msgid "In panels and windows"
+msgstr "W panelach i oknach"
+
+#: crates/ui/src/pad/layout.rs
+msgid "In the map editor"
+msgstr "W edytorze map"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Farther"
+msgstr "Oddal"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Slower"
+msgstr "Wolniej"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Move the view"
+msgstr "Przesuwanie widoku"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The left stick, pressed: stop or start the clock"
+msgstr "Wciśnięta lewa gałka: zatrzymanie i wznowienie czasu"
+
+#: crates/ui/src/pad/layout.rs
+msgid "One tile along the land"
+msgstr "O jedno pole po mapie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Views: water, beauty, risks"
+msgstr "Widoki: woda, piękno, zagrożenia"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Build the same as under the pointer"
+msgstr "Buduj to samo, co pod wskaźnikiem"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Closer"
+msgstr "Przybliż"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Faster"
+msgstr "Szybciej"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Advisors; with a tool in hand, undo"
+msgstr "Doradcy, a podczas budowania: cofnij"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Tools; on an open paper, orders"
+msgstr "Narzędzia, a przy otwartej karcie: polecenia"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Put away the tool, or close the paper"
+msgstr "Odłóż narzędzie albo zamknij kartę"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Build, or look. Hold it to draw"
+msgstr "Buduj lub obejrzyj. Przytrzymaj, aby ciągnąć"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Move the pointer"
+msgstr "Ruch wskaźnika"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The right stick, pressed: the last news"
+msgstr "Wciśnięta prawa gałka: ostatnie wydarzenie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "House plots"
+msgstr "Działki pod domy"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The page before"
+msgstr "Poprzednia strona"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Go to the next control"
+msgstr "Następny przycisk na ekranie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The page after"
+msgstr "Następna strona"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Close the menu"
+msgstr "Zamknij menu"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Narrower brush"
+msgstr "Węższy pędzel"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The ground under the pointer"
+msgstr "Teren spod wskaźnika"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Wider brush"
+msgstr "Szerszy pędzel"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Paint. Hold it to draw"
+msgstr "Maluj. Przytrzymaj, aby ciągnąć"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Scrolls, if Steam is set so"
+msgstr "Przewijanie, jeśli tak ustawisz w Steam"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Move the pointer, and press it to choose"
+msgstr "Ruch wskaźnika, a wciśnięcie wybiera"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Press a button to see where it is."
+msgstr "Naciśnij przycisk, aby zobaczyć, gdzie jest."
+
+#: crates/ui/src/pad/layout.rs
+msgid "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to X, L5 to R and R5 to H."
+msgstr "Przyciski od L4 do R5 są z tyłu i nie każdy kontroler je ma. Na Steam Decku przypisz im klawisze w ustawieniach kontrolera w Steam: L4 to Q, R4 to X, L5 to R, a R5 to H."
+
 #: crates/ui/src/typing.rs
 msgid "Click to change the name"
 msgstr "Kliknij, aby zmienić nazwę"
@@ -6385,12 +6509,24 @@ msgid "Colour-blind friendly views"
 msgstr "Widoki dla daltonistów"
 
 #: crates/ui/src/menus.rs
-msgid "Keys"
-msgstr "Klawisze"
+msgid "Keys and controller"
+msgstr "Klawisze i kontroler"
 
 #: crates/ui/src/menus.rs
-msgid "Change…"
-msgstr "Zmień…"
+msgid "Keys…"
+msgstr "Klawisze…"
+
+#: crates/ui/src/menus.rs
+msgid "See the keys, and change them"
+msgstr "Zobacz klawisze i zmień je"
+
+#: crates/ui/src/menus.rs
+msgid "Controller…"
+msgstr "Kontroler…"
+
+#: crates/ui/src/menus.rs
+msgid "What the buttons of a controller do"
+msgstr "Co robią przyciski kontrolera"
 
 #: crates/ui/src/menus.rs
 msgid "Save every New Year"
@@ -6399,6 +6535,14 @@ msgstr "Zapisuj w każdy Nowy Rok"
 #: crates/ui/src/menus.rs
 msgid "You have disappointed too many, too often. A messenger has come with a new governor behind him."
 msgstr "Zbyt wielu ludzi zbyt często się na tobie zawiodło. Przybył posłaniec, a za nim nowy namiestnik."
+
+#: crates/ui/src/menus.rs
+msgid "Enemies have taken the city twice. Whoever governs here from now on, they will choose him."
+msgstr "Wrogowie zdobyli miasto dwa razy. Od teraz to oni wybierają tego, kto w nim rządzi."
+
+#: crates/ui/src/menus.rs
+msgid "For two years nobody has lived here. The wind goes in and out of the houses. There is nothing left to govern."
+msgstr "Od dwóch lat nikt tu nie mieszka. Wiatr hula po pustych domach. Nie ma już czym rządzić."
 
 #: crates/ui/src/menus.rs
 msgid "After a year of debt nobody has any patience left. Another will govern here."
@@ -6431,6 +6575,14 @@ msgstr "Zapisz mapę"
 #: crates/ui/src/menus.rs
 msgid "The usual keys"
 msgstr "Przywróć domyślne"
+
+#: crates/ui/src/menus.rs
+msgid "Keys"
+msgstr "Klawisze"
+
+#: crates/ui/src/menus.rs
+msgid "Controller"
+msgstr "Kontroler"
 
 #: crates/ui/src/menus.rs
 msgid "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:"
@@ -7789,10 +7941,6 @@ msgid "Look down"
 msgstr "Przesuń w dół"
 
 #: crates/ui/src/keys.rs
-msgid "Closer"
-msgstr "Przybliż"
-
-#: crates/ui/src/keys.rs
 msgid "Farther away"
 msgstr "Oddal"
 
@@ -8019,6 +8167,10 @@ msgstr "Zbiory: {good:low}, {units} {units|miara|miary|miar}."
 #: crates/ui/src/news.rs
 msgid "People are going hungry."
 msgstr "Ludzie głodują."
+
+#: crates/ui/src/news.rs
+msgid "Nobody lives here any more. Lower the tax or pay better wages, and new people will come."
+msgstr "Nikt już tu nie mieszka. Obniż podatki albo podnieś płace, a przyjdą nowi ludzie."
 
 #: crates/ui/src/news.rs
 msgid "A cistern has run dry."

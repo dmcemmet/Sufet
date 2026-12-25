@@ -95,6 +95,7 @@ pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
             "atelier",
             "pad",
             "pad/hints",
+            "pad/layout",
             "typing",
             "menus",
             "side",

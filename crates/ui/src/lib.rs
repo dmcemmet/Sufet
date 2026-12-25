@@ -32,6 +32,7 @@ pub type Pen<'a> = kit::Pen<'a, Act>;
 pub type Hit = kit::Hit<Act>;
 pub(crate) type Node<'a> = kit::Node<'a, Act>;
 pub use noise::{Ambience, Heard};
+pub use pad::layout as controller;
 pub use pad::{PadButton, Stick};
 pub use save::{Folder, Host, Memory};
 pub use swipe::Swipe;

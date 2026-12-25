@@ -461,7 +461,14 @@ impl Game {
                 "Colour-blind friendly views",
                 toggle(s.safe_colours, with(&|n| n.safe_colours = !n.safe_colours), "opt:safe"),
             ),
-            ("Keys", row(vec![button("Change…", Act::Dialog(Dialog::Keys), "opt:keys").wide(120)])),
+            (
+                "Keys and controller",
+                choices(vec![
+                    button("Keys…", Act::Dialog(Dialog::Keys), "opt:keys").tip("See the keys, and change them"),
+                    button("Controller…", Act::Dialog(Dialog::Pad), "opt:pad")
+                        .tip("What the buttons of a controller do"),
+                ]),
+            ),
             ("Save every New Year", toggle(s.autosave, with(&|n| n.autosave = !n.autosave), "opt:auto")),
         ];
         let one = |(name, control)| row(vec![line(Style::Bold, INK, name), control]).pad(0, 5);
@@ -470,10 +477,19 @@ impl Game {
 
     /// The end of a mission, for better or worse.
     fn ending<'a>(&self, w: &World, won: bool) -> Node<'a> {
-        let text = if !won && w.city.favour <= 0 {
-            "You have disappointed too many, too often. A messenger has come with a new governor behind him."
-        } else if !won {
-            "After a year of debt nobody has any patience left. Another will govern here."
+        let text = if !won {
+            match w.downfall() {
+                Some(sim::Downfall::Favour) => {
+                    "You have disappointed too many, too often. A messenger has come with a new governor behind him."
+                }
+                Some(sim::Downfall::Taken) => {
+                    "Enemies have taken the city twice. Whoever governs here from now on, they will choose him."
+                }
+                Some(sim::Downfall::Deserted) => {
+                    "For two years nobody has lived here. The wind goes in and out of the houses. There is nothing left to govern."
+                }
+                _ => "After a year of debt nobody has any patience left. Another will govern here.",
+            }
         } else {
             let site = self.pack.voyages.of(&w.scenario.id).and_then(|c| c.site(&w.scenario.id));
             site.map(|s| s.won.as_str())
@@ -520,6 +536,7 @@ impl Game {
                 foot.extend([spring(), button("The usual keys", Act::OldKeys, "key:usual").wide(200).tall(34)]);
                 ("Keys", 700, 0, self.keys_list(), foot)
             }
+            Dialog::Pad => ("Controller", 1000, 0, self.pad_layout(), back()),
             Dialog::Codex => return self.draw_codex(pen),
             Dialog::Crashed => {
                 let text = "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:";

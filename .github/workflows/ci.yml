@@ -30,6 +30,9 @@ jobs:
             ~/.cargo/registry
             target
           key: ${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Installer for SteamOS
+        if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s packaging/steamos
       - name: Format
         if: runner.os == 'Linux'
         run: cargo fmt --all --check

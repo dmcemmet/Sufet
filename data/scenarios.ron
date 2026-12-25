@@ -194,7 +194,7 @@
      ],
      goals: [
         (text: "People", metric: "people", want: 1300),
-        (text: "Attacks beaten off", metric: "raids_met", want: 2),
+        (text: "Attacks beaten off", metric: "raids_met", want: 3),
         (text: "The harbour mole", metric: "done.mole", want: 1),
         (text: "Nations that bow to you", metric: "vassals", want: 1),
      ]),
