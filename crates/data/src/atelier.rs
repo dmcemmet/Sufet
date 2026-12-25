@@ -393,7 +393,7 @@ mod tests {
         let pack = Pack::ours().unwrap();
         let mut w = pack.free_on(&blank(48), 1, 6000, false).unwrap();
         (0..TICKS_PER_DAY * 40).for_each(|_| w.step(&pack.defs));
-        assert!(w.broken_invariants(&pack.defs).is_empty());
+        assert!(proof::broken_invariants(&w, &pack.defs).is_empty());
         assert!(pack.free_on("nonsense!", 1, 6000, false).is_err());
     }
 }

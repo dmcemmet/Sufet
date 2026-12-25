@@ -4,7 +4,7 @@
      briefing: "The great palaces of the age before ours are ash, and the raiders from the sea who burned them are gone. Gebal, which the Greeks will call Byblos, still stands on its headland, but half its houses are empty.\n\nEgypt no longer commands here. For more than a thousand years Gebal has sold Egypt the cedar of Lebanon. Lately Pharaoh's envoy Wenamun came for more, with little silver. Gebal kept him waiting on the shore for twenty-nine days, and then made him pay. A town that can say no to Pharaoh will need people. Bring them home: give them water, fish and a safe street.",
      money: 4000,
      peace: true,
-     buildings: ["house", "well", "fishing_quay", "goat_fold", "granary", "bazaar", "watchpost", "mason", "shrine", "garden", "paving", "palms"],
+     buildings: ["house", "well", "fishing_quay", "goat_fold", "fig_orchard", "granary", "bazaar", "watchpost", "mason", "shrine", "garden", "paving", "palms"],
      partners: ["tyre"],
      lessons: [
         (text: "Lay a street. Choose the road tool and drag from the coast road towards the sea.", metric: "roads", want: 92),
@@ -23,7 +23,7 @@
     (id: "sarepta", name: "Sarepta", year: 980,
      briefing: "Tyre is rising. Its king has made you soken, his governor, of a bare headland and a good bay to the north. Sarepta has good clay in its soil, and plenty of fish close to the shore.\n\nHouse the settlers, feed them, give them water and keep them safe. Then build the potters' town the king was promised, with kilns whose jars will carry Phoenician oil and wine to every shore. A dock will bring merchants from April to October.",
      peace: true,
-     buildings: ["house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "granary", "storehouse", "bazaar", "dock", "clay_pit", "potter", "watchpost", "mason", "healer", "shrine", "temple", "stage", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "stele", "murex_landing", "sheepfold", "weaver", "dyeworks", "wrestling_ground", "temple_astarte"],
+     buildings: ["house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "vegetable_garden", "granary", "storehouse", "bazaar", "dock", "clay_pit", "potter", "watchpost", "mason", "healer", "shrine", "temple", "stage", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "stele", "murex_landing", "sheepfold", "weaver", "dyeworks", "wrestling_ground", "temple_astarte"],
      partners: ["tyre", "egypt", "cyprus", "israel"],
      lessons: [
         (text: "Start as at Gebal: a street, house plots, wells and food.", metric: "people", want: 100),
@@ -41,6 +41,7 @@
     (id: "tyre", name: "Tyre", year: 960,
      briefing: "Hiram is king in Tyre. He has filled in the shallows between the reefs, so that there is one island now, half a mile out, with a harbour to the north for Sidon's ships and one to the south for Egypt's.\n\nA quarter of the houses are built, and their people already watch you from the doors. There is room here for more houses, workshops and temples, but not for fields. Tyre does not grow its bread, it buys it. In the hills behind the coast a new king is building a temple in Jerusalem. He has grain and oil, and no timber and no craftsmen. We have both.\n\nSell him what he needs, open the sea roads, and raise a temple to Melqart, the god of Tyre and of its sailors, that ships can see before they see the land.",
      money: 5000,
+     foods: [fish, barley, grapes, vegetables],
      partners: ["egypt", "cyprus", "israel", "philistia", "damascus", "greece"],
      demands: [
         (year: 2, month: 6, from: "Solomon of Israel", good: cedar, loads: 5, months: 16, pay: 700, text: "Five loads of timber, brought down to the sea and floated in rafts to a place he will name.", nation: Some("israel")),
@@ -60,6 +61,7 @@
     (id: "arwad", name: "Arwad", year: 876,
      briefing: "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAssyria, the kingdom on the Tigris, has the strongest army in the world. Its king Ashurnasirpal has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and \"Arwad, which is in the midst of the sea\". He will ask for it again. Pay him, and his army will stay on the mainland.",
      money: 6000,
+     foods: [fish, cheese, figs, vegetables],
      partners: ["tyre", "egypt", "cyprus", "damascus", "assyria", "greece", "tarshish", "que", "philistia"],
      demands: [
         (year: 2, month: 2, from: "Ashurnasirpal of Assyria", good: pottery, loads: 5, months: 14, pay: 0, text: "Five loads of fine jars, with whatever is in them."),
@@ -75,6 +77,7 @@
     (id: "kition", name: "Kition", year: 840,
      briefing: "Copper made Cyprus rich before the palaces fell, and ships of Tyre have been calling at its harbours again. Now the king wants more than a mooring: a colony, with its own workshops, and a temple built over the ruins of an older one.\n\nThere is copper in the red hills, which shows green on the rock, and the plain behind the town is good olive country. Dig, press the oil, fill the jars, and pay the mother city what she asks. Not everyone on the island is glad to see you: keep silver for the hill chiefs, or a company of archers. A colony that sends nothing home is soon forgotten.",
      money: 6000,
+     foods: [fish, wheat, grapes, meat],
      partners: ["tyre", "egypt", "cyprus", "greece", "tarshish", "que", "philistia"],
      demands: [
         (year: 2, month: 11, from: "The king of Tyre", good: oil, loads: 5, months: 16, pay: 450, text: "Five loads of oil for the temple lamps of Melqart. The king will pay."),
@@ -94,6 +97,7 @@
     (id: "carthage", name: "Qart-hadasht", year: 814,
      briefing: "Pygmalion, king of Tyre, had his sister's husband killed for his gold. Elissa put the gold in her ships and sailed by night, and half the great families sailed with her.\n\nOn the coast of Libya she asked for as much land as an oxhide would cover, had the hide cut into the thinnest of strips, and laid them round this hill. So the story goes. The name is plain enough: Qart-hadasht, the New City. Others will say Carthage.\n\nThere is no king above you now. Build a city that never needs one.",
      money: 8000,
+     foods: [fish, barley, figs, meat],
      partners: ["tyre", "egypt", "cyprus", "greece", "tarshish", "libya", "sardinia", "etruria", "sicily"],
      lively: true,
      demands: [
@@ -114,6 +118,7 @@
     (id: "gadir", name: "Gadir", year: 770,
      briefing: "Sail to the end of the sea, between the two rocks that we call the Pillars of Melqart, and on into the ocean. There, on islands so narrow that you can hear the surf from both shores, stands Gadir, the walled place. An oracle sent the first ships here. Two voyages missed the place, and the third found it.\n\nAcross the bay lies Tarshish, in the south of Iberia. Its people dig silver, and think little of it. They will give a great deal of it for oil, for wine jars, for cloth. Old sailors say that the first merchants took home so much that they cast new anchors out of it.\n\nBuild a silver house to cast it into ingots, send them home, and set up two pillars for Melqart, here where his road ends.",
      money: 9000,
+     foods: [fish, cheese, grapes, vegetables, meat],
      partners: ["tyre", "tarshish", "sardinia", "greece", "libya", "etruria", "cyprus", "egypt"],
      lively: true,
      demands: [
@@ -129,6 +134,7 @@
     (id: "tyre_siege", name: "Tyre besieged", year: 586,
      briefing: "Jerusalem has burned. Now Nebuchadnezzar of Babylon stands on the shore opposite, and he has all the time in the world. He holds the springs, the fields and the graves of our fathers. He does not hold the sea.\n\nThey say it will take him thirteen years to learn that an island cannot be starved while its harbours are open. Until then his men will come across on rafts and in borrowed ships, more of them each time, and no silver will turn them back.\n\nKeep the ships sailing, for they are our bread. Arm the people. Hold the wall.",
      money: 6000,
+     foods: [fish, barley, cheese, figs, vegetables],
      partners: ["egypt", "cyprus", "athens", "que", "etruria", "sardinia", "tarshish", "babylon"],
      stances: [("babylon", rival), ("egypt", friend)],
      demands: [
@@ -152,6 +158,7 @@
     (id: "sidon", name: "Sidon", year: 452,
      briefing: "More than a hundred and twenty years have passed since the siege of Tyre. Assyria has fallen, Babylon has fallen, and the Great King of Persia rules from the Indus to the Nile. He rules the sea through Phoenician ships, and of all the kings who sail for him, the one he likes best is the king of Sidon.\n\nThe house of Eshmunazar has always built for the gods. Now you are to raise a terrace by the springs outside the city, and on it a great temple for Eshmun, the healer. And the king has seen the little silver coins of Athens, with an owl on them. Buy ore from Tarshish and strike a coin of your own, with a galley on it. Within a few years no harbour will ask whose it is.\n\nThe Great King expects his tribute every spring. His enemies are yours too: Athens is at war with him, and her fleet is off Cyprus. Galleys may hold it off. So may gifts.",
      money: 7000,
+     foods: [fish, barley, grapes, figs, vegetables],
      partners: ["tyre", "egypt", "cyprus", "damascus", "tarshish", "athens", "persia", "etruria"],
      stances: [("persia", lord), ("athens", rival)],
      lively: true,
@@ -179,6 +186,7 @@
     (id: "carthage_war", name: "Carthage at war", year: 310,
      briefing: "Tyre has fallen to a young man from Macedon, who built a road through the sea to reach it. Its daughter Carthage is the great city now, and has no mother city left to send her help.\n\nFor a hundred and seventy years we have fought the Greeks for Sicily. We had Syracuse shut up behind its walls when its tyrant Agathocles did what no one had thought of. He slipped out of the harbour, landed in Africa, and burned his ships behind him. He camps at Tunis. The Libyans are changing sides.\n\nBeat him on the shore. Bring the Libyans back. Then build a harbour worthy of the fleet that rules this sea, and let there be peace.",
      money: 7000,
+     foods: [fish, wheat, cheese, figs, dates],
      partners: ["egypt", "etruria", "sardinia", "sicily", "libya", "athens", "tarshish"],
      stances: [("sicily", rival), ("libya", rival), ("etruria", friend)],
      lively: true,
@@ -202,6 +210,7 @@
     (id: "rhodes", name: "Ialysos", year: 1310,
      briefing: "It was spring, and the king's daughter was picking flowers on the beach below Tyre. A bull came out of the surf, white and gentle, with a crocus in its mouth. She put a garland on its horns. She climbed on its back. The last her women saw of Europa was a hand on a horn and a veil in the wind, a long way out.\n\nKing Agenor has three sons and no patience. Find her, he said, or do not come home. Kadmos took the northern road, and off Rhodes a storm nearly drowned him. He promised the lord of storms a temple if he lived.\n\nHe lived. Now somebody has to build the thing, and a town to look after it.",
      money: 6000,
+     foods: [fish, barley, figs, grapes, meat],
      partners: ["tyre", "egypt", "cyprus", "mycenae", "crete"],
      demands: [
         (year: 3, month: 4, from: "Kadmos, son of Agenor", good: barley, loads: 5, months: 14, pay: 250, text: "Five loads of barley. His ships are going out to look among the islands."),
@@ -219,6 +228,7 @@
     (id: "thera", name: "Kalliste", year: 1306,
      briefing: "They call it Kalliste, the Fairest. Later it will be called Thera. It was round once. Then the mountain in the middle blew itself into the sky, and the sea rushed in where it had been. What is left is a ring of black and red cliffs, and a bay so deep that no anchor finds the bottom.\n\nKadmos has asked the fishermen about a white bull. They have seen none. But he likes the place, or he is tired, and he is leaving his kinsman Membliaros here with some of the ships.\n\nVines love the ash, but water runs straight through it. There is one spring worth the name, and some winters it does not rain at all.",
      money: 5500,
+     foods: [fish, barley, grapes, vegetables],
      partners: ["tyre", "egypt", "cyprus", "mycenae", "crete"],
      demands: [
         (year: 3, month: 5, from: "Kadmos, son of Agenor", good: pottery, loads: 6, months: 14, pay: 400, text: "Six loads of jars for water. He is sailing north, where the islands are fewer."),
@@ -233,6 +243,7 @@
     (id: "thasos", name: "Thasos", year: 1301,
      briefing: "North, and north again, until the pines come down to the water. There is no bull here, and no Europa. But Kadmos's nephew Thasos picked up a stone on the eastern ridge, and it was heavier than a stone should be.\n\nMore than eight hundred years from now the Greek traveller Herodotus will come here and write of a great mountain turned upside down in the search for metal. Be the first to dig.\n\nMelqart must have his share: a great temple, for a god who also went a long way from home. And watch the coast across the strait. The Thracians think the mines are theirs.",
      money: 7000,
+     foods: [fish, barley, cheese, grapes, meat],
      partners: ["tyre", "egypt", "cyprus", "mycenae", "troy", "crete", "thrace"],
      lively: true,
      demands: [
@@ -250,6 +261,7 @@
     (id: "thebes", name: "Thebes", year: 1295,
      briefing: "Kadmos went to Delphi and asked where his sister was. The oracle told him to stop looking. He should follow a cow with a white moon on each side, and build where she lay down.\n\nShe lay down here. He sent his men for water, and a dragon that lived by the spring killed them. He killed the dragon. A goddess told him to sow its teeth, and up out of the furrow came soldiers in bronze, spear points first. He threw a stone among them, and they fought each other until five were left. Those five are your first citizens. But more of their kind are still in the ground.\n\nBuild him a palace on the hill. Teach these people to write. And do not turn your back on a ploughed field.",
      money: 7000,
+     foods: [fish, barley, wheat, cheese, vegetables, meat],
      partners: ["tyre", "egypt", "cyprus", "mycenae", "troy", "crete", "thrace"],
      lively: true,
      raids: [
@@ -268,11 +280,155 @@
         (text: "Schools of letters", metric: "count.scribal_school", want: 2),
         (text: "The palace of Kadmos", metric: "done.palace", want: 1),
      ]),
+    // Songs of the Heroes. The years only say that it was long ago.
+    (id: "ugarit", name: "Ugarit", year: 1350,
+     briefing: "Ugarit lies on the coast of Syria, on a hill half an hour's walk from its harbour. One day it will be a rich kingdom. Now it is a small town, and its judge is Danel, an honest man who protects widows and orphans.\n\nFor years Danel had no children. At last the gods gave him a son, Aqhat. Kothar, the craftsman of the gods, was a guest in their house and was received so well that he promised the boy a bow, the best in the world.\n\nNow a lion hunts in the hills above the town, and nobody who went after it has come back. Build a town that can feed itself. Then build a hall for a hero, and call Aqhat: only he can kill the lion.",
+     money: 5500,
+     foods: [fish, barley, cheese, grapes, meat],
+     partners: ["tyre", "egypt", "cyprus", "mycenae", "crete"],
+     heroes: ["aqhat"],
+     omens: [
+        (beast: "lion", year: 1, month: 8, text: "Shepherds have lost their sheep in the hills. A lion as big as an ox has made its lair near the town. It has eaten its fill and fallen asleep, but in a few months it will wake up hungry."),
+     ],
+     quests: [
+        (id: "bow", hero: "aqhat", year: 1, month: 4, from: "Kothar, craftsman of the gods", name: "The bow of Kothar", months: 3, goods: [(cedar, 1)], silver: 0, renown: 8,
+         text: "Kothar has kept his promise, and the bow is ready. Aqhat has to come to Egypt for it himself. Kothar asks for a load of cedar in return, because no good timber grows there.",
+         done: "Aqhat has come home with a bow of horn and gold. On the way the goddess Anat asked him to sell it to her. He refused, and said that bows are not for women. Danel turned pale when he heard that."),
+     ],
+     lessons: [
+        (text: "Begin with a street, water and food. The lion will sleep for some months yet.", metric: "people", want: 200),
+        (text: "Build a hall for a hero. You will find it among the culture buildings. It needs a street and a few workers.", metric: "count.hero_hall", want: 1),
+        (text: "Aqhat will come to a town of 300 people with a wrestling ground and two loads of cedar in store. Nobody sells cedar here, so build a woodcutters' camp near the trees.", metric: "count.wrestling_ground", want: 1),
+        (text: "Call Aqhat: open the world map and choose Heroes.", metric: "hero.aqhat", want: 1),
+        (text: "Aqhat goes after the lion by himself. If he is wounded, he comes home, rests and tries again.", metric: "beast.lion", want: 1),
+     ],
+     goals: [
+        (text: "People", metric: "people", want: 500),
+        (text: "The lion of the hills killed", metric: "beast.lion", want: 1),
+        (text: "The bow of Kothar", metric: "quest.bow", want: 1),
+     ]),
+    (id: "kinneret", name: "Kinneret", year: 1340,
+     briefing: "The goddess Anat wanted Aqhat's bow, and nobody refuses Anat. She sent her killer Yatpan, who struck Aqhat down while he was eating. The bow fell into the sea and was lost. Danel has buried his son here, on the shore of Lake Kinneret.\n\nIn his grief Danel cursed the clouds: seven years without rain or dew. The clouds have obeyed him, and the winters are dry. Out of the dry land beyond the lake comes a monster, a Devourer, which eats and is never full.\n\nDanel also has a daughter, Pughat. She wants to avenge her brother, and only she can kill the Devourer. Build a town by the lake, and a hall for her.",
+     money: 6500,
+     partners: ["tyre", "egypt", "damascus", "philistia"],
+     buildings: ["house", "great_house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "date_grove", "vegetable_garden", "hunters_lodge", "olive_grove", "granary", "storehouse", "bazaar", "luxury_market", "clay_pit", "potter", "oil_press", "quarry", "woodcutters", "sheepfold", "weaver", "bronzesmith", "arsenal", "barracks", "tower", "wall", "watchpost", "mason", "healer", "shrine", "temple", "temple_astarte", "temple_eshmun", "temple_baal", "stage", "wrestling_ground", "scribal_school", "letters_court", "singers_school", "banquet_hall", "hero_hall", "square", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "pavilion", "stele", "royal_tomb"],
+     heroes: ["pughat"],
+     rain: [(2, 60), (3, 40), (4, 50), (5, 40), (6, 60)],
+     omens: [
+        (beast: "devourer", year: 1, month: 9, text: "A monster has come out of the dry land and lain down near the town. It has the horns of a bull and the face of a man. People call it the Devourer. It is asleep now, but it will wake up hungry."),
+     ],
+     quests: [
+        (id: "vengeance", hero: "pughat", year: 2, month: 3, from: "Danel, the judge", name: "A visit to Yatpan", months: 2, goods: [(cloth, 1)], silver: 600, renown: 10,
+         text: "Yatpan sits in his camp, drinks, and boasts that he killed Aqhat. Pughat will go to him dressed as Anat, the goddess he serves, and pour him wine until he falls asleep. She has a knife. She still needs a load of cloth for the dress.",
+         done: "Pughat came home on foot before dawn. Yatpan is dead, and she has brought his silver with her. She washed her knife in the lake and went to tell her father."),
+     ],
+     lessons: [
+        (text: "No ship can reach this lake, so all trade goes by caravan. Open a trade route, and build a storehouse where the merchants can trade.", metric: "routes", want: 1),
+        (text: "There will be little rain for years. Cisterns need rain, but wells do not.", metric: "people", want: 250),
+        (text: "Pughat will come to a town of 400 people with a temple of Astarte and two loads of cloth in store. You can weave the cloth or buy it.", metric: "count.temple_astarte", want: 1),
+        (text: "While Pughat is away, nobody can stop the Devourer. Send her when it has just gone back to sleep.", metric: "quest.vengeance", want: 1),
+     ],
+     goals: [
+        (text: "People", metric: "people", want: 600),
+        (text: "The Devourer killed", metric: "beast.devourer", want: 1),
+        (text: "Aqhat avenged", metric: "quest.vengeance", want: 1),
+     ]),
+    (id: "joppa", name: "Joppa", year: 1330,
+     briefing: "People in Joppa tell an old story. A queen boasted that her daughter was more beautiful than the daughters of the sea, so the sea sent a monster to eat the girl. A stranger killed it and saved her. They will still show you the rock, and the marks of her chains.\n\nIn Ugarit they know such a monster by name. It is Litan, the twisting serpent, and it has seven heads. Now it has come to the reef of Joppa, and no captain wants to spend the night in the harbour.\n\nThe god Melqart once killed a beast like this, but not alone. When he cut off a head, two grew in its place, until his friend Iolaos burned the necks with a torch. So you need Iolaos. He asks for a hall, a temple of Melqart, and plenty of oil for his torches.",
+     money: 6500,
+     foods: [fish, wheat, figs, vegetables],
+     partners: ["tyre", "egypt", "cyprus", "philistia", "damascus", "mycenae", "crete"],
+     lively: true,
+     heroes: ["iolaos"],
+     omens: [
+        (beast: "litan", year: 2, month: 2, text: "Fishermen saw seven swimmers behind the reef. Then they noticed that all seven heads had one body. Litan has crawled ashore. It is asleep, but in a few months it will wake up hungry."),
+     ],
+     quests: [
+        (id: "cattle", hero: "iolaos", year: 3, month: 3, from: "Melqart, lord of Tyre", name: "The red cattle", months: 6, goods: [(oil, 3)], silver: 2500, renown: 8,
+         text: "At the edge of the ocean lives Geryon, a giant with three bodies and a herd of red cattle. Melqart is going to take the cattle from him, and Iolaos is to drive the chariot. They will be away for six months and need three loads of oil.",
+         done: "Iolaos is back from the edge of the world, sunburnt and with a purse full of silver. Geryon has lost his cattle. Melqart sends his thanks, and says that your oil was good."),
+     ],
+     demands: [
+        (year: 4, month: 3, from: "Pharaoh's governor at Gaza", good: oil, loads: 6, months: 14, pay: 700, text: "Six loads of oil. He has heard about the serpent, but the date stays the same.", nation: Some("egypt")),
+     ],
+     raids: [
+        (year: 5, month: 5, from: "Bandits from the hills", men: 14, ransom: 900, text: "They hoped that the serpent would destroy the town for them. Now they are tired of waiting."),
+     ],
+     lessons: [
+        (text: "Iolaos will come to a town of 500 people with a temple of Melqart and three loads of oil in store. Call him before Litan wakes for the second time.", metric: "hero.iolaos", want: 1),
+        (text: "When Iolaos goes west for the red cattle, nobody here can fight Litan. Kill the serpent first. The cattle can wait.", metric: "beast.litan", want: 1),
+     ],
+     goals: [
+        (text: "People", metric: "people", want: 750),
+        (text: "Litan of the seven heads killed", metric: "beast.litan", want: 1),
+        (text: "Shekels earned by trade", metric: "exports", want: 6000),
+     ]),
+    (id: "olbia", name: "Olbia", year: 1320,
+     briefing: "Melqart has fifty sons, all of the same age, and no land to give them. He has asked his friend Iolaos to find them a home across the sea.\n\nIolaos has chosen a long gulf on the island that will later be called Sardinia. There is granite here, some silver, and flat land at the head of the gulf. The people of the island build round towers of stone and watch every stranger from the top. Iolaos calls the new town Olbia, which means Happy.\n\nThe fifty brothers can fight, but not one of them can bake bread, so they need a governor. Do not let Iolaos go far. Melqart has gone to Libya without him, and may soon need his help.",
+     money: 7000,
+     foods: [fish, barley, cheese, grapes, meat],
+     partners: ["tyre", "egypt", "cyprus", "mycenae", "crete"],
+     lively: true,
+     heroes: ["iolaos"],
+     omens: [
+        (beast: "litan", year: 4, month: 6, text: "Litan left young. One of them has swum up the gulf and lain down on the beach. It has seven heads too, and it will wake up hungry."),
+     ],
+     quests: [
+        (id: "quail", hero: "iolaos", year: 2, month: 6, from: "A sailor from Libya", name: "Melqart is dead", months: 4, goods: [], silver: 0, renown: 15,
+         text: "The giant Typhon met Melqart in the Libyan desert and killed him. A sailor saw it. Iolaos believes that he can still wake his friend. He is taking a roasted quail with him, because Melqart could never resist one.",
+         done: "Iolaos held the roasted quail under the nose of the dead god. Melqart smelled it, sat up and asked for more. In Tyre they will celebrate his awakening every spring."),
+     ],
+     raids: [
+        (year: 3, month: 6, from: "The people of the towers", men: 12, ransom: 700, text: "They count your people from their towers. There are more of you than last year, and they do not like it."),
+        (year: 6, month: 6, from: "The people of the towers", men: 20, ransom: 1300, text: "Two of the brothers climbed a tower at night to visit the girls who live there. Now the girls' fathers have come."),
+     ],
+     lessons: [
+        (text: "Iolaos needs a hall in a town of 500 people, with a temple of Melqart and three loads of oil in store.", metric: "hero.iolaos", want: 1),
+        (text: "Send Iolaos to Libya as soon as you can. He should be back before the next beast comes up the gulf.", metric: "quest.quail", want: 1),
+     ],
+     goals: [
+        (text: "People", metric: "people", want: 900),
+        (text: "Melqart woken from the dead", metric: "quest.quail", want: 1),
+        (text: "The young of Litan killed", metric: "beast.litan", want: 1),
+        (text: "The great temple of Melqart", metric: "done.great_temple", want: 1),
+     ]),
+    (id: "bouthoe", name: "Bouthoe", year: 1270,
+     briefing: "Kadmos is an old man. He founded Thebes, buried his children there and gave up the crown. He believes that all his bad luck began on the day when he killed a serpent by a spring, because it belonged to a god. So he and his wife Harmonia have climbed onto an ox cart and gone north.\n\nOn the road they met the Encheleans. An oracle had promised this people that they would defeat their neighbours, the Illyrians, if an old couple on an ox cart led them. They had been waiting for such a couple for years.\n\nKadmos would rather have peace: a small harbour under the mountains, a school and quiet evenings. But there is a spring behind the town, and people say that something lives in it.",
+     money: 10000,
+     foods: [fish, barley, cheese, figs, meat],
+     partners: ["tyre", "egypt", "cyprus", "mycenae", "crete", "troy", "thrace"],
+     lively: true,
+     heroes: ["kadmos", "iolaos"],
+     omens: [
+        (beast: "serpent", year: 2, month: 8, text: "Women who went for water have run home without their jars. A serpent with a golden crest lies by the spring. When Kadmos heard about it, he had to sit down."),
+        (beast: "litan", year: 6, month: 3, text: "Seven heads have appeared in the bay: Litan has come here too. Only Iolaos can kill it. Build him a hall and call him."),
+     ],
+     quests: [
+        (id: "oxcart", hero: "kadmos", year: 3, month: 5, from: "The Encheleans", name: "The old man on the ox cart", months: 5, goods: [(weapons, 2)], silver: 1500, renown: 12,
+         text: "The Encheleans are going to war. The oracle says that they will win if Kadmos rides in front of them on his ox cart. He does not have to fight. He asks for two loads of weapons for the others.",
+         done: "The Illyrians have been beaten, and have asked Kadmos to be their king. He has agreed. He and Harmonia also have a son again, in their old age, and have named him Illyrios."),
+     ],
+     raids: [
+        (year: 4, month: 5, from: "Illyrians from the mountains", men: 16, ransom: 1100, text: "They have heard about the oracle too, and want to win the war before it comes true."),
+        (year: 7, month: 5, from: "Illyrians from the mountains", men: 26, ransom: 1900, text: "Not all Illyrians want an old stranger for their king."),
+     ],
+     lessons: [
+        (text: "Kadmos will come to a town of 600 people with a school of letters and three loads of weapons in store. Nobody sells weapons here. Buy bronze from Mycenae for a smith, or mine iron in the red rock. A barracks takes every weapon it can get, so call Kadmos first.", metric: "hero.kadmos", want: 1),
+        (text: "Every hero needs a separate hall. Kadmos can kill the serpent of the spring, and Iolaos can kill Litan.", metric: "count.hero_hall", want: 2),
+     ],
+     goals: [
+        (text: "People", metric: "people", want: 1000),
+        (text: "The serpent of the spring killed", metric: "beast.serpent", want: 1),
+        (text: "Litan of the seven heads killed", metric: "beast.litan", want: 1),
+        (text: "Victory from an ox cart", metric: "quest.oxcart", want: 1),
+        (text: "The palace of Kadmos", metric: "done.palace", want: 1),
+     ]),
     // Honest Weights: trade and nothing else.
     (id: "shiqmona", name: "Shiqmona", year: 890,
      briefing: "You work for Arishat, an old merchant of Tyre. She taught you the trade with a box of bronze weights shaped like calves and lions, and with one rule: weigh honestly, and they will come back.\n\nShe has bought a beach on a small cape under Mount Carmel, and sends you to build a town on it. No king wanted the place and no enemy will come for it, because it stinks. The reef in front of it is full of murex, the shellfish that purple dye is made of. It takes thousands of them to dye one robe, so nothing at sea is worth more by weight.\n\nLand murex, dye cloth with it, and sell the purple to your neighbours. But do not sell it at any price. What a harbour pays changes from year to year. When purple is cheap, keep it in the storehouse. When it is dear, sell.",
      money: 5000,
      peace: true,
+     foods: [fish, wheat, grapes, vegetables],
      partners: ["tyre", "israel", "egypt", "cyprus", "damascus", "philistia", "greece"],
      demands: [
         (year: 5, month: 4, from: "The king of Israel", good: purple, loads: 1, months: 14, pay: 1700, text: "One load of purple for a royal robe. He pays well, and would rather his neighbours did not hear how much.", nation: Some("israel")),
@@ -299,6 +455,7 @@
      money: 5500,
      peace: true,
      lively: true,
+     foods: [fish, barley, cheese, grapes],
      partners: ["tyre", "greece", "egypt", "cyprus", "sardinia", "que", "tarshish"],
      demands: [
         (year: 3, month: 4, from: "The Greeks of Euboea", good: oil, loads: 5, months: 14, pay: 900, text: "Five loads of oil for a wedding. They pay by the jar, and have asked to see the weights.", nation: Some("greece")),
@@ -324,6 +481,7 @@
      briefing: "Another hundred years have passed. The family has a new customer: Assyria, which rules everything beyond the Amanus mountains and never has enough iron. You are to build a town on the narrow shore below those mountains, where the road over the pass begins.\n\nThere is iron ore in the red rock above the town. Much of what you sell will become swords. The woman who keeps the weights now does not like it, but she knows that a bar of iron may as well become a plough.\n\nMine the ore, smelt it, and sell the iron to the caravans, which cross the pass all year round. Listen to what the Great King is building and when he goes to war, for that decides what he pays. And end each year with more silver than you began it. A town that lives from one great customer needs savings.",
      money: 6000,
      peace: true,
+     foods: [fish, wheat, vegetables, meat],
      partners: ["assyria", "damascus", "que", "cyprus", "tyre", "greece", "egypt"],
      demands: [
         (year: 4, month: 3, from: "The Great King's governor in Que", good: pottery, loads: 5, months: 14, pay: 700, text: "Five loads of jars. He is about to be replaced, and means to take the wine in the governor's cellar with him.", nation: Some("que")),
@@ -349,6 +507,7 @@
      money: 6500,
      peace: true,
      lively: true,
+     foods: [fish, barley, wheat, dates, vegetables],
      partners: ["tyre", "greece", "cyprus", "babylon", "sicily", "etruria", "libya", "kition"],
      demands: [
         (year: 2, month: 4, from: "The customs house of Pharaoh", good: pottery, loads: 5, months: 14, pay: 0, text: "Five loads of jars. They will be filled with water, and buried along the desert road for travellers."),
@@ -377,6 +536,7 @@
      money: 8000,
      peace: true,
      lively: true,
+     foods: [fish, barley, cheese, figs],
      partners: ["rome", "athens", "egypt", "cyprus", "tyre", "sicily", "etruria", "thrace", "sardinia"],
      demands: [
         (year: 4, month: 4, from: "A banker from Rome", good: purple, loads: 2, months: 16, pay: 3000, text: "Two loads of purple. He lent the merchants of Berytos the money for their new house, and expects a good price.", nation: Some("rome")),
@@ -405,6 +565,7 @@
     (id: "old_tyre", name: "Old Tyre", year: 825,
      briefing: "King Mattan left Tyre to his two children. The people chose only one of them, a boy called Pygmalion. His sister Elissa married Acerbas, priest of Melqart, who was rich and careful, and buried his gold.\n\nLast week the king had Acerbas killed. He has dug up the priest's house, his garden and his grave. There is no gold.\n\nElissa smiles at her brother across the table and says she would like to move to the mainland for a while, for her health. She has asked you to govern the old town on the beach. But she has the gold, and in truth she means to flee with it and all her friends. The town must trade enough that nobody wonders where the silver comes from, and build ships for everyone. The king sends a man every year to ask how things are. Pay him.",
      money: 5000,
+     foods: [fish, barley, figs, vegetables],
      partners: ["tyre", "egypt", "cyprus", "damascus", "israel", "assyria", "greece", "philistia", "que"],
      stances: [("tyre", lord)],
      demands: [
@@ -424,6 +585,7 @@
     (id: "paphos", name: "Paphos", year: 824,
      briefing: "Elissa told her brother she was coming home, and asked him for servants to carry her things. At sea she had them throw heavy sacks over the side, crying out to her dead husband to take back his gold. The sacks were full of sand, but the servants did not know it. They dared not go back to the king without the gold, and decided to come along.\n\nHere at Paphos the high priest of the goddess has offered to sail with her, if his family may keep the priesthood for ever. Eighty girls are coming too, for a city needs families, not only senators.\n\nThey cannot sail before the ships are mended and the holds are full. Copper from the hills will pay for bread. Build the lady Astarte a house worth remembering. Pygmalion may yet come to fetch his sister. His mother is trying to talk him out of it.",
      money: 5000,
+     foods: [fish, wheat, cheese, grapes, meat],
      partners: ["egypt", "cyprus", "greece", "que", "tarshish", "israel", "philistia", "tyre"],
      stances: [("tyre", rival), ("cyprus", friend), ("philistia", friend)],
      demands: [
@@ -444,6 +606,7 @@
     (id: "utica", name: "Utica", year: 819,
      briefing: "Utica means the old one, and it is proud of that. Ships from Tyre were wintering here when Pygmalion's grandfather was a child. Its people have come down to the beach with presents, because the last thing they expected from the sea was family.\n\nThey have advice as well. The Libyans are good neighbours if they are paid, the river is a bad one whatever you do, and nobody should build a city before learning how to feed one.\n\nGovern Utica for a few years. Make it rich, and make it friends. Everything Elissa will need for her own city she must earn here first.",
      money: 5500,
+     foods: [fish, wheat, dates, vegetables],
      partners: ["tarshish", "libya", "sardinia", "cyprus", "egypt", "greece", "motya"],
      stances: [("libya", friend)],
      lively: true,
@@ -465,6 +628,7 @@
     (id: "byrsa", name: "Byrsa", year: 814,
      briefing: "As much land as an oxhide will cover: that was the bargain. The Libyans laughed, and then they saw the knife. Cut into one long, thin strip, a hide goes all the way round a hill.\n\nThe first spade turned up the head of an ox, an omen of hard labour. They moved the trench, and turned up the head of a horse, an omen of war. Elissa chose to build there.\n\nNow King Iarbas of the Libyans has sent for ten of her elders and told them his terms. Either he marries the queen, or he burns the city. She has asked for time. She is building something high on the edge of the town, out of dry wood. She says it is for a sacrifice, to be free of the vow she made to Acerbas.\n\nThose who know her have guessed that it is a pyre, and that it is for herself. Build quickly, for soon the city must stand without her.",
      money: 7500,
+     foods: [fish, barley, cheese, figs, meat],
      partners: ["tarshish", "libya", "sardinia", "cyprus", "egypt", "greece", "etruria", "utica", "motya"],
      stances: [("libya", rival)],
      lively: true,
@@ -488,6 +652,7 @@
     (id: "sulky", name: "Sulky", year: 770,
      briefing: "The people of this island have built in stone for a thousand years. There is a round tower on every hill, which they call a nuraghe, and nobody will say what it is for. What they do know is where the ore is: grey and heavy, lead with silver hidden in it, in the hills behind the lagoon.\n\nSulky lies on its own small island, with one harbour that is safe in a north wind and one that is safe in a south wind, and a bar of sand that ties it to Sardinia. Greeks from Euboea share the quay with us, and so far they pay for their wine.\n\nCast silver. Keep the people of the towers friendly. And build as if you meant to stay, for the ships that come after you will need the bread.",
      money: 5500,
+     foods: [fish, barley, cheese, vegetables, meat],
      partners: ["tyre", "tarshish", "sardinia", "greece", "etruria", "libya", "qart", "cyprus"],
      lively: true,
      demands: [
@@ -506,6 +671,7 @@
     (id: "motya", name: "Motya", year: 725,
      briefing: "Ten years ago there were Phoenicians on every headland of Sicily. Then the Greeks came, first with cups to sell, then with ploughs, wives and laws. Our people have given up the headlands and drawn together in the west, near friends, where it is only a day and a night to Carthage.\n\nMotya is an island you can walk round before breakfast, in a lagoon so shallow that strangers run aground within sight of the market. The sea floor is red with murex. A causeway goes to the shore, and it can be cut.\n\nThere is no room here for farms and dyeworks and temples and houses. Choose. Whatever does not fit must come by ship, and whatever comes by ship must be paid for in purple.",
      money: 7500,
+     foods: [fish, wheat, grapes, figs],
      partners: ["tyre", "tarshish", "sardinia", "sicily", "etruria", "libya", "qart", "cyprus", "egypt"],
      stances: [("sicily", rival)],
      lively: true,
@@ -522,6 +688,7 @@
     (id: "ybusim", name: "Ybusim", year: 654,
      briefing: "Carthage is a hundred and sixty years old, and now founds a colony of its own for the first time. Ybusim, the island of pines, or perhaps of balsam, lies halfway between Sardinia and the silver of Tarshish. There are no snakes on it. The very earth is said to kill them.\n\nSalt dries by itself in the southern bays. The wool is the softest anyone has touched. Everything else is work. The island is dry, the old settlers at the other end want to be asked first, and the slingers of the next islands, who take their wages in wine and women, rob whoever has not hired them.\n\nWeave. Sell. Make the harbour a place where every ship to the west wants to spend the night.",
      money: 5500,
+     foods: [fish, barley, cheese, figs, grapes],
      partners: ["qart", "tarshish", "sardinia", "etruria", "gadir", "iberia", "egypt", "tyre"],
      stances: [("iberia", friend)],
      lively: true,
@@ -543,6 +710,7 @@
     (id: "lixus", name: "Lixus", year: 500,
      briefing: "Beyond the Pillars of Melqart, where the ocean begins, the water is another colour. It goes out twice a day, and comes back. On the first river of the African coast there is a hill, and on the hill an altar of Melqart which, they say, is older than the one at Gadir. In its garden, the story says, grew the golden apples that Herakles came to steal. All that is left of the garden is a few wild olives, but a story does not need more.\n\nAfter Lixus there is only the coast, and nobody can say how much of it.\n\nCarthage means to find out. Hanno is one of the two sufets, who govern Carthage. He is coming with ships to follow the shore south until it ends. He will need bread, water and men who speak to the river people. Give him all three. Build the god a house at the end of the world. And send your own ship after Hanno, or before him.",
      money: 6500,
+     foods: [fish, barley, dates, grapes, meat],
      partners: ["qart", "gadir", "tarshish", "iberia", "libya", "sardinia", "etruria"],
      stances: [("iberia", friend), ("libya", rival)],
      lively: true,
@@ -569,6 +737,7 @@
     (id: "akko", name: "Akko", year: 703,
      briefing: "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion: Assyria is weak. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of corn. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either.",
      money: 5000,
+     foods: [fish, wheat, vegetables, figs],
      partners: ["tyre", "egypt", "cyprus", "assyria", "damascus", "greece", "philistia", "que", "tarshish"],
      stances: [("assyria", lord)],
      lively: true,
@@ -590,6 +759,7 @@
     (id: "dor", name: "Dor", year: 500,
      briefing: "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings, as we call the king of Persia, gave him and his mother Dor and Joppa, \"the rich lands of Dagon in the plain of Sharon\", for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats.",
      money: 5000,
+     foods: [fish, barley, wheat, grapes, figs],
      partners: ["tyre", "egypt", "cyprus", "athens", "greece", "persia", "damascus", "etruria"],
      stances: [("persia", lord), ("athens", rival)],
      demands: [
@@ -611,6 +781,7 @@
     (id: "tripolis", name: "Tripolis", year: 351,
      briefing: "Three towns within a stone's throw of each other, built by Arwad, Sidon and Tyre, and called simply the Three Cities. Here the kings of the coast meet in council. Here too the governors of Persia have their houses, and treat the council like their servants.\n\nPersia has ruled this coast for nearly two hundred years. Last month its governors went too far. The council has voted for revolt, and Tennes of Sidon has already cut down the Great King's garden and burned the hay of his horses.\n\nThe Great King Artaxerxes is coming from Babylon with more men than anyone has counted. Tennes says that he has four thousand Greeks and a plan. Do not rely on Tennes.\n\nFinish the council house, so that there is something to defend. Then defend it.",
      money: 5500,
+     foods: [fish, barley, grapes, vegetables, meat],
      partners: ["egypt", "cyprus", "athens", "que", "etruria", "tarshish", "sicily", "persia", "macedon"],
      stances: [("persia", rival), ("macedon", distant), ("sicily", friend)],
      lively: true,
@@ -634,6 +805,7 @@
     (id: "tyre_alexander", name: "Tyre and Alexander", year: 332,
      briefing: "Alexander of Macedon is twenty-three and has never lost a battle. At Issos he has just beaten the king of Persia, whom Tyre serves. Now he would like to sacrifice to Herakles, his ancestor, whom you call Melqart, in the god's own temple on your island. You did not want his army inside, so you told him that there is an older temple on the mainland, and that he is welcome to it.\n\nHe took it as a refusal. He has torn down the mainland town, and is building a road through the sea with its stones.\n\nThe water is shallow near the shore, and three fathoms deep under your walls. You have burned his towers once, with a ship full of pitch, and he has made the road wider. Arwad and Gebal have gone over to him, and their ships with them. Carthage sent thirty envoys and its warm wishes.\n\nThe road is finished. For the first time in its life, Tyre is not an island. In the seventh month, the histories say, it fell. They were written by the other side.",
      money: 6000,
+     foods: [fish, barley, cheese, grapes, figs],
      partners: ["egypt", "qart", "etruria", "tarshish", "sicily", "macedon", "persia", "gadir", "sardinia"],
      stances: [("macedon", rival), ("sicily", friend), ("persia", friend)],
      raids: [
@@ -656,6 +828,7 @@
     (id: "lilybaeum", name: "Lilybaeum", year: 250,
      briefing: "Fourteen years ago some mercenaries in Messana asked Rome for help, and so the war for Sicily began. Rome had hardly a warship of its own. Since then it has built a fleet by copying one of ours that ran aground, beaten us with it, lost it in a storm, built another, lost that, and built another.\n\nAll we have left in Sicily is Drepana and this cape. The Romans have dug a ditch from sea to sea. They have filled the harbour mouth with stones, and the tide has carried them out again. Their rams stand forty paces from the wall.\n\nBut the sea is ours, if you know the shoals. A captain called Hannibal the Rhodian sails in and out by daylight, and stops to let them look at him.\n\nHold the cape. Send ships of your own through the blockade. Carthage will send what it can, and it will not be enough.",
      money: 6000,
+     foods: [fish, wheat, cheese, grapes],
      partners: ["qart", "egypt", "etruria", "sardinia", "iberia", "numidia", "sicily", "rome"],
      stances: [("rome", rival), ("sicily", rival), ("etruria", friend), ("iberia", friend), ("numidia", friend)],
      demands: [
@@ -681,6 +854,7 @@
     (id: "new_carthage", name: "New Carthage", year: 228,
      briefing: "The war with Rome cost us Sicily. Three years later Rome took Sardinia as well, against its own treaty. The general Hamilcar Barca took what was left, an army and three sons, and sailed to Iberia to begin again. He drowned there, in a river, covering a retreat. His son-in-law Hasdrubal prefers to talk.\n\nHe has talked himself into half of Spain, a second wife, and this place: a harbour like a bottle, five hills, a lagoon behind them, and behind that the richest silver in the world. He calls it Qart-hadasht, like the other one. The Romans, to avoid confusion, call it New Carthage.\n\nStrike the silver. Build the palace, for they say that Hasdrubal would like to be a king. Make the Iberians swear loyalty. There is a boy of nineteen in the camp who swore another oath, on an altar, when he was nine: never to be a friend of Rome. His name is Hannibal, and one day he will need all that you build here.",
      money: 6000,
+     foods: [fish, barley, cheese, vegetables, meat],
      partners: ["qart", "gadir", "egypt", "etruria", "iberia", "numidia", "tarshish", "rome"],
      stances: [("rome", rival), ("iberia", rival), ("etruria", friend), ("numidia", friend)],
      lively: true,
@@ -703,6 +877,7 @@
     (id: "carthage_sufet", name: "Hannibal sufet", year: 196,
      briefing: "Hannibal crossed the Alps, and for sixteen years no army in Italy could beat him. Then he was called home and lost one battle, at Zama, and that was the war. Rome took the fleet, the elephants and Spain. It wants two hundred talents of silver a year, for fifty years, and without its leave we may not fight anyone, not even to defend ourselves.\n\nLast year the judges, who run the city as they please, paid with bad silver, and proposed a tax to make it good. The people have elected Hannibal sufet instead. He has asked to see the accounts. It seems there was always enough money. It had only been sitting in the wrong houses.\n\nHe has put his veterans to planting olive trees.\n\nPay Rome every year and to the last shekel, for it is waiting for an excuse. Then show it something it did not expect: a city that can pay the whole debt at once.",
      money: 4000,
+     foods: [fish, barley, wheat, figs, dates, vegetables],
      partners: ["rome", "egypt", "numidia", "macedon", "sicily", "etruria", "utica", "athens"],
      stances: [("rome", lord), ("numidia", rival), ("macedon", friend), ("sicily", friend), ("etruria", friend)],
      lively: true,
@@ -729,6 +904,7 @@
     (id: "carthage_last", name: "The last siege", year: 149,
      briefing: "The fifty years of tribute are over, and Carthage is rich again. That is what Rome cannot bear. Every speech that old Cato gave in the Senate, on any subject, ended with the same sentence: Carthage must be destroyed. He has got his way.\n\nThe consuls asked for three hundred children as hostages. We sent them. They asked for our weapons, so that there would be peace. We sent two hundred thousand suits of armour and two thousand catapults, in wagons, in a line that took a day to pass. Then they told us the last thing. We were to leave the city, and build another one ten miles from the sea.\n\nNobody slept that night. The temples are workshops now, and work in shifts. The women have cut off their hair to make ropes for the catapults. There is not one spear in the city that was not made this week.\n\nThe siege will last three years. You know how the story ends. Tell it differently.",
      money: 5000,
+     foods: [fish, barley, wheat, figs, vegetables, cheese],
      partners: ["egypt", "numidia", "utica", "iberia", "sicily", "rome", "etruria"],
      stances: [("rome", rival), ("numidia", rival), ("utica", rival), ("iberia", friend), ("sicily", distant), ("etruria", distant)],
      raids: [
@@ -752,6 +928,7 @@
     (id: "sandbox", name: "Open shore", year: 850,
      partners: ["tyre", "egypt", "cyprus", "damascus", "israel", "assyria", "babylon", "persia", "tarshish", "greece", "athens", "philistia", "que", "sardinia", "sicily", "etruria", "rome"],
      lively: true,
+     heroes: ["aqhat", "pughat", "iolaos", "kadmos"],
      briefing: "A long shore, a generous plain, and nobody to answer to. Build as you please.",
      goals: []),
 ]

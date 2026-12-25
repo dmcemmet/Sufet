@@ -54,6 +54,7 @@ impl Gpu {
     }
 
     /// Without a window, for tests.
+    #[cfg(feature = "proof")]
     pub fn offscreen(pages: &[Vec<u8>]) -> Result<Gpu, String> {
         let adapter = adapter(&instance(), None)?;
         Gpu::new(&adapter, TextureFormat::Rgba8Unorm, pages)

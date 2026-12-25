@@ -47,7 +47,7 @@ pub fn road(d: &Defs, w: &mut World, a: (i16, i16), b: (i16, i16)) {
 pub fn days(d: &Defs, w: &mut World, n: u64) {
     for _ in 0..n {
         (0..TICKS_PER_DAY).for_each(|_| w.step(d));
-        let broken = w.broken_invariants(d);
+        let broken = proof::broken_invariants(w, d);
         assert!(broken.is_empty(), "day {}: {broken:?}", w.day());
     }
 }

@@ -262,6 +262,14 @@ impl Game {
                 .on(w.lively == lively)
                 .tall(32)
         });
+        let fears = [
+            ("None", false, "You may still call heroes"),
+            ("Some", true, "Every few years a beast comes, and only one hero can kill it"),
+        ];
+        let fears = fears.into_iter().enumerate().map(|(i, (name, beasts, tip))| {
+            let act = Act::Shape(Wish { beasts, ..w });
+            button(name, act, format!("beasts{i}")).tip(tip).on(w.beasts == beasts).tall(32)
+        });
         let less = shape(Plan { seed: (w.plan.seed + 9997) % 9999 + 1, ..w.plan });
         let more = shape(Plan { seed: w.plan.seed % 9999 + 1, ..w.plan });
         let number = stepper(t!("Number {n}", n = w.plan.seed.to_string()), less, more, "seed").wide(200);
@@ -270,7 +278,8 @@ impl Game {
             part("Its size", 3, sizes.collect()),
             part("Silver in hand", 3, purses.collect()),
             row(vec![head("The map"), spring(), number]),
-            part("The neighbours", 3, moods.collect()),
+            row(vec![part("The neighbours", 2, moods.collect()).grow(1), part("Beasts", 2, fears.collect()).grow(1)])
+                .gap(12),
             col(vec![head("Difficulty"), self.levels()]).gap(2),
         ])
         .gap(10);
@@ -533,8 +542,14 @@ impl Game {
             Dialog::Options => ("Options", 620, 0, self.options(), back()),
             Dialog::Keys => {
                 let mut foot = back();
-                foot.extend([spring(), button("The usual keys", Act::OldKeys, "key:usual").wide(200).tall(34)]);
-                ("Keys", 700, 0, self.keys_list(), foot)
+                foot.extend([
+                    spring(),
+                    button("Look with W, A, S and D", Act::UsualKeys(true), "key:letters")
+                        .tip("The usual keys, but these four move the view.")
+                        .tall(34),
+                    button("The usual keys", Act::UsualKeys(false), "key:usual").wide(200).tall(34),
+                ]);
+                ("Keys", 1000, 0, self.keys_list(), foot)
             }
             Dialog::Pad => ("Controller", 1000, 0, self.pad_layout(), back()),
             Dialog::Codex => return self.draw_codex(pen),

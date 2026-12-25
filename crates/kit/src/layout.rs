@@ -425,7 +425,7 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
                 while !t.is_empty() && pen.p.width(style, &format!("{t}…")) > q.w {
                     t.pop();
                 }
-                pen.p.audit.iter_mut().for_each(|a| a.cut.push(text.clone()));
+                pen.p.audit().into_iter().for_each(|a| a.cut.push(text.clone()));
                 pen.p.text(style, q.x, y, *c, &format!("{t}…"));
                 if !pen.hits.iter().any(|h| h.r.has(q.x, q.y) && h.act != A::default()) {
                     pen.tip(q, text);

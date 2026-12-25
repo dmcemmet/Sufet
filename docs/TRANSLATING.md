@@ -8,7 +8,7 @@ English is the source: each English text is its own key. The translations are in
 `data/words/pl.po`, a plain gettext file that any PO editor opens.
 
     cargo run --release -p xtask -- words   # collect new texts, drop old ones
-    cargo test --release -p words -p ui     # check the result
+    cargo test --profile trial -p words -p ui -p xtask  # check the result
 
 ## Values inside a text
 

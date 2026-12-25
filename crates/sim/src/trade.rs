@@ -44,7 +44,10 @@ impl World {
             .iter()
             .enumerate()
             .filter(|(i, p)| {
-                self.city.routes[*i].open && self.knows(defs, *i) && self.trades(*i) && sea.is_none_or(|s| s == p.sea)
+                self.city.routes[*i].open
+                    && self.knows(defs, *i)
+                    && self.trades(*i)
+                    && sea.is_none_or(|s| s == self.by_sea(p))
             })
             .filter_map(|(i, p)| {
                 let list = if selling { &p.buys } else { &p.sells };
@@ -85,7 +88,7 @@ impl World {
         turn.sort_by_key(|i| (self.city.routes[*i].last, *i));
         for i in turn {
             let (p, r) = (&defs.partners[i], &self.city.routes[i]);
-            let gap = if p.sea { SHIP_DAYS } else { CARAVAN_DAYS };
+            let gap = if self.by_sea(p) { SHIP_DAYS } else { CARAVAN_DAYS };
             if !r.open
                 || !self.knows(defs, i)
                 || !self.trades(i)
@@ -95,20 +98,20 @@ impl World {
                 continue;
             }
             // Ships sail from April to October. Caravans travel all year.
-            if p.sea && (self.date().is_rainy() || self.port_closed()) {
+            if self.by_sea(p) && (self.date().is_rainy() || self.port_closed()) {
                 continue;
             }
             let post = self.buildings.iter().find(|(id, b)| {
                 let fits = match defs.b(b.def).kind {
-                    Kind::Dock => p.sea && self.berth(*id).is_some(),
-                    Kind::Store { food, .. } => !p.sea && !food,
+                    Kind::Dock => self.by_sea(p) && self.berth(*id).is_some(),
+                    Kind::Store { food, .. } => !self.by_sea(p) && !food,
                     _ => false,
                 };
                 fits && b.roamer.is_none() && self.staffed(defs, b)
             });
             let Some((id, _)) = post else { continue };
             let own = r.ships > 0;
-            let (kind, from, job) = if p.sea {
+            let (kind, from, job) = if self.by_sea(p) {
                 (if own { WalkerKind::OwnShip } else { WalkerKind::Merchantman }, self.map.sea_entry, Job::ShipIn)
             } else {
                 (WalkerKind::Caravan, self.map.land_entry, Job::CaravanIn)
@@ -179,7 +182,7 @@ impl World {
         if self.city.trade[i] != Trade::Export {
             return None;
         }
-        let from = if defs.partners[partner].sea { w.home } else { self.surplus(defs, o.good) };
+        let from = if self.by_sea(&defs.partners[partner]) { w.home } else { self.surplus(defs, o.good) };
         let b = self.buildings.get_mut(from?)?;
         if b.stock[i] - b.promised[i] < LOAD {
             return None;
@@ -205,7 +208,7 @@ impl World {
         if self.stored(defs, o.good) + landed >= self.city.level[i] {
             return None;
         }
-        let to = if defs.partners[partner].sea {
+        let to = if self.by_sea(&defs.partners[partner]) {
             w.home.filter(|h| self.buildings.get(*h).is_some_and(|b| b.stock[i] < 800))
         } else {
             let fits = |b: &Building| {
@@ -263,8 +266,9 @@ impl World {
     /// Move one of the city's ships on or off a route.
     pub(crate) fn assign_ship(&mut self, defs: &Defs, id: &str, add: bool) -> Result<(), Rejected> {
         let i = defs.partners.iter().position(|p| p.id == id).ok_or(Rejected::NothingThere)?;
+        let ships = self.by_sea(&defs.partners[i]);
         let r = &mut self.city.routes[i];
-        if !r.open || !defs.partners[i].sea {
+        if !r.open || !ships {
             return Err(Rejected::NotAvailable);
         }
         let (from, to) = if add { (&mut self.city.ships, &mut r.ships) } else { (&mut r.ships, &mut self.city.ships) };

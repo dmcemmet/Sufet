@@ -49,7 +49,7 @@ pub struct OwnMap {
 
 fn label(g: Ground) -> (&'static str, &'static str) {
     match g {
-        Ground::Deep => ("Deep water", "Ships and boats sail here"),
+        Ground::Deep => ("Deep sea", "Ships and boats sail here"),
         Ground::Shallow => ("Shallows", "Docks and quays stand in them, beside dry land"),
         Ground::Shoal => ("Fish", "Shallow water where fishing boats go"),
         Ground::Sand => ("Beach", "Open ground on which nothing grows"),
@@ -73,18 +73,18 @@ fn look(g: Ground) -> (&'static str, &'static str) {
         Ground::Deep => ("sea/0/0", ""),
         Ground::Shallow => ("shallow/0/0", ""),
         Ground::Shoal => ("shallow/0/0", "fish"),
-        Ground::Sand => ("ground/sand/0", ""),
-        Ground::Grass => ("ground/grass/0", ""),
-        Ground::Damp => ("ground/damp/0", ""),
-        Ground::Fertile => ("ground/fertile/0", ""),
-        Ground::Trees => ("ground/grass/0", "tree/0"),
-        Ground::Clay => ("ground/clay/0", ""),
-        Ground::Rock => ("ground/stone/0", "rock/mid/0"),
-        Ground::Copper => ("ground/stone/0", "ore/copper/0"),
-        Ground::Iron => ("ground/stone/0", "ore/ironore/0"),
-        Ground::Silver => ("ground/stone/0", "ore/silverore/0"),
-        Ground::Road => ("ground/grass/0", "road/5/0"),
-        Ground::LandEntry => ("ground/grass/0", "in"),
+        Ground::Sand => ("ground/sand/0/0", ""),
+        Ground::Grass => ("ground/grass/0/0", ""),
+        Ground::Damp => ("ground/damp/0/0", ""),
+        Ground::Fertile => ("ground/fertile/0/0", ""),
+        Ground::Trees => ("ground/grass/0/0", "tree/0"),
+        Ground::Clay => ("ground/clay/0/0", ""),
+        Ground::Rock => ("ground/stone/0/0", "rock/mid/0"),
+        Ground::Copper => ("ground/stone/0/0", "ore/copper/0"),
+        Ground::Iron => ("ground/stone/0/0", "ore/ironore/0"),
+        Ground::Silver => ("ground/stone/0/0", "ore/silverore/0"),
+        Ground::Road => ("ground/grass/0/0", "road/5/0"),
+        Ground::LandEntry => ("ground/grass/0/0", "in"),
         Ground::SeaEntry => ("sea/0/0", "in"),
     }
 }
@@ -415,6 +415,8 @@ fn swatch(pen: &mut Pen, r: Rect, g: Ground) {
     let (under, on) = look(g);
     let (x, y) = ((r.x + 1) * k, (r.y + 9) * k);
     let a = pen.p.assets;
+    // Sand would be lost on the paper of the button.
+    pen.p.fill(rect(r.x, r.y - 1, r.w, r.h + 2), [104, 70, 38, 120]);
     // The sprites know where they hang from the top corner of their tile.
     for name in [under, on].into_iter().filter(|n| n.contains('/')) {
         if let Some(s) = a.sprite(zoom, name) {

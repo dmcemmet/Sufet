@@ -393,6 +393,18 @@ pub struct Scenario {
     /// Prices that rise and fall.
     #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
     pub markets: Vec<Market>,
+    /// Heroes who may be called, beasts that come, and what heroes are asked to
+    /// do. A world moves them to its `legends`.
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub heroes: Vec<String>,
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub omens: Vec<Omen>,
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub quests: Vec<Quest>,
+    /// The kinds of food that this land gives, or nothing for all of them. A
+    /// world moves it to its list of `buildings`.
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub foods: Vec<Good>,
 }
 /// For fields that only the data files have. The oldest saves are read by position,
 /// and there is nothing to read in them.
@@ -419,6 +431,10 @@ pub struct World {
     /// Last, since saves of the first public version end before it.
     #[serde(default)]
     pub fortunes: Fortunes,
+    #[serde(default)]
+    pub legends: Legends,
+    #[serde(default)]
+    pub wild: Wild,
     #[serde(skip)]
     pub events: Vec<Event>,
     /// Desirability per tile. A cache.
@@ -443,10 +459,16 @@ impl World {
             markets: std::mem::take(&mut scenario.markets),
             ..Fortunes::default()
         };
-        if fortunes.peace {
+        let legends = Legends::of(&defs.lore, &mut scenario);
+        let foods = std::mem::take(&mut scenario.foods);
+        if fortunes.peace || !foods.is_empty() {
             // The list then names whatever is left.
             let all = scenario.buildings.is_empty();
-            let left = defs.buildings.iter().filter(|b| b.category != Category::Army);
+            let grows = |b: &&BuildingDef| match &b.kind {
+                Kind::Producer { output: (g, _), .. } if g.is_food() => foods.is_empty() || foods.contains(g),
+                _ => true,
+            };
+            let left = defs.buildings.iter().filter(|b| !fortunes.peace || b.category != Category::Army).filter(grows);
             let left = left.filter(|b| all || scenario.buildings.contains(&b.id)).map(|b| b.id.clone());
             scenario.buildings = left.collect();
         }
@@ -523,6 +545,8 @@ impl World {
             undo: vec![],
             homage_after: 0,
             fortunes,
+            legends,
+            wild: Wild::default(),
             events: vec![],
             desire: vec![],
             stench: vec![],
@@ -561,6 +585,7 @@ impl World {
         // A placement can be undone for five seconds at normal speed.
         let tick = self.tick;
         self.undo.retain(|u| tick - u.tick < 100);
+        self.graze();
         self.move_walkers(defs);
         self.dispatch(defs);
         self.send_neighbours(defs);
@@ -628,7 +653,21 @@ impl World {
     }
     pub fn may_build(&self, id: &str) -> bool {
         let list = &self.scenario.buildings;
+        if id == HALL && self.legends.known.is_empty() {
+            return false;
+        }
         list.is_empty() || list.iter().any(|b| b == id)
+    }
+    /// Whether a good can be had here at all: grown or made, or bought from abroad.
+    pub fn can_have(&self, defs: &Defs, g: Good) -> bool {
+        let makes = |d: &BuildingDef| matches!(&d.kind, Kind::Producer { output, .. } if output.0 == g);
+        defs.buildings.iter().any(|d| makes(d) && self.may_build(&d.id))
+            || (0..defs.partners.len())
+                .any(|i| self.knows(defs, i) && defs.partners[i].sells.iter().any(|o| o.good == g))
+    }
+    /// Whether great houses have a market of their own here.
+    pub fn has_fine_markets(&self, defs: &Defs) -> bool {
+        defs.buildings.iter().any(|d| matches!(d.kind, Kind::Bazaar { fine: true, .. }) && self.may_build(&d.id))
     }
     /// Units of a good held in all stores.
     pub fn stored(&self, defs: &Defs, g: Good) -> i32 {
@@ -637,72 +676,6 @@ impl World {
             .filter(|(_, b)| matches!(defs.b(b.def).kind, Kind::Store { .. }))
             .map(|(_, b)| b.stock[g.i()])
             .sum()
-    }
-
-    /// Statements that must always hold. Returns the first few that do not.
-    pub fn broken_invariants(&self, defs: &Defs) -> Vec<String> {
-        let mut out = vec![];
-        for g in Good::ALL {
-            let i = g.i();
-            let held: i32 = self
-                .buildings
-                .iter()
-                .map(|(_, b)| b.stock[i] + b.house.as_ref().map_or(0, |h| h.stock[i]))
-                .sum::<i32>()
-                + self.walkers.iter().filter_map(|(_, w)| w.cargo).filter(|c| c.0 == *g).map(|c| c.1).sum::<i32>();
-            let c = &self.city;
-            if c.made[i] + c.imported[i] != c.used[i] + c.exported[i] + c.lost[i] + held {
-                out.push(format!(
-                    "{g:?}: made {} but used {} + exported {} + lost {} + held {held}",
-                    c.made[i], c.used[i], c.exported[i], c.lost[i]
-                ));
-            }
-        }
-        if self.city.money != self.city.start_money + self.city.all_time.net() {
-            out.push(format!("treasury {} differs from the ledger", self.city.money));
-        }
-        let people: i32 = self.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).map(|h| h.people).sum();
-        if people != self.city.people || people != self.city.arrived - self.city.left {
-            out.push(format!("people {} but houses hold {people}", self.city.people));
-        }
-        for (id, b) in self.buildings.iter() {
-            for g in Good::ALL {
-                let i = g.i();
-                if b.stock[i] < 0 || b.promised[i] < 0 || b.incoming[i] < 0 || b.promised[i] > b.stock[i] {
-                    out.push(format!(
-                        "{} {id:?} {g:?}: stock {} promised {} incoming {}",
-                        defs.b(b.def).id,
-                        b.stock[i],
-                        b.promised[i],
-                        b.incoming[i]
-                    ));
-                }
-            }
-            if let Kind::Store { food, capacity } = defs.b(b.def).kind {
-                let (full, all) = shelves(b, food, capacity);
-                if full > all {
-                    out.push(format!("{} {id:?} holds {full} of {all}", defs.b(b.def).id));
-                }
-            }
-            for p in footprint(b.at, b.size) {
-                if self.map.building_at(p) != Some(id) {
-                    out.push(format!("tile {p:?} forgot its building"));
-                }
-            }
-        }
-        for (id, w) in self.walkers.iter() {
-            if let Some(h) = w.home
-                && self.buildings.get(h).is_none()
-            {
-                out.push(format!("walker {id:?} {:?} has no home", w.kind));
-            }
-        }
-        let mut fresh = self.clone();
-        fresh.rebuild(defs);
-        if fresh.desire != self.desire || fresh.stench != self.stench || fresh.wells != self.wells {
-            out.push("a cache is stale".into());
-        }
-        out
     }
 }
 

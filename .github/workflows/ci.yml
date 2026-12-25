@@ -37,9 +37,12 @@ jobs:
         if: runner.os == 'Linux'
         run: cargo fmt --all --check
       - name: Lints
-        run: cargo clippy --release --workspace --all-targets --locked -- -D warnings
+        run: cargo clippy --profile trial --workspace --all-targets --locked -- -D warnings
+      # Without the ways in that the tests open.
+      - name: Lints of the game as players get it
+        run: cargo clippy --profile trial --locked -p app -- -D warnings
       - name: Build tests
-        run: cargo test --release --workspace --locked --no-run
+        run: cargo test --profile trial --workspace --locked --no-run
       - name: Tests
         timeout-minutes: 5
-        run: cargo test --release --workspace --locked
+        run: cargo test --profile trial --workspace --locked

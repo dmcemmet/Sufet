@@ -58,6 +58,18 @@ impl World {
         if let Some(g) = name.strip_prefix("stored.") {
             return Some(w.stored(d, good(g)?) as i64);
         }
+        // Beasts slain, heroes who live here, and quests done.
+        let count =
+            |list: &[u8], i: Option<usize>| Some(list.iter().filter(|n| Some(**n as usize) == i).count() as i64);
+        if let Some(b) = name.strip_prefix("beast.") {
+            return count(&w.legends.slain, Some(d.lore.beast(b)?));
+        }
+        if let Some(h) = name.strip_prefix("hero.") {
+            return Some(w.legends.champion(d.lore.hero(h)?).is_some() as i64);
+        }
+        if let Some(q) = name.strip_prefix("quest.") {
+            return count(&w.legends.done, Some(w.legends.quests.iter().position(|x| x.id == q)?));
+        }
         if name.contains('.') {
             let b = w.buildings.get(w.map.building_at(at?)?)?;
             let h = b.house.as_ref();
@@ -116,6 +128,9 @@ impl World {
             "colonies" => c.colonies.len() as i64,
             "voyages" => c.explored.len() as i64,
             "games_won" => c.games_won as i64,
+            "beasts" => w.legends.slain.len() as i64,
+            "heroes" => w.legends.champions.len() as i64,
+            "quests" => w.legends.done.len() as i64,
             "score" => w.total_score(d) as i64,
             "roads" => w.map.road.iter().filter(|r| **r).count() as i64,
             "won" => c.won as i64,

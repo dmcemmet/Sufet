@@ -136,6 +136,14 @@ pub enum Command {
     },
     /// Pay the ships before the harbour to go away.
     Toll,
+    /// Call a hero to live in the city.
+    CallHero {
+        hero: String,
+    },
+    /// Send a hero on one of the scenario's quests.
+    Quest {
+        quest: usize,
+    },
     Undo,
 }
 
@@ -197,6 +205,9 @@ pub enum Rejected {
     NoRoadHere,
     PortClosed,
     NeedsClay,
+    NoHall,
+    HeroAsksMore,
+    HeroNotHere,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -254,6 +265,9 @@ impl Rejected {
             NoGames => "No games are calling for champions",
             NoChampion => "Nobody here is fit to be sent. A wrestling ground or a music stage must be at work",
             NoSquare => "So great a festival needs a festival square beside a road",
+            NoHall => "A hero needs a hall of their own on a street where people live",
+            HeroAsksMore => "The city does not yet have all that the hero asks for",
+            HeroNotHere => "Only the right hero can do this, and they must be at home and well",
             NoRoadHere => "Avenues are made of roads",
         }
     }
@@ -566,6 +580,8 @@ impl World {
             Command::Submit { threat } => self.submit(defs, *threat),
             Command::Ransom { threat } => self.pay_ransom(*threat),
             Command::Toll => self.pay_toll(),
+            Command::CallHero { hero } => self.call_hero(defs, hero),
+            Command::Quest { quest } => self.send_hero(defs, *quest),
             Command::Undo => self.take_back(defs),
         }
     }

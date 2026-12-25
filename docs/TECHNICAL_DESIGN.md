@@ -45,6 +45,9 @@ Contents:
 
 ## 2. Workspace
 
+The game is in `crates/`. What makes its maps, art and sound, and what tries it, is
+in `tools/`. Nothing in `crates/` needs anything in `tools/` outside of its tests.
+
 | Crate | Responsibility | Uses |
 |---|---|---|
 | `words` | Languages: the catalogue, plurals, numbers | – |
@@ -56,10 +59,28 @@ Contents:
 | `raster` | `DrawList` → pixels, in memory | `scene` |
 | `gpu` | `DrawList` → window, with `wgpu` | `scene` |
 | `audio` | Cues, backgrounds and music → sound card | – |
-| `harness` | Scripts, pictures, metrics, computer player | `ui`, `raster` |
-| `app` | The game: window, main loop, folders | all above but `harness` |
-| `art`, `synth` | Make the pictures and sounds. Not part of the game | – |
-| `xtask` | Runs `art`, `synth` and the map generator | those |
+| `app` | The game: window, main loop, folders | all above |
+
+| Tool | Responsibility | Uses |
+|---|---|---|
+| `harness` | Scripts, pictures, metrics, computer player, made-up missions | `ui`, `raster` |
+| `proof` | What tests and tools share: the statements that must always hold, pressing a control by name, a disk in memory | `sim`, `ui` |
+| `art`, `synth` | Make the pictures and sounds | – |
+| `xtask` | Runs `art`, `synth` and the map generator; gathers texts to translate | those |
+
+Three things tests want to know can only be noted inside the game: where each text
+was drawn, which texts lacked a translation, and what a graphics card draws without
+a window. They lie behind a feature named `proof`, which only tests and tools turn
+on. `tools/xtask/tests/apart.rs` fails if a tool or that feature gets into the game.
+
+| Profile | For | What is special |
+|---|---|---|
+| `release` | Playing at home, running the tools | Builds quickly |
+| `trial` | Tests | As fast, but stops at every overflow and broken assumption |
+| `dist` | Players' downloads | Optimised across all crates, without symbols. Slow to build |
+
+`cargo build` and `cargo run` alone mean the game; give `-p harness` or `-p xtask`
+for a tool.
 
 `harness` never depends on `gpu`, `audio` or a window library, so it builds and
 runs anywhere.
@@ -67,7 +88,7 @@ runs anywhere.
 In `sim`, `world.rs` holds the state, `world/events.rs` what can happen,
 `world/caches.rs` what is worked out again after a change; `walkers.rs` moves
 people, `walkers/errands.rs` sends them out and `walkers/arrivals.rs` says what
-they do there. In `scene`, `city.rs` puts the picture in order, `city/land.rs`
+they do there. `heroes.rs` has heroes, beasts and quests. In `scene`, `city.rs` puts the picture in order, `city/land.rs`
 and `city/folk.rs` draw its parts, and `air.rs` what moves above it.
 
 In `ui`, by what they do:
@@ -77,7 +98,7 @@ In `ui`, by what they do:
 | `game.rs`, `game/acts.rs`, `game/files.rs` | The state of the interface; what every control does (`Act`); cities kept in files |
 | `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `pad/layout.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, keys, controller; and fields for names |
 | `frame.rs`, `pad/hints.rs` | Puts a frame together; the names of the controller's buttons |
-| `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `menus.rs`, `codex.rs`, `atelier.rs` | The panels, pages and windows; the codex; the map editor |
+| `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `heroes.rs`, `menus.rs`, `codex.rs`, `atelier.rs` | The panels, pages and windows; the codex; the map editor |
 | `news.rs`, `noise.rs` | Events of the city as messages; what can be heard, and the music |
 | `save.rs`, `campaign.rs` | The form of files and the profile; how places fall on the chart |
 
@@ -232,7 +253,8 @@ all, fading between pieces. Tests check everything without a sound card. Without
 
 ## 9. Testing
 
-Run everything with `cargo test --release --workspace`.
+Run everything with `cargo test --profile trial --workspace`. The game is also
+linted alone, as players get it, for the tests open ways into it.
 
 | Crate | Tests |
 |---|---|
@@ -245,7 +267,7 @@ Run everything with `cargo test --release --workspace`.
 | `words` | Nothing untranslated or left over; values and plurals match |
 | `synth`, `audio` | Loops have no seam, nothing clips; every file decodes |
 
-A change of rules changes the hash in `crates/harness/tests/cities.rs`. That is
+A change of rules changes the hash in `tools/harness/tests/cities.rs`. That is
 the test's purpose: update it only when you meant to change the game. Because CI
 checks that one hash on three systems, it also proves determinism.
 

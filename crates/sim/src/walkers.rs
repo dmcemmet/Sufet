@@ -96,6 +96,28 @@ pub enum Job {
         target: Option<Id>,
         sacked: u8,
     },
+    /// A hero out for a walk, or after a beast or a raider.
+    Stroll {
+        to: Pos,
+    },
+    Hunt {
+        prey: Id,
+    },
+    /// A beast on its way to its lair, or asleep there until a tick.
+    Lie {
+        at: Pos,
+        until: u64,
+    },
+    /// A beast on its way to a building.
+    Prowl {
+        target: Id,
+        eaten: u8,
+    },
+    /// A hunter after one animal of a herd.
+    Stalk {
+        herd: u8,
+        head: u8,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -377,7 +399,13 @@ impl World {
             Job::Settle { .. } | Job::Leave | Job::FightFire { .. } | Job::CaravanIn | Job::Stand { .. } => {
                 self.map.is_open(p) || self.map.is_crossing(p)
             }
-            Job::Home if w.kind.is_soldier() => self.map.is_open(p) || self.map.is_crossing(p),
+            Job::Hunt { .. } | Job::Lie { .. } | Job::Prowl { .. } => self.map.is_open(p) || self.map.is_crossing(p),
+            Job::Home if w.kind.is_soldier() || w.kind == WalkerKind::Hero => {
+                self.map.is_open(p) || self.map.is_crossing(p)
+            }
+            Job::Stalk { .. } | Job::BringHome if w.kind == WalkerKind::Hunter => {
+                self.map.is_open(p) || self.map.is_crossing(p)
+            }
             Job::GoGather { .. } | Job::BringHome => self.map.is_open(p),
             // A watchman coming back from a fire may start off the road.
             Job::Home if w.kind == WalkerKind::Watchman => self.map.is_open(p) || self.map.is_crossing(p),
@@ -405,7 +433,12 @@ impl World {
             Job::CaravanIn => door(w.home?),
             Job::Revel { stand, .. } => Some(stand),
             Job::Stand { at } | Job::Moor { at } => Some(at),
-            Job::Barter { .. } | Job::Raid { .. } => None,
+            Job::Stroll { to } | Job::Lie { at: to, .. } => Some(to),
+            Job::Hunt { prey } => self.walkers.get(prey).map(|p| p.tile),
+            Job::Stalk { herd, head } => {
+                self.wild.herds.get(herd as usize).and_then(|h| h.heads.get(head as usize)).map(|h| h.tile)
+            }
+            Job::Barter { .. } | Job::Raid { .. } | Job::Prowl { .. } => None,
             Job::ShipOut => Some(self.map.sea_entry),
         }
     }
@@ -419,6 +452,7 @@ impl World {
         let Some(goal) = self.goal(w) else { return false };
         let diagonal = w.kind.is_vessel()
             || w.kind.is_soldier()
+            || matches!(w.kind, WalkerKind::Hero | WalkerKind::Beast)
             || matches!(
                 w.job,
                 Job::Settle { .. }
@@ -428,6 +462,7 @@ impl World {
                     | Job::Raid { .. }
                     | Job::GoGather { .. }
                     | Job::BringHome
+                    | Job::Stalk { .. }
             );
         match self.map.route(w.tile, goal, diagonal, |p| self.passable(w, p)) {
             Some(p) => {
@@ -469,6 +504,9 @@ impl World {
             if w.kind.is_roamer() && !matches!(w.job, Job::FightFire { .. }) {
                 self.serve(defs, w);
             }
+        }
+        if let Some(keep) = self.act_story(defs, w) {
+            return keep;
         }
         if let Some(keep) = self.fight(defs, w) {
             return keep;
@@ -538,7 +576,9 @@ impl World {
                 }
                 self.go(w, Job::Home)
             }
-            Job::FightFire { .. } => self.go(w, Job::Home),
+            Job::FightFire { .. } | Job::Hunt { .. } | Job::Stroll { .. } => self.go(w, Job::Home),
+            Job::Stalk { .. } => self.go(w, Job::BringHome),
+            _ if w.kind == WalkerKind::Beast => self.crawl_back(w),
             _ => false,
         }
     }
@@ -571,7 +611,8 @@ pub fn roamer_of(d: &BuildingDef) -> Option<(WalkerKind, u16)> {
         Kind::Watch { range } => (WalkerKind::Watchman, range),
         Kind::Mason { range } => (WalkerKind::Mason, range),
         Kind::Tax { range } => (WalkerKind::TaxClerk, range),
-        Kind::Bazaar { range } => (WalkerKind::Seller, range),
+        Kind::Bazaar { range, fine: true } => (WalkerKind::Merchant, range),
+        Kind::Bazaar { range, .. } => (WalkerKind::Seller, range),
         _ => return None,
     })
 }

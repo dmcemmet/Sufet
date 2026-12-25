@@ -197,7 +197,7 @@ Sandbox maps have no goals.
 
 | Kind | Movement | Examples |
 |---|---|---|
-| **Roamer** | Walks a patrol from its building and serves houses near it | Water carrier, healer, priest, bazaar seller |
+| **Roamer** | Walks a patrol from its building and serves houses near it | Water carrier, healer, priest, bazaar seller, luxury merchant |
 | **Courier** | Shortest road path to a chosen target and back | Cart-pusher, bazaar buyer |
 | **Traveller** | Path to a fixed point, over open land if needed | Settler, emigrant, caravan |
 | **Vessel** | Path over water | Fishing boat, merchantman, galley |
@@ -333,11 +333,24 @@ Unemployment above 12% lowers mood; labour shortage is shown per sector.
 | Building | Output, loads per year | Workers | Feeds |
 |---|---:|---:|---:|
 | Fishing quay | 14 | 8 | 233 |
+| Wheat field | 14 (one harvest) | 12 | 233 |
 | Barley farm | 12 (one harvest) | 10 | 200 |
-| Fig orchard | 10 (one harvest) | 8 | 166 |
+| Vineyard | 10 (one harvest) | 9 | 166 |
+| Date palms | 10 (one harvest) | 7 | 166 |
+| Hunters' lodge | 10 at most | 8 | 166 |
+| Fig orchard | 9 (one harvest) | 7 | 150 |
 | Goat fold | 8 | 6 | 133 |
+| Vegetable garden | 7 | 6 | 116 |
 
-Imported wheat is a fifth food type and the main one for island cities.
+A scenario names the `foods` of its land, four to six of the nine; the rest is
+bought abroad. Better houses ask for more kinds: two for a courtyard house,
+three above it, four for a merchant prince. A test makes sure that every
+mission has room for each of its foods and can reach the best house.
+
+**Herds** settle on open ground far from houses: two to eight on a map, six head
+each. They graze, stray, bolt from a shot, and move when the city comes near. A
+killed animal is replaced after five months by one that walks in from the edge.
+They have dice of their own, so nothing else in the city depends on them.
 
 ### Production chains
 
@@ -380,7 +393,12 @@ than two landings share one, and recover when rested.
 ### Distribution
 
 A **bazaar** sends *buyers* to stores and *sellers* on patrol. Sellers refill
-houses with the food and goods the player has allowed at that bazaar.
+houses with the food and goods the player has allowed at that bazaar. A buyer
+does not walk for less than half a load while there is more of something else.
+
+A **luxury market** does the same for the great houses alone, with every ware
+that they ask for. Where it can be built, bazaars leave out what only great
+houses want: bronze and purple.
 
 ---
 
@@ -695,7 +713,7 @@ change the rules.
 
 ## 17. Campaign
 
-This was the first plan. What was built is seven campaigns, described in
+This was the first plan. What was built is eight campaigns, described in
 [CAMPAIGN.md](CAMPAIGN.md).
 
 The player leads a family of governors over several generations. Dates are
@@ -771,7 +789,7 @@ parchment around the city. What we change:
 | Interface | Cedar frame, parchment panels, gold lettering |
 
 **Pipeline.** All pictures are made by us, by program: models are described in
-Rust and drawn by a small ray tracer (`crates/art`). Nothing is painted by hand,
+Rust and drawn by a small ray tracer (`tools/art`). Nothing is painted by hand,
 downloaded or taken from other games, and one command renders everything again.
 See [ASSETS.md](ASSETS.md).
 
@@ -796,7 +814,7 @@ footprints. Selected walkers are outlined through walls.
 | Events | Horn for ships, bell for fire, drum for attack |
 
 - Music and effects are also made by us, by program: plucked strings, reed pipe,
-  drums, cymbals and horn are synthesised in `crates/synth`.
+  drums, cymbals and horn are synthesised in `tools/synth`.
 - No Phoenician music survives. The style is an informed invention based on
   instruments seen in regional art, and the codex says so.
 - About one sound of the city every 0.7 seconds, whatever the speed of the clock,
@@ -857,8 +875,9 @@ A historical reviewer should check the codex before release.
 §1–§21 are the plan as first written. Where the two differ, this section and the
 data files are right.
 
-**Built:** 67 kinds of building; eight tiers of common houses and four of great
-houses; the walker rules of §5; twenty goods from fish to purple; granaries and
+**Built:** 75 kinds of building; eight tiers of common houses and four of great
+houses; the walker rules of §5; twenty-six goods from fish to purple, nine of them food; herds and
+hunters; a market for the great houses; granaries and
 storehouses with orders; trade by sea and land over routes with twenty-five
 nations; ships of your own; gifts, tribute, vassals, overlords and wars abroad;
 raids by land and sea, companies, towers, walls and galleys; four gods with
@@ -867,12 +886,11 @@ games; ferries and water boats; neighbours in the streets; earthquakes; four
 levels of difficulty and a score; storms, corsairs and shut harbours; towns that
 stand when a mission begins; culture of four kinds; beauty, stench and wind; tax,
 wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
-mood and migration; prices that change with the news, and cities at peace; seven campaigns, free play, saving,
+mood and migration; prices that change with the news, and cities at peace; heroes, their halls, quests and beasts; eight campaigns, free play, saving,
 English and Polish; lines for every kind of walker; a codex; graphs of the years;
 a map editor; controllers and the Steam Deck ([how](CONTROLLER.md)).
 
-**Not built:** wine, glass, furniture, figs and imported wheat;
-channels; embargoes.
+**Not built:** wine, glass and furniture; channels; embargoes.
 
 **Different for now:**
 

@@ -118,8 +118,9 @@ impl Game {
             _ => self.draw_backdrop(&mut list, &assets),
         }
         let scale = self.scale();
-        let mut painter = Painter::new(&mut list, &assets, scale);
-        painter.audit = self.audit.as_ref().map(|_| Audit::default());
+        let painter = Painter::new(&mut list, &assets, scale);
+        #[cfg(feature = "proof")]
+        let painter = Painter { audit: self.audit.as_ref().map(|_| scene::Audit::default()), ..painter };
         let mouse = (self.ptr.at.0 / scale, self.ptr.at.1 / scale);
         let mut pen = Pen::new(painter, self.rolls.fresh(), mouse);
         (pen.down, pen.low) = (self.ptr.down, self.low());
@@ -162,7 +163,10 @@ impl Game {
         self.hits = pen.hits;
         self.layers = pen.layers;
         self.rolls = pen.rolls;
-        self.audit = pen.p.audit;
+        #[cfg(feature = "proof")]
+        {
+            self.audit = pen.p.audit;
+        }
         self.pieces = list.quads.len();
         self.settle();
         list

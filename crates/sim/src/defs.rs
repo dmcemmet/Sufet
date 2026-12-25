@@ -106,8 +106,11 @@ pub enum Kind {
     Tax {
         range: u16,
     },
+    /// Sells food and wares to the houses; a fine one, luxuries to the great houses alone.
     Bazaar {
         range: u16,
+        #[serde(default)]
+        fine: bool,
     },
     /// Sends priestesses, and pleases one god.
     Temple {
@@ -120,6 +123,9 @@ pub enum Kind {
         output: (Good, i32),
         harvest: Option<u8>,
         boat: bool,
+        /// Hunters bring it home from the wild.
+        #[serde(default)]
+        hunt: bool,
     },
     /// Turns silver ore into money.
     Mint {
@@ -148,6 +154,8 @@ pub enum Kind {
         boon: Boon,
     },
     Barracks,
+    /// Where a hero lives.
+    Hall,
     /// Its guards shoot at raiders within the range.
     Tower {
         range: i32,
@@ -159,7 +167,7 @@ simple_enum!(
     /// Sounds of work and of life. Only the player's ear needs them, but the data
     /// files name them. Each is `at_<name>.ogg`.
     Noise {
-        Hammer = "hammer", Furnace = "furnace", Strike = "strike", Pick = "pick", Chisel = "chisel", Axe = "axe", Saw = "saw", Loom = "loom", Wheel = "wheel", Press = "press", Splash = "splash", Pour = "pour", Dig = "dig", Rustle = "rustle", Jars = "jars", Mortar = "mortar", Oars = "oars", Cart = "cart", March = "march", Clash = "clash", Crackle = "crackle", Thunder = "thunder", Man = "man", ManCross = "man_cross", Woman = "woman", WomanCross = "woman_cross", Child = "child", Market = "market", Pupils = "pupils", Cheer = "cheer", Chant = "chant", Strings = "strings", Goats = "goats", Sheep = "sheep", Donkey = "donkey", Dog = "dog", Gulls = "gulls"
+        Hammer = "hammer", Furnace = "furnace", Strike = "strike", Pick = "pick", Chisel = "chisel", Axe = "axe", Saw = "saw", Loom = "loom", Wheel = "wheel", Press = "press", Splash = "splash", Pour = "pour", Dig = "dig", Rustle = "rustle", Jars = "jars", Mortar = "mortar", Oars = "oars", Cart = "cart", March = "march", Clash = "clash", Crackle = "crackle", Thunder = "thunder", Man = "man", ManCross = "man_cross", Woman = "woman", WomanCross = "woman_cross", Child = "child", Market = "market", Pupils = "pupils", Cheer = "cheer", Chant = "chant", Strings = "strings", Goats = "goats", Sheep = "sheep", Donkey = "donkey", Dog = "dog", Gulls = "gulls", Roar = "roar", Hiss = "hiss"
     }
 );
 
@@ -200,9 +208,9 @@ pub struct BuildingDef {
     pub text: String,
 }
 impl BuildingDef {
-    /// Someone goes out to bring the goods home: a boat, or woodcutters.
+    /// Someone goes out to bring the goods home: a boat, woodcutters or hunters.
     pub fn gathers(&self) -> bool {
-        matches!(self.kind, Kind::Producer { boat, .. } if boat || self.site == Site::Trees)
+        matches!(self.kind, Kind::Producer { boat, hunt, .. } if boat || hunt || self.site == Site::Trees)
     }
 }
 fn land() -> Site {
@@ -348,6 +356,8 @@ pub struct Defs {
     pub rules: Rules,
     pub partners: Vec<Partner>,
     pub ventures: Vec<Venture>,
+    /// Heroes and beasts.
+    pub lore: crate::Lore,
     /// What people say.
     pub voices: Vec<crate::Voice>,
 }
@@ -355,6 +365,14 @@ impl Defs {
     /// Goods that bazaars fetch: food, and whatever some house wants.
     pub fn is_household(&self, g: Good) -> bool {
         g.is_food() || self.tiers.iter().any(|t| t.goods.contains(&g))
+    }
+    /// What a market of the great houses fetches: every ware that they ask for.
+    pub fn is_fine(&self, g: Good) -> bool {
+        self.tiers.iter().any(|t| t.elite && t.goods.contains(&g))
+    }
+    /// What nobody but the great houses wants.
+    pub fn is_luxury(&self, g: Good) -> bool {
+        self.is_fine(g) && !self.tiers.iter().any(|t| !t.elite && t.goods.contains(&g))
     }
     /// The tier in which a new house of this kind starts.
     pub fn first_tier(&self, d: &BuildingDef) -> u8 {
@@ -416,6 +434,7 @@ impl Defs {
                 out.push(format!("venture '{}' founds '{id}', which is no colony", v.id));
             }
         }
+        out.extend(self.lore.problems());
         if !self.buildings.iter().any(|b| b.kind == Kind::House) {
             out.push("no house building".into());
         }
@@ -428,7 +447,7 @@ simple_enum!(WalkerKind {
     Healer = "Healer", Musician = "Musician", Watchman = "Watchman", Mason = "Mason",
     TaxClerk = "Tax clerk", Scribe = "Scribe", Athlete = "Athlete", Host = "Banquet host", Seller = "Bazaar seller", Buyer = "Bazaar buyer", Cart = "Cart-pusher",
     Porter = "Dock porter", Thief = "Thief", FishingBoat = "Fishing boat", Merchantman = "Merchant ship",
-    OwnShip = "Ship of the city", Galley = "War galley", FoeShip = "Enemy galley", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter", Citizen = "Citizen", WaterBoat = "Water boat", BasketBoy = "Basket boy",
+    OwnShip = "Ship of the city", Galley = "War galley", FoeShip = "Enemy galley", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter", Citizen = "Citizen", WaterBoat = "Water boat", BasketBoy = "Basket boy", Hero = "Hero", Beast = "Beast", Hunter = "Hunter", Merchant = "Luxury merchant",
 });
 impl WalkerKind {
     pub fn is_vessel(self) -> bool {
@@ -449,7 +468,18 @@ impl WalkerKind {
         use WalkerKind::*;
         matches!(
             self,
-            WaterCarrier | Priest | Healer | Musician | Watchman | Mason | TaxClerk | Seller | Scribe | Athlete | Host
+            WaterCarrier
+                | Priest
+                | Healer
+                | Musician
+                | Watchman
+                | Mason
+                | TaxClerk
+                | Seller
+                | Scribe
+                | Athlete
+                | Host
+                | Merchant
         )
     }
 }

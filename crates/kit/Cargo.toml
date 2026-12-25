@@ -8,5 +8,7 @@ license.workspace = true
 scene.workspace = true
 words.workspace = true
 
+[dev-dependencies]
+scene = { workspace = true, features = ["proof"] }
 [lints]
 workspace = true

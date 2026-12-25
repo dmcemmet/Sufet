@@ -1,5 +1,5 @@
 {"ui":"pad","key":"x","size":[1280,800]}
-{"ui":"key","key":"1"}
+{"ui":"press","key":"speed1"}
 {"ui":"pad","key":"down"}
 {"ui":"pad","key":"a"}
 {"shot":"out/shots/deck.png","size":[1280,800]}

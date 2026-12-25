@@ -58,7 +58,7 @@ fn a_shelf_closes_when_something_else_is_taken() {
             key(&mut g, "escape");
         }
     }
-    for k in ["r", "h", "x"] {
+    for k in ["r", "h", "delete"] {
         press(&mut g, "shelf:food");
         key(&mut g, k);
         assert_eq!(g.shelf, None, "key {k}");
@@ -167,7 +167,7 @@ fn every_control_can_be_pressed() {
         let keys: BTreeSet<String> = g.hits.iter().map(|h| h.key.clone()).filter(|k| !k.is_empty()).collect();
         for k in keys {
             open(&mut g);
-            g.press(&k);
+            proof::press(&mut g, &k);
             g.draw();
         }
     }
@@ -432,8 +432,10 @@ fn free_play_offers_every_land_and_founds_a_city() {
     press(&mut g, "purse2");
     press(&mut g, "seed+");
     press(&mut g, "lively0");
+    press(&mut g, "beasts1");
     press(&mut g, "free:start");
     assert!(!world(&g).scenario.lively);
+    assert_eq!(world(&g).legends.omens.len(), 4);
     assert_eq!((world(&g).map.w, world(&g).city.money, g.voyage), (48, 15000, false));
 }
 #[test]
@@ -444,7 +446,7 @@ fn options_are_kept() {
     press(&mut g, "opt:edge");
     press(&mut g, "opt:lang1");
     assert_eq!(words::lang(), words::Lang::Polish);
-    let host = std::mem::replace(&mut g.host, Box::new(Memory::default()));
+    let host = std::mem::replace(&mut g.host, Box::new(proof::Memory::default()));
     let g = Game::new(ART.clone(), host).unwrap();
     let s = &g.profile.settings;
     assert_eq!((s.music, s.edge_scroll, s.language), (5, true, words::Lang::Polish));
@@ -452,7 +454,7 @@ fn options_are_kept() {
 #[test]
 fn a_new_player_is_greeted_in_the_computers_language() {
     #[derive(Default)]
-    struct Warsaw(Memory);
+    struct Warsaw(proof::Memory);
     impl Host for Warsaw {
         fn list(&self) -> Vec<String> {
             self.0.list()
@@ -578,15 +580,15 @@ fn marked_places_are_kept_in_a_save() {
     let mut g = game();
     begin(&mut g, "byblos");
     g.cam = scene::Camera::at(pos(20, 30), 1);
-    key(&mut g, "f2");
-    assert!(g.note.as_ref().unwrap().0.contains("Shift"), "nothing is marked yet");
-    g.input(Input::Key("shift".into(), true));
-    key(&mut g, "f2");
-    g.input(Input::Key("shift".into(), false));
+    key(&mut g, "f1");
+    assert!(g.note.as_ref().unwrap().0.contains("Ctrl"), "nothing is marked yet");
+    g.input(Input::Key("ctrl".into(), true));
+    key(&mut g, "f1");
+    g.input(Input::Key("ctrl".into(), false));
     let marked = g.places[0].unwrap();
     assert!(marked.dist(pos(20, 30)) <= 1);
     g.cam = scene::Camera::at(pos(50, 50), 2);
-    key(&mut g, "f2");
+    key(&mut g, "f1");
     assert_eq!(g.cam, scene::Camera::at(marked, 2));
     key(&mut g, "f5");
     begin_again(&mut g);
@@ -638,7 +640,10 @@ fn cities_that_were_won_are_there_in_later_missions() {
     g.start("carthage").unwrap();
     let i = g.defs.partners.iter().position(|p| p.id == "kition").unwrap();
     assert!(world(&g).is_colony(i) && world(&g).trades(i));
-    assert_eq!((world(&g).bond(i), world(&g).relation(i).regard), ("Sister city", 75));
+    assert_eq!(
+        (world(&g).is_colony(i), world(&g).relation(i).stance, world(&g).relation(i).regard),
+        (true, Stance::Friend, 75)
+    );
     g.start("arwad").unwrap();
     assert!(!world(&g).is_colony(i), "Arwad comes before Kition");
     // The best score stays the best.
@@ -764,7 +769,7 @@ fn corsairs_are_paid_on_the_army_page() {
     press(&mut g, "toll");
     assert!(world(&g).city.money < had && world(&g).fortunes.blockade.is_none());
     g.draw();
-    assert!(!g.press("top:blockade"));
+    assert!(!proof::press(&mut g, "top:blockade"));
 }
 #[test]
 fn a_town_that_stands_is_seen_from_its_middle() {
@@ -935,9 +940,11 @@ fn news_comes_back_with_a_saved_city() {
 fn orders_take_other_keys_and_keep_them() {
     let usual = save::Settings::default();
     let ids: BTreeSet<_> = keys::KEYS.iter().map(|k| k.id).collect();
-    let caps: BTreeSet<_> = keys::KEYS.iter().map(|k| k.key).collect();
-    assert_eq!((ids.len(), caps.len()), (keys::KEYS.len(), keys::KEYS.len()), "no two alike");
-    assert_eq!((usual.order_of("z"), usual.order_of("=")), (Some("undo"), Some("closer")));
+    let given: Vec<_> = keys::KEYS.iter().map(|k| k.key).filter(|k| !k.is_empty()).collect();
+    let caps: BTreeSet<_> = given.iter().collect();
+    assert_eq!((ids.len(), caps.len()), (keys::KEYS.len(), given.len()), "no two alike");
+    assert_eq!((usual.order_of("backspace"), usual.order_of("m")), (Some("clear"), Some("world")));
+    assert_eq!((usual.order_of(""), usual.key_of("left")), (None, ""), "only the arrows move the view");
 
     let mut g = game();
     press(&mut g, "menu:options");
@@ -961,7 +968,15 @@ fn orders_take_other_keys_and_keep_them() {
     // They are kept with the profile, and the usual ones come back when asked for.
     let read = save::Profile::read(&g.profile.write()).unwrap();
     assert_eq!(read.settings, s);
-    g.act(Act::OldKeys);
+    g.act(Act::UsualKeys(true));
+    let s = &g.profile.settings;
+    assert_eq!((s.order_of("w"), s.order_of("d"), s.order_of("f")), (Some("up"), Some("right"), Some("view_fire")));
+    assert_eq!((s.key_of("view_water"), s.key_of("view_damage")), ("", ""), "they gave their keys away");
+    // One of them can be given another.
+    let mut s = s.clone();
+    assert!(s.bind("view_water", "k"));
+    assert_eq!((s.order_of("k"), s.order_of("w")), (Some("view_water"), Some("up")));
+    g.act(Act::UsualKeys(false));
     assert_eq!(g.profile.settings, usual);
 }
 #[test]
@@ -970,17 +985,18 @@ fn pages_open_by_their_keys() {
     g.start("arwad").unwrap();
     g.draw();
     let pages = [
-        ("o", Page::Overview),
-        ("l", Page::Labour),
-        ("p", Page::People),
-        ("t", Page::Treasury),
-        ("g", Page::Stores),
-        ("b", Page::Trade),
+        ("1", Page::Labour),
+        ("3", Page::Routes),
         ("m", Page::Routes),
-        ("f", Page::Gods),
-        ("n", Page::Messages),
-        ("y", Page::Years),
-        ("f1", Page::Help),
+        ("4", Page::Years),
+        ("5", Page::Trade),
+        ("6", Page::People),
+        ("7", Page::Stores),
+        ("8", Page::Messages),
+        ("0", Page::Gods),
+        ("-", Page::Treasury),
+        ("=", Page::Overview),
+        ("i", Page::Help),
     ];
     for (k, page) in pages {
         key(&mut g, k);
@@ -988,6 +1004,44 @@ fn pages_open_by_their_keys() {
         key(&mut g, k);
         assert_eq!(g.page, None, "{k} again");
     }
+}
+/// As in the old city builders.
+#[test]
+fn views_and_the_clock_have_their_keys() {
+    use scene::Overlay;
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.speed = 1;
+    key(&mut g, "p");
+    assert_eq!(g.speed, 0);
+    let speeds: Vec<usize> = ["[", "]", "]", "]", "]", "["].map(|k| (key(&mut g, k), g.speed).1).into();
+    assert_eq!(speeds, [0, 1, 2, 3, 3, 2], "slower never stops it");
+    key(&mut g, "space");
+    assert!(g.views, "with no last view, the list of them");
+    let views = [
+        ("w", Overlay::Water),
+        ("f", Overlay::Fire),
+        ("d", Overlay::Damage),
+        ("c", Overlay::Crime),
+        ("t", Overlay::Problems),
+        ("x", Overlay::Tax),
+        ("z", Overlay::Health),
+    ];
+    for (k, view) in views {
+        key(&mut g, k);
+        assert_eq!(g.overlay, view, "{k}");
+    }
+    let shown = ["z", "space", "space"].map(|k| (key(&mut g, k), g.overlay).1);
+    assert_eq!(shown, [Overlay::None, Overlay::Health, Overlay::None]);
+    key(&mut g, "l");
+    assert!(g.note.as_ref().unwrap().0.contains("company"));
+    // Control and Z undoes, as everywhere.
+    key(&mut g, "r");
+    drag(&mut g, pos(33, 34), pos(36, 34));
+    let roads = world(&g).map.road.iter().filter(|r| **r).count();
+    g.input(Input::Key("ctrl".into(), true));
+    key(&mut g, "z");
+    assert!(world(&g).map.road.iter().filter(|r| **r).count() < roads);
 }
 #[test]
 fn a_picture_shows_the_city_alone() {
@@ -1048,4 +1102,83 @@ fn the_codex_opens_from_the_menu_a_briefing_and_a_building() {
     assert_eq!((g.dialog, g.codex.open.as_deref()), (Some(Dialog::Codex), Some(leaf.as_str())));
     key(&mut g, "escape");
     assert!(g.dialog.is_none() && g.selected.is_some());
+}
+/// The free paper under the goals holds the latest news, and never more.
+#[test]
+fn the_latest_news_lie_under_the_goals() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.world.as_mut().unwrap().scenario.lessons.clear();
+    let news =
+        |i: u64| Message { tick: i, text: format!("News of day {i}"), at: Some(pos(3, 4)), bad: false, left: 0.0 };
+    g.messages = (0..60).map(news).collect();
+    for (size, least) in [((1920, 1080), 8), ((1280, 800), 2), ((1024, 720), 0)] {
+        g.input(Input::Resize(size.0, size.1));
+        g.draw();
+        let shown = g.hits.iter().filter(|h| h.key == "latest").count();
+        assert!(shown >= least && shown < 60, "{shown} at {size:?}");
+        assert!(g.rolls.seen.iter().all(|r| r.key != "card" || r.most == 0), "it scrolls at {size:?}");
+    }
+    g.input(Input::Resize(1920, 1080));
+    g.draw();
+    let at = g.cam;
+    press(&mut g, "latest");
+    assert_ne!(g.cam, at);
+}
+/// An order that is not on the list would be shown to the player as a dash.
+#[test]
+#[should_panic(expected = "no order")]
+#[cfg(debug_assertions)]
+fn unknown_orders_are_noticed() {
+    save::Settings::default().key_of("fastest");
+}
+#[test]
+fn a_hero_is_called_and_sent_on_a_quest_from_the_page_of_heroes() {
+    let mut g = game();
+    let mut w = data::start("ugarit", 1).unwrap();
+    w.city.money = 50_000;
+    // Any town will do for this one.
+    let mut defs = g.defs.clone();
+    defs.lore.heroes.iter_mut().for_each(|h| h.wants.clear());
+    g.defs = defs.clone();
+    g.enter(w);
+    key(&mut g, "b");
+    assert_eq!(g.page, Some(Page::Heroes));
+    assert!(g.hits.iter().any(|h| h.key == "call:aqhat"));
+    press(&mut g, "call:aqhat");
+    assert!(world(&g).legends.champions.is_empty(), "there is no hall");
+    let w = g.world.as_mut().unwrap();
+    let hall = &defs.buildings[defs.find("hero_hall").unwrap()];
+    let road = (0..w.map.terrain.len()).map(|i| w.map.at(i)).filter(|p| w.map.is_road(*p)).collect::<Vec<_>>();
+    let mut beside =
+        road.iter().flat_map(|r| [pos(r.x + 1, r.y), pos(r.x, r.y + 1), pos(r.x - 3, r.y), pos(r.x, r.y - 3)]);
+    let at = beside.find(|p| w.can_place(hall, *p).is_ok()).expect("room by the road");
+    w.apply(&defs, &Command::Build { kind: "hero_hall".into(), at }).unwrap();
+    // A street counts once somebody lives on it.
+    let house = &defs.buildings[defs.find("house").unwrap()];
+    let ends = road.iter().flat_map(|r| [pos(r.x + 1, r.y), pos(r.x, r.y + 1), pos(r.x - 2, r.y), pos(r.x, r.y - 2)]);
+    let at = { ends }.find(|p| w.can_place(house, *p).is_ok()).expect("room for a house");
+    w.apply(&defs, &Command::Build { kind: "house".into(), at }).unwrap();
+    for id in w.buildings.ids() {
+        if let Some(h) = &mut w.buildings.get_mut(id).unwrap().house {
+            (h.people, w.city.people, w.city.arrived) = (8, 8, 8);
+        }
+    }
+    w.rebuild(&defs);
+    (0..TICKS_PER_DAY).for_each(|_| w.step(&defs));
+    g.draw();
+    assert!(world(&g).free_hall(&defs).is_some());
+    assert_eq!(world(&g).may_call(&defs, 0).err(), None);
+    press(&mut g, "call:aqhat");
+    let w = g.world.as_mut().unwrap();
+    assert_eq!(w.legends.champions.len(), 1);
+    (0..13 * TICKS_PER_DAY).for_each(|_| w.step(&defs));
+    g.draw();
+    press(&mut g, "find:aqhat");
+    assert_eq!(g.page, None, "the city is shown, with the hero in the middle");
+    let id = world(&g).hero_walker(0).unwrap();
+    g.walker = Some(id);
+    g.draw();
+    press(&mut g, "info:heroes");
+    assert_eq!(g.page, Some(Page::Heroes));
 }

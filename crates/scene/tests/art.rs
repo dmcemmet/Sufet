@@ -30,6 +30,11 @@ fn every_building_good_and_walker_has_its_pictures() {
             need(format!("house/{t}/0"));
             need(format!("house/{t}/1"));
         }
+        for (farm, stages) in
+            [("barley_farm", 5), ("wheat_field", 5), ("fig_orchard", 2), ("vineyard", 2), ("date_grove", 2)]
+        {
+            (0..stages).for_each(|i| need(format!("{farm}/{i}")));
+        }
         for i in 0..3 {
             for ore in ["copper", "ironore", "silverore"] {
                 need(format!("ore/{ore}/{i}"));
@@ -44,8 +49,15 @@ fn every_building_good_and_walker_has_its_pictures() {
                 need(format!("{hull}/sail/{d}"));
                 need(format!("{hull}/moored/{d}"));
             }
-            let people = "settler emigrant water_carrier priest healer musician watchman mason tax_clerk seller buyer \
-                          cart thief scribe athlete host woodcutter spearman archer raider";
+            for g in ["gazelle", "deer", "boar"] {
+                for pose in ["walk", "run"] {
+                    (0..4).for_each(|f| need(format!("game/{g}/{pose}/{d}/{f}")));
+                }
+                (0..2).for_each(|f| need(format!("game/{g}/graze/{d}/{f}")));
+                need(format!("game/{g}/fallen/{d}"));
+            }
+            let people = "settler emigrant water_carrier priest healer musician watchman mason tax_clerk seller merchant buyer \
+                          cart thief scribe athlete host woodcutter hunter hunter_draws hunter_laden spearman archer raider";
             for k in people.split_whitespace() {
                 for step in 0..4 {
                     need(format!("walker/{k}/{d}/{step}"));
@@ -111,5 +123,33 @@ fn clipping_keeps_quads_inside() {
     Painter::new(&mut list, &a, 1).text(Style::Title, 45, 45, WHITE, "Sidon");
     for q in &list.quads {
         assert!(q.dst[0] >= 50 && q.dst[1] >= 50 && q.dst[0] + q.dst[2] <= 70 && q.dst[1] + q.dst[3] <= 70);
+    }
+}
+/// The arrowhead stands above the middle of the chosen building, whatever the zoom.
+#[test]
+fn a_chosen_building_is_pointed_at() {
+    let (assets, defs) = (Assets::load(), data::defs().unwrap());
+    let world = data::demo_town(&defs);
+    let (id, b) = world.buildings.iter().find(|(_, b)| b.house.is_some()).unwrap();
+    for zoom in 0..3 {
+        let cam = Camera::at(b.at, zoom);
+        let gold = |selected| {
+            let marks = Marks { selected, ..Default::default() };
+            let mut list = DrawList::new(800, 600);
+            let (world, defs, marks) = (&world, &defs, &marks);
+            let (overlay, time, between) = (Overlay::None, 0.0, 0.0);
+            View { world, defs, cam, overlay, time, between, marks, weather: false, safe: false, light: false }
+                .draw(&mut list, &assets);
+            list.quads.into_iter().filter(|q| q.tint == [255, 206, 74, 255]).collect::<Vec<_>>()
+        };
+        assert_eq!(gold(None).len(), 0);
+        let m = b.size as f32 / 2.0;
+        let (x, y) = cam.project((800, 600), b.at.x as f32 + m, b.at.y as f32 + m);
+        let head = gold(Some(id));
+        assert!(!head.is_empty());
+        for q in head {
+            assert!((q.dst[0] as i32 + q.dst[2] as i32 / 2 - x).abs() <= 1, "off the middle at zoom {zoom}");
+            assert!((q.dst[1] as i32) < y, "below it at zoom {zoom}");
+        }
     }
 }

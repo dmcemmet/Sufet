@@ -40,7 +40,7 @@ impl World {
     /// Where somebody from this house goes next.
     fn errand(&self, defs: &Defs, at: Pos, door: Pos, n: u64) -> Option<Id> {
         let water = |k: &Kind| matches!(k, Kind::Fountain { .. } | Kind::Well { .. });
-        let market = |k: &Kind| matches!(k, Kind::Bazaar { .. });
+        let market = |k: &Kind| matches!(k, Kind::Bazaar { fine: false, .. });
         let gods = |k: &Kind| matches!(k, Kind::Temple { .. } | Kind::Shrine { .. });
         let shows = |k: &Kind| matches!(k, Kind::Service { .. } | Kind::Square);
         let work = |k: &Kind| !matches!(k, Kind::House | Kind::Decor);

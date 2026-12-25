@@ -12,16 +12,57 @@ impl View<'_> {
         (l(w.tile.x, w.next.x) + side, l(w.tile.y, w.next.y) - side, f)
     }
 
+    /// The same for a wild animal.
+    pub(super) fn stands(&self, h: &Head) -> (f32, f32, f32) {
+        let moving = h.next != h.tile && h.wait == 0;
+        let f = if moving { ((h.prog as f32 + self.between) / h.ticks_per_tile() as f32).min(1.0) } else { 0.0 };
+        let l = |a: i16, b: i16| a as f32 + (b - a) as f32 * f;
+        (l(h.tile.x, h.next.x), l(h.tile.y, h.next.y), f)
+    }
+    pub(super) fn animal(&self, list: &mut DrawList, a: &Assets, i: usize) {
+        let Some((kind, h)) = self.world.animals().nth(i) else { return };
+        let (fx, fy, f) = self.stands(h);
+        let (x, y) = self.cam.project(list.size, fx, fy);
+        let (d, frame) = (h.facing as usize % 8, (f * 4.0) as usize % 4);
+        let moving = h.next != h.tile && h.wait == 0;
+        let pose = match h.mood {
+            Mood::Fallen => format!("fallen/{d}"),
+            Mood::Bolting(..) if moving => format!("run/{d}/{frame}"),
+            _ if moving => format!("walk/{d}/{frame}"),
+            // They look up from the grass now and then, each at another moment.
+            _ => format!("graze/{d}/{}", ((self.time * 0.4 + i as f32 * 0.37) as usize).is_multiple_of(4) as usize),
+        };
+        let name = format!("game/{}/{pose}", kind.label().to_lowercase());
+        let Some((s, shadow)) = a.shaded(self.cam.zoom, &name) else { return };
+        if let Some(shadow) = shadow {
+            list.sprite(shadow, x, y, WHITE);
+        }
+        list.sprite(s, x, y, WHITE);
+    }
+
     pub(super) fn walker(&self, list: &mut DrawList, a: &Assets, w: &Walker) {
         let z = self.cam.zoom;
         let (fx, fy, f) = self.position(w);
         let (x, y) = self.cam.project(list.size, fx, fy);
         let d = w.facing as usize % 8;
         let mut step = (f * 8.0) as usize % 8;
-        if let Some(p) = w.aim {
+        if let Some(p) = w.aim.filter(|_| w.kind == WalkerKind::Hunter) {
+            // One shot: the string is drawn back slowly, and the arrow flies at the end.
+            let left = w.wait as f32 - self.between;
+            step = ((AIMING as f32 - left) / 3.0).clamp(0.0, 7.0) as usize;
+            if left < 5.0 && z > 0 {
+                let up = self.cam.tile_width() / 4;
+                let t = (1.0 - left / 5.0).clamp(0.0, 1.0);
+                self.arrow(list, (fx + 0.5, fy + 0.5, up), (p.x as f32 + 0.5, p.y as f32 + 0.5, up / 2), t);
+            }
+        } else if let Some(p) = w.aim {
             // Fighting: feet and arms work while the man stands his ground.
             step = (self.time * 9.0 + w.name as f32) as usize % 8;
-            if w.kind == WalkerKind::Archer && z > 0 {
+            let archer = match w.kind {
+                WalkerKind::Hero => self.defs.lore.heroes.get(w.name as usize).is_some_and(|h| h.bow),
+                kind => kind == WalkerKind::Archer,
+            };
+            if archer && z > 0 {
                 let up = self.cam.tile_width() / 4;
                 let t = (self.time * 1.6 + w.name as f32 * 0.37).fract();
                 self.arrow(list, (fx + 0.5, fy + 0.5, up), (p.x as f32 + 0.5, p.y as f32 + 0.5, up), t);
@@ -34,7 +75,13 @@ impl View<'_> {
             }
             list.sprite(s, x, y + bob, WHITE);
         };
-        let kind = match w.kind {
+        if w.kind == WalkerKind::Beast {
+            let Some(beast) = self.defs.lore.beasts.get(w.name as usize) else { return };
+            let asleep = matches!(w.job, Job::Lie { at, .. } if at == w.tile);
+            let pose = if asleep { "asleep".into() } else { format!("{d}/{}", step / 2) };
+            return put(format!("beast/{}/{pose}", beast.id), 0);
+        }
+        let kind: &str = match w.kind {
             _ if w.kind.is_vessel() => {
                 let hull = match w.kind {
                     WalkerKind::FishingBoat | WalkerKind::WaterBoat => "boat",
@@ -51,6 +98,8 @@ impl View<'_> {
             WalkerKind::Spearman | WalkerKind::Raider if w.partner.is_some() => {
                 &self.defs.partners[w.partner.unwrap() as usize].dress
             }
+            WalkerKind::Beast => unreachable!("beasts are drawn above"),
+            WalkerKind::Hero => self.defs.lore.heroes.get(w.name as usize).map_or("spearman", |h| &h.id),
             WalkerKind::Settler => "settler",
             WalkerKind::Citizen => match w.job {
                 Job::Errand { to, laden: true, .. } => {
@@ -71,6 +120,7 @@ impl View<'_> {
             WalkerKind::Mason => "mason",
             WalkerKind::TaxClerk => "tax_clerk",
             WalkerKind::Seller => "seller",
+            WalkerKind::Merchant => "merchant",
             WalkerKind::Buyer | WalkerKind::Caravan => "buyer",
             WalkerKind::Scribe => "scribe",
             WalkerKind::Athlete => "athlete",
@@ -79,6 +129,9 @@ impl View<'_> {
             WalkerKind::Archer => "archer",
             WalkerKind::Raider => "raider",
             WalkerKind::Woodcutter => "woodcutter",
+            WalkerKind::Hunter if w.cargo.is_some() => "hunter_laden",
+            WalkerKind::Hunter if w.aim.is_some() => "hunter_draws",
+            WalkerKind::Hunter => "hunter",
             WalkerKind::Cart | WalkerKind::Porter => "cart",
             WalkerKind::Thief => "thief",
             WalkerKind::FishingBoat
@@ -128,7 +181,11 @@ impl View<'_> {
             .filter_map(|(id, w)| {
                 let (fx, fy, _) = self.position(w);
                 let (sx, sy) = self.cam.project(size, fx + 0.5, fy + 0.5);
-                let (rx, ry) = if w.kind.is_vessel() { (t / 2, t / 2) } else { (t / 7, t / 5) };
+                let (rx, ry) = match w.kind {
+                    k if k.is_vessel() => (t / 2, t / 2),
+                    WalkerKind::Beast => (t * 2 / 3, t / 2),
+                    _ => (t / 7, t / 5),
+                };
                 let (dx, dy) = ((x - sx).abs(), (y - (sy - ry)).abs());
                 (dx <= rx && dy <= ry + t / 16).then_some((dx + dy, id))
             })

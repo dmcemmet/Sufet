@@ -34,6 +34,7 @@ pub enum Page {
     Trade,
     Routes,
     Voyages,
+    Heroes,
     Gods,
     Army,
     Stores,
@@ -118,10 +119,13 @@ pub enum Act {
     Set(Settings),
     /// Wait for a new key for this order.
     Ask(&'static str),
-    OldKeys,
+    /// All keys as they were, or with the view on W, A, S and D.
+    UsualKeys(bool),
     /// Show one of the layouts of a controller.
     PadSheet(usize),
     AllYears(bool),
+    /// The trade page: foods, or everything else.
+    Foods(bool),
     /// The list of a part of the codex, and one leaf of it.
     Codex(data::codex::Part),
     Read(String),
@@ -200,6 +204,8 @@ pub enum Cue {
     Bell,
     Won,
     Lost,
+    /// A beast.
+    Roar,
 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Message {
@@ -218,6 +224,8 @@ pub struct Wish {
     pub plan: data::mapgen::Plan,
     pub money: i32,
     pub lively: bool,
+    /// Whether beasts of legend come, one after another.
+    pub beasts: bool,
 }
 
 /// The page of free play: what is wished for, and the land that it gives.
@@ -262,6 +270,10 @@ pub struct Game {
     pub walker: Option<Id>,
     /// 0 paused, then 1 to 3.
     pub speed: usize,
+    /// The view last looked at, to come back to.
+    pub(crate) last_view: Overlay,
+    /// The company last gone to.
+    pub(crate) company: u16,
     pub messages: Vec<Message>,
     pub hits: Vec<Hit>,
     /// What scrolls on the pages, and how far it is.
@@ -274,6 +286,7 @@ pub struct Game {
     pub brief: String,
     pub free: Free,
     /// Set by tests that want to know where the last frame put its words.
+    #[cfg(feature = "proof")]
     pub audit: Option<scene::Audit>,
     pub maps: Vec<OwnMap>,
     pub bench: Option<Bench>,
@@ -303,6 +316,7 @@ pub struct Game {
     pub asking: Option<&'static str>,
     /// The years on the page of history: the last ten, or all.
     pub all_years: bool,
+    pub trade_foods: bool,
     /// Off to make pictures repeatable.
     pub weather: bool,
     pub time: f32,
@@ -358,6 +372,7 @@ impl Game {
             shelf: None,
             partner: 0,
             leaf: 0,
+            #[cfg(feature = "proof")]
             audit: None,
             affair: Affair::Trade,
             picked: vec![],
@@ -372,6 +387,8 @@ impl Game {
             selected: None,
             walker: None,
             speed: 1,
+            last_view: Overlay::None,
+            company: 0,
             messages: vec![],
             hits: vec![],
             rolls: Rolls::default(),
@@ -381,7 +398,12 @@ impl Game {
             saves: vec![],
             brief: String::new(),
             free: Free {
-                wish: Wish { plan: Plan { land: Land::Coast, size: 96, seed: 1 }, money: 6000, lively: true },
+                wish: Wish {
+                    plan: Plan { land: Land::Coast, size: 96, seed: 1 },
+                    money: 6000,
+                    lively: true,
+                    beasts: false,
+                },
                 map: None,
                 own: None,
             },
@@ -402,6 +424,7 @@ impl Game {
             wreck: String::new(),
             asking: None,
             all_years: false,
+            trade_foods: false,
             weather: true,
             time: 0.0,
             note: None,
@@ -590,7 +613,7 @@ impl Game {
         } else if let Some(p) = self.places[i] {
             self.cam = Camera::at(p, self.cam.zoom);
         } else {
-            self.say(t!("Shift and {key} marks this place.", key));
+            self.say(t!("Ctrl and {key} marks this place.", key));
         }
     }
     /// Nothing of one city or map stays open over the next one, or behind the menus.
@@ -647,15 +670,5 @@ impl Game {
             Kind::Mint { .. } => "Silver house",
             _ => &d.name,
         }
-    }
-
-    /// Press a control by its key, as a click would.
-    pub fn press(&mut self, key: &str) -> bool {
-        let found = self.hits.iter().rev().find(|h| h.key == key).map(|h| h.act.clone());
-        let ok = found.is_some();
-        if let Some(a) = found {
-            self.act(a);
-        }
-        ok
     }
 }

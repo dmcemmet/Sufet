@@ -79,7 +79,7 @@ fn clearing_removes_buildings_roads_and_trees() {
     build(&d, &mut w, "house", 5, 5);
     w.apply(&d, &Command::Clear { from: pos(5, 5), to: pos(6, 10) }).unwrap();
     assert!(w.map.building_at(pos(5, 5)).is_none() && !w.map.is_road(pos(5, 10)));
-    assert!(w.broken_invariants(&d).is_empty());
+    assert!(proof::broken_invariants(&w, &d).is_empty());
 }
 #[test]
 fn rates_and_levels_have_limits() {
@@ -119,7 +119,7 @@ fn a_demand_takes_goods_pays_and_pleases() {
     w.apply(&d, &Command::Send { demand: 0 }).unwrap();
     assert_eq!((w.city.money, w.buildings.get(s).unwrap().stock[g]), (money + 90, 50));
     assert!(w.city.favour > favour && w.city.asked.is_empty());
-    assert!(w.broken_invariants(&d).is_empty());
+    assert!(proof::broken_invariants(&w, &d).is_empty());
 }
 #[test]
 fn a_closed_workplace_frees_its_workers_and_opens_again() {

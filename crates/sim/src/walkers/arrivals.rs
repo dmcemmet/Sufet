@@ -27,6 +27,8 @@ impl World {
                 }
                 false
             }
+            Job::Stroll { .. } | Job::Hunt { .. } => self.go(w, Job::Home),
+            Job::Lie { .. } | Job::Prowl { .. } | Job::Stalk { .. } => true,
             Job::Deliver { to } => {
                 let Some((g, n)) = w.cargo else { return self.go(w, Job::Home) };
                 let Some(b) = self.buildings.get_mut(to) else { return self.give_up(defs, w) };
@@ -131,6 +133,14 @@ impl World {
     /// Boats and woodcutters come back with what they went for.
     pub(super) fn bring_home(&mut self, defs: &Defs, w: &mut Walker) -> bool {
         let Some(id) = w.home else { return false };
+        if w.kind == WalkerKind::Hunter {
+            let caught = w.cargo.take();
+            if let (Some(b), Some((g, n))) = (self.buildings.get_mut(id), caught) {
+                b.stock[g.i()] += n;
+                b.rest = 20;
+            }
+            return false;
+        }
         if let Some(b) = self.buildings.get_mut(id)
             && let Kind::Cistern { capacity, boats, .. } = defs.b(b.def).kind
         {
@@ -235,7 +245,7 @@ impl World {
                         w.served -= 1;
                     }
                 }
-                WalkerKind::Seller => self.sell(defs, w, id),
+                WalkerKind::Seller | WalkerKind::Merchant => self.sell(defs, w, id),
                 _ => {}
             }
         }
@@ -243,6 +253,12 @@ impl World {
 
     /// The seller tops up a house: half a year of food, and the wares it wants.
     pub(super) fn sell(&mut self, defs: &Defs, w: &Walker, house: Id) {
+        let great = |h: &House| defs.tiers[h.tier as usize].elite;
+        // The merchant calls at the great houses alone.
+        let served = self.buildings.get(house).and_then(|b| b.house.as_ref()).is_some_and(great);
+        if w.kind == WalkerKind::Merchant && !served {
+            return;
+        }
         let Some(mut shop) = w.home.and_then(|h| self.buildings.take(h)) else { return };
         let b = self.buildings.get_mut(house).unwrap();
         let h = b.house.as_mut().unwrap();
@@ -259,6 +275,15 @@ impl World {
             let n = (target - h.stock[g.i()]).clamp(0, shop.stock[g.i()]);
             h.stock[g.i()] += n;
             shop.stock[g.i()] -= n;
+        }
+        // Where there is little of one kind, more of another fills the larder.
+        let foods = || Good::ALL.iter().filter(|g| g.is_food()).map(|g| g.i());
+        let mut room = h.people * defs.rules.food_use / 2 - foods().map(|g| h.stock[g]).sum::<i32>();
+        for g in foods() {
+            let n = room.clamp(0, shop.stock[g]);
+            h.stock[g] += n;
+            shop.stock[g] -= n;
+            room -= n;
         }
         self.buildings.put(w.home.unwrap(), shop);
     }

@@ -621,6 +621,7 @@ checksum = "0c87e182de0887fd5361989c677c4e8f5000cd9491d6d563161a8f3a5519fc7f"
 name = "data"
 version = "0.1.0"
 dependencies = [
+ "proof",
  "ron",
  "serde",
  "serde_json",
@@ -976,6 +977,7 @@ name = "gpu"
 version = "0.1.0"
 dependencies = [
  "data",
+ "gpu",
  "pollster",
  "raster",
  "scene",
@@ -1016,7 +1018,9 @@ dependencies = [
  "clap",
  "data",
  "image",
+ "proof",
  "raster",
+ "ron",
  "scene",
  "serde",
  "serde_json",
@@ -2103,6 +2107,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
+name = "proof"
+version = "0.1.0"
+dependencies = [
+ "sim",
+ "ui",
+]
+
+[[package]]
 name = "pxfm"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2423,6 +2435,7 @@ version = "0.1.0"
 dependencies = [
  "data",
  "postcard",
+ "proof",
  "rmp-serde",
  "serde",
  "words",
@@ -2928,6 +2941,7 @@ dependencies = [
  "data",
  "kit",
  "postcard",
+ "proof",
  "rmp-serde",
  "scene",
  "serde",
@@ -3721,6 +3735,7 @@ dependencies = [
  "clap",
  "data",
  "image",
+ "proof",
  "raster",
  "rayon",
  "scene",

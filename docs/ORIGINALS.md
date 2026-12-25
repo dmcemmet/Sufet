@@ -124,7 +124,8 @@ are ours.
 | Idea | From | In SUFET |
 |---|---|---|
 | Colonies that stay on the map | *Zeus* | Founded by ship, or cities won earlier in the campaign |
-| Adventures abroad | *Zeus* sends heroes | Voyages of discovery with one ship. No monsters |
+| Adventures abroad | *Zeus* sends heroes | Voyages of discovery with one ship, and quests of heroes |
+| Heroes, their halls and monsters | *Zeus* | [Below](#heroes) |
 | Festivals of three sizes, and a square | *Pharaoh* | The same, with a procession that walks there |
 | Ferries and water carried by boat | *Pharaoh* | Ferry landings; the sea spring of Arwad |
 | Royal tombs and robbers | *Pharaoh* | One kind of tomb. Watchmen keep thieves off |
@@ -135,8 +136,21 @@ are ours.
 | Closing one workplace | *Zeus* and *Pharaoh* stop whole industries | From the panel of each building |
 | Earthquakes | *Caesar III* | They crack buildings; masons decide which fall |
 
-Left out on purpose: monsters and angry gods, a salary for the governor, ratings
+Left out on purpose: angry gods who walk the streets, a salary for the governor, ratings
 for the city, and a separate dentist and barber.
+
+## Keys
+
+| In the originals | In SUFET |
+|---|---|
+| `P` pauses and `Space` flips between the last view and the plain city, in *Pharaoh* [10] and *Zeus* [8]. The *Caesar III* manual has `Space` pause [4] | As in the two later games. Building goes on while paused |
+| `[` and `]` change the speed by a tenth [10] | The same keys, over three speeds |
+| The row of numbers opens the advisors, in an order that changed from game to game [10][11] | The same row. Labour, army, the ruler abroad, ratings, trade, people, gods, money and the chief advisor stand where *Caesar III* had them; stores, messages and the codex fill the gaps |
+| `W` `F` `D` `C` `T` show water, fire, damage, crime and problems; *Pharaoh* adds `X` for tax and `Z` for disease [10][12] | The same |
+| `Ctrl` with `F1` to `F3` or `F4` marks a place, the key alone goes back [8][11][12] | The same, for three places |
+| `L` goes from legion to legion [10][11] | From company to company |
+| Only the arrows and the edge of the screen move the map | The same by default. `W` `A` `S` `D` at the press of a button in the options |
+| No keys for building | `R` `H` `V` `G` `Del` `Q` are ours |
 
 ## Sources
 
@@ -156,3 +170,44 @@ for the city, and a separate dentist and barber.
 8. *Zeus: Master of Olympus* manual: <https://archive.org/details/Zeus_-_Manual>
 9. *Pharaoh* monuments: <https://pharaoh.heavengames.com/faqs/monuments/> and
    <https://strategywiki.org/wiki/Pharaoh/Monuments>
+10. *Pharaoh* manual, p. 28, as given by Sierra Help:
+   <https://sierrahelp.com/Documents/Misc/Pharaoh_Appendices.html>
+11. Keys of *Caesar III*, listed by players: <https://defkey.com/caesar-3-heaven-shortcuts>
+12. Keys of *Pharaoh*, listed by players: <https://defkey.com/pharaoh-shortcuts>
+
+## Heroes
+
+How it goes in *Zeus*, from its
+[manual](https://archive.org/details/Zeus_-_Manual), a
+[guide to its monsters](https://gamefaqs.gamespot.com/pc/291596-zeus-master-of-olympus/faqs/9865)
+and [two](https://gamicus.fandom.com/wiki/Zeus:_Master_of_Olympus)
+[wikis](https://impressionsgames.fandom.com/wiki/Iolcus_(first)):
+
+| In *Zeus* | In SUFET |
+|---|---|
+| A hero needs a hall, and comes when the city has all that they ask for | The same: a hall on a lived-in street, and three wishes. You call; the hero is there in twelve days |
+| Each monster can be killed by one hero only | The same |
+| A monster comes with its scenario and lays waste to the city | It sleeps for five months first, so there is time. Then it wakes, eats two buildings, and sleeps for four months |
+| Heroes go on quests, and return with something | The same. A hero who is away cannot guard the city |
+| Heroes fight invaders | The same |
+| A wounded hero rests in the hall | The same, for 24 days |
+| Gods send monsters in anger | Left out |
+| Eight heroes of Greece | Four of our own: two from the tablets of Ugarit, and two Greeks who were told of Phoenicia |
+
+A living hero also helps the city a little, which is our own idea: archers hit
+harder, fields bear more, fever spreads slower or taxes bring in more.
+
+## Hunting and food
+
+- *Pharaoh* has [hunting lodges, where there are wild animals on the map, and
+  game meat](https://wikipedia.com/wiki/Pharaoh_(game)). An open rewrite of it
+  describes [hunters who walk to the nearest herd and carry the carcass
+  back](https://dalerank.github.io/Akhenaten/wiki/player/buildings/hunting-lodge.html).
+  We found no word on whether the herds of the original recover. Ours do.
+- That better houses ask for more kinds of food is known from *Caesar III*. This
+  and the numbers are **from memory, not checked again**.
+- Barley came first and wheat close behind it at [Ashkelon in Hellenistic
+  times](https://www.bu.edu/archaeology/files/2021/08/Marston-Birney2021_Article_HellenisticAgriculturalEconomi.pdf),
+  with pulses, grapes and figs. The wheat that Israel sold to Tyre is in Ezekiel
+  27, and the salted tuna of Gadir in Greek comedy: both **from memory**.
+- The luxury market is ours.

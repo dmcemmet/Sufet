@@ -13,4 +13,5 @@ rmp-serde.workspace = true
 xxhash-rust.workspace = true
 
 [dev-dependencies]
+proof.workspace = true
 data.workspace = true

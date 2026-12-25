@@ -78,8 +78,8 @@ impl World {
         if date.year >= 1 && date.is_stormy() && self.rng.below(10_000) < STORM_CHANCE * risk {
             self.blow(defs);
         }
-        let sails =
-            (0..defs.partners.len()).any(|i| defs.partners[i].sea && self.city.routes[i].open && self.knows(defs, i));
+        let sails = (0..defs.partners.len())
+            .any(|i| self.by_sea(&defs.partners[i]) && self.city.routes[i].open && self.knows(defs, i));
         let worth_it = sails && self.city.people > 500 && date.year >= 3 && self.city.all_time.exports > 1500;
         let calm = self.tick >= self.fortunes.corsairs_after && self.fortunes.blockade.is_none();
         if !self.fortunes.peace
@@ -186,7 +186,7 @@ impl World {
                 let p = &defs.partners[i];
                 let near = t.due.saturating_sub(self.tick) < 2 * MONTH;
                 let men = self.scenario.raids[t.raid as usize].men;
-                (near && men >= SIEGE && (self.lands(p) || p.fleet)).then_some((i as u8, t.due, men))
+                (near && men >= SIEGE && (self.by_sea(p) || p.fleet)).then_some((i as u8, t.due, men))
             });
             if let Some((nation, due, men)) = siege.filter(|_| !self.storm()) {
                 let until = due + 8 * TICKS_PER_DAY;

@@ -60,11 +60,8 @@ impl<'a, A: Clone + Default + PartialEq> Pen<'a, A> {
     }
     /// Draw something of which only the part inside `r` may be seen or pressed.
     pub fn within(&mut self, r: Rect, draw: impl FnOnce(&mut Self)) {
-        let (hits, texts, faces) = (
-            self.hits.len(),
-            self.p.audit.as_ref().map_or(0, |a| a.texts.len()),
-            self.p.audit.as_ref().map_or(0, |a| a.faces.len()),
-        );
+        let (hits, texts, faces) =
+            (self.hits.len(), self.p.audit().map_or(0, |a| a.texts.len()), self.p.audit().map_or(0, |a| a.faces.len()));
         self.p.clip(Some(r));
         draw(self);
         self.p.clip(None);
@@ -74,7 +71,7 @@ impl<'a, A: Clone + Default + PartialEq> Pen<'a, A> {
             // What is out of sight can still be called by its key.
             h.r = if w > 0 && high > 0 { rect(x, y, w, high) } else { rect(r.x, r.y, 0, 0) };
         }
-        if let Some(a) = &mut self.p.audit {
+        if let Some(a) = self.p.audit() {
             let seen = |t: &Rect| t.y >= r.y && t.y + t.h <= r.y + r.h;
             let mut n = 0;
             a.texts.retain(|(t, _)| {
@@ -90,7 +87,7 @@ impl<'a, A: Clone + Default + PartialEq> Pen<'a, A> {
     }
     pub fn panel(&mut self, r: Rect, title: &str) {
         self.p.fill(rect(r.x + 5, r.y + 5, r.w, r.h), [0, 0, 0, 70]);
-        self.p.audit.iter_mut().for_each(|a| a.paper(r));
+        self.p.audit().into_iter().for_each(|a| a.paper(r));
         self.p.frame("panel", r);
         self.block(r);
         if !title.is_empty() {
@@ -129,7 +126,7 @@ impl<'a, A: Clone + Default + PartialEq> Pen<'a, A> {
         self.p.image(&format!("ornament/city_{kind}"), x - 12, y - 14, WHITE);
     }
     fn rimmed(&mut self, name: &str, r: Rect) {
-        self.p.audit.iter_mut().for_each(|a| a.faces.push(r));
+        self.p.audit().into_iter().for_each(|a| a.faces.push(r));
         self.p.frame(name, r);
     }
     fn face(&mut self, r: Rect, on: bool, enabled: bool) -> i32 {

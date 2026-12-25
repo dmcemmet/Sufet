@@ -235,6 +235,8 @@ enum Thing {
         color: Rgba,
     },
     Walker(Id),
+    /// A wild animal, by its place in the list of all that are here.
+    Animal(u32),
     Extra(crate::company::Extra),
     Ghost {
         at: Pos,
@@ -305,7 +307,18 @@ impl View<'_> {
             {
                 let r = mixed(p.x as i32, p.y as i32, 6);
                 let dry = m.terrain[i] == Terrain::Sand || r.is_multiple_of(7);
-                put(0, &format!("tuft/{}", if dry { 5 } else { r % 5 }), false);
+                put(
+                    0,
+                    &format!(
+                        "tuft/{}",
+                        if dry {
+                            [5, 9][r as usize / 7 % 2]
+                        } else {
+                            [0, 1, 2, 3, 4, 6, 7, 8, 0, 1, 2, 3][r as usize / 7 % 12]
+                        }
+                    ),
+                    false,
+                );
             }
             if m.avenue[i] {
                 put(0, &lining(p), true);
@@ -367,6 +380,12 @@ impl View<'_> {
                 }
             }
         }
+        for (i, (_, h)) in self.world.animals().enumerate() {
+            if shown(h.tile, reach) {
+                let (x, y, _) = self.stands(h);
+                things.push((((x + y) * 16.0) as i32 + 2, i as u32, Thing::Animal(i as u32)));
+            }
+        }
         for (s, p) in shadows {
             let (x, y) = eye.at(p);
             list.sprite(s, x, y, WHITE);
@@ -395,7 +414,7 @@ impl View<'_> {
         for (_, _, i) in order {
             self.thing(list, a, &things[i as usize].2);
         }
-        self.over(list, a);
+        self.over(list);
         self.air(list, a);
     }
 
@@ -421,11 +440,15 @@ impl View<'_> {
             Kind::Cistern { capacity, .. } => third(b.water, *capacity),
             Kind::Store { food: true, capacity } => third(b.stock.iter().sum(), *capacity),
             Kind::Store { .. } => b.stock.iter().map(|n| (n + BAY - 1) / BAY).sum::<i32>().min(8),
-            Kind::Producer { .. } if d.id == "barley_farm" => {
+            Kind::Producer { harvest: Some(m), .. } if d.id != "barley_farm" && d.id != "wheat_field" => {
+                // Fruit shows for two months before it is picked.
+                ((m + 11 - self.world.date().month) % 12 < 2 && b.workers > 0) as i32
+            }
+            Kind::Producer { harvest: Some(m), .. } => {
                 if b.workers == 0 {
                     0
                 } else {
-                    [2, 2, 3, 4, 4, 0, 0, 0, 0, 0, 1, 1][self.world.date().month as usize]
+                    [2, 2, 3, 4, 4, 0, 0, 0, 0, 0, 1, 1][(self.world.date().month as usize + 16 - *m as usize) % 12]
                 }
             }
             Kind::Monument { .. } => b.stage as i32,
@@ -543,8 +566,8 @@ impl View<'_> {
                 let Some((kind, ..)) = &self.marks.ghost else { return };
                 let name = if kind == "house" {
                     "house/0/0".into()
-                } else if kind == "barley_farm" {
-                    "barley_farm/2".into()
+                } else if kind == "barley_farm" || kind == "wheat_field" {
+                    format!("{kind}/2")
                 } else {
                     format!("{kind}/0")
                 };
@@ -564,6 +587,7 @@ impl View<'_> {
                 self.column(list, a, self.world.buildings.get(*id).unwrap(), *height, *color)
             }
             Thing::Extra(e) => self.extra(list, a, e),
+            Thing::Animal(i) => self.animal(list, a, *i as usize),
             Thing::Walker(id) => self.walker(list, a, self.world.walkers.get(*id).unwrap()),
         }
     }
@@ -665,15 +689,28 @@ impl View<'_> {
         }
     }
 
-    /// A ring around the selected walker, drawn last.
-    fn over(&self, list: &mut DrawList, a: &Assets) {
+    /// A pointer over the chosen walker or building, drawn last.
+    fn over(&self, list: &mut DrawList) {
+        let k = self.cam.tile_width();
+        if let Some(b) = self.marks.selected.and_then(|id| self.world.buildings.get(id)) {
+            let m = b.size as f32 / 2.0;
+            let at = self.cam.project(list.size, b.at.x as f32 + m, b.at.y as f32 + m);
+            self.pointer(list, at, k * b.size as i32 / 3 + k / 4);
+        }
         if let Some(w) = self.marks.walker.and_then(|id| self.world.walkers.get(id)) {
-            let (fx, fy, _) = self.position(w);
-            let (x, y) = self.cam.project(list.size, fx, fy);
-            if let Some(s) = a.sprite(self.cam.zoom.max(1), "sign/down") {
-                let t = self.cam.tile_width();
-                list.sprite(s, x - s.w as i32 / 2, y - t / 2 - s.h as i32 / 2, [255, 225, 90, 255]);
+            let (x, y, _) = self.position(w);
+            self.pointer(list, self.cam.project(list.size, x, y), k / 2);
+        }
+    }
+    /// A golden arrowhead that bobs, its tip `up` pixels above a place.
+    fn pointer(&self, list: &mut DrawList, (x, y): (i32, i32), up: i32) {
+        let tip = y - up - ((self.time * 3.0).sin() * 2.0) as i32;
+        let half = (self.cam.tile_width() / 8).clamp(6, 12);
+        for (grow, color) in [(2, [58, 34, 20, 255]), (0, [255, 206, 74, 255])] {
+            for i in 0..half + grow {
+                list.fill(rect(x - i, tip - i - 2 + grow, 2 * i + 1, 1), color);
             }
+            list.fill(rect(x - half - grow + 1, tip - half - 2 - grow / 2, 2 * (half + grow) - 1, grow), color);
         }
     }
 }

@@ -63,10 +63,12 @@ simple_enum!(Good {
     Copper = "Copper ore", Tin = "Tin", IronOre = "Iron ore", Bronze = "Bronze", Iron = "Iron", Weapons = "Weapons",
     Stone = "Stone", Cedar = "Cedar timber", Wool = "Wool", Cloth = "Cloth", Murex = "Murex shells", Purple = "Purple cloth",
     SilverOre = "Silver ore",
+    Meat = "Meat", Wheat = "Wheat", Vegetables = "Vegetables", Figs = "Figs", Grapes = "Grapes", Dates = "Dates",
 });
 impl Good {
     pub fn is_food(self) -> bool {
-        matches!(self, Good::Fish | Good::Barley | Good::Cheese)
+        use Good::*;
+        matches!(self, Fish | Barley | Cheese | Meat | Wheat | Vegetables | Figs | Grapes | Dates)
     }
 }
 pub type Goods = [i32; Good::N];
@@ -155,11 +157,6 @@ impl<T> Arena<T> {
     }
     pub fn put(&mut self, id: Id, v: T) {
         self.slots[id.idx as usize].1 = Some(v);
-    }
-    /// Finish a `take` by discarding the slot.
-    pub fn retire(&mut self, id: Id) {
-        self.slots[id.idx as usize].0 += 1;
-        self.free.push(id.idx);
     }
     pub fn ids(&self) -> Vec<Id> {
         self.iter().map(|(i, _)| i).collect()

@@ -10,10 +10,10 @@ weight, so `Assets::set_type` widens the strokes for bold text.
 
 | Output, committed | Source | Rebuild with |
 |---|---|---|
-| `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
-| `assets/icon/*` | `crates/art/src/icon.rs` | `cargo run --release -p xtask -- icon` |
-| `assets/steam/*` | `crates/xtask/src/library.rs`: a view of the demonstration town, and the name | `cargo run --release -p xtask -- library` (needs `ffmpeg`) |
-| `assets/audio/*.ogg` | `crates/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
+| `assets/atlas/*.png`, `*.txt` | `tools/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
+| `assets/icon/*` | `tools/art/src/icon.rs` | `cargo run --release -p xtask -- icon` |
+| `assets/steam/*` | `tools/xtask/src/library.rs`: a view of the demonstration town, and the name | `cargo run --release -p xtask -- library` (needs `ffmpeg`) |
+| `assets/audio/*.ogg` | `tools/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
 | `data/maps/*.txt` | `data/places.ron`; the open shore was edited as text | `cargo run --release -p xtask -- maps` |
 | `docs/screenshots/*.jpg` | `docs/screenshots/*.jsonl` | `docs/screenshots/make.sh` (needs `ffmpeg`) |
 
@@ -40,15 +40,16 @@ So that it does not happen again:
 
 ## Where to change a picture
 
-| File in `crates/art/src` | What it holds |
+| File in `tools/art/src` | What it holds |
 |---|---|
 | `brush.rs` | Brush and ink lines for the maps |
 | `ornament.rs` | Phoenician borders, palmettes and winged discs |
 | `trace.rs` | The ray tracer: shapes, materials, sun and sky light, shadows |
-| `models.rs` | The shared palette, and parts such as walls, doors and jars. In `models/`: `homes`, `land` (water, farms, clay), `street` (workshops, stores, services), `nature` (trees and rocks) |
+| `models.rs` | The shared palette, and parts such as walls, doors and jars. In `models/`: `homes`, `land` (water, farms, clay), `crops` (fields, gardens, orchards, the hunters' lodge), `street` (workshops, stores, services), `nature` (trees and rocks) |
 | `realm.rs` | More parts. In `realm/`: `crafts`, `culture` (temples and venues), `grounds` (beauty), `guard` (army and boats), `mansions`, `monuments` |
 | `figure.rs` | People: bones and joints, bodies, clothes, hair and beards; `figure/gear.rs` holds what each kind carries |
 | `soft.rs` | Rounded shapes that melt into each other and fall in folds, for bodies and cloth |
+| `beasts.rs`, `game.rs` | The beasts that heroes fight, and the herds that hunters follow |
 | `people.rs` | Carts, donkeys, ferries, boats, and ships with their crews |
 | `cache.rs` | Skips models that have not changed since the last run |
 | `tiles.rs` | Ground, water, coast masks, roads, fire, smoke, clouds and birds |
@@ -85,7 +86,7 @@ fails if anything carried cuts through the body.
 
 ## Where to change a sound
 
-| File in `crates/synth/src` | What it holds |
+| File in `tools/synth/src` | What it holds |
 |---|---|
 | `instruments.rs` | Plucked lyre, reed pipe, frame drum, cymbal, horn, echo |
 | `music.rs` | Thirteen pieces: menu; calm and orchard for a quiet city; lively and caravan for a busy one; feast; uneasy and elders for trouble; war; and slow ones: incense, rains, still, voyage |

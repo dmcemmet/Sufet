@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 [lints]
 workspace = true
+[features]
+# Notes and ways in for the tests and tools. Players never get them.
+proof = ["scene/proof", "words/proof"]
 [dependencies]
 words.workspace = true
 sim.workspace = true
@@ -17,3 +20,6 @@ postcard.workspace = true
 rmp-serde.workspace = true
 zstd.workspace = true
 sys-locale.workspace = true
+
+[dev-dependencies]
+proof.workspace = true

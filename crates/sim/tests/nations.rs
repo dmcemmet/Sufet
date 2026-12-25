@@ -101,7 +101,7 @@ fn friends_grant_a_favour_a_year() {
     assert_eq!(w.stored(&d, good), 4 * LOAD);
     assert!(w.relation(i).regard < regard);
     assert!(matches!(does(&d, &mut w, ask), Err(Rejected::LowRegard | Rejected::AskedLately)));
-    assert!(w.broken_invariants(&d).is_empty());
+    assert!(proof::broken_invariants(&w, &d).is_empty());
 }
 #[test]
 fn a_neglected_friend_stops_trading_and_then_turns_away() {

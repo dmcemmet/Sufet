@@ -5,12 +5,16 @@ edition.workspace = true
 license.workspace = true
 [lints]
 workspace = true
+[features]
+# Notes and ways in for the tests and tools. Players never get them.
+proof = []
 [dependencies]
 scene.workspace = true
 wgpu.workspace = true
 pollster.workspace = true
 
 [dev-dependencies]
+gpu = { path = ".", features = ["proof"] }
 raster.workspace = true
 data.workspace = true
 sim.workspace = true

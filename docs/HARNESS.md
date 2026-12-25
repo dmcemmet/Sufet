@@ -57,7 +57,7 @@ One JSON object to a line, the same in a script and in `serve`.
 
 `people`, `money`, `mood`, `jobless`, `food`, `favour` and more; `{"help":true}`
 lists them. Also `count.<building>`, `stored.<good>`, `exported.<good>` and
-`atleast<tier>`, and with `at`: `house.tier`, `house.mood`, `building.stock`.
+`atleast<tier>`, `hero.<id>` (lives here), `beast.<id>` (killed), `quest.<id>` (done), and with `at`: `house.tier`, `house.mood`, `building.stock`.
 
 ## Pictures
 
@@ -113,6 +113,14 @@ This one has a grand festival, a street of the arts, a ferry and a royal tomb.
     cargo run --release -p harness --example trouble storm out/storm.world
     cargo run --release -p harness --example trouble corsairs out/corsairs.world
 
+    cargo run --release -p harness --example legends joppa out/joppa.world
+    cargo run --release -p harness --example hunt out/ugarit.world out/hunt.world aim
+
+The computer player plays a mission until its hero meets the beast, and prints
+the tile where that happens. The second one takes a saved city that has a
+hunters' lodge, and stops when a hunter draws his bow (`aim`), when the animal
+lies on the ground (`fallen`) or when he brings it home (`carry`).
+
 Tyre in bad weather and in bad company. Pictures are of calm weather unless a
 `shot` says `"weather": true`.
 
@@ -153,7 +161,7 @@ build.
 
 `--coverage` ends with a report: which kinds of building did their work (a
 kiln that fired, a tower that shot), and which orders, events and walkers were
-seen. What no city uses, nobody has tried. `crates/harness/tests/everything.rs`
+seen. What no city uses, nobody has tried. `tools/harness/tests/everything.rs`
 plays four lands at once and demands that every kind is built, that nearly all
 of them are of use, and that nearly every order and event turns up.
 
@@ -205,7 +213,7 @@ markets on roads without homes, and waited for timber that it could have bought.
 
 ## Orders without sense
 
-`crates/harness/src/chaos.rs` gives random orders to empty land, to towns at war
+`tools/harness/src/chaos.rs` gives random orders to empty land, to towns at war
 and to two large cities from old saves. The books must balance after every round,
 and a copy that was saved and loaded must fare exactly the same.
 

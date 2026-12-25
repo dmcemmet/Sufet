@@ -36,13 +36,15 @@ impl Game {
             title("Asks").right(),
             title("This year").right(),
         ])];
-        for g in Good::ALL.iter().copied() {
+        let offers = |g: Good| (w.offers(defs, g, true, None), w.offers(defs, g, false, None));
+        let traded = |g: &Good| [true, false].iter().any(|sell| !w.offers(defs, *g, *sell, None).is_empty());
+        let all: Vec<Good> = Good::ALL.iter().copied().filter(traded).collect();
+        // A long list is shown in two parts, so that nobody has to scroll.
+        let parted = all.len() > 13;
+        for g in all.into_iter().filter(|g| !parted || g.is_food() == self.trade_foods) {
             let i = g.i();
-            let (pay, ask) = (w.offers(defs, g, true, None), w.offers(defs, g, false, None));
-            if pay.is_empty() && ask.is_empty() {
-                continue;
-            }
-            let price = |o: &[(usize, i32, i32)]| o.first().map_or("–".into(), |o| o.1.to_string());
+            let (pay, ask) = offers(g);
+            let price = |o: &[(usize, i32, i32)]| o.first().map_or("–".into(), |o| number(o.1 as i64));
             let done: i32 = c.routes.iter().map(|r| r.traded[i] / LOAD).sum();
             let side = if c.trade[i] == Trade::Import || pay.is_empty() { &ask } else { &pay };
             let left: i32 = side.iter().map(|o| o.2.max(0)).sum();
@@ -77,21 +79,27 @@ impl Game {
             let n = c.level[i];
             let set = |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (n + d).max(0) });
             let text = match c.trade[i] {
-                Trade::Export => t!("keep {n}", n),
-                _ => t!("up to {n}", n),
+                Trade::Export => t!("keep {n}", n = number(n as i64)),
+                _ => t!("up to {n}", n = number(n as i64)),
             };
             // Its place is kept, so that nothing moves when trade begins.
             cells.push(if c.trade[i] == Trade::None {
-                space(150, 24)
+                space(146, 24)
             } else {
-                stepper(text, set(-100), set(100), &format!("level:{g:?}").to_lowercase()).wide(150)
+                stepper(text, set(-100), set(100), &format!("level:{g:?}").to_lowercase()).wide(146)
             });
             rows.push(row(cells).pad(0, 1));
         }
-        let none = rows.len() == 1;
-        let goods = table(rows).striped();
+        let none = rows.len() == 1 && !parted;
+        let goods = table(rows).striped().gap(8);
         let mut parts = vec![top];
         parts.extend(self.word_from_markets(w));
+        if parted {
+            let part = |name: &'static str, food: bool, key: &str| {
+                button(name, Act::Foods(food), key).on(self.trade_foods == food).tall(26).wide(150)
+            };
+            parts.push(row(vec![part("Wares", false, "trade:wares"), part("Food", true, "trade:food")]).gap(4));
+        }
         parts.push(goods);
         if none {
             parts.push(words(Style::Body, RED, "No route is open. Nobody buys or sells here."));
@@ -152,7 +160,7 @@ impl Game {
             let (x, y, ..) = on_map(p.at.0 as f32 / 10.0, p.at.1 as f32 / 10.0);
             let route = &w.city.routes[*i];
             if route.open {
-                let c = if p.sea { [122, 42, 107, 255] } else { [150, 84, 30, 255] };
+                let c = if w.by_sea(p) { [122, 42, 107, 255] } else { [150, 84, 30, 255] };
                 pen.route((hx, hy), (x, y), if (x - hx).abs() > 200 { 34.0 } else { 0.0 }, c);
             }
         }
@@ -206,7 +214,7 @@ impl Game {
             let left = (c.due.saturating_sub(w.tick) as f32 / way).min(1.0);
             let t = if c.home { left } else { 1.0 - left };
             let at = |a: i32, b: i32| a + ((b - a) as f32 * (0.15 + t * 0.7)) as i32;
-            let mark = if p.sea { "ornament/march/sea" } else { "ornament/march/land" };
+            let mark = if w.by_sea(p) { "ornament/march/sea" } else { "ornament/march/land" };
             pen.route((hx, hy), (x, y), 0.0, RED);
             pen.p.image(mark, at(hx, x) - 12, at(hy, y) - 12, WHITE);
         }
@@ -270,7 +278,7 @@ impl Game {
                 format!(
                     "{} {} ({done}/{})",
                     words::low(&tr(x.good.label())),
-                    w.price(&self.defs, i, x, buys, false),
+                    number(w.price(&self.defs, i, x, buys, false) as i64),
                     w.quota(&self.defs, i, x)
                 )
             };
@@ -287,11 +295,15 @@ impl Game {
                 button(t!("Open for {cost}", cost = p.cost), act, "route:open")
                     .tip("Paid once, in gifts and promises")
                     .able(w.trades(i) && w.city.money >= p.cost),
-                words(Style::Small, FADED, if p.sea { "By ship, April to October" } else { "By caravan, all year" }),
+                words(
+                    Style::Small,
+                    FADED,
+                    if w.by_sea(p) { "By ship, April to October" } else { "By caravan, all year" },
+                ),
             ]
         } else if !w.trades(i) {
             vec![words(Style::Small, RED, "The route is closed until they think better of us.")]
-        } else if p.sea {
+        } else if w.by_sea(p) {
             let set = |add: bool| Act::Do(Command::Ship { partner: p.id.clone(), add });
             vec![
                 stepper(t!("our ships: {n}", n = route.ships), set(false), set(true), "ships"),
@@ -383,8 +395,8 @@ impl Game {
                     .tall(26),
             );
         }
-        let galleys = if p.sea { picked.len() as i32 } else { 0 };
-        let closed = p.sea && w.date().is_rainy();
+        let galleys = if w.by_sea(p) { picked.len() as i32 } else { 0 };
+        let closed = w.by_sea(p) && w.date().is_rainy();
         let can = !picked.is_empty() && !w.city.fighting && w.city.galleys >= galleys && !closed;
         let mut goals = vec![line(Style::Small, INK, "in order to")];
         let aims =
@@ -412,9 +424,9 @@ impl Game {
             goals.push(col(vec![button(name, act, key).tip(tip).able(can).tall(26), under]).gap(1));
         }
         let n = p.months;
-        let text = if p.sea && closed {
+        let text = if w.by_sea(p) && closed {
             tr("No fleet sails before April.").into_owned()
-        } else if p.sea {
+        } else if w.by_sea(p) {
             t!(
                 "{n} {n|month|months} by sea, with a galley for each company. In port: {have}.",
                 n,
@@ -446,7 +458,7 @@ impl Game {
             let key = format!("rite:{s:?}").to_lowercase();
             rites.push(button(s.label(), Act::Rite(*s), key).tip(tip).on(self.rite == *s));
         }
-        let one = |(g, n): &(Good, i32)| format!("{n} {}", words::low(&tr(g.label())));
+        let one = |(g, n): &(Good, i32)| format!("{} {}", number(*n as i64), words::low(&tr(g.label())));
         let needs = w.feast_goods(self.rite).iter().map(one).collect::<Vec<_>>().join(", ");
         let (need, bad) = if self.rite != Scale::Common && !square {
             (tr("Needs a festival square.").into_owned(), true)

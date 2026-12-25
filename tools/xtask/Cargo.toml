@@ -1,0 +1,20 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[lints]
+workspace = true
+[dependencies]
+proof.workspace = true
+clap.workspace = true
+art.workspace = true
+image.workspace = true
+rayon.workspace = true
+data.workspace = true
+synth.workspace = true
+words.workspace = true
+sim.workspace = true
+ui.workspace = true
+scene.workspace = true
+raster.workspace = true

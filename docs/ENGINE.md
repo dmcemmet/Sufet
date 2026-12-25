@@ -26,18 +26,19 @@ A game is a folder:
 buildings.ron  houses.ron  rules.ron  partners.ron  ventures.ron  voices.ron  scenarios.ron
 campaigns.ron                sets of missions on a chart; may be left out
 codex.ron                    pages of history; may be left out
+heroes.ron                   heroes and the beasts they slay; may be left out
 maps/<scenario id>.txt
 towns/<scenario id>.txt      only for missions that begin with a town
 ```
 
-Play it with `cargo run --release -p app -- --game <folder>`. All files are read
+Play it with `cargo run --release -- --game <folder>`. All files are read
 and checked first: a missing map, an unknown building or a good that nobody
 makes is reported by name before the game begins. The formats are those of our
 own files in [`data/`](../data), which are commented.
 
 [`examples/nile`](../examples/nile) is a complete, very small one: a village on
 the Nile with ten buildings, three kinds of house and one neighbour. The test
-`crates/harness/tests/engine.rs` lets the computer player win it.
+`tools/harness/tests/engine.rs` lets the computer player win it.
 
 What data cannot change yet:
 
@@ -46,7 +47,7 @@ What data cannot change yet:
   code and a picture.
 - **Sounds** are a list too (`Noise`); a building may name any of them.
 - **Pictures are found by the id of a building.** Use an id that has a model, or
-  add a model in `crates/art` and run `cargo run --release -p xtask -- art`.
+  add a model in `tools/art` and run `cargo run --release -p xtask -- art`.
 - **The menu's title and the two charts** are ours. A game with a `campaigns.ron`
   can lay out its own campaigns on them. Without one it starts from its scenarios,
   and from free play if it has one called `sandbox`.

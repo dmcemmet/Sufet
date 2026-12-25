@@ -108,11 +108,28 @@ impl Game {
             grid((700 / (widest + 6)).clamp(1, 4) as usize, v).gap(6).grow(1)
         };
         if self.codex.part == Part::Mission {
-            for c in &self.pack.voyages.campaigns {
-                parts.push(head(&c.name));
-                let leaves = c.sites.iter().filter_map(|s| self.pack.codex.leaf(&s.id));
-                parts.push(shelf(leaves.map(one).collect()));
+            let tale = |c: &'a data::campaigns::Campaign| {
+                let leaves: Vec<_> = c.sites.iter().filter_map(|s| self.pack.codex.leaf(&s.id)).map(one).collect();
+                [head(&c.name), if self.low() { grid(2, leaves).gap(4).grow(1) } else { shelf(leaves) }]
+            };
+            let all = &self.pack.voyages.campaigns;
+            if self.low() {
+                // Two campaigns beside each other, or the last ones would be out of sight.
+                let half = |c: &'a [data::campaigns::Campaign]| col(c.iter().flat_map(tale).collect()).gap(4).grow(1);
+                let (left, right) = all.split_at(all.len().div_ceil(2));
+                parts.push(row(vec![half(left), half(right)]).gap(16).top());
+            } else {
+                parts.extend(all.iter().flat_map(tale));
             }
+        } else if matches!(self.codex.part, Part::People | Part::God) {
+            // Few enough to say how each begins.
+            let mut rows = vec![];
+            for l in self.pack.codex.0.iter().filter(|l| l.part == self.codex.part) {
+                let text = tr(&l.known);
+                let first = text.split_inclusive(". ").take(2).collect::<String>();
+                rows.push(row(vec![one(l).wide(260), words(Style::Small, INK, first.trim_end()).grow(1)]).gap(16));
+            }
+            parts.push(col(rows).gap(8));
         } else {
             parts.push(shelf(self.pack.codex.0.iter().filter(|l| l.part == self.codex.part).map(one).collect()));
         }

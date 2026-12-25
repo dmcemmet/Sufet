@@ -5,6 +5,9 @@ edition.workspace = true
 license.workspace = true
 [lints]
 workspace = true
+[features]
+# Notes and ways in for the tests and tools. Players never get them.
+proof = []
 [dependencies]
 words.workspace = true
 sim.workspace = true

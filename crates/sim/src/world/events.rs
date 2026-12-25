@@ -202,6 +202,34 @@ pub enum EventKind {
     },
     Routed,
     RaidOver,
+    /// A beast has come; it has pulled something down; it is dead.
+    BeastSeen {
+        text: String,
+    },
+    Ravaged {
+        beast: String,
+        kind: String,
+    },
+    BeastSlain {
+        beast: String,
+        hero: String,
+    },
+    HeroCame {
+        hero: String,
+    },
+    HeroHurt {
+        hero: String,
+    },
+    HeroLeft {
+        hero: String,
+    },
+    QuestAsked {
+        name: String,
+        from: String,
+    },
+    QuestDone {
+        text: String,
+    },
     Won,
     Lost,
 }

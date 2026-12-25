@@ -95,6 +95,17 @@ impl Game {
             let men = w.scenario.raids[t.raid as usize].men;
             item("army", men.to_string(), [255, 140, 110, 255], Page::Army, "top:raid", "Raiders are on their way.");
         }
+        if !w.legends.dens.is_empty() {
+            let n = w.legends.dens.len().to_string();
+            item(
+                "heroes",
+                n,
+                [255, 140, 110, 255],
+                Page::Heroes,
+                "top:beast",
+                "A beast is about. Only the right hero can kill it.",
+            );
+        }
         if let Some(b) = &w.fortunes.blockade {
             let tip = "Strange ships shut the harbour. Pay them, fight them, or wait.";
             item("problems", b.ships.to_string(), [255, 140, 110, 255], Page::Army, "top:blockade", tip);
@@ -110,8 +121,12 @@ impl Game {
         parts.push(row(vec![picture(sky, 22, 22), line(Style::Bold, CREAM, date_text(w))]).tip(tip));
         row(parts).gap(20).put(pen, rect(12, 2, r.w - 24, TOP - 4));
         if self.speed == 0 && self.dialog.is_none() && self.page.is_none() {
-            pen.p.text_mid(Style::Title, (sw - SIDE) / 2, TOP + 10, [40, 24, 12, 200], "Paused");
-            pen.p.text_mid(Style::Title, (sw - SIDE) / 2 - 1, TOP + 9, GOLD, "Paused");
+            // On a plate of its own: white roofs would swallow the letters.
+            let wide = pen.p.width(Style::Head, "Paused") + 36;
+            let plate = rect((sw - SIDE - wide) / 2, TOP + 8, wide, 30);
+            pen.p.fill(plate, [40, 24, 12, 200]);
+            pen.p.outline(plate, GOLD);
+            line(Style::Head, GOLD, "Paused").mid().put(pen, plate);
         }
     }
 
@@ -222,22 +237,8 @@ impl Game {
         );
     }
 
-    pub(crate) fn draw_side(&self, pen: &mut Pen, w: &World) {
-        let (sw, sh) = self.units();
-        let x0 = sw - SIDE;
-        let side = rect(x0, 0, SIDE, sh);
-        pen.p.frame("wood", side);
-        pen.block(side);
-        self.draw_minimap(pen, w);
-
-        let label = t!("View: {name}", name = self.overlay.label());
-        let views = mark(view_mark(self.overlay), &label, Act::Views, "views").tall(28).grow(1);
-        let menu = sign("gear", Act::Dialog(Dialog::Pause), "menu").wide(38).tall(28);
-        let top = vec![
-            views.tip(t!("Look at the city another way ({key})", key = self.cap("views"))).on(self.views),
-            menu.tip("Menu: save, load, options (Esc)"),
-        ];
-
+    /// The marks of the advisors' pages.
+    fn page_marks<'a>(&self, w: &World) -> [Node<'a>; 10] {
         let pages = [
             ("overview", Page::Overview, "overview", "Overview: goals, demands and troubles"),
             ("labour", Page::Labour, "labour", "Labour: who works where"),
@@ -256,20 +257,21 @@ impl Game {
             ("messages", Page::Messages, "messages", "Messages"),
         ];
         // A city at peace has no use for soldiers, but everything keeps its place.
-        let idle = |army: bool| army && w.fortunes.peace;
-        let pages = pages.map(|(sign, p, key, tip)| {
-            let off = idle(p == Page::Army);
+        pages.map(|(sign, p, key, tip)| {
+            let off = p == Page::Army && w.fortunes.peace;
             let order = if key == "routes" { "world" } else { key };
             let tip =
                 if off { tr(crate::realm::PEACE).into_owned() } else { format!("{} ({})", tr(tip), self.cap(order)) };
             mark(sign, "", Act::Open(p), key).tip(tip).on(self.page == Some(p)).able(!off).tall(32)
-        });
-
-        // Sixteen squares: tools and plots, the shelves, and the gatepost.
+        })
+    }
+    /// Sixteen squares: tools and plots, the shelves, and the gatepost. Each has
+    /// its picture, what it does, its name, a tip, and whether it is in use.
+    fn squares(&self, w: &World) -> Vec<(&'static str, Act, &'static str, String, bool)> {
         let tool = |t: &Tool| self.tool.as_ref() == Some(t);
         let house = Tool::Build("house".into());
         let great = Tool::Build("great_house".into());
-        let mut cells: Vec<(&str, Act, &str, String, bool)> = vec![
+        let mut cells = vec![
             (
                 "kind/road",
                 Act::Tool(Tool::Road),
@@ -311,7 +313,7 @@ impl Game {
             (Category::Works, "kind/works", "shelf:works"),
         ];
         for (c, icon, key) in shelves {
-            cells.push(if idle(c == Category::Army) {
+            cells.push(if c == Category::Army && w.fortunes.peace {
                 (icon, Act::Nothing, key, crate::realm::PEACE.into(), false)
             } else {
                 (icon, Act::Shelf(c), key, c.label().into(), self.shelf == Some(c))
@@ -327,12 +329,15 @@ impl Game {
             ),
             tool(&Tool::Gate),
         ));
-        let cells = cells.into_iter().map(|(icon, act, key, tip, on)| slot(icon, act, key).tip(tip).on(on));
+        cells
+    }
+    /// Undo, and the speeds of the clock.
+    fn clock_marks<'a>(&self) -> Vec<Node<'a>> {
         let speeds = [
             ("pause", t!("Stop the clock ({key})", key = self.cap("pause"))),
-            ("play", t!("Normal speed ({key})", key = self.cap("slow"))),
-            ("fast", t!("Fast ({key})", key = self.cap("fast"))),
-            ("faster", t!("Fastest ({key})", key = self.cap("fastest"))),
+            ("play", t!("Normal speed (slower: {key})", key = self.cap("slower"))),
+            ("fast", t!("Fast (faster: {key})", key = self.cap("faster"))),
+            ("faster", t!("Fastest (faster: {key})", key = self.cap("faster"))),
         ];
         let undo = sign("undo", Act::Do(Command::Undo), "undo")
             .tip(t!("Undo the last building ({key})", key = self.cap("undo")));
@@ -340,6 +345,28 @@ impl Game {
         clock.extend(speeds.into_iter().enumerate().map(|(i, (name, tip))| {
             sign(name, Act::Speed(i), format!("speed{i}")).tip(tip).on(self.speed == i).wide(40).tall(30)
         }));
+        clock
+    }
+
+    pub(crate) fn draw_side(&self, pen: &mut Pen, w: &World) {
+        let (sw, sh) = self.units();
+        let x0 = sw - SIDE;
+        let side = rect(x0, 0, SIDE, sh);
+        pen.p.frame("wood", side);
+        pen.block(side);
+        self.draw_minimap(pen, w);
+
+        let label = t!("View: {name}", name = self.overlay.label());
+        let views = mark(view_mark(self.overlay), &label, Act::Views, "views").tall(28).grow(1);
+        let menu = sign("gear", Act::Dialog(Dialog::Pause), "menu").wide(38).tall(28);
+        let top = vec![
+            views.tip(t!("Look at the city another way ({key})", key = self.cap("views"))).on(self.views),
+            menu.tip("Menu: save, load, options (Esc)"),
+        ];
+
+        let pages = self.page_marks(w);
+        let cells = self.squares(w).into_iter().map(|(icon, act, key, tip, on)| slot(icon, act, key).tip(tip).on(on));
+        let clock = self.clock_marks();
         let board = col(vec![
             row(top).gap(4),
             grid(5, pages.into()).gap(2).grow(1),
@@ -357,7 +384,11 @@ impl Game {
         if self.views {
             let one = |o: Overlay| {
                 let key = format!("view:{}", o.label());
-                mark(view_mark(o), o.label(), Act::View(o), key).tip(self.legend(o)).on(self.overlay == o)
+                let mut tip = tr(self.legend(o)).into_owned();
+                if let Some(id) = crate::keys::view_order(o) {
+                    tip = format!("{tip} ({})", self.cap(id));
+                }
+                mark(view_mark(o), o.label(), Act::View(o), key).tip(tip).on(self.overlay == o)
             };
             let list = col(Overlay::ALL.into_iter().map(one).collect()).gap(1);
             self.drawer(pen, x0, 120, 212, "", list);
@@ -416,6 +447,8 @@ impl Game {
                 parts.push(small(&text));
                 parts.push(row(vec![part, line(Style::Small, if done { GREEN } else { INK }, sum)]));
             }
+            let used: i32 = parts.iter().map(|p| p.high(&pen.p, r.w - 20) + 1).sum();
+            parts.extend(self.latest(pen, r.w - 20, r.h - 16 - used));
             parts
         };
         scroll("card", col(parts).gap(1)).put(pen, rect(r.x + 10, r.y + 8, r.w - 20, r.h - 16));
@@ -457,7 +490,7 @@ impl Game {
                 tr("No workers").into_owned()
             };
             let cost = if known {
-                line(Style::Bold, if w.city.money >= d.cost { INK } else { RED }, d.cost.to_string())
+                line(Style::Bold, if w.city.money >= d.cost { INK } else { RED }, number(d.cost as i64))
             } else {
                 space(0, 0)
             };
@@ -474,6 +507,25 @@ impl Game {
             });
         }
         self.drawer(pen, x0, 180, 264, c.label(), col(rows).gap(2));
+    }
+
+    /// The latest news, as much as there is room for.
+    fn latest<'a>(&self, pen: &Pen, wide: i32, room: i32) -> Vec<Node<'a>> {
+        let mut parts = vec![space(0, 10), head("Latest news")];
+        let mut left = room - parts.iter().map(|p| p.high(&pen.p, wide) + 1).sum::<i32>();
+        // What still hangs over the city need not be said twice.
+        for m in self.messages.iter().rev().filter(|m| m.left <= 0.0) {
+            let text = words(Style::Small, if m.bad { RED } else { INK }, m.text.clone()).pad(0, 3);
+            left -= text.high(&pen.p, wide) + 1;
+            if left < 0 {
+                break;
+            }
+            parts.push(match m.at {
+                Some(p) => text.press(Act::Center(p), "latest", "Click to look there"),
+                None => text,
+            });
+        }
+        if parts.len() > 2 { parts } else { vec![] }
     }
 
     pub(crate) fn draw_news(&self, pen: &mut Pen, _: &World) {

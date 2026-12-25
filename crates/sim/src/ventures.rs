@@ -95,16 +95,6 @@ impl World {
     pub fn is_colony(&self, nation: usize) -> bool {
         self.city.colonies.contains(&(nation as u8))
     }
-    /// What the two cities are to each other, in a word.
-    pub fn bond(&self, nation: usize) -> &'static str {
-        let r = &self.city.relations[nation];
-        match r.stance {
-            Stance::Vassal if self.is_colony(nation) && r.revolt => "Lost colony",
-            Stance::Vassal if self.is_colony(nation) => "Colony",
-            Stance::Friend if self.is_colony(nation) => "Sister city",
-            s => s.label(),
-        }
-    }
     /// A city the player ruled in an earlier mission, and what it thinks of the player.
     pub fn inherit(&mut self, defs: &Defs, id: &str, regard: i32) {
         let Some(i) = defs.partners.iter().position(|p| p.id == id && p.colony) else { return };

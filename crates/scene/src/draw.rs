@@ -240,11 +240,26 @@ pub struct Painter<'a> {
     pub assets: &'a Assets,
     /// Real pixels per unit: 1 or 2.
     pub scale: i32,
+    #[cfg(feature = "proof")]
     pub audit: Option<Audit>,
 }
 impl<'a> Painter<'a> {
     pub fn new(list: &'a mut DrawList, assets: &'a Assets, scale: i32) -> Self {
-        Painter { list, assets, scale, audit: None }
+        Painter {
+            list,
+            assets,
+            scale,
+            #[cfg(feature = "proof")]
+            audit: None,
+        }
+    }
+    /// Notes of all that is drawn, for the tests that ask for them. Never in
+    /// the game that players get.
+    pub fn audit(&mut self) -> Option<&mut Audit> {
+        #[cfg(feature = "proof")]
+        return self.audit.as_mut();
+        #[cfg(not(feature = "proof"))]
+        None
     }
     pub fn clip(&mut self, r: Option<Rect>) {
         let k = self.scale;
@@ -311,16 +326,12 @@ impl<'a> Painter<'a> {
     pub fn text(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
         let k = self.scale;
         let text = &*tr(text);
-        if self.audit.is_some() {
+        if self.audit().is_some() {
             let r = rect(x, y, self.width(style, text), style.line());
-            self.audit.iter_mut().for_each(|a| a.texts.push((r, text.into())));
+            self.audit().into_iter().for_each(|a| a.texts.push((r, text.into())));
         }
         let list = &mut *self.list;
         self.assets.shape(style, k, text, |g, dx| list.sprite(g, x * k + dx, y * k, color));
-    }
-    pub fn text_right(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
-        let w = self.width(style, text);
-        self.text(style, x - w, y, color, text);
     }
     pub fn text_mid(&mut self, style: Style, x: i32, y: i32, color: Rgba, text: &str) {
         let w = self.width(style, text);
@@ -340,7 +351,7 @@ impl<'a> Painter<'a> {
         }
         // Capitals leave the lowest quarter of their line empty.
         let r = rect(mid - width / 2, y, width, style.line() * 3 / 4);
-        self.audit.iter_mut().for_each(|a| a.texts.push((r, name.into())));
+        self.audit().into_iter().for_each(|a| a.texts.push((r, name.into())));
     }
     pub fn wrap(&self, style: Style, width: i32, text: &str) -> Vec<String> {
         let mut out = vec![];
@@ -357,14 +368,6 @@ impl<'a> Painter<'a> {
             out.push(line);
         }
         out
-    }
-    /// Wrapped text. Returns the height it took.
-    pub fn paragraph(&mut self, style: Style, x: i32, y: i32, width: i32, color: Rgba, text: &str) -> i32 {
-        let lines = self.wrap(style, width, text);
-        for (i, l) in lines.iter().enumerate() {
-            self.text(style, x, y + i as i32 * style.line(), color, l);
-        }
-        lines.len() as i32 * style.line()
     }
 }
 

@@ -91,7 +91,12 @@ impl Game {
             },
             Act::Rite(s) => self.rite = s,
             Act::Views => (self.views, self.shelf) = (!self.views, None),
-            Act::View(o) => (self.overlay, self.views) = (o, false),
+            Act::View(o) => {
+                if o != Overlay::None {
+                    self.last_view = o;
+                }
+                (self.overlay, self.views) = (o, false);
+            }
             Act::Speed(s) => self.speed = s,
             Act::Do(c) => {
                 self.command(c);
@@ -115,7 +120,7 @@ impl Game {
                 }
             }
             Act::Settle => {
-                let Wish { plan, money, lively } = self.free.wish;
+                let Wish { plan, money, lively, beasts } = self.free.wish;
                 let made = match &self.free.own {
                     Some((_, map)) => self.pack.free_on(map, plan.seed as u64, money, lively),
                     None => self.pack.free(plan, money, lively),
@@ -123,6 +128,9 @@ impl Game {
                 match made {
                     Ok(mut w) => {
                         self.voyage = false;
+                        if beasts {
+                            w.let_beasts_loose(&self.defs, plan.seed as u64);
+                        }
                         self.set_level(&mut w);
                         self.enter(w);
                     }
@@ -152,6 +160,7 @@ impl Game {
             Act::Deselect => (self.selected, self.walker) = (None, None),
             Act::Set(s) => self.set(s),
             Act::AllYears(all) => self.all_years = all,
+            Act::Foods(food) => self.trade_foods = food,
             Act::Codex(part) => {
                 (self.codex.part, self.codex.open, self.codex.listed) = (part, None, true);
                 self.dialog = Some(Dialog::Codex);
@@ -162,9 +171,12 @@ impl Game {
             }
             Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
             Act::PadSheet(i) => self.pad.sheet = i,
-            Act::OldKeys => {
+            Act::UsualKeys(letters) => {
                 let mut s = self.profile.settings.clone();
                 s.keys.clear();
+                if letters {
+                    s.look_with_letters();
+                }
                 self.set(s);
             }
             Act::PlayOn => self.dialog = None,
