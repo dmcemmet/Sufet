@@ -219,6 +219,25 @@ fn late_demands_cost_favour_and_end_in_dismissal() {
     assert_eq!(w.apply(&d, &Command::Tax { rate: 5 }), Err(Rejected::CityIsOver));
 }
 #[test]
+fn a_city_without_people_is_given_up_after_two_years() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 4);
+    let homes: Vec<_> = w.buildings.iter().filter(|(_, b)| b.house.is_some()).map(|(_, b)| b.at).collect();
+    days(&d, &mut w, 32);
+    for at in homes {
+        w.apply(&d, &Command::Clear { from: at, to: at }).unwrap();
+    }
+    w.events.clear();
+    let mut told = 0;
+    for _ in 0..23 {
+        days(&d, &mut w, DAYS_PER_MONTH);
+        told += w.events.drain(..).filter(|e| e.kind == EventKind::Deserted).count();
+    }
+    assert!(!w.city.over && told == 1, "told {told} times");
+    days(&d, &mut w, 2 * DAYS_PER_MONTH);
+    assert!(w.city.over && w.downfall() == Some(Downfall::Deserted));
+}
+#[test]
 fn a_gift_to_the_king_wins_back_favour_twice_a_year() {
     let (d, mut w) = plain();
     w.city.favour = 42;

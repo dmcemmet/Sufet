@@ -18,6 +18,11 @@ case $system in
 linux)
     cp "$program" packaging/sufet.desktop "dist/$name/"
     cp assets/icon/512.png "dist/$name/sufet.png"
+    # The way into the library of a Steam Deck.
+    cp packaging/steamos/install_on_steamos.sh "dist/$name/"
+    mkdir -p "dist/$name/steamos/art"
+    cp packaging/steamos/install.py "dist/$name/steamos/"
+    cp assets/steam/* "dist/$name/steamos/art/"
     tar -C dist -czf "dist/$name.tar.gz" "$name"
     ;;
 macos)

@@ -1,3 +1,4 @@
+road 43 60 1
 road 57 37 19
 road 57 38 1
 road 66 38 1
@@ -168,7 +169,6 @@ oil_press 49 68 olives=232 oil=68
 house 69 38 tier=5 people=20 faith=96 fish=11 barley=10 cheese=10 pottery=22
 house 71 38 tier=5 people=20 faith=96 fish=11 barley=10 cheese=10 pottery=22
 well 67 34
-clay_pit 41 64 clay=100
 barley_farm 42 46
 house 71 40 tier=5 people=20 faith=96 fish=38 barley=12 cheese=12 pottery=17
 bazaar 55 40 pottery=12
@@ -187,3 +187,4 @@ mason 41 44
 potter 41 60 clay=175 pottery=25
 statue 61 40
 statue 61 41
+clay_pit 43 58 clay=100

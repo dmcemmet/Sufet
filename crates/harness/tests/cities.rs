@@ -160,10 +160,10 @@ fn a_town_thrives_on_every_land() {
             let mut s = Session::free(land, 64 + 16 * (seed as usize % 3), seed).unwrap();
             Steward::new(&s).play(&mut s, 6).unwrap_or_else(|f| panic!("{land} {seed}: {}", f.message));
             let c = &s.world.city;
-            // Small islands live from ship to ship: a little debt is a bad season,
-            // and the limit is 3,000.
+            // Small islands live from ship to ship: one tribute of 1,000 can put
+            // them in debt for a year, and the limit is 3,000.
             assert!(
-                c.people >= 350 && c.money > -200 && c.mood >= 0,
+                c.people >= 350 && c.money > -1000 && c.mood >= 0,
                 "{land} {seed}: {} people, {} money, mood {}",
                 c.people,
                 c.money,
@@ -186,7 +186,7 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "56cf4754175c9427");
+    assert_eq!(format!("{:016x}", s.world.hash()), "f3264991968227a2");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {
@@ -216,6 +216,12 @@ fn the_window_can_be_worked_and_photographed() {
     let before = s.world.map.road.iter().filter(|r| **r).count();
     s.line(r#"{"ui":"drag","tile":[33,40],"to_tile":[36,40]}"#).unwrap();
     assert!(s.world.map.road.iter().filter(|r| **r).count() > before, "a drag in the window reaches the city");
+    // A controller lays one more tile, where its pointer rests.
+    let before = s.world.map.road.iter().filter(|r| **r).count();
+    s.line(r#"{"ui":"pad","key":"right"}"#).unwrap();
+    s.line(r#"{"ui":"pad","key":"a"}"#).unwrap();
+    assert_eq!(s.world.map.road.iter().filter(|r| **r).count(), before + 1);
+    assert_eq!(s.line(r#"{"ui":"pad","key":"turbo"}"#).unwrap_err().code, 2);
     let r = s.line(&format!(r#"{{"shot":{file:?},"size":[1100,730]}}"#)).unwrap();
     assert_eq!(r["size"][0], 1100);
     assert!(std::fs::metadata(&file).unwrap().len() > 100_000);

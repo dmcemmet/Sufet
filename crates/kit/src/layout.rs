@@ -66,6 +66,7 @@ pub struct Node<'a, A> {
     /// A row whose parts never go on below.
     whole: bool,
     wide: i32,
+    most: i32,
     tall: i32,
     pad: (i32, i32),
     face: Option<&'static str>,
@@ -82,6 +83,7 @@ fn node<'a, A>(kind: Kind<'a, A>) -> Node<'a, A> {
         top: false,
         whole: false,
         wide: 0,
+        most: i32::MAX,
         tall: 0,
         pad: (0, 0),
         face: None,
@@ -183,7 +185,7 @@ pub struct Roll {
     pub most: i32,
 }
 /// The width that a scroll bar takes on the right.
-const TRACK: i32 = 16;
+pub const TRACK: i32 = 16;
 
 impl Rolls {
     /// Forget what the last frame showed; where things stood is kept.
@@ -285,7 +287,7 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
     }
     /// The width it would like.
     pub fn wish(&self, p: &Painter) -> i32 {
-        (self.natural(p) + 2 * self.pad.0).max(self.wide)
+        (self.natural(p) + 2 * self.pad.0).max(self.wide).min(self.most)
     }
     /// The least width that shows all of it.
     pub fn least(&self, p: &Painter) -> i32 {
@@ -582,6 +584,11 @@ impl<'a, A> Node<'a, A> {
         self.wide = n;
         self
     }
+    /// It does not wish to be wider than this, however long its text.
+    pub fn most(mut self, n: i32) -> Self {
+        self.most = n;
+        self
+    }
     pub fn tall(mut self, n: i32) -> Self {
         self.tall = n;
         self
@@ -674,7 +681,11 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Sheet<'a, A> {
         let side = 2 * Self::EDGE;
         let foot = if self.foot.is_empty() { None } else { Some(row(self.foot)) };
         let need = foot.as_ref().map_or(0, |f| f.wish(&pen.p)).max(self.body.least(&pen.p));
-        let w = self.wide.max(need + side).min(area.w - 8);
+        let most = area.w - 8;
+        let mut w = self.wide.max(need + side).min(most);
+        while pen.low && w < most && self.body.high(&pen.p, w - side) + Self::HEAD + 70 > area.h - 24 {
+            w = (w + 40).min(most);
+        }
         let foot_high = foot.as_ref().map_or(0, |f| f.high(&pen.p, w - side) + 14);
         let around = Self::HEAD + foot_high + 22;
         let h = (self.body.high(&pen.p, w - side) + around).max(self.tall).min(area.h - 24);

@@ -149,7 +149,8 @@ and it follows the one-title naming of the games that inspired this one.
 
 **Winning:** every goal of the mission is met at the same time.
 **Losing:** debt beyond the limit for 12 months, dismissal by the king when
-favour hits zero, or the governor's residence captured.
+favour hits zero, two years without a single inhabitant, or the counting house
+taken twice by the same enemy. The last page says which of these it was.
 Sandbox maps have no goals.
 
 ---
@@ -812,7 +813,7 @@ footprints. Selected walkers are outlined through walls.
 English text.
 
 **After 1.0:** more languages, mod support beyond data files, salted fish and
-sauce trade, linked cities on one map, controller support, a Punic expansion.
+sauce trade, linked cities on one map, a Punic expansion.
 
 **Not planned:** multiplayer, 3D, or run-time generated content.
 
@@ -867,11 +868,11 @@ levels of difficulty and a score; storms, corsairs and shut harbours; towns that
 stand when a mission begins; culture of four kinds; beauty, stench and wind; tax,
 wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
 mood and migration; prices that change with the news, and cities at peace; seven campaigns, free play, saving,
-English and Polish; lines for every kind of walker; a codex; graphs of the years.
+English and Polish; lines for every kind of walker; a codex; graphs of the years;
+a map editor; controllers and the Steam Deck ([how](CONTROLLER.md)).
 
 **Not built:** wine, glass, furniture, figs and imported wheat;
-channels; embargoes;
-the map editor.
+channels; embargoes.
 
 **Different for now:**
 

@@ -16,3 +16,4 @@ words.workspace = true
 sim.workspace = true
 ui.workspace = true
 scene.workspace = true
+raster.workspace = true

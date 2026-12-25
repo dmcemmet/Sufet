@@ -47,6 +47,7 @@ can ruin you there is the [market](#prices-that-change).
 | `M` `F` `K` `N` `Y` | World map, gods (faith), army, messages (news), the years in graphs |
 | `Shift` with `F2` `F3` `F4` | Remember this place |
 | `F2` `F3` `F4` | Go back to it |
+| `Q` | The same building or road as under the pointer |
 | `Tab` | Views: water, desirability, risks and more |
 | `E` | Look at the last thing that happened |
 | `C` | Codex: the history behind the game |
@@ -68,6 +69,8 @@ The game tells a touchpad from a mouse wheel by how it moves. Some touchpads and
 some fine wheels look alike to it; then choose what scrolling does under
 *Options*. Pinching reaches the game on macOS and on most Windows laptops, and
 not yet on Linux.
+
+A **controller** works too, and so does a Steam Deck: see [its page](CONTROLLER.md).
 
 Full screen, the size of the interface, volumes and the language are under *Options*.
 *City sounds* are the workshops, animals, voices, sea and birds of what is on the
@@ -205,7 +208,8 @@ A grievance grows the longer it lasts. What it does:
 | lower | none | Up to four hands in ten do not turn up |
 
 You are warned when people grumble. An empty town is judged by its taxes and
-wages alone, so a better governor can fill it again.
+wages alone, so a better governor can fill it again. After two years with nobody in
+it the city is lost.
 
 ### Too few hands
 
@@ -423,3 +427,22 @@ be highland, forest, green plain, dry country or lakeland. **Surprise me** picks
 for you. The same choices always
 make the same map. **Quiet** neighbours trade and leave you alone unless you
 wrong them; **lively** ones ask for help and go to war.
+
+## Your own maps
+
+*Map editor* in the main menu makes maps for free play. Begin with bare land by the
+sea, let the game draw a land (*Draw a land…*, then *Change this map…*), or open one
+of your maps.
+
+- Choose a kind of ground at the right and draw with the mouse. The numbers are the
+  width of the brush. **Fill** changes a whole patch at once.
+- **Beaches** gives new coasts their sand and shallow water when you let go.
+- *Settlers* and *Ships* are the two ways in. Each map has one of each.
+- `U` takes back a stroke, and `Shift` with `U` does it again.
+- *The land* says what a city would miss there. Red lines must be mended before you
+  can play; the others only make life harder.
+
+**Play** opens free play on your map, with silver, neighbours and difficulty as you
+like. Maps are plain text files that end in `.map`, beside your saves. Send one to a
+friend, who puts it in the same folder. If the game is closed before you save, it
+keeps your work as *Unsaved map*.

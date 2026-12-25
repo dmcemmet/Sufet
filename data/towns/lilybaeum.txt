@@ -147,7 +147,6 @@ mason 2 52
 house 28 51 tier=3 people=16 fish=45 barley=16 cheese=16
 storehouse 0 53 clay=800 pottery=200 oil=200
 well 24 47
-clay_pit 0 56 clay=87
 house 28 53 tier=3 people=16 fish=22 barley=21 cheese=21
 house 30 51 tier=3 people=16 fish=45 barley=34 cheese=33
 well 24 49
@@ -226,3 +225,4 @@ statue 27 43
 statue 26 44
 mason 19 34
 oil_press 10 70
+clay_pit 4 52 clay=87

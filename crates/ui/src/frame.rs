@@ -30,7 +30,7 @@ impl Game {
         if let Some(Tool::Muster(_)) = self.tool {
             m.area = here.map(|p| w.ranks(p)).unwrap_or_default();
         } else if let (Some(p), Some(tool)) = (here, &self.tool)
-            && let Some(c) = self.intent(self.drag.unwrap_or(p), p)
+            && let Some(c) = self.intent(self.ptr.drag.unwrap_or(p), p)
         {
             let plan = w.plan(&self.defs, &c);
             let (name, size) = match tool {
@@ -109,40 +109,62 @@ impl Game {
                 price = p;
                 self.view(w, &marks).draw(&mut list, &assets);
             }
+            (_, Screen::Atelier) => {
+                let marks = self.bench_marks();
+                if let Some(b) = &self.bench {
+                    self.view(&b.land.world, &marks).draw(&mut list, &assets);
+                }
+            }
             _ => self.draw_backdrop(&mut list, &assets),
         }
         let scale = self.scale();
         let mut painter = Painter::new(&mut list, &assets, scale);
         painter.audit = self.audit.as_ref().map(|_| Audit::default());
-        let mouse = (self.mouse.0 / scale, self.mouse.1 / scale);
-        let mut pen = Pen { p: painter, hits: vec![], rolls: self.rolls.fresh(), mouse, down: self.left_down };
+        let mouse = (self.ptr.at.0 / scale, self.ptr.at.1 / scale);
+        let mut pen = Pen::new(painter, self.rolls.fresh(), mouse);
+        (pen.down, pen.low) = (self.ptr.down, self.low());
         match self.screen {
             Screen::Menu => self.draw_menu(&mut pen),
             Screen::Voyages => self.draw_voyages(&mut pen),
             Screen::Chart => self.draw_chart(&mut pen),
             Screen::Free => self.draw_free(&mut pen),
             Screen::Briefing => self.draw_briefing(&mut pen),
+            Screen::Maps => self.draw_maps(&mut pen),
+            Screen::Atelier => {
+                self.draw_signs(&mut pen);
+                pen.layer("side");
+                self.draw_bench(&mut pen);
+            }
             Screen::City if self.bare => {}
             Screen::City => {
                 if let Some(w) = &self.world {
                     self.draw_news(&mut pen, w);
+                    pen.layer("info");
                     self.draw_info(&mut pen, w);
-                    self.draw_side(&mut pen, w);
+                    pen.layer("top");
                     self.draw_top(&mut pen, w);
+                    pen.layer("side");
+                    self.draw_side(&mut pen, w);
                     if let Some(p) = self.page {
+                        pen.layer("page");
                         self.draw_page(&mut pen, w, p);
                     }
                 }
             }
         }
         if let Some(d) = self.dialog {
+            pen.layer("dialog");
             self.draw_dialog(&mut pen, d);
         }
+        pen.layer("foot");
+        self.draw_pad(&mut pen);
         self.draw_pointer(&mut pen, price);
         self.hits = pen.hits;
+        self.layers = pen.layers;
         self.rolls = pen.rolls;
         self.audit = pen.p.audit;
         self.pieces = list.quads.len();
+        self.settle();
         list
     }
 
@@ -197,7 +219,20 @@ impl Game {
             pen.p.text(Style::Bold, r.x + 8, r.y + 3, c, &text);
         }
         let tip = pen.hits.iter().rev().find(|h| h.r.has(mx, my)).map(|h| h.tip.clone()).unwrap_or_default();
-        if !tip.is_empty() && !self.left_down {
+        if !tip.is_empty() && self.hides_pointer() {
+            // Beside the pointer it would cover the next control. It lies at the
+            // foot, out of the way.
+            let wide = (sw - SIDE) * 2 / 3;
+            let lines = pen.p.wrap(Style::Small, wide, &tip);
+            let w = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
+            let h = lines.len() as i32 * Style::Small.line() + 8;
+            let right = if self.on_land() { sw - SIDE } else { sw };
+            let r = rect(right - w - 6, sh - h - 3, w, h);
+            pen.p.frame("tip", r);
+            for (i, l) in lines.iter().enumerate() {
+                pen.p.text(Style::Small, r.x + 8, r.y + 4 + i as i32 * Style::Small.line(), INK, l);
+            }
+        } else if !tip.is_empty() && !self.ptr.down {
             let lines = pen.p.wrap(Style::Small, 260, &tip);
             let w = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
             let h = lines.len() as i32 * Style::Small.line() + 12;
@@ -211,8 +246,8 @@ impl Game {
         }
         if let Some((n, _)) = &self.note {
             let w = pen.p.width(Style::Bold, n) + 32;
-            let mid = if self.screen == Screen::City { (sw - SIDE) / 2 } else { sw / 2 };
-            let r = rect(mid - w / 2, sh - 60, w, 34);
+            let mid = if self.on_land() { (sw - SIDE) / 2 } else { sw / 2 };
+            let r = rect(mid - w / 2, sh - 60 - self.skirt(), w, 34);
             pen.p.frame("tip", r);
             pen.p.text(Style::Bold, r.x + 16, r.y + 7, INK, n);
         }

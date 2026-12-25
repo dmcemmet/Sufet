@@ -33,6 +33,10 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
             Cue::News,
         ),
         Hungry => (tr("People are going hungry.").into_owned(), true, Cue::News),
+        Deserted => {
+            let text = "Nobody lives here any more. Lower the tax or pay better wages, and new people will come.";
+            (tr(text).into_owned(), true, Cue::News)
+        }
         CisternDry => (tr("A cistern has run dry.").into_owned(), true, Cue::News),
         Debt => (
             tr("The treasury is deep in debt. A year of this, and another will govern here.").into_owned(),

@@ -22,3 +22,8 @@
 {"ui":"press","key":"codex:god"}
 {"ui":"press","key":"leaf:melqart"}
 {"shot":"out/shots/codex.png","size":[1280,720]}
+{"ui":"key","key":"escape"}
+{"ui":"key","key":"escape"}
+{"ui":"press","key":"menu:options"}
+{"ui":"press","key":"opt:pad"}
+{"shot":"out/shots/controller.png","size":[1280,800],"deck":true}

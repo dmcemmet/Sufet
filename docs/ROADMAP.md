@@ -18,11 +18,11 @@ each to play, with final-style art from the start.
 | M1 First street | **Done**, except that no outside player has tested it |
 | M2 Economy | **Done for the goods we kept**, with schools, wrestling and all twelve kinds of house. Saves survive new versions. Missing: wine, glass, furniture |
 | M3 Sea | **Mostly:** cisterns, water boats, ferries, dry years, world map, routes, own ships, colonies, voyages of discovery, harbour mole, purple and its stench, storms |
-| M4 Power and faith | **Mostly:** four gods, three festivals, games, nations, tribute, five great works, walls, companies, galleys, wars abroad. corsairs and blockades. Missing: embargoes |
-| M5 Campaign | **Begun:** seven campaigns with thirty-five missions, one of them only about trade, on two charts and on maps after the real places, thirteen of them with a town that stands, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. A codex of 67 pages. Missing: map editor, a historian's review |
+| M4 Power and faith | **Mostly:** four gods, three festivals, games, nations, tribute, five great works, walls, companies, galleys, wars abroad, corsairs and blockades. Missing: embargoes |
+| M5 Campaign | **Begun:** seven campaigns with thirty-five missions, one of them only about trade, on two charts and on maps after the real places, thirteen of them with a town that stands, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. A codex of 67 pages. A map editor for maps of one's own. Missing: a historian's review |
 | M6 Art and sound | **In place for all that is built** |
-| M7 Beta | **Only 7.5:** the text can be translated, and Polish is in |
-| M8 | Not begun |
+| M7 Beta | **Begun:** Polish, keys, colour-blind views, crash reports, controllers and the size of a Steam Deck. Missing: everything that needs players |
+| M8 Release | **Begun:** packages for three systems and an installer for SteamOS. Missing: signing, and tries on clean machines |
 
 **Next, in this order**
 
@@ -30,7 +30,8 @@ each to play, with final-style art from the start.
    judged by a person yet, nor has the music been judged by ear.
 2. Tune by what they say. The computer player proves that missions can be won and that every
    building works, not that it is fun.
-3. Have a Polish speaker read the Polish, and a historian the history.
+3. Try a real controller, a real Steam Deck, and the installer on it.
+4. Have a Polish speaker read the Polish, and a historian the history.
 
 ```
 M0 --> M1 --> M2 --> M3 --> M4 --> M5 --> M7 --> M8
@@ -142,7 +143,7 @@ siege lasting two years can be survived by preparation alone.
 | ID | Task | Size | After |
 |---|---|---|---|
 | 5.1 | Mission format: goals, events, briefing, triggers | M | M3 |
-| 5.2 | Map editor | L | 5.1 |
+| 5.2 | Map editor (done) | L | 5.1 |
 | 5.3 | Campaign state and persistent colonies | M | 5.1 |
 | 5.4 | Missions 1–4 with tutorial | L | 5.2 |
 | 5.5 | Missions 5–8 | L | 5.4, M4 |
@@ -186,7 +187,7 @@ without help.
 
 | ID | Task | Size | After |
 |---|---|---|---|
-| 8.1 | Packages (done, by `.github/workflows/release.yml`), signing, install tests on clean machines | M | M7 |
+| 8.1 | Packages (done, by `.github/workflows/release.yml`), an installer for SteamOS (done, untried on a Deck), signing, install tests on clean machines | M | M7 |
 | 8.2 | Final title, trademark search, licences, credits | M | M7 |
 | 8.3 | Store page, trailer, manual | L | M7 |
 

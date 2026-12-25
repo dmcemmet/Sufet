@@ -44,13 +44,13 @@ impl Game {
     /// Scrolling, in lines or in exact pixels. Positive moves the picture right and down.
     pub(crate) fn scrolled(&mut self, x: f32, y: f32, exact: bool) {
         let k = self.scale();
-        let at = (self.mouse.0 / k, self.mouse.1 / k);
+        let at = (self.ptr.at.0 / k, self.ptr.at.1 / k);
         let by = self.hand.roll - y * if exact { 1.0 / k as f32 } else { LINE };
         if self.rolls.wheel(at, by.trunc() as i32) {
             self.hand.roll = by.fract();
             return;
         }
-        if self.screen != Screen::City || self.dialog.is_some() || self.page.is_some() {
+        if !self.on_land() || self.dialog.is_some() || self.page.is_some() {
             return;
         }
         let fingers = exact || x != 0.0 || y.fract() != 0.0;
@@ -64,13 +64,10 @@ impl Game {
             Swipe::Auto => self.time < self.hand.until,
         };
         // Windows reports a pinch as scrolling with Control held down.
-        if moves && !self.held.contains("ctrl") {
+        if moves && !self.ptr.keys.contains("ctrl") {
             let (dx, dy) = (self.hand.rest.0 + x * k, self.hand.rest.1 + y * k);
             self.hand.rest = (dx.fract(), dy.fract());
-            if let Some(w) = &self.world {
-                self.cam.pan(&w.map, -dx.trunc() as f64, -dy.trunc() as f64);
-            }
-            return;
+            return self.pan_by(-dx.trunc() as f64, -dy.trunc() as f64);
         }
         if !exact && y.fract() == 0.0 {
             self.hand.zoom = 0.0;
@@ -84,7 +81,7 @@ impl Game {
     }
     /// Two fingers spread apart (positive) or draw together.
     pub(crate) fn pinched(&mut self, by: f32) {
-        if self.screen != Screen::City || self.dialog.is_some() || self.page.is_some() {
+        if !self.on_land() || self.dialog.is_some() || self.page.is_some() {
             return;
         }
         self.hand.pinch += by;

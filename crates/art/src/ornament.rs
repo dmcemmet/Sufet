@@ -15,7 +15,7 @@ const IVORY: u32 = 0xEFE0BC;
 
 /// What a brush leaves on nothing: painted once on black and once on white, the
 /// difference tells how much of the ground shows through.
-fn cut_out(w: usize, h: usize, paint: impl Fn(&mut Canvas)) -> Picture {
+pub fn cut_out(w: usize, h: usize, paint: impl Fn(&mut Canvas)) -> Picture {
     let on = |v: f32| {
         let mut c = Canvas::new(w, h, |_, _| [v; 3]);
         paint(&mut c);
@@ -59,6 +59,7 @@ pub fn all() -> Vec<(&'static str, Picture)> {
         out.push((name, city(wall)));
     }
     out.extend(nations());
+    out.extend(crate::gamepad::all());
     out
 }
 

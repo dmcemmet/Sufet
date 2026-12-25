@@ -1,4 +1,5 @@
 //! Offline jobs: maps, art and music. Everything they make is committed.
+mod library;
 mod listen;
 use clap::Parser;
 
@@ -10,6 +11,8 @@ enum Task {
     Art,
     /// Draw the program's icon into assets/icon, for all three systems.
     Icon,
+    /// Make the pictures for the Steam library in assets/steam. Needs ffmpeg.
+    Library,
     /// Add texts without a translation to data/words/pl.po, and drop those that
     /// the game no longer shows.
     Words,
@@ -83,6 +86,7 @@ fn main() {
             std::fs::write("assets/icon/sufet.ico", art::icon::ico(&files)).expect("write icon");
             std::fs::write("assets/icon/sufet.icns", art::icon::icns(&files)).expect("write icon");
         }
+        Task::Library => library::make(),
         Task::Words => {
             let path = "data/words/pl.po";
             let old = words::po::parse(&std::fs::read_to_string(path).expect("read pl.po")).expect("a sound pl.po");

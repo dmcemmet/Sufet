@@ -42,7 +42,7 @@ empires come, and with them walls, armies and great works.
 | Gadir (Cádiz) | 770 | Arwad or Kition | Silver from Tarshish, and the first great work | 700 people, 3,000 shekels cast, 15 loads of oil sold, the great temple of Melqart |
 | Tyre besieged | 586 | Carthage or Gadir | Babylon lands three times and takes no silver | 1,100 people, 3 attacks beaten off, 3,000 shekels |
 | Sidon | 452 | The siege | Coins, a great work, an overlord and a war | 1,200 people, 3,000 shekels struck, the great temple of Eshmun, favour 55 |
-| Carthage at war | 310 | Sidon | Agathocles lands in Africa; conquest | 1,300 people, 2 attacks beaten off, the harbour mole, one nation that bows |
+| Carthage at war | 310 | Sidon | Agathocles lands in Africa; conquest | 1,300 people, 3 attacks beaten off, the harbour mole, one nation that bows |
 
 Gebal and Sarepta are at peace: they have no barracks to build, and nobody
 comes who would need one. Tyre, Tyre besieged, Sidon and Carthage at war are *T*. A city that was won in an

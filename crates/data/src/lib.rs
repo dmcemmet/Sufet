@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+pub mod atelier;
 pub mod campaigns;
 pub mod codex;
 pub mod land;
@@ -210,14 +211,29 @@ impl Pack {
     pub fn bare(&self, id: &str, seed: u64) -> Result<World, String> {
         Ok(World::new(&self.defs, self.scenario(id)?, self.map(id)?, seed))
     }
+    /// The land of one map with the rules of another scenario.
+    pub fn bare_on(&self, id: &str, map: TileMap) -> Result<World, String> {
+        Ok(World::new(&self.defs, self.scenario(id)?, map, 1))
+    }
     /// Start a free city on a new map, among neighbours who act by themselves or not.
     pub fn free(&self, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
+        self.free_on(&mapgen::free(plan), plan.seed as u64, money, lively)
+    }
+    /// The same on a map of one's own, as text.
+    pub fn free_on(&self, map: &str, seed: u64, money: i32, lively: bool) -> Result<World, String> {
         let mut s = self.scenario("sandbox")?;
         (s.money, s.lively) = (money, lively);
-        Ok(World::new(&self.defs, s, TileMap::parse(&mapgen::free(plan))?, plan.seed as u64))
+        let map = TileMap::parse(map)?;
+        atelier::fits(&map)?;
+        atelier::has_ways_in(&map)?;
+        Ok(World::new(&self.defs, s, map, seed))
     }
 }
 
+/// Our own game. Read once, and kept.
+pub fn ours() -> Result<&'static Pack, String> {
+    Pack::kept()
+}
 /// Read our own rules.
 pub fn defs() -> Result<Defs, String> {
     Pack::kept().map(|p| p.defs.clone())
@@ -232,17 +248,6 @@ pub fn map(id: &str) -> Result<TileMap, String> {
 pub fn start(id: &str, seed: u64) -> Result<World, String> {
     Pack::kept()?.start(id, seed)
 }
-/// Start a free city on a new map.
-pub fn free(defs: &Defs, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
-    free_on(defs, &mapgen::free(plan), plan.seed as u64, money, lively)
-}
-/// The same on a map of one's own, as text.
-pub fn free_on(defs: &Defs, map: &str, seed: u64, money: i32, lively: bool) -> Result<World, String> {
-    let mut s = Pack::kept()?.scenario("sandbox")?;
-    (s.money, s.lively) = (money, lively);
-    Ok(World::new(defs, s, TileMap::parse(map)?, seed))
-}
-
 /// The reference town of the test scripts, played up to a lively moment. It is
 /// the backdrop of the main menu.
 pub fn demo_town(defs: &Defs) -> World {
@@ -305,7 +310,7 @@ mod tests {
     fn free_maps_are_playable() {
         let defs = crate::defs().unwrap();
         let poor = |plan: &Plan| {
-            let w = crate::free(&defs, *plan, 0, true).unwrap();
+            let w = crate::ours().unwrap().free(*plan, 0, true).unwrap();
             let s = crate::survey::survey(&defs, &w);
             let whole = s.hearts.len() >= 40 && s.docks >= 6 && s.shoals > 0 && s.trees > 8;
             let good = whole && s.dug.iter().all(|d| d.1 > 0) && w.map.is_road(w.map.land_entry);

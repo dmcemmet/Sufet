@@ -262,7 +262,25 @@ pub struct City {
     pub over: bool,
 }
 
+/// How a governor can lose a city.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Downfall {
+    /// A year of debt.
+    Debt,
+    /// The kings have had enough.
+    Favour,
+    /// Enemies took the city twice.
+    Taken,
+    /// Two years without a single inhabitant.
+    Deserted,
+}
+
 impl City {
+    /// For how many months nobody has lived in a city that once had people.
+    pub fn empty_months(&self) -> usize {
+        let empty = self.history.iter().rev().take_while(|m| m.people == 0).count();
+        if empty < self.history.len() { empty } else { 0 }
+    }
     /// How each nation stands to a city that nobody has heard of yet.
     pub(crate) fn strangers(defs: &Defs, scenario: &Scenario) -> (Vec<Relation>, Vec<Route>) {
         let relations = defs

@@ -714,7 +714,24 @@ impl World {
             jobless: self.jobless_percent(),
             food,
         });
+        if self.city.empty_months() == 1 {
+            self.event(None, EventKind::Deserted);
+        }
         self.event(None, EventKind::NewMonth);
+    }
+
+    /// Why the governor has to go, if he has to.
+    pub fn downfall(&self) -> Option<Downfall> {
+        let c = &self.city;
+        if c.favour <= 0 {
+            Some(Downfall::Favour)
+        } else if c.relations.iter().any(|r| r.beaten >= 2) {
+            Some(Downfall::Taken)
+        } else if c.empty_months() >= 24 {
+            Some(Downfall::Deserted)
+        } else {
+            (c.debt_months >= 12).then_some(Downfall::Debt)
+        }
     }
 
     /// Current progress towards each goal: name, have, want.
@@ -734,7 +751,7 @@ impl World {
             self.city.won_at = Some(self.tick);
             self.event(None, EventKind::Won);
         }
-        if self.city.debt_months >= 12 || self.city.favour <= 0 {
+        if self.downfall().is_some() {
             self.city.over = true;
             self.event(None, EventKind::Lost);
         }

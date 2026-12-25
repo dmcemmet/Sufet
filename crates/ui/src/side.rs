@@ -162,7 +162,7 @@ impl Game {
         pen.p.list.mosaic(r.x * k - edge.0, r.y * k - edge.1, wide, &px);
     }
 
-    fn draw_minimap(&self, pen: &mut Pen, w: &World) {
+    pub(crate) fn draw_minimap(&self, pen: &mut Pen, w: &World) {
         let r = self.minimap_rect();
         self.draw_land(pen, r, &w.map, |id| {
             let b = w.buildings.get(id)?;
@@ -374,6 +374,7 @@ impl Game {
         line(Style::Head, INK, title)
             .mid()
             .put(pen, rect(r.x + 14, r.y + 12, wide - 28, if title.is_empty() { 0 } else { 26 }));
+        pen.layer("drawer");
         scroll("drawer", body).put(pen, rect(r.x + 14, r.y + head, wide - 28, h - head - 14));
     }
 

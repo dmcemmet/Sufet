@@ -656,7 +656,8 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     add_road(&mut g, &from_water, (&main, island, ends), luck, |x, y| wild(x, y, 10.0, 60));
     add_ores(&mut g, place.map_or("cis", |p| p.ores.as_str()), seed);
     add_crag(&mut g, seed);
-    add_clay(&mut g, place.map(|p| p.clay.as_slice()), &from_bed, luck, seed);
+    let bank = |x: usize, y: usize| from_bed[y][x].min(from_water[y][x] - 2);
+    add_clay(&mut g, place.map(|p| p.clay.as_slice()), bank, luck, seed);
 
     // Ships come in at the corner of the open sea that lies farthest off.
     let rim = sea.iter().filter(|(x, y)| (*x == 0 || *y == 0 || *x == n - 1 || *y == n - 1) && g[*y][*x] == '~');
@@ -683,26 +684,39 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     g
 }
 
-/// Patches of bare clay: where the chart has them, or else beside the streams,
-/// well apart, and always where people can reach them.
-fn add_clay(g: &mut Grid, chosen: Option<&[(f32, f32)]>, from_bed: &[Vec<i32>], luck: Luck, seed: u32) {
+/// Patches of bare clay: near where the chart has them, or else well apart, and
+/// always where people can reach them. Water lays clay down, so every patch
+/// touches a stream, a lake or the shore; `bank` is how far that is.
+fn add_clay(g: &mut Grid, chosen: Option<&[(f32, f32)]>, bank: impl Fn(usize, usize) -> i32, luck: Luck, seed: u32) {
     let n = g.len();
     let seen = reached(g);
     let soft = |g: &Grid, x: usize, y: usize| seen[y][x] && matches!(g[y][x], ',' | ':' | ';' | 'T');
-    let mut spots: Vec<(usize, usize)> = chosen.into_iter().flatten().map(|p| (p.0 as usize, p.1 as usize)).collect();
-    if chosen.is_none() {
-        for _ in 0..3 + n / 32 {
-            // How much of the ground round a spot could be clay.
-            let room = |x: usize, y: usize| (0..25).filter(|i| soft(g, x + i % 5 - 2, y + i / 5 - 2)).count();
-            let next = best(n, 1, |x, y| {
-                let inside = x.min(y) > 5 && x.max(y) + 6 < n;
-                let far = spots.iter().map(|s| s.0.abs_diff(x) + s.1.abs_diff(y)).min().unwrap_or(n);
-                (inside && soft(g, x, y) && room(x, y) >= 20).then(|| {
-                    let lone = far.min(n / 3) as f32 * 40.0 / n as f32;
-                    lone - from_bed[y][x].min(20) as f32 + noise(x as f32 / 6.0, y as f32 / 6.0, seed + 80) * 16.0
-                })
-            });
-            spots.extend(next);
+    // How much of the ground round a spot could be clay.
+    let room = |x: usize, y: usize| (0..25).filter(|i| soft(g, x + i % 5 - 2, y + i / 5 - 2)).count();
+    let good = |x: usize, y: usize, wide: usize| {
+        let inside = x.min(y) > 5 && x.max(y) + 6 < n;
+        inside && bank(x, y) <= 2 && soft(g, x, y) && room(x, y) >= wide
+    };
+    let mut spots: Vec<(usize, usize)> = vec![];
+    match chosen {
+        Some(chart) => {
+            for (a, b) in chart {
+                let off = |x: usize, y: usize| (x as f32 - a).hypot(y as f32 - b);
+                let next = best(n, 1, |x, y| good(x, y, 16).then(|| -off(x, y)));
+                spots.extend(if next.is_empty() { vec![(*a as usize, *b as usize)] } else { next });
+            }
+        }
+        None => {
+            for _ in 0..3 + n / 32 {
+                let next = best(n, 1, |x, y| {
+                    let far = spots.iter().map(|s| s.0.abs_diff(x) + s.1.abs_diff(y)).min().unwrap_or(n);
+                    good(x, y, 20).then(|| {
+                        let lone = far.min(n / 3) as f32 * 40.0 / n as f32;
+                        lone + noise(x as f32 / 6.0, y as f32 / 6.0, seed + 80) * 16.0
+                    })
+                });
+                spots.extend(next);
+            }
         }
     }
     for (k, (a, b)) in spots.into_iter().enumerate() {

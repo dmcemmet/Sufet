@@ -229,6 +229,11 @@ impl Assets {
         }
     }
 
+    /// Whether the faces have a letter.
+    pub fn can_write(&self, c: char) -> bool {
+        self.glyphs.contains_key(&(Style::Bold, 1, c))
+    }
+
     /// `zoom` is 0, 1 or 2 for tiles 32, 64 or 128 pixels wide.
     pub fn sprite(&self, zoom: usize, name: &str) -> Option<Sprite> {
         self.shaded(zoom, name).map(|s| s.0)

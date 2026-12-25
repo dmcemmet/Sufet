@@ -2,6 +2,7 @@
 //! It knows nothing of windows. A host feeds it input and time, shows its draw
 //! list and stores its files, so the harness can play it exactly as a person does.
 mod advisors;
+mod atelier;
 pub mod campaign;
 mod codex;
 mod frame;
@@ -12,12 +13,15 @@ pub mod keys;
 mod menus;
 mod news;
 mod noise;
+mod pad;
 mod realm;
 pub mod save;
 mod side;
 mod swipe;
+mod typing;
 mod ventures;
 
+pub use atelier::{Bench, OwnMap};
 pub use game::*;
 pub(crate) use kit::{
     BLUE, CREAM, FADED, GOLD, GREEN, INK, RED, Sheet, bar, button, col, fact, grid, line, mark, paint, picture, row,
@@ -27,6 +31,8 @@ pub use kit::{Roll, Rolls};
 pub type Pen<'a> = kit::Pen<'a, Act>;
 pub type Hit = kit::Hit<Act>;
 pub(crate) type Node<'a> = kit::Node<'a, Act>;
-pub use noise::Heard;
+pub use noise::{Ambience, Heard};
+pub use pad::layout as controller;
+pub use pad::{PadButton, Stick};
 pub use save::{Folder, Host, Memory};
 pub use swipe::Swipe;

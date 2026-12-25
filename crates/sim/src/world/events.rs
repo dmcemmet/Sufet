@@ -69,6 +69,8 @@ pub enum EventKind {
         money: i32,
     },
     Hungry,
+    /// The last inhabitant has left.
+    Deserted,
     CisternDry,
     NewMonth,
     NewYear,

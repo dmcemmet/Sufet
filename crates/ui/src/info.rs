@@ -20,9 +20,14 @@ impl Game {
     /// A paper in the lower left corner, as high as what is on it.
     fn corner(&self, pen: &mut Pen, title: &str, body: Vec<Node>) {
         let body = col(body).gap(6);
-        let wide = 396.max(body.least(&pen.p) + 48);
-        let sh = self.units().1;
-        let h = (body.high(&pen.p, wide - 48) + 74).min(sh - TOP - 24);
+        let mut wide = 396.max(body.least(&pen.p) + 48);
+        let sh = self.units().1 - self.skirt();
+        let room = sh - TOP - 24;
+        if body.high(&pen.p, wide - 48) + 74 > room {
+            // Beside the track of the scroll there must be as much room.
+            wide += kit::TRACK;
+        }
+        let h = (body.high(&pen.p, wide - 48) + 74).min(room);
         let r = rect(12, sh - h - 12, wide, h);
         pen.panel(r, title);
         pen.sign(rect(r.x + r.w - 40, r.y + 14, 26, 24), "close", Act::Deselect, "info:close", "Close (Esc)", false);
