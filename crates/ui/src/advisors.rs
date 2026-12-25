@@ -84,7 +84,7 @@ impl Game {
     /// The space left of the sidebar and under the top bar.
     pub(crate) fn field(&self) -> Rect {
         let (w, h) = self.units();
-        rect(0, TOP, w - SIDE, h - TOP)
+        rect(0, TOP, w - SIDE, h - TOP - self.skirt())
     }
 
     pub(crate) fn draw_page(&self, pen: &mut Pen, w: &World, page: Page) {
@@ -227,13 +227,18 @@ impl Game {
         } else {
             let one = |(name, text, n, at, _): (String, String, i32, Pos, bool)| {
                 let name = if n > 1 { format!("{} × {n}", tr(&name)) } else { name };
-                row(vec![line(Style::Bold, INK, name), words(Style::Body, RED, text)]).pad(0, 2).press(
-                    Act::Center(at),
-                    "trouble",
-                    "Click to look there",
-                )
+                row(vec![line(Style::Bold, INK, name), words(Style::Body, RED, text)])
+                    .pad(0, if self.low() { 0 } else { 2 })
+                    .press(Act::Center(at), "trouble", "Click to look there")
             };
-            table(found.into_iter().map(one).collect()).gap(20)
+            let mut all: Vec<_> = found.into_iter().map(one).collect();
+            // A long list stands in two columns. What is still too long scrolls.
+            if all.len() > 6 {
+                let rest = all.split_off(all.len().div_ceil(2));
+                grid(2, vec![table(all).gap(12), table(rest).gap(12)]).gap(24).grow(1).top()
+            } else {
+                table(all).gap(20)
+            }
         };
         col(vec![halves(goals, asked), space(0, 4), head("Troubles"), troubles])
     }

@@ -88,6 +88,9 @@ Every control has a name, so a script plays as a person does.
 {"ui":"key","key":"escape"}
 {"ui":"wait","seconds":2}
 {"ui":"keys"}
+{"ui":"pad","key":"a"}
+{"ui":"stick","key":"left","x":1.0}
+{"ui":"text","key":"Tyre"}
 ```
 
 `keys` lists every control now on screen.

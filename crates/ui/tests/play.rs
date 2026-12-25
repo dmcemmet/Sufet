@@ -900,10 +900,44 @@ fn buttons_zoom_about_the_middle_of_the_view() {
     assert_eq!(g.cam.zoom, zoom + 1);
     assert!(middle(&g).dist(at) <= 1);
 }
+/// A city where everything that can be built is short of workers.
+#[test]
+fn a_long_list_of_troubles_stands_in_two_columns_and_scrolls() {
+    let mut g = game();
+    g.input(Input::Resize(1024, 720));
+    let mut w = data::start("sandbox", 1).unwrap();
+    let defs = g.defs.clone();
+    w.city.money = 1_000_000;
+    for d in &defs.buildings {
+        let spot = (0..w.map.terrain.len()).map(|i| w.map.at(i)).find(|p| w.can_place(d, *p).is_ok());
+        if let Some(at) = spot {
+            let _ = w.apply(&defs, &Command::Build { kind: d.id.clone(), at });
+        }
+    }
+    g.enter(w);
+    g.audit = Some(Default::default());
+    g.draw();
+    press(&mut g, "overview");
+    let faults = tidy(&g, "troubles");
+    assert!(faults.is_empty(), "{faults:#?}");
+    let rows = |g: &Game| g.hits.iter().filter(|h| h.key == "trouble").map(|h| h.r).collect::<Vec<_>>();
+    let seen = rows(&g);
+    assert!(seen.iter().any(|a| seen.iter().any(|b| a.y == b.y && a.x < b.x)), "two columns");
+    let roll = g.rolls.seen.iter().find(|r| r.key == "Overview").expect("it scrolls").most;
+    assert!(roll > 0);
+    // The wheel brings the last ones into sight, and nothing leaves the paper.
+    g.input(Input::Move(seen[0].x + 5, seen[0].y + 5));
+    (0..60).for_each(|_| g.input(Input::Scroll { x: 0.0, y: -3.0, exact: false }));
+    g.draw();
+    assert_ne!(rows(&g), seen);
+    let faults = tidy(&g, "troubles, below");
+    assert!(faults.is_empty(), "{faults:#?}");
+}
 #[test]
 fn words_fit_in_every_language() {
     let bad: Vec<String> = std::thread::scope(|t| {
-        let sizes = [(1024, 720), (1366, 768), (1920, 1080), (3840, 2160)];
+        // The second is a Steam Deck, held in the hands.
+        let sizes = [(1024, 720), DECK, TV, (1366, 768), (1920, 1080), (3840, 2160)];
         let runs: Vec<_> = words::Lang::ALL
             .into_iter()
             .flat_map(|lang| sizes.map(|size| t.spawn(move || misfits(lang, size))))
@@ -912,6 +946,9 @@ fn words_fit_in_every_language() {
     });
     assert!(bad.is_empty(), "{} faults:\n{}", bad.len(), bad.join("\n"));
 }
+const DECK: (i32, i32) = (1280, 800);
+/// A television, across the room from a controller.
+const TV: (i32, i32) = (1280, 720);
 fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
     let mut bad = BTreeSet::new();
     {
@@ -922,8 +959,14 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
         words::watch();
         let mut look = |g: &mut Game, what: &str| {
             g.draw();
-            bad.extend(tidy(g, &format!("{} {}x{} {what}", lang.name(), size.0, size.1)));
+            let what = format!("{} {}x{} {what}", lang.name(), size.0, size.1);
+            bad.extend(tidy(g, &what));
+            if size == DECK {
+                let all = g.rolls.seen.iter();
+                bad.extend(all.map(|r| format!("{what}: '{}' has to scroll by {}", r.key, r.most)));
+            }
         };
+        (g.pad.held, g.deck) = (size == DECK || size == TV, size == DECK);
         look(&mut g, "menu");
         g.crashed("/home/somebody/.local/share/sufet/last crash.txt".into());
         look(&mut g, "crashed");
@@ -942,6 +985,31 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             g.act(Act::Read(l.id.clone()));
             look(&mut g, &format!("codex {}", l.id));
         }
+        key(&mut g, "escape");
+        key(&mut g, "escape");
+        press(&mut g, "menu:maps");
+        look(&mut g, "maps");
+        press(&mut g, "blank2");
+        look(&mut g, "editor");
+        press(&mut g, "bench:save");
+        g.act(Act::Write);
+        look(&mut g, "a name for a map");
+        g.input(Input::Text("Ważna mapa".into()));
+        press(&mut g, "save:new");
+        for l in [pos(95, 48), pos(0, 48)] {
+            g.bench.as_mut().unwrap().land.stroke(l, Ground::Rock, 1);
+            g.bench.as_mut().unwrap().land.lift(false);
+            g.update(0.2);
+            g.update(0.2);
+            look(&mut g, "a faulty map");
+        }
+        key(&mut g, "escape");
+        look(&mut g, "editor's menu");
+        press(&mut g, "pause:leave");
+        press(&mut g, "pause:leave");
+        look(&mut g, "maps, with one");
+        press(&mut g, "play0");
+        look(&mut g, "free play on a map of one's own");
         key(&mut g, "escape");
         key(&mut g, "escape");
         press(&mut g, "menu:free");
@@ -1091,7 +1159,8 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
         let own = |m: &String| {
             words::Lang::ALL.iter().any(|l| l.name() == m)
                 || keys::KEYS.iter().any(|k| keys::cap(k.key) == *m)
-                || ["crash.txt", "/sufet/"].iter().any(|f| m.contains(f))
+                || m.chars().count() <= 2
+                || ["crash.txt", "/sufet/", "Ważna mapa"].iter().any(|f| m.contains(f))
         };
         bad.extend(missing.into_iter().filter(|m| !own(m)).map(|m| format!("{} lacks '{m}'", lang.name())));
     }

@@ -149,6 +149,22 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
                 }
             }
         }
+        "pad" => {
+            let find = |b: &ui::PadButton| format!("{b:?}").eq_ignore_ascii_case(&key);
+            let b = ui::PadButton::ALL.into_iter().find(find);
+            let b = b.ok_or_else(|| bad(format!("no button '{key}'; there are {:?}", ui::PadButton::ALL)))?;
+            g.input(Input::Pad(b, true));
+            g.draw();
+            if v.get("hold").is_none() {
+                g.input(Input::Pad(b, false));
+            }
+        }
+        "stick" => {
+            let of = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0) as f32;
+            let which = if key == "right" { ui::Stick::Right } else { ui::Stick::Left };
+            g.input(Input::Stick(which, of("x"), of("y")));
+        }
+        "text" => g.input(Input::Text(key.clone())),
         "wait" => {
             let s = v.get("seconds").and_then(Value::as_f64).unwrap_or(1.0);
             (0..(s * 20.0) as usize).for_each(|_| g.update(0.05));
@@ -158,7 +174,7 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             k.dedup();
             return Ok(json!({"keys": k}));
         }
-        _ => return Err(bad("ui must be press, key, move, click, drag, wait or keys")),
+        _ => return Err(bad("ui must be press, key, text, move, click, drag, pad, stick, wait or keys")),
     }
     g.draw();
     let screen = match g.screen {
@@ -168,6 +184,8 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
         Screen::Free => "free",
         Screen::Briefing => "briefing",
         Screen::City => "city",
+        Screen::Maps => "maps",
+        Screen::Atelier => "editor",
     };
     Ok(json!({"screen": screen, "note": g.note.as_ref().map(|n| n.0.clone())}))
 }

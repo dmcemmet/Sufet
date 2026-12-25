@@ -18,6 +18,67 @@ impl Terrain {
     }
 }
 
+/// A way in that a map does not have.
+pub const NOWHERE: Pos = pos(-1, -1);
+
+/// Everything that a tile of an untouched map can be, each with a letter of its
+/// own in the text form (docs/HARNESS.md).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Ground {
+    Deep,
+    Shallow,
+    Shoal,
+    Sand,
+    Grass,
+    /// Grass over sweet water.
+    Damp,
+    Fertile,
+    Trees,
+    Clay,
+    Rock,
+    Copper,
+    Iron,
+    Silver,
+    Road,
+    /// Where settlers and caravans come in.
+    LandEntry,
+    /// Where ships come in.
+    SeaEntry,
+}
+impl Ground {
+    pub const ALL: [Ground; 16] = [
+        Ground::Deep,
+        Ground::Shallow,
+        Ground::Shoal,
+        Ground::Sand,
+        Ground::Grass,
+        Ground::Damp,
+        Ground::Fertile,
+        Ground::Trees,
+        Ground::Clay,
+        Ground::Rock,
+        Ground::Copper,
+        Ground::Iron,
+        Ground::Silver,
+        Ground::Road,
+        Ground::LandEntry,
+        Ground::SeaEntry,
+    ];
+    pub fn letter(self) -> char {
+        b"~-*.,:;Tk^cis=ES"[self as usize] as char
+    }
+    pub fn from_letter(c: char) -> Option<Ground> {
+        Ground::ALL.into_iter().find(|g| g.letter() == c)
+    }
+    pub fn is_water(self) -> bool {
+        matches!(self, Ground::Deep | Ground::Shallow | Ground::Shoal | Ground::SeaEntry)
+    }
+    /// One tile only, and not a brush of any width.
+    pub fn is_entry(self) -> bool {
+        matches!(self, Ground::LandEntry | Ground::SeaEntry)
+    }
+}
+
 /// Whether a ferry crosses a tile. Travellers row themselves over when no
 /// ferryman is there; carts must wait for one.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -65,7 +126,7 @@ impl TileMap {
         let mut m = TileMap {
             w: w as i16,
             h: h as i16,
-            terrain: Vec::with_capacity(n),
+            terrain: vec![Terrain::Grass; n],
             tree: vec![false; n],
             ore: vec![None; n],
             has_clay: false,
@@ -77,63 +138,88 @@ impl TileMap {
             lane: vec![Lane::None; n],
             building: vec![None; n],
             shoals: vec![],
-            land_entry: pos(0, 0),
-            sea_entry: pos(0, 0),
+            land_entry: NOWHERE,
+            sea_entry: NOWHERE,
         };
         for (y, row) in rows.iter().enumerate() {
             if row.chars().count() != w {
                 return Err(format!("row {y} has a different width"));
             }
             for (x, c) in row.chars().enumerate() {
-                let i = y * w + x;
-                let p = pos(x as i16, y as i16);
-                m.terrain.push(match c {
-                    '~' => Terrain::Deep,
-                    '-' => Terrain::Shallow,
-                    '*' => {
-                        m.shoals.push(p);
-                        Terrain::Shallow
-                    }
-                    'S' => {
-                        m.sea_entry = p;
-                        Terrain::Deep
-                    }
-                    '.' => Terrain::Sand,
-                    ',' => Terrain::Grass,
-                    ':' => {
-                        m.groundwater[i] = true;
-                        Terrain::Grass
-                    }
-                    ';' => Terrain::Fertile,
-                    'k' => {
-                        (m.ore[i], m.has_clay) = (Some(Good::Clay), true);
-                        Terrain::Grass
-                    }
-                    '^' => Terrain::Rock,
-                    'c' | 'i' | 's' => {
-                        m.ore[i] = Some(match c {
-                            'c' => Good::Copper,
-                            'i' => Good::IronOre,
-                            _ => Good::SilverOre,
-                        });
-                        Terrain::Rock
-                    }
-                    'T' => {
-                        m.tree[i] = true;
-                        Terrain::Grass
-                    }
-                    '=' | 'E' => {
-                        m.road[i] = true;
-                        if c == 'E' {
-                            m.land_entry = p;
-                        }
-                        Terrain::Grass
-                    }
-                    _ => return Err(format!("unknown map letter '{c}' at {x},{y}")),
-                });
+                let ground = Ground::from_letter(c).ok_or(format!("unknown map letter '{c}' at {x},{y}"))?;
+                m.put(pos(x as i16, y as i16), ground);
             }
         }
         Ok(m)
+    }
+    /// The same map as text again.
+    pub fn text(&self) -> String {
+        let row = |y: i16| (0..self.w).map(|x| self.ground(pos(x, y)).letter()).chain(['\n']).collect::<String>();
+        (0..self.h).map(row).collect()
+    }
+    /// What a tile is made of.
+    pub fn ground(&self, p: Pos) -> Ground {
+        let i = self.i(p);
+        match self.terrain[i] {
+            Terrain::Deep if p == self.sea_entry => Ground::SeaEntry,
+            Terrain::Deep => Ground::Deep,
+            Terrain::Shallow if self.shoals.contains(&p) => Ground::Shoal,
+            Terrain::Shallow => Ground::Shallow,
+            Terrain::Sand => Ground::Sand,
+            Terrain::Rock => match self.ore[i] {
+                Some(Good::Copper) => Ground::Copper,
+                Some(Good::IronOre) => Ground::Iron,
+                Some(_) => Ground::Silver,
+                None => Ground::Rock,
+            },
+            _ if self.road[i] && p == self.land_entry => Ground::LandEntry,
+            _ if self.road[i] => Ground::Road,
+            _ if self.tree[i] => Ground::Trees,
+            _ if self.is_clay(i) => Ground::Clay,
+            Terrain::Fertile => Ground::Fertile,
+            Terrain::Grass if self.groundwater[i] => Ground::Damp,
+            Terrain::Grass => Ground::Grass,
+        }
+    }
+    /// Make a tile of something else. A way in moves here from where it was, and
+    /// leaves open sea or a road behind.
+    pub fn put(&mut self, p: Pos, g: Ground) {
+        let i = self.i(p);
+        self.terrain[i] = match g {
+            Ground::Deep | Ground::SeaEntry => Terrain::Deep,
+            Ground::Shallow | Ground::Shoal => Terrain::Shallow,
+            Ground::Sand => Terrain::Sand,
+            Ground::Fertile => Terrain::Fertile,
+            Ground::Rock | Ground::Copper | Ground::Iron | Ground::Silver => Terrain::Rock,
+            _ => Terrain::Grass,
+        };
+        self.ore[i] = match g {
+            Ground::Clay => Some(Good::Clay),
+            Ground::Copper => Some(Good::Copper),
+            Ground::Iron => Some(Good::IronOre),
+            Ground::Silver => Some(Good::SilverOre),
+            _ => None,
+        };
+        self.has_clay |= g == Ground::Clay;
+        self.groundwater[i] = g == Ground::Damp;
+        self.tree[i] = g == Ground::Trees;
+        self.road[i] = matches!(g, Ground::Road | Ground::LandEntry);
+        // In the order of the text, whatever is painted first.
+        let place = self.shoals.binary_search_by_key(&(p.y, p.x), |s| (s.y, s.x));
+        match (place, g == Ground::Shoal) {
+            (Err(at), true) => self.shoals.insert(at, p),
+            (Ok(at), false) => {
+                self.shoals.remove(at);
+            }
+            _ => {}
+        }
+        for (entry, is) in [(&mut self.land_entry, Ground::LandEntry), (&mut self.sea_entry, Ground::SeaEntry)] {
+            if g == is {
+                *entry = p;
+            } else if *entry == p {
+                *entry = NOWHERE;
+            }
+        }
     }
     pub fn inside(&self, p: Pos) -> bool {
         p.x >= 0 && p.y >= 0 && p.x < self.w && p.y < self.h

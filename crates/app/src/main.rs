@@ -2,6 +2,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod crash;
 mod host;
+mod pads;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -50,6 +51,12 @@ struct App {
     painter: Option<Painter>,
     last: Instant,
     full: bool,
+    pads: pads::Pads,
+    keys: pads::Keys,
+    /// Our window has the keyboard.
+    ours: bool,
+    /// The system's arrow is hidden, for a controller moves another.
+    arrowless: bool,
     failed: Option<String>,
 }
 
@@ -90,6 +97,7 @@ impl App {
 
     fn frame(&mut self, el: &ActiveEventLoop) {
         let now = Instant::now();
+        self.pads.poll(self.ours).into_iter().for_each(|i| self.game.input(i));
         self.game.update((now - self.last).as_secs_f32());
         self.last = now;
         if std::mem::take(&mut self.game.snap) {
@@ -125,7 +133,15 @@ impl App {
             self.full = full;
             w.set_fullscreen(full.then_some(Fullscreen::Borderless(None)));
         }
+        self.keys.show(self.game.wants_keyboard());
+        let hide = self.game.hides_pointer();
+        if std::mem::replace(&mut self.arrowless, hide) != hide
+            && let Some(w) = &self.window
+        {
+            w.set_cursor_visible(!hide);
+        }
         if self.game.quit {
+            self.keys.show(None);
             el.exit();
         }
     }
@@ -197,12 +213,23 @@ impl ApplicationHandler for App {
                 });
             }
             WindowEvent::PinchGesture { delta, .. } => self.game.input(Input::Pinch(delta as f32)),
-            WindowEvent::KeyboardInput { event, .. } if !event.repeat => {
+            // Held, a key repeats only in a text.
+            WindowEvent::KeyboardInput { event, .. } if !event.repeat || self.game.typing.is_some() => {
+                let down = event.state == ElementState::Pressed;
+                let writing = down && self.game.typing.is_some();
                 if let Some(k) = host::key_name(&event.logical_key) {
-                    self.game.input(Input::Key(k, event.state == ElementState::Pressed));
+                    self.game.input(Input::Key(k, down));
+                }
+                if let Some(text) = event.text.filter(|_| writing) {
+                    self.game.input(Input::Text(text.to_string()));
                 }
             }
-            WindowEvent::Focused(false) => self.game.release(),
+            WindowEvent::Focused(ours) => {
+                self.ours = ours;
+                if !ours {
+                    self.game.release();
+                }
+            }
             WindowEvent::RedrawRequested => self.frame(el),
             _ => {}
         }
@@ -272,7 +299,8 @@ fn check(args: &Args, folder: PathBuf) -> Result<(), String> {
 }
 
 fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
-    let (game, pages) = load(&args, folder, before)?;
+    let (mut game, pages) = load(&args, folder, before)?;
+    (game.deck, game.steam_keys) = pads::steam(|name| std::env::var(name).ok());
     let sound = if args.silent { None } else { audio::Player::new().inspect_err(|e| eprintln!("No sound: {e}")).ok() };
     let mut app = App {
         args,
@@ -284,6 +312,10 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
         painter: None,
         last: Instant::now(),
         full: false,
+        pads: pads::Pads::new(),
+        keys: Default::default(),
+        ours: true,
+        arrowless: false,
         failed: None,
     };
     EventLoop::new()?.run_app(&mut app)?;

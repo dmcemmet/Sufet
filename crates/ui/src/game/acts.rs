@@ -17,7 +17,8 @@ impl Game {
         if !matches!(a, Act::Nothing | Act::Do(_) | Act::Minimap) {
             self.cues.push(Cue::Click);
         }
-        if !matches!(a, Act::Delete(_) | Act::LeaveCity) {
+        let asks = matches!(a, Act::Delete(_) | Act::LeaveCity | Act::DeleteMap(_) | Act::LeaveBench | Act::SaveText);
+        if !asks {
             self.sure = None;
         }
         // Whatever is not a submenu closes the one that is open. A shelf stays while
@@ -30,10 +31,20 @@ impl Game {
         if !stays {
             (self.shelf, self.views) = (None, false);
         }
+        if !matches!(a, Act::Nothing | Act::Letter(_) | Act::Erase | Act::Write) {
+            self.typing = None;
+        }
+        // With a thing in hand the controller goes back to the land.
+        if matches!(a, Act::Tool(_) | Act::View(_) | Act::Ground(_) | Act::Center(_) | Act::Open(_)) {
+            self.pad.zone = Default::default();
+        }
         match a {
             Act::Nothing => {}
             Act::Go(s) => {
                 self.screen = s;
+                if s == Screen::Maps {
+                    self.list_maps();
+                }
                 if s == Screen::Free {
                     self.wish.plan.seed = 1 + (self.time * 10.0) as u32 % 9999;
                     self.survey();
@@ -52,7 +63,16 @@ impl Game {
                 if matches!(d, Dialog::Save | Dialog::Load) {
                     self.list_saves();
                 }
+                match d {
+                    Dialog::Save => self.text = self.fresh_name(),
+                    Dialog::KeepMap => self.text = self.bench.as_ref().map_or(String::new(), |b| b.name.clone()),
+                    _ => {}
+                }
                 self.dialog = Some(d);
+                // With a controller the field waits to be chosen, for writing opens a keyboard.
+                if d == Dialog::KeepMap && !self.pad.held {
+                    self.write_here();
+                }
             }
             Act::Back => self.back(),
             Act::Tool(t) => self.take(t),
@@ -87,17 +107,28 @@ impl Game {
                 self.screen = Screen::Briefing;
             }
             Act::Shape(w) => {
+                let other = w.plan != self.wish.plan;
                 self.wish = w;
-                self.survey();
-            }
-            Act::Settle => match self.pack.free(self.wish.plan, self.wish.money, self.wish.lively) {
-                Ok(mut w) => {
-                    self.voyage = false;
-                    self.set_level(&mut w);
-                    self.enter(w);
+                // Silver and neighbours do not change the land.
+                if other || self.own.is_none() {
+                    self.survey();
                 }
-                Err(e) => self.say(e),
-            },
+            }
+            Act::Settle => {
+                let Wish { plan, money, lively } = self.wish;
+                let made = match &self.own {
+                    Some((_, map)) => self.pack.free_on(map, plan.seed as u64, money, lively),
+                    None => self.pack.free(plan, money, lively),
+                };
+                match made {
+                    Ok(mut w) => {
+                        self.voyage = false;
+                        self.set_level(&mut w);
+                        self.enter(w);
+                    }
+                    Err(e) => self.say(e),
+                }
+            }
             Act::Start => {
                 self.voyage = self.pack.voyages.of(&self.brief).is_some();
                 let id = self.brief.clone();
@@ -137,6 +168,52 @@ impl Game {
             }
             Act::PlayOn => self.dialog = None,
             Act::LeaveCity => self.leave_city(),
+            Act::Ground(g) => {
+                if let Some(b) = &mut self.bench {
+                    b.ground = g;
+                }
+            }
+            Act::Width(w) => {
+                if let Some(b) = &mut self.bench {
+                    (b.width, b.pour) = (w, false);
+                }
+            }
+            Act::Pour => {
+                if let Some(b) = &mut self.bench {
+                    b.pour = !b.pour;
+                }
+            }
+            Act::Shores => {
+                if let Some(b) = &mut self.bench {
+                    b.shores = !b.shores;
+                }
+            }
+            Act::Turn(back) => self.turn(back),
+            Act::NewMap(size) => self.blank_map(size),
+            Act::EditSketch => {
+                let (name, text) = match self.own.take() {
+                    Some(own) => own,
+                    None => (String::new(), data::mapgen::free(self.wish.plan)),
+                };
+                self.edit(&name, &text);
+            }
+            Act::EditMap(n) => {
+                if let Some(text) = self.own_map(&n).map(|m| m.text.clone()) {
+                    self.edit(&n, &text);
+                }
+            }
+            Act::PlayMap(n) => {
+                if let Some(text) = self.own_map(&n).map(|m| m.text.clone()) {
+                    self.choose_own((n, text));
+                }
+            }
+            Act::DeleteMap(n) => self.delete_map(&n),
+            Act::PlayBench => self.play_bench(),
+            Act::LeaveBench => self.leave_bench(),
+            Act::Write => self.write_here(),
+            Act::Letter(c) => self.letter(c),
+            Act::Erase => self.erase(),
+            Act::SaveText => self.save_text(),
             Act::Quit => self.quit = true,
         }
     }
@@ -150,6 +227,9 @@ impl Game {
 
     /// Take a tool in hand, or put it away if it is there already.
     pub(super) fn take(&mut self, t: Tool) {
+        if !matches!(t, Tool::Muster(_)) {
+            self.before = Some(t.clone());
+        }
         self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
         (self.page, self.selected, self.walker, self.views) = (None, None, None, false);
         // Show what matters for the thing in hand.
@@ -184,8 +264,10 @@ impl Game {
         {
             return;
         }
+        self.note = None;
         self.world = None;
         self.dialog = None;
+        self.pad.zone = Default::default();
         // Nothing of the city stays open behind the menus.
         (self.page, self.shelf, self.tool, self.views) = (None, None, None, false);
         (self.selected, self.walker, self.overlay) = (None, None, Overlay::None);
@@ -193,7 +275,7 @@ impl Game {
     }
 
     pub(crate) fn back(&mut self) {
-        self.asking = None;
+        (self.asking, self.typing) = (None, None);
         if self.dialog == Some(Dialog::Codex) && self.listed && self.open.take().is_some() {
             return;
         }
@@ -201,7 +283,7 @@ impl Game {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);
             self.dialog = if d == Dialog::Keys {
                 Some(Dialog::Options)
-            } else if inner && self.screen == Screen::City {
+            } else if inner && self.on_land() {
                 Some(Dialog::Pause)
             } else if d == Dialog::Lost {
                 Some(d)
@@ -216,13 +298,14 @@ impl Game {
             (self.selected, self.walker) = (None, None);
         } else {
             match self.screen {
-                Screen::City => self.dialog = Some(Dialog::Pause),
+                Screen::City | Screen::Atelier => self.dialog = Some(Dialog::Pause),
                 Screen::Briefing => {
                     let sailing = self.pack.voyages.of(&self.brief).is_some();
                     self.screen = if sailing { Screen::Chart } else { Screen::Menu };
                 }
                 Screen::Chart => self.screen = Screen::Voyages,
-                Screen::Voyages | Screen::Free => self.screen = Screen::Menu,
+                Screen::Free if self.own.is_some() => self.act(Act::Go(Screen::Maps)),
+                Screen::Voyages | Screen::Free | Screen::Maps => self.screen = Screen::Menu,
                 Screen::Menu => {}
             }
         }

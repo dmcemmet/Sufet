@@ -14,7 +14,7 @@ pub struct Key {
 const fn key(id: &'static str, label: &'static str, key: &'static str) -> Key {
     Key { id, label, key }
 }
-pub const KEYS: [Key; 39] = [
+pub const KEYS: [Key; 40] = [
     key("left", "Look left", "a"),
     key("right", "Look right", "d"),
     key("up", "Look up", "w"),
@@ -30,6 +30,7 @@ pub const KEYS: [Key; 39] = [
     key("house", "House plot", "h"),
     key("gate", "Gatepost", "j"),
     key("clear", "Clear", "x"),
+    key("same", "The same as under the pointer", "q"),
     key("undo", "Undo", "u"),
     key("views", "Views", "tab"),
     key("overview", "Overview", "o"),
@@ -122,6 +123,15 @@ impl Game {
         if k == "escape" {
             return if self.bare { self.bare = false } else { self.act(Act::Back) };
         }
+        if self.screen == Screen::Atelier && self.dialog.is_none() {
+            return match order {
+                Some("same") => self.same(),
+                Some("undo") => self.turn(!self.held.contains("shift")),
+                Some("closer") => self.zoom(1),
+                Some("farther") => self.zoom(-1),
+                _ => {}
+            };
+        }
         if self.screen != Screen::City || self.dialog.is_some() {
             if k == "enter" && self.screen == Screen::Briefing && self.dialog.is_none() {
                 self.act(Act::Start);
@@ -133,7 +143,7 @@ impl Game {
         }
     }
 
-    fn order(&mut self, id: &str) {
+    pub(crate) fn order(&mut self, id: &str) {
         let page = match id {
             "overview" => Page::Overview,
             "labour" => Page::Labour,
@@ -170,6 +180,7 @@ impl Game {
             "avenue" => self.act(Act::Tool(Tool::Avenue)),
             "gate" => self.act(Act::Tool(Tool::Gate)),
             "clear" => self.act(Act::Tool(Tool::Clear)),
+            "same" => self.same(),
             "undo" => self.act(Act::Do(Command::Undo)),
             "views" => self.act(Act::Views),
             "codex" => self.act(Act::Codex(Default::default())),
@@ -186,6 +197,28 @@ impl Game {
             "bare" => self.bare = !self.bare,
             "picture" => self.snap = true,
             _ => {}
+        }
+    }
+
+    /// Take in hand what is under the pointer: a road, a building, or in the
+    /// editor a kind of ground. On open land the last tool comes back.
+    fn same(&mut self) {
+        let Some(p) = self.tile() else { return };
+        if let Some(b) = &mut self.bench {
+            b.ground = b.land.world.map.ground(p);
+            return;
+        }
+        let Some(w) = &self.world else { return };
+        let there = w.map.building_at(p).and_then(|id| w.buildings.get(id)).map(|b| self.defs.b(b.def).id.clone());
+        let tool = match there {
+            Some(id) if w.may_build(&id) => Some(Tool::Build(id)),
+            Some(_) => None,
+            None if w.map.is_road(p) => Some(Tool::Road),
+            None => self.before.clone(),
+        };
+        // Taken twice, a tool would be put away.
+        if let Some(t) = tool.filter(|t| self.tool.as_ref() != Some(t)) {
+            self.act(Act::Tool(t));
         }
     }
 
@@ -211,14 +244,14 @@ impl Game {
             let key = button(name, Act::Ask(k.id), format!("key:{}", k.id)).on(asked).wide(84).tall(28);
             row(vec![line(Style::Body, INK, k.label), spring(), key])
         };
-        let half = KEYS.len().div_ceil(2);
-        let sides = KEYS.chunks(half).map(|c| col(c.iter().map(one).collect()).gap(3)).collect();
+        let n = if self.low() { 3 } else { 2 };
+        let sides = KEYS.chunks(KEYS.len().div_ceil(n)).map(|c| col(c.iter().map(one).collect()).gap(3)).collect();
         let text = t!(
             "Press the key beside an order, then the new one. The arrows always move the view, and Shift with {a}, {b} or {c} marks a place.",
             a = self.cap("place1"),
             b = self.cap("place2"),
             c = self.cap("place3")
         );
-        col(vec![words(Style::Small, FADED, text), grid(2, sides).gap(28).grow(1)]).gap(8)
+        col(vec![words(Style::Small, FADED, text), grid(n, sides).gap(28).grow(1)]).gap(8)
     }
 }

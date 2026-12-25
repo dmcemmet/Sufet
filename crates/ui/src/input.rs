@@ -7,22 +7,42 @@ use sim::*;
 const DOUBLE: f32 = 0.4;
 
 impl Game {
+    /// A map fills the screen: a city, or the land in the editor.
+    pub(crate) fn on_land(&self) -> bool {
+        matches!(self.screen, Screen::City | Screen::Atelier)
+    }
+    /// That map.
+    pub(crate) fn land(&self) -> Option<&TileMap> {
+        match self.screen {
+            Screen::Atelier => self.bench.as_ref().map(|b| &b.land.world.map),
+            _ => self.world.as_ref().map(|w| &w.map),
+        }
+    }
+    /// Move the view by real pixels.
+    pub(crate) fn pan_by(&mut self, dx: f64, dy: f64) {
+        let mut cam = self.cam;
+        if let Some(m) = self.land() {
+            cam.pan(m, dx, dy);
+        }
+        self.cam = cam;
+    }
+
     /// The tile under the pointer, unless a control is in the way.
     pub(crate) fn tile(&self) -> Option<Pos> {
         let k = self.scale();
         let (x, y) = (self.mouse.0 / k, self.mouse.1 / k);
-        if self.screen != Screen::City || self.hits.iter().any(|h| h.r.has(x, y)) {
+        if !self.on_land() || self.hits.iter().any(|h| h.r.has(x, y)) {
             return None;
         }
         Some(self.cam.pick(self.size, self.mouse.0, self.mouse.1))
     }
 
     pub(crate) fn jump(&mut self) {
-        let Some(w) = &self.world else { return };
+        let Some(m) = self.land() else { return };
+        let n = m.w as f32;
         let r = self.minimap_rect();
         let k = self.scale();
         let (mx, my) = (self.mouse.0 as f32 / k as f32 - r.x as f32, self.mouse.1 as f32 / k as f32 - r.y as f32);
-        let n = w.map.w as f32;
         let (a, b) = ((mx / r.w as f32 - 0.5) * 2.0 * n, my / r.h as f32 * 2.0 * n);
         let p = pos(((a + b) / 2.0).clamp(0.0, n - 1.0) as i16, ((b - a) / 2.0).clamp(0.0, n - 1.0) as i16);
         self.cam = Camera::at(p, self.cam.zoom);
@@ -36,16 +56,15 @@ impl Game {
         self.zoom_at(by, self.mouse);
     }
     pub(crate) fn zoom_at(&mut self, by: i32, at: (i32, i32)) {
-        let Some(w) = &self.world else { return };
         let z = (self.cam.zoom as i32 + by).clamp(0, 2) as usize;
         if z == self.cam.zoom {
             return;
         }
         // Keep the ground at this point still.
         let (dx, dy) = ((at.0 - self.size.0 / 2) as f64, (at.1 - self.size.1 / 2) as f64);
-        self.cam.pan(&w.map, dx, dy);
+        self.pan_by(dx, dy);
         self.cam.zoom = z;
-        self.cam.pan(&w.map, -dx, -dy);
+        self.pan_by(-dx, -dy);
     }
 
     fn still(&self, at: (i32, i32)) -> bool {
@@ -62,20 +81,31 @@ impl Game {
 
     pub fn input(&mut self, i: Input) {
         match i {
+            Input::Pad(b, down) => self.pad_button(b, down),
+            Input::Stick(s, x, y) => self.stick(s, x, y),
+            i if self.other_hand(&i) => {}
+            i => self.take_input(i),
+        }
+    }
+    /// The same, whoever moves the pointer.
+    pub(crate) fn take_input(&mut self, i: Input) {
+        match i {
+            Input::Pad(..) | Input::Stick(..) => {}
+            Input::Text(s) => self.typed(&s),
             Input::Resize(w, h) => self.size = (w.max(320), h.max(240)),
             Input::Move(x, y) => {
                 self.mouse = (x, y);
                 let k = self.scale();
                 if self.rolls.drag((x / k, y / k)) {
-                } else if let Some((px, py, _)) = self.pan
-                    && let Some(w) = &self.world
-                {
+                } else if let Some((px, py, _)) = self.pan {
                     if (x - px).abs() + (y - py).abs() > 0 {
-                        self.cam.pan(&w.map, (px - x) as f64, (py - y) as f64);
+                        self.pan_by((px - x) as f64, (py - y) as f64);
                         self.pan = Some((x, y, true));
                     }
                 } else if self.on_minimap {
                     self.jump();
+                } else if self.bench.as_ref().is_some_and(|b| b.drawing) {
+                    self.paint();
                 }
             }
             Input::Down(_) if self.asking.is_some() && self.dialog != Some(Dialog::Keys) => self.asking = None,
@@ -92,12 +122,15 @@ impl Game {
                         self.on_minimap = true;
                         self.jump();
                     }
+                } else if self.dialog.is_none() && self.screen == Screen::Atelier {
+                    self.paint();
                 } else if self.dialog.is_none() {
                     self.drag = self.tile();
                 }
             }
             Input::Up(Button::Left) => {
                 self.left_down = false;
+                self.lift();
                 if self.rolls.drop() || std::mem::take(&mut self.on_minimap) {
                     return;
                 }
@@ -122,7 +155,7 @@ impl Game {
                     }
                 }
             }
-            Input::Down(_) if self.screen == Screen::City && self.dialog.is_none() => {
+            Input::Down(_) if self.on_land() && self.dialog.is_none() => {
                 self.pan = Some((self.mouse.0, self.mouse.1, false))
             }
             Input::Up(b) => {
@@ -144,6 +177,7 @@ impl Game {
             Input::Key(k, false) => {
                 self.held.remove(&k);
             }
+            Input::Key(k, true) if self.typing.is_some() => self.typing_key(&k),
             Input::Key(k, true) => {
                 if self.held.insert(k.clone()) {
                     self.key(&k);
@@ -158,8 +192,11 @@ impl Game {
         self.rolls.drop();
         (self.pan, self.drag, self.left_down, self.on_minimap) = (None, None, false, false);
         self.pressed = None;
+        self.lift();
+        self.drop_pad();
     }
 
+    /// Look at what stands under the pointer.
     fn pick(&mut self, p: Pos) {
         let Some(w) = &self.world else { return };
         let marks = Marks::default();

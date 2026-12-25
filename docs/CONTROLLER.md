@@ -1,0 +1,90 @@
+# Controllers and the Steam Deck
+
+The whole game can be played with a controller. Plug one in and press anything:
+the names of its buttons appear at the foot of the screen, and change with what
+they do at the moment.
+
+## Buttons
+
+By their place on an Xbox controller. On a Steam Deck the screen says L1, R1, L2 and R2.
+
+| | Over the city | In a panel, page or window | In the map editor |
+|---|---|---|---|
+| **Left stick** | Move the view | Go to the next control | Move the view |
+| **Right stick** | Move the pointer | Scroll | Move the pointer |
+| **D-pad** | One tile along the land | Go to the next control | One tile along the land |
+| **A** | Build, or look at what is there. Hold it to drag | Press | Paint. Hold it to draw |
+| **B** | Put away the tool, or close the paper | Back | Back |
+| **X** | To the building tools, or to the orders on an open paper | | To the brushes |
+| **Y** | To the advisors; with a tool in hand, undo | | Undo |
+| **LB, RB** | Slower, faster | The page before, the page after | Narrower, wider brush |
+| **LT, RT** | Farther, closer | | Farther, closer |
+| **View** | Views: water, beauty, risks | | Fill |
+| **Menu** | Game menu | Close the game menu | Menu |
+| **L3** | Stop or start the clock | | |
+| **R3** | Look at the last thing that happened | | |
+| **L4** | Take in hand the same as under the pointer; on open land, the last tool | | The ground under the pointer |
+| **R4** | Clear | | Redo |
+| **L5** | Road | | |
+| **R5** | House plots | | |
+
+After you choose a building the pointer goes back to the land. Move the land under
+it, and press A. A street or a row of houses is one long A.
+
+L4 to R5 are the buttons on the back of a Steam Deck, a Steam Controller or an Xbox
+Elite controller. L4 and R4 are the upper ones. The strip names them once you have
+used one.
+
+A mouse works at the same time. Whoever moved last has the pointer.
+
+## Writing
+
+Saves and maps can be given names. When a controller chooses the name:
+
+- **Under Steam** the game opens Steam's own keyboard beside the field, and puts it
+  away when you are done. This works in Gaming Mode and with Steam on a desktop.
+- **Without Steam** the game shows a board of letters of its own.
+
+With a mouse no keyboard opens, for then there is a real one.
+
+## On a Steam Deck
+
+1. Copy the Linux download to the Deck and unpack it. In Desktop Mode choose
+   *Games, Add a Non-Steam Game* in Steam, and pick `sufet`.
+2. In Gaming Mode open the game's controller settings and choose the template
+   **Gamepad with Mouse Trackpad**. The sticks and buttons work as above, and the
+   right touchpad moves the pointer like a mouse, with a click for the left button.
+3. We suggest that you also set the **left touchpad** to *Scroll Wheel*, to zoom over
+   the city and to scroll in pages.
+4. Steam keeps the **buttons on the back** to itself, and a game sees only what they are
+   set to. In the same settings make them press these keys: **L4** `Q`, **R4** `X`,
+   **L5** `R`, **R5** `H`. The same goes for a Steam Controller under SteamOS.
+
+The two hands then share the work: the right thumb points at a place on the
+touchpad, and A builds there; the left stick moves the view.
+
+**The screen.** The Deck shows 1280 × 800 points on seven inches. On screens up to
+800 high, papers grow wider before they scroll, long lists stand in more columns,
+and hints lie at the foot in place of beside the pointer. Larger screens keep their
+layout. A test opens every window at this size in both languages, with the names of
+the buttons shown, and fails if a text is cut or a window has to scroll.
+
+## What was tried, and what was not
+
+Tests play the game with a controller: from the menu into a city, laying a road,
+every page and window, naming a map, and the editor. They also check that every
+control can be reached with the four directions. The buttons on the back
+are read by the numbers that [Linux gives them](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h). **Nobody has yet held a real
+controller or a real Deck.** Steam's keyboard is asked for with the links that SDL
+uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-org/SDL/blob/main/src/video/x11/SDL_x11keyboard.c) shows.
+
+## How it is made
+
+- `crates/app/src/pads.rs` reads controllers with [gilrs](https://docs.rs/crate/gilrs/latest)
+  and turns them into `Input::Pad` and `Input::Stick`. It also opens Steam's keyboard.
+- `crates/ui/src/pad.rs` moves the game's own pointer, so that a controller does
+  nothing that a mouse could not. Among controls it leaps to the nearest one that way;
+  the frame tells it which part of the screen each control belongs to (`Pen::layer`).
+- `crates/ui/src/typing.rs` is the field and the board of letters.
+- Try it without a window: `{"ui":"pad","key":"a"}`, `{"ui":"stick","key":"left","x":1}` and
+  `{"ui":"text","key":"Tyre"}` in a [script](HARNESS.md).

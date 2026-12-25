@@ -33,3 +33,33 @@ fn damaged_saves_are_refused_without_a_panic() {
     assert!(World::load(&d, &good[..good.len() / 2]).is_err());
     assert!(World::load(&d, &[]).is_err());
 }
+
+/// A map that is read, written and read again is the same map.
+#[test]
+fn a_map_goes_to_text_and_back() {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/maps");
+    let mut n = 0;
+    for f in std::fs::read_dir(folder).unwrap() {
+        let text = std::fs::read_to_string(f.unwrap().path()).unwrap();
+        let bare: String = text.lines().filter(|l| !l.starts_with('#')).map(|l| format!("{l}\n")).collect();
+        assert_eq!(TileMap::parse(&text).unwrap().text().trim(), bare.trim());
+        n += 1;
+    }
+    assert!(n > 30);
+}
+#[test]
+fn painting_a_tile_leaves_nothing_of_what_was_there() {
+    let mut m = TileMap::parse("E,,\n,,,\n~~S\n").unwrap();
+    for a in Ground::ALL {
+        assert_eq!(Ground::from_letter(a.letter()), Some(a));
+        for b in Ground::ALL {
+            m.put(pos(1, 1), a);
+            m.put(pos(1, 1), b);
+            assert_eq!(m.ground(pos(1, 1)), b, "{a:?} under {b:?}");
+        }
+    }
+    m.put(pos(1, 0), Ground::LandEntry);
+    assert_eq!((m.ground(pos(0, 0)), m.land_entry), (Ground::Road, pos(1, 0)), "there is one way in");
+    m.put(pos(0, 2), Ground::SeaEntry);
+    assert_eq!((m.ground(pos(2, 2)), m.sea_entry), (Ground::Deep, pos(0, 2)));
+}

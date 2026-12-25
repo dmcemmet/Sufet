@@ -20,6 +20,10 @@ pub enum Screen {
     Free,
     Briefing,
     City,
+    /// The maps that the player has made.
+    Maps,
+    /// The map editor.
+    Atelier,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Page {
@@ -51,6 +55,8 @@ pub enum Dialog {
     Pause,
     Save,
     Load,
+    /// A name for the map in the editor.
+    KeepMap,
     Options,
     Keys,
     Codex,
@@ -117,6 +123,27 @@ pub enum Act {
     Read(String),
     PlayOn,
     LeaveCity,
+    // The map editor, and the maps made with it.
+    Ground(Ground),
+    Width(i16),
+    Pour,
+    Shores,
+    /// Back or forward by one stroke.
+    Turn(bool),
+    /// Bare land of this size.
+    NewMap(usize),
+    /// Change the map on the page of free play.
+    EditSketch,
+    EditMap(String),
+    PlayMap(String),
+    DeleteMap(String),
+    PlayBench,
+    LeaveBench,
+    // Writing a name.
+    Write,
+    Letter(char),
+    Erase,
+    SaveText,
     Quit,
 }
 
@@ -142,6 +169,11 @@ pub enum Input {
     Pinch(f32),
     /// Lower-case names: "a", "left", "space", "escape", "f5", "+".
     Key(String, bool),
+    /// What a keyboard writes, for fields.
+    Text(String),
+    Pad(PadButton, bool),
+    /// From -1 to 1. Positive is right and down.
+    Stick(Stick, f32, f32),
     Resize(i32, i32),
 }
 
@@ -224,6 +256,8 @@ pub struct Game {
     pub(crate) hand: crate::swipe::Hand,
     pub views: bool,
     pub tool: Option<Tool>,
+    /// The one before, to take up again.
+    pub(crate) before: Option<Tool>,
     pub cam: Camera,
     pub overlay: Overlay,
     pub selected: Option<Id>,
@@ -243,8 +277,22 @@ pub struct Game {
     pub wish: Wish,
     /// Set by tests that want to know where the last frame put its words.
     pub audit: Option<scene::Audit>,
-    /// The land that `wish` describes.
+    /// The land that `wish` describes, or that of `own`.
     pub(crate) sketch: Option<TileMap>,
+    /// A map of the player's own to play on: its name and its text.
+    pub(crate) own: Option<(String, String)>,
+    pub maps: Vec<OwnMap>,
+    pub bench: Option<Bench>,
+    pub pad: crate::pad::Pad,
+    /// The buttons are named as on a Steam Deck, not as on an Xbox controller.
+    pub deck: bool,
+    /// The host can open Steam's keyboard on the screen.
+    pub steam_keys: bool,
+    /// What stands in the field of the open window, and the caret in it.
+    pub text: String,
+    pub typing: Option<crate::typing::Typing>,
+    /// The parts of the last frame, and the first control of each.
+    pub(crate) layers: Vec<(&'static str, usize)>,
     /// Playing as part of the campaign.
     pub voyage: bool,
     /// The campaign whose chart is on the table.
@@ -338,6 +386,7 @@ impl Game {
             hand: Default::default(),
             views: false,
             tool: None,
+            before: None,
             cam: Camera::at(pos(36, 37), 1),
             overlay: Overlay::None,
             selected: None,
@@ -353,6 +402,15 @@ impl Game {
             brief: String::new(),
             wish: Wish { plan: Plan { land: Land::Coast, size: 96, seed: 1 }, money: 6000, lively: true },
             sketch: None,
+            own: None,
+            maps: vec![],
+            bench: None,
+            pad: Default::default(),
+            deck: false,
+            steam_keys: false,
+            text: String::new(),
+            typing: None,
+            layers: vec![],
             voyage: false,
             course: String::new(),
             quit: false,
@@ -414,6 +472,11 @@ impl Game {
                 self.note = None;
             }
         }
+        self.update_pad(dt);
+        if self.screen == Screen::Atelier {
+            self.scroll(dt);
+            return self.update_bench(dt);
+        }
         if self.screen != Screen::City {
             self.acc += dt * RATES[1];
             while self.acc >= 1.0 {
@@ -444,7 +507,9 @@ impl Game {
     }
 
     fn scroll(&mut self, dt: f32) {
-        let Some(w) = &self.world else { return };
+        if self.typing.is_some() {
+            return;
+        }
         let held = |k: &str| self.held.contains(k);
         let (mut x, mut y) = (0.0, 0.0);
         let edge = self.profile.settings.edge_scroll && self.dialog.is_none();
@@ -461,7 +526,7 @@ impl Game {
             y += 1.0;
         }
         let v = dt as f64 * 900.0 * self.scale() as f64;
-        self.cam.pan(&w.map, x * v, y * v);
+        self.pan_by(x * v, y * v);
     }
 
     /// Turn what happened in the city into messages, sounds and endings.
@@ -504,7 +569,7 @@ impl Game {
         let _ = self.host.write(PROFILE, &self.profile.write());
     }
     /// True the second time in a row that the same thing is asked.
-    fn certain(&mut self, what: &str, warning: &str) -> bool {
+    pub(crate) fn certain(&mut self, what: &str, warning: &str) -> bool {
         if self.sure.as_deref() == Some(what) {
             self.sure = None;
             return true;
@@ -519,6 +584,7 @@ impl Game {
     }
     /// Keep the city if the program is closing.
     pub fn closing(&mut self) {
+        self.rescue_map();
         if let Some(w) = self.world.as_ref().filter(|w| w.tick > self.saved && self.profile.settings.autosave) {
             let _ = self.host.write("Autosave.sufet", &pack(&self.defs, w, self.voyage, self.places, &self.messages));
         }
@@ -528,6 +594,7 @@ impl Game {
     }
 
     fn survey(&mut self) {
+        self.own = None;
         self.sketch = TileMap::parse(&data::mapgen::free(self.wish.plan)).ok();
     }
 

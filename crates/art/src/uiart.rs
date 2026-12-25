@@ -199,7 +199,7 @@ pub fn panel(kind: &str, k: f32) -> Picture {
 
 pub const SYMBOLS: &[&str] = &[
     "pause", "play", "fast", "faster", "undo", "close", "check", "warn", "plus", "minus", "gear", "sun", "rain", "up",
-    "down", "left", "right", "ship", "pillar", "star", "serpent", "storm",
+    "down", "left", "right", "ship", "pillar", "star", "serpent", "storm", "redo",
 ];
 
 /// Signs drawn from distance fields in a unit square, -1..1.
@@ -225,7 +225,8 @@ pub fn symbol(name: &str, k: f32) -> Picture {
             "play" => (tri(p, -0.05), ink),
             "fast" => (tri(p, -0.35).min(tri(p, 0.3)), ink),
             "faster" => (tri(p, -0.55).min(tri(p, 0.0)).min(tri(p, 0.55)), ink),
-            "undo" => {
+            "undo" | "redo" => {
+                let p = if name == "redo" { [-p[0], p[1]] } else { p };
                 let arc = if p[1] > -0.1 || p[0] > 0.0 {
                     ((p[0] - 0.05).hypot(p[1] - 0.05) - 0.42).abs() - 0.10
                 } else {

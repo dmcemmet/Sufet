@@ -16,7 +16,7 @@ fn chance(p: Plan) -> Plan {
     Plan { land: Land::ALL[pick(1, Land::ALL.len())], size: SIZES[pick(2, SIZES.len())].1, seed: 1 + next(3) % 9999 }
 }
 
-const SIZES: [(&str, usize); 6] =
+pub(crate) const SIZES: [(&str, usize); 6] =
     [("Tiny", 48), ("Small", 64), ("Middling", 96), ("Large", 128), ("Vast", 160), ("Boundless", 224)];
 const PURSES: [(&str, i32); 3] = [("Lean", 3000), ("Enough", 6000), ("Rich", 15000)];
 
@@ -27,7 +27,7 @@ fn part<'a>(title: &str, cols: usize, items: Vec<Node<'a>>) -> Node<'a> {
 }
 
 impl Game {
-    fn dim(&self, pen: &mut Pen, a: u8) {
+    pub(crate) fn dim(&self, pen: &mut Pen, a: u8) {
         let (w, h) = self.units();
         pen.p.fill(rect(0, 0, w + 1, h + 1), [18, 10, 6, a]);
     }
@@ -44,7 +44,7 @@ impl Game {
             pen.p.fill(rect(i * 4, 0, 4, sh + 1), [16, 8, 4, a as u8]);
         }
         let x = 88;
-        let y = (sh / 2 - 322).max(4);
+        let y = (sh / 2 - 345).max(4);
         // The name spans the shrine below and shares its axis.
         const BEAM: i32 = 400;
         let mid = x + 140;
@@ -61,15 +61,16 @@ impl Game {
         }
         // The choices stand in a shrine: two columns, a beam and the winged sun.
         let top = y + 158;
-        pen.p.fill(rect(x - 24, top + 20, 328, 390), [24, 12, 6, 170]);
+        pen.p.fill(rect(x - 24, top + 20, 328, 436), [24, 12, 6, 170]);
         for cx in [x - 56, x + 292] {
-            pen.column(cx, top + 30, 384);
+            pen.column(cx, top + 30, 430);
         }
         pen.p.repeat("ornament/lintel", x - 60, top, BEAM, false);
         pen.p.image("ornament/sun", x + 65, top + 14, WHITE);
-        let items: [(&str, Act, &str); 7] = [
+        let items: [(&str, Act, &str); 8] = [
             ("Campaigns", Act::Go(Screen::Voyages), "menu:campaign"),
             ("Free play", Act::Go(Screen::Free), "menu:free"),
+            ("Map editor", Act::Go(Screen::Maps), "menu:maps"),
             ("Load a city", Act::Dialog(Dialog::Load), "menu:load"),
             ("Codex", Act::Codex(Default::default()), "menu:codex"),
             ("Options", Act::Dialog(Dialog::Options), "menu:options"),
@@ -79,13 +80,19 @@ impl Game {
         // A game without campaigns does not offer any.
         let none = self.pack.voyages.campaigns.is_empty();
         for (i, (label, act, key)) in items.into_iter().skip(none as usize).enumerate() {
-            let r = rect(x, top + 50 + i as i32 * 50, 280, 44);
+            let r = rect(x, top + 48 + i as i32 * 49, 280, 43);
             let over = pen.over(r) && self.dialog.is_none();
             pen.p.frame(if over { "button_hover" } else { "plank" }, r);
             pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 13, if over { INK } else { GOLD }, label);
             pen.hit(r, act, key, "");
         }
-        pen.p.text(Style::Small, 16, sh - 24, [246, 233, 203, 170], &t!("Version {v}", v = env!("CARGO_PKG_VERSION")));
+        pen.p.text(
+            Style::Small,
+            16,
+            sh - 24 - self.skirt(),
+            [246, 233, 203, 170],
+            &t!("Version {v}", v = env!("CARGO_PKG_VERSION")),
+        );
     }
 
     /// The campaigns, from the easiest to the hardest.
@@ -129,7 +136,7 @@ impl Game {
     }
 
     pub(crate) fn draw_chart(&self, pen: &mut Pen) {
-        let (sw, sh) = self.units();
+        let Rect { w: sw, h: sh, .. } = self.whole();
         self.dim(pen, 150);
         let voyages = &self.pack.voyages;
         let Some(tale) = voyages.campaigns.iter().find(|c| c.id == self.course) else { return };
@@ -219,7 +226,7 @@ impl Game {
 
     pub(crate) fn whole(&self) -> Rect {
         let (w, h) = self.units();
-        rect(0, 0, w, h)
+        rect(0, 0, w, h - self.skirt())
     }
 
     /// Choose the land for a free city.
@@ -230,13 +237,13 @@ impl Game {
         let lands = Land::ALL.into_iter().enumerate().map(|(i, land)| {
             button(land.label(), shape(Plan { land, ..w.plan }), format!("land{i}"))
                 .tip(land.text())
-                .on(w.plan.land == land)
+                .on(w.plan.land == land && self.own.is_none())
                 .tall(32)
         });
         let sizes = SIZES.into_iter().enumerate().map(|(i, (name, size))| {
             button(name, shape(Plan { size, ..w.plan }), format!("size{i}"))
                 .tip(t!("{size} × {size} tiles", size))
-                .on(w.plan.size == size)
+                .on(w.plan.size == size && self.own.is_none())
                 .tall(32)
         });
         let purses = PURSES.into_iter().enumerate().map(|(i, (name, money))| {
@@ -275,9 +282,13 @@ impl Game {
         let surprise = button("Surprise me", shape(chance(w.plan)), "surprise")
             .tip("Another land, of any size, somewhere on this sea")
             .tall(34);
+        let place = match &self.own {
+            Some((name, _)) => t!("Your map: {name}", name),
+            None => tr(w.plan.land.text()).into_owned(),
+        };
         let about = col(vec![
             map,
-            words(Style::Body, INK, w.plan.land.text()),
+            words(Style::Body, INK, place),
             words(
                 Style::Small,
                 FADED,
@@ -290,9 +301,14 @@ impl Game {
             title: "Free play".into(),
             wide: 860,
             tall: 0,
-            body: row(vec![choices.grow(1), about.wide(420)]).gap(32).top(),
+            body: row(vec![choices.grow(1), about.wide(420).most(420)]).gap(32).top(),
             foot: vec![
                 button("Back", Act::Back, "free:back").wide(140).tall(34),
+                spring(),
+                button("Change this map…", Act::EditSketch, "free:edit")
+                    .tip("Open it in the map editor")
+                    .wide(200)
+                    .tall(34),
                 spring(),
                 button("Found the city", Act::Settle, "free:start").wide(200).tall(34),
             ],
@@ -339,6 +355,15 @@ impl Game {
     }
 
     fn pause<'a>(&self) -> Node<'a> {
+        if self.screen == Screen::Atelier {
+            let items = [
+                ("Return to the map", Act::PlayOn, "pause:resume"),
+                ("Save", Act::Dialog(Dialog::KeepMap), "pause:save"),
+                ("Options", Act::Dialog(Dialog::Options), "pause:options"),
+                ("Leave the map", Act::LeaveBench, "pause:leave"),
+            ];
+            return col(items.map(|(name, act, key)| button(name, act, key).tall(36)).into()).gap(6).pad(12, 0);
+        }
         let again = Act::Brief(self.world.as_ref().map_or(String::new(), |w| w.scenario.id.clone()));
         let items = [
             ("Return to the city", Act::PlayOn, "pause:resume", ""),
@@ -351,11 +376,10 @@ impl Game {
         col(items.map(|(name, act, key, tip)| button(name, act, key).tip(tip).tall(36)).into()).gap(6).pad(12, 0)
     }
 
-    fn files<'a>(&self, saving: bool) -> Node<'a> {
+    fn files<'a>(&'a self, saving: bool) -> Node<'a> {
         let mut parts = vec![];
         if saving {
-            let name = self.fresh_name();
-            parts.push(button(t!("New save: {name}", name), Act::SaveAs(name.clone()), "save:new").tall(34));
+            parts.push(self.name_field());
         }
         if self.saves.is_empty() {
             parts.push(line(Style::Body, FADED, "There are no saved cities yet.").mid().tall(60));
@@ -473,7 +497,8 @@ impl Game {
     pub(crate) fn draw_dialog(&self, pen: &mut Pen, d: Dialog) {
         self.dim(pen, 110);
         let all = self.whole();
-        pen.block(rect(0, 0, all.w + 1, all.h + 1));
+        let (w, h) = self.units();
+        pen.block(rect(0, 0, w + 1, h + 1));
         // What lies under the dialog keeps still.
         pen.rolls.seen.clear();
         let back = || vec![button("Back", Act::Back, "dialog:back").wide(140).tall(34)];
@@ -484,6 +509,11 @@ impl Game {
             Dialog::Pause => ("Menu", 320, 0, self.pause(), vec![]),
             Dialog::Save => ("Save the city", 620, 480, self.files(true), back()),
             Dialog::Load => ("Load a city", 620, 480, self.files(false), back()),
+            Dialog::KeepMap => {
+                let text = "Your maps are plain files beside the saves, and can be given to others.";
+                let body = col(vec![self.name_field(), words(Style::Small, FADED, text)]);
+                ("Save the map", 560, 0, body.gap(12), back())
+            }
             Dialog::Options => ("Options", 620, 0, self.options(), back()),
             Dialog::Keys => {
                 let mut foot = back();

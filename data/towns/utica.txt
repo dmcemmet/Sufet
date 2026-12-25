@@ -1,3 +1,6 @@
+road 45 48 1
+road 45 49 1
+road 45 50 1
 road 70 39 19
 road 70 40 1
 road 79 40 1
@@ -131,7 +134,6 @@ house 84 50 tier=3 people=16 fish=26 barley=16 cheese=24
 well 78 46
 well 80 46
 storehouse 65 69 clay=500 pottery=500
-clay_pit 68 69 clay=212
 watchpost 68 60
 house 84 52 tier=3 people=16 fish=24 cheese=23
 house 86 50 tier=3 people=16 fish=27 barley=16 cheese=24
@@ -167,3 +169,4 @@ house 77 40 tier=2 people=8 fish=11 cheese=10
 potter 64 66 clay=294 pottery=6
 house 77 42 tier=1 people=0
 house 80 40 tier=1 people=0
+clay_pit 45 46 clay=212

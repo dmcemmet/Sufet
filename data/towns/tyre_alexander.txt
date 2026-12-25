@@ -181,7 +181,6 @@ house 37 29 tier=3 people=16 sweet=95 fish=14 barley=14 cheese=14
 house 39 29 tier=3 people=16 sweet=95 fish=14 barley=14 cheese=14
 house 41 29 tier=3 people=16 sweet=95 fish=16 barley=16 cheese=15
 counting_house 44 27
-barley_farm 58 30
 house 41 31 tier=3 people=16 sweet=66 fish=16 barley=16 cheese=15
 house 26 24 tier=3 people=16 fish=12 barley=12 cheese=11
 dock 39 55 pottery=1200
@@ -241,3 +240,4 @@ statue 36 39
 statue 33 40
 statue 34 40
 cistern 40 15
+barley_farm 54 31

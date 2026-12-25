@@ -29,9 +29,21 @@ pub struct Pen<'a, A> {
     /// The pointer in interface units.
     pub mouse: (i32, i32),
     pub down: bool,
+    /// The screen is low: papers grow wider before they scroll.
+    pub low: bool,
+    /// The parts of the frame by name, and the number of the first control of each.
+    pub layers: Vec<(&'static str, usize)>,
 }
 
-impl<A: Clone + Default + PartialEq> Pen<'_, A> {
+impl<'a, A: Clone + Default + PartialEq> Pen<'a, A> {
+    /// For a new frame. `rolls` are those of the last one, made `fresh`.
+    pub fn new(p: Painter<'a>, rolls: Rolls, mouse: (i32, i32)) -> Self {
+        Pen { p, hits: vec![], rolls, mouse, down: false, low: false, layers: vec![] }
+    }
+    /// What is drawn from here on belongs to this part.
+    pub fn layer(&mut self, name: &'static str) {
+        self.layers.push((name, self.hits.len()));
+    }
     pub fn over(&self, r: Rect) -> bool {
         r.has(self.mouse.0, self.mouse.1)
     }

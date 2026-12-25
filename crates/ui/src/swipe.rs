@@ -50,7 +50,7 @@ impl Game {
             self.hand.roll = by.fract();
             return;
         }
-        if self.screen != Screen::City || self.dialog.is_some() || self.page.is_some() {
+        if !self.on_land() || self.dialog.is_some() || self.page.is_some() {
             return;
         }
         let fingers = exact || x != 0.0 || y.fract() != 0.0;
@@ -67,10 +67,7 @@ impl Game {
         if moves && !self.held.contains("ctrl") {
             let (dx, dy) = (self.hand.rest.0 + x * k, self.hand.rest.1 + y * k);
             self.hand.rest = (dx.fract(), dy.fract());
-            if let Some(w) = &self.world {
-                self.cam.pan(&w.map, -dx.trunc() as f64, -dy.trunc() as f64);
-            }
-            return;
+            return self.pan_by(-dx.trunc() as f64, -dy.trunc() as f64);
         }
         if !exact && y.fract() == 0.0 {
             self.hand.zoom = 0.0;
@@ -84,7 +81,7 @@ impl Game {
     }
     /// Two fingers spread apart (positive) or draw together.
     pub(crate) fn pinched(&mut self, by: f32) {
-        if self.screen != Screen::City || self.dialog.is_some() || self.page.is_some() {
+        if !self.on_land() || self.dialog.is_some() || self.page.is_some() {
             return;
         }
         self.hand.pinch += by;

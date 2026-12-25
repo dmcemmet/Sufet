@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+pub mod atelier;
 pub mod campaigns;
 pub mod codex;
 pub mod land;
@@ -210,11 +211,24 @@ impl Pack {
     pub fn bare(&self, id: &str, seed: u64) -> Result<World, String> {
         Ok(World::new(&self.defs, self.scenario(id)?, self.map(id)?, seed))
     }
+    /// The land of one map with the rules of another scenario.
+    pub fn bare_on(&self, id: &str, map: TileMap) -> Result<World, String> {
+        Ok(World::new(&self.defs, self.scenario(id)?, map, 1))
+    }
     /// Start a free city on a new map, among neighbours who act by themselves or not.
     pub fn free(&self, plan: mapgen::Plan, money: i32, lively: bool) -> Result<World, String> {
+        self.free_on(&mapgen::free(plan), plan.seed as u64, money, lively)
+    }
+    /// The same on a map of one's own, as text.
+    pub fn free_on(&self, map: &str, seed: u64, money: i32, lively: bool) -> Result<World, String> {
         let mut s = self.scenario("sandbox")?;
         (s.money, s.lively) = (money, lively);
-        Ok(World::new(&self.defs, s, TileMap::parse(&mapgen::free(plan))?, plan.seed as u64))
+        let map = TileMap::parse(map)?;
+        atelier::fits(&map)?;
+        if !map.inside(map.land_entry) || !map.inside(map.sea_entry) {
+            return Err("This map has no way in for settlers or for ships.".into());
+        }
+        Ok(World::new(&self.defs, s, map, seed))
     }
 }
 

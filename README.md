@@ -24,12 +24,13 @@ one program that needs nothing else, and a note on how to start it: the program
 is not signed, so Windows and macOS ask the first time.
 
 **From source:** install [Rust](https://rustup.rs). On Debian or Ubuntu also run
-`sudo apt install pkg-config libasound2-dev libdbus-1-dev`. Then:
+`sudo apt install pkg-config libasound2-dev libdbus-1-dev libudev-dev`. Then:
 
     cargo run --release -p app
 
 Without a usable graphics card, add `-- --software`. New players should start
 with *Campaigns*; the [player's guide](docs/PLAYING.md) explains the rest.
+A [controller or a Steam Deck](docs/CONTROLLER.md) works as well.
 
 ## Look around
 
@@ -46,6 +47,7 @@ with *Campaigns*; the [player's guide](docs/PLAYING.md) explains the rest.
 | ![Voyages](docs/screenshots/voyages.jpg) Voyages and colonies * | ![Tyre](docs/screenshots/tyre.jpg) Tyre on its island, built by the computer player |
 | ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land in many forms, six sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
 | ![An evening](docs/screenshots/evening.jpg) An evening at the end of summer, and storks on their way south | ![The codex](docs/screenshots/codex.jpg) The codex: the history behind the game |
+| ![A Steam Deck](docs/screenshots/deck.jpg) With a controller, at the size of a Steam Deck | ![The map editor](docs/screenshots/editor.jpg) The map editor |
 | ![Carthage from afar](docs/screenshots/carthage_far.jpg) Carthage from afar | ![Carthage](docs/screenshots/carthage.jpg) Carthage, built by the computer player |
 
 Every picture was taken by `docs/screenshots/make.sh`, without a window.

@@ -85,7 +85,9 @@ impl Game {
         let tabs = PARTS.iter().map(|(part, name)| {
             button(*name, Act::Codex(*part), format!("codex:{part:?}").to_lowercase()).on(self.part == *part)
         });
-        let one = |l: &'a Leaf| button(self.leaf_title(l), Act::Read(l.id.clone()), format!("leaf:{}", l.id)).tall(34);
+        let high = if self.low() { 28 } else { 34 };
+        let one =
+            |l: &'a Leaf| button(self.leaf_title(l), Act::Read(l.id.clone()), format!("leaf:{}", l.id)).tall(high);
         let mut parts = vec![grid(4, tabs.collect()).gap(6).grow(1), space(0, 4)];
         // As many beside each other as their names allow.
         let shelf = |v: Vec<Node<'a>>| {

@@ -1,0 +1,455 @@
+//! The map editor, writing names, and playing with a controller.
+use scene::Assets;
+use sim::*;
+use std::sync::{Arc, LazyLock};
+use ui::*;
+
+static ART: LazyLock<Arc<Assets>> = LazyLock::new(|| Arc::new(Assets::load()));
+
+fn game() -> Game {
+    let mut g = Game::new(ART.clone(), Box::new(Memory::default())).unwrap();
+    g.input(Input::Resize(1280, 800));
+    g.draw();
+    g
+}
+fn press(g: &mut Game, key: &str) {
+    assert!(g.press(key), "no control '{key}'; there are {:?}", g.hits.iter().map(|h| &h.key).collect::<Vec<_>>());
+    g.draw();
+}
+fn key(g: &mut Game, k: &str) {
+    g.input(Input::Key(k.into(), true));
+    g.input(Input::Key(k.into(), false));
+    g.draw();
+}
+fn point(g: &mut Game, p: Pos) {
+    let (x, y) = g.cam.project(g.size(), p.x as f32 + 0.5, p.y as f32 + 0.5);
+    g.input(Input::Move(x, y));
+    g.draw();
+}
+fn drag(g: &mut Game, a: Pos, b: Pos) {
+    point(g, a);
+    g.input(Input::Down(Button::Left));
+    point(g, b);
+    g.input(Input::Up(Button::Left));
+    g.draw();
+}
+fn land(g: &Game) -> &TileMap {
+    &g.bench.as_ref().unwrap().land.world.map
+}
+fn write(g: &mut Game, s: &str) {
+    g.input(Input::Text(s.into()));
+    g.draw();
+}
+/// Press and let go, with a frame after each, as on a real screen.
+fn pad(g: &mut Game, b: PadButton) {
+    g.input(Input::Pad(b, true));
+    g.draw();
+    g.input(Input::Pad(b, false));
+    g.draw();
+}
+fn hold(g: &mut Game, seconds: f32) {
+    for _ in 0..(seconds * 30.0) as usize {
+        g.update(1.0 / 30.0);
+        g.draw();
+    }
+}
+/// The control under the controller's pointer.
+fn chosen(g: &Game) -> String {
+    g.chosen().unwrap_or_default().to_string()
+}
+
+#[test]
+fn a_map_is_drawn_saved_changed_and_played() {
+    let mut g = game();
+    press(&mut g, "menu:maps");
+    press(&mut g, "blank1");
+    assert_eq!((g.screen, land(&g).w), (Screen::Atelier, 64));
+    // A strip of rock, and back again.
+    press(&mut g, "ground:Rock");
+    press(&mut g, "width3");
+    drag(&mut g, pos(30, 30), pos(38, 30));
+    let rocks = |g: &Game| land(g).terrain.iter().filter(|t| **t == Terrain::Rock).count();
+    assert_eq!(rocks(&g), 11 * 3, "three wide, and one more at each end");
+    key(&mut g, "u");
+    assert_eq!(rocks(&g), 0);
+    g.input(Input::Key("shift".into(), true));
+    key(&mut g, "u");
+    g.input(Input::Key("shift".into(), false));
+    assert_ne!(rocks(&g), 0);
+    // What is not saved is asked about, and cannot be played.
+    press(&mut g, "bench:play");
+    assert_eq!(g.dialog, Some(Dialog::KeepMap));
+    write(&mut g, "Wyspa: Żółwi/");
+    assert_eq!(g.text, "Wyspa Żółwi", "a file's name has no such signs");
+    key(&mut g, "enter");
+    assert!(g.dialog.is_none() && g.host.read("Wyspa Żółwi.map").is_some());
+    press(&mut g, "bench:play");
+    assert_eq!(g.screen, Screen::Free);
+    press(&mut g, "purse2");
+    press(&mut g, "free:start");
+    let w = g.world.as_ref().unwrap();
+    assert_eq!((w.map.w, w.city.money), (64, 15000));
+    assert_eq!(w.map.terrain[w.map.i(pos(34, 30))], Terrain::Rock);
+    // It is on the list, and goes when asked twice.
+    press(&mut g, "menu");
+    press(&mut g, "pause:leave");
+    press(&mut g, "menu:maps");
+    press(&mut g, "unmap0");
+    assert_eq!(g.maps.len(), 1);
+    press(&mut g, "unmap0");
+    assert!(g.maps.is_empty() && g.host.read("Wyspa Żółwi.map").is_none());
+}
+#[test]
+fn leaving_a_map_warns_and_closing_the_program_keeps_it() {
+    let mut g = game();
+    press(&mut g, "menu:free");
+    press(&mut g, "free:edit");
+    let before = land(&g).text();
+    press(&mut g, "ground:Trees");
+    drag(&mut g, pos(48, 48), pos(50, 50));
+    g.closing();
+    let kept = String::from_utf8(g.host.read("Unsaved map.map").unwrap()).unwrap();
+    assert!(kept == land(&g).text() && kept != before);
+    key(&mut g, "escape");
+    press(&mut g, "pause:leave");
+    assert_eq!(g.screen, Screen::Atelier, "asked first");
+    press(&mut g, "pause:leave");
+    assert_eq!((g.screen, g.bench.is_none(), g.maps.len()), (Screen::Maps, true, 1));
+}
+#[test]
+fn a_broken_file_among_the_maps_harms_nothing() {
+    let mut files = Memory::default();
+    files.write("odd.map", b"\xff\x00 no map").unwrap();
+    files.write("tiny.map", b"E,\n~S\n").unwrap();
+    let mut g = Game::new(ART.clone(), Box::new(files)).unwrap();
+    g.draw();
+    press(&mut g, "menu:maps");
+    assert!(g.maps.len() == 2 && g.maps.iter().all(|m| m.size.is_none()));
+    press(&mut g, "play0");
+    press(&mut g, "map0");
+    assert_eq!(g.screen, Screen::Maps);
+}
+#[test]
+fn a_name_is_written_and_corrected() {
+    let mut g = game();
+    g.start("byblos").unwrap();
+    g.draw();
+    press(&mut g, "menu");
+    press(&mut g, "pause:save");
+    press(&mut g, "field");
+    let long = g.text.chars().count();
+    (0..long + 3).for_each(|_| key(&mut g, "backspace"));
+    write(&mut g, "Gebl");
+    key(&mut g, "left");
+    write(&mut g, "a");
+    key(&mut g, "home");
+    key(&mut g, "delete");
+    write(&mut g, "g");
+    assert_eq!(g.text, "gebal");
+    write(&mut g, &"x".repeat(99));
+    assert_eq!(g.text.chars().count(), 40);
+    // Esc leaves the field first, and the window next.
+    key(&mut g, "escape");
+    assert_eq!(g.dialog, Some(Dialog::Save));
+    press(&mut g, "save:new");
+    assert!(g.host.list().iter().any(|n| n.starts_with("gxxx") && n.ends_with("ebal.sufet")), "{:?}", g.host.list());
+}
+
+#[test]
+fn a_controller_goes_from_the_menu_into_a_city_and_builds() {
+    let mut g = game();
+    pad(&mut g, PadButton::Down);
+    assert_eq!(chosen(&g), "menu:campaign", "the first press shows where the pointer is");
+    pad(&mut g, PadButton::Down);
+    assert_eq!(chosen(&g), "menu:free");
+    pad(&mut g, PadButton::Up);
+    pad(&mut g, PadButton::A);
+    assert_eq!((g.screen, chosen(&g).as_str()), (Screen::Voyages, "voyage:voyage"));
+    pad(&mut g, PadButton::A);
+    assert_eq!((g.screen, chosen(&g).as_str()), (Screen::Chart, "site:byblos"));
+    pad(&mut g, PadButton::A);
+    assert_eq!((g.screen, chosen(&g).as_str()), (Screen::Briefing, "brief:start"));
+    pad(&mut g, PadButton::A);
+    assert_eq!(g.screen, Screen::City);
+    assert_eq!(chosen(&g), "", "the pointer rests over the land");
+    // Take the road tool from the sidebar, and lay a road by holding A.
+    g.cam = scene::Camera::at(pos(34, 30), 1);
+    let roads = |g: &Game| g.world.as_ref().unwrap().map.road.iter().filter(|r| **r).count();
+    let before = roads(&g);
+    pad(&mut g, PadButton::X);
+    assert_eq!(chosen(&g), "tool:road");
+    pad(&mut g, PadButton::A);
+    assert_eq!((&g.tool, chosen(&g).as_str()), (&Some(Tool::Road), ""));
+    g.input(Input::Pad(PadButton::A, true));
+    (0..4).for_each(|_| pad(&mut g, PadButton::Right));
+    g.input(Input::Pad(PadButton::A, false));
+    assert_eq!(roads(&g), before + 5);
+    pad(&mut g, PadButton::Y);
+    assert_eq!(roads(&g), before, "Y takes it back");
+    pad(&mut g, PadButton::B);
+    assert!(g.tool.is_none());
+    pad(&mut g, PadButton::B);
+    assert!(g.dialog.is_none(), "B does not open the menu");
+}
+#[test]
+fn shelves_pages_and_windows_open_and_close_with_a_controller() {
+    let mut g = game();
+    g.start("arwad").unwrap();
+    g.draw();
+    pad(&mut g, PadButton::X);
+    pad(&mut g, PadButton::Down);
+    assert_eq!(chosen(&g), "shelf:food");
+    pad(&mut g, PadButton::A);
+    assert!(chosen(&g).starts_with("build:"), "{}", chosen(&g));
+    pad(&mut g, PadButton::B);
+    assert!(g.shelf.is_none() && chosen(&g).starts_with("shelf:"), "back among the shelves: {}", chosen(&g));
+    pad(&mut g, PadButton::B);
+    assert_eq!(chosen(&g), "");
+    pad(&mut g, PadButton::Y);
+    assert_eq!(chosen(&g), "overview");
+    pad(&mut g, PadButton::A);
+    assert_eq!(g.page, Some(Page::Overview));
+    pad(&mut g, PadButton::Rb);
+    assert_eq!(g.page, Some(Page::Labour));
+    pad(&mut g, PadButton::B);
+    assert!(g.page.is_none() && chosen(&g).is_empty());
+    pad(&mut g, PadButton::View);
+    assert!(g.views && chosen(&g).starts_with("view:"));
+    pad(&mut g, PadButton::Down);
+    pad(&mut g, PadButton::A);
+    assert!(!g.views && g.overlay != scene::Overlay::None);
+    let speed = g.speed;
+    pad(&mut g, PadButton::Rb);
+    assert_eq!(g.speed, speed + 1);
+    pad(&mut g, PadButton::Menu);
+    assert_eq!((g.dialog, chosen(&g).as_str()), (Some(Dialog::Pause), "pause:resume"));
+    pad(&mut g, PadButton::Menu);
+    assert!(g.dialog.is_none());
+}
+/// Every control of every window can be reached with the four directions.
+#[test]
+fn every_control_can_be_reached_with_a_controller() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs.clone()));
+    g.draw();
+    let mut bad = vec![];
+    let pages = [Page::Overview, Page::Labour, Page::People, Page::Treasury, Page::Trade, Page::Routes, Page::Gods];
+    let more = [Page::Voyages, Page::Army, Page::Stores, Page::Messages, Page::Years, Page::Help];
+    for p in pages.into_iter().chain(more) {
+        g.page = Some(p);
+        bad.extend(unreached(&mut g, &format!("{p:?}")));
+    }
+    g.page = None;
+    for d in [Dialog::Pause, Dialog::Options, Dialog::Keys, Dialog::Save, Dialog::Codex] {
+        g.act(Act::Dialog(d));
+        bad.extend(unreached(&mut g, &format!("{d:?}")));
+    }
+    g.dialog = None;
+    g.act(Act::LeaveCity);
+    for s in [Screen::Menu, Screen::Voyages, Screen::Free, Screen::Maps] {
+        g.act(Act::Go(s));
+        bad.extend(unreached(&mut g, &format!("{s:?}")));
+    }
+    assert!(bad.is_empty(), "{bad:#?}");
+}
+/// Walk from the first control in all directions, as far as they lead.
+fn unreached(g: &mut Game, what: &str) -> Vec<String> {
+    use std::collections::BTreeSet;
+    pad(g, PadButton::L3);
+    let start = g.choices();
+    let ways = [PadButton::Down, PadButton::Right, PadButton::Left, PadButton::Up];
+    let mut seen: BTreeSet<String> = BTreeSet::new();
+    let mut next: Vec<String> = start.first().cloned().into_iter().collect();
+    while let Some(k) = next.pop() {
+        if !seen.insert(k.clone()) {
+            continue;
+        }
+        for w in ways {
+            if g.choose(&k) {
+                pad(g, w);
+                g.draw();
+                next.push(chosen(g));
+            }
+        }
+    }
+    let left = start.into_iter().filter(|k| !seen.contains(k));
+    left.map(|k| format!("{what}: {k}")).collect()
+}
+#[test]
+fn a_mouse_and_a_controller_work_together() {
+    let mut g = game();
+    g.start("arwad").unwrap();
+    g.draw();
+    let spot = pos(30, 30);
+    g.cam = scene::Camera::at(spot, 1);
+    hold(&mut g, 9.0);
+    // The right touchpad points, and A does what it does there.
+    g.act(Act::Tool(Tool::Road));
+    let at = pos(33, 28);
+    point(&mut g, at);
+    assert!(!g.hides_pointer());
+    let had = g.world.as_ref().unwrap().map.is_road(at);
+    pad(&mut g, PadButton::A);
+    assert!(!had && g.world.as_ref().unwrap().map.is_road(at), "at the mouse, and not in the middle");
+    // The left stick moves the view, and leaves the pointer to the mouse.
+    let cam = g.cam.x;
+    g.input(Input::Stick(Stick::Left, 1.0, 0.0));
+    hold(&mut g, 0.5);
+    g.input(Input::Stick(Stick::Left, 0.0, 0.0));
+    assert!(g.cam.x > cam && !g.hides_pointer());
+    // With the mouse long at rest the controller takes the pointer.
+    hold(&mut g, 9.0);
+    g.input(Input::Stick(Stick::Left, 1.0, 0.0));
+    hold(&mut g, 0.2);
+    g.input(Input::Stick(Stick::Left, 0.0, 0.0));
+    assert!(g.hides_pointer());
+    // A mouse that is only knocked does not take it back.
+    let (x, y) = g.cam.project(g.size(), at.x as f32, at.y as f32);
+    g.input(Input::Move(x, y));
+    pad(&mut g, PadButton::Right);
+    g.input(Input::Move(x + 1, y + 1));
+    assert!(g.hides_pointer());
+    g.input(Input::Move(x + 40, y));
+    assert!(!g.hides_pointer());
+}
+#[test]
+fn sticks_and_triggers_move_zoom_scroll_and_repeat() {
+    let mut g = game();
+    g.start("arwad").unwrap();
+    g.draw();
+    let zoom = g.cam.zoom;
+    pad(&mut g, PadButton::Lt);
+    assert_eq!(g.cam.zoom, zoom - 1);
+    g.input(Input::Stick(Stick::Left, 0.1, 0.1));
+    let cam = (g.cam.x, g.cam.y);
+    hold(&mut g, 0.5);
+    assert_eq!((g.cam.x, g.cam.y), cam, "a stick at rest is not quite in the middle");
+    g.act(Act::Dialog(Dialog::Codex));
+    g.draw();
+    g.input(Input::Pad(PadButton::Down, true));
+    hold(&mut g, 0.2);
+    let one = chosen(&g);
+    hold(&mut g, 1.0);
+    assert_ne!(chosen(&g), one, "held, it goes on");
+    // Letting go of the window lets go of the buttons.
+    g.release();
+    let now = chosen(&g);
+    hold(&mut g, 1.0);
+    assert_eq!(chosen(&g), now);
+}
+#[test]
+fn a_controller_paints_in_the_editor() {
+    let mut g = game();
+    press(&mut g, "menu:maps");
+    press(&mut g, "blank2");
+    let fields = |g: &Game| land(g).terrain.iter().filter(|t| **t == Terrain::Fertile).count();
+    pad(&mut g, PadButton::X);
+    assert!(g.choose("ground:Fertile"));
+    pad(&mut g, PadButton::A);
+    assert_eq!(chosen(&g), "");
+    pad(&mut g, PadButton::Lb);
+    assert_eq!(g.bench.as_ref().unwrap().width, 3);
+    g.input(Input::Pad(PadButton::A, true));
+    g.input(Input::Stick(Stick::Left, 1.0, 0.0));
+    hold(&mut g, 1.0);
+    g.input(Input::Stick(Stick::Left, 0.0, 0.0));
+    g.input(Input::Pad(PadButton::A, false));
+    assert!(fields(&g) > 30, "the land moves under the brush: {}", fields(&g));
+    pad(&mut g, PadButton::Y);
+    assert_eq!(fields(&g), 0, "and it was one stroke");
+}
+#[test]
+fn a_field_asks_for_the_keyboard_only_when_a_controller_opened_it() {
+    let mut g = game();
+    g.steam_keys = true;
+    press(&mut g, "menu:maps");
+    press(&mut g, "blank0");
+    press(&mut g, "bench:save");
+    assert!(g.typing.is_some() && g.wants_keyboard().is_none(), "a mouse opened it: there is a keyboard");
+    key(&mut g, "escape");
+    key(&mut g, "escape");
+    pad(&mut g, PadButton::Menu);
+    assert!(g.choose("pause:save"));
+    pad(&mut g, PadButton::A);
+    assert!(g.typing.is_none(), "it waits to be chosen");
+    assert!(g.choose("field"));
+    pad(&mut g, PadButton::A);
+    let r = g.wants_keyboard().unwrap();
+    assert!(r.w > 100 && r.y > 0);
+    // Steam's keyboard types like any other, and closes when the name is saved.
+    write(&mut g, "Deck");
+    key(&mut g, "enter");
+    assert!(g.wants_keyboard().is_none() && g.host.read("Deck.map").is_some());
+}
+#[test]
+fn without_steam_a_controller_writes_on_our_own_letters() {
+    let mut g = game();
+    press(&mut g, "menu:maps");
+    press(&mut g, "blank0");
+    pad(&mut g, PadButton::Menu);
+    g.choose("pause:save");
+    pad(&mut g, PadButton::A);
+    g.choose("field");
+    pad(&mut g, PadButton::A);
+    assert_eq!(chosen(&g), "letter:a");
+    assert!(g.wants_keyboard().is_none());
+    for k in ["t", "y", "r", "space", "ł", "a", "erase"] {
+        assert!(g.choose(&format!("letter:{k}")), "{k}");
+        pad(&mut g, PadButton::A);
+    }
+    assert_eq!(g.text, "Tyr Ł");
+    pad(&mut g, PadButton::B);
+    assert_eq!((g.typing, g.dialog), (None, Some(Dialog::KeepMap)));
+}
+#[test]
+fn the_buttons_on_the_back_and_the_sticks_are_shortcuts() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs.clone()));
+    g.deck = true;
+    pad(&mut g, PadButton::L3);
+    assert_eq!(g.speed, 0);
+    pad(&mut g, PadButton::L3);
+    assert_eq!(g.speed, 1);
+    let of = |s: &str| Some(Tool::Build(s.into()));
+    pad(&mut g, PadButton::L5);
+    assert_eq!(g.tool, Some(Tool::Road));
+    pad(&mut g, PadButton::R5);
+    assert_eq!(g.tool, of("house"));
+    pad(&mut g, PadButton::R4);
+    assert_eq!(g.tool, Some(Tool::Clear));
+    // The same as stands under the pointer, or the last tool where nothing does.
+    let w = g.world.as_ref().unwrap();
+    let at = |id: &str| w.buildings.iter().find(|(_, b)| g.defs.b(b.def).id == id).unwrap().1.at;
+    let (fountain, open) = (at("fountain"), pos(8, 30));
+    assert!(w.map.building_at(open).is_none());
+    point(&mut g, fountain);
+    pad(&mut g, PadButton::L4);
+    assert_eq!(g.tool, of("fountain"));
+    pad(&mut g, PadButton::L4);
+    assert_eq!(g.tool, of("fountain"), "again it stays in hand");
+    key(&mut g, "escape");
+    assert!(g.tool.is_none());
+    g.cam = scene::Camera::at(open, 1);
+    point(&mut g, open);
+    // As Steam sends it from the back of a Deck: a key, which leaves the controller in charge.
+    hold(&mut g, 9.0);
+    key(&mut g, "q");
+    assert_eq!(g.tool, of("fountain"));
+    assert!(g.pad.held);
+    g.deck = false;
+    hold(&mut g, 9.0);
+    key(&mut g, "q");
+    assert!(!g.pad.held, "elsewhere a key is a keyboard");
+}
+#[test]
+fn the_editor_takes_up_the_ground_under_the_pointer() {
+    let mut g = game();
+    press(&mut g, "menu:maps");
+    press(&mut g, "blank2");
+    press(&mut g, "ground:Clay");
+    drag(&mut g, pos(48, 48), pos(50, 48));
+    press(&mut g, "ground:Trees");
+    point(&mut g, pos(49, 48));
+    key(&mut g, "q");
+    assert_eq!(g.bench.as_ref().unwrap().ground, Ground::Clay);
+}

@@ -84,10 +84,17 @@ pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
         ]
         .map(|f| format!("crates/sim/src/{f}.rs")),
     );
-    files.extend(["crates/data/src/mapgen.rs".into(), "crates/scene/src/city.rs".into()]);
+    files.extend([
+        "crates/data/src/mapgen.rs".into(),
+        "crates/data/src/atelier.rs".into(),
+        "crates/scene/src/city.rs".into(),
+    ]);
     files.extend(
         [
             "campaign",
+            "atelier",
+            "pad",
+            "typing",
             "menus",
             "side",
             "frame",

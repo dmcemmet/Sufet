@@ -19,7 +19,7 @@ fn show(n: &Part, r: Rect, rolls: Rolls) -> (Audit, Vec<Hit<Deed>>, Rolls) {
     let mut list = DrawList::new(2000, 2000);
     let mut p = Painter::new(&mut list, &ART, 1);
     p.audit = Some(Audit::default());
-    let mut pen = Pen { p, hits: vec![], rolls, mouse: (-1, -1), down: false };
+    let mut pen = Pen::new(p, rolls, (-1, -1));
     n.put(&mut pen, r);
     (pen.p.audit.unwrap(), pen.hits, pen.rolls)
 }
@@ -137,7 +137,7 @@ fn a_sheet_grows_with_its_content_and_never_leaves_the_screen() {
         for n in [1, 5, 200] {
             let mut list = DrawList::new(w, h);
             let p = Painter::new(&mut list, &ART, 1);
-            let mut pen = Pen::<Deed> { p, hits: vec![], rolls: Rolls::default(), mouse: (0, 0), down: false };
+            let mut pen = Pen::<Deed>::new(p, Rolls::default(), (0, 0));
             let body = col((0..n).map(|_| say("One more line")).collect());
             let sheet = Sheet { title: "Harbour".into(), wide: 400, tall: 0, body, foot: vec![go("Back", 0)] };
             let r = sheet.put(&mut pen, rect(0, 0, w, h));
@@ -196,15 +196,25 @@ fn given_its_least_width_or_more_no_tree_cuts_overlaps_or_leaves_its_box() {
 /// Where the ink of a node lies: the top and bottom of every letter in it.
 fn ink(n: &Part, r: Rect, scale: i32) -> Vec<(i32, i32)> {
     let mut list = DrawList::new(2000, 2000);
-    let mut pen = Pen {
-        p: Painter::new(&mut list, &ART, scale),
-        hits: vec![],
-        rolls: Rolls::default(),
-        mouse: (-1, -1),
-        down: false,
-    };
+    let mut pen = Pen::new(Painter::new(&mut list, &ART, scale), Rolls::default(), (-1, -1));
     n.put(&mut pen, r);
     list.quads.iter().map(|q| (q.dst[1] as i32, (q.dst[1] + q.dst[3]) as i32)).collect()
+}
+#[test]
+fn a_sheet_on_a_low_screen_grows_wider_before_it_scrolls() {
+    let text = "Four ships of Sidon lie at the quay with timber and wait for wind. ".repeat(12);
+    let roll = |low: bool| {
+        let mut list = DrawList::new(2000, 2000);
+        let mut pen = Pen::<Deed>::new(Painter::new(&mut list, &ART, 1), Rolls::default(), (-1, -1));
+        pen.low = low;
+        let sheet =
+            Sheet { title: "News".into(), wide: 300, tall: 0, body: words(Style::Body, INK, &text), foot: vec![] };
+        let r = sheet.put(&mut pen, rect(0, 0, 900, 260));
+        (r.w, pen.rolls.seen.len())
+    };
+    assert_eq!(roll(false), (300, 1));
+    let (wide, rolls) = roll(true);
+    assert!(wide > 300 && wide <= 892 && rolls == 0, "{wide}, {rolls}");
 }
 #[test]
 fn letters_of_every_size_stand_level_in_the_middle_of_a_row() {

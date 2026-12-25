@@ -24,6 +24,8 @@ for id in tyre gadir; do
     printf '%s\n' '{"ui":"key","key":"1"}' "{\"shot\":\"out/shots/$id.png\",\"size\":[1920,1080],\"zoom\":0}" \
         | $bin run --load out/$id.world --script /dev/stdin &
 done
+# Played with a controller on a Steam Deck, and the map editor.
+$bin run --load out/town.world --script docs/screenshots/deck.jsonl &
 # From the other campaigns.
 for shot in "motya 8 0 41,44" "tyre_alexander 9 0 50,48" "lixus 14 0 56,58" "memphis 7 0 36,54" "delos 10 0 28,34"; do
     set -- $shot
