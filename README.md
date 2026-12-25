@@ -4,6 +4,11 @@ A city builder in the tradition of *Caesar III*, *Pharaoh* and *Zeus*, set in
 the Phoenician cities and their colonies. Written in Rust for Linux, macOS and
 Windows. The title is a working title.
 
+> **This game is vibe coded.** An AI, Claude by Anthropic, wrote the code, drew the
+> pictures, made the music and sounds, and wrote the texts and these documents. A
+> person had the idea, chose the direction, looked at the results and asked for
+> changes. Tests and a computer player check that it works, but expect rough edges.
+
 ![A town of five hundred people at Sarepta](docs/screenshots/city.jpg)
 
 **Status: playable prototype.** You can lay streets, house and feed settlers,
@@ -19,7 +24,7 @@ exactly what is done.
 
 ## Play
 
-**Ready-made downloads** for Windows, macOS and Linux are on the
+**Ready-made downloads** for Windows, macOS and Linux will be on the
 [releases page](https://github.com/dmcemmet/Sufet/releases). Each archive holds
 one program that needs nothing else, and a note on how to start it: the program
 is not signed, so Windows and macOS ask the first time.
