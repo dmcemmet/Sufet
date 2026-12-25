@@ -85,25 +85,28 @@ pub fn layout(time: usize) -> [Vec<(Grip, &'static str)>; 2] {
     }
 }
 
-/// The picture's size, and where on it a button lies. The same places are in
-/// `crates/art/src/gamepad.rs`.
-const PICTURE: (i32, i32) = (400, 200);
-fn spot(b: PadButton, deck: bool) -> Option<(i32, i32)> {
-    let (face, d) = if deck { ((359, 90), 18) } else { ((288, 84), 21) };
-    let side = |left: bool, y: i32| (if deck { [348, 52] } else { [288, 112] }[left as usize], y);
-    Some(match b {
-        A => (face.0, face.1 + d),
-        B => (face.0 + d, face.1),
-        X => (face.0 - d, face.1),
-        Y => (face.0, face.1 - d),
-        Lt | Rt => side(b == Lt, 12),
-        Lb | Rb => side(b == Lb, if deck { 33 } else { 37 }),
-        L3 => [(112, 84), (78, 88)][deck as usize],
-        R3 => [(244, 122), (314, 88)][deck as usize],
-        View => [(178, 84), (108, 62)][deck as usize],
-        Menu => [(222, 84), (292, 62)][deck as usize],
-        _ => return None,
-    })
+/// The picture's size, and where on it a button lies, with half its width and height.
+/// The same places are in `crates/art/src/gamepad.rs`.
+const PICTURE: (i32, i32) = (560, 264);
+fn spot(b: PadButton, deck: bool) -> Option<[i32; 4]> {
+    let left = |x: i32, yes: bool| if yes { x } else { PICTURE.0 - x };
+    let at = |(x, y): (i32, i32), w, h| Some([x, y, w, h]);
+    // The middle of the four, how far each lies from it, and how large it is.
+    let (mid, d, r) = if deck { ((517, 81), 16, 9) } else { ((363, 98), 21, 12) };
+    match b {
+        A => at((mid.0, mid.1 + d), r, r),
+        B => at((mid.0 + d, mid.1), r, r),
+        X => at((mid.0 - d, mid.1), r, r),
+        Y => at((mid.0, mid.1 - d), r, r),
+        Up | Down | Left | Right => at([(238, 150), (44, 80)][deck as usize], 24, 24),
+        Lt | Rt => at((left([213, 78][deck as usize], b == Lt), 11), 16, 10),
+        Lb | Rb => at((left([176, 38][deck as usize], b == Lb), 11), 16, 10),
+        L3 => at([(199, 97), (95, 89)][deck as usize], 21, 21),
+        R3 => at([(325, 146), (465, 89)][deck as usize], 21, 21),
+        View => at([(257, 97), (73, 59)][deck as usize], 10, 9),
+        Menu => at([(304, 97), (487, 59)][deck as usize], 10, 9),
+        _ => None,
+    }
 }
 
 /// The sign of a grip in the list, 22 high. Gives its width.
@@ -160,27 +163,63 @@ impl Game {
             ])
             .gap(6)
         };
-        let side = |v: Vec<_>| col(v.into_iter().map(one).collect()).gap(4).grow(1);
         let picture = paint(PICTURE.0, PICTURE.1, move |pen, r| {
             pen.p.image(if deck { "ornament/pad_deck" } else { "ornament/pad" }, r.x, r.y, [255; 4]);
             for b in PadButton::ALL {
-                let Some((x, y)) = spot(b, deck) else { continue };
-                let wide = if matches!(b, Lt | Rt | Lb | Rb) { 32 } else { 23 };
-                let (x, y) = (r.x + x - wide / 2, r.y + y - 11);
-                cap(pen, x, y, b, deck);
+                let Some([x, y, w, h]) = spot(b, deck) else { continue };
+                let (x, y) = (r.x + x, r.y + y);
+                let shoulder = matches!(b, Lt | Rt | Lb | Rb);
+                if shoulder {
+                    // A tag, and a pin down to the part it names.
+                    let foot = match b {
+                        Lt | Rt => 26,
+                        _ if deck => 47,
+                        _ => 52,
+                    };
+                    pen.p.fill(rect(x, y, 1, foot - 11), INK);
+                    pen.p.fill(rect(x - 1, y + foot - 13, 3, 3), GOLD);
+                    let wide = pen.p.width(Style::Bold, b.cap(deck)) + 12;
+                    cap(pen, x - wide / 2, y - 11, b, deck);
+                }
                 if self.pad.down.contains(&b) {
-                    for (d, c) in [(3, INK), (2, GOLD), (1, GOLD)] {
-                        pen.p.outline(rect(x - d, y - d, wide + 2 * d, 23 + 2 * d), c);
-                    }
+                    ring(pen, (x, y), (w + 3, h + 3), shoulder);
                 }
             }
         });
-        let middle = col(vec![picture, words(Style::Small, FADED, "Press a button to see where it is.").mid()]).gap(8);
-        let mut page = vec![row(tabs.collect()).gap(8), row(vec![side(left), middle, side(right)]).gap(14).top()];
-        if now != 1 {
-            let back = "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to X, L5 to R and R5 to H.";
-            page.push(words(Style::Small, FADED, back));
+        // The left hand's first, then the right's, in three columns of one height.
+        let mut all: Vec<_> = left.into_iter().chain(right).map(one).collect();
+        let tall = all.len().div_ceil(3);
+        let mut columns = vec![];
+        while !all.is_empty() {
+            let rest = all.split_off(tall.min(all.len()));
+            columns.push(col(std::mem::replace(&mut all, rest)).gap(4).grow(1));
         }
-        col(page).gap(12)
+        let back = "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to X, L5 to R and R5 to H.";
+        let note = |text| col(vec![words(Style::Small, FADED, text)]).grow(1);
+        let (press, back) = (note("Press a button to see where it is."), note(if now == 1 { "" } else { back }));
+        col(vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), row(columns).gap(14).top()])
+            .gap(10)
+    }
+}
+
+/// A golden ring about a pressed button.
+fn ring(pen: &mut Pen, at: (i32, i32), half: (i32, i32), square: bool) {
+    let (w, h) = half;
+    if square {
+        for (d, c) in [(2, INK), (1, GOLD), (0, GOLD)] {
+            pen.p.outline(rect(at.0 - w - d, at.1 - h - d, 2 * (w + d) + 1, 2 * (h + d) + 1), c);
+        }
+        return;
+    }
+    // Row by row, so that the edge is clean.
+    for (out, thick, c) in [(2, 4, INK), (1, 2, GOLD)] {
+        let far = |r: i32, dy: i32| ((r * r + r - dy * dy).max(0) as f32).sqrt() as i32;
+        let (r, small) = (w + out, w + out - thick);
+        for dy in -r..=r {
+            let outer = far(r, dy);
+            let inner = if dy.abs() <= small { far(small, dy) } else { -1 };
+            pen.p.fill(rect(at.0 - outer, at.1 + dy, outer - inner, 1), c);
+            pen.p.fill(rect(at.0 + inner + 1, at.1 + dy, outer - inner, 1), c);
+        }
     }
 }

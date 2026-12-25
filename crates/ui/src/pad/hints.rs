@@ -3,7 +3,7 @@ use super::*;
 
 impl PadButton {
     /// What is written on it, on an Xbox controller or on a Steam Deck.
-    fn cap(self, deck: bool) -> &'static str {
+    pub(super) fn cap(self, deck: bool) -> &'static str {
         match self {
             PadButton::A => "A",                          // words: skip
             PadButton::B => "B",                          // words: skip
