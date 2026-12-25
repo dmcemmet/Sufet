@@ -282,10 +282,10 @@ impl World {
     /// Tell the governor in time about what would otherwise be found out late.
     pub(crate) fn complain(&mut self) {
         let c = &self.city;
-        let (short, sour) = (c.workforce * 10 < c.jobs * 8, c.mood < 10 && c.people > 150);
+        let (short, sour) = (c.employed * 10 < c.jobs * 8, c.mood < 10 && c.people > 150);
         if short && self.tick >= self.fortunes.short_after {
             self.fortunes.short_after = self.tick + TICKS_PER_YEAR / 2;
-            let missing = c.jobs - c.workforce;
+            let missing = c.jobs - c.employed;
             self.event(None, EventKind::ShortOfHands { missing });
         }
         if sour && self.tick >= self.fortunes.sour_after {

@@ -60,3 +60,15 @@ fn a_careless_governor_gets_the_city_he_deserves() {
     }
     assert!(!all.events.contains_key("Won"));
 }
+
+/// The first missions forgive a player who is slow, builds in odd places and now
+/// and then tears down or shuts the wrong thing.
+#[test]
+fn a_clumsy_governor_can_win_the_first_missions() {
+    for name in ["byblos", "tyre", "arwad"] {
+        let mut s = Session::new(name, 7).unwrap();
+        let won =
+            Steward::with(&s, Manner::Clumsy).play(&mut s, 14).unwrap_or_else(|f| panic!("{name}: {}", f.message));
+        assert!(won, "{name}: {:?}", s.world.progress(&s.defs));
+    }
+}

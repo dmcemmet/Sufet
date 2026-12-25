@@ -25,7 +25,12 @@ fn sentences_are_put_together_by_the_rules_of_the_language() {
     let say = |n: i32| t!("Harvest: {units} {units|measure|measures} of {good:low}.", units = n, good);
     assert_eq!([say(1), say(200)], ["Harvest: 1 measure of tin.", "Harvest: 200 measures of tin."]);
     assert_eq!(number(-1234567), "-1,234,567");
+    let brief = [0, 999, 1000, 9493, 12_000, 999_960, 1_250_000, -9493].map(words::brief);
+    assert_eq!(brief, ["0", "999", "1k", "9.5k", "12k", "1M", "1.3M", "-9.5k"]);
+    let far = [(4990, 5000), (5000, 5000), (7, 5000), (9686, 5000)].map(|(a, b)| words::progress(a, b));
+    assert_eq!(far, ["4.9k/5k", "5k/5k", "7/5k", "9.7k/5k"]);
     speak(Lang::Polish);
+    assert_eq!(words::brief(9493), "9,5k");
     let ends = [(1, "miara"), (2, "miary"), (5, "miar"), (12, "miar"), (22, "miary"), (112, "miar"), (101, "miar")];
     for (n, word) in ends {
         assert_eq!(say(n), format!("Zbiory: cyna, {n} {word}."));

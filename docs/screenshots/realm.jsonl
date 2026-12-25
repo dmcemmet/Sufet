@@ -1,7 +1,7 @@
 {"shot":"out/shots/quarter.png","size":[1920,1080],"at":[40,76],"zoom":1,"bare":true}
 {"ui":"press","key":"routes"}
 {"ui":"press","key":"partner:greece"}
-{"ui":"press","key":"affair:war"}
+{"ui":"press","key":"affair:give"}
 {"shot":"out/shots/world.png","size":[1280,720]}
 {"ui":"press","key":"army"}
 {"shot":"out/shots/army.png"}
@@ -21,5 +21,5 @@
 {"ui":"key","key":"escape"}
 {"ui":"press","key":"routes"}
 {"ui":"press","key":"partner:egypt"}
-{"ui":"press","key":"affair:favours"}
+{"ui":"press","key":"affair:give"}
 {"shot":"out/shots/polish.png","size":[1280,720]}

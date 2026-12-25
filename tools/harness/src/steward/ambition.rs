@@ -428,13 +428,13 @@ impl Steward {
             let short = g.is_food() && s.world.stored(&s.defs, g) < stocks[g.i()].0;
             let closed = if have > high && !short {
                 true
-            } else if have < low || short || (hands && self.manner == Manner::Careful) {
+            } else if have < low || short || (hands && self.careful()) {
                 false
             } else {
                 continue;
             };
             // With hands to spare, a full store is no reason to send people home.
-            let idle = s.world.jobless_percent() > 6 && self.manner == Manner::Careful;
+            let idle = Self::idle(&s.world) > 6 && self.careful();
             if closed && idle {
                 continue;
             }
@@ -491,8 +491,8 @@ impl Steward {
             }
             let least = if g.is_food() { GIVES_FOOD } else { GIVES_GOODS };
             let has = |i: &usize| s.defs.partners[*i].sells.iter().any(|o| o.good == *g);
-            let willing =
-                (0..nations).find(|i| has(i) && s.world.knows(&s.defs, *i) && s.world.grants(*i, least).is_ok());
+            let willing = (0..nations)
+                .find(|i| has(i) && s.world.knows(&s.defs, *i) && s.world.grants(&s.defs, *i, least).is_ok());
             if let Some(i) = willing {
                 let nation = s.defs.partners[i].id.clone();
                 self.give(s, Command::Ask { nation, good: *g });
@@ -564,7 +564,7 @@ impl Steward {
         let own: Vec<Company> = s.world.city.companies.iter().filter(|c| c.guests.is_none()).cloned().collect();
         let least = if Self::arming(s) { 350 } else { 1500 };
         // Peace: men with nothing left to guard against cost more than they earn.
-        let quiet = self.manner == Manner::Careful
+        let quiet = self.careful()
             && !s.world.scenario.lively
             && s.world.city.threats.is_empty()
             && s.world.scenario.raids.iter().all(|r| r.year < s.world.date().year);
@@ -666,7 +666,7 @@ impl Steward {
         let raid = &s.world.scenario.raids[t.raid as usize];
         let (men, ransom) = (raid.men, raid.ransom);
         for i in 0..s.defs.partners.len() {
-            if s.world.knows(&s.defs, i) && s.world.grants(i, GIVES_AID).is_ok() {
+            if s.world.knows(&s.defs, i) && s.world.grants(&s.defs, i, GIVES_AID).is_ok() {
                 let nation = s.defs.partners[i].id.clone();
                 if self.give(s, Command::Aid { nation }) {
                     break;

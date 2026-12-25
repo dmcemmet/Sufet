@@ -6,6 +6,7 @@ use sim::*;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 mod ambition;
+mod blunders;
 mod dealings;
 mod legends;
 mod needs;
@@ -21,10 +22,15 @@ pub enum Manner {
     Thorough,
     /// Taxes hard and forgets the watch, the masons and the raiders.
     Careless,
+    /// Means well like the careful one, but is slow to notice, puts things in odd
+    /// places, and now and then does something silly.
+    Clumsy,
 }
 
 /// Tiles between parallel streets: two rows of houses fit between them.
 const BLOCK: i16 = 5;
+/// What it will owe to get a trade going.
+const CREDIT: i32 = 1800;
 const WIDE: i16 = 19;
 const ROWS: i16 = 4;
 /// Rows of blocks for a player who wants a great city.
@@ -32,7 +38,7 @@ const MANY_ROWS: i16 = 6;
 
 impl Manner {
     pub fn named(name: &str) -> Result<Manner, String> {
-        [Manner::Careful, Manner::Thorough, Manner::Careless]
+        [Manner::Careful, Manner::Thorough, Manner::Careless, Manner::Clumsy]
             .into_iter()
             .find(|m| format!("{m:?}").eq_ignore_ascii_case(name))
             .ok_or_else(|| format!("no manner '{name}'"))
@@ -53,6 +59,10 @@ pub struct Steward {
     /// The day each kind was last built.
     last: BTreeMap<String, u64>,
     pub manner: Manner,
+    /// For the clumsy.
+    dice: u64,
+    /// Shekels it is ready to owe at the moment.
+    credit: i32,
 }
 
 struct Look {
@@ -116,7 +126,17 @@ impl Steward {
             bare.is_some() && row(site.y + r * BLOCK).min(row(site.y + (r + 1) * BLOCK)) > WIDE as usize / 2
         };
         let rows = (0..most).filter(laid).collect();
-        Steward { site, streets, homes, rows, last: BTreeMap::new(), most, manner }
+        Steward {
+            site,
+            streets,
+            homes,
+            rows,
+            last: BTreeMap::new(),
+            most,
+            manner,
+            dice: s.world.tick ^ s.world.scenario.year as u64 | 1,
+            credit: 0,
+        }
     }
 
     fn middle(&self) -> Pos {
@@ -139,8 +159,12 @@ impl Steward {
 
     /// One day: a look at the city every eighth, and at its enemies always.
     pub fn day(&mut self, s: &mut Session) -> Result<(), Failure> {
-        if s.world.day().is_multiple_of(8) {
+        let clumsy = self.manner == Manner::Clumsy;
+        if s.world.day().is_multiple_of(if clumsy { 16 } else { 8 }) {
             self.think(s);
+            if clumsy {
+                self.blunder(s);
+            }
         }
         if self.manner == Manner::Thorough || Self::must_fight(s) {
             self.guard(s);
@@ -155,7 +179,9 @@ impl Steward {
     /// Whether the city needs soldiers: for that, or because some raiders take no
     /// silver, or more than a town can spare.
     fn must_fight(s: &Session) -> bool {
-        Self::for_glory(s) || s.world.scenario.raids.iter().any(|r| r.ransom == 0 || r.ransom >= 1500)
+        Self::steps(s).iter().any(|g| g.0 == "soldiers")
+            || Self::for_glory(s)
+            || s.world.scenario.raids.iter().any(|r| r.ransom == 0 || r.ransom >= 1500)
     }
     /// Whether an army is on its way that we could not face yet. Everything that
     /// can wait does then.
@@ -213,23 +239,32 @@ impl Steward {
         let look = self.look(s);
         if self.manner == Manner::Thorough {
             self.manage(s);
-        } else if self.manner == Manner::Careful {
+        } else if self.careful() {
             // Those whose catch or jars no store has room for are hands to spare.
             self.throttle(s);
         }
         // Keep something back for wages and mishaps.
         let purse = s.world.city.money;
         if purse < 150 {
+            // No silver: what brings some in is worth a debt, and nothing else is.
+            if purse > -CREDIT {
+                self.credit = CREDIT;
+                self.trade(s);
+                self.credit = 0;
+            }
             return;
         }
         if self.safety(s, &look) || self.water(s, &look) || self.food(s, &look) {
             return;
         }
-        let careful = self.manner == Manner::Careful;
+        let careful = self.careful();
         // An army first, if there are already hands enough to feed it.
         let earns = s.world.city.this_year.exports + s.world.city.last_year.exports > 1000;
         let arming = careful && Self::arming(s) && s.world.city.people > 350 && earns;
         if arming && purse > 400 && self.realm(s) {
+            return;
+        }
+        if purse > 400 && self.follow(s) {
             return;
         }
         let saving = careful && (Self::saving(s) || arming && purse < 2500);
@@ -252,7 +287,7 @@ impl Steward {
 
     fn look(&self, s: &Session) -> Look {
         let w = &s.world;
-        let mut l = Look { homes: 0, empty: 0, jobless: w.jobless_percent(), lacking: vec![] };
+        let mut l = Look { homes: 0, empty: 0, jobless: Self::idle(w), lacking: vec![] };
         for (_, b) in w.buildings.iter() {
             let Some(h) = &b.house else { continue };
             l.homes += 1;
@@ -365,6 +400,7 @@ impl Steward {
         if self.manner == Manner::Thorough && !self.hands(s, &d) {
             return false;
         }
+        let near = self.about(near);
         let (dist, back) = self.distances(s);
         let m = &s.world.map;
         // Small things that need no road may stand among the houses.
@@ -401,7 +437,7 @@ impl Steward {
                 (false, Some(p)) => dist[m.i(p)] as i32,
                 _ => continue,
             };
-            if s.world.city.money < d.cost + far * s.defs.rules.road_cost + 60 {
+            if s.world.city.money + self.credit < d.cost + far * s.defs.rules.road_cost + 60 {
                 continue;
             }
             let keep_off = (apart - dist_to_rect(at, pos(self.site.x, self.site.y), 1).min(at.dist(mid) - 10)).max(0);

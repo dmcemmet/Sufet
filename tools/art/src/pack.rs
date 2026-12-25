@@ -232,6 +232,9 @@ pub fn entries() -> Vec<Entry> {
             }
         }
     }
+    add("meter/base".into(), false, Box::new(crate::meters::base));
+    add("meter/drum".into(), false, Box::new(crate::meters::drum));
+    add("meter/capital".into(), false, Box::new(crate::meters::capital));
     for k in game::GAME {
         for d in 0..8 {
             for f in 0..4 {
@@ -297,6 +300,7 @@ pub fn entries() -> Vec<Entry> {
             if *icon {
                 let id = name.split('/').next().unwrap();
                 v.push((format!("icon/{id}"), [None, Some(uiart::icon(&p, 44)), Some(uiart::icon(&p, 88))]));
+                v.push((format!("small/{id}"), [None, Some(uiart::icon(&p, 28)), Some(uiart::icon(&p, 56))]));
             }
             v.push(world(format!("shadow/{name}"), sh));
             v.push(world(name.clone(), p));

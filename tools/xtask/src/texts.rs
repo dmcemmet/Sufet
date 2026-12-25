@@ -12,7 +12,7 @@ fn write(entry: &Entry) -> String {
 /// The files with texts for the player, and the texts, in order.
 pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
     let mut files: Vec<String> =
-        ["buildings", "campaigns", "codex", "heroes", "houses", "partners", "scenarios", "ventures", "voices"]
+        ["buildings", "campaigns", "codex", "heroes", "houses", "partners", "scenarios", "tales", "ventures", "voices"]
             .map(|f| format!("data/{f}.ron"))
             .into();
     files.extend(
@@ -186,10 +186,11 @@ mod tests {
     /// A new file with texts would else be forgotten without a word.
     #[test]
     fn every_file_is_read_for_texts_or_known_to_have_none() {
-        const WITHOUT: [&str; 20] = [
+        const WITHOUT: [&str; 21] = [
             "sim/src/army.rs",
             "sim/src/works.rs",
             "sim/src/voices.rs",
+            "sim/src/story.rs",
             "sim/src/markets.rs",
             "sim/src/trade.rs",
             "sim/src/lib.rs",

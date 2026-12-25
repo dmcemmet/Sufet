@@ -53,7 +53,7 @@ impl Overlay {
             Overlay::Fire => "Fire risk",
             Overlay::Damage => "Collapse risk",
             Overlay::Crime => "Crime",
-            Overlay::Health => "Fever",
+            Overlay::Health => "Health",
             Overlay::Faith => "Faith",
             Overlay::Mood => "Mood",
             Overlay::Tax => "Tax collection",
@@ -194,18 +194,29 @@ pub(crate) fn mixed(a: i32, b: i32, c: i32) -> u32 {
     h = (h ^ (h >> 15)).wrapping_mul(0x2C1B_3C6D);
     h ^ (h >> 13)
 }
-/// Green through yellow to red as risk rises from 0 to 100, or blue through a
-/// pale grey to orange. Those also differ in brightness.
+/// The colours of a column as risk rises from 0 to 100, after paints of the time:
+/// malachite, ochre and madder. Or blue through a pale grey to orange, which also
+/// differ in brightness.
 fn heat(v: i32, safe: bool) -> Rgba {
     let v = v.clamp(0, 100);
-    if safe {
-        let (a, b, t) =
-            if v < 50 { ([38, 96, 190], [226, 222, 206], v) } else { ([226, 222, 206], [226, 98, 12], v - 50) };
-        let mix = |i: usize| (a[i] + (b[i] - a[i]) * t / 50) as u8;
-        return [mix(0), mix(1), mix(2), 255];
-    }
-    if v < 50 { [(90 + v * 3) as u8, 180, 70, 255] } else { [235, (180 - (v - 50) * 3) as u8, 55, 255] }
+    let [low, middle, high]: [[i32; 3]; 3] = if safe {
+        [[38, 96, 190], [226, 222, 206], [226, 98, 12]]
+    } else {
+        [[104, 172, 130], [236, 186, 92], [204, 62, 46]]
+    };
+    let (a, b, t) = if v < 50 { (low, middle, v) } else { (middle, high, v - 50) };
+    let mix = |i: usize| (a[i] + (b[i] - a[i]) * t / 50) as u8;
+    [mix(0), mix(1), mix(2), 255]
 }
+
+/// How a building is drawn in a view: clearly and in the colour of its state, or
+/// as a shade of itself if the view has nothing to say about it.
+fn seen(state: Option<Rgba>) -> Rgba {
+    state.map_or([255, 255, 255, 51], |[r, g, b, _]| [r, g, b, 204])
+}
+
+/// The drums of a column that shows a hundred percent.
+const DRUMS: i32 = 8;
 
 /// Trees, lamps and small sphinxes take turns along an avenue.
 fn lining(p: Pos) -> String {
@@ -339,7 +350,7 @@ impl View<'_> {
                 // People walk on a square, so its floor lies under everything.
                 let (x, y) = eye.at(b.at);
                 if let Some(s) = a.sprite(z, "square/0") {
-                    list.sprite(s, x, y, WHITE);
+                    list.sprite(s, x, y, column.map_or(WHITE, |c| seen(c.1)));
                 }
                 things.push(((b.at.x + b.at.y + b.size - 1) as i32 * 16 + 1, id.idx, Thing::Altar(id)));
                 shadows.extend(a.shaded(z, "altar/0").and_then(|s| s.1).map(|s| (s, self.middle(id))));
@@ -348,13 +359,18 @@ impl View<'_> {
             // A wide building is cut into half-tile strips, each sorted by the
             // tile in front of it, so walkers pass behind and before correctly.
             let (bx, by) = (b.at.x as i32, b.at.y as i32);
-            if let Some((height, color)) = column {
+            if let Some((height @ 1.., Some(color))) = column {
+                // In front of the building, which lets it show through.
                 let depth = bx + by + 2 * n - 2;
-                things.push((depth * 16 + 1, id.idx, Thing::Column { id, height, color }));
-                continue;
+                things.push((depth * 16 + 2, id.idx, Thing::Column { id, height, color }));
             }
             let Some((sprite, _)) = picture else { continue };
-            let tint = if b.burning > 0 { [120, 92, 84, 255] } else { WHITE };
+            let tint = match column {
+                Some((_, state)) => seen(state),
+                None if b.burning > 0 => [120, 92, 84, 255],
+                None => WHITE,
+            };
+            let last = (id, column.is_none());
             for h in 0..2 * n {
                 let depth = if h < n { bx + h + by + n - 1 } else { bx + n - 1 + by + n - 1 - (h - n) };
                 let from = if h == 0 { -99 } else { h - n };
@@ -362,16 +378,16 @@ impl View<'_> {
                 things.push((
                     depth * 16 + 1,
                     id.idx,
-                    Thing::Strip { at: b.at, sprite, from, to, tint, last: (h == n).then_some(id) },
+                    Thing::Strip { at: b.at, sprite, from, to, tint, last: (h == n && last.1).then_some(last.0) },
                 ));
             }
-            if z > 0 {
+            if z > 0 && column.is_none() {
                 // On the floor of the building: in front of all of it.
                 let front = (bx + by + 2 * n - 2) * 16 + 2;
                 things.extend(self.show(b).into_iter().map(|e| (front, id.idx, Thing::Extra(e))));
             }
         }
-        for (id, w) in self.world.walkers.iter() {
+        for (id, w) in self.world.walkers.iter().filter(|w| self.follows(w.1)) {
             let (x, y, _) = self.position(w);
             if shown(pos(x as i16, y as i16), reach) {
                 things.push((((x + y) * 16.0) as i32 + 2, id.idx, Thing::Walker(id)));
@@ -381,7 +397,7 @@ impl View<'_> {
             }
         }
         for (i, (_, h)) in self.world.animals().enumerate() {
-            if shown(h.tile, reach) {
+            if shown(h.tile, reach) && matches!(self.overlay, Overlay::None | Overlay::Food) {
                 let (x, y, _) = self.stands(h);
                 things.push((((x + y) * 16.0) as i32 + 2, i as u32, Thing::Animal(i as u32)));
             }
@@ -459,35 +475,35 @@ impl View<'_> {
         format!("{}/{stage}", d.id)
     }
 
-    /// In an overlay, the height (0 to 100) and colour that replace a building.
-    /// `None` draws the building itself.
-    fn columns(&self, b: &Building) -> Option<(i32, Rgba)> {
+    /// In an overlay, the height (0 to 100) of the column on a building, and the
+    /// colour of both, if the view is about it at all. `None` draws it as it is.
+    fn columns(&self, b: &Building) -> Option<(i32, Option<Rgba>)> {
         let d = self.defs.b(b.def);
         let h = b.house.as_ref().filter(|h| h.people > 0);
         let heat = |v: i32| heat(v, self.safe);
         let good = |v: i32| heat(100 - v);
-        let risk = |v: i32| Some((v * 100 / RISK_FULL, heat(v * 100 / RISK_FULL)));
+        let risk = |v: i32| Some((v * 100 / RISK_FULL, Some(heat(v * 100 / RISK_FULL))));
         let service = |s: Service| h.map(|h| h.services[s.i()] as i32 * 100 / self.defs.rules.service_days as i32);
-        let flat = Some((0, [200, 188, 160, 255]));
+        let flat = Some((0, None));
         let keep = |yes: bool| if yes { None } else { flat };
         match self.overlay {
             Overlay::None => None,
             Overlay::Water => match service(Service::Sweet) {
-                Some(v) => Some((v, [80, 170, 230, 255])),
+                Some(v) => Some((v, Some([92, 158, 214, 255]))),
                 None => keep(d.category == Category::Water),
             },
             Overlay::Food => match h {
                 Some(h) => {
                     let have: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| h.stock[g.i()]).sum();
                     let v = (have * 100 / h.people.max(1)).min(100);
-                    Some(if h.hungry { (20, heat(100)) } else { (v, good(v)) })
+                    Some(if h.hungry { (20, Some(heat(100))) } else { (v, Some(good(v))) })
                 }
                 None => keep(d.category == Category::Food || d.id == "granary" || d.id == "bazaar"),
             },
             Overlay::Beauty => keep(d.category == Category::Beauty || d.category == Category::Faith),
             Overlay::Stench => keep(d.stench > 0),
             Overlay::Culture => match h {
-                Some(h) => Some((h.culture() as i32 * 25, [190, 120, 70, 255])),
+                Some(h) => Some((h.culture() as i32 * 25, Some([206, 132, 88, 255]))),
                 None => keep(d.category == Category::Culture),
             },
             Overlay::Fire => {
@@ -513,15 +529,15 @@ impl View<'_> {
                 None => keep(d.id == "healer"),
             },
             Overlay::Faith => match service(Service::Faith) {
-                Some(v) => Some((v, [200, 150, 225, 255])),
+                Some(v) => Some((v, Some([176, 116, 186, 255]))),
                 None => keep(d.category == Category::Faith),
             },
             Overlay::Mood => match h {
-                Some(h) => Some(((h.mood + 100) / 2, good((h.mood + 50).clamp(0, 100)))),
+                Some(h) => Some(((h.mood + 100) / 2, Some(good((h.mood + 50).clamp(0, 100))))),
                 None => flat,
             },
             Overlay::Tax => match h {
-                Some(h) => Some(((h.tax_due / 20).min(100), [240, 200, 80, 255])),
+                Some(h) => Some(((h.tax_due / 20).min(100), Some([240, 200, 80, 255]))),
                 None => keep(matches!(d.kind, Kind::Tax { .. })),
             },
             Overlay::Workers => {
@@ -529,7 +545,7 @@ impl View<'_> {
                     return flat;
                 }
                 let v = b.workers * 100 / d.workers;
-                Some((v, good(v)))
+                Some((v, Some(good(v))))
             }
             Overlay::Problems => {
                 let id = self.world.map.building_at(b.at)?;
@@ -592,31 +608,26 @@ impl View<'_> {
         }
     }
 
+    /// A column that stands in the middle of a building.
     fn column(&self, list: &mut DrawList, a: &Assets, b: &Building, height: i32, c: Rgba) {
-        let blank = a.tiles[self.cam.zoom].blank;
-        for p in footprint(b.at, b.size) {
-            let (x, y) = self.cam.project(list.size, p.x as f32, p.y as f32);
-            list.sprite(blank, x, y, [c[0] / 2 + 60, c[1] / 2 + 60, c[2] / 2 + 50, 255]);
-        }
-        if height <= 0 {
-            return;
-        }
-        let k = self.cam.tile_width();
+        let z = self.cam.zoom;
         let m = b.size as f32 / 2.0;
         let (x, y) = self.cam.project(list.size, b.at.x as f32 + m, b.at.y as f32 + m);
-        let (w, h) = (k / 5, height * k * 9 / 1000 + k / 16);
-        // Two faces, lit as the buildings are, and a cap.
-        let dark = [c[0] / 5 * 3, c[1] / 5 * 3, c[2] / 5 * 3, 255];
-        for i in 0..w {
-            let foot = y + k / 8 - (i - w).abs().min(w) / 2;
-            list.fill(rect(x - w + i, foot - h, 1, h), c);
-            let foot = y + k / 8 - i / 2;
-            list.fill(rect(x + i, foot - h, 1, h), dark);
-            let light = [c[0].saturating_add(30), c[1].saturating_add(30), c[2].saturating_add(30), 255];
-            let top = y + k / 8 - h;
-            list.fill(rect(x - w + i, top - (w - i) / 2 - i / 2, 1, i / 2 * 2 + 1 - i / 2), light);
-            list.fill(rect(x + i, top - w / 2, 1, (w - i) / 2 + 1), light);
+        // As the sprites are drawn: see `meters.rs` of the art tool.
+        let (base, drum) = (8 >> (2 - z), 12 >> (2 - z));
+        let drums = (height.min(100) * DRUMS + 99) / 100;
+        let mut put = |name: &str, up: i32, tint: Rgba| {
+            let Some((s, shadow)) = a.shaded(z, name) else { return };
+            if let Some(shadow) = shadow.filter(|_| up == 0) {
+                list.sprite(shadow, x, y, WHITE);
+            }
+            list.sprite(s, x, y - up, tint);
+        };
+        put("meter/base", 0, WHITE);
+        for i in 0..drums {
+            put("meter/drum", base + i * drum, c);
         }
+        put("meter/capital", base + drums * drum, WHITE);
     }
 
     /// Fire, smoke and warning signs.
@@ -697,7 +708,7 @@ impl View<'_> {
             let at = self.cam.project(list.size, b.at.x as f32 + m, b.at.y as f32 + m);
             self.pointer(list, at, k * b.size as i32 / 3 + k / 4);
         }
-        if let Some(w) = self.marks.walker.and_then(|id| self.world.walkers.get(id)) {
+        if let Some(w) = self.marks.walker.and_then(|id| self.world.walkers.get(id)).filter(|w| self.follows(w)) {
             let (x, y, _) = self.position(w);
             self.pointer(list, self.cam.project(list.size, x, y), k / 2);
         }

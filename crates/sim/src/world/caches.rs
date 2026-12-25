@@ -60,6 +60,7 @@ impl World {
             b.door = door;
             b.linked = linked;
         }
+        self.net = net;
         // Desirability, wells and shrines.
         self.desire = vec![0; n];
         self.stench = vec![0; n];

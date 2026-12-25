@@ -306,6 +306,7 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 press(&mut g, &format!("shelf:{k}"));
                 look(&mut g, &format!("{id} shelf {k}"));
             }
+            g.shelf = None;
             press(&mut g, "shelf:beauty");
             press(&mut g, "tool:avenue");
             look(&mut g, "avenue");
@@ -348,7 +349,7 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 let k = format!("partner:{}", g.defs.partners[i].id);
                 press(&mut g, &k);
                 let peace = world(&g).fortunes.peace;
-                for a in ["affair:war", "affair:favours", "affair:trade"].into_iter().skip(peace as usize) {
+                for a in ["affair:war", "affair:give", "affair:ask", "affair:trade"].into_iter().skip(peace as usize) {
                     press(&mut g, a);
                     look(&mut g, &format!("{id} {k} {a}"));
                 }
@@ -394,6 +395,33 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             look(&mut g, &format!("{id} messages"));
             key(&mut g, "escape");
         }
+        // Every part of every mission: the window, the card, the overview; and a loan.
+        for site in all.iter().flat_map(|c| &c.sites) {
+            g.enter(data::start(&site.id, 1).unwrap());
+            for at in 0..world(&g).story.stages.len() {
+                g.world.as_mut().unwrap().story.at = at as u8;
+                let name = format!("{} part {}", site.id, at + 1);
+                g.dialog = None;
+                look(&mut g, &name);
+                g.dialog = Some(Dialog::Stage);
+                look(&mut g, &format!("{name}, story"));
+                g.dialog = None;
+                press(&mut g, "overview");
+                look(&mut g, &format!("{name}, overview"));
+                key(&mut g, "escape");
+            }
+            g.world.as_mut().unwrap().loan.offer = 6000;
+            for owed in [0, 6600] {
+                g.dialog = Some(Dialog::Loan);
+                look(&mut g, &format!("{} loan", site.id));
+                g.dialog = None;
+                press(&mut g, "treasury");
+                look(&mut g, &format!("{} treasury with a loan of {owed}", site.id));
+                key(&mut g, "escape");
+                let l = &mut g.world.as_mut().unwrap().loan;
+                (l.offer, l.owed, l.part) = (0, 6600, 1320);
+            }
+        }
         // Word from the markets, two at a time, with every route open.
         for id in ["shiqmona", "kommos", "myriandos", "memphis", "delos"] {
             let mut w = data::start(id, 1).unwrap();
@@ -425,9 +453,28 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             words::Lang::ALL.iter().any(|l| l.name() == m)
                 || keys::KEYS.iter().any(|k| keys::cap(k.key) == *m)
                 || m.chars().count() <= 2
+                // 9.5k/12k is the same everywhere.
+                || m.chars().all(|c| c.is_ascii_digit() || "-,./kM".contains(c))
                 || ["crash.txt", "/sufet/", "Ważna mapa"].iter().any(|f| m.contains(f))
         };
         bad.extend(missing.into_iter().filter(|m| !own(m)).map(|m| format!("{} lacks '{m}'", lang.name())));
     }
     bad
+}
+/// The brushes of the map editor stand in even rows: a name on two lines would
+/// push its picture out of the frame.
+#[test]
+fn brushes_stand_in_even_rows() {
+    for lang in words::Lang::ALL {
+        words::speak(lang);
+        let mut g = game();
+        g.input(Input::Resize(1366, 768));
+        for key in ["menu:maps", "blank0"] {
+            g.draw();
+            press(&mut g, key);
+        }
+        g.draw();
+        let tall: Vec<_> = g.hits.iter().filter(|h| h.key.starts_with("ground:")).map(|h| h.r.h).collect();
+        assert!(tall.len() > 4 && tall.iter().all(|h| *h == tall[0]), "{}: {tall:?}", lang.name());
+    }
 }

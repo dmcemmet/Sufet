@@ -32,6 +32,10 @@ pub const KINDS: &[&str] = &[
     "coins",
     "stores",
     "trade",
+    "give",
+    "ask",
+    "demand",
+    "war",
     "routes",
     "messages",
     "favour",
@@ -170,6 +174,10 @@ fn layers(name: &str, p: P) -> Vec<(f32, V)> {
         "coins" => coins(p),
         "stores" => stores(p),
         "trade" => trade(p),
+        "give" => give(p),
+        "ask" => ask(p),
+        "demand" => demand(p),
+        "war" => war(p),
         "routes" => routes(p),
         "messages" => messages(p),
         "city" => city(p),
@@ -508,6 +516,56 @@ fn trade(p: P) -> Vec<(f32, V)> {
         (disc(p, [0.6, 0.16], 0.15), hex(0x8E3A80)),
         (pan(-0.6, 0.06).min(pan(0.6, 0.24)), hex(0xE0A636)),
     ]
+}
+
+/// A jar held out on an open hand.
+fn give(p: P) -> Vec<(f32, V)> {
+    let palm = seg(p, [-0.34, 0.6], [0.44, 0.56], 0.13).min(seg(p, [0.44, 0.56], [0.78, 0.36], 0.08));
+    let thumb = seg(p, [-0.3, 0.56], [-0.02, 0.36], 0.09);
+    let cuff = poly(turn(p, [-0.62, 0.66], -0.12), &[[-0.3, -0.2], [0.24, -0.17], [0.24, 0.19], [-0.3, 0.24]]);
+    let ray = |a: f32| seg(turn(p, [0.2, -0.24], a), [0.0, -0.66], [0.0, -0.84], 0.05);
+    vec![
+        (union([ray(-1.35), ray(-0.8), ray(0.8), ray(1.35)]), hex(0xF2C64A)),
+        amphora(p, [0.2, -0.2], 0.78),
+        (palm.min(thumb), hex(0xD99B6C)),
+        (cuff, pick(p[0] > -0.5, 0xF2C64A, 0x7A2A6B)),
+    ]
+}
+
+/// An envoy who speaks of silver.
+fn ask(p: P) -> Vec<(f32, V)> {
+    let words = oval(p, [0.36, -0.42], [0.54, 0.44]).min(poly(p, &[[0.0, -0.2], [0.32, -0.08], [-0.08, 0.2]]));
+    let coin = disc(p, [0.36, -0.42], 0.0);
+    let mut out = bust(p, [-0.38, 0.22], 0.98, 0x2E5E86).to_vec();
+    out.push((words, hex(0xFFF6DC)));
+    out.push((coin - 0.24, pick(coin > 0.15, 0x9AA6B2, 0xE3EAEF)));
+    out
+}
+
+/// A soldier who names a sum.
+fn demand(p: P) -> Vec<(f32, V)> {
+    let mut out = ask(p);
+    let q = [p[0] + 0.38, p[1] - 0.02];
+    out[0].1 = hex(0xB23424);
+    out[2] = (disc(q, [0.0, 0.0], 0.36).max(q[1] + 0.02), hex(0xE0A636));
+    out[3].1 = hex(0xF0B49C);
+    let crest = disc(q, [0.0, 0.0], 0.46).abs().max(q[1] + 0.12) - 0.07;
+    out.insert(3, (crest, hex(0xB23424)));
+    out
+}
+
+/// Two bronze swords, crossed.
+fn war(p: P) -> Vec<(f32, V)> {
+    let mut out = vec![];
+    for s in [-1.0f32, 1.0] {
+        let q = turn(p, [0.0, 0.0], s * 0.78);
+        let edge = if q[0] > 0.0 { 0xF3DDA0 } else { 0xCF8F3C };
+        out.push((poly(q, &[[0.0, -1.1], [0.17, -0.8], [0.12, 0.46], [-0.12, 0.46], [-0.17, -0.8]]), hex(edge)));
+        out.push((block(q, [0.0, 0.5], [0.32, 0.07]), hex(0xB23424)));
+        out.push((block(q, [0.0, 0.72], [0.07, 0.18]), hex(0x5A3420)));
+        out.push((disc(q, [0.0, 0.94], 0.12), hex(0xF2C64A)));
+    }
+    out
 }
 
 fn routes(p: P) -> Vec<(f32, V)> {

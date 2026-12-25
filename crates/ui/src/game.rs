@@ -47,7 +47,8 @@ pub enum Page {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Affair {
     Trade,
-    Favours,
+    Give,
+    Ask,
     War,
 }
 /// Windows that stop the clock.
@@ -66,6 +67,10 @@ pub enum Dialog {
     /// The game broke the last time it ran.
     Crashed,
     Credits,
+    /// A new stage of the mission, and what it is about.
+    Stage,
+    /// The king offers to lend silver.
+    Loan,
     Won,
     Lost,
 }
@@ -90,6 +95,8 @@ pub enum Act {
     Go(Screen),
     /// To the chart of a campaign, by its id.
     Voyage(String),
+    /// Take the loan on offer, or turn it down.
+    Loan(bool),
     Open(Page),
     Dialog(Dialog),
     Back,
@@ -249,6 +256,8 @@ pub struct Game {
     pub page: Option<Page>,
     pub dialog: Option<Dialog>,
     pub shelf: Option<Category>,
+    /// Windows to open as soon as none is.
+    pub(crate) waiting: Vec<Dialog>,
     /// The partner shown on the page of routes.
     pub partner: usize,
     /// The half of the help now open.
@@ -370,6 +379,7 @@ impl Game {
             page: None,
             dialog: None,
             shelf: None,
+            waiting: vec![],
             partner: 0,
             leaf: 0,
             #[cfg(feature = "proof")]
@@ -530,6 +540,9 @@ impl Game {
 
     /// Turn what happened in the city into messages, sounds and endings.
     pub fn hear(&mut self) {
+        if self.dialog.is_none() && !self.waiting.is_empty() {
+            self.dialog = Some(self.waiting.remove(0));
+        }
         let Some(w) = &mut self.world else { return };
         let events = std::mem::take(&mut w.events);
         for e in events {
@@ -548,6 +561,11 @@ impl Game {
                     self.bare = false;
                     return;
                 }
+                EventKind::NewStage { .. } => {
+                    self.waiting.push(Dialog::Stage);
+                    self.cues.push(Cue::Bell);
+                }
+                EventKind::LoanOffered { .. } => self.waiting.push(Dialog::Loan),
                 EventKind::NewYear if self.profile.settings.autosave => {
                     let bytes = pack(&self.defs, w, self.voyage, self.places, &self.messages);
                     let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
@@ -646,6 +664,7 @@ impl Game {
         self.clear_table();
         self.speed = 1;
         self.messages.clear();
+        self.waiting.clear();
         self.bare = false;
         self.places = [None; 3];
     }

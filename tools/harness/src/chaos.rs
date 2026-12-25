@@ -11,7 +11,7 @@ pub fn order(d: &Defs, w: &World, g: &mut Rng) -> Command {
     let kind = d.buildings[g.below(d.buildings.len() as u32) as usize].id.clone();
     let good = Good::ALL[g.below(Good::N as u32) as usize];
     let n = g.below(700) as i32 - 50;
-    match g.below(34) {
+    match g.below(38) {
         0..3 => Command::Road { from: a, to: b },
         3..8 => Command::Build { kind, at: a },
         8 => Command::Fill { kind: "house".into(), from: a, to: near },
@@ -63,6 +63,10 @@ pub fn order(d: &Defs, w: &World, g: &mut Rng) -> Command {
         30 => Command::Level { level: Level::ALL[g.below(Level::ALL.len() as u32) as usize] },
         31 => Command::Homage,
         32 => Command::Toll,
+        33 => Command::Borrow { take: n % 2 == 0 },
+        34 => Command::Repay,
+        35 => Command::Present { nation: d.partners[g.below(16) as usize].id.clone(), good },
+        36 => Command::AskSilver { nation: d.partners[g.below(16) as usize].id.clone() },
         _ => Command::Undo,
     }
 }

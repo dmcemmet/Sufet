@@ -44,6 +44,7 @@ So that it does not happen again:
 |---|---|
 | `brush.rs` | Brush and ink lines for the maps |
 | `ornament.rs` | Phoenician borders, palmettes and winged discs |
+| `gods.rs` | Melqart, Astarte, Eshmun and Baal Shamem on steles, after what their worshippers carved: the lion of Amrit, the sphinx throne of Sidon, the snake staff of the temple of Eshmun, the stele of Baal from Ugarit |
 | `trace.rs` | The ray tracer: shapes, materials, sun and sky light, shadows |
 | `models.rs` | The shared palette, and parts such as walls, doors and jars. In `models/`: `homes`, `land` (water, farms, clay), `crops` (fields, gardens, orchards, the hunters' lodge), `street` (workshops, stores, services), `nature` (trees and rocks) |
 | `realm.rs` | More parts. In `realm/`: `crafts`, `culture` (temples and venues), `grounds` (beauty), `guard` (army and boats), `mansions`, `monuments` |

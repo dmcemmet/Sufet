@@ -104,8 +104,23 @@ pub enum Command {
     },
     /// Send silver to the king of this mission.
     Homage,
+    /// Take the loan on offer, or turn it down.
+    Borrow {
+        take: bool,
+    },
+    /// Pay back all that is owed.
+    Repay,
     /// Send silver to a nation.
     Gift {
+        nation: String,
+    },
+    /// Send goods to a nation: as many loads as make a decent gift.
+    Present {
+        nation: String,
+        good: Good,
+    },
+    /// Ask a nation for silver.
+    AskSilver {
         nation: String,
     },
     /// Ask a nation for goods, or for soldiers.
@@ -208,6 +223,7 @@ pub enum Rejected {
     NoHall,
     HeroAsksMore,
     HeroNotHere,
+    Unafraid,
 }
 impl Rejected {
     pub fn label(&self) -> &'static str {
@@ -253,6 +269,7 @@ impl Rejected {
             Broken => "They are beaten men. Give them time",
             UnderAttack => "Not with raiders so near",
             EnoughGifts => "More gifts this year would only make them wonder",
+            Unafraid => "They have no reason to fear our soldiers",
             LowRegard => "They do not think well enough of us",
             AskedLately => "We asked them for something less than a year ago",
             NoRoom => "The stores have no room for it",
@@ -572,7 +589,11 @@ impl World {
             Command::Disband { company } => self.disband(defs, *company),
             Command::Muster { company, at } => self.muster(defs, *company, *at),
             Command::Homage => self.homage(),
+            Command::Borrow { take } => self.answer_loan(*take),
+            Command::Repay => self.repay(),
             Command::Gift { nation } => self.gift(defs, nation),
+            Command::Present { nation, good } => self.give_goods(defs, nation, *good),
+            Command::AskSilver { nation } => self.ask_silver(defs, nation),
             Command::Ask { nation, good } => self.ask(defs, nation, *good),
             Command::Aid { nation } => self.ask_aid(defs, nation),
             Command::Tribute { nation } => self.pay_tribute(defs, nation),
@@ -761,9 +782,13 @@ impl World {
             self.demolish(defs, id, false);
         }
         let i = self.map.i(p);
+        // A gatepost goes first, and leaves the road it stood on.
+        if self.map.gate[i] {
+            self.map.gate[i] = false;
+            return;
+        }
         self.map.road[i] = false;
         self.map.avenue[i] = false;
-        self.map.gate[i] = false;
         self.map.tree[i] = false;
         self.map.rubble[i] = false;
     }

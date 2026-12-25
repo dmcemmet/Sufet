@@ -33,6 +33,52 @@ const CHAINS: &[Chain] = &[
 ];
 
 impl Steward {
+    /// What this part of the mission still asks for.
+    pub(super) fn steps(s: &Session) -> Vec<(String, i64)> {
+        let have = |m: &str| s.world.metric(&s.defs, m, None).unwrap_or(0);
+        let all = s.world.stage().map_or(&[][..], |x| &x.1.steps);
+        all.iter().filter(|g| have(&g.metric) < g.want).map(|g| (g.metric.clone(), g.want)).collect()
+    }
+    /// The most that a goal of the mission or a step of this part asks for.
+    pub(super) fn asked(s: &Session, metric: &str) -> i64 {
+        let goals = s.world.scenario.goals.iter().filter(|g| g.metric == metric).map(|g| g.want);
+        goals.chain(Self::steps(s).into_iter().filter(|g| g.0 == metric).map(|g| g.1)).max().unwrap_or(0)
+    }
+    /// What this part of the mission asks for comes before all that can wait.
+    pub(super) fn follow(&mut self, s: &mut Session) -> bool {
+        for (metric, want) in Self::steps(s) {
+            let done = match metric.split_once('.') {
+                Some(("count", kind)) => self.add(s, kind, want as i32, 0),
+                Some(("exported" | "stored", good)) => {
+                    let Some(good) = Good::ALL.iter().copied().find(|g| format!("{g:?}").to_lowercase() == good) else {
+                        continue;
+                    };
+                    let abroad = metric.starts_with("exported");
+                    if abroad {
+                        self.market_for(s, good);
+                        self.deal(s, good, Trade::Export, 0);
+                    } else {
+                        self.deal(s, good, Trade::Export, want as i32 + LOAD);
+                    }
+                    let makes = |d: &&BuildingDef| matches!(d.kind, Kind::Producer { output, .. } if output.0 == good);
+                    let maker = s.defs.buildings.iter().find(makes).map(|d| d.id.clone());
+                    maker.is_some_and(|m| self.add(s, &m, 2, 6))
+                }
+                _ => match metric.as_str() {
+                    "ships" => self.fit_out(s),
+                    "minted" => {
+                        self.obtain(s, Good::SilverOre, 800);
+                        false
+                    }
+                    _ => false,
+                },
+            };
+            if done {
+                return true;
+            }
+        }
+        false
+    }
     /// The next step towards a goal that calls for more than a good town.
     pub(super) fn pursue(&mut self, s: &mut Session) -> bool {
         let people = s.world.city.people;
@@ -110,7 +156,7 @@ impl Steward {
     }
     /// The next workplace of a chain.
     fn make(&mut self, s: &mut Session, makers: &[(&str, i32)], food: bool) -> bool {
-        if s.world.jobless_percent() <= 3 && !Self::rich(s) {
+        if Self::idle(&s.world) <= 3 && !Self::rich(s) {
             return false;
         }
         // What the ground does not offer has to be bought: go on to the next.

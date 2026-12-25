@@ -231,6 +231,31 @@ pub enum EventKind {
         text: String,
     },
     Won,
+    /// A new part of the mission begins.
+    NewStage {
+        stage: u8,
+    },
+    LoanOffered {
+        from: String,
+        money: i32,
+    },
+    LoanPart {
+        from: String,
+        money: i32,
+    },
+    LoanMissed {
+        from: String,
+        money: i32,
+    },
+    LoanRepaid {
+        from: String,
+    },
+    /// A friendly nation sent something unasked.
+    PresentCame {
+        nation: String,
+        good: Good,
+        loads: i32,
+    },
     Lost,
 }
 

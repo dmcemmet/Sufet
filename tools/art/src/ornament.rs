@@ -59,6 +59,7 @@ pub fn all() -> Vec<(&'static str, Picture)> {
         out.push((name, city(wall)));
     }
     out.extend(nations());
+    out.extend(crate::gods::all());
     out.extend(crate::gamepad::all());
     out
 }

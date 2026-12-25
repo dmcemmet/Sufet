@@ -16,10 +16,13 @@ give them water, safety, faith and music, run workshops, store goods and sell
 them by sea. You can mine and smelt copper, iron and silver, dye cloth purple,
 raise temples, great monuments and royal tombs, hold festivals, build your own
 ships, found colonies, sail for Ophir or around Africa, and befriend, serve or
-fight twenty-five nations. You can call heroes, send them on quests and have them fight
-the beasts of legend. There are eight campaigns with forty missions, free play on
-generated maps, saving and loading, music and sound, in **English and Polish**.
-No person has tested the balance yet. The [roadmap](docs/ROADMAP.md) says
+fight twenty-five nations, each with its own wares, wants and opinion of you.
+You can call heroes, send them on quests and have them fight the beasts of legend. There are eight
+campaigns with forty missions, told in parts that open new buildings as they go, free
+play on generated maps, a map editor, saving and loading, music and sound, in
+**English and Polish**. It plays with mouse and keyboard, a controller or a Steam
+Deck. A computer player has tried every mission; few people have, so tell us where the
+balance is off. The [roadmap](docs/ROADMAP.md) says
 exactly what is done.
 
 ## Play
@@ -63,8 +66,8 @@ Without a usable graphics card, add `-- --software`.
 | ![Main menu](docs/screenshots/menu.jpg) Main menu | ![Campaigns](docs/screenshots/campaigns.jpg) Campaigns |
 | ![A street close by](docs/screenshots/street.jpg) A street, at the closest zoom | ![Asking a house what it wants](docs/screenshots/house.jpg) Any house tells you what it wants |
 | ![Trade](docs/screenshots/trade.jpg) The trade advisor | ![People and mood](docs/screenshots/people.jpg) Who lives here, and what moves their mood |
-| ![Water overlay](docs/screenshots/water.jpg) Where the water reaches | ![Desirability overlay](docs/screenshots/appeal.jpg) Where people like to live |
-| ![The known world](docs/screenshots/world.jpg) The world: trade, favours and war | ![The gods](docs/screenshots/gods.jpg) The gods and their blessings |
+| ![Water overlay](docs/screenshots/water.jpg) Where the water reaches: columns show how well each house is served | ![Desirability overlay](docs/screenshots/appeal.jpg) Where people like to live |
+| ![The known world](docs/screenshots/world.jpg) The world: trade, gifts, requests and war | ![The gods](docs/screenshots/gods.jpg) The gods, after Phoenician reliefs, and their blessings |
 | ![An Egyptian fleet lands](docs/screenshots/landing.jpg) An Egyptian fleet lands by the ship sheds * | ![The army](docs/screenshots/army.jpg) The army |
 | ![A quarter with every kind of building](docs/screenshots/quarter.jpg) Every kind of building in one quarter * | ![Polish](docs/screenshots/polish.jpg) The same game in Polish |
 | ![A grand festival](docs/screenshots/festival.jpg) A grand festival, and a street of the arts * | ![A ferry](docs/screenshots/ferry.jpg) A ferry between two shores * |

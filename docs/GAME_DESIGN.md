@@ -321,8 +321,8 @@ announced by an omen in autumn.
 
 ### Labour
 
-One city-wide labour pool. A building can hire if a road of at most 40 tiles
-links it to an inhabited house. The player ranks sectors by priority. Output
+Each network of roads and ferries has a labour pool of its own: the people whose
+doors stand on it. A building hires from the pool of the road at its door. The player ranks sectors by priority. Output
 scales with staffing; below 25% the building stops. A workplace can be closed by
 order: its people take other posts and its wages stop.
 

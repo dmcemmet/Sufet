@@ -48,6 +48,11 @@ fn workers_come_only_by_road_and_by_priority() {
     days(&d, &mut w, 60);
     assert_eq!(w.buildings.get(near).unwrap().workers, 6);
     assert_eq!(w.buildings.get(apart).unwrap().workers, 0);
+    // The far one has a road of its own, and then people who live beside it.
+    road(&d, &mut w, (36, 31), (44, 31));
+    days(&d, &mut w, 2);
+    assert_eq!(w.buildings.get(apart).unwrap().workers, 0);
+    assert_eq!(w.explain(&d, apart), [Reason::NoWorkersLinked]);
     // More posts than people: each sector is sure of half its part, and the rest
     // goes to the first one.
     for i in 0..3 {
@@ -100,6 +105,18 @@ fn a_gatepost_turns_patrols_but_not_travellers() {
     assert_eq!(far, 11);
     days(&d, &mut w, 30);
     assert!(w.city.people > 0, "settlers came through the gate");
+}
+#[test]
+fn clearing_a_gatepost_leaves_the_road() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 4);
+    let at = pos(12, 10);
+    let clear = Command::Clear { from: at, to: at };
+    w.apply(&d, &Command::Gatepost { at }).unwrap();
+    w.apply(&d, &clear).unwrap();
+    assert!(w.map.is_road(at) && !w.map.gate[w.map.i(at)]);
+    w.apply(&d, &clear).unwrap();
+    assert!(!w.map.is_road(at));
 }
 #[test]
 fn a_store_keeps_its_orders() {
@@ -253,14 +270,10 @@ fn a_gift_to_the_king_wins_back_favour_twice_a_year() {
     assert_eq!(w.apply(&d, &Command::Homage), Err(Rejected::NotEnoughMoney));
 }
 #[test]
-fn goals_win_once_and_lessons_follow_in_order() {
+fn goals_are_won_once() {
     let (d, mut w) = plain();
-    let goal = |metric: &str, want| Goal { text: metric.into(), metric: metric.into(), want };
-    w.scenario.goals = vec![goal("people", 8)];
-    w.scenario.lessons = vec![goal("count.house", 1), goal("count.well", 1)];
-    assert_eq!(w.lesson(&d).unwrap().0, 0);
+    w.scenario.goals = vec![Goal { text: "people".into(), metric: "people".into(), want: 8 }];
     build(&d, &mut w, "house", 5, 11);
-    assert_eq!(w.lesson(&d).unwrap().0, 1);
     let mut wins = 0;
     for _ in 0..60 * TICKS_PER_DAY {
         w.step(&d);

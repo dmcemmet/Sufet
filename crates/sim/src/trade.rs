@@ -59,14 +59,18 @@ impl World {
         v.sort_by_key(|(i, price, _)| (if selling { -price } else { *price }, *i));
         v
     }
-    /// Loads a year of one offer, with whatever harbour works add, as the markets are now.
+    /// Loads a year of one offer, with whatever harbour works add, as the markets are now
+    /// and as they think of us.
     pub fn quota(&self, defs: &Defs, partner: usize, o: &Offer) -> i32 {
         let more: i32 = self.boons(defs).map(|b| if let Boon::Harbour(n) = b { n } else { 0 }).sum();
-        o.loads * (100 + more) / 100 * self.market(&defs.partners[partner].id, o.good).1 / 100
+        o.loads * (100 + more) / 100 * self.market(&defs.partners[partner].id, o.good).1 / 100 * self.terms(partner).1
+            / 100
     }
     /// What a merchant pays or asks today. The city's `own` ships do better.
     pub fn price(&self, defs: &Defs, partner: usize, o: &Offer, selling: bool, own: bool) -> i32 {
         let mut p = o.price * self.market(&defs.partners[partner].id, o.good).0 / 100;
+        let better = self.terms(partner).0;
+        p = p * if selling { 100 + better } else { 100 - better } / 100;
         if selling && self.blessed(God::Melqart) {
             p = p * 110 / 100;
         }
@@ -78,6 +82,13 @@ impl World {
             (true, false) => p * OWN_BUYS / 100,
             _ => p,
         }
+    }
+
+    /// Whether a route by land is open, but no storehouse stands on the main road.
+    pub fn cut_off(&self, defs: &Defs) -> bool {
+        let open = defs.partners.iter().zip(&self.city.routes).any(|(p, r)| r.open && !self.by_sea(p));
+        let depot = |b: &Building| matches!(defs.b(b.def).kind, Kind::Store { food: false, .. });
+        open && !self.buildings.iter().any(|(_, b)| depot(b) && self.on_main_road(b))
     }
 
     /// Merchants set out on every open route whose turn has come.
@@ -104,7 +115,7 @@ impl World {
             let post = self.buildings.iter().find(|(id, b)| {
                 let fits = match defs.b(b.def).kind {
                     Kind::Dock => self.by_sea(p) && self.berth(*id).is_some(),
-                    Kind::Store { food, .. } => !self.by_sea(p) && !food,
+                    Kind::Store { food, .. } => !self.by_sea(p) && !food && self.on_main_road(b),
                     _ => false,
                 };
                 fits && b.roamer.is_none() && self.staffed(defs, b)

@@ -180,6 +180,10 @@ impl Game {
                 self.set(s);
             }
             Act::PlayOn => self.dialog = None,
+            Act::Loan(take) => {
+                self.dialog = None;
+                self.act(Act::Do(Command::Borrow { take }));
+            }
             Act::LeaveCity => self.leave_city(),
             Act::Ground(g) => {
                 if let Some(b) = &mut self.bench {

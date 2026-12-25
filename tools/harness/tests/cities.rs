@@ -186,12 +186,12 @@ fn the_reference_town_is_as_it_was() {
         assert_eq!(r["ok"], true, "{l}: {r}");
     }
     assert!(s.world.city.won, "{:?}", s.world.progress(&s.defs));
-    assert_eq!(format!("{:016x}", s.world.hash()), "afd724ea8c5e375f");
+    assert_eq!(format!("{:016x}", s.world.hash()), "daed6e643f18c685");
 }
 #[test]
 fn scripts_answer_and_fail_as_documented() {
     let mut s = Session::new("sarepta", 7).unwrap();
-    assert_eq!(s.line(r#"{"assert":"money >= 5000"}"#).unwrap()["value"], 5000);
+    assert_eq!(s.line(r#"{"assert":"money >= 5000"}"#).unwrap()["value"], 6000);
     assert_eq!(s.line(r#"{"assert":"money < 1"}"#).unwrap_err().code, 1);
     for bad in [
         "{",

@@ -292,11 +292,12 @@ fn steward(a: StewardArgs) {
         let c = &s.world.city;
         let goals: Vec<String> = s.world.progress(&s.defs).iter().map(|g| format!("{} {}/{}", g.0, g.1, g.2)).collect();
         println!(
-            "year {y}: people {} money {} mood {} jobless {}% | {}",
+            "year {y}: people {} money {} mood {} jobless {}% part {} | {}",
             c.people,
             c.money,
             c.mood,
             s.world.jobless_percent(),
+            s.world.story.at + 1,
             goals.join(", ")
         );
         if coverage {

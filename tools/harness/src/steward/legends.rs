@@ -13,7 +13,7 @@ impl Steward {
     pub(super) fn heroes(&mut self, s: &mut Session) -> bool {
         // A careful player calls nobody without a reason.
         let l = &s.world.legends;
-        if self.manner == Manner::Careful && l.omens.is_empty() && l.quests.is_empty() {
+        if self.careful() && l.omens.is_empty() && l.quests.is_empty() {
             return false;
         }
         self.quests(s);
