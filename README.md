@@ -24,20 +24,37 @@ exactly what is done.
 
 ## Play
 
-**Ready-made downloads** for Windows, macOS and Linux will be on the
-[releases page](https://github.com/dmcemmet/Sufet/releases). Each archive holds
-one program that needs nothing else, and a note on how to start it: the program
-is not signed, so Windows and macOS ask the first time.
+### Download
 
-**From source:** install [Rust](https://rustup.rs). On Debian or Ubuntu also run
+Get the file for your system from the
+**[releases page](https://github.com/dmcemmet/Sufet/releases)**, about 100 MB. Look
+under *Assets*; the number in the name is the version. Nothing else has to be installed.
+
+| System | File | How to start |
+|---|---|---|
+| Windows | `sufet-…-windows.zip` | Unpack it and run `sufet.exe`. If a blue window appears, choose *More info*, then *Run anyway*. |
+| macOS 11 or later | `sufet-…-macos.zip` | Unpack it, move *Sufet* to Applications and open it. macOS refuses the first time: go to *System Settings → Privacy & Security* and choose *Open Anyway*. |
+| Linux | `sufet-…-linux.tar.gz` | Unpack it and run `./sufet`. |
+| Steam Deck | `sufet-…-linux.tar.gz` | In Desktop Mode, unpack it and run `./install_on_steamos.sh`. The game appears in your Steam library under *Non-Steam*. |
+
+Windows and macOS ask because the program is not signed. `SHA256SUMS.txt`, beside the
+downloads, lets you check that a file arrived whole. If the window stays black or does
+not open, start the game with `--software`.
+
+### First steps
+
+Start with *Campaigns*: the first missions teach the game. The
+[player's guide](docs/PLAYING.md) explains the rest, and there is a page about
+[controllers and the Steam Deck](docs/CONTROLLER.md).
+
+### From source
+
+Install [Rust](https://rustup.rs). On Debian or Ubuntu also run
 `sudo apt install pkg-config libasound2-dev libdbus-1-dev libudev-dev`. Then:
 
     cargo run --release
 
-Without a usable graphics card, add `-- --software`. New players should start
-with *Campaigns*; the [player's guide](docs/PLAYING.md) explains the rest.
-A [controller or a Steam Deck](docs/CONTROLLER.md) works as well: on a Deck,
-`install_on_steamos.sh` from the Linux download puts the game in your Steam library.
+Without a usable graphics card, add `-- --software`.
 
 ## Look around
 
