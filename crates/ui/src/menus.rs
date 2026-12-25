@@ -422,6 +422,11 @@ impl Game {
                 "Scroll at the screen's edge",
                 toggle(s.edge_scroll, with(&|n| n.edge_scroll = !n.edge_scroll), "opt:edge"),
             ),
+            (
+                "Colour-blind friendly views",
+                toggle(s.safe_colours, with(&|n| n.safe_colours = !n.safe_colours), "opt:safe"),
+            ),
+            ("Keys", row(vec![button("Change…", Act::Dialog(Dialog::Keys), "opt:keys").wide(120)])),
             ("Save every New Year", toggle(s.autosave, with(&|n| n.autosave = !n.autosave), "opt:auto")),
         ];
         let one = |(name, control)| row(vec![line(Style::Bold, INK, name), control]).pad(0, 5);
@@ -469,6 +474,16 @@ impl Game {
             Dialog::Save => ("Save the city", 620, 480, self.files(true), back()),
             Dialog::Load => ("Load a city", 620, 480, self.files(false), back()),
             Dialog::Options => ("Options", 620, 0, self.options(), back()),
+            Dialog::Keys => {
+                let mut foot = back();
+                foot.extend([spring(), button("The usual keys", Act::OldKeys, "key:usual").wide(200).tall(34)]);
+                ("Keys", 700, 0, self.keys_list(), foot)
+            }
+            Dialog::Crashed => {
+                let text = "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:";
+                let body = col(vec![words(Style::Body, INK, text), words(Style::Small, FADED, self.wreck.as_str())]);
+                ("Something went wrong", 560, 0, body.gap(8), back())
+            }
             Dialog::Credits => ("About", 560, 0, words(Style::Body, INK, CREDITS), back()),
             Dialog::Won | Dialog::Lost => {
                 let Some(w) = &self.world else { return };

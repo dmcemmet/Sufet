@@ -1,5 +1,5 @@
 //! Save files, the player's profile, and where they are kept.
-use crate::Swipe;
+use crate::{Message, Swipe};
 use serde::{Deserialize, Serialize};
 use sim::{Defs, Level, Pos, World};
 use std::collections::{BTreeMap, BTreeSet};
@@ -57,8 +57,8 @@ impl Host for Folder {
     }
     fn write(&mut self, name: &str, bytes: &[u8]) -> Result<(), String> {
         let put = || -> std::io::Result<()> {
-            std::fs::create_dir_all(&self.0)?;
             let part = self.0.join(format!("{name}.part"));
+            std::fs::create_dir_all(part.parent().unwrap_or(&self.0))?;
             std::fs::write(&part, bytes)?;
             std::fs::rename(part, self.0.join(name))
         };
@@ -80,13 +80,36 @@ pub struct Meta {
     pub campaign: bool,
     /// Places on the map to come back to.
     pub places: [Option<Pos>; 3],
+    /// The latest news, oldest first.
+    #[serde(default)]
+    pub news: Vec<Message>,
 }
+/// The same as it was before its fields had names. It is read by position, so
+/// this list never changes.
+#[derive(Deserialize)]
+struct MetaV5 {
+    city: String,
+    scenario: String,
+    date: String,
+    people: i32,
+    money: i32,
+    campaign: bool,
+    places: [Option<Pos>; 3],
+}
+impl From<MetaV5> for Meta {
+    fn from(o: MetaV5) -> Meta {
+        let MetaV5 { city, scenario, date, people, money, campaign, places } = o;
+        Meta { city, scenario, date, people, money, campaign, places, news: vec![] }
+    }
+}
+/// How much news goes into a save. Older news is let go.
+const NEWS: usize = 200;
 
 const MAGIC: &[u8; 8] = b"SUFET\x00\x00\x06";
 /// The last form in which the city's fields had no names.
 const OLDER: &[u8; 8] = b"SUFET\x00\x00\x05";
 
-pub fn pack(defs: &Defs, w: &World, campaign: bool, places: [Option<Pos>; 3]) -> Vec<u8> {
+pub fn pack(defs: &Defs, w: &World, campaign: bool, places: [Option<Pos>; 3], news: &[Message]) -> Vec<u8> {
     let meta = Meta {
         city: w.city.name.clone(),
         scenario: w.scenario.id.clone(),
@@ -95,6 +118,7 @@ pub fn pack(defs: &Defs, w: &World, campaign: bool, places: [Option<Pos>; 3]) ->
         money: w.city.money,
         campaign,
         places,
+        news: news[news.len().saturating_sub(NEWS)..].to_vec(),
     };
     let head = rmp_serde::to_vec_named(&meta).expect("plain data");
     let mut out = MAGIC.to_vec();
@@ -110,7 +134,11 @@ fn split(bytes: &[u8]) -> Result<(Meta, &[u8]), String> {
     let (n, rest) = rest.split_at_checked(4).ok_or(bad)?;
     let n = u32::from_le_bytes(n.try_into().unwrap()) as usize;
     let (head, body) = rest.split_at_checked(n).ok_or(bad)?;
-    let meta = if older.is_some() { postcard::from_bytes(head).ok() } else { rmp_serde::from_slice(head).ok() };
+    let meta = if older.is_some() {
+        postcard::from_bytes::<MetaV5>(head).ok().map(Meta::from)
+    } else {
+        rmp_serde::from_slice(head).ok()
+    };
     Ok((meta.ok_or(bad)?, body))
 }
 pub fn meta(bytes: &[u8]) -> Result<Meta, String> {
@@ -139,6 +167,10 @@ pub struct Settings {
     pub swipe: Swipe,
     /// The level at which new cities begin.
     pub level: Level,
+    /// Views in blue and orange instead of green and red.
+    pub safe_colours: bool,
+    /// Orders with another key than the usual one.
+    pub keys: BTreeMap<String, String>,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -153,6 +185,8 @@ impl Default for Settings {
             language: words::Lang::English,
             swipe: Swipe::Auto,
             level: Level::Fair,
+            safe_colours: false,
+            keys: BTreeMap::new(),
         }
     }
 }

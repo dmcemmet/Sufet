@@ -78,6 +78,7 @@ impl Game {
                     self.jump();
                 }
             }
+            Input::Down(_) if self.asking.is_some() && self.dialog != Some(Dialog::Keys) => self.asking = None,
             Input::Down(Button::Left) => {
                 self.left_down = true;
                 let k = self.scale();
@@ -157,37 +158,6 @@ impl Game {
         self.rolls.drop();
         (self.pan, self.drag, self.left_down, self.on_minimap) = (None, None, false, false);
         self.pressed = None;
-    }
-
-    fn key(&mut self, k: &str) {
-        if k == "escape" {
-            return self.act(Act::Back);
-        }
-        if self.screen != Screen::City || self.dialog.is_some() {
-            if k == "enter" && self.screen == Screen::Briefing && self.dialog.is_none() {
-                self.act(Act::Start);
-            }
-            return;
-        }
-        match k {
-            "space" | "p" => self.speed = if self.speed == 0 { 1 } else { 0 },
-            "1" | "2" | "3" => self.speed = k.parse().unwrap(),
-            "+" | "=" => self.zoom(1),
-            "-" => self.zoom(-1),
-            "r" => self.act(Act::Tool(Tool::Road)),
-            "h" => self.act(Act::Tool(Tool::Build("house".into()))),
-            "v" => self.act(Act::Tool(Tool::Avenue)),
-            "x" => self.act(Act::Tool(Tool::Clear)),
-            "u" | "z" => self.act(Act::Do(Command::Undo)),
-            "tab" => self.act(Act::Views),
-            "f2" => self.place(0, self.held.contains("shift")),
-            "f3" => self.place(1, self.held.contains("shift")),
-            "f4" => self.place(2, self.held.contains("shift")),
-            "f1" => self.act(Act::Open(Page::Help)),
-            "f5" => self.save("Quick save"),
-            "f9" => self.load("Quick save.sufet"),
-            _ => {}
-        }
     }
 
     fn pick(&mut self, p: Pos) {

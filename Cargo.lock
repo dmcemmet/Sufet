@@ -152,6 +152,7 @@ dependencies = [
  "clap",
  "data",
  "gpu",
+ "image",
  "raster",
  "scene",
  "softbuffer",

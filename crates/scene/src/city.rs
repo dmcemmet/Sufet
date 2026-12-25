@@ -60,8 +60,11 @@ impl Overlay {
         }
     }
     /// What tall and coloured columns mean.
-    pub fn legend(self) -> &'static str {
+    pub fn legend(self, safe: bool) -> &'static str {
         match self {
+            Overlay::Food if safe => "Columns show food in the larder. Orange is hungry.",
+            Overlay::Beauty if safe => "Blue ground is pleasant; orange ground is not.",
+            Overlay::Mood if safe => "Blue households are content; orange ones are angry.",
             Overlay::None => "The city as it is.",
             Overlay::Water => "Blue ground is near a well. Damp grass hides groundwater. Columns: sweet water.",
             Overlay::Food => "Columns show food in the larder. Red is hungry.",
@@ -176,6 +179,8 @@ pub struct View<'a> {
     pub marks: &'a Marks,
     /// Off for tests that compare pictures of calm weather.
     pub weather: bool,
+    /// Good and bad in blue and orange, for those who cannot tell green from red.
+    pub safe: bool,
 }
 
 fn mixed(a: i32, b: i32, c: i32) -> u32 {
@@ -185,13 +190,17 @@ fn mixed(a: i32, b: i32, c: i32) -> u32 {
     h = (h ^ (h >> 15)).wrapping_mul(0x2C1B_3C6D);
     h ^ (h >> 13)
 }
-fn heat(v: i32) -> Rgba {
-    // Green through yellow to red as risk rises from 0 to 100.
+/// Green through yellow to red as risk rises from 0 to 100, or blue through a
+/// pale grey to orange. Those also differ in brightness.
+fn heat(v: i32, safe: bool) -> Rgba {
     let v = v.clamp(0, 100);
+    if safe {
+        let (a, b, t) =
+            if v < 50 { ([38, 96, 190], [226, 222, 206], v) } else { ([226, 222, 206], [226, 98, 12], v - 50) };
+        let mix = |i: usize| (a[i] + (b[i] - a[i]) * t / 50) as u8;
+        return [mix(0), mix(1), mix(2), 255];
+    }
     if v < 50 { [(90 + v * 3) as u8, 180, 70, 255] } else { [235, (180 - (v - 50) * 3) as u8, 55, 255] }
-}
-fn good(v: i32) -> Rgba {
-    heat(100 - v)
 }
 
 /// Trees, lamps and small sphinxes take turns along an avenue.
@@ -369,7 +378,11 @@ impl View<'_> {
             for (at, ok) in pieces {
                 for p in footprint(*at, *s) {
                     let (x, y) = eye.at(p);
-                    let c = if *ok { [120, 235, 120, 120] } else { [240, 70, 50, 170] };
+                    let c = match (*ok, self.safe) {
+                        (true, false) => [120, 235, 120, 120],
+                        (true, true) => [90, 170, 250, 120],
+                        (false, _) => [240, 70, 50, 170],
+                    };
                     list.sprite(a.tiles[z].blank, x, y, c);
                 }
                 if kind != "road" && kind != "clear" {
@@ -581,6 +594,8 @@ impl View<'_> {
     fn columns(&self, b: &Building) -> Option<(i32, Rgba)> {
         let d = self.defs.b(b.def);
         let h = b.house.as_ref().filter(|h| h.people > 0);
+        let heat = |v: i32| heat(v, self.safe);
+        let good = |v: i32| heat(100 - v);
         let risk = |v: i32| Some((v * 100 / RISK_FULL, heat(v * 100 / RISK_FULL)));
         let service = |s: Service| h.map(|h| h.services[s.i()] as i32 * 100 / self.defs.rules.service_days as i32);
         let flat = Some((0, [200, 188, 160, 255]));
@@ -595,7 +610,7 @@ impl View<'_> {
                 Some(h) => {
                     let have: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| h.stock[g.i()]).sum();
                     let v = (have * 100 / h.people.max(1)).min(100);
-                    Some(if h.hungry { (20, [220, 60, 45, 255]) } else { (v, good(v)) })
+                    Some(if h.hungry { (20, heat(100)) } else { (v, good(v)) })
                 }
                 None => keep(d.category == Category::Food || d.id == "granary" || d.id == "bazaar"),
             },
@@ -673,9 +688,15 @@ impl View<'_> {
                         paint(
                             p,
                             if d > 0 {
-                                [90, 200, 80, (50 + d * 8).min(190) as u8]
+                                {
+                                    let [r, g, b] = if self.safe { [40, 110, 220] } else { [90, 200, 80] };
+                                    [r, g, b, (50 + d * 8).min(190) as u8]
+                                }
                             } else {
-                                [225, 70, 40, (50 - d * 14).min(200) as u8]
+                                {
+                                    let [r, g, b] = if self.safe { [240, 120, 10] } else { [225, 70, 40] };
+                                    [r, g, b, (50 - d * 14).min(200) as u8]
+                                }
                             },
                         );
                     }

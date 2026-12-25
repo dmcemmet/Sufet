@@ -10,6 +10,7 @@ pub struct Gpu {
     bind: BindGroup,
     quads: Buffer,
     bytes: Vec<u8>,
+    format: TextureFormat,
     /// The card's name, for the log.
     pub name: String,
 }
@@ -168,6 +169,7 @@ impl Gpu {
             bind,
             quads,
             bytes: vec![],
+            format,
             name: format!("{} ({:?})", info.name, info.backend),
         })
     }
@@ -212,7 +214,7 @@ impl Gpu {
             mip_level_count: 1,
             sample_count: 1,
             dimension: TextureDimension::D2,
-            format: TextureFormat::Rgba8Unorm,
+            format: self.format,
             usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::COPY_SRC,
             view_formats: &[],
         });
@@ -236,7 +238,11 @@ impl Gpu {
         buf.slice(..).map_async(MapMode::Read, |r| r.expect("readable"));
         self.device.poll(PollType::wait_indefinitely()).expect("the device answers");
         let data = buf.slice(..).get_mapped_range().expect("mapped");
-        data.chunks(row as usize).flat_map(|r| r[..w as usize * 4].to_vec()).collect()
+        let mut px: Vec<u8> = data.chunks(row as usize).flat_map(|r| r[..w as usize * 4].to_vec()).collect();
+        if self.format == TextureFormat::Bgra8Unorm {
+            px.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
+        }
+        px
     }
 }
 

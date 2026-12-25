@@ -390,7 +390,7 @@ fn a_damaged_save_is_reported() {
     g.load("Bad.sufet");
     assert!(g.note.is_some() && g.world.is_none());
     begin(&mut g, "byblos");
-    let mut bytes = save::pack(&g.defs, world(&g), true, [None; 3]);
+    let mut bytes = save::pack(&g.defs, world(&g), true, [None; 3], &[]);
     let n = bytes.len();
     bytes.truncate(n / 2);
     assert!(save::unpack(&g.defs, &bytes).is_err());
@@ -925,6 +925,9 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             bad.extend(tidy(g, &format!("{} {}x{} {what}", lang.name(), size.0, size.1)));
         };
         look(&mut g, "menu");
+        g.crashed("/home/somebody/.local/share/sufet/last crash.txt".into());
+        look(&mut g, "crashed");
+        key(&mut g, "escape");
         for k in ["menu:options", "menu:credits", "menu:load"] {
             press(&mut g, k);
             look(&mut g, k);
@@ -1006,7 +1009,11 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 look(&mut g, &format!("{id} voyages {n}"));
                 key(&mut g, "escape");
             }
-            for d in [Dialog::Won, Dialog::Lost, Dialog::Options, Dialog::Pause] {
+            press(&mut g, "people");
+            press(&mut g, "people:years");
+            look(&mut g, &format!("{id} years"));
+            key(&mut g, "escape");
+            for d in [Dialog::Won, Dialog::Lost, Dialog::Options, Dialog::Keys, Dialog::Pause] {
                 g.dialog = Some(d);
                 look(&mut g, &format!("{id} {d:?}"));
             }
@@ -1069,8 +1076,12 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             key(&mut g, "escape");
         }
         let missing = if lang == words::Lang::English { vec![] } else { words::missing() };
-        // Each language is offered under its own name.
-        let own = |m: &String| words::Lang::ALL.iter().any(|l| l.name() == m);
+        // Each language is offered under its own name; keys and files have but one.
+        let own = |m: &String| {
+            words::Lang::ALL.iter().any(|l| l.name() == m)
+                || keys::KEYS.iter().any(|k| keys::cap(k.key) == *m)
+                || ["crash.txt", "/sufet/"].iter().any(|f| m.contains(f))
+        };
         bad.extend(missing.into_iter().filter(|m| !own(m)).map(|m| format!("{} lacks '{m}'", lang.name())));
     }
     bad
@@ -1242,4 +1253,106 @@ fn buttons_answer_wherever_they_are_pressed() {
         scan(&mut g, &format!("{size:?} pause"));
     }
     assert!(bad.is_empty(), "{} buttons, {tried} presses:\n{}", bad.len(), bad.join("\n"));
+}
+
+#[test]
+fn news_comes_back_with_a_saved_city() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    let old = |i: u64| Message { tick: i, text: format!("News {i}"), at: Some(pos(3, 4)), bad: i == 9, left: 5.0 };
+    g.messages = (0..230).map(old).collect();
+    g.save("News");
+    g.load("News.sufet");
+    assert_eq!(g.messages.len(), 200, "the oldest are let go");
+    assert_eq!(g.messages[199], Message { left: 0.0, ..old(229) }, "kept, but not shown afresh");
+    g.start("byblos").unwrap();
+    assert!(g.messages.is_empty());
+}
+#[test]
+fn orders_take_other_keys_and_keep_them() {
+    let usual = save::Settings::default();
+    let ids: BTreeSet<_> = keys::KEYS.iter().map(|k| k.id).collect();
+    let caps: BTreeSet<_> = keys::KEYS.iter().map(|k| k.key).collect();
+    assert_eq!((ids.len(), caps.len()), (keys::KEYS.len(), keys::KEYS.len()), "no two alike");
+    assert_eq!((usual.order_of("z"), usual.order_of("=")), (Some("undo"), Some("closer")));
+
+    let mut g = game();
+    press(&mut g, "menu:options");
+    press(&mut g, "opt:keys");
+    press(&mut g, "key:road");
+    key(&mut g, "up");
+    assert_eq!(g.asking, Some("road"), "an arrow always moves the view");
+    key(&mut g, "h");
+    assert_eq!(g.asking, None);
+    press(&mut g, "key:undo");
+    key(&mut g, "escape");
+    assert_eq!((g.asking, g.dialog), (None, Some(Dialog::Keys)), "Esc only stops asking");
+    let s = g.profile.settings.clone();
+    assert_eq!((s.key_of("road"), s.key_of("house"), s.key_of("undo")), ("h", "r", "u"));
+    press(&mut g, "dialog:back");
+    assert_eq!(g.dialog, Some(Dialog::Options));
+    press(&mut g, "dialog:back");
+    begin(&mut g, "byblos");
+    key(&mut g, "h");
+    assert_eq!(g.tool, Some(Tool::Road));
+    // They are kept with the profile, and the usual ones come back when asked for.
+    let read = save::Profile::read(&g.profile.write()).unwrap();
+    assert_eq!(read.settings, s);
+    g.act(Act::OldKeys);
+    assert_eq!(g.profile.settings, usual);
+}
+#[test]
+fn pages_open_by_their_keys() {
+    let mut g = game();
+    g.start("arwad").unwrap();
+    g.draw();
+    let pages = [
+        ("o", Page::Overview),
+        ("l", Page::Labour),
+        ("p", Page::People),
+        ("t", Page::Treasury),
+        ("g", Page::Stores),
+        ("b", Page::Trade),
+        ("m", Page::Routes),
+        ("f", Page::Gods),
+        ("n", Page::Messages),
+        ("y", Page::Years),
+        ("f1", Page::Help),
+    ];
+    for (k, page) in pages {
+        key(&mut g, k);
+        assert_eq!(g.page, Some(page), "{k}");
+        key(&mut g, k);
+        assert_eq!(g.page, None, "{k} again");
+    }
+}
+#[test]
+fn a_picture_shows_the_city_alone() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.time = 0.0;
+    key(&mut g, "f12");
+    assert!(std::mem::take(&mut g.snap));
+    let (all, controls) = (g.draw().quads.len(), g.hits.len());
+    let city = g.picture().quads.len();
+    assert!(city < all && city > 1000, "{city} of {all}");
+    assert_eq!((g.bare, g.hits.len()), (false, controls), "the interface is as it was");
+    g.keep_picture(b"one");
+    g.keep_picture(b"two");
+    let kept: Vec<String> = g.host.list().into_iter().filter(|n| n.starts_with("pictures/")).collect();
+    assert_eq!(kept.len(), 2, "{kept:?}");
+    // Hidden by a key, and back with Esc without opening the menu.
+    key(&mut g, "f10");
+    assert!(g.bare && g.hits.is_empty());
+    key(&mut g, "escape");
+    assert!(!g.bare && g.dialog.is_none() && !g.hits.is_empty());
+}
+#[test]
+fn a_crash_is_told_of_at_the_next_start() {
+    let mut g = game();
+    g.audit = Some(Default::default());
+    g.crashed("/home/somebody/.local/share/sufet/last crash.txt".into());
+    g.draw();
+    press(&mut g, "dialog:back");
+    assert_eq!((g.dialog, g.screen), (None, Screen::Menu));
 }

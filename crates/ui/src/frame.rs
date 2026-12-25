@@ -14,11 +14,15 @@ impl Game {
             between: if self.paused() { 0.0 } else { self.acc.min(1.0) },
             marks,
             weather: self.weather,
+            safe: self.profile.settings.safe_colours,
         }
     }
 
     /// What to show over the city, and the price of the thing in hand.
     fn marks(&self, w: &World) -> (Marks, Option<(i32, Option<Rejected>)>) {
+        if self.bare {
+            return (Marks::default(), None);
+        }
         let mut m = Marks { selected: self.selected, walker: self.walker, ..Default::default() };
         let mut price = None;
         let here = if self.dialog.is_none() { self.tile() } else { None };
@@ -117,6 +121,7 @@ impl Game {
             Screen::Chart => self.draw_chart(&mut pen),
             Screen::Free => self.draw_free(&mut pen),
             Screen::Briefing => self.draw_briefing(&mut pen),
+            Screen::City if self.bare => {}
             Screen::City => {
                 if let Some(w) = &self.world {
                     self.draw_news(&mut pen, w);
@@ -138,6 +143,27 @@ impl Game {
         self.audit = pen.p.audit;
         self.pieces = list.quads.len();
         list
+    }
+
+    /// The city on screen without the interface.
+    pub fn picture(&mut self) -> DrawList {
+        let (bare, note) = (std::mem::replace(&mut self.bare, true), self.note.take());
+        let (hits, rolls, dialog) = (std::mem::take(&mut self.hits), self.rolls.clone(), self.dialog.take());
+        let list = self.draw();
+        (self.bare, self.note, self.dialog) = (bare, note, dialog);
+        (self.hits, self.rolls) = (hits, rolls);
+        list
+    }
+    /// Keep a picture, as a PNG file, beside the saves.
+    pub fn keep_picture(&mut self, png: &[u8]) {
+        let Some(w) = &self.world else { return };
+        let base = format!("{}, {}", words::tr(&w.city.name), date_text(w));
+        let mut names = (1..).map(|i| format!("pictures/{base} ({i}).png")); // words: skip
+        let name = names.find(|n| self.host.read(n).is_none()).unwrap_or_default();
+        match self.host.write(&name, png) {
+            Ok(()) => self.say(words::t!("The picture is kept beside your saves: {name}", name)),
+            Err(e) => self.say(words::t!("Could not save: {e}", e)),
+        }
     }
 
     fn draw_backdrop(&self, list: &mut DrawList, assets: &Assets) {

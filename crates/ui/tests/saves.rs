@@ -38,7 +38,7 @@ fn a_city_survives_new_buildings_and_nations() {
     later.ventures.rotate_left(2);
     for (name, bytes) in OLD {
         let w = unpack(&d, bytes).unwrap().1;
-        for file in [pack(&d, &w, true, [None; 3]), bytes.to_vec()] {
+        for file in [pack(&d, &w, true, [None; 3], &[]), bytes.to_vec()] {
             let mut v = unpack(&later, &file).unwrap().1;
             for ((_, a), (_, b)) in w.buildings.iter().zip(v.buildings.iter()) {
                 assert_eq!(d.b(a.def).id, later.b(b.def).id, "{name}");

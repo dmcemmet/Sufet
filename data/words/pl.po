@@ -4993,6 +4993,18 @@ msgid "Problems"
 msgstr "Kłopoty"
 
 #: crates/scene/src/city.rs
+msgid "Columns show food in the larder. Orange is hungry."
+msgstr "Słupki pokazują zapasy w spiżarni. Pomarańczowy to głód."
+
+#: crates/scene/src/city.rs
+msgid "Blue ground is pleasant; orange ground is not."
+msgstr "Niebieski teren jest przyjemny, pomarańczowy nie."
+
+#: crates/scene/src/city.rs
+msgid "Blue households are content; orange ones are angry."
+msgstr "Niebieskie domy są zadowolone, pomarańczowe gniewne."
+
+#: crates/scene/src/city.rs
 msgid "The city as it is."
 msgstr "Miasto takie, jakie jest."
 
@@ -5357,6 +5369,18 @@ msgid "Scroll at the screen's edge"
 msgstr "Przewijaj przy krawędzi ekranu"
 
 #: crates/ui/src/menus.rs
+msgid "Colour-blind friendly views"
+msgstr "Widoki dla daltonistów"
+
+#: crates/ui/src/menus.rs
+msgid "Keys"
+msgstr "Klawisze"
+
+#: crates/ui/src/menus.rs
+msgid "Change…"
+msgstr "Zmień…"
+
+#: crates/ui/src/menus.rs
 msgid "Save every New Year"
 msgstr "Zapisuj w każdy Nowy Rok"
 
@@ -5387,6 +5411,18 @@ msgstr "Menu"
 #: crates/ui/src/menus.rs
 msgid "Save the city"
 msgstr "Zapisz miasto"
+
+#: crates/ui/src/menus.rs
+msgid "The usual keys"
+msgstr "Zwykłe klawisze"
+
+#: crates/ui/src/menus.rs
+msgid "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:"
+msgstr "Poprzednim razem gra się zepsuła. Przepraszamy. Twoje zapisy są bezpieczne: wczytaj najnowszy albo ten, który gra zrobiła sama. W tym pliku jest opis błędu; jeśli go nam przyślesz, łatwiej będzie go naprawić:"
+
+#: crates/ui/src/menus.rs
+msgid "Something went wrong"
+msgstr "Coś poszło nie tak"
 
 #: crates/ui/src/menus.rs
 msgid "Stay a while"
@@ -5461,20 +5497,20 @@ msgid "Paused"
 msgstr "Pauza"
 
 #: crates/ui/src/side.rs
-msgid "Farther away (-)"
-msgstr "Oddal (-)"
+msgid "Farther away ({key})"
+msgstr "Oddal ({key})"
 
 #: crates/ui/src/side.rs
-msgid "Closer (+)"
-msgstr "Przybliż (+)"
+msgid "Closer ({key})"
+msgstr "Przybliż ({key})"
 
 #: crates/ui/src/side.rs
 msgid "View: {name}"
 msgstr "Widok: {name}"
 
 #: crates/ui/src/side.rs
-msgid "Look at the city another way (Tab)"
-msgstr "Spójrz na miasto inaczej (Tab)"
+msgid "Look at the city another way ({key})"
+msgstr "Spójrz na miasto inaczej ({key})"
 
 #: crates/ui/src/side.rs
 msgid "Menu: save, load, options (Esc)"
@@ -5521,16 +5557,16 @@ msgid "Messages"
 msgstr "Wiadomości"
 
 #: crates/ui/src/side.rs
-msgid "Road, 4 shekels a tile (R). Drag to lay it."
-msgstr "Droga, 4 szekle za pole (R). Przeciągnij, żeby ją wytyczyć."
+msgid "Road, 4 shekels a tile ({key}). Drag to lay it."
+msgstr "Droga, 4 szekle za pole ({key}). Przeciągnij, żeby ją wytyczyć."
 
 #: crates/ui/src/side.rs
-msgid "Clear land and buildings (X)"
-msgstr "Usuń drzewa i budynki (X)"
+msgid "Clear land and buildings ({key})"
+msgstr "Usuń drzewa i budynki ({key})"
 
 #: crates/ui/src/side.rs
-msgid "House plot, 15 shekels each (H). Drag to mark out several."
-msgstr "Działka pod dom, 15 szekli (H). Przeciągnij, żeby wyznaczyć kilka."
+msgid "House plot, 15 shekels each ({key}). Drag to mark out several."
+msgstr "Działka pod dom, 15 szekli ({key}). Przeciągnij, żeby wyznaczyć kilka."
 
 #: crates/ui/src/side.rs
 msgid "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores."
@@ -5541,28 +5577,28 @@ msgid "Great houses are not known in this city."
 msgstr "To miasto nie zna wielkich domów."
 
 #: crates/ui/src/side.rs
-msgid "Gatepost, 20 shekels. Patrols turn back here; carts and travellers pass."
-msgstr "Słupki bramne, 20 szekli. Patrole tu zawracają; wózki i podróżni przechodzą."
+msgid "Gatepost, 20 shekels ({key}). Patrols turn back here; carts and travellers pass."
+msgstr "Słupki bramne, 20 szekli ({key}). Patrole tu zawracają; wózki i podróżni przechodzą."
 
 #: crates/ui/src/side.rs
-msgid "Stop the clock (Space)"
-msgstr "Zatrzymaj zegar (spacja)"
+msgid "Stop the clock ({key})"
+msgstr "Zatrzymaj zegar ({key})"
 
 #: crates/ui/src/side.rs
-msgid "Normal speed (1)"
-msgstr "Zwykłe tempo (1)"
+msgid "Normal speed ({key})"
+msgstr "Zwykłe tempo ({key})"
 
 #: crates/ui/src/side.rs
-msgid "Fast (2)"
-msgstr "Szybko (2)"
+msgid "Fast ({key})"
+msgstr "Szybko ({key})"
 
 #: crates/ui/src/side.rs
-msgid "Fastest (3)"
-msgstr "Najszybciej (3)"
+msgid "Fastest ({key})"
+msgstr "Najszybciej ({key})"
 
 #: crates/ui/src/side.rs
-msgid "Undo the last building (U)"
-msgstr "Cofnij ostatnią budowę (U)"
+msgid "Undo the last building ({key})"
+msgstr "Cofnij ostatnią budowę ({key})"
 
 #: crates/ui/src/side.rs
 msgid " · {n} {n|worker|workers}"
@@ -5601,8 +5637,8 @@ msgid "None but your own."
 msgstr "Tylko twoje własne."
 
 #: crates/ui/src/side.rs
-msgid "Along a road (V)"
-msgstr "Wzdłuż drogi (V)"
+msgid "Along a road ({key})"
+msgstr "Wzdłuż drogi ({key})"
 
 #: crates/ui/src/side.rs
 msgid "{n} earned"
@@ -5619,6 +5655,14 @@ msgstr "Bez pracowników"
 #: crates/ui/src/side.rs
 msgid "Click to look there"
 msgstr "Kliknij, żeby tam spojrzeć"
+
+#: crates/ui/src/frame.rs
+msgid "The picture is kept beside your saves: {name}"
+msgstr "Zdjęcie leży obok twoich zapisów: {name}"
+
+#: crates/ui/src/frame.rs
+msgid "Could not save: {e}"
+msgstr "Nie udało się zapisać: {e}"
 
 #: crates/ui/src/info.rs
 msgid "Close (Esc)"
@@ -5893,14 +5937,6 @@ msgid "Monuments rise in stages. Each stage needs stone, timber or finer things 
 msgstr "Wielkie budowle rosną etapami. Każdy etap wymaga kamienia, drewna albo cenniejszych rzeczy z magazynów i wielu rąk."
 
 #: crates/ui/src/advisors.rs
-msgid "Keys"
-msgstr "Klawisze"
-
-#: crates/ui/src/advisors.rs
-msgid "R road · H house · V avenue · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Shift with F2, F3 or F4 marks a place, and the key alone goes back to it · Esc back. Two fingers on a touchpad or the right button move the view; Options can change that."
-msgstr "R droga · H dom · V aleja · X usuń · U cofnij · Spacja pauza · 1 2 3 tempo · + - lub kółko zoom · W A S D lub strzałki ruch · Tab widoki · F5 zapis · F9 wczytanie · Shift z F2, F3 lub F4 zaznacza miejsce, a sam klawisz do niego wraca · Esc wstecz. Widok przesuwają dwa palce na gładziku lub prawy przycisk; zmienisz to w Opcjach."
-
-#: crates/ui/src/advisors.rs
 msgid "Overview"
 msgstr "Przegląd"
 
@@ -5929,8 +5965,20 @@ msgid "Stores"
 msgstr "Zapasy"
 
 #: crates/ui/src/advisors.rs
+msgid "Through the years"
+msgstr "Na przestrzeni lat"
+
+#: crates/ui/src/advisors.rs
 msgid "How a city works"
 msgstr "Jak działa miasto"
+
+#: crates/ui/src/advisors.rs
+msgid "Now"
+msgstr "Teraz"
+
+#: crates/ui/src/advisors.rs
+msgid "Years"
+msgstr "Lata"
 
 #: crates/ui/src/advisors.rs
 msgid "The city"
@@ -6019,6 +6067,34 @@ msgstr "Dziedziny u góry dostają ludzi pierwsze. Przesuń wyżej te, bez któr
 #: crates/ui/src/advisors.rs
 msgid "{n} a year"
 msgstr "{n} rocznie"
+
+#: crates/ui/src/advisors.rs
+msgid "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slow} {fast} {fastest} speed · {closer} {farther} or wheel zoom · {up} {left} {down} {right} or arrows move · {views} views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page has a key too: point at its button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button move the view."
+msgstr "{road} droga · {house} dom · {avenue} aleja · {clear} usuń · {undo} cofnij · {pause} pauza · {slow} {fast} {fastest} tempo · {closer} {farther} lub kółko zbliża i oddala · {up} {left} {down} {right} lub strzałki przesuwają · {views} widoki · {save} zapis · {load} wczytanie · {bare} ukrywa interfejs · {picture} robi zdjęcie · Esc wstecz. Każda strona też ma klawisz: wskaż jej przycisk. Wszystkie są w Opcjach, pod Klawiszami, i tam je zmienisz. Widok przesuwają też dwa palce na gładziku lub prawy przycisk."
+
+#: crates/ui/src/advisors.rs
+msgid "From {a} to {b} BCE"
+msgstr "Od {a} do {b} r. p.n.e."
+
+#: crates/ui/src/advisors.rs
+msgid "Ten years"
+msgstr "Dziesięć lat"
+
+#: crates/ui/src/advisors.rs
+msgid "From the beginning"
+msgstr "Od początku"
+
+#: crates/ui/src/advisors.rs
+msgid "Silver, by weight"
+msgstr "Srebro, na wagę"
+
+#: crates/ui/src/advisors.rs
+msgid "Food in the granaries"
+msgstr "Żywność w spichlerzach"
+
+#: crates/ui/src/advisors.rs
+msgid "Without work, in percent"
+msgstr "Bez pracy, w procentach"
 
 #: crates/ui/src/advisors.rs
 msgid "{low} to {high}"
@@ -6657,28 +6733,24 @@ msgid "{month} {year} BCE"
 msgstr "{month} {year} p.n.e."
 
 #: crates/ui/src/game.rs
-msgid "Marked. F{n} brings you back here."
-msgstr "Zaznaczone. F{n} przywiedzie cię tu z powrotem."
+msgid "Marked. {key} brings you back here."
+msgstr "Zaznaczone. {key} przywiedzie cię tu z powrotem."
 
 #: crates/ui/src/game.rs
-msgid "Shift and F{n} marks this place."
-msgstr "Shift i F{n} zaznacza to miejsce."
+msgid "Shift and {key} marks this place."
+msgstr "Shift i {key} zaznacza to miejsce."
 
 #: crates/ui/src/game.rs
 msgid "Saved as “{name}”."
 msgstr "Zapisano jako „{name}”."
 
 #: crates/ui/src/game.rs
-msgid "Could not save: {e}"
-msgstr "Nie udało się zapisać: {e}"
-
-#: crates/ui/src/game.rs
 msgid "That save is gone."
 msgstr "Tego zapisu już nie ma."
 
 #: crates/ui/src/game.rs
-msgid "Loaded. The clock is stopped: press Space to go on."
-msgstr "Wczytano. Zegar stoi: naciśnij spację, żeby ruszyć."
+msgid "Loaded. The clock is stopped: press {key} to go on."
+msgstr "Wczytano. Zegar stoi: naciśnij {key}, żeby ruszyć."
 
 #: crates/ui/src/game.rs
 msgid "Press again to delete this save."
@@ -6695,6 +6767,114 @@ msgstr "Mennica"
 #: crates/ui/src/game.rs
 msgid "Silver house"
 msgstr "Dom srebra"
+
+#: crates/ui/src/keys.rs
+msgid "Look left"
+msgstr "Widok w lewo"
+
+#: crates/ui/src/keys.rs
+msgid "Look right"
+msgstr "Widok w prawo"
+
+#: crates/ui/src/keys.rs
+msgid "Look up"
+msgstr "Widok w górę"
+
+#: crates/ui/src/keys.rs
+msgid "Look down"
+msgstr "Widok w dół"
+
+#: crates/ui/src/keys.rs
+msgid "Closer"
+msgstr "Przybliż"
+
+#: crates/ui/src/keys.rs
+msgid "Farther away"
+msgstr "Oddal"
+
+#: crates/ui/src/keys.rs
+msgid "Stop or start the clock"
+msgstr "Zatrzymaj lub puść zegar"
+
+#: crates/ui/src/keys.rs
+msgid "Normal speed"
+msgstr "Zwykłe tempo"
+
+#: crates/ui/src/keys.rs
+msgid "Fast"
+msgstr "Szybko"
+
+#: crates/ui/src/keys.rs
+msgid "Fastest"
+msgstr "Najszybciej"
+
+#: crates/ui/src/keys.rs
+msgid "Road"
+msgstr "Droga"
+
+#: crates/ui/src/keys.rs
+msgid "Gatepost"
+msgstr "Słupki bramne"
+
+#: crates/ui/src/keys.rs
+msgid "Clear"
+msgstr "Usuń"
+
+#: crates/ui/src/keys.rs
+msgid "Undo"
+msgstr "Cofnij"
+
+#: crates/ui/src/keys.rs
+msgid "Views"
+msgstr "Widoki"
+
+#: crates/ui/src/keys.rs
+msgid "First marked place"
+msgstr "Pierwsze zaznaczone miejsce"
+
+#: crates/ui/src/keys.rs
+msgid "Second marked place"
+msgstr "Drugie zaznaczone miejsce"
+
+#: crates/ui/src/keys.rs
+msgid "Third marked place"
+msgstr "Trzecie zaznaczone miejsce"
+
+#: crates/ui/src/keys.rs
+msgid "Quick save"
+msgstr "Szybki zapis"
+
+#: crates/ui/src/keys.rs
+msgid "Quick load"
+msgstr "Szybkie wczytanie"
+
+#: crates/ui/src/keys.rs
+msgid "Look at the last news"
+msgstr "Pokaż ostatnie wydarzenie"
+
+#: crates/ui/src/keys.rs
+msgid "Hide the interface"
+msgstr "Ukryj interfejs"
+
+#: crates/ui/src/keys.rs
+msgid "Take a picture"
+msgstr "Zrób zdjęcie"
+
+#: crates/ui/src/keys.rs
+msgid "Space"
+msgstr "Spacja"
+
+#: crates/ui/src/keys.rs
+msgid "Tab"
+msgstr "Tab"
+
+#: crates/ui/src/keys.rs
+msgid "That key always does the same thing."
+msgstr "Ten klawisz zawsze robi to samo."
+
+#: crates/ui/src/keys.rs
+msgid "Press the key beside an order, then the new one. The arrows always move the view, and Shift with {a}, {b} or {c} marks a place."
+msgstr "Kliknij klawisz obok polecenia, a potem naciśnij nowy. Strzałki zawsze przesuwają widok, a Shift z {a}, {b} lub {c} zaznacza miejsce."
 
 #: crates/ui/src/ventures.rs
 msgid "In port: {ships} {ships|ship|ships} · Renown: {renown}"

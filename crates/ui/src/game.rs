@@ -4,6 +4,7 @@ use crate::*;
 use data::Pack;
 use data::mapgen::{Land, Plan};
 use scene::*;
+use serde::{Deserialize, Serialize};
 use sim::*;
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -32,6 +33,8 @@ pub enum Page {
     Army,
     Stores,
     Messages,
+    /// The city month by month.
+    Years,
     Help,
 }
 /// What to do with a nation.
@@ -48,6 +51,9 @@ pub enum Dialog {
     Save,
     Load,
     Options,
+    Keys,
+    /// The game broke the last time it ran.
+    Crashed,
     Credits,
     Won,
     Lost,
@@ -100,6 +106,10 @@ pub enum Act {
     Minimap,
     Deselect,
     Set(Settings),
+    /// Wait for a new key for this order.
+    Ask(&'static str),
+    OldKeys,
+    AllYears(bool),
     PlayOn,
     LeaveCity,
     Quit,
@@ -164,13 +174,14 @@ pub struct Ambience {
     pub music: usize,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Message {
     pub tick: u64,
     pub text: String,
     pub at: Option<Pos>,
     pub bad: bool,
     /// Seconds left on screen.
+    #[serde(skip)]
     pub left: f32,
 }
 
@@ -234,6 +245,16 @@ pub struct Game {
     /// The campaign whose chart is on the table.
     pub course: String,
     pub quit: bool,
+    /// The city without the interface.
+    pub bare: bool,
+    /// A picture is wanted: the host draws `picture` and hands it to `keep_picture`.
+    pub snap: bool,
+    /// The order that waits for a new key.
+    /// Where the report of the last crash lies.
+    pub(crate) wreck: String,
+    pub asking: Option<&'static str>,
+    /// The years on the page of history: the last ten, or all.
+    pub all_years: bool,
     /// Off to make pictures repeatable.
     pub weather: bool,
     pub time: f32,
@@ -324,6 +345,11 @@ impl Game {
             voyage: false,
             course: String::new(),
             quit: false,
+            bare: false,
+            snap: false,
+            wreck: String::new(),
+            asking: None,
+            all_years: false,
             weather: true,
             time: 0.0,
             note: None,
@@ -407,16 +433,16 @@ impl Game {
         let held = |k: &str| self.held.contains(k);
         let (mut x, mut y) = (0.0, 0.0);
         let edge = self.profile.settings.edge_scroll && self.dialog.is_none();
-        if held("left") || held("a") || edge && self.mouse.0 <= 1 {
+        if held("left") || self.holds("left") || edge && self.mouse.0 <= 1 {
             x -= 1.0;
         }
-        if held("right") || held("d") || edge && self.mouse.0 >= self.size.0 - 2 {
+        if held("right") || self.holds("right") || edge && self.mouse.0 >= self.size.0 - 2 {
             x += 1.0;
         }
-        if held("up") || held("w") || edge && self.mouse.1 <= 1 {
+        if held("up") || self.holds("up") || edge && self.mouse.1 <= 1 {
             y -= 1.0;
         }
-        if held("down") || held("s") || edge && self.mouse.1 >= self.size.1 - 2 {
+        if held("down") || self.holds("down") || edge && self.mouse.1 >= self.size.1 - 2 {
             y += 1.0;
         }
         let v = dt as f64 * 900.0 * self.scale() as f64;
@@ -433,16 +459,18 @@ impl Game {
                     self.dialog = Some(Dialog::Won);
                     self.cues.push(Cue::Won);
                     self.profile.won(&self.defs, w);
+                    self.bare = false;
                     self.keep();
                     return;
                 }
                 EventKind::Lost => {
                     self.dialog = Some(Dialog::Lost);
                     self.cues.push(Cue::Lost);
+                    self.bare = false;
                     return;
                 }
                 EventKind::NewYear if self.profile.settings.autosave => {
-                    let bytes = pack(&self.defs, w, self.voyage, self.places);
+                    let bytes = pack(&self.defs, w, self.voyage, self.places, &self.messages);
                     let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
                 }
                 _ => {}
@@ -470,10 +498,14 @@ impl Game {
         self.say(warning);
         false
     }
+    /// Tell the player that the game broke last time, and where the report is.
+    pub fn crashed(&mut self, report: String) {
+        (self.wreck, self.dialog) = (report, Some(Dialog::Crashed));
+    }
     /// Keep the city if the program is closing.
     pub fn closing(&mut self) {
         if let Some(w) = self.world.as_ref().filter(|w| w.tick > self.saved && self.profile.settings.autosave) {
-            let _ = self.host.write("Autosave.sufet", &pack(&self.defs, w, self.voyage, self.places));
+            let _ = self.host.write("Autosave.sufet", &pack(&self.defs, w, self.voyage, self.places, &self.messages));
         }
     }
     pub(crate) fn say(&mut self, text: impl Into<String>) {
@@ -502,14 +534,15 @@ impl Game {
     }
     /// Go to a place that was marked, or mark the one in view.
     pub(crate) fn place(&mut self, i: usize, mark: bool) {
+        let key = self.cap(["place1", "place2", "place3"][i]);
         if mark {
             let at = self.cam.pick(self.size, self.size.0 / 2, self.size.1 / 2);
             self.places[i] = Some(at);
-            self.say(t!("Marked. F{n} brings you back here.", n = i + 2));
+            self.say(t!("Marked. {key} brings you back here.", key));
         } else if let Some(p) = self.places[i] {
             self.cam = Camera::at(p, self.cam.zoom);
         } else {
-            self.say(t!("Shift and F{n} marks this place.", n = i + 2));
+            self.say(t!("Shift and {key} marks this place.", key));
         }
     }
     pub fn enter(&mut self, w: World) {
@@ -535,6 +568,7 @@ impl Game {
         (self.dialog, self.page, self.shelf, self.tool) = (None, None, None, None);
         (self.selected, self.walker, self.overlay, self.speed) = (None, None, Overlay::None, 1);
         self.messages.clear();
+        self.bare = false;
         self.places = [None; 3];
     }
     fn list_saves(&mut self) {
@@ -548,7 +582,7 @@ impl Game {
     }
     pub fn save(&mut self, name: &str) {
         let Some(w) = &self.world else { return };
-        let bytes = pack(&self.defs, w, self.voyage, self.places);
+        let bytes = pack(&self.defs, w, self.voyage, self.places, &self.messages);
         match self.host.write(&format!("{name}.sufet"), &bytes) {
             Ok(()) => {
                 self.saved = self.world.as_ref().map_or(0, |w| w.tick);
@@ -565,9 +599,9 @@ impl Game {
                 self.set_course(&w.scenario.id);
                 self.saved = w.tick;
                 self.enter(w);
-                self.places = m.places;
+                (self.places, self.messages) = (m.places, m.news);
                 self.speed = 0;
-                self.say("Loaded. The clock is stopped: press Space to go on.");
+                self.say(t!("Loaded. The clock is stopped: press {key} to go on.", key = self.cap("pause")));
             }
             Err(e) => self.say(e),
         }
@@ -697,6 +731,13 @@ impl Game {
             Act::Zoom(by) => self.zoom_at(by, self.middle()),
             Act::Deselect => (self.selected, self.walker) = (None, None),
             Act::Set(s) => self.set(s),
+            Act::AllYears(all) => self.all_years = all,
+            Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
+            Act::OldKeys => {
+                let mut s = self.profile.settings.clone();
+                s.keys.clear();
+                self.set(s);
+            }
             Act::PlayOn => self.dialog = None,
             Act::LeaveCity => self.leave_city(),
             Act::Quit => self.quit = true,
@@ -722,7 +763,7 @@ impl Game {
         self.overlay = near;
     }
     /// New settings hold at once, and are kept.
-    fn set(&mut self, s: Settings) {
+    pub(crate) fn set(&mut self, s: Settings) {
         words::speak(s.language);
         // A city already begun takes the new level too.
         if s.level != self.level()
@@ -751,9 +792,12 @@ impl Game {
         self.screen = if self.voyage { Screen::Chart } else { Screen::Menu };
     }
     pub(crate) fn back(&mut self) {
+        self.asking = None;
         if let Some(d) = self.dialog {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);
-            self.dialog = if inner && self.screen == Screen::City {
+            self.dialog = if d == Dialog::Keys {
+                Some(Dialog::Options)
+            } else if inner && self.screen == Screen::City {
                 Some(Dialog::Pause)
             } else if d == Dialog::Lost {
                 Some(d)

@@ -1,5 +1,7 @@
 //! The windowed game: hands input, time and sound between the system and `ui`.
 #![cfg_attr(windows, windows_subsystem = "windows")]
+mod crash;
+mod host;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -8,7 +10,6 @@ use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::keyboard::{Key, NamedKey};
 use winit::window::{Fullscreen, Window, WindowId};
 
 #[derive(clap::Parser)]
@@ -49,46 +50,6 @@ struct App {
     failed: Option<String>,
 }
 
-/// Where the system keeps a program's data.
-fn data_dir() -> PathBuf {
-    let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    let base = if cfg!(windows) {
-        var("APPDATA")
-    } else if cfg!(target_os = "macos") {
-        var("HOME").map(|h| h.join("Library/Application Support"))
-    } else {
-        var("XDG_DATA_HOME").or_else(|| var("HOME").map(|h| h.join(".local/share")))
-    };
-    base.unwrap_or_else(|| PathBuf::from(".")).join("sufet")
-}
-
-fn key_name(k: &Key) -> Option<String> {
-    let s = match k {
-        Key::Character(c) => return Some(c.to_lowercase()),
-        Key::Named(n) => match n {
-            NamedKey::Escape => "escape",
-            NamedKey::Space => "space",
-            NamedKey::Enter => "enter",
-            NamedKey::Tab => "tab",
-            NamedKey::ArrowLeft => "left",
-            NamedKey::ArrowRight => "right",
-            NamedKey::ArrowUp => "up",
-            NamedKey::ArrowDown => "down",
-            NamedKey::Shift => "shift",
-            NamedKey::Control => "ctrl",
-            NamedKey::F1 => "f1",
-            NamedKey::F2 => "f2",
-            NamedKey::F3 => "f3",
-            NamedKey::F4 => "f4",
-            NamedKey::F5 => "f5",
-            NamedKey::F9 => "f9",
-            _ => return None,
-        },
-        _ => return None,
-    };
-    Some(s.into())
-}
-
 impl App {
     fn painter(&mut self, window: &Arc<Window>) -> Result<Painter, String> {
         let s = window.inner_size();
@@ -110,10 +71,27 @@ impl App {
         soft().map(|s| Painter::Soft(s, pages, vec![])).map_err(|e| e.to_string())
     }
 
+    /// A picture of the city alone, for the player to keep.
+    fn snap(&mut self) {
+        let list = self.game.picture();
+        let px = match &mut self.painter {
+            Some(Painter::Gpu(g, _)) => g.picture(&list),
+            Some(Painter::Soft(_, pages, _)) => raster::render(pages, &list),
+            None => return,
+        };
+        match host::png(&px, list.size) {
+            Ok(file) => self.game.keep_picture(&file),
+            Err(e) => eprintln!("No picture: {e}"),
+        }
+    }
+
     fn frame(&mut self, el: &ActiveEventLoop) {
         let now = Instant::now();
         self.game.update((now - self.last).as_secs_f32());
         self.last = now;
+        if std::mem::take(&mut self.game.snap) {
+            self.snap();
+        }
         match &mut self.painter {
             _ if self.hidden => {}
             Some(Painter::Gpu(g, screen)) => screen.show(g, &self.game.draw()),
@@ -216,7 +194,7 @@ impl ApplicationHandler for App {
             }
             WindowEvent::PinchGesture { delta, .. } => self.game.input(Input::Pinch(delta as f32)),
             WindowEvent::KeyboardInput { event, .. } if !event.repeat => {
-                if let Some(k) = key_name(&event.logical_key) {
+                if let Some(k) = host::key_name(&event.logical_key) {
                     self.game.input(Input::Key(k, event.state == ElementState::Pressed));
                 }
             }
@@ -237,13 +215,23 @@ impl ApplicationHandler for App {
     }
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() {
     let args: Args = clap::Parser::parse();
-    let folder = args.data.clone().unwrap_or_else(data_dir);
+    let folder = args.data.clone().unwrap_or_else(host::data_dir);
+    let before = crash::watch(&folder);
+    if let Err(e) = play(args, folder.clone(), before) {
+        eprintln!("{e}");
+        crash::tell(&folder, &format!("The game could not start: {e}"));
+        std::process::exit(1);
+    }
+}
+
+/// `before` is the report of a crash that the player has not been told about.
+fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<dyn std::error::Error>> {
     let (mut art, host) = (scene::Assets::load(), Box::new(ui::Folder(folder)));
     let pages = std::mem::take(&mut art.pages);
     let art = Arc::new(art);
-    let game = match &args.game {
+    let mut game = match &args.game {
         Some(dir) => {
             let pack = data::Pack::read(dir)?;
             let first = pack.scenarios.first().ok_or("the game has no scenario")?.id.clone();
@@ -252,6 +240,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         None => Game::new(art, host)?,
     };
+    if let Some(file) = before {
+        game.crashed(file.display().to_string());
+    }
     let sound = if args.silent { None } else { audio::Player::new().inspect_err(|e| eprintln!("No sound: {e}")).ok() };
     let mut app = App {
         args,

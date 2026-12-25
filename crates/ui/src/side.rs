@@ -29,6 +29,10 @@ fn view_mark(o: Overlay) -> &'static str {
 }
 
 impl Game {
+    /// What the colours of a view mean.
+    fn legend(&self, o: Overlay) -> &'static str {
+        o.legend(self.profile.settings.safe_colours)
+    }
     pub(crate) fn minimap_rect(&self) -> Rect {
         rect(self.units().0 - SIDE + 12, 10, 212, 106)
     }
@@ -200,8 +204,22 @@ impl Game {
         pen.hit(r, Act::Minimap, "minimap", "");
         // The land is a diamond, which leaves the corners free.
         let y = r.y + r.h - 24;
-        pen.sign(rect(r.x, y, 26, 24), "minus", Act::Zoom(-1), "zoom:out", "Farther away (-)", false);
-        pen.sign(rect(r.x + r.w - 26, y, 26, 24), "plus", Act::Zoom(1), "zoom:in", "Closer (+)", false);
+        pen.sign(
+            rect(r.x, y, 26, 24),
+            "minus",
+            Act::Zoom(-1),
+            "zoom:out",
+            &t!("Farther away ({key})", key = self.cap("farther")),
+            false,
+        );
+        pen.sign(
+            rect(r.x + r.w - 26, y, 26, 24),
+            "plus",
+            Act::Zoom(1),
+            "zoom:in",
+            &t!("Closer ({key})", key = self.cap("closer")),
+            false,
+        );
     }
 
     pub(crate) fn draw_side(&self, pen: &mut Pen, w: &World) {
@@ -216,7 +234,7 @@ impl Game {
         let views = mark(view_mark(self.overlay), &label, Act::Views, "views").tall(28).grow(1);
         let menu = sign("gear", Act::Dialog(Dialog::Pause), "menu").wide(38).tall(28);
         let top = vec![
-            views.tip("Look at the city another way (Tab)").on(self.views),
+            views.tip(t!("Look at the city another way ({key})", key = self.cap("views"))).on(self.views),
             menu.tip("Menu: save, load, options (Esc)"),
         ];
 
@@ -241,7 +259,9 @@ impl Game {
         let idle = |army: bool| army && w.fortunes.peace;
         let pages = pages.map(|(sign, p, key, tip)| {
             let off = idle(p == Page::Army);
-            let tip = if off { crate::realm::PEACE } else { tip };
+            let order = if key == "routes" { "world" } else { key };
+            let tip =
+                if off { tr(crate::realm::PEACE).into_owned() } else { format!("{} ({})", tr(tip), self.cap(order)) };
             mark(sign, "", Act::Open(p), key).tip(tip).on(self.page == Some(p)).able(!off).tall(32)
         });
 
@@ -249,27 +269,33 @@ impl Game {
         let tool = |t: &Tool| self.tool.as_ref() == Some(t);
         let house = Tool::Build("house".into());
         let great = Tool::Build("great_house".into());
-        let mut cells: Vec<(&str, Act, &str, &str, bool)> = vec![
+        let mut cells: Vec<(&str, Act, &str, String, bool)> = vec![
             (
                 "kind/road",
                 Act::Tool(Tool::Road),
                 "tool:road",
-                "Road, 4 shekels a tile (R). Drag to lay it.",
+                t!("Road, 4 shekels a tile ({key}). Drag to lay it.", key = self.cap("road")),
                 tool(&Tool::Road),
             ),
-            ("kind/clear", Act::Tool(Tool::Clear), "tool:clear", "Clear land and buildings (X)", tool(&Tool::Clear)),
+            (
+                "kind/clear",
+                Act::Tool(Tool::Clear),
+                "tool:clear",
+                t!("Clear land and buildings ({key})", key = self.cap("clear")),
+                tool(&Tool::Clear),
+            ),
             (
                 "kind/house",
                 Act::Tool(house.clone()),
                 "tool:house",
-                "House plot, 15 shekels each (H). Drag to mark out several.",
+                t!("House plot, 15 shekels each ({key}). Drag to mark out several.", key = self.cap("house")),
                 tool(&house),
             ),
         ];
         if w.may_build("great_house") {
-            cells.push(("kind/great", Act::Tool(great.clone()), "tool:great", "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores.", tool(&great)));
+            cells.push(("kind/great", Act::Tool(great.clone()), "tool:great", "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores.".into(), tool(&great)));
         } else {
-            cells.push(("kind/great", Act::Nothing, "", "Great houses are not known in this city.", false));
+            cells.push(("kind/great", Act::Nothing, "", "Great houses are not known in this city.".into(), false));
         }
         let shelves = [
             (Category::Food, "kind/food", "shelf:food"),
@@ -286,26 +312,30 @@ impl Game {
         ];
         for (c, icon, key) in shelves {
             cells.push(if idle(c == Category::Army) {
-                (icon, Act::Nothing, key, crate::realm::PEACE, false)
+                (icon, Act::Nothing, key, crate::realm::PEACE.into(), false)
             } else {
-                (icon, Act::Shelf(c), key, c.label(), self.shelf == Some(c))
+                (icon, Act::Shelf(c), key, c.label().into(), self.shelf == Some(c))
             });
         }
         cells.push((
             "kind/gate",
             Act::Tool(Tool::Gate),
             "tool:gate",
-            "Gatepost, 20 shekels. Patrols turn back here; carts and travellers pass.",
+            t!(
+                "Gatepost, 20 shekels ({key}). Patrols turn back here; carts and travellers pass.",
+                key = self.cap("gate")
+            ),
             tool(&Tool::Gate),
         ));
         let cells = cells.into_iter().map(|(icon, act, key, tip, on)| slot(icon, act, key).tip(tip).on(on));
         let speeds = [
-            ("pause", "Stop the clock (Space)"),
-            ("play", "Normal speed (1)"),
-            ("fast", "Fast (2)"),
-            ("faster", "Fastest (3)"),
+            ("pause", t!("Stop the clock ({key})", key = self.cap("pause"))),
+            ("play", t!("Normal speed ({key})", key = self.cap("slow"))),
+            ("fast", t!("Fast ({key})", key = self.cap("fast"))),
+            ("faster", t!("Fastest ({key})", key = self.cap("fastest"))),
         ];
-        let undo = sign("undo", Act::Do(Command::Undo), "undo").tip("Undo the last building (U)");
+        let undo = sign("undo", Act::Do(Command::Undo), "undo")
+            .tip(t!("Undo the last building ({key})", key = self.cap("undo")));
         let mut clock = vec![undo.wide(40).tall(30)];
         clock.extend(speeds.into_iter().enumerate().map(|(i, (name, tip))| {
             sign(name, Act::Speed(i), format!("speed{i}")).tip(tip).on(self.speed == i).wide(40).tall(30)
@@ -327,7 +357,7 @@ impl Game {
         if self.views {
             let one = |o: Overlay| {
                 let key = format!("view:{}", o.label());
-                mark(view_mark(o), o.label(), Act::View(o), key).tip(o.legend()).on(self.overlay == o)
+                mark(view_mark(o), o.label(), Act::View(o), key).tip(self.legend(o)).on(self.overlay == o)
             };
             let list = col(Overlay::ALL.into_iter().map(one).collect()).gap(1);
             self.drawer(pen, x0, 120, 212, "", list);
@@ -368,7 +398,7 @@ impl Game {
             let text = "Click where they should stand. They fight whoever comes within reach.";
             vec![head("Send the company"), small(text)]
         } else if self.overlay != Overlay::None {
-            vec![head(self.overlay.label()), small(self.overlay.legend())]
+            vec![head(self.overlay.label()), small(self.legend(self.overlay))]
         } else if let Some((n, l)) = w.lesson(&self.defs) {
             let step = t!("Step {n} of {all}", n = n + 1, all = w.scenario.lessons.len());
             vec![head(step), words(Style::Body, INK, &l.text)]
@@ -401,11 +431,15 @@ impl Game {
             let cost = line(Style::Bold, INK, self.defs.rules.avenue_cost.to_string());
             let on = self.tool == Some(Tool::Avenue);
             rows.push(
-                one("avenue", WHITE, line(Style::Bold, INK, "Avenue"), "Along a road (V)", cost).face(face(on)).press(
-                    Act::Tool(Tool::Avenue),
-                    "tool:avenue",
-                    AVENUE,
-                ),
+                one(
+                    "avenue",
+                    WHITE,
+                    line(Style::Bold, INK, "Avenue"),
+                    &t!("Along a road ({key})", key = self.cap("avenue")),
+                    cost,
+                )
+                .face(face(on))
+                .press(Act::Tool(Tool::Avenue), "tool:avenue", AVENUE),
             );
         }
         for d in self.defs.buildings.iter().filter(|b| b.category == c) {

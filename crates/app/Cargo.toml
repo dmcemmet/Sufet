@@ -8,6 +8,7 @@ workspace = true
 [dependencies]
 audio.workspace = true
 clap.workspace = true
+image.workspace = true
 gpu.workspace = true
 raster.workspace = true
 scene.workspace = true

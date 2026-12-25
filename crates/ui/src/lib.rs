@@ -7,6 +7,7 @@ mod frame;
 mod game;
 mod info;
 mod input;
+pub mod keys;
 mod menus;
 mod news;
 mod noise;

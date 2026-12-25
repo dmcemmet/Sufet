@@ -65,10 +65,6 @@ const HELP: &[(&str, &str)] = &[
         "Great works",
         "Monuments rise in stages. Each stage needs stone, timber or finer things from the storehouses, and many hands.",
     ),
-    (
-        "Keys",
-        "R road · H house · V avenue · X clear · U undo · Space pause · 1 2 3 speed · + - or wheel zoom · W A S D or arrows move · Tab views · F5 save · F9 load · Shift with F2, F3 or F4 marks a place, and the key alone goes back to it · Esc back. Two fingers on a touchpad or the right button move the view; Options can change that.",
-    ),
 ];
 
 /// The colour of a bar that is good, or on its way.
@@ -104,25 +100,32 @@ impl Game {
             Page::Army => ("The army", self.page_army(w)),
             Page::Stores => ("Stores", self.page_stores(w)),
             Page::Messages => ("Messages", self.page_messages(w)),
+            Page::Years => ("Through the years", self.page_years(w)),
             Page::Help => ("How a city works", self.page_help()),
         };
         let r = Sheet { title: title.into(), wide: 764, tall: 480, body, foot: vec![] }.put(pen, self.field());
         pen.sign(rect(r.x + r.w - 44, r.y + 14, 28, 26), "close", Act::Back, "page:close", "Close (Esc)", false);
-        if matches!(page, Page::Routes | Page::Voyages) {
-            let tab = |p, name, key| {
-                button(name, if p == page { Act::Nothing } else { Act::Open(p) }, key).on(p == page).tall(26)
-            };
-            let tabs =
-                vec![tab(Page::Routes, "Nations", "world:nations"), tab(Page::Voyages, "Voyages", "world:voyages")];
-            row(tabs).gap(4).put(pen, rect(r.x + 24, r.y + 14, 230, 26));
-        }
+        let tabs = match page {
+            Page::Routes | Page::Voyages => {
+                [(Page::Routes, "Nations", "world:nations"), (Page::Voyages, "Voyages", "world:voyages")]
+            }
+            Page::People | Page::Years => [(Page::People, "Now", "people:now"), (Page::Years, "Years", "people:years")],
+            _ => return,
+        };
+        let tab = |p, name, key| {
+            button(name, if p == page { Act::Nothing } else { Act::Open(p) }, key).on(p == page).tall(26)
+        };
+        let tabs = tabs.map(|(p, name, key)| tab(p, name, key)).into();
+        row(tabs).gap(4).put(pen, rect(r.x + 24, r.y + 14, 230, 26));
     }
 
     fn page_help<'a>(&self) -> Node<'a> {
-        let half = HELP.len().div_ceil(2);
+        let half = (HELP.len() + 1).div_ceil(2);
         let tabs = ["The city", "The world"].into_iter().enumerate();
         let tabs = tabs.map(|(i, n)| button(n, Act::Leaf(i), format!("leaf{i}")).on(self.leaf == i)).collect();
-        let leaf = HELP.chunks(half).nth(self.leaf).unwrap_or(&[]);
+        let keys = self.keys_help();
+        let all: Vec<(&str, &str)> = HELP.iter().copied().chain([("Keys", keys.as_str())]).collect();
+        let leaf = all.chunks(half).nth(self.leaf).unwrap_or(&[]);
         let part = |(h, t): &(&str, &str)| col(vec![line(Style::Bold, RED, *h), words(Style::Small, INK, *t)]).gap(0);
         let mut sides = leaf.chunks(half.div_ceil(2)).map(|c| c.iter().map(part).collect::<Vec<_>>());
         let (left, right) = (sides.next().unwrap_or_default(), sides.next().unwrap_or_default());
@@ -289,6 +292,68 @@ impl Game {
     fn wages<'a>(&self, w: &World, text: String) -> Node<'a> {
         let set = |d: i32| Act::Do(Command::Wage { rate: w.city.wage + d });
         stepper(text, set(-5), set(5), "wage").wide(200)
+    }
+
+    fn keys_help(&self) -> String {
+        let k = |id: &str| self.cap(id);
+        t!(
+            "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slow} {fast} {fastest} speed · {closer} {farther} or wheel zoom · {up} {left} {down} {right} or arrows move · {views} views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page has a key too: point at its button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button move the view.",
+            road = k("road"),
+            house = k("house"),
+            avenue = k("avenue"),
+            clear = k("clear"),
+            undo = k("undo"),
+            pause = k("pause"),
+            slow = k("slow"),
+            fast = k("fast"),
+            fastest = k("fastest"),
+            closer = k("closer"),
+            farther = k("farther"),
+            up = k("up"),
+            left = k("left"),
+            down = k("down"),
+            right = k("right"),
+            views = k("views"),
+            save = k("save"),
+            load = k("load"),
+            bare = k("bare"),
+            picture = k("picture")
+        )
+    }
+
+    /// The city month by month: the last ten years, or all of them.
+    fn page_years<'a>(&self, w: &World) -> Node<'a> {
+        let all = &w.city.history;
+        let from = if self.all_years { 0 } else { all.len().saturating_sub(120) };
+        let v = |f: fn(&Month) -> i32| all[from..].iter().map(f).collect::<Vec<i32>>();
+        let year = |m: Option<&Month>| {
+            let tick = m.map_or(w.tick, |m| m.tick);
+            (w.scenario.year as u64).saturating_sub(tick / TICKS_PER_YEAR)
+        };
+        let span = t!("From {a} to {b} BCE", a = year(all.get(from)), b = year(all.last()));
+        let button = |name, act, key, on| button(name, act, key).on(on).tall(26);
+        let top = row(vec![
+            line(Style::Bold, FADED, span),
+            spring(),
+            button("Ten years", Act::AllYears(false), "years:ten", !self.all_years),
+            button("From the beginning", Act::AllYears(true), "years:all", self.all_years),
+        ]);
+        let silver = if self.coins(w) { "Silver" } else { "Silver, by weight" };
+        col(vec![
+            top,
+            halves(
+                vec![
+                    self.chart(96, "People", v(|m| m.people), BLUE),
+                    self.chart(96, "Food in the granaries", v(|m| m.food), [92, 120, 40, 255]),
+                ],
+                vec![
+                    self.chart(96, "Mood", v(|m| m.mood), RED),
+                    self.chart(96, "Without work, in percent", v(|m| m.jobless), [120, 70, 130, 255]),
+                ],
+            ),
+            self.chart(96, silver, v(|m| m.money), [150, 104, 30, 255]),
+        ])
+        .gap(10)
     }
 
     /// A line of history with its scale.
