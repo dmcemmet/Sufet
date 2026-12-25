@@ -1,6 +1,7 @@
 //! Offline jobs: maps, art and music. Everything they make is committed.
 mod library;
 mod listen;
+mod texts;
 use clap::Parser;
 
 #[derive(Parser)]
@@ -90,7 +91,7 @@ fn main() {
         Task::Words => {
             let path = "data/words/pl.po";
             let old = words::po::parse(&std::fs::read_to_string(path).expect("read pl.po")).expect("a sound pl.po");
-            let (text, empty) = words::po::merge(&old, &words::po::sources("."));
+            let (text, empty) = texts::merge(&old, &texts::sources("."));
             std::fs::write(path, text).expect("write pl.po");
             println!("{empty} texts to translate");
         }

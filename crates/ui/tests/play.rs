@@ -167,7 +167,7 @@ fn every_control_can_be_pressed() {
         let keys: BTreeSet<String> = g.hits.iter().map(|h| h.key.clone()).filter(|k| !k.is_empty()).collect();
         for k in keys {
             open(&mut g);
-            g.press(&k);
+            proof::press(&mut g, &k);
             g.draw();
         }
     }
@@ -444,7 +444,7 @@ fn options_are_kept() {
     press(&mut g, "opt:edge");
     press(&mut g, "opt:lang1");
     assert_eq!(words::lang(), words::Lang::Polish);
-    let host = std::mem::replace(&mut g.host, Box::new(Memory::default()));
+    let host = std::mem::replace(&mut g.host, Box::new(proof::Memory::default()));
     let g = Game::new(ART.clone(), host).unwrap();
     let s = &g.profile.settings;
     assert_eq!((s.music, s.edge_scroll, s.language), (5, true, words::Lang::Polish));
@@ -452,7 +452,7 @@ fn options_are_kept() {
 #[test]
 fn a_new_player_is_greeted_in_the_computers_language() {
     #[derive(Default)]
-    struct Warsaw(Memory);
+    struct Warsaw(proof::Memory);
     impl Host for Warsaw {
         fn list(&self) -> Vec<String> {
             self.0.list()
@@ -638,7 +638,10 @@ fn cities_that_were_won_are_there_in_later_missions() {
     g.start("carthage").unwrap();
     let i = g.defs.partners.iter().position(|p| p.id == "kition").unwrap();
     assert!(world(&g).is_colony(i) && world(&g).trades(i));
-    assert_eq!((world(&g).bond(i), world(&g).relation(i).regard), ("Sister city", 75));
+    assert_eq!(
+        (world(&g).is_colony(i), world(&g).relation(i).stance, world(&g).relation(i).regard),
+        (true, Stance::Friend, 75)
+    );
     g.start("arwad").unwrap();
     assert!(!world(&g).is_colony(i), "Arwad comes before Kition");
     // The best score stays the best.
@@ -764,7 +767,7 @@ fn corsairs_are_paid_on_the_army_page() {
     press(&mut g, "toll");
     assert!(world(&g).city.money < had && world(&g).fortunes.blockade.is_none());
     g.draw();
-    assert!(!g.press("top:blockade"));
+    assert!(!proof::press(&mut g, "top:blockade"));
 }
 #[test]
 fn a_town_that_stands_is_seen_from_its_middle() {
@@ -1097,4 +1100,33 @@ fn the_codex_opens_from_the_menu_a_briefing_and_a_building() {
     assert_eq!((g.dialog, g.codex.open.as_deref()), (Some(Dialog::Codex), Some(leaf.as_str())));
     key(&mut g, "escape");
     assert!(g.dialog.is_none() && g.selected.is_some());
+}
+/// The free paper under the goals holds the latest news, and never more.
+#[test]
+fn the_latest_news_lie_under_the_goals() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.world.as_mut().unwrap().scenario.lessons.clear();
+    let news =
+        |i: u64| Message { tick: i, text: format!("News of day {i}"), at: Some(pos(3, 4)), bad: false, left: 0.0 };
+    g.messages = (0..60).map(news).collect();
+    for (size, least) in [((1920, 1080), 8), ((1280, 800), 2), ((1024, 720), 0)] {
+        g.input(Input::Resize(size.0, size.1));
+        g.draw();
+        let shown = g.hits.iter().filter(|h| h.key == "latest").count();
+        assert!(shown >= least && shown < 60, "{shown} at {size:?}");
+        assert!(g.rolls.seen.iter().all(|r| r.key != "card" || r.most == 0), "it scrolls at {size:?}");
+    }
+    g.input(Input::Resize(1920, 1080));
+    g.draw();
+    let at = g.cam;
+    press(&mut g, "latest");
+    assert_ne!(g.cam, at);
+}
+/// An order that is not on the list would be shown to the player as a dash.
+#[test]
+#[should_panic(expected = "no order")]
+#[cfg(debug_assertions)]
+fn unknown_orders_are_noticed() {
+    save::Settings::default().key_of("fastest");
 }

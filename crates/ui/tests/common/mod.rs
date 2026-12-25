@@ -8,13 +8,17 @@ pub use ui::*;
 pub static ART: LazyLock<Arc<Assets>> = LazyLock::new(|| Arc::new(Assets::load()));
 
 pub fn game() -> Game {
-    let mut g = Game::new(ART.clone(), Box::new(Memory::default())).unwrap();
+    let mut g = Game::new(ART.clone(), Box::new(proof::Memory::default())).unwrap();
     g.input(Input::Resize(1280, 800));
     g.draw();
     g
 }
 pub fn press(g: &mut Game, key: &str) {
-    assert!(g.press(key), "no control '{key}'; there are {:?}", g.hits.iter().map(|h| &h.key).collect::<Vec<_>>());
+    assert!(
+        proof::press(g, key),
+        "no control '{key}'; there are {:?}",
+        g.hits.iter().map(|h| &h.key).collect::<Vec<_>>()
+    );
     g.draw();
 }
 pub fn key(g: &mut Game, k: &str) {

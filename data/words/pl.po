@@ -5433,18 +5433,6 @@ msgid "Song"
 msgstr "Śpiew"
 
 #: crates/sim/src/ventures.rs
-msgid "Lost colony"
-msgstr "Utracona kolonia"
-
-#: crates/sim/src/ventures.rs
-msgid "Colony"
-msgstr "Kolonia"
-
-#: crates/sim/src/ventures.rs
-msgid "Sister city"
-msgstr "Miasto siostrzane"
-
-#: crates/sim/src/ventures.rs
 msgid "Silver"
 msgstr "Srebro"
 
@@ -5689,7 +5677,7 @@ msgid "Unsaved map"
 msgstr "Niezapisana mapa"
 
 #: crates/ui/src/atelier.rs
-msgid "Deep water"
+msgid "Deep sea"
 msgstr "Głębia"
 
 #: crates/ui/src/atelier.rs
@@ -6681,18 +6669,6 @@ msgid "Closer ({key})"
 msgstr "Przybliż ({key})"
 
 #: crates/ui/src/side.rs
-msgid "View: {name}"
-msgstr "Widok: {name}"
-
-#: crates/ui/src/side.rs
-msgid "Look at the city another way ({key})"
-msgstr "Spójrz na miasto inaczej ({key})"
-
-#: crates/ui/src/side.rs
-msgid "Menu: save, load, options (Esc)"
-msgstr "Menu: zapis, wczytywanie, opcje (Esc)"
-
-#: crates/ui/src/side.rs
 msgid "Overview: goals, demands and troubles"
 msgstr "Przegląd: cele, żądania i kłopoty"
 
@@ -6777,6 +6753,18 @@ msgid "Undo the last building ({key})"
 msgstr "Cofnij ostatnią budowę ({key})"
 
 #: crates/ui/src/side.rs
+msgid "View: {name}"
+msgstr "Widok: {name}"
+
+#: crates/ui/src/side.rs
+msgid "Look at the city another way ({key})"
+msgstr "Spójrz na miasto inaczej ({key})"
+
+#: crates/ui/src/side.rs
+msgid "Menu: save, load, options (Esc)"
+msgstr "Menu: zapis, wczytywanie, opcje (Esc)"
+
+#: crates/ui/src/side.rs
 msgid " · {n} {n|worker|workers}"
 msgstr " · {n} {n|pracownik|pracowników|pracowników}"
 
@@ -6827,6 +6815,10 @@ msgstr "{n} {n|pracownik|pracowników|pracowników}"
 #: crates/ui/src/side.rs
 msgid "No workers"
 msgstr "Bez pracowników"
+
+#: crates/ui/src/side.rs
+msgid "Latest news"
+msgstr "Ostatnie wieści"
 
 #: crates/ui/src/side.rs
 msgid "Click to look there"
@@ -7241,8 +7233,8 @@ msgid "{n} a year"
 msgstr "{n} rocznie"
 
 #: crates/ui/src/advisors.rs
-msgid "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slow} {fast} {fastest} speed · {closer} {farther} or wheel zoom · {up} {left} {down} {right} or arrows move · {views} views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page has a key too: point at its button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button move the view."
-msgstr "{road} droga · {house} dom · {avenue} aleja · {clear} usuń · {undo} cofnij · {pause} pauza · {slow} {fast} {fastest} tempo · {closer} {farther} lub kółko zbliża i oddala · {up} {left} {down} {right} lub strzałki przesuwają · {views} widoki · {save} zapis · {load} wczytanie · {bare} ukrywa interfejs · {picture} robi zdjęcie · Esc wstecz. Każda strona też ma klawisz: wskaż jej przycisk. Pełna lista jest w Opcjach, pod przyciskiem „Klawisze”, i tam je zmienisz. Widok przesuwają też dwa palce na gładziku lub prawy przycisk."
+msgid "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slower} {faster} speed · {closer} {farther} or wheel zoom · arrows move the view · {last} last view · {views} all views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page and most views have a key too: point at the button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button also move the view."
+msgstr "{road} droga · {house} dom · {avenue} aleja · {clear} usuń · {undo} cofnij · {pause} pauza · {slower} {faster} tempo · {closer} {farther} lub kółko zbliża i oddala · strzałki przesuwają widok · {last} ostatni widok · {views} wszystkie widoki · {save} zapis · {load} wczytanie · {bare} ukrywa interfejs · {picture} robi zdjęcie · Esc wstecz. Każda strona i większość widoków też mają klawisz: wskaż przycisk. Pełna lista jest w Opcjach, pod przyciskiem „Klawisze”, i tam je zmienisz. Widok przesuwają też dwa palce na gładziku lub prawy przycisk."
 
 #: crates/ui/src/advisors.rs
 msgid "From {a} to {b} BCE"
@@ -7979,34 +7971,6 @@ msgstr "Lista widoków"
 #: crates/ui/src/keys.rs
 msgid "The last view, and back"
 msgstr "Ostatni widok i z powrotem"
-
-#: crates/ui/src/keys.rs
-msgid "View: water"
-msgstr "Widok: woda"
-
-#: crates/ui/src/keys.rs
-msgid "View: fire"
-msgstr "Widok: pożary"
-
-#: crates/ui/src/keys.rs
-msgid "View: damage"
-msgstr "Widok: uszkodzenia"
-
-#: crates/ui/src/keys.rs
-msgid "View: crime"
-msgstr "Widok: przestępczość"
-
-#: crates/ui/src/keys.rs
-msgid "View: troubles"
-msgstr "Widok: kłopoty"
-
-#: crates/ui/src/keys.rs
-msgid "View: taxes"
-msgstr "Widok: podatki"
-
-#: crates/ui/src/keys.rs
-msgid "View: health"
-msgstr "Widok: zdrowie"
 
 #: crates/ui/src/keys.rs
 msgid "First marked place"

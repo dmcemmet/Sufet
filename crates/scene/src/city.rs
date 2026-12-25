@@ -395,7 +395,7 @@ impl View<'_> {
         for (_, _, i) in order {
             self.thing(list, a, &things[i as usize].2);
         }
-        self.over(list, a);
+        self.over(list);
         self.air(list, a);
     }
 
@@ -665,15 +665,28 @@ impl View<'_> {
         }
     }
 
-    /// A ring around the selected walker, drawn last.
-    fn over(&self, list: &mut DrawList, a: &Assets) {
+    /// A pointer over the chosen walker or building, drawn last.
+    fn over(&self, list: &mut DrawList) {
+        let k = self.cam.tile_width();
+        if let Some(b) = self.marks.selected.and_then(|id| self.world.buildings.get(id)) {
+            let m = b.size as f32 / 2.0;
+            let at = self.cam.project(list.size, b.at.x as f32 + m, b.at.y as f32 + m);
+            self.pointer(list, at, k * b.size as i32 / 3 + k / 4);
+        }
         if let Some(w) = self.marks.walker.and_then(|id| self.world.walkers.get(id)) {
-            let (fx, fy, _) = self.position(w);
-            let (x, y) = self.cam.project(list.size, fx, fy);
-            if let Some(s) = a.sprite(self.cam.zoom.max(1), "sign/down") {
-                let t = self.cam.tile_width();
-                list.sprite(s, x - s.w as i32 / 2, y - t / 2 - s.h as i32 / 2, [255, 225, 90, 255]);
+            let (x, y, _) = self.position(w);
+            self.pointer(list, self.cam.project(list.size, x, y), k / 2);
+        }
+    }
+    /// A golden arrowhead that bobs, its tip `up` pixels above a place.
+    fn pointer(&self, list: &mut DrawList, (x, y): (i32, i32), up: i32) {
+        let tip = y - up - ((self.time * 3.0).sin() * 2.0) as i32;
+        let half = (self.cam.tile_width() / 8).clamp(6, 12);
+        for (grow, color) in [(2, [58, 34, 20, 255]), (0, [255, 206, 74, 255])] {
+            for i in 0..half + grow {
+                list.fill(rect(x - i, tip - i - 2 + grow, 2 * i + 1, 1), color);
             }
+            list.fill(rect(x - half - grow + 1, tip - half - 2 - grow / 2, 2 * (half + grow) - 1, grow), color);
         }
     }
 }

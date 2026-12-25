@@ -189,7 +189,7 @@ impl View<'_> {
         }
         if let Some(b) = self.marks.selected.and_then(|id| w.buildings.get(id)) {
             for p in area(&w.map, b.at, b.size, 0) {
-                paint(p, [255, 235, 130, 150]);
+                paint(p, [255, 225, 90, 220]);
             }
         }
     }

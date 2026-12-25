@@ -1,59 +1,10 @@
 //! The Polish catalogue is whole, current and sound.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use words::{Lang, number, po, speak, t, tr};
 
 /// The values that a text wants.
 fn holes(s: &str) -> BTreeSet<&str> {
     s.split('{').skip(1).filter_map(|h| h.split(['}', ':', '|']).next()).collect()
-}
-#[test]
-fn every_text_is_translated_and_none_is_left_over() {
-    let book: BTreeMap<String, String> =
-        po::parse(words::POLISH).unwrap().into_iter().map(|e| (e.id, e.text)).collect();
-    let wanted: BTreeSet<String> =
-        po::sources(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).into_iter().flat_map(|s| s.1).collect();
-    let missing: Vec<_> = wanted.iter().filter(|w| book.get(*w).is_none_or(|t| t.is_empty())).collect();
-    assert!(missing.is_empty(), "run `cargo xtask words` and translate: {missing:#?}");
-    let idle: Vec<_> = book.keys().filter(|k| !k.is_empty() && !wanted.contains(*k)).collect();
-    assert!(idle.is_empty(), "no longer in the game: {idle:#?}");
-}
-/// A new file with texts would else be forgotten without a word.
-#[test]
-fn every_file_is_read_for_texts_or_known_to_have_none() {
-    const WITHOUT: [&str; 19] = [
-        "sim/src/army.rs",
-        "sim/src/works.rs",
-        "sim/src/voices.rs",
-        "sim/src/markets.rs",
-        "sim/src/trade.rs",
-        "sim/src/lib.rs",
-        "sim/src/saves.rs",
-        "sim/src/streets.rs",
-        "sim/src/map.rs",
-        "sim/src/daily.rs",
-        "sim/src/metrics.rs",
-        "sim/src/fortunes.rs",
-        "sim/src/town.rs",
-        "sim/src/world/caches.rs",
-        "ui/src/lib.rs",
-        "ui/src/input.rs",
-        "ui/src/swipe.rs",
-        "ui/src/noise.rs",
-        "ui/src/campaign.rs",
-    ];
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-    let read: BTreeSet<String> = po::sources(root).into_iter().map(|s| s.0).collect();
-    let mut found = vec![];
-    let mut folders: Vec<_> = ["sim", "ui"].map(|c| format!("crates/{c}/src")).into();
-    while let Some(d) = folders.pop() {
-        for f in std::fs::read_dir(format!("{root}/{d}")).unwrap() {
-            let f = f.unwrap();
-            let path = format!("{d}/{}", f.file_name().into_string().unwrap());
-            if f.file_type().unwrap().is_dir() { folders.push(path) } else { found.push(path) }
-        }
-    }
-    let lost: Vec<_> = found.iter().filter(|f| !read.contains(*f) && !WITHOUT.iter().any(|w| f.ends_with(w))).collect();
-    assert!(lost.is_empty(), "add them to `sources`, or here if no player sees their words: {lost:#?}");
 }
 #[test]
 fn translations_keep_the_values_and_have_three_plurals() {
@@ -92,14 +43,4 @@ fn broken_catalogues_are_refused() {
     }
     let one = po::parse("msgid \"a \\\"b\\\"\\n\"\nmsgstr \"c\"\n").unwrap();
     assert_eq!((one[0].id.as_str(), one[0].text.as_str()), ("a \"b\"\n", "c"));
-}
-#[test]
-fn only_words_for_players_are_harvested() {
-    let code = r#"
-        // "A comment."
-        x("Open the gate"); t!("for {n}"); format!("site:{}", a); format!("{} of {}", a, b);
-        y.expect("a file"); let k = "routes"; unreachable!("never seen");
-        z("Gate");
-    "#;
-    assert_eq!(po::harvest(code), ["Open the gate", "for {n}", "Gate"]);
 }

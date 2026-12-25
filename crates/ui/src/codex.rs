@@ -113,6 +113,15 @@ impl Game {
                 let leaves = c.sites.iter().filter_map(|s| self.pack.codex.leaf(&s.id));
                 parts.push(shelf(leaves.map(one).collect()));
             }
+        } else if matches!(self.codex.part, Part::People | Part::God) {
+            // Few enough to say how each begins.
+            let mut rows = vec![];
+            for l in self.pack.codex.0.iter().filter(|l| l.part == self.codex.part) {
+                let text = tr(&l.known);
+                let first = text.split_inclusive(". ").take(2).collect::<String>();
+                rows.push(row(vec![one(l).wide(260), words(Style::Small, INK, first.trim_end()).grow(1)]).gap(16));
+            }
+            parts.push(col(rows).gap(8));
         } else {
             parts.push(shelf(self.pack.codex.0.iter().filter(|l| l.part == self.codex.part).map(one).collect()));
         }

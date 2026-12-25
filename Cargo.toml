@@ -1,6 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+# What players get is in crates/. What makes and tries it is in tools/, and nothing
+# in crates/ may need it outside of its tests.
+members = ["crates/*", "tools/*"]
+default-members = ["crates/app"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,16 +14,17 @@ repository = "https://github.com/dmcemmet/Sufet"
 [workspace.dependencies]
 sim = { path = "crates/sim" }
 data = { path = "crates/data" }
-art = { path = "crates/art" }
+art = { path = "tools/art" }
 scene = { path = "crates/scene" }
 kit = { path = "crates/kit" }
 ui = { path = "crates/ui" }
 raster = { path = "crates/raster" }
 gpu = { path = "crates/gpu" }
 words = { path = "crates/words" }
-synth = { path = "crates/synth" }
+synth = { path = "tools/synth" }
 audio = { path = "crates/audio" }
-harness = { path = "crates/harness" }
+proof = { path = "tools/proof" }
+harness = { path = "tools/harness" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ron = "0.12"
@@ -52,5 +56,18 @@ opt-level = 1
 debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 2
+# Quick to build and fast: for playing at home and for the tools.
 [profile.release]
 debug = false
+# As fast, but it stops at every number that overflows and every broken
+# assumption: for the tests.
+[profile.trial]
+inherits = "release"
+debug-assertions = true
+overflow-checks = true
+# What players download: slow to build, smaller and faster.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true

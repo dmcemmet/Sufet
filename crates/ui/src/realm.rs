@@ -42,7 +42,7 @@ impl Game {
             if pay.is_empty() && ask.is_empty() {
                 continue;
             }
-            let price = |o: &[(usize, i32, i32)]| o.first().map_or("–".into(), |o| o.1.to_string());
+            let price = |o: &[(usize, i32, i32)]| o.first().map_or("–".into(), |o| number(o.1 as i64));
             let done: i32 = c.routes.iter().map(|r| r.traded[i] / LOAD).sum();
             let side = if c.trade[i] == Trade::Import || pay.is_empty() { &ask } else { &pay };
             let left: i32 = side.iter().map(|o| o.2.max(0)).sum();
@@ -77,19 +77,19 @@ impl Game {
             let n = c.level[i];
             let set = |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (n + d).max(0) });
             let text = match c.trade[i] {
-                Trade::Export => t!("keep {n}", n),
-                _ => t!("up to {n}", n),
+                Trade::Export => t!("keep {n}", n = number(n as i64)),
+                _ => t!("up to {n}", n = number(n as i64)),
             };
             // Its place is kept, so that nothing moves when trade begins.
             cells.push(if c.trade[i] == Trade::None {
-                space(150, 24)
+                space(146, 24)
             } else {
-                stepper(text, set(-100), set(100), &format!("level:{g:?}").to_lowercase()).wide(150)
+                stepper(text, set(-100), set(100), &format!("level:{g:?}").to_lowercase()).wide(146)
             });
             rows.push(row(cells).pad(0, 1));
         }
         let none = rows.len() == 1;
-        let goods = table(rows).striped();
+        let goods = table(rows).striped().gap(8);
         let mut parts = vec![top];
         parts.extend(self.word_from_markets(w));
         parts.push(goods);
@@ -270,7 +270,7 @@ impl Game {
                 format!(
                     "{} {} ({done}/{})",
                     words::low(&tr(x.good.label())),
-                    w.price(&self.defs, i, x, buys, false),
+                    number(w.price(&self.defs, i, x, buys, false) as i64),
                     w.quota(&self.defs, i, x)
                 )
             };
@@ -446,7 +446,7 @@ impl Game {
             let key = format!("rite:{s:?}").to_lowercase();
             rites.push(button(s.label(), Act::Rite(*s), key).tip(tip).on(self.rite == *s));
         }
-        let one = |(g, n): &(Good, i32)| format!("{n} {}", words::low(&tr(g.label())));
+        let one = |(g, n): &(Good, i32)| format!("{} {}", number(*n as i64), words::low(&tr(g.label())));
         let needs = w.feast_goods(self.rite).iter().map(one).collect::<Vec<_>>().join(", ");
         let (need, bad) = if self.rite != Scale::Common && !square {
             (tr("Needs a festival square.").into_owned(), true)

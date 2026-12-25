@@ -16,7 +16,7 @@ impl Session {
     pub fn game(&mut self) -> &mut Game {
         if self.game.is_none() {
             let assets = std::sync::Arc::new(scene::Assets::load());
-            let host = Box::new(ui::Memory::default());
+            let host = Box::new(proof::Memory::default());
             let mut g = match self.pack.clone() {
                 Some(p) => Game::of(p, self.world.clone(), assets, host),
                 None => Game::new(assets, host).expect("the data files are valid"),
@@ -120,7 +120,7 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
     g.draw();
     match kind.as_str() {
         "press" => {
-            if !g.press(&key) {
+            if !proof::press(g, &key) {
                 return Err(Failure { code: 1, message: format!("no control '{key}' on screen") });
             }
         }

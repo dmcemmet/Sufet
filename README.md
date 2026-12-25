@@ -26,7 +26,7 @@ is not signed, so Windows and macOS ask the first time.
 **From source:** install [Rust](https://rustup.rs). On Debian or Ubuntu also run
 `sudo apt install pkg-config libasound2-dev libdbus-1-dev libudev-dev`. Then:
 
-    cargo run --release -p app
+    cargo run --release
 
 Without a usable graphics card, add `-- --software`. New players should start
 with *Campaigns*; the [player's guide](docs/PLAYING.md) explains the rest.
@@ -58,9 +58,13 @@ army and Polish pictures come from the same arranged city.
 
 ## Work on it
 
-    cargo test --release --workspace        # all tests, a few seconds once built
+    cargo test --profile trial --workspace  # all tests, half a minute once built
     cargo run --release -p harness -- check # validate data files and maps
     cargo run --release -p harness -- steward --scenario sarepta
+    cargo build --profile dist              # the game as players download it
+
+The game is in `crates/`. What makes its art and tries it is in `tools/`, and none
+of that goes into the game.
 
 | Document | Contents |
 |---|---|

@@ -51,7 +51,11 @@ fn a_colony_takes_people_goods_and_a_ship_and_then_trades() {
     assert_eq!(early.apply(&d, &send("found_kition", false)), Err(Rejected::NotAvailable), "it is on its way");
     let w = until(&d, &w, "found_kition", 3, |e| matches!(e, EventKind::ColonyFounded { .. }));
     assert!(w.knows(&d, i) && w.trades(i) && w.city.routes[i].open);
-    assert_eq!((w.bond(i), w.city.ships), ("Colony", 1), "the ship stays with them");
+    assert_eq!(
+        (w.is_colony(i), w.relation(i).stance, w.city.ships),
+        (true, Stance::Vassal, 1),
+        "the ship stays with them"
+    );
     assert_eq!(metric(&d, &w, "colonies"), 1);
     assert!(!w.can_venture(&d, d.ventures.iter().position(|v| v.id == "found_kition").unwrap()));
 }
@@ -87,7 +91,7 @@ fn a_neglected_colony_breaks_away_and_gifts_win_it_back() {
         assert!(years < 9, "it never broke away: {}", w.relation(i).regard);
     }
     assert!(years >= 3, "it lost patience in {years} years");
-    assert_eq!((w.trades(i), w.bond(i)), (false, "Lost colony"));
+    assert_eq!((w.trades(i), w.is_colony(i), w.relation(i).revolt), (false, true, true));
     for _ in 0..3 {
         w.apply(&d, &Command::Gift { nation: "kition".into() }).unwrap();
         days(&d, &mut w, 1);
@@ -120,7 +124,7 @@ fn an_earlier_city_is_remembered() {
     let i = colony(&d, "qart");
     w.inherit(&d, "qart", 80);
     assert!(w.knows(&d, i) && w.trades(i));
-    assert_eq!((w.bond(i), w.relation(i).regard), ("Sister city", 80));
+    assert_eq!((w.is_colony(i), w.relation(i).stance, w.relation(i).regard), (true, Stance::Friend, 80));
     w.inherit(&d, "egypt", 0);
     assert_eq!(w.city.colonies.len(), 1, "Egypt is nobody's colony");
 }

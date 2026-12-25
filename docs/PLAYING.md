@@ -12,7 +12,9 @@
    all joined by road.
 6. Add a watch-post, a mason's yard and a shrine.
 
-**Click anything** to ask how it is and what it needs.
+**Click anything** to ask how it is and what it needs. A golden arrowhead hangs
+over what you chose. On a large enough screen the latest news stand under the
+goals; the Messages page keeps the rest.
 
 ## Seven campaigns
 

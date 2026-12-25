@@ -34,5 +34,5 @@ pub(crate) type Node<'a> = kit::Node<'a, Act>;
 pub use noise::{Ambience, Heard};
 pub use pad::layout as controller;
 pub use pad::{PadButton, Stick};
-pub use save::{Folder, Host, Memory};
+pub use save::{Folder, Host};
 pub use swipe::Swipe;

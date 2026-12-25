@@ -17,24 +17,6 @@ pub trait Host {
     }
 }
 
-#[derive(Default)]
-pub struct Memory(pub BTreeMap<String, Vec<u8>>);
-impl Host for Memory {
-    fn list(&self) -> Vec<String> {
-        self.0.keys().cloned().collect()
-    }
-    fn read(&self, name: &str) -> Option<Vec<u8>> {
-        self.0.get(name).cloned()
-    }
-    fn write(&mut self, name: &str, bytes: &[u8]) -> Result<(), String> {
-        self.0.insert(name.into(), bytes.into());
-        Ok(())
-    }
-    fn delete(&mut self, name: &str) {
-        self.0.remove(name);
-    }
-}
-
 /// Files in one directory. Writes go to a temporary file first, so that a crash
 /// never leaves half a save.
 pub struct Folder(pub PathBuf);

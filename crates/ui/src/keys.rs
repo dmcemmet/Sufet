@@ -52,13 +52,13 @@ pub const KEYS: [Key; 48] = [
     key("help", "How a city works", "i"),
     key("views", "List of views", "tab"),
     key("last_view", "The last view, and back", "space"),
-    key("view_water", "View: water", "w"),
-    key("view_fire", "View: fire", "f"),
-    key("view_damage", "View: damage", "d"),
-    key("view_crime", "View: crime", "c"),
-    key("view_problems", "View: troubles", "t"),
-    key("view_tax", "View: taxes", "x"),
-    key("view_health", "View: health", "z"),
+    key("view_water", "", "w"),
+    key("view_fire", "", "f"),
+    key("view_damage", "", "d"),
+    key("view_crime", "", "c"),
+    key("view_problems", "", "t"),
+    key("view_tax", "", "x"),
+    key("view_health", "", "z"),
     key("place1", "First marked place", "f1"),
     key("place2", "Second marked place", "f2"),
     key("place3", "Third marked place", "f3"),
@@ -77,6 +77,7 @@ const ALSO: [(&str, &str); 6] =
 /// are then without a key until they are given one.
 const LEFT_HAND: [(&str, &str); 4] = [("left", "a"), ("right", "d"), ("up", "w"), ("down", "s")];
 
+/// The views with a key of their own, which the list calls by the view's name.
 const VIEWS: [(&str, Overlay); 7] = [
     ("view_water", Overlay::Water),
     ("view_fire", Overlay::Fire),
@@ -115,6 +116,7 @@ impl Settings {
         if let Some(own) = self.keys.get(id) {
             return own;
         }
+        debug_assert!(KEYS.iter().any(|k| k.id == id), "no order '{id}'");
         let known = KEYS.iter().find(|k| k.id == id).map_or("", |k| k.key);
         let taken = KEYS.iter().any(|k| self.keys.get(k.id).is_some_and(|own| own == known));
         if taken { "" } else { known }
@@ -319,7 +321,11 @@ impl Game {
             let asked = self.asking == Some(k.id);
             let name = if asked { "…".into() } else { cap(s.key_of(k.id)) };
             let key = button(name, Act::Ask(k.id), format!("key:{}", k.id)).on(asked).wide(70).tall(28);
-            row(vec![line(Style::Body, INK, k.label), spring(), key])
+            let label = match VIEWS.iter().find(|v| v.0 == k.id) {
+                Some((_, view)) => t!("View: {name}", name = view.label()),
+                None => words::tr(k.label).into_owned(),
+            };
+            row(vec![line(Style::Body, INK, label), spring(), key])
         };
         let n = 3;
         let sides = KEYS.chunks(KEYS.len().div_ceil(n)).map(|c| col(c.iter().map(one).collect()).gap(3)).collect();

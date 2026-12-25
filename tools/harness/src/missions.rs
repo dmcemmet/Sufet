@@ -1,6 +1,6 @@
 //! Missions made up for generated maps: a theme that the land can bear, goals
 //! that go with it, and now and then a king who asks for goods or a raid.
-use crate::mapgen::{self, Plan};
+use data::mapgen::{self, Plan};
 use sim::{Defs, Demand, Goal, Good, Raid, Scenario, TileMap, World};
 
 /// What a mission is about.
@@ -58,7 +58,7 @@ fn goal(text: &str, metric: &str, want: i64) -> Goal {
 pub fn mission(plan: Plan, theme: Option<Theme>) -> Result<(Theme, Scenario), String> {
     let mut d = Dice(plan.seed as u64 * 6 + plan.land as u64);
     let theme = theme.unwrap_or_else(|| Theme::ALL[d.below(8) as usize]);
-    let mut s = crate::scenarios()?.into_iter().find(|s| s.id == "sandbox").ok_or("no sandbox")?;
+    let mut s = data::scenarios()?.into_iter().find(|s| s.id == "sandbox").ok_or("no sandbox")?;
     s.id = format!("mission-{:?}-{}-{}", plan.land, plan.size, plan.seed).to_lowercase();
     s.name = format!("{theme:?}");
     s.lively = true;
@@ -146,11 +146,11 @@ pub fn start(defs: &Defs, plan: Plan, theme: Option<Theme>) -> Result<World, Str
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mapgen::Land;
+    use data::mapgen::Land;
 
     #[test]
     fn every_goal_can_be_measured_and_is_not_met_at_the_start() {
-        let defs = crate::defs().unwrap();
+        let defs = data::defs().unwrap();
         for land in Land::ALL {
             for theme in Theme::ALL {
                 let w = start(&defs, Plan { land, size: 80, seed: 4 }, Some(theme)).unwrap();

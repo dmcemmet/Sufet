@@ -8,7 +8,7 @@ static ART: LazyLock<Arc<scene::Assets>> = LazyLock::new(|| Arc::new(scene::Asse
 
 /// The demonstration town with everybody at work, seen from the middle.
 fn town() -> Game {
-    let mut g = Game::new(ART.clone(), Box::new(Memory::default())).unwrap();
+    let mut g = Game::new(ART.clone(), Box::new(proof::Memory::default())).unwrap();
     g.input(Input::Resize(1600, 900));
     g.weather = false;
     let mut w = data::demo_town(&g.defs);

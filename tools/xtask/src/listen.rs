@@ -30,7 +30,7 @@ pub struct Shot {
 }
 
 pub fn record(o: &Shot) -> Result<Sound, String> {
-    let mut g = Game::new(Arc::new(scene::Assets::load()), Box::new(ui::Memory::default()))?;
+    let mut g = Game::new(Arc::new(scene::Assets::load()), Box::new(proof::Memory::default()))?;
     g.input(Input::Resize(1600, 900));
     let mut w = match &o.file {
         Some(f) => {

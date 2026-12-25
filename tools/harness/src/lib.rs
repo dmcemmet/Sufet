@@ -9,6 +9,7 @@ pub mod chaos;
 pub mod coverage;
 mod eyes;
 pub mod inspect;
+pub mod missions;
 pub mod steward;
 pub mod textmap;
 pub mod trials;
@@ -74,10 +75,10 @@ impl Session {
         let world = data::ours()?.free(plan(land, size, seed)?, money, true)?;
         Ok(Session::of(defs, world, seed))
     }
-    /// A mission made up for a new map (see `data::missions`).
+    /// A mission made up for a new map (see `missions`).
     pub fn mission(land: &str, size: usize, seed: u64) -> Result<Session, String> {
         let defs = data::defs()?;
-        let world = data::missions::start(&defs, plan(land, size, seed)?, None)?;
+        let world = missions::start(&defs, plan(land, size, seed)?, None)?;
         Ok(Session::of(defs, world, seed))
     }
     /// Another game, read from a folder (see docs/ENGINE.md).
@@ -130,7 +131,7 @@ impl Session {
                 self.coverage.look(&self.world, &self.defs);
             }
             if self.check && self.world.tick.is_multiple_of(TICKS_PER_DAY) {
-                let broken = self.world.broken_invariants(&self.defs);
+                let broken = proof::broken_invariants(&self.world, &self.defs);
                 if !broken.is_empty() {
                     return Err(Failure {
                         code: 3,

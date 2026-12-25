@@ -113,3 +113,31 @@ fn clipping_keeps_quads_inside() {
         assert!(q.dst[0] >= 50 && q.dst[1] >= 50 && q.dst[0] + q.dst[2] <= 70 && q.dst[1] + q.dst[3] <= 70);
     }
 }
+/// The arrowhead stands above the middle of the chosen building, whatever the zoom.
+#[test]
+fn a_chosen_building_is_pointed_at() {
+    let (assets, defs) = (Assets::load(), data::defs().unwrap());
+    let world = data::demo_town(&defs);
+    let (id, b) = world.buildings.iter().find(|(_, b)| b.house.is_some()).unwrap();
+    for zoom in 0..3 {
+        let cam = Camera::at(b.at, zoom);
+        let gold = |selected| {
+            let marks = Marks { selected, ..Default::default() };
+            let mut list = DrawList::new(800, 600);
+            let (world, defs, marks) = (&world, &defs, &marks);
+            let (overlay, time, between) = (Overlay::None, 0.0, 0.0);
+            View { world, defs, cam, overlay, time, between, marks, weather: false, safe: false, light: false }
+                .draw(&mut list, &assets);
+            list.quads.into_iter().filter(|q| q.tint == [255, 206, 74, 255]).collect::<Vec<_>>()
+        };
+        assert_eq!(gold(None).len(), 0);
+        let m = b.size as f32 / 2.0;
+        let (x, y) = cam.project((800, 600), b.at.x as f32 + m, b.at.y as f32 + m);
+        let head = gold(Some(id));
+        assert!(!head.is_empty());
+        for q in head {
+            assert!((q.dst[0] as i32 + q.dst[2] as i32 / 2 - x).abs() <= 1, "off the middle at zoom {zoom}");
+            assert!((q.dst[1] as i32) < y, "below it at zoom {zoom}");
+        }
+    }
+}

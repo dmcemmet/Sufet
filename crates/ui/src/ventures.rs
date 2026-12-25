@@ -37,7 +37,7 @@ impl Game {
         for i in open {
             let v = &self.defs.ventures[i];
             // What is missing is named by the refusal; here, all that is needed.
-            let goods = v.goods.iter().map(|(g, n)| format!("{n} {}", words::low(&tr(g.label()))));
+            let goods = v.goods.iter().map(|(g, n)| format!("{} {}", number(*n as i64), words::low(&tr(g.label()))));
             let mut needs = vec![t!("{n} {n|shekel|shekels}", n = v.money)];
             if v.people > 0 {
                 needs.push(t!("{n} {n|settler|settlers}", n = v.people));

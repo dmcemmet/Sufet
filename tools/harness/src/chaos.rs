@@ -89,7 +89,7 @@ pub fn riot(d: &Defs, w: &mut World, seed: u64, rounds: usize) -> usize {
             w.step(d);
             twin.iter_mut().for_each(|t| t.step(d));
         }
-        let broken = w.broken_invariants(d);
+        let broken = proof::broken_invariants(w, d);
         assert!(broken.is_empty(), "seed {seed}, round {round}: {broken:?}");
         for id in w.buildings.ids() {
             assert!(!w.explain(d, id).is_empty());

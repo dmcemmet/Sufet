@@ -170,6 +170,12 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             g.draw();
             let what = format!("{} {}x{} {what}", lang.name(), size.0, size.1);
             bad.extend(tidy(g, &what));
+            // Tips are only drawn under the pointer, but must be translated too.
+            // A key at the end is no word.
+            let key = |t: &str| {
+                keys::KEYS.iter().find_map(|k| t.strip_suffix(&format!(" ({})", keys::cap(k.key))).map(str::len))
+            };
+            g.hits.iter().for_each(|h| drop(words::tr(&h.tip[..key(&h.tip).unwrap_or(h.tip.len())])));
             if size == DECK {
                 let all = g.rolls.seen.iter();
                 bad.extend(all.map(|r| format!("{what}: '{}' has to scroll by {}", r.key, r.most)));

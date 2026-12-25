@@ -20,11 +20,21 @@
 //! The language belongs to the thread, and is English until [`speak`] is called.
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
-use std::cell::{Cell, RefCell};
-use std::collections::{BTreeSet, HashMap};
+use std::cell::Cell;
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 pub mod po;
+#[cfg(feature = "proof")]
+mod watch;
+#[cfg(feature = "proof")]
+pub use watch::{missing, watch};
+/// Players' games take no notes.
+#[cfg(not(feature = "proof"))]
+mod watch {
+    pub fn note(_: &str) {}
+    pub fn complain(_: &str) {}
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub enum Lang {
@@ -69,16 +79,8 @@ static PL: LazyLock<Book> = LazyLock::new(|| {
     list.into_iter().filter(|e| !e.text.is_empty()).map(|e| (e.id, e.text)).collect()
 });
 
-/// What a test wants to know: the words produced so far, and the texts that
-/// were shown without being translated.
-#[derive(Default)]
-struct Watch {
-    said: BTreeSet<String>,
-    missing: BTreeSet<String>,
-}
 thread_local! {
     static LANG: Cell<Lang> = const { Cell::new(Lang::English) };
-    static WATCH: RefCell<Option<Watch>> = const { RefCell::new(None) };
 }
 
 pub fn speak(lang: Lang) {
@@ -87,35 +89,6 @@ pub fn speak(lang: Lang) {
 pub fn lang() -> Lang {
     LANG.get()
 }
-/// Start to note texts without a translation; see [`missing`].
-pub fn watch() {
-    WATCH.set(Some(Watch::default()));
-}
-/// Texts looked up since [`watch`] that had no translation and hold words which
-/// no translation produced.
-pub fn missing() -> Vec<String> {
-    WATCH.with_borrow(|w| w.iter().flat_map(|w| w.missing.iter().cloned()).collect())
-}
-fn atoms(s: &str) -> impl Iterator<Item = String> {
-    s.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).map(str::to_lowercase)
-}
-fn note(out: &str) {
-    WATCH.with_borrow_mut(|w| {
-        if let Some(w) = w {
-            w.said.extend(atoms(out));
-        }
-    });
-}
-fn complain(s: &str) {
-    WATCH.with_borrow_mut(|w| {
-        if let Some(w) = w
-            && atoms(s).any(|a| !w.said.contains(&a))
-        {
-            w.missing.insert(s.into());
-        }
-    });
-}
-
 fn find(s: &str) -> Option<&'static str> {
     let book = match lang() {
         Lang::English => return None,
@@ -123,8 +96,8 @@ fn find(s: &str) -> Option<&'static str> {
     };
     let found = book.get(s).map(String::as_str);
     match found {
-        Some(t) => note(t),
-        None => complain(s),
+        Some(t) => watch::note(t),
+        None => watch::complain(s),
     }
     found
 }
@@ -213,6 +186,6 @@ pub fn fill(template: &str, args: &[(&str, Arg)]) -> String {
         }
     }
     out += rest;
-    note(&out);
+    watch::note(&out);
     out
 }

@@ -374,7 +374,7 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
    List it in `TOWNS`. The format is described in `crates/sim/src/town.rs`.
 5. Write its page of the codex in `data/codex.ron`; a test asks for it.
 6. Translate its texts ([how](TRANSLATING.md)).
-7. Add it to `crates/harness/tests/cities.rs`, and see that the steward wins.
+7. Add it to `tools/harness/tests/cities.rs`, and see that the steward wins.
 
 A nation that trades by sea also lands by sea. If its army should come by road in
 your mission, name the mission in that nation's `ashore` in `data/partners.ron`.
@@ -383,6 +383,6 @@ your mission, name the mission in that nation's `ashore` in `data/partners.ron`.
 the chart, what it is about, what is said at the end, and its missions with their
 places in degrees. The game refuses to start if a mission lies off its chart,
 belongs to two campaigns, or cannot be reached. There are two charts, of the east
-and the west. A third needs a `Sheet` in `crates/art/src/chart.rs`.
+and the west. A third needs a `Sheet` in `tools/art/src/chart.rs`.
 
 A goal can use any metric listed by the [harness](HARNESS.md#metrics).

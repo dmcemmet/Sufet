@@ -279,6 +279,7 @@ pub struct Game {
     pub brief: String,
     pub free: Free,
     /// Set by tests that want to know where the last frame put its words.
+    #[cfg(feature = "proof")]
     pub audit: Option<scene::Audit>,
     pub maps: Vec<OwnMap>,
     pub bench: Option<Bench>,
@@ -363,6 +364,7 @@ impl Game {
             shelf: None,
             partner: 0,
             leaf: 0,
+            #[cfg(feature = "proof")]
             audit: None,
             affair: Affair::Trade,
             picked: vec![],
@@ -654,15 +656,5 @@ impl Game {
             Kind::Mint { .. } => "Silver house",
             _ => &d.name,
         }
-    }
-
-    /// Press a control by its key, as a click would.
-    pub fn press(&mut self, key: &str) -> bool {
-        let found = self.hits.iter().rev().find(|h| h.key == key).map(|h| h.act.clone());
-        let ok = found.is_some();
-        if let Some(a) = found {
-            self.act(a);
-        }
-        ok
     }
 }

@@ -49,7 +49,7 @@ pub struct OwnMap {
 
 fn label(g: Ground) -> (&'static str, &'static str) {
     match g {
-        Ground::Deep => ("Deep water", "Ships and boats sail here"),
+        Ground::Deep => ("Deep sea", "Ships and boats sail here"),
         Ground::Shallow => ("Shallows", "Docks and quays stand in them, beside dry land"),
         Ground::Shoal => ("Fish", "Shallow water where fishing boats go"),
         Ground::Sand => ("Beach", "Open ground on which nothing grows"),
@@ -415,6 +415,8 @@ fn swatch(pen: &mut Pen, r: Rect, g: Ground) {
     let (under, on) = look(g);
     let (x, y) = ((r.x + 1) * k, (r.y + 9) * k);
     let a = pen.p.assets;
+    // Sand would be lost on the paper of the button.
+    pen.p.fill(rect(r.x, r.y - 1, r.w, r.h + 2), [104, 70, 38, 120]);
     // The sprites know where they hang from the top corner of their tile.
     for name in [under, on].into_iter().filter(|n| n.contains('/')) {
         if let Some(s) = a.sprite(zoom, name) {

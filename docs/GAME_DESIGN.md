@@ -771,7 +771,7 @@ parchment around the city. What we change:
 | Interface | Cedar frame, parchment panels, gold lettering |
 
 **Pipeline.** All pictures are made by us, by program: models are described in
-Rust and drawn by a small ray tracer (`crates/art`). Nothing is painted by hand,
+Rust and drawn by a small ray tracer (`tools/art`). Nothing is painted by hand,
 downloaded or taken from other games, and one command renders everything again.
 See [ASSETS.md](ASSETS.md).
 
@@ -796,7 +796,7 @@ footprints. Selected walkers are outlined through walls.
 | Events | Horn for ships, bell for fire, drum for attack |
 
 - Music and effects are also made by us, by program: plucked strings, reed pipe,
-  drums, cymbals and horn are synthesised in `crates/synth`.
+  drums, cymbals and horn are synthesised in `tools/synth`.
 - No Phoenician music survives. The style is an informed invention based on
   instruments seen in regional art, and the codex says so.
 - About one sound of the city every 0.7 seconds, whatever the speed of the clock,

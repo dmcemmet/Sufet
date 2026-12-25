@@ -87,7 +87,7 @@ fn leaving_a_map_warns_and_closing_the_program_keeps_it() {
 }
 #[test]
 fn a_broken_file_among_the_maps_harms_nothing() {
-    let mut files = Memory::default();
+    let mut files = proof::Memory::default();
     files.write("odd.map", b"\xff\x00 no map").unwrap();
     files.write("tiny.map", b"E,\n~S\n").unwrap();
     let mut g = Game::new(ART.clone(), Box::new(files)).unwrap();

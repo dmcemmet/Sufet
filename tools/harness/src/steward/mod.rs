@@ -161,8 +161,8 @@ impl Steward {
     fn arming(s: &Session) -> bool {
         let day = s.world.day();
         let near = |r: &&Raid| {
-            let due = (r.year as u64 - 1) * DAYS_PER_YEAR + (r.month as u64 - 1) * DAYS_PER_MONTH;
-            r.ransom == 0 && day < due + DAYS_PER_MONTH && due < day + DAYS_PER_YEAR * 3 / 2
+            let due = r.year as u64 * DAYS_PER_YEAR + r.month as u64 * DAYS_PER_MONTH;
+            r.ransom == 0 && day < due + DAYS_PER_MONTH && due < day + 2 * DAYS_PER_YEAR
         };
         let foes = s.world.scenario.raids.iter().filter(near).map(|r| r.men).max().unwrap_or(0);
         let men: i32 = s.world.city.companies.iter().filter(|c| c.guests.is_none()).map(|c| c.men).sum();

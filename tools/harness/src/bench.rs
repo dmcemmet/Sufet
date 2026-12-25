@@ -70,7 +70,7 @@ pub fn report(world: World, defs: &Defs, days: u64, size: (i32, i32)) -> Result<
     let mut art = Times::default();
     let assets = Arc::new(art.take(scene::Assets::load));
     out += &art.line("load the pictures");
-    let mut g = Game::new(assets.clone(), Box::new(ui::Memory::default()))?;
+    let mut g = Game::new(assets.clone(), Box::new(proof::Memory::default()))?;
     g.input(Input::Resize(size.0, size.1));
     let middle =
         world.buildings.iter().fold((0, 0, 0), |a, (_, b)| (a.0 + b.at.x as i32, a.1 + b.at.y as i32, a.2 + 1));

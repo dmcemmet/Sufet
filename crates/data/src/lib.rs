@@ -9,7 +9,6 @@ pub mod campaigns;
 pub mod codex;
 pub mod land;
 pub mod mapgen;
-pub mod missions;
 pub mod places;
 pub mod survey;
 

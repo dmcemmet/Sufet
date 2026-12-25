@@ -615,20 +615,7 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     for (x, y) in fields {
         g[y][x] = ';';
     }
-    // Specks of one kind of ground in another look like noise, and are of no use.
-    for _ in 0..2 {
-        let old = g.clone();
-        for y in 1..n - 1 {
-            for x in 1..n - 1 {
-                if matches!(old[y][x], ',' | ':' | ';') {
-                    let same = |c: char| around(n, x, y).filter(|(a, b)| old[*b][*a] == c).count();
-                    if let Some(c) = [',', ':', ';'].into_iter().find(|c| *c != old[y][x] && same(*c) >= 3) {
-                        g[y][x] = c;
-                    }
-                }
-            }
-        }
-    }
+    clear_specks(&mut g);
     // Woods on the slopes and in groves; a few trees stand alone.
     let from_rock = steps(n, |x, y| g[y][x] == '^');
     let woods = best(n, share(220, nature.woods.0, nature.woods.1), |x, y| {
@@ -659,14 +646,41 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     let bank = |x: usize, y: usize| from_bed[y][x].min(from_water[y][x] - 2);
     add_clay(&mut g, place.map(|p| p.clay.as_slice()), bank, luck, seed);
 
-    // Ships come in at the corner of the open sea that lies farthest off.
+    add_sea_entry(&mut g, &sea, &from_land);
+    add_shoals(&mut g, &open_sea, seed);
+    g
+}
+
+/// Specks of one kind of ground in another look like noise, and are of no use.
+fn clear_specks(g: &mut Grid) {
+    let n = g.len();
+    for _ in 0..2 {
+        let old = g.clone();
+        for y in 1..n - 1 {
+            for x in 1..n - 1 {
+                if matches!(old[y][x], ',' | ':' | ';') {
+                    let same = |c: char| around(n, x, y).filter(|(a, b)| old[*b][*a] == c).count();
+                    if let Some(c) = [',', ':', ';'].into_iter().find(|c| *c != old[y][x] && same(*c) >= 3) {
+                        g[y][x] = c;
+                    }
+                }
+            }
+        }
+    }
+}
+/// Ships come in at the corner of the open sea that lies farthest off.
+fn add_sea_entry(g: &mut Grid, sea: &[(usize, usize)], from_land: &[Vec<i32>]) {
+    let n = g.len();
     let rim = sea.iter().filter(|(x, y)| (*x == 0 || *y == 0 || *x == n - 1 || *y == n - 1) && g[*y][*x] == '~');
     if let Some((x, y)) =
         rim.max_by_key(|(x, y)| (from_land[*y][*x].min(n as i32 / 4), x.abs_diff(n / 2) + y.abs_diff(n / 2)))
     {
         g[*y][*x] = 'S';
     }
-    // Fishing grounds, where the shallows end.
+}
+/// Fishing grounds, where the shallows end.
+fn add_shoals(g: &mut Grid, open_sea: &[Vec<bool>], seed: u32) {
+    let n = g.len();
     let mut found: Vec<(usize, usize)> = vec![];
     let edge = |x: usize, y: usize| {
         let ends = around(n, x, y).any(|(a, b)| g[b][a] == '~');
@@ -681,7 +695,6 @@ fn shape(n: usize, seed: u32, nature: &Nature, (land, island): (Land, bool), pla
     for (x, y) in found {
         g[y][x] = '*';
     }
-    g
 }
 
 /// Patches of bare clay: near where the chart has them, or else well apart, and

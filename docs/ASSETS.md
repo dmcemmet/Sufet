@@ -10,10 +10,10 @@ weight, so `Assets::set_type` widens the strokes for bold text.
 
 | Output, committed | Source | Rebuild with |
 |---|---|---|
-| `assets/atlas/*.png`, `*.txt` | `crates/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
-| `assets/icon/*` | `crates/art/src/icon.rs` | `cargo run --release -p xtask -- icon` |
-| `assets/steam/*` | `crates/xtask/src/library.rs`: a view of the demonstration town, and the name | `cargo run --release -p xtask -- library` (needs `ffmpeg`) |
-| `assets/audio/*.ogg` | `crates/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
+| `assets/atlas/*.png`, `*.txt` | `tools/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
+| `assets/icon/*` | `tools/art/src/icon.rs` | `cargo run --release -p xtask -- icon` |
+| `assets/steam/*` | `tools/xtask/src/library.rs`: a view of the demonstration town, and the name | `cargo run --release -p xtask -- library` (needs `ffmpeg`) |
+| `assets/audio/*.ogg` | `tools/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
 | `data/maps/*.txt` | `data/places.ron`; the open shore was edited as text | `cargo run --release -p xtask -- maps` |
 | `docs/screenshots/*.jpg` | `docs/screenshots/*.jsonl` | `docs/screenshots/make.sh` (needs `ffmpeg`) |
 
@@ -40,7 +40,7 @@ So that it does not happen again:
 
 ## Where to change a picture
 
-| File in `crates/art/src` | What it holds |
+| File in `tools/art/src` | What it holds |
 |---|---|
 | `brush.rs` | Brush and ink lines for the maps |
 | `ornament.rs` | Phoenician borders, palmettes and winged discs |
@@ -85,7 +85,7 @@ fails if anything carried cuts through the body.
 
 ## Where to change a sound
 
-| File in `crates/synth/src` | What it holds |
+| File in `tools/synth/src` | What it holds |
 |---|---|
 | `instruments.rs` | Plucked lyre, reed pipe, frame drum, cymbal, horn, echo |
 | `music.rs` | Thirteen pieces: menu; calm and orchard for a quiet city; lively and caravan for a busy one; feast; uneasy and elders for trouble; war; and slow ones: incense, rains, still, voyage |

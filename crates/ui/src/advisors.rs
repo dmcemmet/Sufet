@@ -302,22 +302,18 @@ impl Game {
     fn keys_help(&self) -> String {
         let k = |id: &str| self.cap(id);
         t!(
-            "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slow} {fast} {fastest} speed · {closer} {farther} or wheel zoom · {up} {left} {down} {right} or arrows move · {views} views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page has a key too: point at its button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button move the view.",
+            "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slower} {faster} speed · {closer} {farther} or wheel zoom · arrows move the view · {last} last view · {views} all views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page and most views have a key too: point at the button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button also move the view.",
             road = k("road"),
             house = k("house"),
             avenue = k("avenue"),
             clear = k("clear"),
             undo = k("undo"),
             pause = k("pause"),
-            slow = k("slow"),
-            fast = k("fast"),
-            fastest = k("fastest"),
+            slower = k("slower"),
+            faster = k("faster"),
             closer = k("closer"),
             farther = k("farther"),
-            up = k("up"),
-            left = k("left"),
-            down = k("down"),
-            right = k("right"),
+            last = k("last_view"),
             views = k("views"),
             save = k("save"),
             load = k("load"),
@@ -380,7 +376,7 @@ impl Game {
                 pen.p.fill(rect(g.x + 1 + px, a.min(b), 1, (a - b).abs().max(1) + 1), c);
             }
         };
-        let scale = t!("{low} to {high}", low = lo, high = hi);
+        let scale = t!("{low} to {high}", low = number(lo as i64), high = number(hi as i64));
         col(vec![
             row(vec![line(Style::Bold, INK, title), spring(), line(Style::Small, FADED, scale)]),
             paint(200, tall, draw),
@@ -404,9 +400,11 @@ impl Game {
         let mut tiers: Vec<Node> = vec![];
         for (i, t) in self.defs.tiers.iter().enumerate() {
             let of = || homes().filter(|h| h.people > 0 && h.tier as usize == i);
+            // What the city lacks is only whispered.
+            let ink = if of().next().is_some() { INK } else { FADED };
             tiers.push(row(vec![
-                line(Style::Body, INK, &t.name).grow(1),
-                line(Style::Bold, INK, of().count().to_string()).right(),
+                line(Style::Body, ink, &t.name).grow(1),
+                line(Style::Bold, ink, of().count().to_string()).right(),
                 line(Style::Small, FADED, number(of().map(|h| h.people as i64).sum())).right().wide(50),
             ]));
         }
@@ -517,12 +515,19 @@ impl Game {
             t!("The granaries hold food for {n} {n|month|months}.", n = months)
         };
         let mut stores = vec![];
-        for (_, b) in w.buildings.iter() {
+        // The granaries first, then the storehouses.
+        let of = |wanted: bool| {
+            w.buildings.iter().filter_map(move |(_, b)| match self.defs.b(b.def).kind {
+                Kind::Store { food, capacity } if food == wanted => Some((b, food, capacity)),
+                _ => None,
+            })
+        };
+        for (b, food, capacity) in of(true).chain(of(false)) {
             let d = self.defs.b(b.def);
-            let Kind::Store { food, capacity } = d.kind else { continue };
             let (full, all) = shelves(b, food, capacity);
             let held = Good::ALL.iter().filter(|g| b.stock[g.i()] > 0);
-            let held: Vec<String> = held.map(|g| format!("{} {}", tr(g.label()), b.stock[g.i()])).collect();
+            let held: Vec<String> =
+                held.map(|g| format!("{} {}", tr(g.label()), number(b.stock[g.i()] as i64))).collect();
             let cells = vec![
                 line(Style::Body, INK, &d.name),
                 bar(full * 100 / all, if full >= all { LOW } else { PART }).tall(14).wide(140).grow(0),

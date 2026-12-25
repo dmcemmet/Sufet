@@ -156,11 +156,6 @@ impl<T> Arena<T> {
     pub fn put(&mut self, id: Id, v: T) {
         self.slots[id.idx as usize].1 = Some(v);
     }
-    /// Finish a `take` by discarding the slot.
-    pub fn retire(&mut self, id: Id) {
-        self.slots[id.idx as usize].0 += 1;
-        self.free.push(id.idx);
-    }
     pub fn ids(&self) -> Vec<Id> {
         self.iter().map(|(i, _)| i).collect()
     }

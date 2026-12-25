@@ -153,7 +153,7 @@ build.
 
 `--coverage` ends with a report: which kinds of building did their work (a
 kiln that fired, a tower that shot), and which orders, events and walkers were
-seen. What no city uses, nobody has tried. `crates/harness/tests/everything.rs`
+seen. What no city uses, nobody has tried. `tools/harness/tests/everything.rs`
 plays four lands at once and demands that every kind is built, that nearly all
 of them are of use, and that nearly every order and event turns up.
 
@@ -205,7 +205,7 @@ markets on roads without homes, and waited for timber that it could have bought.
 
 ## Orders without sense
 
-`crates/harness/src/chaos.rs` gives random orders to empty land, to towns at war
+`tools/harness/src/chaos.rs` gives random orders to empty land, to towns at war
 and to two large cities from old saves. The books must balance after every round,
 and a copy that was saved and loaded must fare exactly the same.
 
