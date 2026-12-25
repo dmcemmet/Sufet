@@ -330,9 +330,9 @@ impl Game {
         let cells = cells.into_iter().map(|(icon, act, key, tip, on)| slot(icon, act, key).tip(tip).on(on));
         let speeds = [
             ("pause", t!("Stop the clock ({key})", key = self.cap("pause"))),
-            ("play", t!("Normal speed ({key})", key = self.cap("slow"))),
-            ("fast", t!("Fast ({key})", key = self.cap("fast"))),
-            ("faster", t!("Fastest ({key})", key = self.cap("fastest"))),
+            ("play", t!("Normal speed (slower: {key})", key = self.cap("slower"))),
+            ("fast", t!("Fast (faster: {key})", key = self.cap("faster"))),
+            ("faster", t!("Fastest (faster: {key})", key = self.cap("faster"))),
         ];
         let undo = sign("undo", Act::Do(Command::Undo), "undo")
             .tip(t!("Undo the last building ({key})", key = self.cap("undo")));
@@ -357,7 +357,11 @@ impl Game {
         if self.views {
             let one = |o: Overlay| {
                 let key = format!("view:{}", o.label());
-                mark(view_mark(o), o.label(), Act::View(o), key).tip(self.legend(o)).on(self.overlay == o)
+                let mut tip = self.legend(o).to_string();
+                if let Some(id) = crate::keys::view_order(o) {
+                    tip = format!("{tip} ({})", self.cap(id));
+                }
+                mark(view_mark(o), o.label(), Act::View(o), key).tip(tip).on(self.overlay == o)
             };
             let list = col(Overlay::ALL.into_iter().map(one).collect()).gap(1);
             self.drawer(pen, x0, 120, 212, "", list);

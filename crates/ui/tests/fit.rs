@@ -333,7 +333,7 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                     look(&mut g, &format!("{id} {k} {a}"));
                 }
             }
-            key(&mut g, "f1");
+            key(&mut g, "i");
             for k in ["leaf0", "leaf1"] {
                 press(&mut g, k);
                 look(&mut g, k);

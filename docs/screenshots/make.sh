@@ -11,17 +11,17 @@ $bin run --load out/town.world --script docs/screenshots/town.jsonl &
 $bin run --scenario byblos --script docs/screenshots/menus.jsonl &
 # Cities built by the computer player.
 $bin steward --scenario carthage --save out/carthage.world >/dev/null
-printf '%s\n' '{"ui":"key","key":"1"}' \
+printf '%s\n' '{"ui":"press","key":"speed1"}' \
     '{"shot":"out/shots/carthage.png","size":[1920,1080],"zoom":1,"at":[46,50]}' \
     '{"shot":"out/shots/carthage_far.png","zoom":0,"at":[42,42]}' >out/big.jsonl
 $bin run --load out/carthage.world --script out/big.jsonl &
 $bin steward --scenario sidon --save out/sidon.world >/dev/null
-printf '%s\n' '{"ui":"key","key":"1"}' \
+printf '%s\n' '{"ui":"press","key":"speed1"}' \
     '{"shot":"out/shots/sidon.png","size":[1920,1080],"zoom":1,"at":[40,40]}' >out/sidon.jsonl
 $bin run --load out/sidon.world --script out/sidon.jsonl &
 for id in tyre gadir; do
     $bin steward --scenario $id --save out/$id.world >/dev/null
-    printf '%s\n' '{"ui":"key","key":"1"}' "{\"shot\":\"out/shots/$id.png\",\"size\":[1920,1080],\"zoom\":0}" \
+    printf '%s\n' '{"ui":"press","key":"speed1"}' "{\"shot\":\"out/shots/$id.png\",\"size\":[1920,1080],\"zoom\":0}" \
         | $bin run --load out/$id.world --script /dev/stdin &
 done
 # Played with a controller on a Steam Deck, and the map editor.
@@ -30,7 +30,7 @@ $bin run --load out/town.world --script docs/screenshots/deck.jsonl &
 for shot in "motya 8 0 41,44" "tyre_alexander 9 0 50,48" "lixus 14 0 56,58" "memphis 7 0 36,54" "delos 10 0 28,34"; do
     set -- $shot
     $bin steward --scenario $1 --years $2 --save out/$1.world >/dev/null
-    printf '%s\n' '{"ui":"key","key":"1"}' "{\"shot\":\"out/shots/$1.png\",\"size\":[1920,1080],\"zoom\":$3,\"at\":[$4]}" \
+    printf '%s\n' '{"ui":"press","key":"speed1"}' "{\"shot\":\"out/shots/$1.png\",\"size\":[1920,1080],\"zoom\":$3,\"at\":[$4]}" \
         | $bin run --load out/$1.world --script /dev/stdin >/dev/null &
 done
 # Honest Weights: a river, a free port, and word from the markets.
@@ -45,10 +45,10 @@ $bin run --load out/quarter.world --script docs/screenshots/realm.jsonl &
 for k in storm corsairs; do
     cargo run --release -q -p harness --example trouble $k out/$k.world
 done
-printf '%s\n' '{"ui":"key","key":"1"}' \
+printf '%s\n' '{"ui":"press","key":"speed1"}' \
     '{"shot":"out/shots/storm.png","size":[1600,900],"zoom":1,"at":[46,78],"weather":true}' >out/storm.jsonl
 $bin run --load out/storm.world --script out/storm.jsonl &
-printf '%s\n' '{"ui":"key","key":"1"}' \
+printf '%s\n' '{"ui":"press","key":"speed1"}' \
     '{"shot":"out/shots/corsairs.png","size":[1600,900],"zoom":1,"at":[40,86]}' >out/corsairs.jsonl
 $bin run --load out/corsairs.world --script out/corsairs.jsonl &
 # So was the festival.

@@ -118,7 +118,8 @@ pub enum Act {
     Set(Settings),
     /// Wait for a new key for this order.
     Ask(&'static str),
-    OldKeys,
+    /// All keys as they were, or with the view on W, A, S and D.
+    UsualKeys(bool),
     /// Show one of the layouts of a controller.
     PadSheet(usize),
     AllYears(bool),
@@ -262,6 +263,10 @@ pub struct Game {
     pub walker: Option<Id>,
     /// 0 paused, then 1 to 3.
     pub speed: usize,
+    /// The view last looked at, to come back to.
+    pub(crate) last_view: Overlay,
+    /// The company last gone to.
+    pub(crate) company: u16,
     pub messages: Vec<Message>,
     pub hits: Vec<Hit>,
     /// What scrolls on the pages, and how far it is.
@@ -372,6 +377,8 @@ impl Game {
             selected: None,
             walker: None,
             speed: 1,
+            last_view: Overlay::None,
+            company: 0,
             messages: vec![],
             hits: vec![],
             rolls: Rolls::default(),
@@ -590,7 +597,7 @@ impl Game {
         } else if let Some(p) = self.places[i] {
             self.cam = Camera::at(p, self.cam.zoom);
         } else {
-            self.say(t!("Shift and {key} marks this place.", key));
+            self.say(t!("Ctrl and {key} marks this place.", key));
         }
     }
     /// Nothing of one city or map stays open over the next one, or behind the menus.

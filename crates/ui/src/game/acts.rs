@@ -91,7 +91,12 @@ impl Game {
             },
             Act::Rite(s) => self.rite = s,
             Act::Views => (self.views, self.shelf) = (!self.views, None),
-            Act::View(o) => (self.overlay, self.views) = (o, false),
+            Act::View(o) => {
+                if o != Overlay::None {
+                    self.last_view = o;
+                }
+                (self.overlay, self.views) = (o, false);
+            }
             Act::Speed(s) => self.speed = s,
             Act::Do(c) => {
                 self.command(c);
@@ -162,9 +167,12 @@ impl Game {
             }
             Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
             Act::PadSheet(i) => self.pad.sheet = i,
-            Act::OldKeys => {
+            Act::UsualKeys(letters) => {
                 let mut s = self.profile.settings.clone();
                 s.keys.clear();
+                if letters {
+                    s.look_with_letters();
+                }
                 self.set(s);
             }
             Act::PlayOn => self.dialog = None,

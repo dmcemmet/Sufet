@@ -138,6 +138,19 @@ are ours.
 Left out on purpose: monsters and angry gods, a salary for the governor, ratings
 for the city, and a separate dentist and barber.
 
+## Keys
+
+| In the originals | In SUFET |
+|---|---|
+| `P` pauses and `Space` flips between the last view and the plain city, in *Pharaoh* [10] and *Zeus* [8]. The *Caesar III* manual has `Space` pause [4] | As in the two later games. Building goes on while paused |
+| `[` and `]` change the speed by a tenth [10] | The same keys, over three speeds |
+| The row of numbers opens the advisors, in an order that changed from game to game [10][11] | The same row. Labour, army, the ruler abroad, ratings, trade, people, gods, money and the chief advisor stand where *Caesar III* had them; stores, messages and the codex fill the gaps |
+| `W` `F` `D` `C` `T` show water, fire, damage, crime and problems; *Pharaoh* adds `X` for tax and `Z` for disease [10][12] | The same |
+| `Ctrl` with `F1` to `F3` or `F4` marks a place, the key alone goes back [8][11][12] | The same, for three places |
+| `L` goes from legion to legion [10][11] | From company to company |
+| Only the arrows and the edge of the screen move the map | The same by default. `W` `A` `S` `D` at the press of a button in the options |
+| No keys for building | `R` `H` `V` `G` `Del` `Q` are ours |
+
 ## Sources
 
 1. StephAmon, *Predicting Roaming Walks*, and the "Ambulomancy" thread:
@@ -156,3 +169,7 @@ for the city, and a separate dentist and barber.
 8. *Zeus: Master of Olympus* manual: <https://archive.org/details/Zeus_-_Manual>
 9. *Pharaoh* monuments: <https://pharaoh.heavengames.com/faqs/monuments/> and
    <https://strategywiki.org/wiki/Pharaoh/Monuments>
+10. *Pharaoh* manual, p. 28, as given by Sierra Help:
+   <https://sierrahelp.com/Documents/Misc/Pharaoh_Appendices.html>
+11. Keys of *Caesar III*, listed by players: <https://defkey.com/caesar-3-heaven-shortcuts>
+12. Keys of *Pharaoh*, listed by players: <https://defkey.com/pharaoh-shortcuts>

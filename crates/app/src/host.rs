@@ -1,6 +1,6 @@
 //! What the system calls things: folders, keys and picture files.
 use std::path::PathBuf;
-use winit::keyboard::{Key, NamedKey};
+use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
 
 /// Where the system keeps a program's data.
 pub fn data_dir() -> PathBuf {
@@ -15,7 +15,15 @@ pub fn data_dir() -> PathBuf {
     base.unwrap_or_else(|| PathBuf::from(".")).join("sufet")
 }
 
-pub fn key_name(k: &Key) -> Option<String> {
+/// The row of numbers opens the advisors by place, for on some keyboards its
+/// numbers need Shift. In a text only what is typed counts.
+pub fn key_named(k: &Key, place: &PhysicalKey, writing: bool) -> Option<String> {
+    use KeyCode::*;
+    const ROW: [KeyCode; 10] = [Digit0, Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9];
+    let number = ROW.iter().position(|c| PhysicalKey::Code(*c) == *place);
+    number.filter(|_| !writing).map(|n| n.to_string()).or_else(|| key_name(k))
+}
+fn key_name(k: &Key) -> Option<String> {
     let s = match k {
         Key::Character(c) => return Some(c.to_lowercase()),
         Key::Named(n) => match n {
@@ -92,12 +100,16 @@ mod tests {
             (NamedKey::F3, "f3"),
             (NamedKey::F4, "f4"),
             (NamedKey::F5, "f5"),
+            (NamedKey::F6, "f6"),
+            (NamedKey::PageUp, "page up"),
+            (NamedKey::PageDown, "page down"),
+            (NamedKey::Delete, "delete"),
             (NamedKey::F9, "f9"),
             (NamedKey::F10, "f10"),
             (NamedKey::F11, "f11"),
             (NamedKey::F12, "f12"),
         ];
-        for k in &ui::keys::KEYS {
+        for k in ui::keys::KEYS.iter().filter(|k| !k.key.is_empty()) {
             let typed = match named.iter().find(|n| n.1 == k.key) {
                 Some(n) => Key::Named(n.0),
                 None => Key::Character(k.key.to_uppercase().into()),
@@ -105,6 +117,10 @@ mod tests {
             assert_eq!(key_name(&typed).as_deref(), Some(k.key), "{}", k.id);
         }
         assert_eq!(key_name(&Key::Named(NamedKey::AudioVolumeUp)), None);
+        // On a French keyboard the first of the row is "&".
+        let (typed, place) = (Key::Character("&".into()), PhysicalKey::Code(KeyCode::Digit1));
+        assert_eq!(key_named(&typed, &place, false).as_deref(), Some("1"));
+        assert_eq!(key_named(&typed, &place, true).as_deref(), Some("&"));
     }
     #[test]
     fn saves_have_a_folder_of_their_own() {

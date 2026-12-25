@@ -194,7 +194,7 @@ impl Game {
             let rest = all.split_off(tall.min(all.len()));
             columns.push(col(std::mem::replace(&mut all, rest)).gap(4).grow(1));
         }
-        let back = "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to X, L5 to R and R5 to H.";
+        let back = "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H.";
         let note = |text| col(vec![words(Style::Small, FADED, text)]).grow(1);
         let (press, back) = (note("Press a button to see where it is."), note(if now == 1 { "" } else { back }));
         col(vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), row(columns).gap(14).top()])

@@ -533,8 +533,14 @@ impl Game {
             Dialog::Options => ("Options", 620, 0, self.options(), back()),
             Dialog::Keys => {
                 let mut foot = back();
-                foot.extend([spring(), button("The usual keys", Act::OldKeys, "key:usual").wide(200).tall(34)]);
-                ("Keys", 700, 0, self.keys_list(), foot)
+                foot.extend([
+                    spring(),
+                    button("Look with W, A, S and D", Act::UsualKeys(true), "key:letters")
+                        .tip("The usual keys, but these four move the view.")
+                        .tall(34),
+                    button("The usual keys", Act::UsualKeys(false), "key:usual").wide(200).tall(34),
+                ]);
+                ("Keys", 1000, 0, self.keys_list(), foot)
             }
             Dialog::Pad => ("Controller", 1000, 0, self.pad_layout(), back()),
             Dialog::Codex => return self.draw_codex(pen),

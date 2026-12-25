@@ -6165,12 +6165,12 @@ msgid "Move the pointer, and press it to choose"
 msgstr "Ruch wskaźnika, a wciśnięcie wybiera"
 
 #: crates/ui/src/pad/layout.rs
-msgid "Press a button to see where it is."
-msgstr "Naciśnij przycisk, aby zobaczyć, gdzie jest."
+msgid "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H."
+msgstr "Przyciski od L4 do R5 są z tyłu i nie każdy kontroler je ma. Na Steam Decku przypisz im klawisze w ustawieniach kontrolera w Steam: L4 to Q, R4 to Del, L5 to R, a R5 to H."
 
 #: crates/ui/src/pad/layout.rs
-msgid "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to X, L5 to R and R5 to H."
-msgstr "Przyciski od L4 do R5 są z tyłu i nie każdy kontroler je ma. Na Steam Decku przypisz im klawisze w ustawieniach kontrolera w Steam: L4 to Q, R4 to X, L5 to R, a R5 to H."
+msgid "Press a button to see where it is."
+msgstr "Naciśnij przycisk, aby zobaczyć, gdzie jest."
 
 #: crates/ui/src/typing.rs
 msgid "Click to change the name"
@@ -6573,6 +6573,14 @@ msgid "Save the map"
 msgstr "Zapisz mapę"
 
 #: crates/ui/src/menus.rs
+msgid "Look with W, A, S and D"
+msgstr "Widok na W, A, S i D"
+
+#: crates/ui/src/menus.rs
+msgid "The usual keys, but these four move the view."
+msgstr "Klawisze domyślne, ale te cztery przesuwają widok."
+
+#: crates/ui/src/menus.rs
 msgid "The usual keys"
 msgstr "Przywróć domyślne"
 
@@ -6753,16 +6761,16 @@ msgid "Stop the clock ({key})"
 msgstr "Zatrzymaj zegar ({key})"
 
 #: crates/ui/src/side.rs
-msgid "Normal speed ({key})"
-msgstr "Zwykłe tempo ({key})"
+msgid "Normal speed (slower: {key})"
+msgstr "Zwykłe tempo (wolniej: {key})"
 
 #: crates/ui/src/side.rs
-msgid "Fast ({key})"
-msgstr "Szybko ({key})"
+msgid "Fast (faster: {key})"
+msgstr "Szybko (szybciej: {key})"
 
 #: crates/ui/src/side.rs
-msgid "Fastest ({key})"
-msgstr "Najszybciej ({key})"
+msgid "Fastest (faster: {key})"
+msgstr "Najszybciej (szybciej: {key})"
 
 #: crates/ui/src/side.rs
 msgid "Undo the last building ({key})"
@@ -7901,8 +7909,8 @@ msgid "Marked. {key} brings you back here."
 msgstr "Zaznaczone. {key} przeniesie cię tu z powrotem."
 
 #: crates/ui/src/game.rs
-msgid "Shift and {key} marks this place."
-msgstr "Shift i {key} zaznacza to miejsce."
+msgid "Ctrl and {key} marks this place."
+msgstr "Ctrl i {key} zaznacza to miejsce."
 
 #: crates/ui/src/game.rs
 msgid "Mint"
@@ -7925,6 +7933,10 @@ msgid "Loaded. The clock is stopped: press {key} to go on."
 msgstr "Wczytano. Gra jest zatrzymana: naciśnij {key}, żeby grać dalej."
 
 #: crates/ui/src/keys.rs
+msgid "Stop or start the clock"
+msgstr "Zatrzymaj lub uruchom zegar"
+
+#: crates/ui/src/keys.rs
 msgid "Look left"
 msgstr "Przesuń w lewo"
 
@@ -7945,28 +7957,56 @@ msgid "Farther away"
 msgstr "Oddal"
 
 #: crates/ui/src/keys.rs
-msgid "Stop or start the clock"
-msgstr "Zatrzymaj lub uruchom zegar"
-
-#: crates/ui/src/keys.rs
-msgid "Normal speed"
-msgstr "Zwykłe tempo"
-
-#: crates/ui/src/keys.rs
-msgid "Fast"
-msgstr "Szybko"
-
-#: crates/ui/src/keys.rs
-msgid "Fastest"
-msgstr "Najszybciej"
-
-#: crates/ui/src/keys.rs
 msgid "Gatepost"
 msgstr "Słupki bramne"
 
 #: crates/ui/src/keys.rs
 msgid "The same as under the pointer"
 msgstr "To samo, co pod wskaźnikiem"
+
+#: crates/ui/src/keys.rs
+msgid "Go to the next company"
+msgstr "Przejdź do następnej kompanii"
+
+#: crates/ui/src/keys.rs
+msgid "Look at the last news"
+msgstr "Pokaż ostatnie wydarzenie"
+
+#: crates/ui/src/keys.rs
+msgid "List of views"
+msgstr "Lista widoków"
+
+#: crates/ui/src/keys.rs
+msgid "The last view, and back"
+msgstr "Ostatni widok i z powrotem"
+
+#: crates/ui/src/keys.rs
+msgid "View: water"
+msgstr "Widok: woda"
+
+#: crates/ui/src/keys.rs
+msgid "View: fire"
+msgstr "Widok: pożary"
+
+#: crates/ui/src/keys.rs
+msgid "View: damage"
+msgstr "Widok: uszkodzenia"
+
+#: crates/ui/src/keys.rs
+msgid "View: crime"
+msgstr "Widok: przestępczość"
+
+#: crates/ui/src/keys.rs
+msgid "View: troubles"
+msgstr "Widok: kłopoty"
+
+#: crates/ui/src/keys.rs
+msgid "View: taxes"
+msgstr "Widok: podatki"
+
+#: crates/ui/src/keys.rs
+msgid "View: health"
+msgstr "Widok: zdrowie"
 
 #: crates/ui/src/keys.rs
 msgid "First marked place"
@@ -7989,10 +8029,6 @@ msgid "Quick load"
 msgstr "Szybkie wczytanie"
 
 #: crates/ui/src/keys.rs
-msgid "Look at the last news"
-msgstr "Pokaż ostatnie wydarzenie"
-
-#: crates/ui/src/keys.rs
 msgid "Hide the interface"
 msgstr "Ukryj interfejs"
 
@@ -8005,12 +8041,16 @@ msgid "Tab"
 msgstr "Tab"
 
 #: crates/ui/src/keys.rs
+msgid "No company is in the city."
+msgstr "W mieście nie ma żadnej kompanii."
+
+#: crates/ui/src/keys.rs
 msgid "That key always does the same thing."
 msgstr "Ten klawisz zawsze robi to samo."
 
 #: crates/ui/src/keys.rs
-msgid "Press the key beside an order, then the new one. The arrows always move the view, and Shift with {a}, {b} or {c} marks a place."
-msgstr "Kliknij klawisz obok polecenia, a potem naciśnij nowy. Strzałki zawsze przesuwają widok, a Shift z {a}, {b} lub {c} zaznacza miejsce."
+msgid "Press the key beside an order, then the new one. The arrows always move the view, and Ctrl with {a}, {b} or {c} marks a place."
+msgstr "Naciśnij klawisz obok polecenia, a potem nowy. Strzałki zawsze przesuwają widok, a Ctrl z {a}, {b} lub {c} zaznacza miejsce."
 
 #: crates/ui/src/codex.rs
 msgid "The people"

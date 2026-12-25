@@ -60,7 +60,7 @@ With a mouse no keyboard opens, for then there is a real one.
 3. We suggest that you also set the **left touchpad** to *Scroll Wheel*, to zoom over
    the city and to scroll in pages.
 4. Steam keeps the **buttons on the back** to itself, and a game sees only what they are
-   set to. In the same settings make them press these keys: **L4** `Q`, **R4** `X`,
+   set to. In the same settings make them press these keys: **L4** `Q`, **R4** `Del`,
    **L5** `R`, **R5** `H`. The same goes for a Steam Controller under SteamOS.
 
 The two hands then share the work: the right thumb points at a place on the

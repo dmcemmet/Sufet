@@ -217,7 +217,7 @@ impl ApplicationHandler for App {
             WindowEvent::KeyboardInput { event, .. } if !event.repeat || self.game.typing.is_some() => {
                 let down = event.state == ElementState::Pressed;
                 let writing = down && self.game.typing.is_some();
-                if let Some(k) = host::key_name(&event.logical_key) {
+                if let Some(k) = host::key_named(&event.logical_key, &event.physical_key, writing) {
                     self.game.input(Input::Key(k, down));
                 }
                 if let Some(text) = event.text.filter(|_| writing) {

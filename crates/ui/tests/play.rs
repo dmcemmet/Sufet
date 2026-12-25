@@ -58,7 +58,7 @@ fn a_shelf_closes_when_something_else_is_taken() {
             key(&mut g, "escape");
         }
     }
-    for k in ["r", "h", "x"] {
+    for k in ["r", "h", "delete"] {
         press(&mut g, "shelf:food");
         key(&mut g, k);
         assert_eq!(g.shelf, None, "key {k}");
@@ -578,15 +578,15 @@ fn marked_places_are_kept_in_a_save() {
     let mut g = game();
     begin(&mut g, "byblos");
     g.cam = scene::Camera::at(pos(20, 30), 1);
-    key(&mut g, "f2");
-    assert!(g.note.as_ref().unwrap().0.contains("Shift"), "nothing is marked yet");
-    g.input(Input::Key("shift".into(), true));
-    key(&mut g, "f2");
-    g.input(Input::Key("shift".into(), false));
+    key(&mut g, "f1");
+    assert!(g.note.as_ref().unwrap().0.contains("Ctrl"), "nothing is marked yet");
+    g.input(Input::Key("ctrl".into(), true));
+    key(&mut g, "f1");
+    g.input(Input::Key("ctrl".into(), false));
     let marked = g.places[0].unwrap();
     assert!(marked.dist(pos(20, 30)) <= 1);
     g.cam = scene::Camera::at(pos(50, 50), 2);
-    key(&mut g, "f2");
+    key(&mut g, "f1");
     assert_eq!(g.cam, scene::Camera::at(marked, 2));
     key(&mut g, "f5");
     begin_again(&mut g);
@@ -935,9 +935,11 @@ fn news_comes_back_with_a_saved_city() {
 fn orders_take_other_keys_and_keep_them() {
     let usual = save::Settings::default();
     let ids: BTreeSet<_> = keys::KEYS.iter().map(|k| k.id).collect();
-    let caps: BTreeSet<_> = keys::KEYS.iter().map(|k| k.key).collect();
-    assert_eq!((ids.len(), caps.len()), (keys::KEYS.len(), keys::KEYS.len()), "no two alike");
-    assert_eq!((usual.order_of("z"), usual.order_of("=")), (Some("undo"), Some("closer")));
+    let given: Vec<_> = keys::KEYS.iter().map(|k| k.key).filter(|k| !k.is_empty()).collect();
+    let caps: BTreeSet<_> = given.iter().collect();
+    assert_eq!((ids.len(), caps.len()), (keys::KEYS.len(), given.len()), "no two alike");
+    assert_eq!((usual.order_of("backspace"), usual.order_of("m")), (Some("clear"), Some("world")));
+    assert_eq!((usual.order_of(""), usual.key_of("left")), (None, ""), "only the arrows move the view");
 
     let mut g = game();
     press(&mut g, "menu:options");
@@ -961,7 +963,15 @@ fn orders_take_other_keys_and_keep_them() {
     // They are kept with the profile, and the usual ones come back when asked for.
     let read = save::Profile::read(&g.profile.write()).unwrap();
     assert_eq!(read.settings, s);
-    g.act(Act::OldKeys);
+    g.act(Act::UsualKeys(true));
+    let s = &g.profile.settings;
+    assert_eq!((s.order_of("w"), s.order_of("d"), s.order_of("f")), (Some("up"), Some("right"), Some("view_fire")));
+    assert_eq!((s.key_of("view_water"), s.key_of("view_damage")), ("", ""), "they gave their keys away");
+    // One of them can be given another.
+    let mut s = s.clone();
+    assert!(s.bind("view_water", "k"));
+    assert_eq!((s.order_of("k"), s.order_of("w")), (Some("view_water"), Some("up")));
+    g.act(Act::UsualKeys(false));
     assert_eq!(g.profile.settings, usual);
 }
 #[test]
@@ -970,17 +980,18 @@ fn pages_open_by_their_keys() {
     g.start("arwad").unwrap();
     g.draw();
     let pages = [
-        ("o", Page::Overview),
-        ("l", Page::Labour),
-        ("p", Page::People),
-        ("t", Page::Treasury),
-        ("g", Page::Stores),
-        ("b", Page::Trade),
+        ("1", Page::Labour),
+        ("3", Page::Routes),
         ("m", Page::Routes),
-        ("f", Page::Gods),
-        ("n", Page::Messages),
-        ("y", Page::Years),
-        ("f1", Page::Help),
+        ("4", Page::Years),
+        ("5", Page::Trade),
+        ("6", Page::People),
+        ("7", Page::Stores),
+        ("8", Page::Messages),
+        ("0", Page::Gods),
+        ("-", Page::Treasury),
+        ("=", Page::Overview),
+        ("i", Page::Help),
     ];
     for (k, page) in pages {
         key(&mut g, k);
@@ -988,6 +999,44 @@ fn pages_open_by_their_keys() {
         key(&mut g, k);
         assert_eq!(g.page, None, "{k} again");
     }
+}
+/// As in the old city builders.
+#[test]
+fn views_and_the_clock_have_their_keys() {
+    use scene::Overlay;
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.speed = 1;
+    key(&mut g, "p");
+    assert_eq!(g.speed, 0);
+    let speeds: Vec<usize> = ["[", "]", "]", "]", "]", "["].map(|k| (key(&mut g, k), g.speed).1).into();
+    assert_eq!(speeds, [0, 1, 2, 3, 3, 2], "slower never stops it");
+    key(&mut g, "space");
+    assert!(g.views, "with no last view, the list of them");
+    let views = [
+        ("w", Overlay::Water),
+        ("f", Overlay::Fire),
+        ("d", Overlay::Damage),
+        ("c", Overlay::Crime),
+        ("t", Overlay::Problems),
+        ("x", Overlay::Tax),
+        ("z", Overlay::Health),
+    ];
+    for (k, view) in views {
+        key(&mut g, k);
+        assert_eq!(g.overlay, view, "{k}");
+    }
+    let shown = ["z", "space", "space"].map(|k| (key(&mut g, k), g.overlay).1);
+    assert_eq!(shown, [Overlay::None, Overlay::Health, Overlay::None]);
+    key(&mut g, "l");
+    assert!(g.note.as_ref().unwrap().0.contains("company"));
+    // Control and Z undoes, as everywhere.
+    key(&mut g, "r");
+    drag(&mut g, pos(33, 34), pos(36, 34));
+    let roads = world(&g).map.road.iter().filter(|r| **r).count();
+    g.input(Input::Key("ctrl".into(), true));
+    key(&mut g, "z");
+    assert!(world(&g).map.road.iter().filter(|r| **r).count() < roads);
 }
 #[test]
 fn a_picture_shows_the_city_alone() {

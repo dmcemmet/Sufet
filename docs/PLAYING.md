@@ -33,33 +33,44 @@ can ruin you there is the [market](#prices-that-change).
 
 ## Controls
 
+Who played *Caesar III* or *Pharaoh* will find most keys where they were.
+
 | Input | Does |
 |---|---|
 | Left click or drag | Build, or look at something |
 | Right click | Put the tool away |
-| Right drag, arrows, `W` `A` `S` `D` | Move the view |
-| Two fingers on a touchpad | Move the view |
-| Mouse wheel, pinch, `Ctrl` and scroll, `+`, `-`, or the buttons on the small map | Zoom |
-| `Space` | Pause. You can build while paused |
-| `1` `2` `3` | Speed |
-| `R` `H` `V` `J` `X` `U` | Road, houses, avenue, gatepost, clear, undo |
-| `O` `L` `P` `T` `G` `B` | Overview, labour, people, treasury, stores (goods), trade (buying) |
-| `M` `F` `K` `N` `Y` | World map, gods (faith), army, messages (news), the years in graphs |
-| `Shift` with `F2` `F3` `F4` | Remember this place |
-| `F2` `F3` `F4` | Go back to it |
+| Right drag, the arrows, two fingers on a touchpad | Move the view |
+| Mouse wheel, pinch, `Ctrl` and scroll, `PgUp`, `PgDn`, or the buttons on the small map | Zoom |
+| `P` | Pause. You can build while paused |
+| `[` `]` | Slower, faster |
+| `1` to `5` | Labour, army, the known world, the years in graphs, trade |
+| `6` to `0` | People, stores, messages, codex, gods |
+| `-` `=` | Treasury, overview |
+| `W` `F` `D` `C` `T` | Views of water, fire, damage, crime and troubles |
+| `X` `Z` | Views of taxes and health |
+| `Space` | The last view, and back to the city |
+| `Tab` | The list of all views |
+| `R` `H` `V` `G` | Road, houses, avenue, gatepost |
+| `Del` | Clear |
 | `Q` | The same building or road as under the pointer |
-| `Tab` | Views: water, desirability, risks and more |
+| `U`, or `Ctrl` with `Z` | Undo |
+| `Ctrl` with `F1` `F2` `F3` | Remember this place |
+| `F1` `F2` `F3` | Go back to it |
+| `L` | Go to your companies, one after the other |
 | `E` | Look at the last thing that happened |
-| `C` | Codex: the history behind the game |
-| `F1` | Help |
+| `I` | Help |
 | `F5`, `F9` | Quick save, quick load |
+| `F6` | Full screen, and back |
 | `F10` | Hide the interface; again, or `Esc`, brings it back |
-| `F11` | Full screen |
 | `F12` | Keep a picture of the city without the interface, in the folder `pictures` beside the saves |
 | `Esc` | Close, then the game menu |
 
+A key pressed twice closes the page or the view again. To move the view with **`W`
+`A` `S` `D`**, choose it under *Options*, *Keys*; water and damage are then without a
+key until you give them one.
+
 **Every key can be changed** under *Options*, *Keys*. If the new key had other work,
-the two orders change places. The arrows, `Shift`, `Enter` and `Esc` always do the
+the two orders change places. The arrows, `Shift`, `Ctrl`, `Enter` and `Esc` always do the
 same.
 
 *Options* also has **views for the colour-blind**: blue and orange, which differ in
