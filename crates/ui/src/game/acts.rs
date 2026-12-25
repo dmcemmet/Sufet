@@ -46,7 +46,7 @@ impl Game {
                     self.list_maps();
                 }
                 if s == Screen::Free {
-                    self.wish.plan.seed = 1 + (self.time * 10.0) as u32 % 9999;
+                    self.free.wish.plan.seed = 1 + (self.time * 10.0) as u32 % 9999;
                     self.survey();
                 }
                 self.dialog = None;
@@ -107,16 +107,16 @@ impl Game {
                 self.screen = Screen::Briefing;
             }
             Act::Shape(w) => {
-                let other = w.plan != self.wish.plan;
-                self.wish = w;
+                let other = w.plan != self.free.wish.plan;
+                self.free.wish = w;
                 // Silver and neighbours do not change the land.
-                if other || self.own.is_none() {
+                if other || self.free.own.is_none() {
                     self.survey();
                 }
             }
             Act::Settle => {
-                let Wish { plan, money, lively } = self.wish;
-                let made = match &self.own {
+                let Wish { plan, money, lively } = self.free.wish;
+                let made = match &self.free.own {
                     Some((_, map)) => self.pack.free_on(map, plan.seed as u64, money, lively),
                     None => self.pack.free(plan, money, lively),
                 };
@@ -153,11 +153,11 @@ impl Game {
             Act::Set(s) => self.set(s),
             Act::AllYears(all) => self.all_years = all,
             Act::Codex(part) => {
-                (self.part, self.open, self.listed) = (part, None, true);
+                (self.codex.part, self.codex.open, self.codex.listed) = (part, None, true);
                 self.dialog = Some(Dialog::Codex);
             }
             Act::Read(id) => {
-                self.listed &= self.dialog == Some(Dialog::Codex);
+                self.codex.listed &= self.dialog == Some(Dialog::Codex);
                 self.read(&id);
             }
             Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
@@ -191,9 +191,9 @@ impl Game {
             Act::Turn(back) => self.turn(back),
             Act::NewMap(size) => self.blank_map(size),
             Act::EditSketch => {
-                let (name, text) = match self.own.take() {
+                let (name, text) = match self.free.own.take() {
                     Some(own) => own,
-                    None => (String::new(), data::mapgen::free(self.wish.plan)),
+                    None => (String::new(), data::mapgen::free(self.free.wish.plan)),
                 };
                 self.edit(&name, &text);
             }
@@ -264,19 +264,14 @@ impl Game {
         {
             return;
         }
-        self.note = None;
         self.world = None;
-        self.dialog = None;
-        self.pad.zone = Default::default();
-        // Nothing of the city stays open behind the menus.
-        (self.page, self.shelf, self.tool, self.views) = (None, None, None, false);
-        (self.selected, self.walker, self.overlay) = (None, None, Overlay::None);
+        self.clear_table();
         self.screen = if self.voyage { Screen::Chart } else { Screen::Menu };
     }
 
     pub(crate) fn back(&mut self) {
         (self.asking, self.typing) = (None, None);
-        if self.dialog == Some(Dialog::Codex) && self.listed && self.open.take().is_some() {
+        if self.dialog == Some(Dialog::Codex) && self.codex.listed && self.codex.open.take().is_some() {
             return;
         }
         if let Some(d) = self.dialog {
@@ -293,7 +288,7 @@ impl Game {
         } else if self.page.is_some() {
             self.page = None;
         } else if self.tool.is_some() || self.shelf.is_some() || self.views {
-            (self.tool, self.shelf, self.views, self.drag) = (None, None, false, None);
+            (self.tool, self.shelf, self.views, self.ptr.drag) = (None, None, false, None);
         } else if self.selected.is_some() || self.walker.is_some() {
             (self.selected, self.walker) = (None, None);
         } else {
@@ -304,7 +299,7 @@ impl Game {
                     self.screen = if sailing { Screen::Chart } else { Screen::Menu };
                 }
                 Screen::Chart => self.screen = Screen::Voyages,
-                Screen::Free if self.own.is_some() => self.act(Act::Go(Screen::Maps)),
+                Screen::Free if self.free.own.is_some() => self.act(Act::Go(Screen::Maps)),
                 Screen::Voyages | Screen::Free | Screen::Maps => self.screen = Screen::Menu,
                 Screen::Menu => {}
             }

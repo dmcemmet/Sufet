@@ -107,7 +107,7 @@ impl Game {
     }
     /// Whether the key for an order is down.
     pub(crate) fn holds(&self, id: &str) -> bool {
-        self.held.contains(self.profile.settings.key_of(id))
+        self.ptr.keys.contains(self.profile.settings.key_of(id))
     }
 
     pub(crate) fn key(&mut self, k: &str) {
@@ -126,7 +126,7 @@ impl Game {
         if self.screen == Screen::Atelier && self.dialog.is_none() {
             return match order {
                 Some("same") => self.same(),
-                Some("undo") => self.turn(!self.held.contains("shift")),
+                Some("undo") => self.turn(!self.ptr.keys.contains("shift")),
                 Some("closer") => self.zoom(1),
                 Some("farther") => self.zoom(-1),
                 _ => {}
@@ -167,7 +167,7 @@ impl Game {
         self.act(Act::Open(page));
     }
     fn deed(&mut self, id: &str) {
-        let mark = self.held.contains("shift");
+        let mark = self.ptr.keys.contains("shift");
         match id {
             "pause" => self.speed = if self.speed == 0 { 1 } else { 0 },
             "slow" => self.speed = 1,

@@ -47,7 +47,7 @@ pub fn atlas(sizes: &[usize], seed: u32, count: u32) -> Vec<Sheet> {
         .map(|(land, size, seed)| Plan { land, size, seed })
         .collect();
     let draw = |plan: &Plan| {
-        let w = data::free(&defs, *plan, 0, false).expect("every plan gives a map");
+        let w = data::ours().expect("our data is valid").free(*plan, 0, false).expect("every plan gives a map");
         Sheet { plan: *plan, offers: survey(&defs, &w), map: w.map }
     };
     let part = plans.len().div_ceil(4).max(1);

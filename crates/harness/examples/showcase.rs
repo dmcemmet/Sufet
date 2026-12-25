@@ -123,7 +123,7 @@ fn neighbours(defs: &Defs, w: &mut World, near: Pos) {
 
 fn main() {
     let defs = data::defs().unwrap();
-    let mut w = data::free_on(&defs, include_str!("maps/showcase.txt"), 5, 500_000, true).unwrap();
+    let mut w = data::ours().unwrap().free_on(include_str!("maps/showcase.txt"), 5, 500_000, true).unwrap();
     // The place with the fewest tiles of water, and among those the nearest to it.
     let water = |w: &World, x: i16, y: i16, dx: i16, dy: i16| {
         (y..y + dy)

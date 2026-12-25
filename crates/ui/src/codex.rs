@@ -3,10 +3,23 @@ use crate::advisors::head;
 use crate::*;
 use data::codex::{Leaf, Part};
 use scene::*;
+use sim::TileMap;
 use words::tr;
 
 const PARTS: [(Part, &str); 4] =
     [(Part::People, "The people"), (Part::Mission, "The missions"), (Part::City, "The city"), (Part::God, "The gods")];
+
+/// What lies open.
+#[derive(Default)]
+pub struct Reader {
+    pub(crate) part: Part,
+    /// The leaf, by its id. None is the list of the part.
+    pub open: Option<String>,
+    /// The land of a mission, for its picture.
+    pub(crate) plate: Option<TileMap>,
+    /// The leaf was opened from the list, and closes to it.
+    pub(crate) listed: bool,
+}
 
 impl Game {
     /// A leaf's own title, or the name of its mission.
@@ -16,15 +29,15 @@ impl Game {
     }
     pub(crate) fn read(&mut self, id: &str) {
         let Some(l) = self.pack.codex.leaf(id) else { return };
-        (self.part, self.open) = (l.part, Some(id.into()));
-        self.plate = if l.part == Part::Mission { self.pack.map(id).ok() } else { None };
+        (self.codex.part, self.codex.open) = (l.part, Some(id.into()));
+        self.codex.plate = if l.part == Part::Mission { self.pack.map(id).ok() } else { None };
         self.dialog = Some(Dialog::Codex);
     }
 
     pub(crate) fn draw_codex(&self, pen: &mut Pen) {
         let all = self.whole();
         let back = button("Back", Act::Back, "dialog:back").wide(140).tall(34);
-        let Some(l) = self.open.as_deref().and_then(|id| self.pack.codex.leaf(id)) else {
+        let Some(l) = self.codex.open.as_deref().and_then(|id| self.pack.codex.leaf(id)) else {
             let sheet =
                 Sheet { title: "Codex".into(), wide: 760, tall: 560, body: self.contents(&pen.p), foot: vec![back] };
             sheet.put(pen, all);
@@ -61,7 +74,7 @@ impl Game {
 
     /// The picture of a leaf: the land of a mission, or a building.
     fn plate_of(&self, pen: &mut Pen, r: Rect, l: &Leaf) {
-        if let Some(m) = &self.plate {
+        if let Some(m) = &self.codex.plate {
             return self.draw_land(pen, rect(r.x + 8, r.y + 8, r.w - 16, (r.w - 16) / 2), m, |_| None);
         }
         pen.p.frame("inset", r);
@@ -83,7 +96,7 @@ impl Game {
 
     fn contents<'a>(&'a self, p: &Painter) -> Node<'a> {
         let tabs = PARTS.iter().map(|(part, name)| {
-            button(*name, Act::Codex(*part), format!("codex:{part:?}").to_lowercase()).on(self.part == *part)
+            button(*name, Act::Codex(*part), format!("codex:{part:?}").to_lowercase()).on(self.codex.part == *part)
         });
         let high = if self.low() { 28 } else { 34 };
         let one =
@@ -94,14 +107,14 @@ impl Game {
             let widest = v.iter().map(|n| n.wish(p)).max().unwrap_or(1);
             grid((700 / (widest + 6)).clamp(1, 4) as usize, v).gap(6).grow(1)
         };
-        if self.part == Part::Mission {
+        if self.codex.part == Part::Mission {
             for c in &self.pack.voyages.campaigns {
                 parts.push(head(&c.name));
                 let leaves = c.sites.iter().filter_map(|s| self.pack.codex.leaf(&s.id));
                 parts.push(shelf(leaves.map(one).collect()));
             }
         } else {
-            parts.push(shelf(self.pack.codex.0.iter().filter(|l| l.part == self.part).map(one).collect()));
+            parts.push(shelf(self.pack.codex.0.iter().filter(|l| l.part == self.codex.part).map(one).collect()));
         }
         col(parts).gap(6)
     }

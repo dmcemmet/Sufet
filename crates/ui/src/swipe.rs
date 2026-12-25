@@ -44,7 +44,7 @@ impl Game {
     /// Scrolling, in lines or in exact pixels. Positive moves the picture right and down.
     pub(crate) fn scrolled(&mut self, x: f32, y: f32, exact: bool) {
         let k = self.scale();
-        let at = (self.mouse.0 / k, self.mouse.1 / k);
+        let at = (self.ptr.at.0 / k, self.ptr.at.1 / k);
         let by = self.hand.roll - y * if exact { 1.0 / k as f32 } else { LINE };
         if self.rolls.wheel(at, by.trunc() as i32) {
             self.hand.roll = by.fract();
@@ -64,7 +64,7 @@ impl Game {
             Swipe::Auto => self.time < self.hand.until,
         };
         // Windows reports a pinch as scrolling with Control held down.
-        if moves && !self.held.contains("ctrl") {
+        if moves && !self.ptr.keys.contains("ctrl") {
             let (dx, dy) = (self.hand.rest.0 + x * k, self.hand.rest.1 + y * k);
             self.hand.rest = (dx.fract(), dy.fract());
             return self.pan_by(-dx.trunc() as f64, -dy.trunc() as f64);

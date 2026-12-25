@@ -17,6 +17,44 @@ fn every_text_is_translated_and_none_is_left_over() {
     let idle: Vec<_> = book.keys().filter(|k| !k.is_empty() && !wanted.contains(*k)).collect();
     assert!(idle.is_empty(), "no longer in the game: {idle:#?}");
 }
+/// A new file with texts would else be forgotten without a word.
+#[test]
+fn every_file_is_read_for_texts_or_known_to_have_none() {
+    const WITHOUT: [&str; 19] = [
+        "sim/src/army.rs",
+        "sim/src/works.rs",
+        "sim/src/voices.rs",
+        "sim/src/markets.rs",
+        "sim/src/trade.rs",
+        "sim/src/lib.rs",
+        "sim/src/saves.rs",
+        "sim/src/streets.rs",
+        "sim/src/map.rs",
+        "sim/src/daily.rs",
+        "sim/src/metrics.rs",
+        "sim/src/fortunes.rs",
+        "sim/src/town.rs",
+        "sim/src/world/caches.rs",
+        "ui/src/lib.rs",
+        "ui/src/input.rs",
+        "ui/src/swipe.rs",
+        "ui/src/noise.rs",
+        "ui/src/campaign.rs",
+    ];
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let read: BTreeSet<String> = po::sources(root).into_iter().map(|s| s.0).collect();
+    let mut found = vec![];
+    let mut folders: Vec<_> = ["sim", "ui"].map(|c| format!("crates/{c}/src")).into();
+    while let Some(d) = folders.pop() {
+        for f in std::fs::read_dir(format!("{root}/{d}")).unwrap() {
+            let f = f.unwrap();
+            let path = format!("{d}/{}", f.file_name().into_string().unwrap());
+            if f.file_type().unwrap().is_dir() { folders.push(path) } else { found.push(path) }
+        }
+    }
+    let lost: Vec<_> = found.iter().filter(|f| !read.contains(*f) && !WITHOUT.iter().any(|w| f.ends_with(w))).collect();
+    assert!(lost.is_empty(), "add them to `sources`, or here if no player sees their words: {lost:#?}");
+}
 #[test]
 fn translations_keep_the_values_and_have_three_plurals() {
     for e in po::parse(words::POLISH).unwrap() {

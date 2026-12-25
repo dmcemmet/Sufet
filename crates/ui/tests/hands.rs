@@ -1,38 +1,7 @@
 //! The map editor, writing names, and playing with a controller.
-use scene::Assets;
-use sim::*;
-use std::sync::{Arc, LazyLock};
-use ui::*;
+mod common;
+use common::*;
 
-static ART: LazyLock<Arc<Assets>> = LazyLock::new(|| Arc::new(Assets::load()));
-
-fn game() -> Game {
-    let mut g = Game::new(ART.clone(), Box::new(Memory::default())).unwrap();
-    g.input(Input::Resize(1280, 800));
-    g.draw();
-    g
-}
-fn press(g: &mut Game, key: &str) {
-    assert!(g.press(key), "no control '{key}'; there are {:?}", g.hits.iter().map(|h| &h.key).collect::<Vec<_>>());
-    g.draw();
-}
-fn key(g: &mut Game, k: &str) {
-    g.input(Input::Key(k.into(), true));
-    g.input(Input::Key(k.into(), false));
-    g.draw();
-}
-fn point(g: &mut Game, p: Pos) {
-    let (x, y) = g.cam.project(g.size(), p.x as f32 + 0.5, p.y as f32 + 0.5);
-    g.input(Input::Move(x, y));
-    g.draw();
-}
-fn drag(g: &mut Game, a: Pos, b: Pos) {
-    point(g, a);
-    g.input(Input::Down(Button::Left));
-    point(g, b);
-    g.input(Input::Up(Button::Left));
-    g.draw();
-}
 fn land(g: &Game) -> &TileMap {
     &g.bench.as_ref().unwrap().land.world.map
 }

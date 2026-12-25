@@ -232,18 +232,18 @@ impl Game {
     /// Choose the land for a free city.
     pub(crate) fn draw_free(&self, pen: &mut Pen) {
         self.dim(pen, 130);
-        let w = self.wish;
+        let w = self.free.wish;
         let shape = |plan: Plan| Act::Shape(Wish { plan, ..w });
         let lands = Land::ALL.into_iter().enumerate().map(|(i, land)| {
             button(land.label(), shape(Plan { land, ..w.plan }), format!("land{i}"))
                 .tip(land.text())
-                .on(w.plan.land == land && self.own.is_none())
+                .on(w.plan.land == land && self.free.own.is_none())
                 .tall(32)
         });
         let sizes = SIZES.into_iter().enumerate().map(|(i, (name, size))| {
             button(name, shape(Plan { size, ..w.plan }), format!("size{i}"))
                 .tip(t!("{size} × {size} tiles", size))
-                .on(w.plan.size == size && self.own.is_none())
+                .on(w.plan.size == size && self.free.own.is_none())
                 .tall(32)
         });
         let purses = PURSES.into_iter().enumerate().map(|(i, (name, money))| {
@@ -275,14 +275,14 @@ impl Game {
         ])
         .gap(10);
         let map = paint(420, 222, |pen, r| {
-            if let Some(t) = &self.sketch {
+            if let Some(t) = &self.free.map {
                 self.draw_land(pen, rect(r.x + (r.w - 408) / 2, r.y + 6, 408, 204), t, |_| None);
             }
         });
         let surprise = button("Surprise me", shape(chance(w.plan)), "surprise")
             .tip("Another land, of any size, somewhere on this sea")
             .tall(34);
-        let place = match &self.own {
+        let place = match &self.free.own {
             Some((name, _)) => t!("Your map: {name}", name),
             None => tr(w.plan.land.text()).into_owned(),
         };

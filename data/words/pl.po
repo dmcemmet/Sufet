@@ -5517,6 +5517,10 @@ msgid "One large island among small ones, with fish everywhere."
 msgstr "Jedna duża wyspa wśród małych, a wszędzie ryby."
 
 #: crates/data/src/atelier.rs
+msgid "This map has no way in for settlers or for ships."
+msgstr "Na tej mapie osadnicy lub statki nie mają którędy przybyć."
+
+#: crates/data/src/atelier.rs
 msgid "There is no way in for settlers. Put it where their road begins: at the edge of the map, or on the shore of an island."
 msgstr "Osadnicy nie mają którędy przybyć. Wskaż początek ich drogi: na skraju mapy albo na brzegu wyspy."
 
@@ -5936,111 +5940,111 @@ msgstr "Twoje mapy"
 msgid "Main menu"
 msgstr "Menu główne"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Choose"
 msgstr "Wybierz"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "To the map"
 msgstr "Na mapę"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Back"
 msgstr "Wróć"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Other pages"
 msgstr "Inne strony"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Scroll"
 msgstr "Przewiń"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Paint"
 msgstr "Maluj"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Brushes"
 msgstr "Pędzle"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Undo"
 msgstr "Cofnij"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Brush size"
 msgstr "Szerokość pędzla"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Zoom"
 msgstr "Zoom"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Menu"
 msgstr "Menu"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "The same"
 msgstr "To samo"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Redo"
 msgstr "Ponów"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Build"
 msgstr "Buduj"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Put away"
 msgstr "Odłóż"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Tools"
 msgstr "Narzędzia"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Clear"
 msgstr "Usuń"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "House"
 msgstr "Dom"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Look"
 msgstr "Obejrzyj"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Close"
 msgstr "Zamknij"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Orders"
 msgstr "Polecenia"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Advisors"
 msgstr "Doradcy"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Speed"
 msgstr "Prędkość"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Views"
 msgstr "Widoki"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Go on"
 msgstr "Wznów"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "Stop"
 msgstr "Zatrzymaj"
 
-#: crates/ui/src/pad.rs
+#: crates/ui/src/pad/hints.rs
 msgid "News"
 msgstr "Wieści"
 
@@ -7749,14 +7753,6 @@ msgid "Shift and {key} marks this place."
 msgstr "Shift i {key} zaznacza to miejsce."
 
 #: crates/ui/src/game.rs
-msgid "That save is gone."
-msgstr "Tego zapisu już nie ma."
-
-#: crates/ui/src/game.rs
-msgid "Loaded. The clock is stopped: press {key} to go on."
-msgstr "Wczytano. Gra jest zatrzymana: naciśnij {key}, żeby grać dalej."
-
-#: crates/ui/src/game.rs
 msgid "Mint"
 msgstr "Mennica"
 
@@ -7767,6 +7763,14 @@ msgstr "Dom srebra"
 #: crates/ui/src/game/acts.rs
 msgid "Press again to delete this save."
 msgstr "Naciśnij jeszcze raz, żeby usunąć ten zapis."
+
+#: crates/ui/src/game/files.rs
+msgid "That save is gone."
+msgstr "Tego zapisu już nie ma."
+
+#: crates/ui/src/game/files.rs
+msgid "Loaded. The clock is stopped: press {key} to go on."
+msgstr "Wczytano. Gra jest zatrzymana: naciśnij {key}, żeby grać dalej."
 
 #: crates/ui/src/keys.rs
 msgid "Look left"

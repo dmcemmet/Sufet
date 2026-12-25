@@ -5,7 +5,7 @@ use sim::*;
 
 fn main() {
     let defs = data::defs().unwrap();
-    let mut w = data::free_on(&defs, include_str!("maps/festival.txt"), 3, 500_000, true).unwrap();
+    let mut w = data::ours().unwrap().free_on(include_str!("maps/festival.txt"), 3, 500_000, true).unwrap();
     let (x0, y0) = (10i16, 8i16);
     let at = |x: i16, y: i16| pos(x0 + x, y0 + y);
     // Two banks with a channel between them, joined by a sound to the open sea.

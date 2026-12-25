@@ -18,6 +18,20 @@ pub struct Heard {
     pub rate: f32,
 }
 
+/// Loudness of each background sound, 0 to 1.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub struct Ambience {
+    pub sea: f32,
+    pub town: f32,
+    pub birds: f32,
+    pub rain: f32,
+    pub wind: f32,
+    /// 0 menu, 1 calm, 2 lively, 3 uneasy, 4 late summer, 5 the rains,
+    /// 6 a city its gods love, 7 war. Then those that take turns: 8 calm, 9 lively,
+    /// 10 a feast, 11 uneasy, 12 a great city.
+    pub music: usize,
+}
+
 /// Seconds between two sounds, at the least.
 const BREATH: f32 = 0.7;
 /// How loud a place is from far, in the middle and near.
@@ -180,5 +194,64 @@ impl Game {
     pub(crate) fn utter(&mut self, noise: Noise, gain: f32, pan: f32) {
         let rate = 0.93 + 0.14 * self.ear.chance();
         self.heard.push(Heard { noise, gain, pan, rate });
+    }
+}
+
+/// What lies under the single sounds: sea, wind and birds, and the music.
+impl Game {
+    /// Background sound for what is on screen.
+    pub fn ambience(&self) -> Ambience {
+        let (w, cam) = match (&self.world, self.screen) {
+            (Some(w), Screen::City) => (w, self.cam),
+            _ => return Ambience { sea: 0.25, birds: 0.1, ..Default::default() },
+        };
+        let c = cam.pick((2, 2), 1, 1);
+        let (mut sea, mut town, mut rock, mut all) = (0, 0, 0, 0);
+        for p in area(&w.map, pos(c.x.clamp(0, w.map.w - 1), c.y.clamp(0, w.map.h - 1)), 1, 11 >> cam.zoom.min(1)) {
+            all += 1;
+            sea += w.map.is_water(p) as i32;
+            rock += (w.map.terrain[w.map.i(p)] == Terrain::Rock) as i32;
+            town += w.map.building_at(p).is_some() as i32;
+        }
+        let share = |n: i32| n as f32 / all.max(1) as f32;
+        let wet = (w.date().is_rainy() || w.storm()) && self.weather;
+        Ambience {
+            sea: (share(sea) * 1.6).min(1.0),
+            town: (share(town) * 2.2).min(1.0) * (w.city.people as f32 / 300.0).min(1.0),
+            birds: (1.0 - share(sea) - share(town) * 1.5).clamp(0.0, 1.0) * if wet { 0.3 } else { 1.0 },
+            rain: if wet && w.storm() {
+                1.0
+            } else if wet {
+                0.5
+            } else {
+                0.0
+            },
+            wind: (share(rock) * 1.8 + if w.storm() { 0.6 } else { 0.05 }).min(1.0),
+            music: self.mood_music(w),
+        }
+    }
+
+    /// Tunes in spring and early summer, slow music in late summer and winter.
+    /// Where a mood has several pieces they change every three months.
+    fn mood_music(&self, w: &World) -> usize {
+        let d = w.date();
+        let of = |pieces: &[usize]| pieces[(d.year as usize * 4 + d.month as usize / 3) % pieces.len()];
+        if w.raiders() > 0 || w.fortunes.blockade.is_some() {
+            7
+        } else if w.city.mood < 0 || w.city.money < 0 {
+            of(&[3, 11])
+        } else if w.tick < w.city.feast_until {
+            10
+        } else if d.is_rainy() {
+            if w.city.blessed_by.contains(&true) { 6 } else { 5 }
+        } else if d.month >= 7 {
+            of(&[4, 12, 4])
+        } else if w.city.people >= 1200 {
+            of(&[2, 12, 9])
+        } else if w.city.people >= 300 {
+            of(&[2, 9, 8])
+        } else {
+            of(&[1, 8])
+        }
     }
 }

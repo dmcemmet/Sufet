@@ -114,7 +114,8 @@ impl Game {
             drawing: false,
             land,
         });
-        (self.world, self.dialog, self.page, self.overlay) = (None, None, None, Overlay::None);
+        self.world = None;
+        self.clear_table();
         self.screen = Screen::Atelier;
     }
     pub(crate) fn list_maps(&mut self) {
@@ -177,7 +178,7 @@ impl Game {
         self.choose_own(own);
     }
     pub(crate) fn choose_own(&mut self, own: (String, String)) {
-        (self.sketch, self.own) = (TileMap::parse(&own.1).ok(), Some(own));
+        (self.free.map, self.free.own) = (TileMap::parse(&own.1).ok(), Some(own));
         self.screen = Screen::Free;
     }
     pub(crate) fn leave_bench(&mut self) {
@@ -185,7 +186,8 @@ impl Game {
         if new && !self.certain("leave", "Not saved. Press again to leave anyway.") {
             return;
         }
-        (self.bench, self.dialog, self.note) = (None, None, None);
+        self.bench = None;
+        self.clear_table();
         self.list_maps();
         self.screen = Screen::Maps;
     }
@@ -226,7 +228,7 @@ impl Game {
         (b.width, b.pour) = (WIDTHS[(i + by).clamp(0, WIDTHS.len() as i32 - 1) as usize], false);
     }
     pub(crate) fn update_bench(&mut self, dt: f32) {
-        if self.left_down && self.bench.as_ref().is_some_and(|b| b.drawing && !b.pour) {
+        if self.ptr.down && self.bench.as_ref().is_some_and(|b| b.drawing && !b.pour) {
             // The view may move under a pointer that rests.
             self.paint();
         }

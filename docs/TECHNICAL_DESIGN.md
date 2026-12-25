@@ -49,7 +49,7 @@ Contents:
 |---|---|---|
 | `words` | Languages: the catalogue, plurals, numbers | – |
 | `sim` | All rules and state | `serde`, `postcard`, `rmp-serde`, `xxhash-rust` only |
-| `data` | Data files built in and checked; map generator | `sim` |
+| `data` | Data files built in and checked; map generator; the rules of the map editor | `sim` |
 | `scene` | Camera, choice of pictures, depth order, text → `DrawList` | `sim` |
 | `kit` | Widgets, layout and scrolling, for any game | `scene`, `words` |
 | `ui` | Menus, campaign, city screen, saves; input → `Command` | `kit`, `scene`, `data`, `words` |
@@ -70,11 +70,21 @@ people, `walkers/errands.rs` sends them out and `walkers/arrivals.rs` says what
 they do there. In `scene`, `city.rs` puts the picture in order, `city/land.rs`
 and `city/folk.rs` draw its parts, and `air.rs` what moves above it.
 
-In `ui`: `game.rs` holds the state, `game/acts.rs` carries out actions, `keys.rs`
-lists the keys, `codex.rs` shows the codex, `input.rs` turns
-mouse and keys into actions, `frame.rs` puts a frame together, `side.rs`,
-`info.rs`, `advisors.rs`, `realm.rs` and `menus.rs` draw the panels, `pen.rs` has the
-controls, `save.rs` the files and `campaign.rs` how places fall on the chart.
+In `ui`, by what they do:
+
+| Files | Work |
+|---|---|
+| `game.rs`, `game/acts.rs`, `game/files.rs` | The state of the interface; what every control does (`Act`); cities kept in files |
+| `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, keys, controller; and fields for names |
+| `frame.rs`, `pad/hints.rs` | Puts a frame together; the names of the controller's buttons |
+| `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `menus.rs`, `codex.rs`, `atelier.rs` | The panels, pages and windows; the codex; the map editor |
+| `news.rs`, `noise.rs` | Events of the city as messages; what can be heard, and the music |
+| `save.rs`, `campaign.rs` | The form of files and the profile; how places fall on the chart |
+
+A controller presses the same controls as a mouse, and a control does nothing but
+hand over an `Act`. So whatever one can do, the other can, and a test can press
+either. `Game::clear_table` is the one place that closes what was open when a
+city or a map gives way to another.
 
 ## 3. Libraries
 
@@ -83,6 +93,7 @@ controls, `save.rs` the files and `campaign.rs` how places fall on the chart.
 | Window, input | `winit` 0.30 | |
 | GPU | `wgpu` 30 | |
 | Window without GPU | `softbuffer` 0.4 | `--software`, or when no adapter is found |
+| Controllers | `gilrs` 0.11 | Only in `app` |
 | Sound | `kira` 0.12 | Mixing, fades, loops |
 | Images | `image` 0.25 | PNG only |
 | Files | `serde`, `ron`, `postcard`, `serde_json` | RON for data, MessagePack (`rmp-serde`) for saves, postcard for state hashes, JSON for the harness |

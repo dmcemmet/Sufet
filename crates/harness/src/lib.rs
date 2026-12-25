@@ -71,7 +71,7 @@ impl Session {
     /// The same with a purse of one's own choice.
     pub fn endowed(land: &str, size: usize, seed: u64, money: i32) -> Result<Session, String> {
         let defs = data::defs()?;
-        let world = data::free(&defs, plan(land, size, seed)?, money, true)?;
+        let world = data::ours()?.free(plan(land, size, seed)?, money, true)?;
         Ok(Session::of(defs, world, seed))
     }
     /// A mission made up for a new map (see `data::missions`).

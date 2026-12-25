@@ -175,6 +175,12 @@ impl Atelier {
     }
 }
 
+/// Without them nobody could ever arrive.
+pub fn has_ways_in(m: &TileMap) -> Result<(), String> {
+    let all = m.inside(m.land_entry) && m.inside(m.sea_entry);
+    if all { Ok(()) } else { Err("This map has no way in for settlers or for ships.".into()) }
+}
+
 /// Whether a map is of a size that the game can show and play.
 pub fn fits(m: &TileMap) -> Result<(), String> {
     let good = 32..=256;

@@ -30,7 +30,7 @@ impl Game {
         if let Some(Tool::Muster(_)) = self.tool {
             m.area = here.map(|p| w.ranks(p)).unwrap_or_default();
         } else if let (Some(p), Some(tool)) = (here, &self.tool)
-            && let Some(c) = self.intent(self.drag.unwrap_or(p), p)
+            && let Some(c) = self.intent(self.ptr.drag.unwrap_or(p), p)
         {
             let plan = w.plan(&self.defs, &c);
             let (name, size) = match tool {
@@ -120,9 +120,9 @@ impl Game {
         let scale = self.scale();
         let mut painter = Painter::new(&mut list, &assets, scale);
         painter.audit = self.audit.as_ref().map(|_| Audit::default());
-        let mouse = (self.mouse.0 / scale, self.mouse.1 / scale);
+        let mouse = (self.ptr.at.0 / scale, self.ptr.at.1 / scale);
         let mut pen = Pen::new(painter, self.rolls.fresh(), mouse);
-        (pen.down, pen.low) = (self.left_down, self.low());
+        (pen.down, pen.low) = (self.ptr.down, self.low());
         match self.screen {
             Screen::Menu => self.draw_menu(&mut pen),
             Screen::Voyages => self.draw_voyages(&mut pen),
@@ -232,7 +232,7 @@ impl Game {
             for (i, l) in lines.iter().enumerate() {
                 pen.p.text(Style::Small, r.x + 8, r.y + 4 + i as i32 * Style::Small.line(), INK, l);
             }
-        } else if !tip.is_empty() && !self.left_down {
+        } else if !tip.is_empty() && !self.ptr.down {
             let lines = pen.p.wrap(Style::Small, 260, &tip);
             let w = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
             let h = lines.len() as i32 * Style::Small.line() + 12;
