@@ -5,7 +5,7 @@
 //! Drawn by hand after measures: the handheld after the line art that Valve gives out
 //! for callouts in games, the other after a photograph of an Xbox controller from the
 //! front. The shapes are theirs, but the stuff is that of the game: basalt, bronze, glaze
-//! and purple. They bear no maker's sign. The interface hangs tags on the shoulders and
+//! and gold. They bear no maker's sign. The interface hangs tags on the shoulders and
 //! marks the buttons, at places it knows from `crates/ui/src/pad/layout.rs`.
 use crate::brush::{P, curve, hex};
 use crate::trace::*;
@@ -361,14 +361,11 @@ fn grips() -> Picture {
     {
         c.letter(at(x as f32, y as f32), 11.5, name, colour, IVORY);
     }
-    // The button in the middle has the moon and the sun, not a maker's sign.
+    // The button in the middle is blank where a maker's sign would be.
     let p = at(500.0, 106.0);
     c.flat(&disc(p, 12.8), EDGE, 1.0);
     c.part(&disc(p, 12.0), GOLD, 4.0, 0.7, 0.3);
     c.part(&disc(p, 9.4), IVORY, 4.0, -0.3, 0.0);
-    c.flat(&disc((p.0, p.1 - 2.0), 2.7), 0x7E2A6C, 1.0);
-    let (moon, bite) = (disc(p, 7.6), disc((p.0, p.1 - 3.6), 7.4));
-    c.flat(&|x, y| moon(x, y).max(-bite(x, y)), 0x7E2A6C, 1.0);
     c.small(at(431.0, 201.0), (7.6, 7.6), false);
     c.small(at(570.0, 201.0), (7.6, 7.6), true);
     let p = at(500.0, 254.0);
@@ -478,17 +475,12 @@ fn deck() -> Picture {
         let p = on(153.0, 203.0);
         c.flat(&slab(p, (29.4, 29.4), 8.4), EDGE, 1.0);
         c.part(&slab(p, (28.8, 28.8), 7.8), GOLD, 1.6, 0.8, 0.3);
-        c.part(&slab(p, (26.6, 26.6), 5.6), PURPLE, 3.0, -0.8, 0.0);
-        // Woven, as cloth is.
-        let cloth = slab(p, (26.0, 26.0), 5.0);
-        c.flat(&|x, y| cloth(x, y).max(((x + y).rem_euclid(3.0) - 1.5).abs() - 0.5), 0x8E3F7A, 0.35);
-        c.flat(&|x, y| (cloth(x, y) + 4.0).abs() - 0.4, GOLD, 0.8);
+        c.part(&slab(p, (26.6, 26.6), 5.6), EBONY, 4.0, -0.8, 0.0);
+        let inner = slab(p, (22.0, 22.0), 3.0);
+        c.flat(&|x, y| inner(x, y).abs() - 0.4, GOLD, 0.6);
         let p = on(179.0, 289.0);
         c.flat(&slab(p, (15.0, 6.5), 6.5), EDGE, 1.0);
         c.part(&slab(p, (14.3, 5.7), 5.7), BRONZE, 4.0, 0.8, 0.35);
-        for i in [-1, 0, 1] {
-            c.flat(&disc((p.0 + i as f32 * 4.5, p.1), 1.1), EDGE, 0.9);
-        }
         for (y, xs) in [
             (322.0, &[158.0, 173.0, 188.0, 203.0][..]),
             (332.0, &[165.0, 180.0, 195.0]),

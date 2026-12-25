@@ -52,7 +52,7 @@ So that it does not happen again:
 | `people.rs` | Carts, donkeys, ferries, boats, and ships with their crews |
 | `cache.rs` | Skips models that have not changed since the last run |
 | `tiles.rs` | Ground, water, coast masks, roads, fire, smoke, clouds and birds |
-| `gamepad.rs` | The two controllers of the options, in basalt, bronze and purple; their shapes drawn by hand after measures from Valve's [line art of the Steam Deck](https://partner.steamgames.com/doc/steamhardware/steamdeck/svg) and a [photograph of an Xbox controller](https://www.xbox.com/en-US/accessories/controllers/xbox-wireless-controller); `--example pads` shows them without the atlas |
+| `gamepad.rs` | The two controllers of the options, in basalt, bronze and gold; their shapes drawn by hand after measures from Valve's [line art of the Steam Deck](https://partner.steamgames.com/doc/steamhardware/steamdeck/svg) and a [photograph of an Xbox controller](https://www.xbox.com/en-US/accessories/controllers/xbox-wireless-controller); `--example pads` shows them without the atlas |
 | `icon.rs` | The icon of the program, for three systems |
 | `uiart.rs` | Frames, buttons, signs and icons |
 | `chart.rs` | The chart of the Mediterranean, from hand-entered coastlines and rivers (`chart/coasts.rs`) and painted marks (`chart/marks.rs`) |
