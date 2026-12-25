@@ -39,6 +39,11 @@ printf '%s\n' "{\"shot\":\"out/shots/litan.png\",\"size\":[1600,900],\"zoom\":1,
     '{"ui":"press","key":"routes"}' '{"ui":"press","key":"world:heroes"}' \
     '{"shot":"out/shots/heroes.png","size":[1280,800]}' >out/legends.jsonl
 $bin run --load out/legends.world --script out/legends.jsonl >/dev/null &
+# Hunters and a herd at Ugarit.
+$bin steward --scenario ugarit --save out/ugarit.world >/dev/null
+at=$(cargo run --release -q -p harness --example hunt out/ugarit.world out/hunt.world aim)
+printf '%s\n' "{\"shot\":\"out/shots/hunt.png\",\"size\":[1600,900],\"zoom\":2,\"at\":[$at]}" \
+    | $bin run --load out/hunt.world --script /dev/stdin >/dev/null &
 # Honest Weights: a river, a free port, and word from the markets.
 $bin steward --scenario memphis --years 3 --save out/markets.world >/dev/null
 printf '%s\n' '{"ui":"press","key":"trade"}' '{"shot":"out/shots/markets.png","size":[1280,800]}' \
@@ -47,6 +52,8 @@ printf '%s\n' '{"ui":"press","key":"trade"}' '{"shot":"out/shots/markets.png","s
 # arranged, not played.
 cargo run --release -q -p harness --example showcase out/quarter.world
 $bin run --load out/quarter.world --script docs/screenshots/realm.jsonl &
+printf '%s\n' '{"shot":"out/shots/luxury.png","size":[1600,900],"zoom":2,"at":[39,72]}' \
+    | $bin run --load out/quarter.world --script /dev/stdin >/dev/null &
 # Bad weather, and bad company.
 for k in storm corsairs; do
     cargo run --release -q -p harness --example trouble $k out/$k.world

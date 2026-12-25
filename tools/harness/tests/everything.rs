@@ -31,6 +31,8 @@ fn between_them_the_cities_use_everything() {
         ("coast", 5, 60_000, 30, Manner::Thorough),
         ("bay", 7, 60_000, 30, Manner::Thorough),
         ("valley", 1, 60_000, 30, Manner::Thorough),
+        // News from the markets, and an end, are for missions alone.
+        ("@memphis", 7, 0, 14, Manner::Thorough),
     ]);
     let defs = data::defs().unwrap();
     println!("TOGETHER\n{}", all.report(&defs));
@@ -40,10 +42,11 @@ fn between_them_the_cities_use_everything() {
     let idle: Vec<_> = all.idle(&defs).into_iter().filter(|(id, _)| id != "great_temple_eshmun").collect();
     assert!(idle.iter().all(|(_, used)| used.is_some()), "never built: {idle:?}");
     assert!(idle.len() <= 6, "built, but never of use: {idle:?}");
-    assert!(all.unordered().len() <= 4, "orders never given: {:?}", all.unordered());
-    // Bankruptcy, defeat and burning ruins are for the careless.
     // Heroes and beasts have missions of their own, which `cities.rs` plays.
     let tales = ["Beast", "Hero", "Quest", "Ravaged"];
+    let unordered: Vec<_> = all.unordered().into_iter().filter(|o| *o != "Quest").collect();
+    assert!(unordered.len() <= 4, "orders never given: {unordered:?}");
+    // Bankruptcy, defeat and burning ruins are for the careless.
     let unseen: Vec<_> = all.unseen().into_iter().filter(|e| !tales.iter().any(|t| e.starts_with(t))).collect();
     assert!(unseen.len() <= 14, "never happened: {unseen:?}");
     assert!(all.absent().len() <= 2, "never in the streets: {:?}", all.absent());

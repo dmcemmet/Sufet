@@ -130,7 +130,7 @@ impl Coverage {
 fn need_name(n: &Need) -> String {
     match n {
         Need::Visit(s) => format!("{s:?}"),
-        Need::Ware(g) => format!("{g:?}"),
+        Need::Ware(g) | Need::Luxury(g) => format!("{g:?}"),
         Need::Culture { .. } => "Culture".into(),
         n => format!("{n:?}"),
     }

@@ -82,7 +82,7 @@ impl Steward {
     /// Goods lie in the stores and homes go without: too few hands carry them.
     fn stalls(&mut self, s: &mut Session, l: &Look) -> bool {
         let short = |n: &&(Need, Pos, bool)| match n.0 {
-            Need::Ware(g) => s.world.stored(&s.defs, g) > 300,
+            Need::Ware(g) if !s.defs.is_luxury(g) => s.world.stored(&s.defs, g) > 300,
             Need::Food => true,
             _ => false,
         };
@@ -232,6 +232,19 @@ impl Steward {
 
     /// A plot for a great family, where the city is at its best.
     fn noble(&mut self, s: &mut Session) -> bool {
+        self.fine_market(s) || self.great_house(s)
+    }
+    /// One luxury market for every four great houses, in the middle of them.
+    pub(super) fn fine_market(&mut self, s: &mut Session) -> bool {
+        let great = |b: &&Building| s.defs.b(b.def).id == "great_house";
+        let homes: Vec<Pos> = s.world.buildings.iter().map(|b| b.1).filter(great).map(|b| b.at).collect();
+        if self.count(s, "luxury_market") * 4 >= homes.len() as i32 || !self.waited(s, "luxury_market", 40) {
+            return false;
+        }
+        self.last.insert("luxury_market".into(), s.world.day());
+        Self::crowd(&homes, 12).is_some_and(|at| self.build(s, "luxury_market", at, 0))
+    }
+    fn great_house(&mut self, s: &mut Session) -> bool {
         let people = s.world.city.people;
         if people < 500 || self.count(s, "great_house") >= (people / 250).min(6) || !self.waited(s, "great_house", 60) {
             return false;

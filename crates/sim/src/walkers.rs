@@ -611,7 +611,8 @@ pub fn roamer_of(d: &BuildingDef) -> Option<(WalkerKind, u16)> {
         Kind::Watch { range } => (WalkerKind::Watchman, range),
         Kind::Mason { range } => (WalkerKind::Mason, range),
         Kind::Tax { range } => (WalkerKind::TaxClerk, range),
-        Kind::Bazaar { range } => (WalkerKind::Seller, range),
+        Kind::Bazaar { range, fine: true } => (WalkerKind::Merchant, range),
+        Kind::Bazaar { range, .. } => (WalkerKind::Seller, range),
         _ => return None,
     })
 }

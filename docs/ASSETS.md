@@ -45,10 +45,11 @@ So that it does not happen again:
 | `brush.rs` | Brush and ink lines for the maps |
 | `ornament.rs` | Phoenician borders, palmettes and winged discs |
 | `trace.rs` | The ray tracer: shapes, materials, sun and sky light, shadows |
-| `models.rs` | The shared palette, and parts such as walls, doors and jars. In `models/`: `homes`, `land` (water, farms, clay), `street` (workshops, stores, services), `nature` (trees and rocks) |
+| `models.rs` | The shared palette, and parts such as walls, doors and jars. In `models/`: `homes`, `land` (water, farms, clay), `crops` (fields, gardens, orchards, the hunters' lodge), `street` (workshops, stores, services), `nature` (trees and rocks) |
 | `realm.rs` | More parts. In `realm/`: `crafts`, `culture` (temples and venues), `grounds` (beauty), `guard` (army and boats), `mansions`, `monuments` |
 | `figure.rs` | People: bones and joints, bodies, clothes, hair and beards; `figure/gear.rs` holds what each kind carries |
 | `soft.rs` | Rounded shapes that melt into each other and fall in folds, for bodies and cloth |
+| `beasts.rs`, `game.rs` | The beasts that heroes fight, and the herds that hunters follow |
 | `people.rs` | Carts, donkeys, ferries, boats, and ships with their crews |
 | `cache.rs` | Skips models that have not changed since the last run |
 | `tiles.rs` | Ground, water, coast masks, roads, fire, smoke, clouds and birds |

@@ -104,3 +104,45 @@ fn corsairs_stay_away_from_a_city_at_peace() {
         assert_eq!(seen, !peace, "peace: {peace}");
     }
 }
+
+/// Bronze and purple go to the great houses by a merchant of their own.
+#[test]
+fn a_luxury_market_serves_the_great_houses_alone() {
+    let (d, mut w) = plain();
+    town(&d, &mut w);
+    let store = build(&d, &mut w, "storehouse", 26, 11);
+    let (bazaar, fine) = (build(&d, &mut w, "bazaar", 30, 8), build(&d, &mut w, "luxury_market", 22, 11));
+    for x in [32, 34] {
+        build(&d, &mut w, "lotus_pool", x, 14);
+        build(&d, &mut w, "lotus_pool", x, 8);
+    }
+    for g in [Good::Bronze, Good::Purple, Good::Pottery, Good::Oil] {
+        w.buildings.get_mut(store).unwrap().stock[g.i()] = 400;
+        w.city.made[g.i()] += 400;
+    }
+    let great = build(&d, &mut w, "great_house", 32, 11);
+    let elite = d.tiers.iter().position(|t| t.elite).unwrap() as u8;
+    let h = w.buildings.get_mut(great).unwrap().house.as_mut().unwrap();
+    // The next floor up is the first that asks for bronze.
+    (h.people, h.tier) = (10, elite + 1);
+    w.city.people += 10;
+    w.city.arrived += 10;
+    let mut sold = false;
+    for _ in 0..DAYS_PER_MONTH * 5 {
+        days(&d, &mut w, 1);
+        assert_eq!(w.buildings.get(bazaar).unwrap().stock[Good::Bronze.i()], 0, "the bazaar took bronze");
+        for (id, h) in w.buildings.iter().filter_map(|(i, b)| Some((i, b.house.as_ref()?))) {
+            let has = h.stock[Good::Bronze.i()] > 0;
+            assert!(!has || id == great, "a common house got bronze");
+            sold |= has;
+        }
+    }
+    assert!(sold, "no bronze reached the great house; the market holds {:?}", w.buildings.get(fine).unwrap().stock);
+}
+/// Where no such market may be built, the bazaar carries it all.
+#[test]
+fn a_bazaar_sells_luxuries_where_there_is_no_better_market() {
+    let (d, w) = with(|s| s.buildings = ["house", "great_house", "bazaar", "storehouse"].map(String::from).to_vec());
+    assert!(!w.has_fine_markets(&d) && plain().1.has_fine_markets(&d));
+    assert!(d.is_luxury(Good::Bronze) && d.is_fine(Good::Oil) && !d.is_luxury(Good::Oil));
+}

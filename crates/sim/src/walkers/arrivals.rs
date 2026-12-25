@@ -245,7 +245,7 @@ impl World {
                         w.served -= 1;
                     }
                 }
-                WalkerKind::Seller => self.sell(defs, w, id),
+                WalkerKind::Seller | WalkerKind::Merchant => self.sell(defs, w, id),
                 _ => {}
             }
         }
@@ -253,6 +253,12 @@ impl World {
 
     /// The seller tops up a house: half a year of food, and the wares it wants.
     pub(super) fn sell(&mut self, defs: &Defs, w: &Walker, house: Id) {
+        let great = |h: &House| defs.tiers[h.tier as usize].elite;
+        // The merchant calls at the great houses alone.
+        let served = self.buildings.get(house).and_then(|b| b.house.as_ref()).is_some_and(great);
+        if w.kind == WalkerKind::Merchant && !served {
+            return;
+        }
         let Some(mut shop) = w.home.and_then(|h| self.buildings.take(h)) else { return };
         let b = self.buildings.get_mut(house).unwrap();
         let h = b.house.as_mut().unwrap();

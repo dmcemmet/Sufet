@@ -120,6 +120,7 @@ impl View<'_> {
             WalkerKind::Mason => "mason",
             WalkerKind::TaxClerk => "tax_clerk",
             WalkerKind::Seller => "seller",
+            WalkerKind::Merchant => "merchant",
             WalkerKind::Buyer | WalkerKind::Caravan => "buyer",
             WalkerKind::Scribe => "scribe",
             WalkerKind::Athlete => "athlete",

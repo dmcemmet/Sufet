@@ -665,6 +665,10 @@ impl World {
             || (0..defs.partners.len())
                 .any(|i| self.knows(defs, i) && defs.partners[i].sells.iter().any(|o| o.good == g))
     }
+    /// Whether great houses have a market of their own here.
+    pub fn has_fine_markets(&self, defs: &Defs) -> bool {
+        defs.buildings.iter().any(|d| matches!(d.kind, Kind::Bazaar { fine: true, .. }) && self.may_build(&d.id))
+    }
     /// Units of a good held in all stores.
     pub fn stored(&self, defs: &Defs, g: Good) -> i32 {
         self.buildings

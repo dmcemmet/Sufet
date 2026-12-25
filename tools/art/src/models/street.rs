@@ -178,6 +178,41 @@ pub(super) fn bazaar(s: &mut Scene) {
     amphora(s, 1.82, 1.84, 0.03, 0.9, TERRA);
 }
 
+/// A hall on columns, open to the street, with purple, bronze and jars of oil.
+pub(super) fn luxury_market(s: &mut Scene) {
+    ground(s, 2.0, SAND);
+    s.bx([0.06, 0.06, 0.0], [1.94, 1.94, 0.06], Ashlar(WHITE, 0.3));
+    block(s, [0.14, 0.14], [1.86, 0.72], 0.06, 0.86, Plaster(rgb(0xF0E4CC)));
+    s.bx([0.12, 0.7, 0.62], [1.88, 0.735, 0.72], Plaster(PURPLE));
+    door_l(s, 0.9, 0.72, 0.06, 0.24, 0.4, PURPLE);
+    for x in [0.2, 0.72, 1.28, 1.8] {
+        column(s, x, 1.18, 0.06, 0.72, 0.045);
+    }
+    s.bx([0.12, 1.12, 0.72], [1.88, 1.24, 0.8], Ashlar(WHITE, 0.4));
+    shade(s, [0.14, 0.72], [1.86, 1.16], 0.8, 0.04, PURPLE, rgb(0xE8C45A));
+    // Counters under the roof: bronze to the left, rolls of cloth to the right.
+    for (x, w) in [(0.2, 0.6), (1.22, 0.6)] {
+        s.bx([x, 0.98, 0.06], [x + w, 1.16, 0.24], Wood(CEDAR, 0));
+    }
+    for i in 0..5 {
+        let x = 0.26 + 0.12 * i as f32;
+        s.cone(x, 1.07, 0.24, 0.33, 0.02, 0.045, Metal(rgb(0xC98A3C)));
+    }
+    for i in 0..5 {
+        let (x, c) = (1.28 + 0.12 * i as f32, [PURPLE, rgb(0xB5406A), WHITE][i % 3]);
+        s.cap([x, 1.0, 0.275], [x, 1.14, 0.275], 0.04, Clay(c));
+    }
+    // In front, a carpet with bowls, and jars of oil.
+    s.bx([0.62, 1.42, 0.06], [1.38, 1.8, 0.07], Clay(rgb(0x9A2F4A)));
+    s.bx([0.67, 1.47, 0.07], [1.33, 1.75, 0.075], Clay(rgb(0xE3B95A)));
+    for (x, y) in [(0.8, 1.6), (1.0, 1.55), (1.2, 1.62)] {
+        s.cone(x, y, 0.075, 0.14, 0.03, 0.07, Metal(rgb(0xC98A3C)));
+    }
+    for (x, y) in [(0.24, 1.5), (0.36, 1.62), (0.22, 1.74), (1.72, 1.5), (1.62, 1.66), (1.76, 1.76)] {
+        amphora(s, x, y, 0.06, 0.95, if y > 1.6 { TERRA } else { OCHRE });
+    }
+}
+
 pub(super) fn dock(s: &mut Scene) {
     pier(s, 3.0);
     block(s, [0.2, 0.2], [1.5, 1.15], 0.12, 0.72, Plaster(rgb(0xEAD8B4)));

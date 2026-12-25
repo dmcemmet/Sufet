@@ -189,6 +189,7 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         "granary" => granary(s, stage),
         "storehouse" => storehouse(s, stage),
         "bazaar" => bazaar(s),
+        "luxury_market" => luxury_market(s),
         "dock" => dock(s),
         "watchpost" => watchpost(s),
         "mason" => mason(s),

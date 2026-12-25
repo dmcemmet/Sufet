@@ -15,6 +15,8 @@ pub enum Need {
         want: u8,
     },
     Ware(Good),
+    /// A ware that only the merchant of a luxury market brings.
+    Luxury(Good),
     Visit(Service),
     /// More kinds of culture.
     Culture {
@@ -55,6 +57,7 @@ pub enum Reason {
         good: Good,
     },
     NothingToSell,
+    NoLuxuries,
     StoreFull,
     NoShoal,
     NoGame,
@@ -114,6 +117,9 @@ impl Reason {
             Reason::FinestHouse => "The finest house this city can support.",
             Reason::NoCisternInReach => "No cistern is within reach.",
             Reason::CisternEmpty => "The cistern is empty. Rain falls from November to March.",
+            Reason::NoLuxuries => {
+                "The stalls are bare. Great houses want jars, oil, cloth, bronze and purple. Is there any in a storehouse?"
+            }
             Reason::NothingToSell => "The stalls are bare. Is there food in a granary it can reach?",
             Reason::StoreFull => "It is full.",
             Reason::NoShoal => "No fishing ground can be reached by boat.",
@@ -164,6 +170,7 @@ impl Need {
             Need::Visit(Service::Sweet) => "sweet water",
             Need::Beauty => "pleasanter surroundings",
             Need::Ware(g) => return t!("{good:low} from a bazaar seller", good = g.label()),
+            Need::Luxury(g) => return t!("{good:low} from a luxury market", good = g.label()),
             Need::Culture { have, want } if *want == 1 => {
                 return t!(
                     "one kind of culture, {have} of {want}: music, letters, games or a banquet hall",
@@ -294,7 +301,9 @@ impl World {
             {
                 out.push(Reason::StoreFull)
             }
-            Kind::Bazaar { .. } if b.stock.iter().sum::<i32>() == 0 => out.push(Reason::NothingToSell),
+            Kind::Bazaar { fine, .. } if b.stock.iter().sum::<i32>() == 0 => {
+                out.push(if *fine { Reason::NoLuxuries } else { Reason::NothingToSell })
+            }
             Kind::Dock => {
                 if !defs.partners.iter().zip(&self.city.routes).any(|(p, r)| self.by_sea(p) && r.open) {
                     out.push(Reason::Closed);

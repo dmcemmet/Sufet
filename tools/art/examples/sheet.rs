@@ -27,7 +27,7 @@ fn main() {
                     one(&|s| animal(s, k, 1, g));
                 }
             }
-            for k in ["hunter", "hunter_draws", "hunter_laden"] {
+            for k in ["hunter", "hunter_draws", "hunter_laden", "merchant"] {
                 for (d, f) in [(1, 0.0), (1, 0.6), (3, 0.3), (5, 0.3)] {
                     one(&|s| art::figure::person(s, k, d, f));
                 }
@@ -41,6 +41,7 @@ fn main() {
                 ("vineyard", 2),
                 ("date_grove", 2),
                 ("hunters_lodge", 1),
+                ("luxury_market", 1),
             ] {
                 (0..n).for_each(|i| one(&|s| models::building(s, id, i)));
             }

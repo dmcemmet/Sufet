@@ -114,9 +114,12 @@ This one has a grand festival, a street of the arts, a ferry and a royal tomb.
     cargo run --release -p harness --example trouble corsairs out/corsairs.world
 
     cargo run --release -p harness --example legends joppa out/joppa.world
+    cargo run --release -p harness --example hunt out/ugarit.world out/hunt.world aim
 
 The computer player plays a mission until its hero meets the beast, and prints
-the tile where that happens.
+the tile where that happens. The second one takes a saved city that has a
+hunters' lodge, and stops when a hunter draws his bow (`aim`), when the animal
+lies on the ground (`fallen`) or when he brings it home (`carry`).
 
 Tyre in bad weather and in bad company. Pictures are of calm weather unless a
 `shot` says `"weather": true`.

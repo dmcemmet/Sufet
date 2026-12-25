@@ -253,7 +253,8 @@ impl World {
         }
         for g in &t.goods {
             if h.stock[g.i()] <= 0 {
-                out.push(Need::Ware(*g));
+                let merchant = defs.is_luxury(*g) && self.has_fine_markets(defs);
+                out.push(if merchant { Need::Luxury(*g) } else { Need::Ware(*g) });
             }
         }
         for s in &t.services {

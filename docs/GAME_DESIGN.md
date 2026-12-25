@@ -197,7 +197,7 @@ Sandbox maps have no goals.
 
 | Kind | Movement | Examples |
 |---|---|---|
-| **Roamer** | Walks a patrol from its building and serves houses near it | Water carrier, healer, priest, bazaar seller |
+| **Roamer** | Walks a patrol from its building and serves houses near it | Water carrier, healer, priest, bazaar seller, luxury merchant |
 | **Courier** | Shortest road path to a chosen target and back | Cart-pusher, bazaar buyer |
 | **Traveller** | Path to a fixed point, over open land if needed | Settler, emigrant, caravan |
 | **Vessel** | Path over water | Fishing boat, merchantman, galley |
@@ -333,11 +333,24 @@ Unemployment above 12% lowers mood; labour shortage is shown per sector.
 | Building | Output, loads per year | Workers | Feeds |
 |---|---:|---:|---:|
 | Fishing quay | 14 | 8 | 233 |
+| Wheat field | 14 (one harvest) | 12 | 233 |
 | Barley farm | 12 (one harvest) | 10 | 200 |
-| Fig orchard | 10 (one harvest) | 8 | 166 |
+| Vineyard | 10 (one harvest) | 9 | 166 |
+| Date palms | 10 (one harvest) | 7 | 166 |
+| Hunters' lodge | 10 at most | 8 | 166 |
+| Fig orchard | 9 (one harvest) | 7 | 150 |
 | Goat fold | 8 | 6 | 133 |
+| Vegetable garden | 7 | 6 | 116 |
 
-Imported wheat is a fifth food type and the main one for island cities.
+A scenario names the `foods` of its land, four to six of the nine; the rest is
+bought abroad. Better houses ask for more kinds: two for a courtyard house,
+three above it, four for a merchant prince. A test makes sure that every
+mission has room for each of its foods and can reach the best house.
+
+**Herds** settle on open ground far from houses: two to eight on a map, six head
+each. They graze, stray, bolt from a shot, and move when the city comes near. A
+killed animal is replaced after five months by one that walks in from the edge.
+They have dice of their own, so nothing else in the city depends on them.
 
 ### Production chains
 
@@ -380,7 +393,12 @@ than two landings share one, and recover when rested.
 ### Distribution
 
 A **bazaar** sends *buyers* to stores and *sellers* on patrol. Sellers refill
-houses with the food and goods the player has allowed at that bazaar.
+houses with the food and goods the player has allowed at that bazaar. A buyer
+does not walk for less than half a load while there is more of something else.
+
+A **luxury market** does the same for the great houses alone, with every ware
+that they ask for. Where it can be built, bazaars leave out what only great
+houses want: bronze and purple.
 
 ---
 

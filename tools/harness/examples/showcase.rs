@@ -46,6 +46,7 @@ const PLAN: &[(&str, i16, i16)] = &[
     ("healer", 30, 8),
     ("fountain", 33, 8),
     ("bazaar", 33, 12),
+    ("luxury_market", 13, 12),
     ("barracks", 1, 15),
     ("barracks", 5, 15),
     ("mint", 21, 15),

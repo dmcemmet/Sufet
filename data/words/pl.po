@@ -293,6 +293,14 @@ msgid "A buyer fetches food and wares from the stores; a seller takes them round
 msgstr "Zaopatrzeniowiec zwozi żywność i towary z magazynów, a przekupka roznosi je po domach."
 
 #: data/buildings.ron
+msgid "Luxury market"
+msgstr "Targ luksusowy"
+
+#: data/buildings.ron
+msgid "Its merchant takes pottery, oil, cloth, bronze and purple from the storehouses to the great houses, and to nobody else. Ordinary bazaars do not sell bronze or purple."
+msgstr "Kupiec zabiera z magazynów ceramikę, oliwę, tkaniny, brąz i purpurę i roznosi je po wielkich domach, a do innych nie zagląda. Zwykłe bazary nie sprzedają brązu ani purpury."
+
+#: data/buildings.ron
 msgid "Ferry landing"
 msgstr "Przystań promu"
 
@@ -1775,6 +1783,10 @@ msgstr "Składy i targi"
 #: data/codex.ron
 msgid "The prophet Ezekiel, who hoped to see Tyre fall, left the best list of its trade: silver, iron, tin and lead from Tarshish, horses from the north, ivory and ebony, wheat, honey, oil and balm from Judah and Israel, wine and white wool from Damascus, spices and gold from Arabia."
 msgstr "Prorok Ezechiel, który życzył Tyrowi upadku, zostawił najlepszy spis jego towarów: srebro, żelazo, cyna i ołów z Tarszisz, konie z północy, kość słoniowa i heban, pszenica, miód, oliwa i balsam z Judy i Izraela, wino i biała wełna z Damaszku, wonności i złoto z Arabii."
+
+#: data/codex.ron
+msgid "A market only for the great families is an idea of ours."
+msgstr "Osobny targ dla wielkich rodów to nasz pomysł."
 
 #: data/codex.ron
 msgid "Harbours and moles"
@@ -4729,6 +4741,30 @@ msgid "I water the wine a little more each week. So would you."
 msgstr "Co tydzień leję do wina trochę więcej wody. Każdy by tak robił."
 
 #: data/voices.ron
+msgid "Feel the weight of this bowl. Tin from the end of the world, that is."
+msgstr "Proszę zważyć w dłoni tę misę. Cyna aż z końca świata."
+
+#: data/voices.ron
+msgid "The lady upstairs wants purple again. I love that lady."
+msgstr "Pani z piętra znowu chce purpury. Uwielbiam tę panią."
+
+#: data/voices.ron
+msgid "I do not shout in the street. My customers send a servant."
+msgstr "Ja nie krzyczę na ulicy. Moi klienci przysyłają służącego."
+
+#: data/voices.ron
+msgid "Do not touch the cloth, please. It costs more than your house."
+msgstr "Proszę nie dotykać tej tkaniny. Kosztuje więcej niż pański dom."
+
+#: data/voices.ron
+msgid "Rich people pay last. That is how they stay rich."
+msgstr "Bogaci płacą na końcu. Dlatego są bogaci."
+
+#: data/voices.ron
+msgid "They admire everything and buy nothing."
+msgstr "Wszystko podziwiają i nic nie kupują."
+
+#: data/voices.ron
 msgid "Fish, barley, cheese! Bring your own jar!"
 msgstr "Ryby, jęczmień, ser! Przynieście własny dzban!"
 
@@ -5468,6 +5504,10 @@ msgstr "Bestia"
 msgid "Hunter"
 msgstr "Łowca"
 
+#: crates/sim/src/defs.rs
+msgid "Luxury merchant"
+msgstr "Kupiec z targu luksusowego"
+
 #: crates/sim/src/world.rs
 msgid "Jan"
 msgstr "sty"
@@ -5941,6 +5981,10 @@ msgid "The cistern is empty. Rain falls from November to March."
 msgstr "Cysterna jest pusta. Deszcz pada od listopada do marca."
 
 #: crates/sim/src/explain.rs
+msgid "The stalls are bare. Great houses want jars, oil, cloth, bronze and purple. Is there any in a storehouse?"
+msgstr "Stragany są puste. Wielkie domy chcą ceramiki, oliwy, tkanin, brązu i purpury. Czy jest coś z tego w magazynie?"
+
+#: crates/sim/src/explain.rs
 msgid "The stalls are bare. Is there food in a granary it can reach?"
 msgstr "Stragany są puste. Czy w zasięgu jest spichlerz z żywnością?"
 
@@ -6067,6 +6111,10 @@ msgstr "milsza okolica"
 #: crates/sim/src/explain.rs
 msgid "{good:low} from a bazaar seller"
 msgstr "{good:low} od przekupki z bazaru"
+
+#: crates/sim/src/explain.rs
+msgid "{good:low} from a luxury market"
+msgstr "{good:low} z targu luksusowego"
 
 #: crates/sim/src/explain.rs
 msgid "one kind of culture, {have} of {want}: music, letters, games or a banquet hall"

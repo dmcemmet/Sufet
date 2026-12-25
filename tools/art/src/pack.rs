@@ -48,6 +48,7 @@ pub fn entries() -> Vec<Entry> {
         ("granary", 4, 3),
         ("storehouse", 9, 6),
         ("bazaar", 1, 0),
+        ("luxury_market", 1, 0),
         ("dock", 1, 0),
         ("watchpost", 1, 0),
         ("mason", 1, 0),
@@ -173,7 +174,7 @@ pub fn entries() -> Vec<Entry> {
             }),
         );
     }
-    const KINDS: [&str; 48] = [
+    const KINDS: [&str; 49] = [
         "aqhat",
         "pughat",
         "iolaos",
@@ -202,6 +203,7 @@ pub fn entries() -> Vec<Entry> {
         "mason",
         "tax_clerk",
         "seller",
+        "merchant",
         "buyer",
         "cart",
         "thief",

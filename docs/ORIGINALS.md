@@ -196,3 +196,18 @@ and [two](https://gamicus.fandom.com/wiki/Zeus:_Master_of_Olympus)
 
 A living hero also helps the city a little, which is our own idea: archers hit
 harder, fields bear more, fever spreads slower or taxes bring in more.
+
+## Hunting and food
+
+- *Pharaoh* has [hunting lodges, where there are wild animals on the map, and
+  game meat](https://wikipedia.com/wiki/Pharaoh_(game)). An open rewrite of it
+  describes [hunters who walk to the nearest herd and carry the carcass
+  back](https://dalerank.github.io/Akhenaten/wiki/player/buildings/hunting-lodge.html).
+  We found no word on whether the herds of the original recover. Ours do.
+- That better houses ask for more kinds of food is known from *Caesar III*. This
+  and the numbers are **from memory, not checked again**.
+- Barley came first and wheat close behind it at [Ashkelon in Hellenistic
+  times](https://www.bu.edu/archaeology/files/2021/08/Marston-Birney2021_Article_HellenisticAgriculturalEconomi.pdf),
+  with pulses, grapes and figs. The wheat that Israel sold to Tyre is in Ezekiel
+  27, and the salted tuna of Gadir in Greek comedy: both **from memory**.
+- The luxury market is ours.

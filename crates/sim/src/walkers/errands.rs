@@ -313,13 +313,18 @@ impl World {
                     }
                 }
             }
-            Kind::Bazaar { .. } => {
+            Kind::Bazaar { fine, .. } => {
+                let luxuries = !self.has_fine_markets(defs);
+                let sells = |g: Good| match fine {
+                    true => defs.is_fine(g),
+                    false => defs.is_household(g) && (luxuries || !defs.is_luxury(g)),
+                };
                 // Fetch whatever is shortest, food first when equal or when there is
                 // little of any kind to eat on the stall.
                 let larder: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| b.stock[g.i()]).sum();
                 let mut wanted: Vec<(i32, Good)> = Good::ALL
                     .iter()
-                    .filter(|g| defs.is_household(**g))
+                    .filter(|g| sells(**g))
                     .map(|g| (b.stock[g.i()], *g))
                     .filter(|(n, _)| *n < 400)
                     .collect();

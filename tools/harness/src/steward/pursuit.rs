@@ -58,6 +58,7 @@ impl Steward {
                         self.voyages(s);
                         built
                     }
+                    "noble" if self.fine_market(s) => true,
                     "noble" => {
                         people > 450 && self.waited(s, "great_house", 60) && {
                             self.last.insert("great_house".into(), s.world.day());

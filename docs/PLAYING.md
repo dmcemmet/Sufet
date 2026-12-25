@@ -140,11 +140,11 @@ decline when one is missing for thirty-two.
 |---|---:|---|---:|
 | Reed shelter | 8 | A road | – |
 | Driftwood hut | 12 | Water | −10 |
-| Mudbrick cabin | 16 | Food | −5 |
+| Mudbrick cabin | 16 | One kind of food | −5 |
 | Mudbrick house | 20 | Faith: a shrine near, or a temple's priestess | 0 |
 | Plastered house | 26 | Pottery | 4 |
-| Courtyard house | 32 | Sweet water, one kind of culture | 8 |
-| Two-storey house | 40 | A second food, oil, a healer | 14 |
+| Courtyard house | 32 | A second kind of food, sweet water, one kind of culture | 8 |
+| Two-storey house | 40 | A third kind of food, oil, a healer | 14 |
 | Merchant's house | 46 | Cloth, a second kind of culture | 18 |
 
 **Great houses** stand on plots of their own (120 shekels). Their people do not
@@ -153,10 +153,39 @@ desirability 6, when pottery and oil are in the stores.
 
 | Great house | People | Needs, besides all above | Desirability |
 |---|---:|---|---:|
-| Walled house | 10 | Food, faith, pottery, oil, one kind of culture | 6 |
-| Pillared house | 14 | A second food, cloth, a second kind of culture | 10 |
+| Walled house | 10 | Two kinds of food, faith, pottery, oil, one kind of culture | 6 |
+| Pillared house | 14 | A third kind of food, cloth, a second kind of culture | 10 |
 | Shipowner's mansion | 18 | Bronze, a healer, a third kind of culture | 15 |
-| House of a merchant prince | 22 | Purple, a third food, all four kinds of culture | 20 |
+| House of a merchant prince | 22 | Purple, a fourth kind of food, all four kinds of culture | 20 |
+
+Bronze and purple reach the great houses only from a **luxury market**. Its
+merchant takes them, and pottery, oil and cloth, from the storehouses, and calls
+at no other houses. Food still comes from ordinary bazaars.
+
+### Food
+
+There are nine kinds. Every land gives four to six of them, and more can be
+bought abroad: the *Food* tab of the Trade page shows from whom.
+
+| Food | From | Where | Given |
+|---|---|---|---|
+| Fish | Fishing quay | On the shore | All year |
+| Cheese | Goat fold | Any dry ground | All year |
+| Vegetables | Vegetable garden | Damp ground | All year |
+| Meat | Hunters' lodge | Within 45 tiles of a herd | All year |
+| Barley | Barley farm | Fertile ground | In May |
+| Wheat | Wheat field | Fertile ground | In June |
+| Figs | Fig orchard | Any dry ground | In August |
+| Grapes | Vineyard | Any dry ground | In September |
+| Dates | Date palms | Damp ground | In October |
+
+One kind can fill a granary and leave no room for the others. Tell the granary
+to refuse it for a while, or build another.
+
+**Hunters** follow herds of gazelle (open ground), deer (woods) and boar (wet
+ground). One animal falls and the rest run. After five months a new animal
+comes from the edge of the map for each one that was killed. A herd keeps nine
+tiles away from houses, and moves on when you build where it grazes.
 
 ### Culture
 

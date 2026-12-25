@@ -110,6 +110,8 @@ impl Steward {
     /// the pots and the oil that are made of them. In a granary no food may crowd out the others.
     pub(super) fn sort_stores(&self, s: &mut Session) {
         let mut orders = vec![];
+        // What goes abroad may fill them all.
+        let sold = |g: Good| g.is_food() && s.world.city.trade[g.i()] == Trade::Export;
         for (_, b) in s.world.buildings.iter() {
             let Kind::Store { food, capacity } = s.defs.b(b.def).kind else { continue };
             let raw = |g: Good| if food { g.is_food() } else { [Good::Clay, Good::Olives, Good::Cedar].contains(&g) };
@@ -118,8 +120,8 @@ impl Steward {
                 let part = if food { 3 } else { 4 };
                 let (held, now) = (b.stock[good.i()], b.orders[good.i()]);
                 let order = match now {
-                    Order::Accept if held * part > capacity => Order::Refuse,
-                    Order::Refuse if held * part * 2 < capacity => Order::Accept,
+                    Order::Accept if held * part > capacity && !sold(good) => Order::Refuse,
+                    Order::Refuse if held * part * 2 < capacity || sold(good) => Order::Accept,
                     _ => continue,
                 };
                 orders.push(Command::Order { at: b.at, good, order });

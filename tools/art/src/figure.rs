@@ -24,7 +24,7 @@ fn beard(kind: &str) -> Beard {
         "assyrian" | "tax_clerk" | "host" | "kadmos" | "devourer" => Beard::Curled,
         "buyer" | "scribe" | "spearman" | "settler" | "libyan" => Beard::Chin,
         "healer" | "mason" | "helmsman" | "homeless" | "woodcutter" | "raider" | "iolaos" | "hunter"
-        | "hunter_draws" | "hunter_laden" => Beard::Round,
+        | "hunter_draws" | "hunter_laden" | "merchant" => Beard::Round,
         "greek" | "persian" | "watchman" | "sailor2" => Beard::Pointed,
         "cart" | "porter" | "fisher" | "thief" | "emigrant" => Beard::Stubble,
         "archer" | "sailor" => Beard::Lip,
@@ -82,6 +82,7 @@ fn kit(kind: &str) -> Kit {
         "watchman" => k(RED, rgb(0x7A4A22), 0.21, Tunic, Some(rgb(0xC08A3A))),
         "mason" => k(rgb(0xC9A872), rgb(0x6E4A2C), 0.22, Kilt, None),
         "tax_clerk" => k(BLUE, WHITE, 0.05, Mantle, Some(RED)),
+        "merchant" => k(rgb(0x7A2A5E), GOLD, 0.04, Mantle, Some(GOLD)),
         "seller" => k(TERRA, OCHRE, 0.05, Gown, None),
         "buyer" => k(rgb(0x9B6A3C), OCHRE, 0.2, Tunic, Some(RED)),
         "cart" => k(rgb(0xD8C7A0), RED, 0.22, Kilt, None),
@@ -560,7 +561,7 @@ mod tests {
     use super::*;
     const KINDS: &str = "dancer drummer wrestler runner pupil flutist acolyte jar_woman basket_boy settler homeless emigrant water_carrier priest healer musician watchman mason tax_clerk \
         seller buyer cart porter scribe athlete host woodcutter spearman archer egyptian assyrian greek libyan \
-        philistine persian helmsman sailor sailor2 fisher raider thief aqhat pughat iolaos kadmos devourer hunter hunter_draws";
+        philistine persian helmsman sailor sailor2 fisher raider thief aqhat pughat iolaos kadmos devourer hunter hunter_draws merchant";
 
     #[test]
     fn nothing_carried_goes_through_the_body() {

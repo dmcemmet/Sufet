@@ -60,6 +60,16 @@ pub(super) fn burden(s: &mut Scene, kind: &str, a: f32, bob: f32, hz: f32) -> (O
             }
             left = Some([0.02, -0.06, hz + 0.07]);
         }
+        // A tray before him, with bronze cups and a roll of purple.
+        "merchant" => {
+            s.bx([0.1, -0.11, 0.345], [0.23, 0.11, 0.36], Wood(CEDAR, 1));
+            s.cap([0.2, -0.08, 0.385], [0.2, 0.03, 0.385], 0.024, Clay(PURPLE));
+            for (x, y) in [(0.135, -0.06), (0.14, 0.0), (0.135, 0.065), (0.195, 0.075)] {
+                s.cone(x, y, 0.36, 0.405, 0.012, 0.022, Metal(GOLD));
+            }
+            left = Some([0.14, -0.115, 0.35]);
+            right = Some([0.14, 0.115, 0.35]);
+        }
         "dancer" => {
             // Both arms up, with a tambourine.
             let up = 0.62 + 0.03 * f32::cos(a * 2.0);

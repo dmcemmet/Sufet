@@ -106,8 +106,11 @@ pub enum Kind {
     Tax {
         range: u16,
     },
+    /// Sells food and wares to the houses; a fine one, luxuries to the great houses alone.
     Bazaar {
         range: u16,
+        #[serde(default)]
+        fine: bool,
     },
     /// Sends priestesses, and pleases one god.
     Temple {
@@ -363,6 +366,14 @@ impl Defs {
     pub fn is_household(&self, g: Good) -> bool {
         g.is_food() || self.tiers.iter().any(|t| t.goods.contains(&g))
     }
+    /// What a market of the great houses fetches: every ware that they ask for.
+    pub fn is_fine(&self, g: Good) -> bool {
+        self.tiers.iter().any(|t| t.elite && t.goods.contains(&g))
+    }
+    /// What nobody but the great houses wants.
+    pub fn is_luxury(&self, g: Good) -> bool {
+        self.is_fine(g) && !self.tiers.iter().any(|t| !t.elite && t.goods.contains(&g))
+    }
     /// The tier in which a new house of this kind starts.
     pub fn first_tier(&self, d: &BuildingDef) -> u8 {
         self.tiers.iter().position(|t| t.elite == d.elite).unwrap_or(0) as u8
@@ -436,7 +447,7 @@ simple_enum!(WalkerKind {
     Healer = "Healer", Musician = "Musician", Watchman = "Watchman", Mason = "Mason",
     TaxClerk = "Tax clerk", Scribe = "Scribe", Athlete = "Athlete", Host = "Banquet host", Seller = "Bazaar seller", Buyer = "Bazaar buyer", Cart = "Cart-pusher",
     Porter = "Dock porter", Thief = "Thief", FishingBoat = "Fishing boat", Merchantman = "Merchant ship",
-    OwnShip = "Ship of the city", Galley = "War galley", FoeShip = "Enemy galley", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter", Citizen = "Citizen", WaterBoat = "Water boat", BasketBoy = "Basket boy", Hero = "Hero", Beast = "Beast", Hunter = "Hunter",
+    OwnShip = "Ship of the city", Galley = "War galley", FoeShip = "Enemy galley", Caravan = "Caravan", Spearman = "Spearman", Archer = "Archer", Raider = "Raider", Woodcutter = "Woodcutter", Citizen = "Citizen", WaterBoat = "Water boat", BasketBoy = "Basket boy", Hero = "Hero", Beast = "Beast", Hunter = "Hunter", Merchant = "Luxury merchant",
 });
 impl WalkerKind {
     pub fn is_vessel(self) -> bool {
@@ -457,7 +468,18 @@ impl WalkerKind {
         use WalkerKind::*;
         matches!(
             self,
-            WaterCarrier | Priest | Healer | Musician | Watchman | Mason | TaxClerk | Seller | Scribe | Athlete | Host
+            WaterCarrier
+                | Priest
+                | Healer
+                | Musician
+                | Watchman
+                | Mason
+                | TaxClerk
+                | Seller
+                | Scribe
+                | Athlete
+                | Host
+                | Merchant
         )
     }
 }

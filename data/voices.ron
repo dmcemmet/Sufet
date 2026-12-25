@@ -292,6 +292,18 @@
         "They come, they drink, and nobody sings.",
         "I water the wine a little more each week. So would you.",
     ]),
+    (who: [merchant], on: glad, lines: [
+        "Feel the weight of this bowl. Tin from the end of the world, that is.",
+        "The lady upstairs wants purple again. I love that lady.",
+    ]),
+    (who: [merchant], on: fair, lines: [
+        "I do not shout in the street. My customers send a servant.",
+        "Do not touch the cloth, please. It costs more than your house.",
+    ]),
+    (who: [merchant], on: sour, lines: [
+        "Rich people pay last. That is how they stay rich.",
+        "They admire everything and buy nothing.",
+    ]),
     (who: [seller], on: glad, lines: [
         "Fish, barley, cheese! Bring your own jar!",
         "They buy without haggling. It takes the fun out of it.",
