@@ -42,13 +42,27 @@ can ruin you there is the [market](#prices-that-change).
 | Mouse wheel, pinch, `Ctrl` and scroll, `+`, `-`, or the buttons on the small map | Zoom |
 | `Space` | Pause. You can build while paused |
 | `1` `2` `3` | Speed |
-| `R` `H` `V` `X` `U` | Road, houses, avenue, clear, undo |
+| `R` `H` `V` `J` `X` `U` | Road, houses, avenue, gatepost, clear, undo |
+| `O` `L` `P` `T` `G` `B` | Overview, labour, people, treasury, stores (goods), trade (buying) |
+| `M` `F` `K` `N` `Y` | World map, gods (faith), army, messages (news), the years in graphs |
 | `Shift` with `F2` `F3` `F4` | Remember this place |
 | `F2` `F3` `F4` | Go back to it |
 | `Tab` | Views: water, desirability, risks and more |
+| `E` | Look at the last thing that happened |
+| `C` | Codex: the history behind the game |
 | `F1` | Help |
 | `F5`, `F9` | Quick save, quick load |
+| `F10` | Hide the interface; again, or `Esc`, brings it back |
+| `F11` | Full screen |
+| `F12` | Keep a picture of the city without the interface, in the folder `pictures` beside the saves |
 | `Esc` | Close, then the game menu |
+
+**Every key can be changed** under *Options*, *Keys*. If the new key had other work,
+the two orders change places. The arrows, `Shift`, `Enter` and `Esc` always do the
+same.
+
+*Options* also has **views for the colour-blind**: blue and orange, which differ in
+brightness too, in place of green and red.
 
 The game tells a touchpad from a mouse wheel by how it moves. Some touchpads and
 some fine wheels look alike to it; then choose what scrolling does under
@@ -58,6 +72,16 @@ not yet on Linux.
 Full screen, the size of the interface, volumes and the language are under *Options*.
 *City sounds* are the workshops, animals, voices, sea and birds of what is on the
 screen; a workshop you cannot hear may have nobody at work in it.
+
+The **codex**, in the main menu, at a briefing and at every building, tells what is
+known about the places, things and gods of the game, and what we made up.
+
+If the game breaks down, it writes what went wrong into a file beside the saves
+and tells you at the next start where it is. The report says which system the
+game ran on, and where in the program it stopped. It is never sent anywhere.
+
+Saves are in `%APPDATA%\sufet` on Windows, `~/Library/Application Support/sufet`
+on macOS and `~/.local/share/sufet` on Linux.
 
 ## How walkers go
 

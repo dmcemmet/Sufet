@@ -1176,6 +1176,598 @@ msgstr "Rzym zażądał zakładników, potem broni, potem miasta. Kartagina powi
 msgid "Polybius has put away his notes. There are lamps in the tall houses on the Byrsa tonight, and somebody is mending a catapult, to be on the safe side."
 msgstr "Polibiusz schował notatki. W wysokich domach na Byrsie palą się dziś lampy, a ktoś na wszelki wypadek naprawia katapultę."
 
+#: data/codex.ron
+msgid "Who the Phoenicians were"
+msgstr "Kim byli Fenicjanie"
+
+#: data/codex.ron
+msgid "They lived in a row of harbour cities under Mount Lebanon: Arwad, Gebal, Sidon, Sarepta, Tyre. There was never one kingdom. Each city had its own king and its own gods, and people called themselves Sidonians or Tyrians. “Phoenicians” is what the Greeks called them, perhaps from the word for purple."
+msgstr "Mieszkali w szeregu miast portowych u stóp gór Libanu: w Arwadzie, Gebal, Sydonie, Sarepcie i Tyrze. Nigdy nie tworzyli jednego królestwa. Każde miasto miało własnego króla i własnych bogów, a ludzie mówili o sobie Sydończycy albo Tyryjczycy. „Fenicjanami” nazwali ich Grecy, może od słowa oznaczającego purpurę."
+
+#: data/codex.ron
+msgid "The twenty-two letters"
+msgstr "Dwadzieścia dwie litery"
+
+#: data/codex.ron
+msgid "Egyptian and Babylonian scribes learned hundreds of signs. The Phoenicians wrote with twenty-two, one for each consonant, from right to left. The Greeks took these letters over, probably in the ninth or eighth century, and turned some of them into vowels. Our own alphabet comes from theirs by way of Italy. The Phoenicians wrote mostly on papyrus, which rots, and so almost nothing of their books is left."
+msgstr "Pisarze egipscy i babilońscy uczyli się setek znaków. Fenicjanie pisali dwudziestoma dwoma, po jednym na każdą spółgłoskę, od prawej do lewej. Grecy przejęli te litery, zapewne w IX lub VIII wieku, a z niektórych zrobili samogłoski. Od greckich, przez Italię, pochodzi nasz alfabet. Fenicjanie pisali głównie na papirusie, który gnije, więc z ich książek prawie nic nie zostało."
+
+#: data/codex.ron
+msgid "We do not know how children learned to write, or that a court like ours existed."
+msgstr "Nie wiemy, jak uczono dzieci pisać, ani czy istniał taki dziedziniec pisma jak w grze."
+
+#: data/codex.ron
+msgid "Kings and sufets"
+msgstr "Królowie i sufeci"
+
+#: data/codex.ron
+msgid "The cities of the coast had kings, and beside them councils of rich merchants. In Carthage two men were elected each year to lead the city and to judge. They were called sufets, “judges”. The name of this game is their title. An Egyptian story, the Report of Wenamun, shows the prince of Gebal in his upper chamber, with the waves breaking behind his head, and his account rolls close at hand."
+msgstr "Miasta wybrzeża miały królów, a obok nich rady bogatych kupców. W Kartaginie wybierano co roku dwóch ludzi, którzy rządzili miastem i sądzili. Nazywano ich sufetami, czyli sędziami. Od tego tytułu gra ma nazwę. Egipska opowieść, Raport Wenamona, pokazuje księcia Gebal w komnacie na piętrze: za jego głową rozbijają się fale, a zwoje z rachunkami ma pod ręką."
+
+#: data/codex.ron
+msgid "One person who governs city after city for centuries is our invention. How the cities collected their taxes is not known in detail."
+msgstr "Jedna osoba, która przez stulecia rządzi kolejnymi miastami, to nasz wymysł. Nie wiadomo też dokładnie, jak miasta zbierały podatki."
+
+#: data/codex.ron
+msgid "Silver before coins"
+msgstr "Srebro przed monetami"
+
+#: data/codex.ron
+msgid "For most of this age money was weighed. Merchants cut silver into pieces, put them on a scale, and set stone or bronze weights in the other pan, some of them shaped like animals. A shekel was a weight, a little over a dozen grams at Tyre by the time it was struck into coins. The first Phoenician coins were made about 450 BCE, long after those of Lydia."
+msgstr "Przez większą część tej epoki pieniądz ważono. Kupcy cięli srebro na kawałki, kładli je na szalce, a na drugiej stawiali odważniki z kamienia lub brązu, czasem w kształcie zwierząt. Szekel był wagą: w Tyrze, gdy zaczęto z niego bić monety, ważył kilkanaście gramów. Pierwsze monety fenickie powstały około 450 r. p.n.e., długo po lidyjskich."
+
+#: data/codex.ron
+msgid "In the game a silver house does the weighing and casting, and becomes a mint when the year comes."
+msgstr "W grze srebro waży i odlewa dom srebra, a gdy nadchodzi pora, staje się mennicą."
+
+#: data/codex.ron
+msgid "What nobody knows"
+msgstr "Czego nikt nie wie"
+
+#: data/codex.ron
+msgid "The books of the Phoenicians are lost. What we have are short inscriptions, things from the ground, and the words of others: Assyrian kings who took their tribute, prophets who envied them, and Greeks and Romans who fought them. Many of those wrote centuries later. That is why these pages keep what is known apart from what we made up."
+msgstr "Książki Fenicjan przepadły. Mamy krótkie napisy, znaleziska z ziemi i słowa innych: królów Asyrii, którzy brali od nich trybut, proroków, którzy im zazdrościli, oraz Greków i Rzymian, którzy z nimi walczyli. Wielu z nich pisało całe wieki później. Dlatego na tych stronach oddzielamy to, co wiadomo, od tego, co wymyśliliśmy."
+
+#: data/codex.ron
+msgid "Gebal, which the Greeks called Byblos, sold cedar to Egypt for some two thousand years. The Report of Wenamun is set about 1070, when Egypt had grown weak: its envoy is kept waiting twenty-nine days in the harbour, and has to pay for his timber like anybody else. Whether it is a true report or a story is debated."
+msgstr "Gebal, po grecku Byblos, przez jakieś dwa tysiące lat sprzedawał Egiptowi cedr. Raport Wenamona dzieje się około 1070 roku, gdy Egipt osłabł: jego wysłannik czeka w porcie dwadzieścia dziewięć dni i musi zapłacić za drewno jak każdy inny. Czy to prawdziwy raport, czy opowieść, nie jest pewne."
+
+#: data/codex.ron
+msgid "The empty houses, and you."
+msgstr "Puste domy i ty."
+
+#: data/codex.ron
+msgid "Sarepta is one of the few Phoenician towns that could be dug up, because no modern city stands on it. It lies at Sarafand in Lebanon. The diggers found a large quarter of potters with their kilns, and a small shrine. In the tenth century nearby Tyre was growing stronger."
+msgstr "Sarepta to jedno z niewielu miast fenickich, które dało się odkopać, bo nie stoi na nim nowe miasto. Leży w libańskim Sarafandzie. Odkryto tam dużą dzielnicę garncarzy z piecami i małą kaplicę. W X wieku pobliski Tyr rósł w siłę."
+
+#: data/codex.ron
+msgid "The governor sent from Tyre."
+msgstr "Namiestnik przysłany z Tyru."
+
+#: data/codex.ron
+msgid "Josephus, a Jewish historian, quotes older books on Tyre. In them King Hiram enlarges the island city, joins a smaller island to it, fells cedar on Lebanon and builds temples for Melqart and Astarte. The Bible has him sell timber to Solomon for wheat and oil. How much of this is history is debated."
+msgstr "Żydowski historyk Józef Flawiusz cytuje starsze księgi o Tyrze. Król Hiram powiększa w nich miasto na wyspie, łączy z nim mniejszą wysepkę, ścina cedry w Libanie i buduje świątynie Melkarta i Asztarte. W Biblii sprzedaje Salomonowi drewno za pszenicę i oliwę. Ile w tym historii, jest sporne."
+
+#: data/codex.ron
+msgid "The size of the orders."
+msgstr "Wielkość zamówień."
+
+#: data/codex.ron
+msgid "King Ashurnasirpal II of Assyria lists tribute from “Arwad, which is in the midst of the sea”. The Greek geographer Strabo describes a small rock crowded with tall houses. It lived on rain kept in cisterns, and in war its people drew fresh water from a spring under the sea."
+msgstr "Asyryjski król Asurnasirpal II wymienia trybut z „Arwadu, który leży pośród morza”. Grecki geograf Strabon opisuje małą skałę pełną wysokich domów. Żyła z deszczu zebranego w cysternach, a w czasie wojny czerpano słodką wodę ze źródła na dnie morza."
+
+#: data/codex.ron
+msgid "The size of each demand, and the dry years."
+msgstr "Wielkość żądań i lata suszy."
+
+#: data/codex.ron
+msgid "Kition stood where Larnaca is today, on Cyprus. Phoenicians settled there in the ninth century, and built a large temple over the ruins of one from the Bronze Age. The copper of the island gave its name to the metal: the Romans called it cyprium."
+msgstr "Kition leżało tam, gdzie dziś Larnaka na Cyprze. Fenicjanie osiedli tu w IX wieku i na ruinach świątyni z epoki brązu zbudowali dużą nową. Miedź z tej wyspy dała metalowi nazwę: Rzymianie mówili na nią cyprium."
+
+#: data/codex.ron
+msgid "The king's orders for oil, and the raids."
+msgstr "Królewskie zamówienia na oliwę i napady."
+
+#: data/codex.ron
+msgid "The name Qart-hadasht means “new city”. Greek and Roman writers tell how Princess Elissa fled from her brother, King Pygmalion of Tyre, and asked for as much land as an oxhide could cover. She cut the hide into thin strips and laid them round a whole hill. For the land the city paid the Libyans a yearly rent. The usual date is 814."
+msgstr "Nazwa Kart-Hadaszt znaczy „nowe miasto”. Greccy i rzymscy pisarze opowiadają, jak księżniczka Elissa uciekła przed bratem, królem Tyru Pigmalionem, i poprosiła o tyle ziemi, ile okryje skóra wołu. Pocięła skórę na cienkie paski i otoczyła nimi całe wzgórze. Za ziemię miasto płaciło Libijczykom coroczny czynsz. Zwykle podaje się rok 814."
+
+#: data/codex.ron
+msgid "The goods asked as rent, and the raids."
+msgstr "Towary żądane jako czynsz i napady."
+
+#: data/codex.ron
+msgid "Gadir, now Cadiz, stood on islands beyond the Strait of Gibraltar and bought silver from the people of Tarshish. Ancient writers say it was founded about 1104. What has been dug up begins in the late ninth or early eighth century. Its temple of Melqart was famous for two bronze pillars, with the cost of the building written on them."
+msgstr "Gadir, dziś Kadyks, leżał na wyspach za Cieśniną Gibraltarską i kupował srebro od ludu Tarszisz. Starożytni pisali, że powstał około 1104 roku. Znaleziska zaczynają się pod koniec IX lub na początku VIII wieku. Jego świątynia Melkarta słynęła z dwóch spiżowych kolumn, na których zapisano koszt budowy."
+
+#: data/codex.ron
+msgid "The orders that come from the temple in Tyre."
+msgstr "Polecenia ze świątyni w Tyrze."
+
+#: data/codex.ron
+msgid "King Nebuchadnezzar of Babylon besieged Tyre after he had taken Jerusalem. Josephus says that it lasted thirteen years, but he wrote some 650 years later. The prophet Ezekiel says that every head was rubbed bald and every shoulder raw, and that the king got nothing for it. In the end Tyre came to terms."
+msgstr "Król Babilonu Nabuchodonozor oblegał Tyr po zdobyciu Jerozolimy. Józef Flawiusz podaje, że trwało to trzynaście lat, ale pisał jakieś 650 lat później. Prorok Ezechiel mówi, że każda głowa wyłysiała i każde ramię się otarło, a król nic z tego nie miał. W końcu Tyr zawarł ugodę."
+
+#: data/codex.ron
+msgid "Every landing. No source says that Babylon ever reached the island."
+msgstr "Każde lądowanie na wyspie. Żadne źródło nie mówi, że Babilończycy kiedykolwiek na nią dotarli."
+
+#: data/codex.ron
+msgid "Under Persia the kings of Sidon commanded the best ships of the Great King's fleet. The family of King Eshmunazar built a great temple for the healer Eshmun, on a terrace beside a spring outside the city. About 450 Sidon struck some of the first Phoenician coins, with a ship on them."
+msgstr "Pod panowaniem Persji królowie Sydonu dowodzili najlepszymi okrętami floty Wielkiego Króla. Ród króla Eszmunazara zbudował wielką świątynię uzdrowiciela Eszmuna, na tarasie przy źródle za miastem. Około 450 roku Sydon wybił jedne z pierwszych monet fenickich, z okrętem."
+
+#: data/codex.ron
+msgid "The attack of Athens on the city itself, and every order of the king."
+msgstr "Atak Aten na samo miasto i wszystkie rozkazy króla."
+
+#: data/codex.ron
+msgid "In 310 Carthage was besieging Syracuse in Sicily. Agathocles, who ruled there, slipped out of the harbour, landed in Africa and burned his own ships. For three years he won battles but could not take the city. In 307 he fled and left his army behind, and peace put things back as they had been."
+msgstr "W 310 roku Kartagina oblegała Syrakuzy na Sycylii. Ich władca, Agatokles, wymknął się z portu, wylądował w Afryce i spalił własne okręty. Przez trzy lata wygrywał bitwy, ale miasta nie zdobył. W 307 roku uciekł i porzucił wojsko, a pokój przywrócił dawny stan rzeczy."
+
+#: data/codex.ron
+msgid "The size and the dates of the attacks."
+msgstr "Siła i terminy ataków."
+
+#: data/codex.ron
+msgid "In Greek myth Zeus, in the shape of a bull, carried Europa off from Phoenicia. Her brother Kadmos was sent to find her. On Rhodes, some said, he founded a temple because he had vowed one in a storm, and left Phoenicians there to care for it."
+msgstr "W greckim micie Zeus pod postacią byka porwał Europę z Fenicji. Na poszukiwania wysłano jej brata Kadmosa. Na Rodos miał założyć świątynię, którą ślubował podczas burzy, i zostawić Fenicjan, żeby się nią opiekowali."
+
+#: data/codex.ron
+msgid "This is a tale, not history. The year, the trade and the prices are ours."
+msgstr "To opowieść, nie historia. Rok, handel i ceny są nasze."
+
+#: data/codex.ron
+msgid "Thera, now Santorini, was once called Kalliste, “the fairest”. The Greek historian Herodotus tells that Kadmos landed there and left his kinsman Membliaros with some companions. The island is what a huge volcanic eruption left standing."
+msgstr "Thera, dziś Santoryn, nazywała się dawniej Kalliste, „najpiękniejsza”. Grecki historyk Herodot opowiada, że Kadmos wylądował tu i zostawił krewnego Membliarosa z kilkoma towarzyszami. Wyspa to resztka po potężnym wybuchu wulkanu."
+
+#: data/codex.ron
+msgid "The eruption was centuries before the year of this mission."
+msgstr "Wybuch nastąpił całe wieki przed rokiem tej misji."
+
+#: data/codex.ron
+msgid "Herodotus went to Thasos and saw old Phoenician gold mines there: “a great mountain turned upside down in the search”. He also visited a temple of Herakles the Tyrian, which is to say of Melqart."
+msgstr "Herodot był na Thasos i widział tam stare fenickie kopalnie złota: „wielką górę przewróconą do góry nogami w poszukiwaniach”. Odwiedził też świątynię Heraklesa Tyryjskiego, czyli Melkarta."
+
+#: data/codex.ron
+msgid "The mines gave gold. In the game they give silver, and the year and the raids are ours."
+msgstr "Kopalnie dawały złoto. W grze dają srebro, a rok i napady wymyśliliśmy."
+
+#: data/codex.ron
+msgid "An oracle told Kadmos to stop looking for his sister, follow a cow, and found a city where it lay down. He killed the dragon that guarded the spring and sowed its teeth. Armed men sprang from the ground and fought one another until five were left. The Greeks believed that Kadmos had brought them their letters."
+msgstr "Wyrocznia kazała Kadmosowi przestać szukać siostry, pójść za krową i założyć miasto tam, gdzie się położy. Zabił smoka, który strzegł źródła, i zasiał jego zęby. Z ziemi wyrośli zbrojni i walczyli ze sobą, aż zostało pięciu. Grecy wierzyli, że to Kadmos przyniósł im litery."
+
+#: data/codex.ron
+msgid "Writing did come from Phoenicia, but centuries later. That the armed men come back is ours, and so is the sea near Thebes."
+msgstr "Pismo naprawdę przyszło z Fenicji, ale wieki później. To, że zbrojni wracają, wymyśliliśmy, tak jak morze blisko Teb."
+
+#: data/codex.ron
+msgid "Shiqmona lay on the coast of what is now Haifa. For about five hundred years people made purple there, in clay vats of some 350 litres that are still stained. The excavators think that Phoenicians founded the works, and that the kingdom of Israel took them over in the first half of the ninth century."
+msgstr "Szikmona leżała na wybrzeżu dzisiejszej Hajfy. Przez około pięćset lat wyrabiano tam purpurę, w glinianych kadziach po jakieś 350 litrów, do dziś zabarwionych. Odkrywcy sądzą, że wytwórnię założyli Fenicjanie, a w pierwszej połowie IX wieku przejęło ją królestwo Izraela."
+
+#: data/codex.ron
+msgid "The family of merchants, its weights and all its business, here and in the rest of this campaign."
+msgstr "Rodzina kupców, jej odważniki i wszystkie interesy, tutaj i w dalszych misjach tej kampanii."
+
+#: data/codex.ron
+msgid "Kommos was a harbour in the south of Crete. It has the only shrine of Phoenician type known in the Aegean: three upright stones set in a block, where sailors left small gifts. Many broken Phoenician jars were found around it."
+msgstr "Kommos było portem na południu Krety. Stała tam jedyna znana nad Morzem Egejskim kaplica fenickiego typu: trzy pionowe kamienie osadzone w bloku, przy których żeglarze zostawiali drobne dary. Wokół znaleziono wiele rozbitych fenickich dzbanów."
+
+#: data/codex.ron
+msgid "That a Phoenician town stood there."
+msgstr "To, że stało tam fenickie miasto."
+
+#: data/codex.ron
+msgid "Xenophon, a Greek soldier, marched through Myriandos in 401 BCE. He found it “inhabited by Phoenicians; it was a trading place, and many merchant ships were lying at anchor there”. Its exact site is not known. About 700 King Sennacherib of Assyria was building himself a palace at Nineveh."
+msgstr "Grecki żołnierz Ksenofont przeszedł przez Myriandos w 401 r. p.n.e. Zastał miasto „zamieszkane przez Fenicjan; był to targ i wiele statków kupieckich stało tam na kotwicy”. Dokładne położenie nie jest znane. Około 700 roku król Asyrii Sennacheryb budował sobie pałac w Niniwie."
+
+#: data/codex.ron
+msgid "What the town was like three hundred years before Xenophon."
+msgstr "Jak wyglądało miasto trzysta lat przed Ksenofontem."
+
+#: data/codex.ron
+msgid "Foreign merchants lived together in Memphis, the old capital on the Nile. Herodotus saw their quarter, the Camp of the Tyrians, with a temple he calls that of the Foreign Aphrodite. She was probably Astarte. A customs account of later times lists Phoenician ships, their wine and the duty they paid."
+msgstr "W Memfis, dawnej stolicy nad Nilem, obcy kupcy mieszkali razem. Herodot widział ich dzielnicę, Obóz Tyryjczyków, ze świątynią, którą nazywa świątynią Obcej Afrodyty. Była to zapewne Asztarte. Późniejszy rejestr celny wymienia fenickie statki, ich wino i zapłacone cło."
+
+#: data/codex.ron
+msgid "The pharaoh's orders and the changes of the prices."
+msgstr "Zamówienia faraona i zmiany cen."
+
+#: data/codex.ron
+msgid "In 167 Rome made the small holy island of Delos a free port, to hurt the trade of Rhodes. When Carthage and Corinth were destroyed in 146, still more ships came. Merchants from Berytos, today's Beirut, had their own clubhouse there. Delos was also one of the great slave markets of its time."
+msgstr "W 167 roku Rzym zrobił z małej świętej wyspy Delos wolny port, żeby zaszkodzić handlowi Rodos. Gdy w 146 roku zburzono Kartaginę i Korynt, statków przybyło jeszcze więcej. Kupcy z Berytos, dzisiejszego Bejrutu, mieli tam własny dom spotkań. Delos było też jednym z wielkich targów niewolników swoich czasów."
+
+#: data/codex.ron
+msgid "The game leaves the slave market out of what you do, but not out of the story."
+msgstr "Targ niewolników nie jest częścią rozgrywki, ale nie pomijamy go w opowieści."
+
+#: data/codex.ron
+msgid "The Roman writer Justin tells the story of Elissa. King Pygmalion had her husband, the high priest, killed for his gold. She let her brother believe that she would bring him the treasure. On board she had sacks of sand thrown into the sea, as if they were the gold, and so his own servants had to flee with her."
+msgstr "Historię Elissy opowiada rzymski pisarz Justyn. Król Pigmalion kazał zabić dla złota jej męża, najwyższego kapłana. Elissa dała bratu do zrozumienia, że przywiezie mu skarb. Na pokładzie kazała wyrzucić do morza worki z piaskiem, jakby to było złoto, i słudzy króla musieli uciekać razem z nią."
+
+#: data/codex.ron
+msgid "How she got her ships together."
+msgstr "To, jak zebrała statki."
+
+#: data/codex.ron
+msgid "On Cyprus, says Justin, a priest joined Elissa on condition that his family should keep the priesthood in the new city. Her men also took eighty young women from the shore to be wives for the settlers. Paphos had one of the oldest and richest temples of the goddess whom the Greeks called Aphrodite."
+msgstr "Na Cyprze, pisze Justyn, przyłączył się do Elissy kapłan, pod warunkiem że jego ród zachowa kapłaństwo w nowym mieście. Jej ludzie zabrali też z brzegu osiemdziesiąt młodych kobiet na żony dla osadników. Pafos miało jedną z najstarszych i najbogatszych świątyń bogini, którą Grecy zwali Afrodytą."
+
+#: data/codex.ron
+msgid "The fleet that Pygmalion sends."
+msgstr "Flota, którą wysyła Pigmalion."
+
+#: data/codex.ron
+msgid "Utica was said to be the oldest Phoenician city in Africa, founded about 1101. What has been found there is younger. Its envoys met Elissa with gifts, as one people from the same mother city greets another. The river has since filled its harbour with mud, and the ruins now lie far from the sea."
+msgstr "Utykę uważano za najstarsze fenickie miasto w Afryce, założone około 1101 roku. Znaleziska są młodsze. Jej posłowie przywitali Elissę darami, jak ludzie z tego samego miasta-matki. Rzeka zasypała potem port mułem i dziś ruiny leżą daleko od morza."
+
+#: data/codex.ron
+msgid "That Elissa stayed and governed there."
+msgstr "To, że Elissa została tam i rządziła."
+
+#: data/codex.ron
+msgid "Iarbas, a king of the neighbourhood, wanted to marry Elissa and threatened war if she refused. In Justin's story she builds a pyre, as if for a sacrifice, climbs on it and kills herself, faithful to her dead husband. The poet Virgil changed the reason: his Dido dies because Aeneas of Troy leaves her."
+msgstr "Jarbas, król z sąsiedztwa, chciał poślubić Elissę i zagroził wojną, jeśli odmówi. U Justyna królowa każe ułożyć stos, niby na ofiarę, wchodzi na niego i odbiera sobie życie, wierna zmarłemu mężowi. Poeta Wergiliusz zmienił powód: jego Dydona umiera, bo opuszcza ją Eneasz z Troi."
+
+#: data/codex.ron
+msgid "Here she lives and fights. In the old stories there is no battle."
+msgstr "U nas żyje i walczy. W dawnych opowieściach nie ma żadnej bitwy."
+
+#: data/codex.ron
+msgid "Sulky was founded about 770 on an island beside Sardinia, near mines of lead and silver. Among its oldest pottery is some from the Greek island of Euboea. The people of Sardinia had built thousands of round stone towers, the nuraghi. Many were already old when the first ships from Tyre came."
+msgstr "Sulky powstało około 770 roku na wyspie przy Sardynii, blisko kopalń ołowiu i srebra. Wśród najstarszych naczyń są greckie, z wyspy Eubei. Mieszkańcy Sardynii postawili tysiące okrągłych kamiennych wież, nuragów. Wiele z nich było już starych, gdy przypłynęły pierwsze statki z Tyru."
+
+#: data/codex.ron
+msgid "The raids."
+msgstr "Napady."
+
+#: data/codex.ron
+msgid "The Greek historian Thucydides says that the Phoenicians once lived all round Sicily. When many Greeks came, they withdrew to three towns, Motya among them. It covered the whole of a small island in a shallow lagoon, and a causeway led to the shore. In places it still lies just under the water."
+msgstr "Grecki historyk Tukidydes pisze, że Fenicjanie mieszkali dawniej dokoła całej Sycylii. Gdy przybyło wielu Greków, wycofali się do trzech miast, w tym do Motii. Zajmowała całą małą wyspę na płytkiej lagunie, a na brzeg prowadziła grobla. Miejscami wciąż leży tuż pod wodą."
+
+#: data/codex.ron
+msgid "The raids. Open war with the Greeks came later."
+msgstr "Napady. Otwarta wojna z Grekami przyszła później."
+
+#: data/codex.ron
+msgid "Ybusim is Ibiza. The historian Diodorus says that Carthage founded it 160 years after its own founding, and praises the fine wool of its sheep. What has been dug up suggests that Phoenicians were there earlier. The people of the neighbouring islands were feared for their skill with the sling."
+msgstr "Ibusim to Ibiza. Historyk Diodor podaje, że Kartagina założyła je 160 lat po własnym powstaniu, i chwali miękką wełnę tamtejszych owiec. Wykopaliska wskazują, że Fenicjanie byli tam wcześniej. Mieszkańcy sąsiednich wysp budzili strach, bo świetnie strzelali z procy."
+
+#: data/codex.ron
+msgid "The raids of the slingers."
+msgstr "Napady procarzy."
+
+#: data/codex.ron
+msgid "Lixus stood above a river on the Atlantic coast of Morocco. The Romans believed that its sanctuary was older than that of Gadir, and that the golden apples of the myth had grown there. Hanno of Carthage sailed down this coast with a fleet. His short report has come down to us in Greek."
+msgstr "Lixus leżało nad rzeką, na atlantyckim wybrzeżu Maroka. Rzymianie wierzyli, że jego święty okręg jest starszy niż w Gadirze i że tam rosły złote jabłka z mitu. Hannon z Kartaginy popłynął z flotą wzdłuż tego wybrzeża. Jego krótki raport zachował się po grecku."
+
+#: data/codex.ron
+msgid "That a great temple was built there just then."
+msgstr "To, że właśnie wtedy zbudowano tam wielką świątynię."
+
+#: data/codex.ron
+msgid "In 701 King Sennacherib of Assyria marched down the coast. On a clay prism he had written that Luli, king of Sidon, fled far over the sea, and that Sidon, Sarepta, Ushu, Akzib and Akko bowed down at his feet."
+msgstr "W 701 roku król Asyrii Sennacheryb przemaszerował wybrzeżem. Na glinianym graniastosłupie kazał zapisać, że król Sydonu Luli uciekł daleko za morze, a Sydon, Sarepta, Uszu, Akzib i Akko padły mu do stóp."
+
+#: data/codex.ron
+msgid "That Akko held out."
+msgstr "To, że Akko się obroniło."
+
+#: data/codex.ron
+msgid "On his stone coffin King Eshmunazar of Sidon thanks the Lord of Kings, the king of Persia, for Dor and Joppa, “the mighty lands of grain in the plain of Sharon”, as a reward for his great deeds."
+msgstr "Na kamiennym sarkofagu król Sydonu Eszmunazar dziękuje Panu Królów, czyli królowi Persji, za Dor i Jafę, „potężne krainy zboża na równinie Szaron”, w nagrodę za wielkie czyny."
+
+#: data/codex.ron
+msgid "The years of the harvests, and all the orders for barley."
+msgstr "Lata zbiorów i wszystkie zamówienia na jęczmień."
+
+#: data/codex.ron
+msgid "Tripolis means “three cities”: settlers from Arwad, Sidon and Tyre lived there in three quarters. In it the Phoenicians held their council, and there they decided to break away from Persia. Sidon rose first. Its king Tennes betrayed it, and in despair the people burned their homes and themselves in them."
+msgstr "Trypolis znaczy „trzy miasta”: osadnicy z Arwadu, Sydonu i Tyru mieszkali w trzech dzielnicach. Tam zbierała się rada Fenicjan i tam postanowili oderwać się od Persji. Pierwszy powstał Sydon. Zdradził go własny król Tennes, a zrozpaczeni mieszkańcy spalili domy i siebie razem z nimi."
+
+#: data/codex.ron
+msgid "The siege of Tripolis. None is recorded."
+msgstr "Oblężenie Trypolis. Żadne źródło o nim nie mówi."
+
+#: data/codex.ron
+msgid "Alexander the Great asked to sacrifice to Melqart inside Tyre. The city refused, and he spent seven months building a causeway out to the island. The Tyrians burned his siege towers with a fire ship. Carthage promised help, but sent none. Sand has gathered along the causeway ever since, and Tyre is no longer an island."
+msgstr "Aleksander Wielki zażądał, by wpuszczono go do Tyru, bo chce złożyć ofiarę Melkartowi. Miasto odmówiło, a on przez siedem miesięcy sypał groblę ku wyspie. Tyryjczycy spalili jego wieże okrętem z ogniem. Kartagina obiecała pomoc, ale jej nie przysłała. Na grobli osiadał odtąd piasek i Tyr nie jest już wyspą."
+
+#: data/codex.ron
+msgid "That Tyre stands. It fell in the summer of 332. Many were killed, and those who lived were sold as slaves."
+msgstr "To, że Tyr się obronił. Padł latem 332 roku. Wielu mieszkańców zabito, a ocalałych sprzedano w niewolę."
+
+#: data/codex.ron
+msgid "In the first war with Rome, Lilybaeum was the last stronghold of Carthage in Sicily. Rome besieged it from 250 until the end of the war in 241 and never took it. A captain called Hannibal the Rhodian sailed in and out through the blockade in broad daylight, until he was caught. One night in a storm the defenders burned the Roman siege works."
+msgstr "W pierwszej wojnie z Rzymem Lilybaeum było ostatnią twierdzą Kartaginy na Sycylii. Rzym oblegał je od 250 roku do końca wojny w 241 i nigdy nie zdobył. Kapitan zwany Hannibalem Rodyjczykiem pływał przez blokadę w biały dzień, aż go złapano. Pewnej burzliwej nocy obrońcy spalili rzymskie machiny."
+
+#: data/codex.ron
+msgid "The dates of the attacks."
+msgstr "Terminy ataków."
+
+#: data/codex.ron
+msgid "Carthage lost Sicily and Sardinia to Rome and looked for silver in Spain. Hasdrubal, Hannibal's brother-in-law, founded New Carthage, now Cartagena, in the 220s, with a palace on one of its hills. In 209 young Scipio took it in a single day: some of his men waded through the lagoon, where the wall was hardly guarded."
+msgstr "Kartagina straciła na rzecz Rzymu Sycylię i Sardynię, więc szukała srebra w Hiszpanii. Hazdrubal, szwagier Hannibala, w latach dwudziestych III wieku założył Nową Kartaginę, dzisiejszą Kartagenę, z pałacem na jednym ze wzgórz. W 209 roku młody Scypion zdobył ją w jeden dzień: część jego ludzi przeszła w bród przez lagunę, gdzie muru prawie nie pilnowano."
+
+#: data/codex.ron
+msgid "That Scipio fails, and that the Oretani stand at the gate."
+msgstr "To, że Scypionowi się nie udaje, i Oretanie pod bramą."
+
+#: data/codex.ron
+msgid "After the lost war Hannibal was elected sufet for 196. He found that the judges and tax farmers were stealing the city's money, put a stop to it, and could pay the tribute to Rome without a new tax. His enemies told Rome that he was planning another war, and he had to flee to the east. A much later writer says that he set his idle soldiers to planting olive trees."
+msgstr "Po przegranej wojnie wybrano Hannibala sufetem na rok 196. Odkrył, że sędziowie i poborcy okradają miasto, położył temu kres i mógł płacić Rzymowi trybut bez nowego podatku. Wrogowie donieśli Rzymowi, że szykuje kolejną wojnę, i musiał uciekać na wschód. Dużo późniejszy pisarz podaje, że bezczynnym żołnierzom kazał sadzić drzewa oliwne."
+
+#: data/codex.ron
+msgid "Raids on the city itself by the Numidian king Masinissa."
+msgstr "Napady numidyjskiego króla Masynissy na samo miasto."
+
+#: data/codex.ron
+msgid "In 149 Rome demanded hostages, and got them. Then it demanded every weapon, and got them. Then it ordered the people to leave their city and live far from the sea. They shut the gates and made new weapons day and night. The women, it is said, gave their hair for the ropes of the catapults. The city held out for three years."
+msgstr "W 149 roku Rzym zażądał zakładników i ich dostał. Potem zażądał całej broni i ją dostał. Potem kazał ludziom opuścić miasto i zamieszkać daleko od morza. Zamknęli bramy i dniem i nocą robili nową broń. Kobiety miały oddać włosy na liny do katapult. Miasto broniło się trzy lata."
+
+#: data/codex.ron
+msgid "That Carthage stands. In 146 it was taken street by street and burned, and fifty thousand people were sold as slaves."
+msgstr "To, że Kartagina się obroniła. W 146 roku zdobyto ją ulica po ulicy i spalono, a pięćdziesiąt tysięcy ludzi sprzedano w niewolę."
+
+#: data/codex.ron
+msgid "Houses"
+msgstr "Domy"
+
+#: data/codex.ron
+msgid "Phoenician houses were built of mud brick on a footing of stone, with a flat roof that served as one more room in summer. On the small islands there was no space, so people built upwards: Strabo says that the houses of Tyre had more storeys than those of Rome. The rich lived around a courtyard."
+msgstr "Domy fenickie stawiano z cegły mułowej na kamiennej podmurówce. Płaski dach latem służył za jeszcze jedną izbę. Na małych wyspach brakowało miejsca, więc budowano w górę: Strabon pisze, że domy w Tyrze miały więcej pięter niż w Rzymie. Bogaci mieszkali wokół dziedzińca."
+
+#: data/codex.ron
+msgid "Wells, cisterns and springs"
+msgstr "Studnie, cysterny i źródła"
+
+#: data/codex.ron
+msgid "It rains here only in winter. Houses led the water from their roofs into cisterns lined with plaster and kept it for the summer. An Egyptian letter of the thirteenth century says of the island of Tyre that water is taken to it in boats, and that it is richer in fish than in sand. Arwad, in time of war, drew water from a spring on the sea bed, through a lead funnel and a leather pipe."
+msgstr "Deszcz pada tu tylko zimą. Wodę z dachów prowadzono do otynkowanych cystern i trzymano na lato. Egipski list z XIII wieku mówi o wyspie Tyr, że wodę wozi się tam łodziami, a ryb jest na niej więcej niż piasku. Arwad w czasie wojny czerpał wodę ze źródła na dnie morza, przez ołowiany lejek i skórzaną rurę."
+
+#: data/codex.ron
+msgid "Carriers who go from street to street with jars are a guess, and a custom of builders' games."
+msgstr "Nosiciele, którzy chodzą z dzbanami od ulicy do ulicy, to domysł i zwyczaj gier o budowaniu miast."
+
+#: data/codex.ron
+msgid "Bread, cheese and fish"
+msgstr "Chleb, ser i ryby"
+
+#: data/codex.ron
+msgid "The plain between the mountains and the sea is narrow. A large city could not live from it and had to buy grain, from Israel, from Egypt and later from Africa. Barley was the bread of ordinary people, because it bears drought better than wheat. The west lived well from the sea: salted tuna from Gadir was eaten in Greece."
+msgstr "Równina między górami a morzem jest wąska. Duże miasto nie mogło się z niej wyżywić i kupowało zboże w Izraelu, w Egipcie, a później w Afryce. Zwykli ludzie jedli chleb jęczmienny, bo jęczmień znosi suszę lepiej niż pszenica. Zachód dobrze żył z morza: solonego tuńczyka z Gadiru jadano w Grecji."
+
+#: data/codex.ron
+msgid "Cedar and stone"
+msgstr "Cedr i kamień"
+
+#: data/codex.ron
+msgid "The cedars of Lebanon grow slowly, stand very tall and smell so sharply that insects leave the wood alone. Egypt, with no tall trees of its own, had bought them since the time of the pyramids. Kings of Assyria boasted of having them cut. The masons of the coast were known for large squared blocks that fitted without mortar."
+msgstr "Cedry Libanu rosną powoli, są bardzo wysokie, a ich drewno pachnie tak mocno, że owady się go nie imają. Egipt, który nie miał własnych wysokich drzew, kupował je od czasów piramid. Królowie Asyrii chwalili się, że kazali je ścinać. Kamieniarze z wybrzeża słynęli z wielkich ciosanych bloków, które przylegały bez zaprawy."
+
+#: data/codex.ron
+msgid "The woods grow back quickly in the game. In truth little is left of them."
+msgstr "W grze lasy szybko odrastają. Naprawdę niewiele z nich zostało."
+
+#: data/codex.ron
+msgid "Copper, tin and bronze"
+msgstr "Miedź, cyna i brąz"
+
+#: data/codex.ron
+msgid "Bronze is copper with about a tenth of tin. Copper came from Cyprus. Tin is rare and came from very far away, and scholars still argue from where. A ship that sank off the south coast of Turkey about 1300 carried ten tons of copper and one ton of tin, just the amounts for ten tons and more of bronze."
+msgstr "Brąz to miedź z mniej więcej jedną dziesiątą cyny. Miedź pochodziła z Cypru. Cyna jest rzadka i przywożono ją z bardzo daleka, a uczeni wciąż spierają się skąd. Statek, który zatonął u południowych brzegów Turcji około 1300 roku, wiózł dziesięć ton miedzi i tonę cyny, akurat na ponad dziesięć ton brązu."
+
+#: data/codex.ron
+msgid "The game uses more tin than that, so that you have to trade for it."
+msgstr "W grze potrzeba więcej cyny, żeby trzeba było o nią zadbać w handlu."
+
+#: data/codex.ron
+msgid "Iron"
+msgstr "Żelazo"
+
+#: data/codex.ron
+msgid "Between the twelfth and the tenth century iron spread along this coast. Its ore is common, unlike tin, but no furnace of the time could melt it. The smelter made a spongy lump, and the smith had to hammer the slag out of it while it was red hot. Bronze stayed in use for a long time beside it."
+msgstr "Między XII a X wiekiem żelazo rozeszło się po tym wybrzeżu. Jego ruda, w odróżnieniu od cyny, jest pospolita, ale ówczesne piece nie potrafiły go stopić. Z dymarki wychodziła gąbczasta bryła, z której kowal wykuwał żużel na gorąco. Brąz jeszcze długo był w użyciu obok żelaza."
+
+#: data/codex.ron
+msgid "Purple"
+msgstr "Purpura"
+
+#: data/codex.ron
+msgid "The dye comes from a small gland in the murex, a spiny sea snail. A chemist who tried it in 1909 needed twelve thousand snails for less than a gram and a half. The glands were steeped in vats for days, and the stench was such that the works were kept outside the walls. The colour does not fade. In time only the very rich and kings could wear it. Heaps of shells still lie at Tyre and Sidon."
+msgstr "Barwnik pochodzi z małego gruczołu kolczastego ślimaka morskiego, szkarłatnika. Chemik, który sprawdził to w 1909 roku, potrzebował dwunastu tysięcy ślimaków na niecałe półtora grama. Gruczoły moczono w kadziach całymi dniami, a smród był taki, że wytwórnie trzymano za murami. Kolor nie blaknie. Z czasem stać było na niego tylko najbogatszych i królów. Stosy muszli do dziś leżą w Tyrze i Sydonie."
+
+#: data/codex.ron
+msgid "Wool and cloth"
+msgstr "Wełna i tkaniny"
+
+#: data/codex.ron
+msgid "In the Iliad the queen of Troy brings out her finest robes for the goddess Athena: they are the work of women from Sidon. Cloth rots, so hardly a thread of it is left. We know it from what others say, and from loom weights of clay found in the houses."
+msgstr "W Iliadzie królowa Troi wyjmuje dla bogini Ateny najpiękniejsze szaty: są dziełem kobiet z Sydonu. Tkaniny gniją, więc nie zostało z nich prawie nic. Znamy je ze słów innych i z glinianych ciężarków do krosien, które znajduje się w domach."
+
+#: data/codex.ron
+msgid "Clay and pots"
+msgstr "Glina i naczynia"
+
+#: data/codex.ron
+msgid "The jar was the barrel of the ancient world. Wine, oil and fish travelled in tall clay jars with two handles, and potters made them by the thousand. For the table there were jugs with a polished red skin. Shards of them show archaeologists where Phoenicians lived or traded."
+msgstr "Dzban był beczką starożytnego świata. Wino, oliwę i ryby wożono w wysokich glinianych dzbanach z dwoma uchami, a garncarze robili je tysiącami. Na stół trafiały dzbanki o wygładzonej czerwonej powierzchni. Po ich skorupach archeolodzy poznają, gdzie Fenicjanie mieszkali lub handlowali."
+
+#: data/codex.ron
+msgid "Olives and oil"
+msgstr "Oliwki i oliwa"
+
+#: data/codex.ron
+msgid "An olive tree needs years before it bears, and then bears for centuries. The fruit was crushed under stone, packed in baskets and pressed with a long beam weighted with stones. The oil was food, light for the lamps, soap and medicine. With wine it was the best that the hills of the coast had to sell."
+msgstr "Drzewo oliwne zaczyna owocować po latach, ale potem rodzi przez stulecia. Owoce miażdżono kamieniem, wkładano do koszy i prasowano długą belką obciążoną głazami. Oliwa była jedzeniem, światłem w lampach, mydłem i lekarstwem. Razem z winem była najlepszym towarem z nadbrzeżnych wzgórz."
+
+#: data/codex.ron
+msgid "Stores and markets"
+msgstr "Składy i targi"
+
+#: data/codex.ron
+msgid "The prophet Ezekiel, who hoped to see Tyre fall, left the best list of its trade: silver, iron, tin and lead from Tarshish, horses from the north, ivory and ebony, wheat, honey, oil and balm from Judah and Israel, wine and white wool from Damascus, spices and gold from Arabia."
+msgstr "Prorok Ezechiel, który życzył Tyrowi upadku, zostawił najlepszy spis jego towarów: srebro, żelazo, cyna i ołów z Tarszisz, konie z północy, kość słoniowa i heban, pszenica, miód, oliwa i balsam z Judy i Izraela, wino i biała wełna z Damaszku, wonności i złoto z Arabii."
+
+#: data/codex.ron
+msgid "Harbours and moles"
+msgstr "Porty i falochrony"
+
+#: data/codex.ron
+msgid "Tyre had two harbours, one facing Sidon and one facing Egypt, so that ships could come in with any wind. The harbour mole at Atlit, south of Haifa, was built by Phoenician masons in the ninth or eighth century: long blocks laid side by side with their short ends to the sea, on a bed of pebbles. It still stands in the water."
+msgstr "Tyr miał dwa porty, jeden od strony Sydonu, a drugi od strony Egiptu, więc statki mogły wpłynąć przy każdym wietrze. Falochron w Atlit, na południe od Hajfy, zbudowali feniccy kamieniarze w IX lub VIII wieku: długie bloki leżą obok siebie krótszym bokiem do morza, na podsypce z otoczaków. Do dziś stoi w wodzie."
+
+#: data/codex.ron
+msgid "Merchant ships"
+msgstr "Statki kupieckie"
+
+#: data/codex.ron
+msgid "A Phoenician merchantman was broad and round, with one square sail. The Greeks called a small one the “horse”, for the carved head on its bow. In 1999 two ships of the eighth century were found standing upright on the sea bed off Ashkelon, four hundred metres down. Each had carried hundreds of jars of wine. Sailors steered at night by the Little Bear, which the Greeks called the Phoenician star."
+msgstr "Fenicki statek kupiecki był szeroki i pękaty, z jednym prostokątnym żaglem. Mały Grecy nazywali „koniem”, od rzeźbionej głowy na dziobie. W 1999 roku naprzeciw Aszkelonu, czterysta metrów pod wodą, znaleziono dwa statki z VIII wieku, stojące prosto na dnie. Każdy wiózł setki dzbanów wina. Nocą żeglarze kierowali się Małą Niedźwiedzicą, którą Grecy zwali Gwiazdą Fenicką."
+
+#: data/codex.ron
+msgid "Watchmen and masons"
+msgstr "Strażnicy i murarze"
+
+#: data/codex.ron
+msgid "Lamps, ovens and kilns burned between wooden beams and rush mats, and a fire in a crowded town could take whole streets. Brick made of mud lasts only as long as somebody mends its plaster after every winter. Earthquakes were a danger too: Strabo tells of one that swallowed a city above Sidon."
+msgstr "Między drewnianymi belkami a matami z sitowia płonęły lampy, piece chlebowe i garncarskie, a pożar w ciasnym mieście mógł strawić całe ulice. Cegła z mułu trzyma się tylko tak długo, jak długo ktoś po każdej zimie naprawia tynk. Groziły też trzęsienia ziemi: Strabon opowiada o takim, które pochłonęło miasto nad Sydonem."
+
+#: data/codex.ron
+msgid "That a city kept watchmen and masons for this is our guess."
+msgstr "To, że miasto utrzymywało w tym celu strażników i murarzy, jest naszym domysłem."
+
+#: data/codex.ron
+msgid "Healing"
+msgstr "Leczenie"
+
+#: data/codex.ron
+msgid "The sick went to the god. At the temple of Eshmun near Sidon water ran through basins between the terraces. People left there small marble statues of children, with a prayer or thanks for their health. Healers knew herbs, oil, wine and honey for wounds, and spells."
+msgstr "Chorzy szli do boga. W świątyni Eszmuna pod Sydonem woda płynęła przez baseny między tarasami. Ludzie zostawiali tam małe marmurowe posągi dzieci, z prośbą lub podzięką za ich zdrowie. Uzdrowiciele znali zioła, oliwę, wino i miód na rany oraz zaklęcia."
+
+#: data/codex.ron
+msgid "In the game Eshmun halves the danger of fever."
+msgstr "W grze Eszmun o połowę zmniejsza zagrożenie gorączką."
+
+#: data/codex.ron
+msgid "Temples"
+msgstr "Świątynie"
+
+#: data/codex.ron
+msgid "A Phoenician temple was a court open to the sky, with an altar, a basin and a small house for the god at the back. Often there was no statue inside, but an upright stone. The Bible describes the temple that Hiram's craftsmen helped to build in Jerusalem: three rooms in a row, panelled with cedar, and two bronze pillars before the door. Herodotus saw two pillars at Tyre too, one of gold and one of emerald that shone at night."
+msgstr "Fenicka świątynia była dziedzińcem pod gołym niebem, z ołtarzem, basenem i małym domem boga w głębi. Zamiast posągu często stał w nim pionowy kamień. Biblia opisuje świątynię w Jerozolimie, którą pomagali budować rzemieślnicy Hirama: trzy izby jedna za drugą, wyłożone cedrem, i dwie kolumny z brązu przed drzwiami. Herodot widział dwie kolumny także w Tyrze: jedną ze złota, a drugą ze szmaragdu, która świeciła nocą."
+
+#: data/codex.ron
+msgid "Feasts and the marzeah"
+msgstr "Święta i marzeah"
+
+#: data/codex.ron
+msgid "Each spring Tyre celebrated the awakening of Melqart, who died and came back to life. The marzeah was older and more private: a company of well-to-do men with a house of their own, who met to eat, drink a great deal of wine, sing and remember their dead. Prophets of Israel scolded people for it."
+msgstr "Każdej wiosny Tyr świętował przebudzenie Melkarta, który umierał i wracał do życia. Marzeah było starsze i bardziej prywatne: bractwo zamożnych mężczyzn z własnym domem, którzy spotykali się, żeby jeść, pić dużo wina, śpiewać i wspominać zmarłych. Prorocy Izraela ganili za to ludzi."
+
+#: data/codex.ron
+msgid "The schools for singers."
+msgstr "Szkoły śpiewaków."
+
+#: data/codex.ron
+msgid "Music"
+msgstr "Muzyka"
+
+#: data/codex.ron
+msgid "On bronze and silver bowls made by Phoenician craftsmen a small band walks in procession again and again: a lyre, a double pipe and a hand drum, often played by women. No tune of theirs is known. The music in this game uses old scales and such instruments, but it is new."
+msgstr "Na misach z brązu i srebra, dziełach fenickich rzemieślników, raz po raz kroczy w procesji mała kapela: lira, podwójna piszczałka i bębenek, często w rękach kobiet. Nie znamy ani jednej ich melodii. Muzyka w tej grze używa dawnych skal i takich instrumentów, ale jest nowa."
+
+#: data/codex.ron
+msgid "Games for Melqart"
+msgstr "Igrzyska dla Melkarta"
+
+#: data/codex.ron
+msgid "The Second Book of Maccabees mentions games held at Tyre every four years, in the second century. The Greeks took Melqart for their Herakles, the hero who wrestled a lion. Kings and rich men set up stone slabs that say who they were and what they had done for the gods and for the city."
+msgstr "Druga Księga Machabejska wspomina o igrzyskach, które w II wieku odbywały się w Tyrze co cztery lata. Grecy uważali Melkarta za swojego Heraklesa, bohatera, który siłował się z lwem. Królowie i bogacze stawiali kamienne płyty z napisem, kim byli i co zrobili dla bogów i miasta."
+
+#: data/codex.ron
+msgid "That such games were held so early, and every second year."
+msgstr "To, że takie igrzyska odbywały się tak wcześnie i co drugi rok."
+
+#: data/codex.ron
+msgid "Gardens and carved stone"
+msgstr "Ogrody i rzeźbiony kamień"
+
+#: data/codex.ron
+msgid "Palms, lotus flowers and winged sphinxes are carved on Phoenician ivories from Assyria to Spain. Much of it is borrowed from Egypt and made lighter. Sphinxes guard the thrones of gods and kings, and pillars end in a pair of curled palm leaves. Carthage was known for its orchards. Its citizen Mago wrote a book on farming that Rome had translated after it had burned the city."
+msgstr "Palmy, kwiaty lotosu i skrzydlate sfinksy zdobią fenickie wyroby z kości słoniowej od Asyrii po Hiszpanię. Wiele z tego przejęto z Egiptu i odchudzono. Sfinksy strzegą tronów bogów i królów, a kolumny kończą się parą zwiniętych liści palmy. Kartagina słynęła z sadów. Jej obywatel Magon napisał księgę o rolnictwie, którą Rzym kazał przetłumaczyć, gdy już spalił miasto."
+
+#: data/codex.ron
+msgid "Soldiers and walls"
+msgstr "Żołnierze i mury"
+
+#: data/codex.ron
+msgid "These cities were small, and often it was cheaper to pay a king than to fight him. When they did fight, they trusted in their walls and in the sea. Soldiers from Arwad and Gebal stood against Assyria at Qarqar in 853. Carthage hired its armies: Libyans, Iberians, Numidian horsemen and slingers from the Balearic Islands."
+msgstr "Te miasta były małe i często taniej było zapłacić królowi, niż z nim walczyć. Gdy już walczyły, ufały murom i morzu. Żołnierze z Arwadu i Gebal stanęli przeciw Asyrii pod Karkar w 853 roku. Kartagina najmowała wojska: Libijczyków, Iberów, numidyjskich jeźdźców i procarzy z Balearów."
+
+#: data/codex.ron
+msgid "War galleys"
+msgstr "Galery wojenne"
+
+#: data/codex.ron
+msgid "The weapon of a war galley was the bronze ram on its bow. Phoenician yards built ships with two rows of oars by the seventh century. When Xerxes of Persia held races before he invaded Greece in 480, the ships of Sidon won. At Kition the sheds have been found where galleys were pulled out of the water to dry."
+msgstr "Bronią galery wojennej był taran z brązu na dziobie. Fenickie stocznie najpóźniej w VII wieku budowały okręty o dwóch rzędach wioseł. Gdy przed najazdem na Grecję w 480 roku Kserkses urządził regaty, wygrały okręty Sydonu. W Kition odnaleziono hangary, w których wyciągano galery z wody, żeby schły."
+
+#: data/codex.ron
+msgid "The tombs of kings"
+msgstr "Grobowce królów"
+
+#: data/codex.ron
+msgid "The coffin of King Ahiram of Gebal bears one of the oldest texts in the Phoenician alphabet, and it is a curse: whoever opens it shall lose his sceptre and his throne. King Eshmunazar of Sidon told robbers that there was no silver or gold beside him, and that they need not look. The curses did not help: thieves came all the same."
+msgstr "Na sarkofagu Achirama, króla Gebal, jest jeden z najstarszych napisów w alfabecie fenickim, a jest nim klątwa: kto go otworzy, straci berło i tron. Król Sydonu Eszmunazar zapewniał rabusiów, że nie leży przy nim srebro ani złoto i nie mają czego szukać. Klątwy nie pomogły: złodzieje i tak przyszli."
+
+#: data/codex.ron
+msgid "Melqart"
+msgstr "Melkart"
+
+#: data/codex.ron
+msgid "His name means “king of the city”, and the city was Tyre. He looked after its people, its trade and its settlements abroad. Where Tyrians went they built him a temple, at Gadir, on Thasos, at Lixus. Carthage sent him gifts every year. The Greeks called him Herakles, and so the rocks at Gibraltar became the Pillars of Herakles."
+msgstr "Jego imię znaczy „król miasta”, a miastem był Tyr. Opiekował się jego ludźmi, handlem i osadami za morzem. Gdziekolwiek Tyryjczycy dotarli, stawiali mu świątynię: w Gadirze, na Thasos, w Lixus. Kartagina co roku posyłała mu dary. Grecy nazywali go Heraklesem i dlatego skały przy Gibraltarze to Słupy Heraklesa."
+
+#: data/codex.ron
+msgid "What his favour does for your ships."
+msgstr "To, co jego łaska daje twoim statkom."
+
+#: data/codex.ron
+msgid "Astarte"
+msgstr "Asztarte"
+
+#: data/codex.ron
+msgid "She was a goddess of love and of war, and the queen of heaven, whose star is Venus. Kings of Sidon were her priests. Her empty throne, carried by winged sphinxes, stood in her temples. On Cyprus she and the goddess of the island grew into one, and the Greeks knew that one as Aphrodite."
+msgstr "Była boginią miłości i wojny oraz królową nieba, a jej gwiazdą jest Wenus. Królowie Sydonu byli jej kapłanami. W jej świątyniach stał pusty tron niesiony przez skrzydlate sfinksy. Na Cyprze stopiła się w jedno z boginią wyspy, a Grecy znali ją jako Afrodytę."
+
+#: data/codex.ron
+msgid "That she makes a city happier."
+msgstr "To, że miasto jest dzięki niej weselsze."
+
+#: data/codex.ron
+msgid "Eshmun"
+msgstr "Eszmun"
+
+#: data/codex.ron
+msgid "He was the healer, and the chief god of Sidon. A late story makes him a young hunter of Berytos whom the goddess Astronoe loved. To escape from her he wounded himself and died, and she made him a god. The Greeks saw in him their own healer, Asklepios. In Carthage his temple stood on the hill of Byrsa. There the last defenders made their stand in 146."
+msgstr "Był uzdrowicielem i głównym bogiem Sydonu. Późna opowieść robi z niego młodego myśliwego z Berytos, w którym zakochała się bogini Astronoe. Żeby jej uciec, okaleczył się i umarł, a ona uczyniła go bogiem. Grecy widzieli w nim swojego uzdrowiciela Asklepiosa. W Kartaginie jego świątynia stała na wzgórzu Byrsa. Tam w 146 roku bronili się ostatni obrońcy."
+
+#: data/codex.ron
+msgid "That his blessing keeps a whole city from fever."
+msgstr "To, że jego błogosławieństwo chroni przed gorączką całe miasto."
+
+#: data/codex.ron
+msgid "Baal Shamem"
+msgstr "Baal Szamem"
+
+#: data/codex.ron
+msgid "Baal means “lord”, and there were many: lords of mountains, of springs, of towns. This one is the lord of the heavens. A king of Gebal asks him for long years in an inscription of the tenth century. Sailors feared the lord of storms. A treaty with Assyria threatens Tyre that the gods will send an evil wind against its ships, if the city should break its oath."
+msgstr "Baal znaczy „pan”, a panów było wielu: gór, źródeł, miast. Ten jest panem niebios. Król Gebal prosi go o długie lata w napisie z X wieku. Żeglarze bali się pana burz. Traktat z Asyrią grozi Tyrowi, że bogowie ześlą na jego statki zły wiatr, jeśli miasto złamie przysięgę."
+
+#: data/codex.ron
+msgid "That he can be moved to send a fifth more rain."
+msgstr "To, że można go skłonić, by zesłał o jedną piątą więcej deszczu."
+
 #: data/houses.ron
 msgid "Reed shelter"
 msgstr "Szałas z trzciny"
@@ -3925,10 +4517,6 @@ msgid "Bronze"
 msgstr "Brąz"
 
 #: crates/sim/src/types.rs
-msgid "Iron"
-msgstr "Żelazo"
-
-#: crates/sim/src/types.rs
 msgid "Weapons"
 msgstr "Broń"
 
@@ -3967,10 +4555,6 @@ msgstr "Słodka woda"
 #: crates/sim/src/types.rs
 msgid "Priestess"
 msgstr "Kapłanka"
-
-#: crates/sim/src/types.rs
-msgid "Music"
-msgstr "Muzyka"
 
 #: crates/sim/src/types.rs
 msgid "Scribe"
@@ -4023,22 +4607,6 @@ msgstr "Wielkie budowle i stocznie"
 #: crates/sim/src/types.rs
 msgid "Army"
 msgstr "Wojsko"
-
-#: crates/sim/src/types.rs
-msgid "Melqart"
-msgstr "Melkart"
-
-#: crates/sim/src/types.rs
-msgid "Astarte"
-msgstr "Asztarte"
-
-#: crates/sim/src/types.rs
-msgid "Eshmun"
-msgstr "Eszmun"
-
-#: crates/sim/src/types.rs
-msgid "Baal Shamem"
-msgstr "Baal Szamem"
 
 #: crates/sim/src/types.rs
 msgid "Merchants pay a tenth more, and your own ships come home safe."
@@ -5125,6 +5693,10 @@ msgid "Load a city"
 msgstr "Wczytaj miasto"
 
 #: crates/ui/src/menus.rs
+msgid "Codex"
+msgstr "Kodeks"
+
+#: crates/ui/src/menus.rs
 msgid "Options"
 msgstr "Opcje"
 
@@ -5255,6 +5827,14 @@ msgstr "{year} p.n.e."
 #: crates/ui/src/menus.rs
 msgid "Your charge"
 msgstr "Twoje zadanie"
+
+#: crates/ui/src/menus.rs
+msgid "History…"
+msgstr "Historia…"
+
+#: crates/ui/src/menus.rs
+msgid "What is known of this place, and what we made up"
+msgstr "Co wiadomo o tym miejscu, a co wymyśliliśmy"
 
 #: crates/ui/src/menus.rs
 msgid "To the city"
@@ -5819,6 +6399,10 @@ msgstr "Opróżnij"
 #: crates/ui/src/info.rs
 msgid "Send it away to other stores"
 msgstr "Odeślij do innych magazynów"
+
+#: crates/ui/src/info.rs
+msgid "What is known of such places"
+msgstr "Co wiadomo o takich miejscach"
 
 #: crates/ui/src/info.rs
 msgid "Tax a year"
@@ -6875,6 +7459,30 @@ msgstr "Ten klawisz zawsze robi to samo."
 #: crates/ui/src/keys.rs
 msgid "Press the key beside an order, then the new one. The arrows always move the view, and Shift with {a}, {b} or {c} marks a place."
 msgstr "Kliknij klawisz obok polecenia, a potem naciśnij nowy. Strzałki zawsze przesuwają widok, a Shift z {a}, {b} lub {c} zaznacza miejsce."
+
+#: crates/ui/src/codex.rs
+msgid "The people"
+msgstr "Ludzie"
+
+#: crates/ui/src/codex.rs
+msgid "The missions"
+msgstr "Misje"
+
+#: crates/ui/src/codex.rs
+msgid "All pages"
+msgstr "Wszystkie strony"
+
+#: crates/ui/src/codex.rs
+msgid "Previous"
+msgstr "Poprzednia"
+
+#: crates/ui/src/codex.rs
+msgid "Next"
+msgstr "Następna"
+
+#: crates/ui/src/codex.rs
+msgid "What we made up"
+msgstr "Co wymyśliliśmy"
 
 #: crates/ui/src/ventures.rs
 msgid "In port: {ships} {ships|ship|ships} · Renown: {renown}"

@@ -866,11 +866,12 @@ games; ferries and water boats; neighbours in the streets; earthquakes; four
 levels of difficulty and a score; storms, corsairs and shut harbours; towns that
 stand when a mission begins; culture of four kinds; beauty, stench and wind; tax,
 wages, debt and a mint; cisterns and dry years; fire, collapse, fever and theft;
-mood and migration; prices that change with the news, and cities at peace; seven campaigns, free play, saving, English and Polish.
+mood and migration; prices that change with the news, and cities at peace; seven campaigns, free play, saving,
+English and Polish; lines for every kind of walker; a codex; graphs of the years.
 
 **Not built:** wine, glass, furniture, figs and imported wheat;
 channels; embargoes;
-the map editor; the codex; walkers' voices.
+the map editor.
 
 **Different for now:**
 
@@ -878,7 +879,7 @@ the map editor; the codex; walkers' voices.
 |---|---|---|
 | Twelve tiers in one ladder | Eight common, and four for the rich on plots of their own | *Zeus* does it, and a street no longer loses its workers by success |
 | Five gods who can be angry | Four who only bless | As in *Zeus*: neglect costs the blessing and nothing else. Reshef is left out |
-| Up to three empires with favour | Seventeen nations with regard, and favour for the ruler of the mission | One rule for all neighbours |
+| Up to three empires with favour | Twenty-five nations with regard, and favour for the ruler of the mission | One rule for all neighbours |
 | Hired spearmen and three formations | Citizens, led by the great houses, who stand where they are sent | Losses should be felt |
 | A games ground | Wrestling, letters, music and banquets | Four small venues spread better through a city |
 | Silver mined into the treasury | Ore goes to a mint, and before 450 BCE that means weighed silver | True to the age |
@@ -889,4 +890,4 @@ the map editor; the codex; walkers' voices.
 | Workers go to sectors strictly in order | Half of each sector's fair part is sure | A city short of hands lost its tax or its watchmen altogether, and nobody saw why |
 | Raids end when the raiders leave | They are beaten off when half are dead, or else they rob | A siege could be won without an army |
 | Wells reach 3 tiles | 4 | 3 left gaps between ordinary blocks |
-| Messages are kept | They are lost when a save is loaded | To be fixed |
+| Messages are kept | The latest 200 are | Enough for ten years and more |

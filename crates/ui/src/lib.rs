@@ -3,6 +3,7 @@
 //! list and stores its files, so the harness can play it exactly as a person does.
 mod advisors;
 pub mod campaign;
+mod codex;
 mod frame;
 mod game;
 mod info;

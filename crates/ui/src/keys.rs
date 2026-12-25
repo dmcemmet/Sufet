@@ -14,7 +14,7 @@ pub struct Key {
 const fn key(id: &'static str, label: &'static str, key: &'static str) -> Key {
     Key { id, label, key }
 }
-pub const KEYS: [Key; 38] = [
+pub const KEYS: [Key; 39] = [
     key("left", "Look left", "a"),
     key("right", "Look right", "d"),
     key("up", "Look up", "w"),
@@ -44,6 +44,7 @@ pub const KEYS: [Key; 38] = [
     key("messages", "Messages", "n"),
     key("years", "Through the years", "y"),
     key("help", "How a city works", "f1"),
+    key("codex", "Codex", "c"),
     key("place1", "First marked place", "f2"),
     key("place2", "Second marked place", "f3"),
     key("place3", "Third marked place", "f4"),
@@ -171,6 +172,7 @@ impl Game {
             "clear" => self.act(Act::Tool(Tool::Clear)),
             "undo" => self.act(Act::Do(Command::Undo)),
             "views" => self.act(Act::Views),
+            "codex" => self.act(Act::Codex(Default::default())),
             "place1" => self.place(0, mark),
             "place2" => self.place(1, mark),
             "place3" => self.place(2, mark),

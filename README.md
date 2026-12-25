@@ -67,7 +67,7 @@ army and Polish pictures come from the same arranged city.
 
 ## Licence
 
-[MIT](LICENSE), for code, pictures, sound and text. The two typefaces are under
+[MIT](LICENSE), for code, pictures, sound and text. The three typefaces are under
 the SIL Open Font License, kept beside them in `assets/fonts`.
 
 This project is not connected with Sierra, Impressions Games or their owners.

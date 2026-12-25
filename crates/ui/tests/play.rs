@@ -933,6 +933,17 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             look(&mut g, k);
             key(&mut g, "escape");
         }
+        press(&mut g, "menu:codex");
+        for part in ["people", "mission", "city", "god"] {
+            press(&mut g, &format!("codex:{part}"));
+            look(&mut g, &format!("codex {part}"));
+        }
+        for l in g.pack.codex.0.clone() {
+            g.act(Act::Read(l.id.clone()));
+            look(&mut g, &format!("codex {}", l.id));
+        }
+        key(&mut g, "escape");
+        key(&mut g, "escape");
         press(&mut g, "menu:free");
         for i in 0..data::mapgen::Land::ALL.len() {
             press(&mut g, &format!("land{i}"));
@@ -1355,4 +1366,34 @@ fn a_crash_is_told_of_at_the_next_start() {
     g.draw();
     press(&mut g, "dialog:back");
     assert_eq!((g.dialog, g.screen), (None, Screen::Menu));
+}
+
+#[test]
+fn the_codex_opens_from_the_menu_a_briefing_and_a_building() {
+    let mut g = game();
+    press(&mut g, "menu:codex");
+    press(&mut g, "codex:mission");
+    press(&mut g, "leaf:sarepta");
+    assert_eq!(g.open.as_deref(), Some("sarepta"));
+    press(&mut g, "codex:more");
+    assert_eq!(g.open.as_deref(), Some("tyre"));
+    key(&mut g, "escape");
+    assert_eq!((g.dialog, g.open.as_deref()), (Some(Dialog::Codex), None), "back to the list first");
+    key(&mut g, "escape");
+    assert_eq!((g.dialog, g.screen), (None, Screen::Menu));
+    press(&mut g, "menu:campaign");
+    press(&mut g, "voyage:voyage");
+    press(&mut g, "site:byblos");
+    press(&mut g, "brief:history");
+    key(&mut g, "escape");
+    assert_eq!((g.dialog, g.screen), (None, Screen::Briefing), "straight back to the briefing");
+    g.start("tyre").unwrap();
+    let (at, kind) = world(&g).buildings.iter().next().map(|(i, b)| (i, g.defs.b(b.def).id.clone())).unwrap();
+    let leaf = g.pack.codex.on(&kind).unwrap().id.clone();
+    g.selected = Some(at);
+    g.draw();
+    press(&mut g, "info:history");
+    assert_eq!((g.dialog, g.open.as_deref()), (Some(Dialog::Codex), Some(leaf.as_str())));
+    key(&mut g, "escape");
+    assert!(g.dialog.is_none() && g.selected.is_some());
 }

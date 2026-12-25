@@ -239,6 +239,14 @@ Cato's sentence.
 43. <https://ancientportsantiques.com/?p=13317>,
     <https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/NorthAfrica/Carthage-Hurst&Stager1978.pdf>
 
+### The codex
+
+The game shows most of this in its codex, `data/codex.ron`: a page for each
+mission, god and kind of building, with what is known and what we made up kept
+apart. What the pages on missions say comes from the table above. The pages on
+things and gods are written **from general knowledge**, apart from what is linked
+on this page. They were not reviewed by a historian.
+
 ### Honest Weights
 
 The family, its weights, the governors, every order and every change of price are
@@ -364,8 +372,9 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 4. To begin with a town, let the steward build one and correct it by hand:
    `sufet-headless town --scenario <id> --people 400 --out data/towns/<id>.txt`.
    List it in `TOWNS`. The format is described in `crates/sim/src/town.rs`.
-5. Translate its texts ([how](TRANSLATING.md)).
-6. Add it to `crates/harness/tests/cities.rs`, and see that the steward wins.
+5. Write its page of the codex in `data/codex.ron`; a test asks for it.
+6. Translate its texts ([how](TRANSLATING.md)).
+7. Add it to `crates/harness/tests/cities.rs`, and see that the steward wins.
 
 A nation that trades by sea also lands by sea. If its army should come by road in
 your mission, name the mission in that nation's `ashore` in `data/partners.ron`.

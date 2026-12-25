@@ -52,6 +52,7 @@ pub enum Dialog {
     Load,
     Options,
     Keys,
+    Codex,
     /// The game broke the last time it ran.
     Crashed,
     Credits,
@@ -110,6 +111,9 @@ pub enum Act {
     Ask(&'static str),
     OldKeys,
     AllYears(bool),
+    /// The list of a part of the codex, and one leaf of it.
+    Codex(data::codex::Part),
+    Read(String),
     PlayOn,
     LeaveCity,
     Quit,
@@ -250,6 +254,12 @@ pub struct Game {
     /// A picture is wanted: the host draws `picture` and hands it to `keep_picture`.
     pub snap: bool,
     /// The order that waits for a new key.
+    /// The part of the codex on the table, the leaf that is open, and its map.
+    pub(crate) part: data::codex::Part,
+    pub open: Option<String>,
+    pub(crate) plate: Option<TileMap>,
+    /// The leaf was opened from the list, and closes to it.
+    pub(crate) listed: bool,
     /// Where the report of the last crash lies.
     pub(crate) wreck: String,
     pub asking: Option<&'static str>,
@@ -347,6 +357,10 @@ impl Game {
             quit: false,
             bare: false,
             snap: false,
+            part: Default::default(),
+            open: None,
+            plate: None,
+            listed: false,
             wreck: String::new(),
             asking: None,
             all_years: false,
@@ -732,6 +746,14 @@ impl Game {
             Act::Deselect => (self.selected, self.walker) = (None, None),
             Act::Set(s) => self.set(s),
             Act::AllYears(all) => self.all_years = all,
+            Act::Codex(part) => {
+                (self.part, self.open, self.listed) = (part, None, true);
+                self.dialog = Some(Dialog::Codex);
+            }
+            Act::Read(id) => {
+                self.listed &= self.dialog == Some(Dialog::Codex);
+                self.read(&id);
+            }
             Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
             Act::OldKeys => {
                 let mut s = self.profile.settings.clone();
@@ -793,6 +815,9 @@ impl Game {
     }
     pub(crate) fn back(&mut self) {
         self.asking = None;
+        if self.dialog == Some(Dialog::Codex) && self.listed && self.open.take().is_some() {
+            return;
+        }
         if let Some(d) = self.dialog {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);
             self.dialog = if d == Dialog::Keys {

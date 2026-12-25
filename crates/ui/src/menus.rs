@@ -67,10 +67,11 @@ impl Game {
         }
         pen.p.repeat("ornament/lintel", x - 60, top, BEAM, false);
         pen.p.image("ornament/sun", x + 65, top + 14, WHITE);
-        let items: [(&str, Act, &str); 6] = [
+        let items: [(&str, Act, &str); 7] = [
             ("Campaigns", Act::Go(Screen::Voyages), "menu:campaign"),
             ("Free play", Act::Go(Screen::Free), "menu:free"),
             ("Load a city", Act::Dialog(Dialog::Load), "menu:load"),
+            ("Codex", Act::Codex(Default::default()), "menu:codex"),
             ("Options", Act::Dialog(Dialog::Options), "menu:options"),
             ("About", Act::Dialog(Dialog::Credits), "menu:credits"),
             ("Quit", Act::Quit, "menu:quit"),
@@ -78,10 +79,10 @@ impl Game {
         // A game without campaigns does not offer any.
         let none = self.pack.voyages.campaigns.is_empty();
         for (i, (label, act, key)) in items.into_iter().skip(none as usize).enumerate() {
-            let r = rect(x, top + 58 + i as i32 * 56, 280, 46);
+            let r = rect(x, top + 50 + i as i32 * 50, 280, 44);
             let over = pen.over(r) && self.dialog.is_none();
             pen.p.frame(if over { "button_hover" } else { "plank" }, r);
-            pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 14, if over { INK } else { GOLD }, label);
+            pen.p.text_mid(Style::Head, r.x + r.w / 2, r.y + 13, if over { INK } else { GOLD }, label);
             pen.hit(r, act, key, "");
         }
         pen.p.text(Style::Small, 16, sh - 24, [246, 233, 203, 170], &t!("Version {v}", v = env!("CARGO_PKG_VERSION")));
@@ -216,7 +217,7 @@ impl Game {
         button("Campaigns", Act::Go(Screen::Voyages), "chart:back").put(pen, rect(ox + cw - 126, foot, 140, 30));
     }
 
-    fn whole(&self) -> Rect {
+    pub(crate) fn whole(&self) -> Rect {
         let (w, h) = self.units();
         rect(0, 0, w, h)
     }
@@ -314,6 +315,13 @@ impl Game {
             parts.push(words(Style::Small, GREEN, crate::realm::PEACE));
         }
         parts.push(row(vec![head("Difficulty"), spring(), self.levels()]));
+        let history = match self.pack.codex.leaf(&s.id) {
+            Some(l) => button("History…", Act::Read(l.id.clone()), "brief:history")
+                .tip("What is known of this place, and what we made up")
+                .wide(140)
+                .tall(34),
+            None => space(0, 0),
+        };
         let sheet = Sheet {
             title: s.name.clone(),
             wide: 660,
@@ -321,6 +329,8 @@ impl Game {
             body: col(parts).gap(12),
             foot: vec![
                 button("Back", Act::Back, "brief:back").wide(140).tall(34),
+                spring(),
+                history,
                 spring(),
                 button("To the city", Act::Start, "brief:start").wide(200).tall(34),
             ],
@@ -479,6 +489,7 @@ impl Game {
                 foot.extend([spring(), button("The usual keys", Act::OldKeys, "key:usual").wide(200).tall(34)]);
                 ("Keys", 700, 0, self.keys_list(), foot)
             }
+            Dialog::Codex => return self.draw_codex(pen),
             Dialog::Crashed => {
                 let text = "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:";
                 let body = col(vec![words(Style::Body, INK, text), words(Style::Small, FADED, self.wreck.as_str())]);

@@ -107,6 +107,7 @@ impl Game {
         };
         if let Some(h) = house {
             body.extend(self.home(w, b, h));
+            body.extend(self.history(&d.id).map(|n| row(vec![n])));
             return self.corner(pen, &self.defs.tiers[h.tier as usize].name, body);
         }
         if work {
@@ -161,11 +162,19 @@ impl Game {
         if !goods.is_empty() {
             body.push(table(orders.collect()).gap(2));
         }
-        if let Some((name, page, key, tip)) = link {
-            body.push(row(vec![button(name, Act::Open(page), key).tip(tip).wide(180)]));
+        let more = link.map(|(name, page, key, tip)| button(name, Act::Open(page), key).tip(tip).wide(170));
+        let more: Vec<Node> = more.into_iter().chain(self.history(&d.id)).collect();
+        if !more.is_empty() {
+            body.push(row(more));
         }
         body.push(words(Style::Small, FADED, &d.text));
         self.corner(pen, self.called(w, d), body);
+    }
+
+    /// To the leaf of the codex about a kind of building.
+    fn history<'a>(&self, building: &str) -> Option<Node<'a>> {
+        let act = Act::Read(self.pack.codex.on(building)?.id.clone());
+        Some(button("History…", act, "info:history").tip("What is known of such places").wide(120))
     }
 
     /// What there is to say about a house that people live in.

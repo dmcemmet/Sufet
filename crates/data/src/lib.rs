@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 pub mod campaigns;
+pub mod codex;
 pub mod land;
 pub mod mapgen;
 pub mod missions;
@@ -18,6 +19,7 @@ pub struct Pack {
     pub defs: Defs,
     pub scenarios: Vec<Scenario>,
     pub voyages: campaigns::Campaigns,
+    pub codex: codex::Codex,
     maps: BTreeMap<String, String>,
     /// What stands when a mission begins, for those that do not begin on empty land.
     towns: BTreeMap<String, String>,
@@ -27,7 +29,7 @@ macro_rules! file {
         include_str!(concat!("../../../data/", $name))
     };
 }
-const FILES: [(&str, &str); 8] = [
+const FILES: [(&str, &str); 9] = [
     ("buildings.ron", file!("buildings.ron")),
     ("houses.ron", file!("houses.ron")),
     ("rules.ron", file!("rules.ron")),
@@ -36,6 +38,7 @@ const FILES: [(&str, &str); 8] = [
     ("voices.ron", file!("voices.ron")),
     ("scenarios.ron", file!("scenarios.ron")),
     ("campaigns.ron", file!("campaigns.ron")),
+    ("codex.ron", file!("codex.ron")),
 ];
 const MAPS: [(&str, &str); 36] = [
     ("shiqmona", file!("maps/shiqmona.txt")),
@@ -108,9 +111,12 @@ impl Pack {
     /// Read a folder with the same files as ours, and a folder `maps` in it.
     pub fn read(dir: &Path) -> Result<Pack, String> {
         let text = |p: &Path| {
-            // Not every game has campaigns.
+            // Not every game has campaigns or a codex.
             if p.ends_with("campaigns.ron") && !p.exists() {
                 return Ok("(charts: [], campaigns: [])".into());
+            }
+            if p.ends_with("codex.ron") && !p.exists() {
+                return Ok("[]".into());
             }
             std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))
         };
@@ -149,7 +155,14 @@ impl Pack {
             voices: part(text, "voices.ron")?,
         };
         let scenarios: Vec<Scenario> = part(text, "scenarios.ron")?;
-        let pack = Pack { defs, scenarios, voyages: part(text, "campaigns.ron")?, maps, towns };
+        let pack = Pack {
+            defs,
+            scenarios,
+            voyages: part(text, "campaigns.ron")?,
+            codex: part(text, "codex.ron")?,
+            maps,
+            towns,
+        };
         let mut problems = pack.defs.problems();
         for s in &pack.scenarios {
             problems.extend(pack.map(&s.id).err());
@@ -174,6 +187,8 @@ impl Pack {
             }
         }
         problems.extend(pack.voyages.problems(|id| pack.scenarios.iter().any(|s| s.id == id)));
+        let scenario = |id: &str| pack.scenarios.iter().any(|s| s.id == id);
+        problems.extend(pack.codex.problems(scenario, |b| pack.defs.find(b).is_some()));
         problems.extend(pack.towns.keys().filter_map(|id| pack.start(id, 1).err()));
         if problems.is_empty() { Ok(pack) } else { Err(problems.join("\n")) }
     }
@@ -250,6 +265,24 @@ pub fn demo_town(defs: &Defs) -> World {
 mod tests {
     use crate::mapgen::*;
     use sim::{Good, Site, ring};
+
+    /// Nothing that can be played or built is without its page of history.
+    #[test]
+    fn the_codex_speaks_of_everything() {
+        let pack = crate::Pack::ours().unwrap();
+        for s in pack.voyages.campaigns.iter().flat_map(|c| &c.sites) {
+            assert!(pack.codex.leaf(&s.id).is_some(), "nothing on {}", s.id);
+        }
+        for b in &pack.defs.buildings {
+            assert!(pack.codex.on(&b.id).is_some(), "nothing on {}", b.id);
+        }
+        assert_eq!(pack.codex.on("temple_eshmun").unwrap().id, "eshmun", "a god before the general leaf");
+        let mut wrong = pack.codex.clone();
+        wrong.0[3].about.push("pyramid".into());
+        wrong.0[6].id = "atlantis".into();
+        wrong.0[7].known.clear();
+        assert_eq!(wrong.problems(|id| id != "atlantis", |b| b != "pyramid").len(), 3);
+    }
 
     /// The committed maps are what the generator draws today.
     #[test]

@@ -19,8 +19,8 @@ each to play, with final-style art from the start.
 | M2 Economy | **Done for the goods we kept**, with schools, wrestling and all twelve kinds of house. Saves survive new versions. Missing: wine, glass, furniture |
 | M3 Sea | **Mostly:** cisterns, water boats, ferries, dry years, world map, routes, own ships, colonies, voyages of discovery, harbour mole, purple and its stench, storms |
 | M4 Power and faith | **Mostly:** four gods, three festivals, games, nations, tribute, five great works, walls, companies, galleys, wars abroad. corsairs and blockades. Missing: embargoes |
-| M5 Campaign | **Begun:** seven campaigns with thirty-five missions, one of them only about trade, on two charts and on maps after the real places, thirteen of them with a town that stands, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. Missing: map editor, codex |
-| M6 Art and sound | **In place for all that is built.** Missing: illustrations |
+| M5 Campaign | **Begun:** seven campaigns with thirty-five missions, one of them only about trade, on two charts and on maps after the real places, thirteen of them with a town that stands, free play on generated maps. Cities won return as sister cities; four levels of difficulty and a score. A codex of 67 pages. Missing: map editor, a historian's review |
+| M6 Art and sound | **In place for all that is built** |
 | M7 Beta | **Only 7.5:** the text can be translated, and Polish is in |
 | M8 | Not begun |
 
@@ -148,7 +148,7 @@ siege lasting two years can be survived by preparation alone.
 | 5.5 | Missions 5–8 | L | 5.4, M4 |
 | 5.6 | Missions 9–12 | L | 5.5 |
 | 5.7 | Six sandbox maps | M | 5.2 |
-| 5.8 | Codex text and historical review | L | 5.4 |
+| 5.8 | Codex text (done) and historical review | L | 5.4 |
 
 **Accept when:** each mission has a winning replay in CI, and the campaign can be
 won with the lowest colony ratings.
@@ -174,9 +174,9 @@ won with the lowest colony ratings.
 | ID | Task | Size | After |
 |---|---|---|---|
 | 7.1 | Balance pass from playtests and bot data | L | M5 |
-| 7.2 | Interface polish, accessibility, key settings | L | M5 |
+| 7.2 | Interface polish, accessibility, key settings (done: keys, colour-blind views) | L | M5 |
 | 7.3 | Speed and memory pass on weak machines | M | M6 |
-| 7.4 | Bug report bundle (F12) tested on all systems | S | M5 |
+| 7.4 | Bug report (done: a file beside the saves), tested on all systems | S | M5 |
 | 7.5 | Translation-ready text; one trial language | M | M5 |
 
 **Accept when:** no known crash or lost save; new players finish mission 3
