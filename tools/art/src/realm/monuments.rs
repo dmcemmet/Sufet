@@ -237,14 +237,24 @@ pub(super) fn great_temple(s: &mut Scene, melqart: bool, stage: usize) {
             s.at(PI / 2.0, [x, 4.28, 0.3], 1.1, |s| sphinx(s, Rock(rgb(0xE0CDA2)), BLUE));
         }
     } else {
-        // Terraces of running water down the slope.
-        for i in 0..5 {
-            let (y, h) = (0.5 + i as f32 * 0.62, 0.62 - i as f32 * 0.1);
-            s.bx([4.15, y, 0.1], [4.72, y + 0.58, h], Ashlar(WHITE, 0.2));
-            s.bx([4.2, y + 0.04, h - 0.03], [4.67, y + 0.6, h + 0.004], Water);
+        // The spring comes out of the rock behind, and a channel leads it to the basin.
+        spring(s, 4.42, 0.55, 0.1, 1.0);
+        channel(s, 4.42, [0.75, 3.62], 0.1, 0.075);
+        s.bx([4.27, 2.1, 0.1], [4.57, 2.34, 0.17], Ashlar(WHITE, 0.3));
+        basin(s, [3.3, 3.62], [4.74, 4.7], 0.1);
+        // The empty throne of Astarte between two sphinxes, at the foot of the wall.
+        s.bx([3.42, 3.58, 0.1], [4.12, 3.86, 0.2], Ashlar(WHITE, 0.3));
+        s.bx([3.62, 3.6, 0.2], [3.92, 3.82, 0.4], Rock(rgb(0xB9AE9C)));
+        s.bx([3.62, 3.6, 0.4], [3.92, 3.66, 0.68], Rock(rgb(0xB9AE9C)));
+        for x in [3.52, 4.02] {
+            s.at(PI / 2.0, [x, 3.74, 0.2], 0.5, |s| sphinx(s, Rock(rgb(0xE0CDA2)), rgb(0x3F8A6B)));
         }
-        s.bx([3.2, 3.95, 0.1], [4.7, 4.7, 0.2], Ashlar(WHITE, 0.2));
-        s.bx([3.28, 4.03, 0.16], [4.62, 4.62, 0.205], Water);
+        for (i, (x, y)) in [(4.2, 1.2), (4.68, 1.6), (4.2, 1.85), (4.68, 2.7), (4.2, 3.1)].into_iter().enumerate() {
+            bush(s, x, y, 0.75, if i % 2 == 0 { LEAF } else { rgb(0x8AA35A) }, 160 + i);
+        }
+        for i in 0..4 {
+            flowers(s, 4.66, 2.0 + i as f32 * 0.36, [WHITE, RED][i % 2], 170 + i);
+        }
         s.cyl(2.175, 4.35, 0.1, 0.3, 0.2, Ashlar(WHITE, 0.3));
         s.cyl(2.175, 4.35, 0.3, 1.5, 0.03, Metal(BRONZE));
         for i in 0..34 {
@@ -261,6 +271,55 @@ pub(super) fn great_temple(s: &mut Scene, melqart: bool, stage: usize) {
         for i in 0..5 {
             flowers(s, 1.6 + i as f32 * 0.26, 4.72, [WHITE, RED, rgb(0xB58AD0)][i % 3], 150 + i);
         }
+    }
+}
+
+/// Broken rock with water falling out of it in a thin sheet.
+pub(super) fn spring(s: &mut Scene, x: f32, y: f32, z: f32, k: f32) {
+    s.at(0.0, [x, y, z], k, |s| {
+        for (i, (at, wide, tall)) in [
+            ((0.0, -0.22), 0.3, 0.62),
+            ((-0.2, -0.06), 0.2, 0.36),
+            ((0.22, -0.04), 0.19, 0.3),
+            ((0.33, 0.12), 0.09, 0.1),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let shade = [rgb(0xB3A588), rgb(0xA39678), rgb(0xBDB196)][i % 3];
+            stone(s, Stone { at, wide, tall, top: 0.5, salt: 31 + i }, shade);
+        }
+        // Over a ledge, and down.
+        s.quad([-0.05, -0.02, 0.34], [0.05, -0.02, 0.34], [0.05, 0.08, 0.31], [-0.05, 0.08, 0.31], Water);
+        s.quad([-0.05, 0.08, 0.31], [0.05, 0.08, 0.31], [0.065, 0.14, 0.03], [-0.065, 0.14, 0.03], Water);
+        s.bx([-0.075, -0.1, 0.1], [0.075, 0.075, 0.3], Rock(rgb(0x8F8268)));
+        for (i, x) in [-0.05, 0.0, 0.05].into_iter().enumerate() {
+            s.ell([x, 0.15, 0.03], [0.03, 0.022, 0.018 + 0.004 * i as f32], Clay(rgb(0xD6EEF0)));
+        }
+    });
+}
+/// A narrow channel between two rows of stone, along y.
+pub(super) fn channel(s: &mut Scene, x: f32, y: [f32; 2], z: f32, half: f32) {
+    s.bx([x - half - 0.05, y[0], z - 0.05], [x + half + 0.05, y[1], z + 0.035], Ashlar(LIME, 0.2));
+    s.bx([x - half, y[0] - 0.02, z], [x + half, y[1] + 0.05, z + 0.04], Water);
+}
+/// A low basin with a paved rim, and steps by which the sick go down.
+pub(super) fn basin(s: &mut Scene, a: [f32; 2], b: [f32; 2], z: f32) {
+    let rim = 0.12;
+    s.bx([a[0], a[1], z - 0.05], [b[0], b[1], z + 0.02], Ashlar(LIME, 0.2));
+    for (p, q) in [
+        ([a[0], a[1]], [b[0], a[1] + rim]),
+        ([a[0], b[1] - rim], [b[0], b[1]]),
+        ([a[0], a[1]], [a[0] + rim, b[1]]),
+        ([b[0] - rim, a[1]], [b[0], b[1]]),
+    ] {
+        s.bx([p[0], p[1], z], [q[0], q[1], z + 0.075], Ashlar(LIME, 0.2));
+    }
+    s.bx([a[0] + rim, a[1] + rim, z], [b[0] - rim, b[1] - rim, z + 0.03], Water);
+    let (w, y) = ((b[0] - a[0]) * 0.22, (a[1] + b[1]) / 2.0);
+    for i in 0..2 {
+        let d = 0.09 * (i + 1) as f32;
+        s.bx([a[0] + rim, y - w, z], [a[0] + rim + d, y + w, z + 0.075 - 0.02 * i as f32], Ashlar(WHITE, 0.3));
     }
 }
 

@@ -875,8 +875,9 @@ A historical reviewer should check the codex before release.
 §1–§21 are the plan as first written. Where the two differ, this section and the
 data files are right.
 
-**Built:** 67 kinds of building; eight tiers of common houses and four of great
-houses; the walker rules of §5; twenty goods from fish to purple; granaries and
+**Built:** 75 kinds of building; eight tiers of common houses and four of great
+houses; the walker rules of §5; twenty-six goods from fish to purple, nine of them food; herds and
+hunters; a market for the great houses; granaries and
 storehouses with orders; trade by sea and land over routes with twenty-five
 nations; ships of your own; gifts, tribute, vassals, overlords and wars abroad;
 raids by land and sea, companies, towers, walls and galleys; four gods with
@@ -889,8 +890,7 @@ mood and migration; prices that change with the news, and cities at peace; heroe
 English and Polish; lines for every kind of walker; a codex; graphs of the years;
 a map editor; controllers and the Steam Deck ([how](CONTROLLER.md)).
 
-**Not built:** wine, glass, furniture, figs and imported wheat;
-channels; embargoes.
+**Not built:** wine, glass and furniture; channels; embargoes.
 
 **Different for now:**
 

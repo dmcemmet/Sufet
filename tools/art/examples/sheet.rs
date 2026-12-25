@@ -46,6 +46,8 @@ fn main() {
                 (0..n).for_each(|i| one(&|s| models::building(s, id, i)));
             }
         }
+        // Any buildings of the realm, by name, finished: `sheet realm out/a.png 128 palace`.
+        "realm" => a[4..].iter().for_each(|id| one(&|s| models::building(s, id, 4))),
         "rocks" => {
             for k in ["low", "mid", "peak", "great"] {
                 (0..10).for_each(|i| one(&|s| models::rock(s, k, i)));

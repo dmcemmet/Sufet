@@ -60,12 +60,10 @@ pub(super) fn temple_astarte(s: &mut Scene) {
 
 pub(super) fn temple_eshmun(s: &mut Scene) {
     temple(s, rgb(0x3F8A6B), WHITE, rgb(0x2F6A52));
-    // A spring led through basins, for the sick to bathe in.
-    for (i, (x, y)) in [(2.62, 0.55), (2.62, 1.25), (2.62, 1.95)].into_iter().enumerate() {
-        let z = 0.34 - i as f32 * 0.09;
-        s.bx([x - 0.22, y - 0.3, 0.05], [x + 0.22, y + 0.3, z], Ashlar(WHITE, 0.2));
-        s.bx([x - 0.17, y - 0.25, z - 0.03], [x + 0.17, y + 0.31, z + 0.004], Water);
-    }
+    // A spring, led to a basin where the sick bathe.
+    spring(s, 2.64, 0.45, 0.09, 0.7);
+    channel(s, 2.64, [0.55, 1.5], 0.09, 0.05);
+    basin(s, [2.3, 1.45], [2.92, 2.2], 0.09);
     // A serpent on a staff.
     s.cyl(1.3, 2.6, 0.09, 0.95, 0.022, Metal(BRONZE));
     for i in 0..22 {
