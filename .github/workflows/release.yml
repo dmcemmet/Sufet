@@ -78,4 +78,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum sufet-* > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Sufet $GITHUB_REF_NAME" --generate-notes sufet-* SHA256SUMS.txt
+          export GH_REPO="$GITHUB_REPOSITORY"
+          # The release is there already if the tag was made on its page.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "Sufet $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" --clobber sufet-* SHA256SUMS.txt

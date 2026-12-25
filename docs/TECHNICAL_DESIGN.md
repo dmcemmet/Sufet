@@ -321,7 +321,8 @@ Linux needs `libasound2-dev`, `libdbus-1-dev` and `pkg-config` to build `app`;
 **Downloads.** A tag such as `v0.1.0` starts `.github/workflows/release.yml`. It
 builds the game on three systems, packs it with `packaging/pack.sh`, unpacks it
 again, starts it with `--check` (load, paint one picture, stop) and makes a
-release. Started by hand, it only keeps the archives for a week. The Mac program
+release, or adds them to the one that a tag made on GitHub's *Releases* page has
+already. Started by hand, it only keeps the archives for a week. The Mac program
 holds both kinds of processor. Nothing is signed with a paid certificate yet, so
 Windows and macOS ask the player before the first start.
 
