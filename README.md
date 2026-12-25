@@ -19,7 +19,7 @@ exactly what is done.
 ## Play
 
 **Ready-made downloads** for Windows, macOS and Linux are on the
-[releases page](https://github.com/dmcemmet/Caesar/releases). Each archive holds
+[releases page](https://github.com/dmcemmet/Sufet/releases). Each archive holds
 one program that needs nothing else, and a note on how to start it: the program
 is not signed, so Windows and macOS ask the first time.
 

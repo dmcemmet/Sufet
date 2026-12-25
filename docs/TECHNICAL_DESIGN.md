@@ -314,7 +314,8 @@ optimisation was tried and gained nothing that could be told from noise.
 | Linux | Built and tested in CI. The window was run under a virtual display |
 | macOS, Windows | Built and tested in CI. Nobody has yet played it there |
 
-CI (`.github/workflows/ci.yml`) checks format, lints and all tests on each push.
+CI (`.github/workflows/ci.yml`) checks format, lints and all tests for each pull
+request on three systems, and once more on Linux when it reaches `main`.
 Linux needs `libasound2-dev`, `libdbus-1-dev` and `pkg-config` to build `app`;
 `harness` needs none of them.
 

@@ -14,4 +14,4 @@ Linux     Run ./sufet. To have it in the menu, copy sufet to ~/.local/bin,
 
 If the window stays black or does not open, start it with --software.
 
-How to play:  https://github.com/dmcemmet/Caesar/blob/HEAD/docs/PLAYING.md
+How to play:  https://github.com/dmcemmet/Sufet/blob/HEAD/docs/PLAYING.md
