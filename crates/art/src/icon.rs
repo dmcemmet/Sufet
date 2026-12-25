@@ -22,10 +22,6 @@ pub fn icon() -> Picture {
         let sun = ((x - 512.0).hypot(y - 560.0) / 620.0).min(1.0);
         mix(hex(0xFFE9A8), hex(0xE58A3C), sun)
     });
-    // The sun, low behind the sail.
-    let disc: Vec<P> =
-        (0..64).map(|i| (i as f32 * 0.0982).sin_cos()).map(|(s, k)| (690.0 + k * 150.0, 430.0 + s * 150.0)).collect();
-    c.fill(&disc, hex(0xFFD056), 1.0);
     // The far sea.
     let wave = |y: f32, high: f32, at: f32| {
         let mut p: Vec<P> =
@@ -62,50 +58,78 @@ pub fn icon() -> Picture {
             let (l, r) = edge(a);
             band.push((l + (r - l) * s, y(a) + 26.0 * (s * PI).sin() * a));
         }
-        c.fill(&band, if i % 2 == 0 { purple } else { linen }, 1.0);
+        // Twice, so that the mast does not show through.
+        (0..2).for_each(|_| c.fill(&band, if i % 2 == 0 { purple } else { linen }, 1.0));
         c.fill(&band, if i % 2 == 0 { bright } else { hex(0xFFFFFF) }, 0.15);
     }
     c.line(&[(236.0, 236.0), (764.0, 236.0)], 24.0, ink);
-    // The hull: high at both ends.
-    let deck =
-        curve(&[(172.0, 560.0), (218.0, 660.0), (350.0, 716.0), (512.0, 730.0), (680.0, 712.0), (800.0, 640.0)], 12);
+    // Hull, stern and horse: first all of them in ink and a little larger, then
+    // in wood, so that one outline runs round the whole ship.
+    let deck = curve(
+        &[
+            (182.0, 610.0),
+            (250.0, 686.0),
+            (370.0, 724.0),
+            (512.0, 734.0),
+            (660.0, 720.0),
+            (770.0, 676.0),
+            (826.0, 600.0),
+        ],
+        12,
+    );
     let mut hull = deck.clone();
     hull.extend(curve(
-        &[(846.0, 640.0), (800.0, 770.0), (680.0, 850.0), (400.0, 856.0), (240.0, 790.0), (150.0, 640.0)],
+        &[(876.0, 620.0), (830.0, 760.0), (690.0, 850.0), (400.0, 856.0), (240.0, 790.0), (146.0, 630.0)],
         12,
     ));
-    c.shape(&hull, wood, ink, 16.0);
-    for d in [38.0, 76.0] {
-        let row: Vec<P> = deck.iter().map(|p| (512.0 + (p.0 - 512.0) * (1.0 - d * 0.0011), p.1 + d)).collect();
-        c.line(&row, 13.0, plank);
-    }
-    c.line(&deck, 26.0, hex(0xE9B44C));
-    // The stern curls inward like a fish's tail.
-    c.line(&curve(&[(166.0, 610.0), (140.0, 520.0), (166.0, 440.0), (226.0, 430.0)], 12), 40.0, ink);
-    c.line(&curve(&[(166.0, 610.0), (140.0, 520.0), (166.0, 440.0), (222.0, 430.0)], 12), 22.0, plank);
-    // The horse on the bow.
     let horse = curve(
         &[
-            (786.0, 690.0),
-            (800.0, 590.0),
-            (806.0, 500.0),
+            (800.0, 700.0),
+            (806.0, 590.0),
+            (808.0, 500.0),
             (826.0, 436.0),
             (846.0, 392.0),
             (868.0, 432.0),
             (920.0, 480.0),
             (946.0, 520.0),
             (922.0, 546.0),
-            (878.0, 524.0),
-            (868.0, 560.0),
-            (872.0, 630.0),
-            (850.0, 700.0),
-            (786.0, 690.0),
+            (880.0, 528.0),
+            (866.0, 570.0),
+            (876.0, 630.0),
+            (840.0, 740.0),
+            (800.0, 700.0),
         ],
         8,
     );
-    c.shape(&horse, wood, ink, 16.0);
-    c.line(&curve(&[(802.0, 640.0), (800.0, 520.0), (828.0, 430.0)], 10), 20.0, hex(0xE9B44C));
-    c.line(&[(866.0, 470.0), (872.0, 476.0)], 18.0, linen);
+    // The stern grows out of the hull and curls inward, ever thinner.
+    let spine = curve(&[(262.0, 730.0), (182.0, 640.0), (138.0, 530.0), (160.0, 444.0), (222.0, 430.0)], 12);
+    let last = spine.len() - 1;
+    let side = |i: usize, s: f32| {
+        let (a, b) = (spine[i.saturating_sub(1)], spine[(i + 1).min(last)]);
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let k = s * (31.0 - 20.0 * i as f32 / last as f32) / dx.hypot(dy);
+        (spine[i].0 - dy * k, spine[i].1 + dx * k)
+    };
+    let stern: Vec<P> = (0..=last).map(|i| side(i, 1.0)).chain((0..=last).rev().map(|i| side(i, -1.0))).collect();
+    for part in [&hull, &horse, &stern] {
+        c.shape(part, ink, ink, 24.0);
+    }
+    for part in [&hull, &horse, &stern] {
+        (0..2).for_each(|_| c.fill(part, wood, 1.0));
+    }
+    // Planks and rail run out to nothing before they reach the ends.
+    let fade = |w: f32| move |t: f32| w * (t * PI).sin().max(0.0).powf(0.6);
+    for d in [46.0, 84.0] {
+        let row: Vec<P> = deck.iter().map(|p| (512.0 + (p.0 - 512.0) * (1.0 - d * 0.0016), p.1 + d)).collect();
+        c.stroke(&row, fade(13.0), plank, 1.0);
+    }
+    let gold = hex(0xE9B44C);
+    let rail: Vec<P> = deck.iter().map(|p| (p.0, p.1 + 9.0)).collect();
+    c.stroke(&rail, fade(26.0), gold, 1.0);
+    // The mane, and an eye.
+    let mane = curve(&[(818.0, 640.0), (820.0, 520.0), (844.0, 418.0)], 10);
+    c.stroke(&mane, fade(20.0), gold, 1.0);
+    c.line(&[(868.0, 474.0), (874.0, 480.0)], 18.0, linen);
     // The near sea, with foam at the bow.
     c.fill(&wave(806.0, 16.0, 1.2), hex(0x175A78), 1.0);
     let foam: Vec<P> =
