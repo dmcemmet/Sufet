@@ -125,6 +125,33 @@ pub fn number(n: i64) -> String {
     out
 }
 
+/// The same where there is little room: 9493 as "9.5k", 1250000 as "1.3M".
+pub fn brief(n: i64) -> String {
+    tenths(n, 1)
+}
+/// "9.5k/12k". What is not reached yet never looks as if it were.
+pub fn progress(have: i64, want: i64) -> String {
+    let (mut a, b) = (brief(have), brief(want));
+    if have < want && a == b {
+        a = tenths(have, 0);
+    }
+    format!("{a}/{b}")
+}
+/// To one place after the point, to the nearest for 1 and downwards for 0.
+fn tenths(n: i64, nearest: i64) -> String {
+    let point = if lang() == Lang::Polish { ',' } else { '.' };
+    let size = n.abs();
+    let (unit, sign) = match size {
+        0..1000 => return number(n),
+        1000..999_950 => (1000, "k"),
+        _ => (1_000_000, "M"),
+    };
+    let t = (size + nearest * unit / 20) / (unit / 10);
+    let less = if n < 0 { "-" } else { "" };
+    let part = if t % 10 == 0 { String::new() } else { format!("{point}{}", t % 10) };
+    format!("{less}{}{part}{sign}", t / 10)
+}
+
 /// For the middle of a sentence. Names inside keep their capitals.
 pub fn low(s: &str) -> String {
     let mut c = s.chars();

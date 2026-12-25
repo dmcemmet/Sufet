@@ -30,6 +30,9 @@ fn every_building_good_and_walker_has_its_pictures() {
             need(format!("house/{t}/0"));
             need(format!("house/{t}/1"));
         }
+        for part in ["base", "drum", "capital"] {
+            need(format!("meter/{part}"));
+        }
         for (farm, stages) in
             [("barley_farm", 5), ("wheat_field", 5), ("fig_orchard", 2), ("vineyard", 2), ("date_grove", 2)]
         {
@@ -152,4 +155,39 @@ fn a_chosen_building_is_pointed_at() {
             assert!((q.dst[1] as i32) < y, "below it at zoom {zoom}");
         }
     }
+}
+/// A view of one thing shows those who work at it, those who attack, and nobody else.
+#[test]
+fn a_view_shows_only_its_own_people() {
+    use sim::{Good, Job, WalkerKind::*};
+    let defs = data::defs().unwrap();
+    let world = data::demo_town(&defs);
+    let marks = Marks::default();
+    let one = world.walkers.iter().next().expect("somebody is in the street").1.clone();
+    let seen = |overlay, kind, cargo| {
+        let w = sim::Walker { kind, cargo, job: Job::Home, ..one.clone() };
+        let cam = Camera::at(w.tile, 1);
+        let (world, defs, marks) = (&world, &defs, &marks);
+        let (time, between) = (0.0, 0.0);
+        View { world, defs, cam, overlay, time, between, marks, weather: false, safe: false, light: false }.follows(&w)
+    };
+    for (view, own) in [
+        (Overlay::Water, WaterCarrier),
+        (Overlay::Food, Seller),
+        (Overlay::Culture, Musician),
+        (Overlay::Fire, Watchman),
+        (Overlay::Damage, Mason),
+        (Overlay::Crime, Thief),
+        (Overlay::Health, Healer),
+        (Overlay::Faith, Priest),
+        (Overlay::Tax, TaxClerk),
+        (Overlay::Workers, Woodcutter),
+    ] {
+        assert!(seen(view, own, None), "{view:?} hides the {own:?}");
+        assert!(!seen(view, Citizen, None) && !seen(view, Settler, None), "{view:?} shows passers-by");
+        assert!(seen(view, Raider, None), "{view:?} hides an attack");
+    }
+    assert!(!seen(Overlay::Health, Watchman, None) && !seen(Overlay::Water, Seller, None));
+    assert!(seen(Overlay::Food, Cart, Some((Good::Fish, 100))) && !seen(Overlay::Food, Cart, Some((Good::Clay, 100))));
+    assert!(seen(Overlay::None, Citizen, None));
 }

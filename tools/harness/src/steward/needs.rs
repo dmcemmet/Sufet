@@ -2,6 +2,11 @@
 use super::*;
 
 impl Steward {
+    /// People without work, in per cent. Where places stand empty all the same, they
+    /// live on streets that do not lead there, and more places would not help them.
+    pub(super) fn idle(w: &World) -> i32 {
+        if w.city.jobs > w.city.workforce { 0 } else { w.jobless_percent() }
+    }
     pub(super) fn safety(&mut self, s: &mut Session, _: &Look) -> bool {
         if self.manner == Manner::Careless {
             return false;

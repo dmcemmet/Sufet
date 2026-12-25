@@ -410,12 +410,20 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 
 ## Adding a mission
 
-1. Add an entry to `data/scenarios.ron`: briefing, silver, goals, lessons,
+1. Add an entry to `data/scenarios.ron`: briefing, silver, goals,
    demands, raids, partners, `stances`, `lively`, dry years, and a list of buildings if it should be limited.
    `peace: true` takes away everything military. `markets` is a list of changes:
    from when, for how many `months`, which `good`, its `price` and yearly `loads` in
    percent, at which `partners` (none named means all), and a `text` that says why.
    A mission whose list of buildings has no barracks should be at peace.
+   Then tell the mission in parts in `data/tales.ron`: a `lender` of silver, and
+   `stages` with a name, a `story` (none for the first), `opens` and `steps`.
+   `opens` lists the buildings that come with a part; what no part lists is there
+   from the start. Keep it to what the first steps need, with work and a shrine if
+   more than 150 people are asked for, and give arms before the first raid. A step is a
+   goal with a `how`: advice on reaching it. The last stage has no steps. The
+   checks at start-up refuse steps that are done before they begin or need a
+   building the mission does not allow.
 2. Draw a map in `data/maps/<id>.txt`, or add its shape to
    `data/places.ron` and run `cargo run --release -p xtask -- maps`.
 3. List the map in `MAPS` in `crates/data/src/lib.rs`.

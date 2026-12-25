@@ -21,7 +21,7 @@ pub fn broken_invariants(w: &World, defs: &Defs) -> Vec<String> {
             ));
         }
     }
-    if w.city.money != w.city.start_money + w.city.all_time.net() {
+    if w.city.money - w.loan.lent != w.city.start_money + w.city.all_time.net() {
         out.push(format!("treasury {} differs from the ledger", w.city.money));
     }
     let people: i32 = w.buildings.iter().filter_map(|(_, b)| b.house.as_ref()).map(|h| h.people).sum();

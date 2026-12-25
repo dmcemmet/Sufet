@@ -315,6 +315,9 @@ impl Game {
         for (c, icon, key) in shelves {
             cells.push(if c == Category::Army && w.fortunes.peace {
                 (icon, Act::Nothing, key, crate::realm::PEACE.into(), false)
+            } else if !self.stocked(w, c) {
+                let tip = t!("{kind}: nothing to build in this mission", kind = tr(c.label()));
+                (icon, Act::Nothing, key, tip, false)
             } else {
                 (icon, Act::Shelf(c), key, c.label().into(), self.shelf == Some(c))
             });
@@ -409,7 +412,7 @@ impl Game {
         scroll("drawer", body).put(pen, rect(r.x + 14, r.y + head, wide - 28, h - head - 14));
     }
 
-    /// Below the controls: the thing in hand, the legend, the lesson, or the goals.
+    /// Below the controls: the thing in hand, the legend, or what to do now.
     fn draw_card(&self, pen: &mut Pen, w: &World, r: Rect) {
         if r.h < 60 {
             return;
@@ -431,21 +434,32 @@ impl Game {
             vec![head("Send the company"), small(text)]
         } else if self.overlay != Overlay::None {
             vec![head(self.overlay.label()), small(self.legend(self.overlay))]
-        } else if let Some((n, l)) = w.lesson(&self.defs) {
-            let step = t!("Step {n} of {all}", n = n + 1, all = w.scenario.lessons.len());
-            vec![head(step), words(Style::Body, INK, &l.text)]
         } else {
-            let mut parts = vec![head(if w.city.won { "Goals reached" } else { "Goals" })];
-            let list = w.progress(&self.defs);
+            let mut parts = match w.stage().filter(|_| !w.city.won) {
+                Some((n, s)) => {
+                    vec![words(Style::Head, INK, &s.name), line(Style::Small, FADED, self.stage_mark(w, n))]
+                }
+                None => vec![head(if w.city.won { "Goals reached" } else { "Goals" })],
+            };
+            let list = w.aims(&self.defs);
             if list.is_empty() {
                 parts.push(small("None but your own."));
             }
+            // Room for the longest number, so that all bars end at one line.
+            let sum = |have: i64, want: i64| {
+                let whole = format!("{}/{}", number(have), number(want));
+                if pen.p.width(Style::Small, &whole) <= 58 { whole } else { words::progress(have, want) }
+            };
+            let room = list.iter().map(|(_, have, want)| pen.p.width(Style::Small, &sum(*have, *want))).max();
             for (text, have, want) in list {
                 let done = have >= want;
                 let part = bar((have * 100 / want.max(1)) as i32, if done { FULL } else { PART });
-                let sum = format!("{}/{}", number(have), number(want));
+                let count = line(Style::Small, if done { GREEN } else { INK }, sum(have, want));
                 parts.push(small(&text));
-                parts.push(row(vec![part, line(Style::Small, if done { GREEN } else { INK }, sum)]));
+                parts.push(row(vec![part, count.right().wide(room.unwrap_or(0))]));
+            }
+            if let Some(how) = w.advice(&self.defs).filter(|_| !w.city.won) {
+                parts.push(words(Style::Small, INK, how).pad(0, 6));
             }
             let used: i32 = parts.iter().map(|p| p.high(&pen.p, r.w - 20) + 1).sum();
             parts.extend(self.latest(pen, r.w - 20, r.h - 16 - used));
@@ -454,11 +468,16 @@ impl Game {
         scroll("card", col(parts).gap(1)).put(pen, rect(r.x + 10, r.y + 8, r.w - 20, r.h - 16));
     }
 
+    /// Whether the city can build anything of a kind.
+    pub(crate) fn stocked(&self, w: &World, c: Category) -> bool {
+        c == Category::Beauty || self.defs.buildings.iter().any(|b| b.category == c && w.usable(b))
+    }
+    /// What the city can build of a kind. What it cannot is left out.
     fn draw_shelf(&self, pen: &mut Pen, w: &World, c: Category, x0: i32) {
         let mut rows = vec![];
-        let one = |icon: &str, tint: Rgba, name: Node<'static>, under: &str, cost: Node<'static>| {
+        let one = |icon: &str, name: Node<'static>, under: &str, cost: Node<'static>| {
             let text = col(vec![name, line(Style::Small, FADED, under)]).gap(0).grow(1);
-            row(vec![picture(format!("icon/{icon}"), 44, 44).tint(tint), text, cost]).gap(6).pad(7, 4)
+            row(vec![picture(format!("icon/{icon}"), 44, 44), text, cost]).gap(6).pad(7, 4)
         };
         let face = |on: bool| if on { "slot_on" } else { "slot" };
         if c == Category::Beauty {
@@ -467,7 +486,6 @@ impl Game {
             rows.push(
                 one(
                     "avenue",
-                    WHITE,
                     line(Style::Bold, INK, "Avenue"),
                     &t!("Along a road ({key})", key = self.cap("avenue")),
                     cost,
@@ -476,31 +494,24 @@ impl Game {
                 .press(Act::Tool(Tool::Avenue), "tool:avenue", AVENUE),
             );
         }
-        for d in self.defs.buildings.iter().filter(|b| b.category == c) {
-            let known = w.may_build(&d.id);
+        for d in self.defs.buildings.iter().filter(|b| b.category == c && w.usable(b)) {
             let tool = Tool::Build(d.id.clone());
             let on = self.tool.as_ref() == Some(&tool);
-            let under = if !known {
-                tr("Not known in this city").into_owned()
-            } else if d.granted {
+            let under = if d.granted {
                 t!("{n} earned", n = w.honours())
             } else if d.workers > 0 {
                 t!("{n} {n|worker|workers}", n = d.workers)
             } else {
                 tr("No workers").into_owned()
             };
-            let cost = if known {
-                line(Style::Bold, if w.city.money >= d.cost { INK } else { RED }, number(d.cost as i64))
-            } else {
-                space(0, 0)
-            };
-            let name = line(Style::Bold, if known { INK } else { FADED }, self.called(w, d));
-            let tint = if known { WHITE } else { [120, 110, 100, 130] };
+            let ink = if w.city.money >= d.cost { INK } else { RED };
+            let cost = line(Style::Bold, ink, number(d.cost as i64));
+            let name = line(Style::Bold, INK, self.called(w, d));
             let free =
                 !d.granted || w.honours() as i64 > w.metric(&self.defs, &format!("count.{}", d.id), None).unwrap_or(0);
-            let entry = one(&d.id, tint, name, &under, cost).face(face(known && on));
+            let entry = one(&d.id, name, &under, cost).face(face(on));
             let key = format!("build:{}", d.id);
-            rows.push(if known && free {
+            rows.push(if free {
                 entry.press(Act::Tool(tool), key, &d.text)
             } else {
                 entry.press(Act::Nothing, key, &d.text).still()

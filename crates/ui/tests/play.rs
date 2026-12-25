@@ -28,10 +28,15 @@ fn from_the_menu_to_a_street_of_houses() {
     assert_eq!(world(&g).metric(&g.defs, "count.house", None).unwrap(), 0);
 }
 /// The tools beside the shelves close them; what lies on a shelf leaves it open.
+/// Go to the last part of the mission, where every building is open.
+fn all_parts(g: &mut Game) {
+    g.world.as_mut().unwrap().open_all();
+}
 #[test]
 fn a_shelf_closes_when_something_else_is_taken() {
     let mut g = game();
     g.start("arwad").unwrap();
+    all_parts(&mut g);
     g.draw();
     for tool in ["tool:road", "tool:clear", "tool:house", "tool:great", "tool:gate"] {
         press(&mut g, "shelf:water");
@@ -211,11 +216,11 @@ fn a_city_at_peace_offers_no_war_and_tells_of_the_markets() {
     assert_eq!(g.page, None, "the army page is shut");
     press(&mut g, "routes");
     press(&mut g, "partner:greece");
-    assert!(has(&g, "affair:favours") && !has(&g, "affair:war"));
+    assert!(has(&g, "affair:ask") && !has(&g, "affair:war"));
     // Even if the war page was open in another city.
     g.affair = Affair::War;
     g.draw();
-    press(&mut g, "affair:favours");
+    press(&mut g, "affair:ask");
     assert!(!has(&g, "aid"));
     press(&mut g, "world:voyages");
     let keys = |s: &str| g.hits.iter().filter(|h| h.key.starts_with(s)).count();
@@ -283,14 +288,14 @@ fn nations_are_courted_and_fought_from_the_world_page() {
     for i in &known {
         let id = g.defs.partners[*i].id.clone();
         press(&mut g, &format!("partner:{id}"));
-        for a in ["affair:war", "affair:favours", "affair:trade"] {
+        for a in ["affair:war", "affair:give", "affair:ask", "affair:trade"] {
             press(&mut g, a);
         }
     }
     let rival = known.iter().copied().find(|i| world(&g).relation(*i).stance == Stance::Rival).unwrap();
     let id = g.defs.partners[rival].id.clone();
     press(&mut g, &format!("partner:{id}"));
-    press(&mut g, "affair:favours");
+    press(&mut g, "affair:give");
     let regard = world(&g).relation(rival).regard;
     press(&mut g, "gift");
     assert!(world(&g).relation(rival).regard > regard);
@@ -1108,7 +1113,7 @@ fn the_codex_opens_from_the_menu_a_briefing_and_a_building() {
 fn the_latest_news_lie_under_the_goals() {
     let mut g = game();
     begin(&mut g, "byblos");
-    g.world.as_mut().unwrap().scenario.lessons.clear();
+    g.world.as_mut().unwrap().story.stages.clear();
     let news =
         |i: u64| Message { tick: i, text: format!("News of day {i}"), at: Some(pos(3, 4)), bad: false, left: 0.0 };
     g.messages = (0..60).map(news).collect();
@@ -1142,6 +1147,7 @@ fn a_hero_is_called_and_sent_on_a_quest_from_the_page_of_heroes() {
     defs.lore.heroes.iter_mut().for_each(|h| h.wants.clear());
     g.defs = defs.clone();
     g.enter(w);
+    all_parts(&mut g);
     key(&mut g, "b");
     assert_eq!(g.page, Some(Page::Heroes));
     assert!(g.hits.iter().any(|h| h.key == "call:aqhat"));
@@ -1181,4 +1187,58 @@ fn a_hero_is_called_and_sent_on_a_quest_from_the_page_of_heroes() {
     g.draw();
     press(&mut g, "info:heroes");
     assert_eq!(g.page, Some(Page::Heroes));
+}
+/// A mission offers what it allows and nothing else; a kind with nothing in it
+/// keeps its button, which does nothing.
+#[test]
+fn menus_hold_only_what_the_mission_allows() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    g.draw();
+    let has = |g: &Game, key: &str| g.hits.iter().any(|h| h.key == key);
+    let food = g.hits.iter().find(|h| h.key == "shelf:food").expect("the button is still drawn");
+    assert!(matches!(food.act, Act::Nothing), "food comes with a later part");
+    all_parts(&mut g);
+    g.draw();
+    press(&mut g, "shelf:food");
+    g.draw();
+    assert!(
+        has(&g, "build:fishing_quay") && has(&g, "build:goat_fold") && !has(&g, "build:barley_farm"),
+        "and barley not at all"
+    );
+    let army = g.hits.iter().find(|h| h.key == "shelf:army").expect("the button is still drawn");
+    assert!(matches!(army.act, Act::Nothing) && !army.tip.is_empty());
+    press(&mut g, "shelf:army");
+    assert!(g.shelf != Some(sim::Category::Army));
+}
+/// The next part of a mission begins with a window, an offer of silver waits for
+/// its turn behind it, and both can be read again.
+#[test]
+fn stories_and_offers_open_one_after_the_other() {
+    let mut g = game();
+    begin(&mut g, "byblos");
+    let w = g.world.as_mut().unwrap();
+    w.story.at = 1;
+    w.loan.offer = 2000;
+    let from = w.loan.lender.clone();
+    let tell = |kind| Event { tick: 1, at: None, kind };
+    w.events.push(tell(EventKind::NewStage { stage: 1 }));
+    w.events.push(tell(EventKind::LoanOffered { from, money: 2000 }));
+    g.update(0.25);
+    g.draw();
+    assert_eq!(g.dialog, Some(Dialog::Stage));
+    press(&mut g, "stage:on");
+    g.update(0.25);
+    g.draw();
+    assert_eq!(g.dialog, Some(Dialog::Loan));
+    let had = g.world.as_ref().unwrap().city.money;
+    press(&mut g, "loan:take");
+    assert_eq!((g.dialog, g.world.as_ref().unwrap().city.money), (None, had + 2000));
+    press(&mut g, "overview");
+    press(&mut g, "stage:again");
+    assert_eq!(g.dialog, Some(Dialog::Stage));
+    key(&mut g, "escape");
+    press(&mut g, "treasury");
+    press(&mut g, "loan:repay");
+    assert_eq!(g.world.as_ref().unwrap().loan.owed, 0);
 }

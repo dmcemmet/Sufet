@@ -357,7 +357,8 @@ pub struct Scenario {
     /// Year BCE at the start.
     pub year: u32,
     pub goals: Vec<Goal>,
-    /// Steps of a guided start. Each is done when its metric reaches its target.
+    /// Not used any more: missions are told in `stages`. The oldest saves are read
+    /// by position and still have it.
     #[serde(default)]
     pub lessons: Vec<Goal>,
     /// Buildings the governor may use. Empty means all.
@@ -405,6 +406,12 @@ pub struct Scenario {
     /// world moves it to its list of `buildings`.
     #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
     pub foods: Vec<Good>,
+    /// The parts of the mission, and who lends silver. From `tales.ron`; a world
+    /// moves them to its `story` and `loan`.
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub stages: Vec<Chapter>,
+    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
+    pub lender: String,
 }
 /// For fields that only the data files have. The oldest saves are read by position,
 /// and there is nothing to read in them.
@@ -435,6 +442,10 @@ pub struct World {
     pub legends: Legends,
     #[serde(default)]
     pub wild: Wild,
+    #[serde(default)]
+    pub story: Story,
+    #[serde(default)]
+    pub loan: Loan,
     #[serde(skip)]
     pub events: Vec<Event>,
     /// Desirability per tile. A cache.
@@ -448,6 +459,9 @@ pub struct World {
     pub wells: Vec<bool>,
     #[serde(skip)]
     pub shrines: Vec<bool>,
+    /// The network of roads and ferries that each tile belongs to; 0 is none. A cache.
+    #[serde(skip)]
+    pub net: Vec<u32>,
 }
 
 impl World {
@@ -460,6 +474,8 @@ impl World {
             ..Fortunes::default()
         };
         let legends = Legends::of(&defs.lore, &mut scenario);
+        let story = Story { stages: std::mem::take(&mut scenario.stages), ..Story::default() };
+        let loan = Loan { lender: std::mem::take(&mut scenario.lender), ..Loan::default() };
         let foods = std::mem::take(&mut scenario.foods);
         if fortunes.peace || !foods.is_empty() {
             // The list then names whatever is left.
@@ -547,10 +563,13 @@ impl World {
             fortunes,
             legends,
             wild: Wild::default(),
+            story,
+            loan,
             events: vec![],
             desire: vec![],
             stench: vec![],
             wells: vec![],
+            net: vec![],
             shrines: vec![],
         };
         for i in 0..defs.partners.len() {
@@ -593,6 +612,16 @@ impl World {
         if self.tick.is_multiple_of(TICKS_PER_DAY) {
             self.new_day(defs);
         }
+    }
+
+    /// The network of roads that a building stands on; 0 is none.
+    pub fn network(&self, b: &Building) -> u32 {
+        b.door.map_or(0, |d| self.net[self.map.i(d)])
+    }
+    /// Whether the roads of a building lead to the one that caravans come by.
+    pub fn on_main_road(&self, b: &Building) -> bool {
+        let main = self.map.land_entry;
+        self.map.inside(main) && self.network(b) != 0 && self.network(b) == self.net[self.map.i(main)]
     }
 
     /// The tiles of the crossing that a landing belongs to.
@@ -651,7 +680,24 @@ impl World {
             })
             .collect()
     }
+    /// Whether the player has a building now: the mission allows it, and has come to
+    /// the part that brings it.
     pub fn may_build(&self, id: &str) -> bool {
+        self.allows(id) && self.is_open(id)
+    }
+    /// Whether there is anything on this map that the building could be put on.
+    pub fn usable(&self, d: &BuildingDef) -> bool {
+        let ore = |g| self.map.ore.contains(&Some(g));
+        self.may_build(&d.id)
+            && match d.site {
+                Site::Copper => ore(Good::Copper),
+                Site::Iron => ore(Good::IronOre),
+                Site::Silver => ore(Good::SilverOre),
+                _ => true,
+            }
+    }
+    /// Whether the mission has a building at all, now or later.
+    pub fn allows(&self, id: &str) -> bool {
         let list = &self.scenario.buildings;
         if id == HALL && self.legends.known.is_empty() {
             return false;
@@ -661,13 +707,13 @@ impl World {
     /// Whether a good can be had here at all: grown or made, or bought from abroad.
     pub fn can_have(&self, defs: &Defs, g: Good) -> bool {
         let makes = |d: &BuildingDef| matches!(&d.kind, Kind::Producer { output, .. } if output.0 == g);
-        defs.buildings.iter().any(|d| makes(d) && self.may_build(&d.id))
+        defs.buildings.iter().any(|d| makes(d) && self.allows(&d.id))
             || (0..defs.partners.len())
                 .any(|i| self.knows(defs, i) && defs.partners[i].sells.iter().any(|o| o.good == g))
     }
     /// Whether great houses have a market of their own here.
     pub fn has_fine_markets(&self, defs: &Defs) -> bool {
-        defs.buildings.iter().any(|d| matches!(d.kind, Kind::Bazaar { fine: true, .. }) && self.may_build(&d.id))
+        defs.buildings.iter().any(|d| matches!(d.kind, Kind::Bazaar { fine: true, .. }) && self.allows(&d.id))
     }
     /// Units of a good held in all stores.
     pub fn stored(&self, defs: &Defs, g: Good) -> i32 {

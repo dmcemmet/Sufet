@@ -100,8 +100,10 @@ From the manual [8], pp. 135–147 and 161–179.
 |---|---|
 | Cities are allies, rivals, vassals, colonies, a parent city, or distant and trade only | Friend, rival, vassal, overlord, distant, and colonies you found |
 | Coins and shields by a city show its wealth and strength; a torch means revolt | The same marks on the World page |
-| You may request goods, ask for defensive aid, send gifts. Too many gifts count for less | The same; each gift in a year is worth less |
-| Ill-treated allies stop trading | A friend below 10 becomes a rival |
+| You may request goods, ask for defensive aid, send gifts. Too many gifts count for less | The same; each gift in a year is worth less, and goods that a nation buys please it most |
+| Rivals make demands of you, and you may make demands of them | The same. Rivals and those who dislike you give in only if your companies at home match their men; the rest are asked |
+| Cities that like you send gifts of their own | From a regard of 60 |
+| Ill-treated allies stop trading | Regard changes prices and yearly loads. A friend below 10 becomes a rival |
 | Conquer a rival to make a vassal who pays yearly, or raid for one good | The same two aims, with the odds shown |
 | Attacking an ally angers all allies; attacking a rival earns rivals' respect | The same |
 | Vassals watch your army and may rebel | The same |

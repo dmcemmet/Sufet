@@ -16,7 +16,7 @@ macro_rules! names {
 }
 names!(ORDERS, order_name, Command:
     Road Avenue Build Fill Clear Gatepost Tax Priority Order Close Wage Trade Send Route Ship Feast Venture Compete Level
-    Raise Disband Muster Homage Gift Ask Aid Tribute March Submit Ransom Toll CallHero Quest Undo);
+    Raise Disband Muster Homage Borrow Repay Gift Present AskSilver Ask Aid Tribute March Submit Ransom Toll CallHero Quest Undo);
 names!(EVENTS, event_name, EventKind:
     BeastSeen Ravaged BeastSlain HeroCame HeroHurt HeroLeft QuestAsked QuestDone
     Storm Blockade PortOpen Skirmish RaidBeaten Plundered ShortOfHands Grumbling
@@ -25,7 +25,8 @@ names!(EVENTS, event_name, EventKind:
     DemandFailed CaravanArrived CaravanLeft RouteOpened ShipBuilt GalleyBuilt StanceChanged Revolt TributePaid
     TributeDue AidCame Battle ArmyHome CityFell SeaFight ShipLost ColonyFounded VoyageHome VoyageVain VoyageLost
     GamesCalled GamesHeld Quake TombRobbed StageDone MonumentDone Blessed Feast CompanyReady RaidSeen RaidBought
-    RaidLanded Sacked Breach Fell Routed RaidOver Won Lost MarketTurned MarketSettled);
+    RaidLanded Sacked Breach Fell Routed RaidOver Won Lost MarketTurned MarketSettled
+    NewStage LoanOffered LoanPart LoanMissed LoanRepaid PresentCame);
 
 /// How far a kind of building got.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]

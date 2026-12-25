@@ -89,7 +89,8 @@ impl World {
             "workforce" => c.workforce as i64,
             "jobs" => c.jobs as i64,
             "jobless" => w.jobless_percent() as i64,
-            "money" => c.money as i64,
+            // Borrowed silver is not one's own.
+            "money" => (c.money - w.loan.owed) as i64,
             "taxes" => c.all_time.taxes as i64,
             "exports" => c.all_time.exports as i64,
             "imports" => c.all_time.imports as i64,

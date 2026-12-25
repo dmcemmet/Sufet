@@ -105,7 +105,7 @@ impl World {
                 (Thieves, 4, near.iter().any(|h| h.crime > 500)),
                 (Pots, 3, near.iter().any(|h| h.tier >= 3 && h.stock[Good::Pottery.i()] == 0)),
                 (Jobless, 3, self.jobless_percent() > 20 && c.people > 100),
-                (Short, 2, c.workforce < c.jobs * 8 / 10),
+                (Short, 2, c.employed < c.jobs * 8 / 10),
                 (Taxes, 2, c.tax_rate > 12 || felt(MoodCause::Tax)),
                 (Wages, 2, felt(MoodCause::Wages)),
                 (Envy, 1, felt(MoodCause::Envy)),

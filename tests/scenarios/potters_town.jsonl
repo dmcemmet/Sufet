@@ -1,5 +1,6 @@
 # The reference town: a potters' town on the bay of Sarepta. Used by tests,
-# benchmarks and screenshots.
+# benchmarks and screenshots. It does not wait for the parts of the mission.
+{"open":"all"}
 {"do":"road","from":[36,28],"to":[36,54]}
 {"do":"road","from":[28,33],"to":[46,33]}
 {"do":"road","from":[28,38],"to":[46,38]}

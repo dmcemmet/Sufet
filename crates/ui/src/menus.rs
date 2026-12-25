@@ -484,6 +484,42 @@ impl Game {
         table(rows.into_iter().map(one).collect()).gap(24)
     }
 
+    pub(crate) fn stage_mark(&self, w: &World, n: usize) -> String {
+        t!("Part {n} of {all}", n = n + 1, all = w.story.stages.len())
+    }
+    /// What the city is told when a new part of the mission begins, and what to do.
+    fn stage<'a>(&self, w: &World, story: &str) -> Node<'a> {
+        let aims = w.aims(&self.defs).into_iter().map(|(text, have, want)| {
+            let ink = if have >= want { GREEN } else { RED };
+            fact(text, format!("{} / {}", number(have), number(want)), ink)
+        });
+        let mut parts = vec![words(Style::Body, INK, story)];
+        parts.push(col(std::iter::once(head("What to do now")).chain(aims).collect()).gap(4));
+        let new: Vec<_> = w.news(&self.defs).iter().map(|d| tr(&d.name).into_owned()).collect();
+        if !new.is_empty() {
+            parts.push(col(vec![head("New buildings"), words(Style::Small, INK, new.join(" · "))]));
+        }
+        if w.story.at > 0 {
+            parts.push(fact("Silver sent to help you", number(sim::GRANT as i64), GREEN));
+        }
+        if let Some(how) = w.advice(&self.defs) {
+            parts.push(words(Style::Small, FADED, how));
+        }
+        col(parts).gap(12)
+    }
+    fn loan<'a>(&self, w: &World) -> Node<'a> {
+        let (sum, all) = (w.loan.offer, sim::Loan::price(w.loan.offer));
+        let text = "The treasury is empty, and word gets around. A messenger has come to you with the offer of a loan, because you are well thought of.";
+        let terms = vec![
+            fact("Who lends", tr(&w.loan.lender).into_owned(), INK),
+            fact("You receive now", number(sum as i64), GREEN),
+            fact("You pay back each year, for five years", number((all / sim::LOAN_YEARS) as i64), RED),
+            fact("You pay back in all", number(all as i64), INK),
+        ];
+        let rest = "The payment leaves the treasury by itself once a year. If there is not enough silver on that day, your favour falls. You can pay the whole debt sooner, on the page of the treasury. Borrowed silver does not count towards the goals of the mission.";
+        col(vec![words(Style::Body, INK, text), col(terms).gap(4), words(Style::Small, FADED, rest)]).gap(12)
+    }
+
     /// The end of a mission, for better or worse.
     fn ending<'a>(&self, w: &World, won: bool) -> Node<'a> {
         let text = if !won {
@@ -559,6 +595,22 @@ impl Game {
                 ("Something went wrong", 560, 0, body.gap(8), back())
             }
             Dialog::Credits => ("About", 560, 0, words(Style::Body, INK, CREDITS), back()),
+            Dialog::Stage => {
+                let Some(w) = &self.world else { return };
+                let Some((n, s)) = w.stage() else { return };
+                let on = button("To work", Act::PlayOn, "stage:on").wide(200).tall(34);
+                let foot = vec![line(Style::Bold, FADED, self.stage_mark(w, n)), spring(), on];
+                Sheet { title: s.name.clone(), wide: 600, tall: 0, body: self.stage(w, &s.story), foot }.put(pen, all);
+                return;
+            }
+            Dialog::Loan => {
+                let Some(w) = &self.world else { return };
+                let foot = end(
+                    ("Take the silver", Act::Loan(true), "loan:take", ""),
+                    ("No, thank you", Act::Loan(false), "loan:no"),
+                );
+                ("An empty treasury", 560, 0, self.loan(w), foot)
+            }
             Dialog::Won | Dialog::Lost => {
                 let Some(w) = &self.world else { return };
                 let foot = if d == Dialog::Won {

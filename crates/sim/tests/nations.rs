@@ -379,3 +379,107 @@ fn a_seafaring_nation_that_is_already_ashore_comes_by_road() {
     }
     assert_eq!(most, 6);
 }
+
+// Gifts and requests
+
+#[test]
+fn a_nation_likes_best_what_it_buys() {
+    let (d, mut w) = quiet();
+    let store = build(&d, &mut w, "storehouse", 26, 14);
+    let i = at(&d, "egypt");
+    let sells = |g: Good| d.partners[i].sells.iter().any(|o| o.good == g);
+    let buys = |g: Good| d.partners[i].buys.iter().any(|o| o.good == g);
+    let find = |f: &dyn Fn(Good) -> bool| Good::ALL.iter().copied().find(|g| !g.is_food() && f(*g)).unwrap();
+    let (wanted, other, own) = (find(&buys), find(&|g| !buys(g) && !sells(g)), find(&|g| !buys(g) && sells(g)));
+    let worth = |g| w.present(&d, i, g).1;
+    assert!(worth(wanted) > worth(other) && worth(other) > worth(own) && worth(own) > 0);
+    let give = Command::Present { nation: "egypt".into(), good: wanted };
+    assert_eq!(does(&d, &mut w, give.clone()), Err(Rejected::NotEnoughGoods));
+    let loads = w.present(&d, i, wanted).0;
+    stock(&mut w, store, wanted, loads * LOAD * 4);
+    let mut was = (w.relation(i).regard, i32::MAX);
+    for n in 0..4 {
+        does(&d, &mut w, give.clone()).unwrap();
+        let by = w.relation(i).regard - was.0;
+        assert!(by > 0 && by < was.1, "gift {n} added {by}");
+        assert_eq!(w.stored(&d, wanted), loads * LOAD * (3 - n));
+        was = (w.relation(i).regard, by);
+    }
+    assert_eq!(does(&d, &mut w, give), Err(Rejected::EnoughGifts));
+    let far = Command::Present { nation: "tarshish".into(), good: wanted };
+    assert_eq!(does(&d, &mut w, far), Err(Rejected::NotAvailable));
+    assert!(proof::broken_invariants(&w, &d).is_empty());
+}
+#[test]
+fn a_loved_city_trades_on_better_terms() {
+    let (d, mut w) = quiet();
+    let i = at(&d, "egypt");
+    let (buys, sells) = (&d.partners[i].buys[0], &d.partners[i].sells[0]);
+    let mut seen = vec![];
+    for regard in [10, 20, 50, 70, 90] {
+        w.city.relations[i].regard = regard;
+        seen.push((w.price(&d, i, buys, true, false), -w.price(&d, i, sells, false, false), w.quota(&d, i, buys)));
+    }
+    assert!(seen.windows(2).all(|s| s[0].0 < s[1].0 && s[0].1 < s[1].1 && s[0].2 <= s[1].2), "{seen:?}");
+    assert!(seen[0].2 < seen[4].2);
+    assert_eq!((seen[2].0, seen[2].2), (buys.price, buys.loads), "in between, the usual price");
+    let far = at(&d, "tarshish");
+    w.city.relations[far].regard = 0;
+    assert_eq!(w.terms(far), (0, 100), "those far away think nothing of us");
+}
+#[test]
+fn friends_lend_a_hand_with_silver_once_a_year() {
+    let (d, mut w) = quiet();
+    let i = at(&d, "egypt");
+    let ask = Command::AskSilver { nation: "egypt".into() };
+    w.city.relations[i].regard = GIVES_GOODS - 1;
+    assert_eq!(does(&d, &mut w, ask.clone()), Err(Rejected::LowRegard));
+    w.city.relations[i].regard = 95;
+    let money = w.city.money;
+    does(&d, &mut w, ask.clone()).unwrap();
+    assert_eq!(w.city.money, money + w.purse(&d, i));
+    assert!(w.relation(i).regard < 95);
+    assert_eq!(does(&d, &mut w, ask), Err(Rejected::AskedLately));
+    assert!(proof::broken_invariants(&w, &d).is_empty());
+}
+#[test]
+fn a_weak_rival_gives_in_to_a_strong_city() {
+    let (d, mut w) = quiet();
+    let i = at(&d, "philistia");
+    let ask = Command::AskSilver { nation: "philistia".into() };
+    w.city.relations[i].regard = 65;
+    assert!(w.demands(i), "a rival is never asked, however mild");
+    assert_eq!(does(&d, &mut w, ask.clone()), Err(Rejected::Unafraid));
+    w.city.relations[i].regard = 40;
+    company(&d, &mut w, Troop::Archers);
+    w.city.relations[i].hurt = 90;
+    assert!(w.fears_us(&d, i));
+    does(&d, &mut w, ask).unwrap();
+    assert!(w.relation(i).regard < 20, "and hates it for that");
+    // Those who like us are asked, and no number of soldiers changes their answer.
+    let j = at(&d, "egypt");
+    w.city.relations[j].hurt = 100;
+    w.city.relations[j].regard = 30;
+    assert!(!w.demands(j) && w.fears_us(&d, j));
+    assert_eq!(w.grants(&d, j, GIVES_GOODS), Err(Rejected::LowRegard));
+    w.city.relations[j].regard = 29;
+    assert!(w.demands(j) && w.grants(&d, j, GIVES_GOODS).is_ok());
+    assert_eq!(w.grants(&d, j, GIVES_AID), Err(Rejected::NotAvailable), "no soldiers from those who hate us");
+}
+#[test]
+fn fond_partners_send_presents() {
+    let came = [40, 90].map(|regard| {
+        let (d, mut w) = quiet();
+        build(&d, &mut w, "storehouse", 26, 14);
+        let i = at(&d, "egypt");
+        does(&d, &mut w, Command::Route { partner: "egypt".into() }).unwrap();
+        (0..240).any(|_| {
+            w.city.relations[i].regard = regard;
+            // Nobody mends anything here.
+            w.buildings.iter_mut().for_each(|(_, b)| (b.fire, b.damage) = (0, 0));
+            days(&d, &mut w, 16);
+            events(&mut w).iter().any(|e| matches!(e, EventKind::PresentCame { loads: 1.., .. }))
+        })
+    });
+    assert_eq!(came, [false, true]);
+}

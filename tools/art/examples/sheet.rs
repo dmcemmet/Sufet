@@ -48,6 +48,18 @@ fn main() {
         }
         // Any buildings of the realm, by name, finished: `sheet realm out/a.png 128 palace`.
         "realm" => a[4..].iter().for_each(|id| one(&|s| models::building(s, id, 4))),
+        // Columns of the views, two, five and eight drums high.
+        "meters" => {
+            use art::meters::*;
+            for n in [2, 5, 8] {
+                one(&|s| {
+                    base(s);
+                    let up = |i: i32| [0.0, 0.0, (BASE + DRUM * i as f32) / Z_PX];
+                    (0..n).for_each(|i| s.at(0.0, up(i), 1.0, drum));
+                    s.at(0.0, up(n), 1.0, capital);
+                });
+            }
+        }
         "rocks" => {
             for k in ["low", "mid", "peak", "great"] {
                 (0..10).for_each(|i| one(&|s| models::rock(s, k, i)));

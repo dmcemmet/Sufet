@@ -1,6 +1,7 @@
 //! What happens when a day, a month or a year turns.
 use crate::walkers::{TROUPE_DAYS, work_per_unit};
 use crate::*;
+use std::collections::BTreeMap;
 
 /// A risk meter at this level becomes a disaster.
 pub const RISK_FULL: i32 = 1000;
@@ -55,31 +56,36 @@ impl World {
         self.judge(defs);
     }
 
+    /// People work where a road from their door leads. So every network of roads has
+    /// a workforce and jobs of its own.
     fn share_labour(&mut self, defs: &Defs) {
-        // The great families live from their ships and land.
-        let nobles: i32 = self
-            .buildings
-            .iter()
-            .filter(|(_, b)| defs.b(b.def).elite)
-            .filter_map(|(_, b)| b.house.as_ref())
-            .map(|h| h.people)
-            .sum();
-        let workforce = (self.city.people - nobles) * defs.rules.workforce / 100 * self.zeal() / 100;
-        let teams: Vec<(Vec<Id>, i32)> = self
-            .city
-            .priorities
-            .iter()
-            .map(|sector| {
-                let ids: Vec<Id> = self
-                    .buildings
-                    .iter()
-                    .filter(|(_, b)| defs.b(b.def).sector == Some(*sector) && b.linked && b.burning == 0)
-                    .map(|(i, _)| i)
-                    .collect();
-                let need = ids.iter().map(|i| self.posts(defs, self.buildings.get(*i).unwrap())).sum();
-                (ids, need)
-            })
-            .collect();
+        let mut homes: BTreeMap<u32, i32> = BTreeMap::new();
+        for (_, b) in self.buildings.iter() {
+            // The great families live from their ships and land.
+            if let Some(h) = b.house.as_ref().filter(|_| !defs.b(b.def).elite) {
+                *homes.entry(self.network(b)).or_default() += h.people;
+            }
+        }
+        for (_, b) in self.buildings.iter_mut() {
+            b.workers = 0;
+        }
+        (self.city.jobs, self.city.workforce, self.city.employed) = (0, 0, 0);
+        for (net, people) in homes.into_iter().filter(|h| h.0 != 0) {
+            let hands = people * defs.rules.workforce / 100 * self.zeal() / 100;
+            self.staff(defs, net, hands);
+        }
+    }
+
+    /// Share the hands of one network among its workplaces.
+    fn staff(&mut self, defs: &Defs, net: u32, workforce: i32) {
+        let mut teams: Vec<(Vec<Id>, i32)> = self.city.priorities.iter().map(|_| (vec![], 0)).collect();
+        for (id, b) in self.buildings.iter() {
+            let team = self.city.priorities.iter().position(|s| defs.b(b.def).sector == Some(*s));
+            if let Some(team) = team.filter(|_| b.linked && b.burning == 0 && self.network(b) == net) {
+                teams[team].0.push(id);
+                teams[team].1 += self.posts(defs, b);
+            }
+        }
         let jobs: i32 = teams.iter().map(|t| t.1).sum();
         // Half of what each could expect is sure, so that nothing stops altogether.
         // The rest goes by priority.
@@ -99,14 +105,9 @@ impl World {
                 given = upto;
             }
         }
-        self.city.jobs = jobs;
-        for (_, b) in self.buildings.iter_mut() {
-            if !b.linked || b.burning > 0 {
-                b.workers = 0;
-            }
-        }
-        self.city.workforce = workforce;
-        self.city.employed = workforce - left;
+        self.city.jobs += jobs;
+        self.city.workforce += workforce;
+        self.city.employed += workforce - left;
     }
 
     fn produce(&mut self, defs: &Defs) {
@@ -689,6 +690,7 @@ impl World {
         if c.debt_months == 1 {
             self.event(None, EventKind::Debt);
         }
+        self.settle_loan();
         let rate = self.city.tax_rate;
         let mut dry = vec![];
         let mut hungry = 0;
@@ -749,10 +751,6 @@ impl World {
         let have = |g: &Goal| (g.text.clone(), self.metric(defs, &g.metric, None).unwrap_or(0), g.want);
         self.scenario.goals.iter().map(have).collect()
     }
-    /// The first lesson not yet learnt, and its number.
-    pub fn lesson(&self, defs: &Defs) -> Option<(usize, &Goal)> {
-        self.scenario.lessons.iter().enumerate().find(|(_, g)| self.metric(defs, &g.metric, None).unwrap_or(0) < g.want)
-    }
 
     fn judge(&mut self, defs: &Defs) {
         let p = self.progress(defs);
@@ -761,6 +759,7 @@ impl World {
             self.city.won_at = Some(self.tick);
             self.event(None, EventKind::Won);
         }
+        self.turn_page(defs);
         if self.downfall().is_some() {
             self.city.over = true;
             self.event(None, EventKind::Lost);

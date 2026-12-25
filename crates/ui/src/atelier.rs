@@ -293,8 +293,8 @@ impl Game {
             let picture = paint(34, 26, move |pen, r| swatch(pen, r, g));
             let on = b.ground == g;
             row(vec![picture, line(Style::Small, INK, name)])
-                .gap(3)
-                .pad(2, 1)
+                .gap(4)
+                .pad(5, 3)
                 .face(if on { "slot_on" } else { "slot" })
                 .press(Act::Ground(g), format!("ground:{g:?}"), tip)
         });

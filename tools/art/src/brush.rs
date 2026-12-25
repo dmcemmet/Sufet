@@ -11,6 +11,8 @@ pub struct Canvas {
     pub w: usize,
     pub h: usize,
     pub px: Vec<V>,
+    /// How many pixels one unit of a drawing takes.
+    pub scale: f32,
 }
 impl Canvas {
     pub fn new(w: usize, h: usize, f: impl Fn(f32, f32) -> V + Sync) -> Canvas {
@@ -18,7 +20,7 @@ impl Canvas {
             let c = f(x as f32 + 0.5, y as f32 + 0.5);
             [c[0], c[1], c[2], 1.0]
         });
-        Canvas { w, h, px: p.px.iter().map(|c| [c[0], c[1], c[2]]).collect() }
+        Canvas { w, h, px: p.px.iter().map(|c| [c[0], c[1], c[2]]).collect(), scale: 1.0 }
     }
     pub fn picture(&self) -> Picture {
         Picture::new(self.w, self.h, 0, 0, |x, y| {
@@ -47,11 +49,14 @@ impl Canvas {
         if line.len() < 2 {
             return;
         }
+        let k = self.scale;
+        let line: Vec<P> = line.iter().map(|p| (p.0 * k, p.1 * k)).collect();
+        let width = |t: f32| width(t) * k;
         let n = (line.len() - 1) as f32;
         let most = (0..=20).map(|i| width(i as f32 / 20.0)).fold(0.0, f32::max) + 2.0;
         // Long strokes go down in pieces, each owning the pixels nearest to it.
         let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, 0.0f32, 0.0f32);
-        for (x, y) in line {
+        for (x, y) in &line {
             (x0, y0, x1, y1) = (x0.min(x - most), y0.min(y - most), x1.max(x + most), y1.max(y + most));
         }
         let (bx, by) = (x0.max(0.0) as usize, y0.max(0.0) as usize);
@@ -86,8 +91,9 @@ impl Canvas {
     }
     /// A filled outline.
     pub fn fill(&mut self, shape: &[P], c: V, alpha: f32) {
+        let shape: Vec<P> = shape.iter().map(|p| (p.0 * self.scale, p.1 * self.scale)).collect();
         let (mut x0, mut y0, mut x1, mut y1) = (f32::MAX, f32::MAX, 0.0f32, 0.0f32);
-        for (x, y) in shape {
+        for (x, y) in &shape {
             (x0, y0, x1, y1) = (x0.min(*x), y0.min(*y), x1.max(*x), y1.max(*y));
         }
         let inside = |x: f32, y: f32| {

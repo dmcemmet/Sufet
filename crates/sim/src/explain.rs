@@ -31,6 +31,8 @@ pub enum Need {
 pub enum Reason {
     NoRoad,
     NoWorkersLinked,
+    /// A storehouse that caravans cannot get to.
+    NoMainRoad,
     ShortOfWorkers {
         have: i32,
         need: i32,
@@ -111,7 +113,10 @@ impl Reason {
     pub fn text(&self) -> String {
         let plain = match self {
             Reason::NoRoad => "No road reaches this place.",
-            Reason::NoWorkersLinked => "Its road does not lead to any inhabited house, so nobody can come to work.",
+            Reason::NoWorkersLinked => {
+                "Its road does not lead to any inhabited house, so nobody can come to work here."
+            }
+            Reason::NoMainRoad => "Caravans cannot get here: no road joins it to the main road.",
             Reason::OnFire => "It is on fire!",
             Reason::NobodyHome => "Empty. Settlers will come while the city's mood is fair.",
             Reason::FinestHouse => "The finest house this city can support.",
@@ -293,6 +298,7 @@ impl World {
                     out.push(Reason::WaitsForHarvest { month: *m });
                 }
             }
+            Kind::Store { food: false, .. } if self.cut_off(defs) => out.push(Reason::NoMainRoad),
             Kind::Store { food, capacity }
                 if Good::ALL
                     .iter()

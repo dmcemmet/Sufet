@@ -43,6 +43,19 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
             true,
             Cue::News,
         ),
+        LoanPart { from, money } => {
+            (t!("{from}: {money} {money|shekel|shekels} of the loan paid back.", from, money), false, Cue::Coin)
+        }
+        LoanMissed { from, money } => (
+            t!(
+                "{from}: a payment of {money} {money|shekel|shekels} is due, and the treasury cannot pay it. They will ask again in half a year.",
+                from,
+                money
+            ),
+            true,
+            Cue::News,
+        ),
+        LoanRepaid { from } => (t!("{from}: the loan is paid back in full.", from), false, Cue::Coin),
         Drought => (tr("The rains have failed. Look to your cisterns.").into_owned(), true, Cue::News),
         StageDone { kind } => {
             (t!("Another stage of the {what:low} is finished.", what = name(defs, kind)), false, Cue::Bell)
@@ -133,6 +146,16 @@ fn nations(e: &EventKind) -> Option<News> {
             t!("{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer.", nation, money),
             true,
             Cue::News,
+        ),
+        PresentCame { nation, good, loads } => (
+            t!(
+                "{nation} sent us a present: {n} {n|load|loads} of {good}.",
+                nation,
+                n = loads,
+                good = words::low(&tr(good.label()))
+            ),
+            false,
+            Cue::Coin,
         ),
         AidCame { nation } => (t!("Soldiers from {nation} have come to our aid.", nation), false, Cue::Horn),
         Battle { nation, won, fallen } => {

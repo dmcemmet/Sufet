@@ -109,7 +109,8 @@ impl Game {
             Page::Years => ("Through the years", self.page_years(w)),
             Page::Help => ("How a city works", self.page_help()),
         };
-        let r = Sheet { title: title.into(), wide: 764, tall: 480, body, foot: vec![] }.put(pen, self.field());
+        let wide = if page == Page::Routes { 1050 } else { 764 };
+        let r = Sheet { title: title.into(), wide, tall: 480, body, foot: vec![] }.put(pen, self.field());
         pen.sign(rect(r.x + r.w - 44, r.y + 14, 28, 26), "close", Act::Back, "page:close", "Close (Esc)", false);
         let tabs = match page {
             Page::Routes | Page::Voyages | Page::Heroes => {
@@ -163,7 +164,17 @@ impl Game {
     }
 
     fn page_overview<'a>(&self, w: &World) -> Node<'a> {
-        let mut goals = vec![head("Goals")];
+        let mut goals = vec![];
+        // The part of the mission that is being played, and then the whole of it.
+        if let Some((_, s)) = w.stage().filter(|(_, s)| !s.steps.is_empty() && !w.city.won) {
+            goals.push(words(Style::Head, INK, &s.name));
+            goals.extend(w.aims(&self.defs).into_iter().map(|g| self.goal(g)));
+        }
+        if w.stage().is_some_and(|(_, s)| !s.story.is_empty()) {
+            let again = button("Read the story again", Act::Dialog(Dialog::Stage), "stage:again");
+            goals.push(row(vec![again.wide(220)]).pad(0, 3));
+        }
+        goals.push(head(if goals.is_empty() { "Goals" } else { "In the end" }));
         let list = w.progress(&self.defs);
         if list.is_empty() {
             goals.push(line(Style::Body, FADED, "None but your own."));
@@ -484,10 +495,30 @@ impl Game {
         .gap(24);
         let recent: Vec<i32> = c.history[c.history.len().saturating_sub(120)..].iter().map(|m| m.money).collect();
         let title = if self.coins(w) { "Silver over ten years" } else { "Silver over ten years, by weight" };
-        let accounts = row(vec![table(rows), spring()]);
+        let accounts = row(vec![table(rows), spring(), col(self.debts(w)).gap(4).wide(300)]).top();
         col(vec![accounts, rates, self.chart(90, title, recent, [150, 104, 30, 255])]).gap(8)
     }
 
+    /// The king's loan: what is owed, or what is on offer.
+    fn debts<'a>(&self, w: &World) -> Vec<Node<'a>> {
+        let l = &w.loan;
+        if l.offer > 0 {
+            let see = button("See the offer", Act::Dialog(Dialog::Loan), "loan:see").wide(200);
+            return vec![head("A loan on offer"), words(Style::Body, INK, &l.lender), row(vec![see])];
+        }
+        if l.owed == 0 {
+            return vec![];
+        }
+        let months = l.due.saturating_sub(w.tick).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+        let next = t!("In {n} {n|month|months}", n = months);
+        let all = button("Pay it all back", Act::Do(Command::Repay), "loan:repay").wide(200);
+        vec![
+            head("Loan"),
+            fact("Still owed", number(l.owed as i64), RED),
+            fact(next, number(l.part.min(l.owed) as i64), INK),
+            row(vec![all.able(w.city.money >= l.owed)]),
+        ]
+    }
     fn page_stores<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let years = (w.tick / TICKS_PER_DAY) as i64;

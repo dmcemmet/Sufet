@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 cargo build --release -q -p harness
 bin=target/release/sufet-headless
 mkdir -p out/shots
+rm -f out/shots/*.png
 $bin run --script tests/scenarios/potters_town.jsonl --save out/town.world >/dev/null
 $bin run --load out/town.world --script docs/screenshots/town.jsonl &
 $bin run --scenario byblos --script docs/screenshots/menus.jsonl &

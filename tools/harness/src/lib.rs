@@ -195,6 +195,10 @@ impl Session {
             self.run(duration(d).ok_or_else(|| bad(format!("bad duration '{d}'")))?)?;
             return Ok(tick(self, json!({"people": self.world.city.people, "money": self.world.city.money})));
         }
+        if v.get("open").is_some() {
+            self.world.open_all();
+            return Ok(tick(self, json!({})));
+        }
         if let Some(a) = v.get("assert").and_then(Value::as_str) {
             let (holds, have) = self.holds(a, at)?;
             return if holds {
@@ -226,7 +230,7 @@ impl Session {
             return Ok(tick(
                 self,
                 json!({
-                "lines": ["do", "run", "assert", "explain", "map", "query", "shot", "ui", "help"],
+                "lines": ["do", "run", "open", "assert", "explain", "map", "query", "shot", "ui", "help"],
                 "metrics": METRICS, "queries": ["city", "building", "walkers", "houses", "problems", "patrols", "events"],
                 "buildings": self.defs.buildings.iter().map(|b| b.id.clone()).collect::<Vec<_>>()}),
             ));
@@ -255,7 +259,7 @@ impl Session {
     fn query(&self, q: &str, at: Option<Pos>) -> Result<Value, Failure> {
         let (w, d) = (&self.world, &self.defs);
         Ok(match q {
-            "city" => json!({"date": w.date(), "city": w.city, "fortunes": w.fortunes, "legends": w.legends, "goals": w.progress(d)}),
+            "city" => json!({"date": w.date(), "city": w.city, "fortunes": w.fortunes, "legends": w.legends, "story": w.story, "loan": w.loan, "goals": w.progress(d)}),
             "building" => {
                 let id = at.and_then(|p| w.map.building_at(p)).ok_or_else(|| bad("nothing at that tile"))?;
                 let b = w.buildings.get(id).unwrap();

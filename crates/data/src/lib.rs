@@ -29,7 +29,7 @@ macro_rules! file {
         include_str!(concat!("../../../data/", $name))
     };
 }
-const FILES: [(&str, &str); 10] = [
+const FILES: [(&str, &str); 11] = [
     ("buildings.ron", file!("buildings.ron")),
     ("houses.ron", file!("houses.ron")),
     ("rules.ron", file!("rules.ron")),
@@ -38,6 +38,7 @@ const FILES: [(&str, &str); 10] = [
     ("heroes.ron", file!("heroes.ron")),
     ("voices.ron", file!("voices.ron")),
     ("scenarios.ron", file!("scenarios.ron")),
+    ("tales.ron", file!("tales.ron")),
     ("campaigns.ron", file!("campaigns.ron")),
     ("codex.ron", file!("codex.ron")),
 ];
@@ -100,6 +101,15 @@ const TOWNS: [(&str, &str); 13] = [
     ("carthage_last", file!("towns/carthage_last.txt")),
 ];
 
+/// What `tales.ron` says about a mission.
+#[derive(serde::Deserialize)]
+struct Tale {
+    /// Who lends silver there.
+    #[serde(default)]
+    lender: String,
+    stages: Vec<sim::Chapter>,
+}
+
 /// Goals that nobody can reach in a scenario at peace.
 const WARLIKE: [&str; 5] = ["raids_met", "vassals", "slain", "soldiers", "galleys"];
 
@@ -123,6 +133,9 @@ impl Pack {
             }
             if p.ends_with("heroes.ron") && !p.exists() {
                 return Ok("(heroes: [], beasts: [])".into());
+            }
+            if p.ends_with("tales.ron") && !p.exists() {
+                return Ok("{}".into());
             }
             if p.ends_with("codex.ron") && !p.exists() {
                 return Ok("[]".into());
@@ -164,7 +177,16 @@ impl Pack {
             lore: part(text, "heroes.ron")?,
             voices: part(text, "voices.ron")?,
         };
-        let scenarios: Vec<Scenario> = part(text, "scenarios.ron")?;
+        let mut scenarios: Vec<Scenario> = part(text, "scenarios.ron")?;
+        let mut tales: BTreeMap<String, Tale> = part(text, "tales.ron")?;
+        for s in &mut scenarios {
+            if let Some(t) = tales.remove(&s.id) {
+                (s.lender, s.stages) = (t.lender, t.stages);
+            }
+        }
+        if let Some(id) = tales.keys().next() {
+            return Err(format!("tales.ron: no scenario called '{id}'"));
+        }
         let pack = Pack {
             defs,
             scenarios,
@@ -203,6 +225,7 @@ impl Pack {
                     problems.push(format!("{}: nobody there can slay '{}'", s.id, o.beast));
                 }
             }
+            problems.extend(pack.start(&s.id, 1).iter().flat_map(|w| w.tale_problems(&pack.defs)));
             if s.peace && (!s.raids.is_empty() || s.goals.iter().any(|g| WARLIKE.contains(&g.metric.as_str()))) {
                 problems.push(format!("{} is at peace, and has raids or asks for war", s.id));
             }
@@ -278,6 +301,8 @@ pub fn demo_town(defs: &Defs) -> World {
             let (n, unit) = d.split_at(d.len() - 1);
             let days = n.parse::<u64>().expect("a number") * if unit == "y" { DAYS_PER_YEAR } else { DAYS_PER_MONTH };
             (0..days * TICKS_PER_DAY).for_each(|_| w.step(defs));
+        } else if v.get("open").is_some() {
+            w.open_all();
         } else if let Ok(c) = serde_json::from_value::<Command>(v) {
             let _ = w.apply(defs, &c);
         }
@@ -400,7 +425,7 @@ mod tests {
             let mut grown = 0;
             for d in &defs.buildings {
                 let sim::Kind::Producer { output: (g, _), .. } = d.kind else { continue };
-                if g.is_food() && w.may_build(&d.id) {
+                if g.is_food() && w.allows(&d.id) {
                     let n = spots(d);
                     grown += (n > 0) as usize;
                     // Room for some of them, not for a single one in a corner.
@@ -410,7 +435,7 @@ mod tests {
                 }
             }
             let all = foods().filter(|g| w.can_have(&defs, *g)).count();
-            if grown < 3 || all < best(false).max(if w.may_build("great_house") { best(true) } else { 0 }) {
+            if grown < 3 || all < best(false).max(if w.allows("great_house") { best(true) } else { 0 }) {
                 bad.push(format!("{}: {grown} foods grown, {all} with trade", s.id));
             }
         }
@@ -431,8 +456,7 @@ mod tests {
             let (defs, id) = (crate::defs().unwrap(), s.id.clone());
             let w = crate::start(&id, 1).unwrap();
             let shore = m.flood(m.land_entry, false, |p| m.is_open(p));
-            for d in defs.buildings.iter().filter(|d| (d.site.in_rock() || d.site == Site::Clay) && w.may_build(&d.id))
-            {
+            for d in defs.buildings.iter().filter(|d| (d.site.in_rock() || d.site == Site::Clay) && w.allows(&d.id)) {
                 let ore = match d.site {
                     Site::Copper => Some(Good::Copper),
                     Site::Iron => Some(Good::IronOre),

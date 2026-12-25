@@ -2,6 +2,39 @@
 use super::*;
 
 impl View<'_> {
+    /// Whether a walker belongs in this view: a view shows those whose work it is
+    /// about. Attackers and beasts are always seen.
+    pub fn follows(&self, w: &Walker) -> bool {
+        use WalkerKind::*;
+        let foe = matches!(w.kind, Raider | FoeShip | Beast);
+        let food = |g: Good| g.is_food();
+        let brings_food = match (&w.job, w.cargo) {
+            (_, Some((g, _))) => food(g),
+            (Job::Fetch { good, .. }, None) => food(*good),
+            _ => false,
+        };
+        foe || match self.overlay {
+            Overlay::None => true,
+            Overlay::Water => matches!(w.kind, WaterCarrier | WaterBoat),
+            Overlay::Food => match w.kind {
+                Seller | Hunter | FishingBoat => true,
+                Buyer | BasketBoy | Cart | Porter => brings_food,
+                _ => false,
+            },
+            Overlay::Culture => matches!(w.kind, Musician | Scribe | Athlete | Host),
+            Overlay::Fire => w.kind == Watchman,
+            Overlay::Damage => w.kind == Mason,
+            Overlay::Crime => matches!(w.kind, Watchman | Thief),
+            Overlay::Health => w.kind == Healer,
+            Overlay::Faith => w.kind == Priest,
+            Overlay::Tax => w.kind == TaxClerk,
+            // Those who leave, or have lost their home.
+            Overlay::Mood => matches!(w.kind, Emigrant | Homeless),
+            Overlay::Workers => matches!(w.kind, Cart | Porter | Woodcutter | Hunter | FishingBoat),
+            Overlay::Beauty | Overlay::Stench | Overlay::Problems => false,
+        }
+    }
+
     /// Ground position in tiles and stride, between ticks.
     pub fn position(&self, w: &Walker) -> (f32, f32, f32) {
         let moving = w.next != w.tile && w.wait == 0;
@@ -178,6 +211,7 @@ impl View<'_> {
         self.world
             .walkers
             .iter()
+            .filter(|w| self.follows(w.1))
             .filter_map(|(id, w)| {
                 let (fx, fy, _) = self.position(w);
                 let (sx, sy) = self.cam.project(size, fx + 0.5, fy + 0.5);

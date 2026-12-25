@@ -396,7 +396,8 @@ impl World {
             _ if w.kind.is_vessel() => self.map.is_sailable(p),
             Job::Revel { square, .. } => self.map.is_way(p) || self.map.building_at(p) == Some(square),
             Job::Raid { .. } => self.map.is_undefended(p),
-            Job::Settle { .. } | Job::Leave | Job::FightFire { .. } | Job::CaravanIn | Job::Stand { .. } => {
+            Job::CaravanIn => self.map.is_road(p) || self.map.is_crossing(p),
+            Job::Settle { .. } | Job::Leave | Job::FightFire { .. } | Job::Stand { .. } => {
                 self.map.is_open(p) || self.map.is_crossing(p)
             }
             Job::Hunt { .. } | Job::Lie { .. } | Job::Prowl { .. } => self.map.is_open(p) || self.map.is_crossing(p),
@@ -458,13 +459,16 @@ impl World {
                 Job::Settle { .. }
                     | Job::Leave
                     | Job::FightFire { .. }
-                    | Job::CaravanIn
                     | Job::Raid { .. }
                     | Job::GoGather { .. }
                     | Job::BringHome
                     | Job::Stalk { .. }
             );
-        match self.map.route(w.tile, goal, diagonal, |p| self.passable(w, p)) {
+        // A caravan goes home by the road, unless the road has been broken up.
+        let laden = w.kind == WalkerKind::Caravan && w.job == Job::Leave;
+        let road = |p| self.map.is_road(p) || self.map.is_crossing(p);
+        let home = laden.then(|| self.map.route(w.tile, goal, false, road)).flatten();
+        match home.or_else(|| self.map.route(w.tile, goal, diagonal, |p| self.passable(w, p))) {
             Some(p) => {
                 w.path = p;
                 true

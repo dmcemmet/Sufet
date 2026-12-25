@@ -134,7 +134,10 @@ impl Game {
         let known: Vec<usize> = (0..self.defs.partners.len()).filter(|i| w.knows(&self.defs, *i)).collect();
         let chosen = known.iter().copied().find(|i| *i == self.partner).or(known.first().copied());
         let map = paint(MAP.0 + 12, MAP.1 + 12, move |pen, r| self.map(pen, w, r, &known, chosen));
-        col([Some(map), chosen.map(|i| self.nation(w, i))].into_iter().flatten().collect()).gap(8)
+        let Some(i) = chosen else { return map };
+        // Who they are lies under the map, and what can be done beside it.
+        let left = col(vec![map, self.nation(w, i)]).gap(8).wide(MAP.0 + 12);
+        row(vec![left, self.dealings(w, i).grow(1)]).gap(16).top().whole()
     }
 
     /// The known world, with everyone who lives there.
@@ -220,7 +223,7 @@ impl Game {
         }
     }
 
-    /// Everything about one nation, below the map.
+    /// Who a nation is and what it thinks of the city.
     fn nation<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let (p, k) = (&self.defs.partners[i], w.relation(i));
         let mut top = vec![line(Style::Head, INK, &p.name)];
@@ -231,16 +234,6 @@ impl Game {
             let pips = (0..n.min(6)).map(|_| picture(pip, 14, 14)).collect();
             top.push(row(pips).gap(0).tip(tip));
         }
-        top.push(spring());
-        let peace = w.fortunes.peace;
-        let affair = if peace && self.affair == Affair::War { Affair::Trade } else { self.affair };
-        let mut tabs = vec![(Affair::Trade, "Trade"), (Affair::Favours, "Favours"), (Affair::War, "War")];
-        tabs.truncate(if peace { 2 } else { 3 });
-        let wide = tabs.len();
-        let tabs = tabs.into_iter().map(|(a, name)| {
-            button(name, Act::Affair(a), format!("affair:{name}").to_lowercase()).on(affair == a).tall(26)
-        });
-        top.push(grid(wide, tabs.collect()).gap(2));
         let (state, colour) = match k.stance {
             Stance::Friend if w.is_colony(i) => ("A city of your own founding, and a friend", GREEN),
             Stance::Friend => ("A friend of the city", GREEN),
@@ -252,43 +245,124 @@ impl Game {
             Stance::Lord => ("Our overlord. Expects tribute each year.", RED),
             Stance::Distant => ("Too far away for anything but trade", FADED),
         };
-        let mut below = vec![words(Style::Bold, colour, state)];
+        top.extend([spring(), line(Style::Bold, colour, state)]);
+        let mut parts = vec![row(top)];
         if k.stance != Stance::Distant {
-            let regard = vec![
-                line(Style::Small, FADED, "Regard"),
-                bar(k.regard, if k.regard < 30 { LOW } else { FULL }).tall(11).wide(174),
-            ];
+            let esteem = Esteem::of(k.regard);
+            let ink = if esteem < Esteem::Even { RED } else { INK };
             let tip = "What they think of the city. Gifts and kept promises raise it.";
-            below.push(row(regard).wide(240).tip(tip));
+            parts.push(
+                row(vec![
+                    line(Style::Small, FADED, "Regard"),
+                    bar(k.regard, if esteem < Esteem::Even { LOW } else { FULL }).tall(11),
+                    line(Style::Bold, INK, k.regard.to_string()),
+                    line(Style::Small, ink, esteem.label()),
+                ])
+                .tip(tip),
+            );
         }
+        parts.push(words(Style::Small, INK, &p.text));
+        let (price, loads) = w.terms(i);
+        if price != 0 {
+            let (by, more) = (price.abs(), (loads - 100).abs());
+            parts.push(if price > 0 {
+                let text = t!("They like us: prices are {by}% better for us, and they trade {more}% more.", by, more);
+                words(Style::Small, GREEN, text)
+            } else {
+                let text =
+                    t!("They do not like us: prices are {by}% worse for us, and they trade {more}% less.", by, more);
+                words(Style::Small, RED, text)
+            });
+        }
+        col(parts).gap(5)
+    }
+
+    /// Trade, gifts, requests and war: one list at a time.
+    fn dealings<'a>(&self, w: &World, i: usize) -> Node<'a> {
+        let peace = w.fortunes.peace;
+        let affair = if peace && self.affair == Affair::War { Affair::Trade } else { self.affair };
+        let (sign, ask) = if w.demands(i) { ("demand", "Demand") } else { ("ask", "Ask") };
+        let tabs = [
+            (Affair::Trade, "trade", "Trade", "affair:trade"),
+            (Affair::Give, "give", "Give", "affair:give"),
+            (Affair::Ask, sign, ask, "affair:ask"),
+            (Affair::War, "war", "War", "affair:war"),
+        ];
+        let tabs = tabs.into_iter().filter(|t| !peace || t.0 != Affair::War);
+        let mut heading = "";
+        let tabs = tabs.map(|(a, sign, name, key)| {
+            if affair == a {
+                heading = name;
+            }
+            mark(sign, "", Act::Affair(a), key).tip(name).on(affair == a).tall(36).grow(1)
+        });
+        let far = w.relation(i).stance == Stance::Distant && affair != Affair::Trade;
         let body = match affair {
+            _ if far => {
+                words(Style::Small, FADED, "They know us only by our merchants. No gift or army would reach them.")
+            }
             Affair::Trade => self.nation_trade(w, i),
-            Affair::Favours => self.nation_favours(w, i),
+            Affair::Give => self.nation_gifts(w, i),
+            Affair::Ask => self.nation_requests(w, i),
             Affair::War => self.nation_war(w, i),
         };
-        col(vec![row(top), row(below), body])
+        let tabs = row(tabs.collect()).gap(4);
+        col(vec![tabs, line(Style::Head, INK, heading), body]).gap(8)
+    }
+
+    /// One thing that can be done: a picture, what it is, and what comes of it.
+    fn choice<'a>(
+        &self,
+        icon: &str,
+        name: String,
+        note: (String, Rgba),
+        deed: Option<Act>,
+        key: &str,
+        tip: String,
+    ) -> Node<'a> {
+        let (ink, note_ink, tint) = match deed {
+            Some(_) => (INK, note.1, WHITE),
+            None => (FADED, FADED, [255, 255, 255, 110]),
+        };
+        let parts = vec![
+            picture(icon, 28, 28).tint(tint),
+            line(Style::Bold, ink, name).grow(1),
+            line(Style::Bold, note_ink, note.0).right(),
+        ];
+        let entry = row(parts).pad(8, 2).tall(32).face("slot");
+        match deed {
+            Some(act) => entry.press(act, key, tip),
+            None => entry.tip(tip),
+        }
+    }
+    /// The picture of a good is that of the place it is made in, or landed at.
+    fn emblem(&self, g: Good) -> String {
+        let makes = |d: &&BuildingDef| matches!(&d.kind, Kind::Producer { output, .. } if output.0 == g);
+        format!("small/{}", self.defs.buildings.iter().find(makes).map_or("dock", |d| d.id.as_str()))
     }
 
     fn nation_trade<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let (p, route) = (&self.defs.partners[i], &w.city.routes[i]);
-        let mut about = vec![words(Style::Small, INK, &p.text)];
-        for (buys, list) in [(true, &p.buys), (false, &p.sells)] {
-            let one = |x: &Offer| {
-                let done = route.traded[x.good.i()] / LOAD;
-                format!(
-                    "{} {} ({done}/{})",
-                    words::low(&tr(x.good.label())),
-                    number(w.price(&self.defs, i, x, buys, false) as i64),
-                    w.quota(&self.defs, i, x)
-                )
+        let title = |t: &str| line(Style::Small, FADED, t).right();
+        let mut rows = vec![row(vec![space(0, 0), title("Pays"), title("Asks"), title("This year")])];
+        let of = |list: &[Offer], g: Good| list.iter().find(|o| o.good == g).cloned();
+        for g in Good::ALL {
+            let (buys, sells) = (of(&p.buys, *g), of(&p.sells, *g));
+            let Some(any) = buys.as_ref().or(sells.as_ref()) else { continue };
+            let price = |o: &Option<Offer>, selling| match o {
+                Some(o) => number(w.price(&self.defs, i, o, selling, false) as i64),
+                None => "–".into(),
             };
-            let list = list.iter().map(one).collect::<Vec<_>>().join(", ");
-            about.push(words(
-                Style::Small,
-                INK,
-                if buys { t!("Buys: {list}.", list) } else { t!("Sells: {list}.", list) },
-            ));
+            let done = format!("{}/{}", route.traded[g.i()] / LOAD, w.quota(&self.defs, i, any));
+            let cell = |c, t| line(Style::Small, c, t).right();
+            rows.push(row(vec![
+                line(Style::Small, INK, g.label()),
+                cell(GREEN, price(&buys, true)),
+                cell(INK, price(&sells, false)),
+                cell(FADED, done),
+            ]));
         }
+        let goods = table(rows).striped().gap(8);
         let side = if !route.open {
             let act = Act::Do(Command::Route { partner: p.id.clone() });
             vec![
@@ -313,54 +387,126 @@ impl Game {
                     t!("{n} waiting in port. They sell a third dearer and buy a fifth cheaper.", n = w.city.ships),
                 ),
             ]
+        } else if w.cut_off(&self.defs) {
+            let text = "Caravans cannot reach us. Build a storehouse and join it by road to the main road.";
+            vec![words(Style::Small, RED, text)]
         } else {
-            vec![words(Style::Small, FADED, "Caravans call at a storehouse with room beside a road.")]
+            vec![words(Style::Small, FADED, "Caravans call at a storehouse joined by road to the main road.")]
         };
-        // The offers take two thirds, and the route the rest.
-        row(vec![col(about).gap(2).grow(3), col(side).grow(1)]).gap(20).top()
+        col(vec![goods, col(side)]).gap(10)
     }
 
-    fn nation_favours<'a>(&self, w: &World, i: usize) -> Node<'a> {
+    fn nation_gifts<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let (p, k) = (&self.defs.partners[i], w.relation(i));
-        if k.stance == Stance::Distant {
-            let text = "They know us only by our merchants. No gift or army would reach them.";
-            return words(Style::Body, FADED, text);
-        }
         let nation = || p.id.clone();
-        let mut deeds = vec![
-            button(t!("Gift, {n} {n|shekel|shekels}", n = GIFT), Act::Do(Command::Gift { nation: nation() }), "gift")
-                .tip("Each gift in a year is worth less than the one before")
-                .able(k.gifts < 4 && w.city.money >= GIFT),
-        ];
-        if !w.fortunes.peace {
-            deeds.push(
-                button("Ask for soldiers", Act::Do(Command::Aid { nation: nation() }), "aid")
-                    .tip("Twelve men, when the city is threatened. You need a barracks.")
-                    .able((!w.city.threats.is_empty() || w.city.fighting) && w.grants(i, GIVES_AID).is_ok()),
-            );
-        }
+        let left = (4 - k.gifts).max(0);
+        let up = |n: i32| (format!("+{n}"), GREEN);
+        let mut list = vec![];
         if k.stance == Stance::Lord && k.owed > 0 {
-            let pay = t!("Pay tribute, {n} {n|shekel|shekels}", n = k.owed);
-            deeds.push(
-                button(pay, Act::Do(Command::Tribute { nation: nation() }), "tribute")
-                    .tip("Half a year late, and they lose patience")
-                    .able(w.city.money >= k.owed),
-            );
+            let act = Act::Do(Command::Tribute { nation: nation() });
+            let name = t!("Tribute: {n} {n|shekel|shekels}", n = k.owed);
+            let act = (w.city.money >= k.owed).then_some(act);
+            let tip = tr("Half a year late, and they lose patience").into_owned();
+            list.push(self.choice("small/counting_house", name, up(TRIBUTE_PAID), act, "tribute", tip));
         }
-        let mut goods = vec![line(Style::Small, INK, "Ask for four loads of")];
+        let act = (left > 0 && w.city.money >= GIFT).then_some(Act::Do(Command::Gift { nation: nation() }));
+        let name = t!("{n} {n|shekel|shekels}", n = GIFT);
+        list.push(self.choice("small/mint", name, up(w.silver_gift(i)), act, "gift", String::new()));
+        for (g, loads, worth, have) in self.presents(w, i) {
+            let act = (have && left > 0).then_some(Act::Do(Command::Present { nation: nation(), good: g }));
+            let tip = if !have {
+                tr("We do not have enough of it in store")
+            } else if p.buys.iter().any(|o| o.good == g) {
+                tr("They buy this, so they will be glad of it")
+            } else if p.sells.iter().any(|o| o.good == g) {
+                tr("They make this themselves")
+            } else {
+                tr("They do not know this, but will be pleased")
+            };
+            let key = format!("give:{g:?}").to_lowercase();
+            list.push(self.choice(
+                &self.emblem(g),
+                format!("{} ×{loads}", tr(g.label())),
+                up(worth),
+                act,
+                &key,
+                tip.into(),
+            ));
+        }
+        let text = if left > 0 {
+            t!(
+                "On the right, what a gift adds to their regard. Each gift in a year adds less. {n} {n|gift|gifts} left this year.",
+                n = left
+            )
+        } else {
+            tr("Four gifts a year are enough. More would only make them wonder.").into_owned()
+        };
+        col(vec![col(list).gap(3), words(Style::Small, FADED, text)]).gap(8)
+    }
+    /// Goods to offer as a gift: those in store first, and of these what pleases most.
+    /// Good, loads, what it adds to their regard, and whether there is enough of it.
+    fn presents(&self, w: &World, i: usize) -> Vec<(Good, i32, i32, bool)> {
+        const MOST: usize = 8;
+        let of = |g: &Good| {
+            let (loads, worth) = w.present(&self.defs, i, *g);
+            (*g, loads, worth, w.unpromised(&self.defs, *g) >= loads * LOAD)
+        };
+        let wanted = |g: Good| self.defs.partners[i].buys.iter().any(|o| o.good == g);
+        let mut all: Vec<_> = Good::ALL.iter().map(of).filter(|x| x.3 || wanted(x.0)).collect();
+        all.sort_by_key(|x| (!x.3, -x.2));
+        all.truncate(MOST);
+        all
+    }
+
+    fn nation_requests<'a>(&self, w: &World, i: usize) -> Node<'a> {
+        let (defs, p) = (&self.defs, &self.defs.partners[i]);
+        let nation = || p.id.clone();
+        let (demand, men, might) = (w.demands(i), w.guard(), w.might(defs, i));
+        let may = |regard: i32| w.grants(defs, i, regard).is_ok();
+        // What stands in the way is worth more than the price.
+        let row = |icon: &str, name: String, need: i32, cost: i32, able: bool, act: Command, key: &str| {
+            let cost = (format!("-{}", w.asking_costs(i, cost)), RED);
+            let tip = if demand {
+                t!(
+                    "They yield only to at least as many soldiers as they have. We have {men}, they have {might}.",
+                    men,
+                    might
+                )
+            } else {
+                t!("They grant this from a regard of {n}", n = w.regard_to_grant(i, need))
+            };
+            self.choice(icon, name, cost, (able && may(need)).then_some(Act::Do(act)), key, tip)
+        };
+        let silver = t!("{n} {n|shekel|shekels}", n = w.purse(defs, i));
+        let act = Command::AskSilver { nation: nation() };
+        let mut list = vec![row("small/mint", silver, GIVES_GOODS, ASKED_SILVER, true, act, "ask:silver")];
+        if !w.fortunes.peace && !demand {
+            let danger = !w.city.threats.is_empty() || w.city.fighting;
+            let name = tr("Twelve soldiers").into_owned();
+            let act = Command::Aid { nation: nation() };
+            list.push(row("small/barracks", name, GIVES_AID, ASKED_AID, danger, act, "aid"));
+        }
         for o in &p.sells {
-            let act = Act::Do(Command::Ask { nation: nation(), good: o.good });
             let need = if o.good.is_food() { GIVES_FOOD } else { GIVES_GOODS };
             let key = format!("ask:{:?}", o.good).to_lowercase();
-            let name = words::low(&tr(o.good.label()));
-            goods.push(button(name, act, key).tip("Once a year").able(w.grants(i, need).is_ok()).tall(26));
+            let act = Command::Ask { nation: nation(), good: o.good };
+            let name = format!("{} ×{ASKED_LOADS}", tr(o.good.label()));
+            list.push(row(&self.emblem(o.good), name, need, ASKED_GOODS, true, act, &key));
         }
-        let text = match w.grants(i, GIVES_FOOD) {
+        let text = match w.grants(defs, i, GIVES_FOOD) {
+            _ if w.relation(i).revolt => "They have risen against us. Only an army will bring them back.",
+            _ if w.relation(i).stance == Stance::Lord => "An overlord takes tribute and grants nothing.",
             Err(Rejected::AskedLately) => "They granted us something less than a year ago.",
-            Ok(()) => "Friends share food readily, goods if they like us well, and soldiers if they love us.",
+            Ok(()) if demand => "They fear our soldiers and will not refuse, but they will hate us for it.",
+            Err(Rejected::Unafraid) => {
+                "They do not like us, so asking is no use. They would yield only if our companies at home had at least as many soldiers as they do."
+            }
+            Ok(()) => {
+                "One thing a year. On the right, what it costs in regard. Soldiers come only when we are in danger, and need a barracks."
+            }
             Err(_) => "They do not think well enough of us to grant anything. Gifts would help.",
         };
-        col(vec![row(deeds), row(goods), words(Style::Small, FADED, text)]).gap(6)
+        col(vec![col(list).gap(3), words(Style::Small, FADED, text)]).gap(8)
     }
 
     fn nation_war<'a>(&self, w: &World, i: usize) -> Node<'a> {
@@ -376,55 +522,47 @@ impl Game {
             return words(Style::Bold, INK, text);
         }
         let why = match k.stance {
-            Stance::Distant => Some("They know us only by our merchants. No gift or army would reach them."),
             Stance::Vassal if !k.revolt => Some("They serve us already."),
             _ if w.ready().next().is_none() => Some("No company is ready to march. Raise one at the barracks."),
             _ => None,
         };
         if let Some(why) = why {
-            return words(Style::Body, FADED, why);
+            return words(Style::Small, FADED, why);
         }
         let picked: Vec<u16> = w.ready().map(|c| c.id).filter(|c| self.picked.contains(c)).collect();
-        let mut send = vec![line(Style::Small, INK, "Send")];
-        for c in w.ready() {
+        let send = w.ready().map(|c| {
             let name = format!("{} {}", c.men, words::low(&tr(c.troop.label())));
-            send.push(
-                button(name, Act::Pick(c.id), format!("pick{}", c.id))
-                    .tip("Click to pick this company")
-                    .on(picked.contains(&c.id))
-                    .tall(26),
-            );
-        }
+            button(name, Act::Pick(c.id), format!("pick{}", c.id))
+                .tip("Click to pick this company")
+                .on(picked.contains(&c.id))
+                .tall(26)
+        });
+        let send = grid(2, send.collect()).gap(4);
         let galleys = if w.by_sea(p) { picked.len() as i32 } else { 0 };
         let closed = w.by_sea(p) && w.date().is_rainy();
         let can = !picked.is_empty() && !w.city.fighting && w.city.galleys >= galleys && !closed;
-        let mut goals = vec![line(Style::Small, INK, "in order to")];
-        let aims =
-            std::iter::once((Aim::Conquer, tr("conquer").into_owned(), "They will pay tribute every year".to_string()))
-                .chain(p.sells.iter().map(|o| {
-                    (
-                        Aim::Plunder(o.good),
-                        t!("plunder {good:low}", good = o.good.label()),
-                        "Easier than conquest: only half their army will be there".into(),
-                    )
-                }));
-        for (aim, name, tip) in aims {
-            let colour = match w.odds(defs, i, aim, &picked) {
-                _ if picked.is_empty() => FADED,
-                Odds::Good => GREEN,
-                Odds::Even => [176, 116, 20, 255],
-                Odds::Poor => RED,
+        let conquer = (Aim::Conquer, tr("Conquer").into_owned(), "They will pay tribute every year");
+        let aims = std::iter::once(conquer).chain(p.sells.iter().map(|o| {
+            let tip = "Easier than conquest: only half their army will be there";
+            (Aim::Plunder(o.good), t!("Plunder: {good:low}", good = o.good.label()), tip)
+        }));
+        let aims = aims.map(|(aim, name, tip)| {
+            let odds = match w.odds(defs, i, aim, &picked) {
+                _ if picked.is_empty() => (String::new(), FADED),
+                Odds::Good => (tr("we should win").into_owned(), GREEN),
+                Odds::Even => (tr("uncertain").into_owned(), [176, 116, 20, 255]),
+                Odds::Poor => (tr("we should lose").into_owned(), RED),
+            };
+            let (key, icon) = match aim {
+                Aim::Conquer => ("conquer".into(), "small/barracks".into()),
+                Aim::Plunder(g) => (format!("plunder:{g:?}").to_lowercase(), self.emblem(g)),
             };
             let act = Act::Do(Command::March { nation: p.id.clone(), aim, companies: picked.clone() });
-            let key = match aim {
-                Aim::Conquer => "conquer".into(),
-                Aim::Plunder(g) => format!("plunder:{g:?}").to_lowercase(),
-            };
-            let under = paint(0, 3, move |pen, r| pen.p.fill(rect(r.x + 8, r.y, r.w - 16, r.h), colour));
-            goals.push(col(vec![button(name, act, key).tip(tip).able(can).tall(26), under]).gap(1));
-        }
+            self.choice(&icon, name, odds, can.then_some(act), &key, tr(tip).into_owned())
+        });
+        let aims = col(aims.collect()).gap(3);
         let n = p.months;
-        let text = if w.by_sea(p) && closed {
+        let text = if closed {
             tr("No fleet sails before April.").into_owned()
         } else if w.by_sea(p) {
             t!(
@@ -435,13 +573,15 @@ impl Game {
         } else {
             t!("{n} {n|month|months} on foot.", n)
         };
-        let key = "Under each aim: green, we should win; amber, it could go either way; red, we should lose.";
+        let red = closed || w.city.galleys < galleys;
         col(vec![
-            row(send),
-            row(goals),
-            words(Style::Small, if closed || w.city.galleys < galleys { RED } else { FADED }, text),
-            words(Style::Small, FADED, key),
+            line(Style::Small, FADED, "Who marches"),
+            send,
+            line(Style::Small, FADED, "What for"),
+            aims,
+            words(Style::Small, if red { RED } else { FADED }, text),
         ])
+        .gap(6)
     }
 
     pub(crate) fn page_gods<'a>(&self, w: &World) -> Node<'a> {
@@ -475,6 +615,7 @@ impl Game {
             ),
             row(vec![grid(3, rites), words(Style::Small, if bad { RED } else { FADED }, need)]).tall(32).gap(14),
         ];
+        let mut gods = vec![];
         for g in God::ALL {
             let i = g.i();
             let (d, goal, blessed) = (w.city.devotion[i], w.devotion_goal(&self.defs, *g), w.blessed(*g));
@@ -491,15 +632,6 @@ impl Game {
                 && w.tick >= w.city.feast_after
                 && w.city.festival.is_none()
                 && (self.rite == Scale::Common || square);
-            let about = col(vec![
-                row(vec![
-                    line(Style::Head, INK, g.label()),
-                    line(Style::Small, if blessed { GREEN } else { FADED }, state),
-                ])
-                .gap(16),
-                words(Style::Body, INK, g.gift()),
-                bar(d, if blessed { FULL } else { [150, 80, 140, 255] }).goal(BLESSING),
-            ]);
             let cost = t!("Feast, {n} {n|shekel|shekels}", n = w.feast_cost(self.rite));
             let feast = button(
                 cost,
@@ -508,13 +640,18 @@ impl Game {
             )
             .tip("Pleases the god at once, and the people for a season. Twice a year at most.")
             .able(ready);
-            let sign = picture(format!("sign/{}", ["pillar", "star", "serpent", "storm"][i]), 24, 24);
-            parts.push(row(vec![sign, about.grow(1), feast]).gap(16).pad(14, 8).face(if blessed {
-                "slot_on"
-            } else {
-                "slot"
-            }));
+            let stele = picture(format!("ornament/{}", ["melqart", "astarte", "eshmun", "baal"][i]), 108, 138);
+            let about = vec![
+                row(vec![spring(), stele, spring()]),
+                words(Style::Head, INK, g.label()).mid(),
+                words(Style::Small, if blessed { GREEN } else { FADED }, state).mid(),
+                bar(d, if blessed { FULL } else { [150, 80, 140, 255] }).goal(BLESSING),
+                feast,
+                words(Style::Body, INK, g.gift()),
+            ];
+            gods.push(col(about).gap(6).pad(12, 12).grow(1).face(if blessed { "slot_on" } else { "slot" }));
         }
+        parts.push(grid(4, gods).gap(8));
         if let Some(f) = w.city.festival {
             let n = f.due.saturating_sub(w.tick).div_ceil(TICKS_PER_DAY);
             let god = f.god.label();

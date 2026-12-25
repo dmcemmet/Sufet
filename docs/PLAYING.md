@@ -104,6 +104,33 @@ summer, and storks pass over in spring and autumn. Clouds, birds and the evening
 light only please the eye, and can be turned off under *Options*. Evenings come
 every nine minutes and have nothing to do with the calendar.
 
+## A mission, part by part
+
+A mission of the campaigns comes in parts. The first is small: a street, some
+houses, water. When its goals are done, a window tells how the story goes on and
+what is wanted next. Whoever backs you sends 600 shekels with it. The panel on the right shows the goals of this part, with a
+word of advice for the first that is still open. The *Overview* page has them too,
+with the goals of the whole mission, and there you can read the story again.
+
+What was done stays done, even if you pull it down later. You need not follow the
+order: whoever reaches the goals of the whole mission has won.
+
+**New buildings** come with the parts. At the start you have what the first part
+needs, and the window of each later part lists what it brings. The menus show only
+what you have now and can use on this map; a kind with nothing in it is grey. Some
+missions leave out some buildings altogether.
+
+## Views
+
+The button above the page buttons, or `Tab`, shows one thing about the city.
+
+- What the view is about is drawn clearly and **in the colour of its state**, with a
+  **column**: the taller, the more of it. In *Health*, *Fire* and the like, tall and
+  red is bad.
+- Everything else is drawn as a pale shade.
+- Of the people you see only those whose work it is: water carriers in the *Water*
+  view, watchmen in *Fire*, healers in *Health*. Attackers are always seen.
+
 ## How walkers go
 
 Nothing reaches a house unless somebody carries it past.
@@ -121,6 +148,7 @@ Nothing reaches a house unless somebody carries it past.
   change nothing, so nothing goes wrong if they cannot get through.
 - Dead ends waste their steps. Loops and short blocks serve best.
 - A **gatepost** on a road turns patrols back. Carts and travellers pass.
+  Clearing it leaves the road; clear once more to take up the road as well.
 - **Carts and buyers**, with their basket boys, go straight to their target, however far it is.
 
 ## Ask them
@@ -253,6 +281,12 @@ You are warned when people grumble. An empty town is judged by its taxes and
 wages alone, so a better governor can fill it again. After two years with nobody in
 it the city is lost.
 
+### Who works where
+
+People walk to work, so a workplace gets hands only from **homes that its road leads
+to**. Ferries count as roads. Two districts that no road joins have workers of their
+own, and cannot help each other.
+
 ### Too few hands
 
 When there are more posts than people, every trade is sure of half its fair part.
@@ -263,7 +297,9 @@ empty.
 
 - **Trade** is the main income. Make pottery or oil, store it, build a dock,
   open a route on the World page, and choose *Sell* on the Trade page. Ships
-  call from April to October, caravans all year. Each partner takes a set number
+  call from April to October, caravans all year. Caravans
+  need a storehouse that is **joined by road to the main road**, the one that comes in
+  from the edge of the map. Each partner takes a set number
   of loads a year. *Keep* holds some back for the city.
 - **Your own ships** from the shipyard sell for 30% more and buy for 20% less.
   Give each a route on the World page.
@@ -272,7 +308,14 @@ empty.
 - **Tax** comes only from houses that a clerk from a counting house passes.
 - **Wages** are the largest cost. An idle workshop still pays its people. Click it
   and choose *Close down* to free them; *Open again* brings them back.
-- You may borrow up to 3,000 shekels. A year of owing more ends your office.
+- The treasury may go 3,000 shekels below nothing. A year of owing more ends your
+  office.
+- **A loan.** When the silver has run out and your favour is 50 or more, whoever backs
+  you in the mission offers between 2,000 and 6,000 shekels. You pay it back in five
+  yearly payments, a tenth more in all. A missed payment costs 4 favour, down to 20
+  at the lowest, and they ask again after half a year. The *Treasury* page shows the debt, and there you can pay
+  it all at once. Borrowed silver does not count towards a goal of silver. After a
+  refusal there is no offer for a year. There are no loans in free play.
 
 ### Prices that change
 
@@ -371,11 +414,41 @@ Every place on the World page stands to you in one of these ways:
 | Overlord | Expects tribute each year; half a year late, patience ends |
 | Distant | Only trades |
 
-**Regard** runs from 0 to 100. Gifts of 200 shekels raise it, each one in a year
-by less than the last. Kept promises raise it by 15, and broken ones lower it as
-much. Once a year a friend sends four loads of food at 45, goods at 60, or twelve
-soldiers in danger at 75. A rival becomes a friend at 70. A friend below 10
-becomes a rival.
+Each nation buys some goods and makes others. The Trade tab lists both, with
+prices and the loads they take or bring in a year.
+
+**Regard** runs from 0 to 100, and decides how well they trade with you:
+
+| Regard | | Prices for you | Loads a year |
+|---|---|---:|---:|
+| 0–14 | They hate us | 15% worse | Half |
+| 15–29 | Cold towards us | 8% worse | A quarter less |
+| 30–59 | They neither like nor dislike us | As listed | As listed |
+| 60–79 | Well disposed | 5% better | A fifth more |
+| 80–100 | Devoted friends | 10% better | Half as much again |
+
+Overlords and distant peoples always trade as listed.
+
+**Giving.** Up to four gifts a year raise regard, each by less than the last.
+Send 200 shekels (+14 for the first), or goods from your stores: +20 for
+something they buy, +10 for something they do not know, and only +4 for
+something they make themselves. The Give tab lists what you could send, and what each gift would add.
+Friends and vassals also ask for goods now and then. Sending them raises regard
+by 15, and leaving them waiting lowers it as much.
+
+**Asking.** Once a year you may ask each nation for one thing, which costs
+regard: four loads of food from 45, four loads of goods or some silver from 60,
+twelve soldiers in danger from 75.
+
+**Demanding.** Rivals, and anyone whose regard is below 30, are not asked: you
+make demands of them. They yield goods or silver only out of fear, when your
+companies at home have at least as many soldiers as they do, and they never
+send soldiers. A demand costs 12 more regard than a request.
+
+**Presents.** Friends you trade with who like you (60 or more) now and then
+send a present of their own.
+
+A rival becomes a friend at 70. A friend below 10 becomes a rival.
 
 **War abroad.** Pick companies, then an aim. *Conquer* makes a vassal. *Plunder*
 takes one good and meets only half their army. The line under each aim shows the

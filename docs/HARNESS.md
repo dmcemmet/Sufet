@@ -38,6 +38,7 @@ One JSON object to a line, the same in a script and in `serve`.
 {"do":"fill","kind":"house","from":[31,29],"to":[34,38]}
 {"do":"tax","rate":8}
 {"run":"6m"}
+{"open":"all"}
 {"assert":"people >= 300"}
 {"assert":"house.tier >= 3","at":[31,29]}
 {"explain":"house","at":[31,29]}
@@ -50,6 +51,7 @@ One JSON object to a line, the same in a script and in `serve`.
   error: it answers `"ok":false` and says why.
 - Time moves only when told to: `t` ticks, `d` days, `m` months, `y` years.
 - Orders are the `Command` type of the simulation, the same that the mouse makes.
+- `open` skips to the last part of a mission, where every building may be put up.
 - Queries: `city`, `building`, `walkers`, `houses`, `problems`, `patrols`, `events`.
 - Maps: `city`, `terrain`, `desirability`, `tiers`, `water`.
 
@@ -152,6 +154,7 @@ build.
 | `careful` | Does what the goals ask. Starts no wars, sends no voyages, enters no games | Proving that missions can be won |
 | `thorough` | Tries every building and order, each for the reason a person would have, and goes on after winning | Finding what does not work |
 | `careless` | Taxes hard, and forgets the watch, the masons and the raiders | Fires, ruins, plunder, and cities that empty |
+| `clumsy` | Means well, but notices late, puts things in odd places, and now and then tears down, shuts, taxes or buys the wrong thing | Whether a mission forgives a beginner |
 
 `--money` sets the purse of a free city, `--level` the difficulty.
 

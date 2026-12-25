@@ -5,7 +5,7 @@ impl Steward {
     /// Work and silver.
     pub(super) fn trade(&mut self, s: &mut Session) -> bool {
         let people = s.world.city.people;
-        let idle = s.world.jobless_percent();
+        let idle = Self::idle(&s.world);
         let has = |g: &str| s.world.may_build(g);
         if people >= 110 && has("clay_pit") {
             // Where clay lies in patches, find it first and put the works round it.
@@ -26,7 +26,7 @@ impl Steward {
         }
         // Somebody has to come for the jars. Tyre asks nothing; the others want a gift first.
         let open = s.world.city.routes.iter().filter(|r| r.open).count() as i64;
-        let asked = s.world.scenario.goals.iter().find(|g| g.metric == "routes").map_or(1, |g| g.want.max(1));
+        let asked = Self::asked(s, "routes").max(1);
         // A route is no use if nobody at its end wants our wares, and one market is
         // not enough to live on, unless it is as large as the mother city's.
         let wares = |i: &usize| {
@@ -142,7 +142,7 @@ impl Steward {
         // A rich city does not wait for idle hands: the works come first in its list.
         let rich = s.world.city.money > 6000 && Self::rich(s);
         let far = |t: &mut Steward, s: &mut Session, k: &str, n: i32| {
-            (rich || s.world.jobless_percent() > 4)
+            (rich || Self::idle(&s.world) > 4)
                 && t.count(s, k) < n
                 && t.waited(s, k, 24)
                 && t.build(s, k, t.middle(), 6)
@@ -198,7 +198,7 @@ impl Steward {
             let Kind::Monument { stages, .. } = &def.kind else { return false };
             let needs: Vec<(Good, i32)> = stages.iter().flat_map(|x| x.needs.clone()).collect();
             if !has(s, &work) {
-                return (s.world.city.money > 3500 || s.world.jobless_percent() > 8)
+                return (s.world.city.money > 3500 || Self::idle(&s.world) > 8)
                     && s.world.city.money > def.cost + 600
                     && self.build(s, &work, self.middle(), 4);
             }
@@ -255,12 +255,27 @@ impl Steward {
                 continue;
             }
             // Rivals are won over where they would otherwise come with an army.
-            let angry = self.manner == Manner::Careful
-                && s.world.scenario.lively
-                && k.stance == Stance::Rival
-                && !Self::conquers(s);
+            let angry = self.careful() && s.world.scenario.lively && k.stance == Stance::Rival && !Self::conquers(s);
             let cold = s.world.city.routes[i].open && k.regard < 25;
-            if s.world.knows(&s.defs, i) && (angry || cold) && k.gifts < 3 && s.world.city.money > 2500 {
+            if !s.world.knows(&s.defs, i) {
+                continue;
+            }
+            // A friend's silver comes before a loan, and before the wages stop.
+            if s.world.city.money < 300 && s.world.grants(&s.defs, i, GIVES_GOODS).is_ok() {
+                self.give(s, Command::AskSilver { nation });
+                continue;
+            }
+            // What they want and we have plenty of pleases more than silver.
+            let spare = |g: &Good| {
+                let (loads, worth) = s.world.present(&s.defs, i, *g);
+                let left = s.world.unpromised(&s.defs, *g) - loads * LOAD;
+                (worth >= 10 && !g.is_food() && left >= s.world.city.level[g.i()].max(600)).then_some((worth, *g))
+            };
+            let goods = Good::ALL.iter().filter_map(spare).max_by_key(|x| x.0).map(|x| x.1);
+            let fair = s.world.city.routes[i].open && k.regard < 60 && k.stance != Stance::Distant;
+            if let Some(good) = goods.filter(|_| (angry || cold || fair) && k.gifts < 2) {
+                self.give(s, Command::Present { nation, good });
+            } else if (angry || cold) && k.gifts < 3 && s.world.city.money > 2500 {
                 self.give(s, Command::Gift { nation });
             }
         }
@@ -282,7 +297,7 @@ impl Steward {
 
     /// Taxes, wages, trade and the demands of kings.
     pub(super) fn govern(&self, s: &mut Session) {
-        let careful = self.manner == Manner::Careful;
+        let careful = self.careful();
         let c = &s.world.city;
         let (mood, money, people) = (c.mood, c.money, c.people);
         let want_mood = s.world.scenario.goals.iter().find(|g| g.metric == "mood").map_or(12, |g| g.want as i32 + 4);
@@ -354,6 +369,15 @@ impl Steward {
         let wanted = s.world.scenario.goals.iter().find(|g| g.metric == "favour").map_or(0, |g| g.want as i32);
         if s.world.city.favour < wanted && s.world.city.money > 1500 && s.world.tick >= s.world.homage_after {
             self.give(s, Command::Homage);
+        }
+        // A loan is the last resort, deep in debt or when the city has not got back on
+        // its feet while the offer stood. It is paid back as soon as there is silver.
+        let (l, money) = (&s.world.loan, s.world.city.money);
+        let last_call = s.world.tick + DAYS_PER_MONTH * TICKS_PER_DAY >= l.offer_until;
+        if l.offer > 0 && (money < -s.defs.rules.debt_limit / 2 || last_call && money < 150) {
+            self.give(s, Command::Borrow { take: true });
+        } else if l.owed > 0 && money > l.owed + 2500 {
+            self.give(s, Command::Repay);
         }
         for i in (0..s.world.city.asked.len()).rev() {
             let d = &s.world.scenario.demands[s.world.city.asked[i].demand as usize];
