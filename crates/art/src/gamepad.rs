@@ -4,17 +4,26 @@
 //!
 //! Drawn by hand after measures: the handheld after the line art that Valve gives out
 //! for callouts in games, the other after a photograph of an Xbox controller from the
-//! front. They bear no maker's sign. The interface hangs tags on the shoulders and
+//! front. The shapes are theirs, but the stuff is that of the game: basalt, bronze, glaze
+//! and purple. They bear no maker's sign. The interface hangs tags on the shoulders and
 //! marks the buttons, at places it knows from `crates/ui/src/pad/layout.rs`.
 use crate::brush::{P, curve, hex};
 use crate::trace::*;
 
 /// Size in units of the interface; the pictures are twice as large.
 const SIZE: (usize, usize) = (560, 264);
-const SHELL: u32 = 0x34343A;
-const DARK: u32 = 0x1C1C21;
-const BLACK: u32 = 0x101014;
-const PALE: u32 = 0xD8D4CC;
+/// What the game's own things are made of: basalt, ebony, bronze, gold, ivory and purple.
+const STONE: u32 = 0x4A4B50;
+const LIT: u32 = 0x7F8288;
+const WORN: u32 = 0x1E1F24;
+const EBONY: u32 = 0x2A1A12;
+const EDGE: u32 = 0x1A0E08;
+const BRONZE: u32 = 0xA8752F;
+const GOLD: u32 = 0xE0B352;
+const IVORY: u32 = 0xEBDDBA;
+const PURPLE: u32 = 0x642255;
+
+const BEADS: [u32; 3] = [0xB23A2A, 0x2F7F93, 0xE0B352];
 
 type Shape<'a> = &'a dyn Fn(f32, f32) -> f32;
 
@@ -135,17 +144,24 @@ impl Relief {
         }
     }
     fn stick(&mut self, c: P, dish: f32, r: f32) {
-        self.part(&disc(c, dish), DARK, dish - r, -0.9, 0.0);
+        self.flat(&disc(c, dish + 1.2), GOLD, 1.0);
+        self.part(&disc(c, dish), EBONY, dish - r, -0.9, 0.0);
         self.shade(&disc(c, r), 2.5, 5.0, 0.6);
-        self.part(&disc(c, r), 0x2A2A2F, 3.0, 1.5, 0.12);
-        self.part(&disc(c, r * 0.8), 0x3A3A40, r * 0.5, -0.45, 0.0);
+        self.part(&disc(c, r), BRONZE, 3.0, 1.5, 0.5);
+        self.part(&disc(c, r * 0.8), 0x5A3A26, r * 0.5, -0.5, 0.0);
         let rim = disc(c, r * 0.8);
-        self.flat(&|x, y| rim(x, y).abs() - 0.4, BLACK, 0.7);
+        self.flat(&|x, y| rim(x, y).abs() - 0.4, EDGE, 0.7);
+        // Studs round the leather, to give the thumb a hold.
+        for i in 0..12 {
+            let (s, k) = (i as f32 * 30.0).to_radians().sin_cos();
+            self.part(&disc((c.0 + k * r * 0.62, c.1 + s * r * 0.62), 0.9), GOLD, 0.8, 0.8, 0.2);
+        }
     }
     /// A round button with its letter.
-    fn letter(&mut self, c: P, r: f32, name: char, colour: u32) {
-        self.flat(&disc(c, r + 0.9), BLACK, 0.9);
-        self.part(&disc(c, r), 0x232328, r * 0.7, 0.8, 0.3);
+    fn letter(&mut self, c: P, r: f32, name: char, glaze: u32, ink: u32) {
+        self.flat(&disc(c, r + 1.0), EDGE, 1.0);
+        self.part(&disc(c, r + 0.4), GOLD, 1.4, 0.8, 0.3);
+        self.part(&disc(c, r - 1.1), glaze, r * 0.7, 0.8, 0.35);
         let bowl = |x: f32, y0: f32, y1: f32| {
             let m = (y0 + y1) / 2.0;
             let round = (0..=8).map(move |i| {
@@ -161,24 +177,24 @@ impl Relief {
             'X' => vec![&[(-0.65, -0.9), (0.65, 0.9)], &[(0.65, -0.9), (-0.65, 0.9)]],
             _ => vec![&[(-0.68, -0.9), (0.0, 0.05), (0.68, -0.9)], &[(0.0, 0.05), (0.0, 0.9)]],
         };
-        self.sign(c, r * 0.56, &lines, colour, r * 0.21);
+        self.sign(c, r * 0.5, &lines, ink, r * 0.2);
     }
     /// The two small buttons: overlapping windows, and three lines.
     fn small(&mut self, c: P, half: P, menu: bool) {
         let shape = slab(c, half, half.1);
-        self.flat(&slab(c, (half.0 + 0.8, half.1 + 0.8), half.1 + 0.8), BLACK, 0.9);
-        self.part(&shape, 0x3C3C42, half.1 * 0.7, 0.9, 0.1);
+        self.flat(&slab(c, (half.0 + 0.8, half.1 + 0.8), half.1 + 0.8), EDGE, 1.0);
+        self.part(&shape, BRONZE, half.1 * 0.7, 0.9, 0.35);
         let k = half.1 * 0.62;
         if menu {
             let l = [[(-0.9, -0.7), (0.9, -0.7)], [(-0.9, 0.0), (0.9, 0.0)], [(-0.9, 0.7), (0.9, 0.7)]];
-            self.sign(c, k, &[&l[0], &l[1], &l[2]], PALE, 0.9);
+            self.sign(c, k, &[&l[0], &l[1], &l[2]], EDGE, 1.0);
         } else {
             let front = [(-0.3, -0.2), (0.95, -0.2), (0.95, 0.8), (-0.3, 0.8), (-0.3, -0.2)];
             self.sign(
                 c,
                 k,
                 &[&front, &[(-0.6, 0.3), (-0.95, 0.3), (-0.95, -0.8), (0.4, -0.8), (0.4, -0.5)]],
-                PALE,
+                EDGE,
                 0.9,
             );
         }
@@ -187,27 +203,86 @@ impl Relief {
     /// very little forward.
     fn shoulder(&mut self, trigger: &[P], bumper: &[P]) {
         for left in [true, false] {
-            for (p, colour, gloss) in [(trigger, 0x222227, 0.2), (bumper, 0x2E2E34, 0.3)] {
+            for (p, colour, gloss) in [(trigger, EBONY, 0.2), (bumper, BRONZE, 0.45)] {
                 let mut p: Vec<P> = p.iter().map(|p| mirror(*p, left)).collect();
                 p.push(p[0]);
                 let d = within(curve(&p, 5));
-                self.flat(&|x, y| d(x, y) - 0.9, BLACK, 0.9);
+                self.flat(&|x, y| d(x, y) - 0.9, EDGE, 1.0);
                 self.part(&d, colour, 5.0, 1.1, gloss);
             }
+        }
+    }
+    /// The cross for the thumb, of bronze, with an arrow let into each arm.
+    fn arms(&mut self, p: P, long: f32, wide: f32) {
+        self.flat(&cross(p, long + 0.8, wide + 0.8), EDGE, 1.0);
+        self.part(&cross(p, long, wide), BRONZE, 2.5, 1.0, 0.4);
+        self.part(&disc(p, wide * 0.7), BRONZE, wide * 0.7, -0.6, 0.0);
+        for (x, y) in [(0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)] {
+            let to = |a: f32, b: f32| (p.0 + x * a * long - y * b * wide, p.1 + y * a * long + x * b * wide);
+            let tip = vec![to(0.84, 0.0), to(0.6, 0.45), to(0.6, -0.45), to(0.84, 0.0)];
+            self.flat(&within(tip), EDGE, 0.85);
+        }
+    }
+    /// A small palmette let into the stone.
+    fn palmette(&mut self, p: P, k: f32) {
+        for i in -3..=3 {
+            let a = (i as f32 * 27.0).to_radians();
+            let long = (13.0 - (i as f32).abs() * 1.3) * k;
+            let at = |t: f32, side: f32| {
+                (p.0 + a.sin() * long * t + a.cos() * side * k, p.1 - a.cos() * long * t + a.sin() * side * k)
+            };
+            let leaf = curve(&[at(0.2, 0.0), at(0.7, 1.7), at(1.0, 0.0), at(0.7, -1.7), at(0.2, 0.0)], 5);
+            self.flat(&within(leaf), GOLD, 1.0);
+        }
+        self.part(&disc(p, 2.6 * k), PURPLE, 2.0, 0.8, 0.2);
+        let scroll = |s: f32| {
+            curve(
+                &[(0.0, 4.0), (6.0, 4.4), (11.0, 2.0), (11.5, -1.5), (9.0, -1.5)]
+                    .map(|q| (p.0 + s * q.0 * k, p.1 + q.1 * k)),
+                6,
+            )
+        };
+        for s in [-1.0, 1.0] {
+            self.flat(&wire(scroll(s), 1.2 * k), GOLD, 1.0);
         }
     }
     fn shell(&mut self, outline: Vec<P>) {
         let d = within(outline);
         self.shade(&d, 3.0, 7.0, 0.35);
-        self.flat(&|x, y| d(x, y) - 1.0, BLACK, 1.0);
-        self.part(&d, SHELL, 26.0, 0.35, 0.0);
+        self.flat(&|x, y| d(x, y) - 1.0, EDGE, 1.0);
+        self.part(&d, STONE, 22.0, 0.5, 0.0);
+        // Beds of the stone, its grains, and pits where one has fallen out.
+        self.each(|x, y| {
+            let a = (0.5 - d(x, y) * 2.0).clamp(0.0, 1.0);
+            (a > 0.0).then(|| {
+                let cloud = fbm([x / 38.0, y / 20.0, 2.0]) - 0.5;
+                let grain = noise([x * 1.7, y * 1.7, 5.0]) - 0.5;
+                let light = cloud * 0.9 + grain * 0.28;
+                (hex(if light > 0.0 { LIT } else { WORN }), a * light.abs().min(0.6))
+            })
+        });
+        let pit = |x: f32, y: f32| noise([x / 1.9, y / 1.5, 11.0]) + 0.35 * fbm([x / 24.0, y / 24.0, 3.0]);
+        self.each(|x, y| {
+            let (a, here) = ((0.5 - d(x, y) * 2.0).clamp(0.0, 1.0), pit(x, y));
+            let (deep, below) =
+                (((here - 1.03) * 8.0).clamp(0.0, 1.0), ((pit(x, y - 0.8) - 1.03) * 8.0).clamp(0.0, 1.0));
+            // Dark within, and lit on the lower lip.
+            if deep > 0.0 {
+                Some((hex(WORN), a * deep * 0.75))
+            } else {
+                (below > 0.0).then(|| (hex(LIT), a * below * 0.6))
+            }
+        });
         // The hard edge over the soft one.
-        let (rim, light) = (&|x: f32, y: f32| (d(x, y) + 1.2).abs() - 0.6, 0x6A6A72);
+        let (rim, light) = (&|x: f32, y: f32| (d(x, y) + 1.2).abs() - 0.6, 0xA9ADB5);
         self.each(|x, y| {
             let far = rim(x, y);
             let up = d(x, y + 0.5) - d(x, y);
             (far < 0.25).then(|| (hex(light), (0.5 - far * 2.0).clamp(0.0, 1.0) * (0.25 - up).clamp(0.0, 0.7)))
         });
+        // A thread of gold let into the stone.
+        self.flat(&|x, y| (d(x, y) + 5.0).abs() - 0.9, EDGE, 0.7);
+        self.flat(&|x, y| (d(x, y) + 5.0).abs() - 0.5, GOLD, 1.0);
     }
     fn picture(self) -> Picture {
         Picture::new(SIZE.0 * 2, SIZE.1 * 2, 0, 0, |x, y| {
@@ -277,28 +352,29 @@ fn grips() -> Picture {
     }
     // A cross in a dish.
     let p = at(376.0, 358.0);
-    c.flat(&disc(p, 26.0), BLACK, 1.0);
-    c.part(&disc(p, 25.0), 0x2C2C32, 19.0, -0.6, 0.05);
+    c.flat(&disc(p, 26.2), GOLD, 1.0);
+    c.part(&disc(p, 25.0), EBONY, 19.0, -0.6, 0.05);
     c.shade(&cross(p, 22.5, 7.8), 1.2, 2.5, 0.6);
-    c.part(&cross(p, 23.0, 7.8), 0x34343A, 2.0, 1.0, 0.2);
-    c.part(&disc(p, 7.0), 0x303036, 7.0, -0.5, 0.0);
+    c.arms(p, 23.0, 7.8);
     for (name, x, y, colour) in
-        [('Y', 745, 139, 0xE8B73A), ('X', 682, 204, 0x4C9BE0), ('B', 810, 205, 0xE05444), ('A', 746, 267, 0x7DBE4B)]
+        [('Y', 745, 139, 0xB88420), ('X', 682, 204, 0x2C5C9C), ('B', 810, 205, 0xA83022), ('A', 746, 267, 0x4A8236)]
     {
-        c.letter(at(x as f32, y as f32), 11.0, name, colour);
+        c.letter(at(x as f32, y as f32), 11.5, name, colour, IVORY);
     }
     // The button in the middle has the moon and the sun, not a maker's sign.
     let p = at(500.0, 106.0);
-    c.flat(&disc(p, 12.8), BLACK, 0.9);
-    c.part(&disc(p, 12.0), 0xCFCBC2, 5.0, 0.7, 0.2);
+    c.flat(&disc(p, 12.8), EDGE, 1.0);
+    c.part(&disc(p, 12.0), GOLD, 4.0, 0.7, 0.3);
+    c.part(&disc(p, 9.4), IVORY, 4.0, -0.3, 0.0);
     c.flat(&disc((p.0, p.1 - 2.0), 2.7), 0x7E2A6C, 1.0);
     let (moon, bite) = (disc(p, 7.6), disc((p.0, p.1 - 3.6), 7.4));
     c.flat(&|x, y| moon(x, y).max(-bite(x, y)), 0x7E2A6C, 1.0);
     c.small(at(431.0, 201.0), (7.6, 7.6), false);
     c.small(at(570.0, 201.0), (7.6, 7.6), true);
     let p = at(500.0, 254.0);
-    c.flat(&slab(p, (9.4, 5.9), 5.9), BLACK, 0.9);
-    c.part(&slab(p, (8.6, 5.1), 5.1), 0x3C3C42, 3.5, 0.9, 0.1);
+    c.flat(&slab(p, (9.4, 5.9), 5.9), EDGE, 1.0);
+    c.part(&slab(p, (8.6, 5.1), 5.1), BRONZE, 3.5, 0.9, 0.35);
+    c.palmette(at(500.0, 440.0), 1.0);
     c.picture()
 }
 
@@ -396,17 +472,22 @@ fn deck() -> Picture {
         let seam =
             [(5.0, 150.0), (50.0, 150.0), (66.0, 164.0), (68.0, 240.0), (82.0, 280.0), (158.0, 389.0), (163.0, 403.0)];
         let seam = curve(&seam.map(|p| on(p.0, p.1)), 6);
-        c.flat(&wire(seam.iter().map(|p| (p.0, p.1 + 0.8)).collect(), 0.8), 0x5A5A62, 0.6);
-        c.flat(&wire(seam, 0.9), BLACK, 0.8);
+        c.flat(&wire(seam.clone(), 2.0), EDGE, 0.8);
+        c.flat(&wire(seam, 1.0), GOLD, 1.0);
         c.stick(on(163.0, 91.0), 25.0, 18.0);
         let p = on(153.0, 203.0);
-        c.flat(&slab(p, (28.6, 28.6), 7.6), BLACK, 0.9);
-        c.part(&slab(p, (28.0, 28.0), 7.0), 0x2B2B31, 3.0, -0.8, 0.0);
+        c.flat(&slab(p, (29.4, 29.4), 8.4), EDGE, 1.0);
+        c.part(&slab(p, (28.8, 28.8), 7.8), GOLD, 1.6, 0.8, 0.3);
+        c.part(&slab(p, (26.6, 26.6), 5.6), PURPLE, 3.0, -0.8, 0.0);
+        // Woven, as cloth is.
+        let cloth = slab(p, (26.0, 26.0), 5.0);
+        c.flat(&|x, y| cloth(x, y).max(((x + y).rem_euclid(3.0) - 1.5).abs() - 0.5), 0x8E3F7A, 0.35);
+        c.flat(&|x, y| (cloth(x, y) + 4.0).abs() - 0.4, GOLD, 0.8);
         let p = on(179.0, 289.0);
-        c.flat(&slab(p, (15.0, 6.5), 6.5), BLACK, 0.9);
-        c.part(&slab(p, (14.3, 5.7), 5.7), 0x3C3C42, 4.0, 0.8, 0.1);
+        c.flat(&slab(p, (15.0, 6.5), 6.5), EDGE, 1.0);
+        c.part(&slab(p, (14.3, 5.7), 5.7), BRONZE, 4.0, 0.8, 0.35);
         for i in [-1, 0, 1] {
-            c.flat(&disc((p.0 + i as f32 * 4.5, p.1), 1.0), PALE, 0.8);
+            c.flat(&disc((p.0 + i as f32 * 4.5, p.1), 1.1), EDGE, 0.9);
         }
         for (y, xs) in [
             (322.0, &[158.0, 173.0, 188.0, 203.0][..]),
@@ -414,21 +495,28 @@ fn deck() -> Picture {
             (343.0, &[173.0, 188.0, 203.0]),
         ] {
             for x in xs {
-                c.flat(&slab(on(*x, y), (3.0, 1.1), 1.1), BLACK, 0.9);
+                c.flat(&slab(on(*x, y), (3.0, 1.1), 1.1), EDGE, 1.0);
             }
         }
     }
     let p = at(67.0, 73.0);
     c.shade(&cross(p, 20.0, 6.6), 1.5, 3.0, 0.5);
-    c.flat(&cross(p, 20.8, 7.4), BLACK, 0.9);
-    c.part(&cross(p, 20.0, 6.6), 0x26262B, 2.5, 1.0, 0.25);
-    c.part(&disc(p, 5.0), 0x26262B, 5.0, -0.5, 0.0);
+    c.arms(p, 20.0, 6.6);
     for (name, x, y) in [('Y', 960, 44), ('X', 929, 74), ('B', 989, 74), ('A', 960, 104)] {
-        c.letter(at(x as f32, y as f32), 7.8, name, PALE);
+        c.letter(at(x as f32, y as f32), 8.2, name, IVORY, EBONY);
     }
     c.small(at(122.0, 33.0), (8.0, 5.4), false);
     c.small(at(903.0, 33.0), (8.0, 5.4), true);
-    c.flat(&slab(at(512.0, 209.0), (156.0, 96.0), 2.0), 0x08080A, 1.0);
+    // An ebony frame with the beads that border every page of the game.
+    let p = at(512.0, 209.0);
+    c.flat(&slab(p, (157.0, 97.0), 3.0), GOLD, 1.0);
+    c.part(&slab(p, (155.8, 95.8), 2.0), EBONY, 3.0, 0.8, 0.0);
+    for i in 0..26 {
+        for (x, y) in [(-1.0, i), (1.0, i)] {
+            let y = y as f32 * 7.2 - 90.0;
+            c.part(&disc((p.0 + x * 149.6, p.1 + y), 2.0), BEADS[i % 3], 1.8, 0.8, 0.2);
+        }
+    }
     view(&mut c, at(512.0, 207.0), (143.4, 90.0));
     c.picture()
 }

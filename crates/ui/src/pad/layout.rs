@@ -202,17 +202,17 @@ impl Game {
     }
 }
 
-/// A golden ring about a pressed button.
+/// A ring about a pressed button: ivory on the stone, gold on the page.
 fn ring(pen: &mut Pen, at: (i32, i32), half: (i32, i32), square: bool) {
     let (w, h) = half;
     if square {
-        for (d, c) in [(2, INK), (1, GOLD), (0, GOLD)] {
+        for (d, c) in [(3, INK), (2, GOLD), (1, GOLD), (0, GOLD)] {
             pen.p.outline(rect(at.0 - w - d, at.1 - h - d, 2 * (w + d) + 1, 2 * (h + d) + 1), c);
         }
         return;
     }
     // Row by row, so that the edge is clean.
-    for (out, thick, c) in [(2, 4, INK), (1, 2, GOLD)] {
+    for (out, thick, c) in [(3, 5, INK), (2, 3, CREAM)] {
         let far = |r: i32, dy: i32| ((r * r + r - dy * dy).max(0) as f32).sqrt() as i32;
         let (r, small) = (w + out, w + out - thick);
         for dy in -r..=r {
