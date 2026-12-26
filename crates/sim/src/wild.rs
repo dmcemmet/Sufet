@@ -2,6 +2,7 @@
 //! houses, bolt when one of them is shot, and come back from the edge of the
 //! map in the end. They live by a dice of their own, so nothing else in a city
 //! depends on where they stand.
+// words: none
 use crate::*;
 use serde::{Deserialize, Serialize};
 
@@ -138,7 +139,7 @@ impl World {
         let mut herds = std::mem::take(&mut self.wild.herds);
         for (n, herd) in herds.iter_mut().enumerate() {
             // Where people have built, a herd does not stay.
-            if self.tick % (DAYS_PER_MONTH * TICKS_PER_DAY) == 40 * n as u64 {
+            if self.tick % TICKS_PER_MONTH == 40 * n as u64 {
                 self.find_pasture(herd);
             }
             for i in 0..herd.heads.len() {
@@ -311,7 +312,7 @@ impl World {
         let near = there.dist(w.tile);
         match w.served {
             0 if near <= SHOT && !runs => {
-                self.look_at(w, there);
+                w.look_at(there);
                 (w.aim, w.wait, w.served) = (Some(there), AIMING, 1);
                 w.path.clear();
                 // It has heard something, and stands still for a moment.
@@ -334,7 +335,7 @@ impl World {
                 Some(true)
             }
             2 if near <= 1 => {
-                self.look_at(w, there);
+                w.look_at(there);
                 (w.wait, w.served) = (TAKING_UP, 3);
                 Some(true)
             }
@@ -358,12 +359,6 @@ impl World {
                 let job = w.job.clone();
                 if self.go(w, job) { None } else { Some(self.go(w, Job::BringHome)) }
             }
-        }
-    }
-    fn look_at(&self, w: &mut Walker, to: Pos) {
-        let d = ((to.x - w.tile.x).signum(), (to.y - w.tile.y).signum());
-        if let Some(f) = DIRS8.iter().position(|e| *e == d) {
-            w.facing = f as u8;
         }
     }
 }

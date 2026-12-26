@@ -219,9 +219,7 @@ impl World {
                     let m = h.tax_due / 100;
                     if m > 0 {
                         h.tax_due -= m * 100;
-                        self.city.money += m;
-                        self.city.this_year.taxes += m;
-                        self.city.all_time.taxes += m;
+                        self.gain(m, |l| l.taxes += m);
                         self.event(Some(w.tile), EventKind::TaxPaid { money: m });
                     }
                 }
@@ -262,7 +260,7 @@ impl World {
         let Some(mut shop) = w.home.and_then(|h| self.buildings.take(h)) else { return };
         let b = self.buildings.get_mut(house).unwrap();
         let h = b.house.as_mut().unwrap();
-        let foods = Good::ALL.iter().filter(|g| g.is_food() && shop.stock[g.i()] > 0).count().max(1) as i32;
+        let foods = kinds_of_food(&shop.stock).max(1) as i32;
         let want = &defs.tiers[defs.next_tier(h.tier).unwrap_or(h.tier) as usize].goods;
         for g in Good::ALL {
             let target = if g.is_food() {

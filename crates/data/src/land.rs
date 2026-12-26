@@ -5,6 +5,7 @@
 //!
 //! How much of each there is does not depend on luck: the best tiles for it are
 //! taken until there is enough. Only where it lies differs from map to map.
+// words: none
 use crate::mapgen::{Land, Plan, add_crag, add_ores, fbm, hash, noise, reached};
 use crate::places::{Place, Spots, close};
 use crate::survey::Ground;

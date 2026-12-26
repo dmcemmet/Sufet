@@ -1,5 +1,6 @@
 //! What people say when the player asks them. The lines are data; here is decided
 //! which of them are true at the moment.
+// words: none
 use crate::types::simple_enum;
 use crate::*;
 use serde::{Deserialize, Serialize};

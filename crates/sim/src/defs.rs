@@ -208,6 +208,10 @@ pub struct BuildingDef {
     pub text: String,
 }
 impl BuildingDef {
+    /// A granary or a storehouse.
+    pub fn is_store(&self) -> bool {
+        matches!(self.kind, Kind::Store { .. })
+    }
     /// Someone goes out to bring the goods home: a boat, woodcutters or hunters.
     pub fn gathers(&self) -> bool {
         matches!(self.kind, Kind::Producer { boat, hunt, .. } if boat || hunt || self.site == Site::Trees)
@@ -362,6 +366,10 @@ pub struct Defs {
     pub voices: Vec<crate::Voice>,
 }
 impl Defs {
+    /// The number of a trade partner by its name in the data.
+    pub fn partner(&self, id: &str) -> Option<usize> {
+        self.partners.iter().position(|p| p.id == id)
+    }
     /// Goods that bazaars fetch: food, and whatever some house wants.
     pub fn is_household(&self, g: Good) -> bool {
         g.is_food() || self.tiers.iter().any(|t| t.goods.contains(&g))

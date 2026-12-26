@@ -1,4 +1,5 @@
 //! The rules, scenarios and maps, built into the program and checked on load.
+// words: none
 use sim::{Command, DAYS_PER_MONTH, DAYS_PER_YEAR, Defs, Scenario, TICKS_PER_DAY, TileMap, World};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

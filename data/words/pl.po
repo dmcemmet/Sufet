@@ -6552,193 +6552,237 @@ msgstr "Jedną ulicą w górę, drugą w dół. Mogę to robić przez sen, i ju�
 msgid "The clerk counts it when it leaves, and counts it when it comes."
 msgstr "Pisarz liczy towar, gdy wyjeżdża, i liczy, gdy przyjeżdża."
 
-#: crates/sim/src/types.rs
-msgid "Fish"
-msgstr "Ryby"
+#: crates/sim/src/commands/rejected.rs
+msgid "No such building"
+msgstr "Nie ma takiego budynku"
 
-#: crates/sim/src/types.rs
-msgid "Barley"
-msgstr "Jęczmień"
+#: crates/sim/src/commands/rejected.rs
+msgid "Outside the map"
+msgstr "Poza mapą"
 
-#: crates/sim/src/types.rs
-msgid "Cheese"
-msgstr "Ser"
+#: crates/sim/src/commands/rejected.rs
+msgid "Something is in the way"
+msgstr "Coś już tu stoi"
 
-#: crates/sim/src/types.rs
-msgid "Clay"
-msgstr "Glina"
+#: crates/sim/src/commands/rejected.rs
+msgid "Cannot build on this ground"
+msgstr "Na tym gruncie nie można budować"
 
-#: crates/sim/src/types.rs
-msgid "Pottery"
-msgstr "Ceramika"
+#: crates/sim/src/commands/rejected.rs
+msgid "Needs fertile land"
+msgstr "Potrzebna żyzna ziemia"
 
-#: crates/sim/src/types.rs
-msgid "Olives"
-msgstr "Oliwki"
+#: crates/sim/src/commands/rejected.rs
+msgid "Needs groundwater, shown by damp grass"
+msgstr "Potrzebna woda gruntowa: szukaj wilgotnej trawy"
 
-#: crates/sim/src/types.rs
-msgid "Olive oil"
-msgstr "Oliwa"
+#: crates/sim/src/commands/rejected.rs
+msgid "Must stand on the shoreline"
+msgstr "Musi stać na linii brzegu"
 
-#: crates/sim/src/types.rs
-msgid "Copper ore"
-msgstr "Ruda miedzi"
+#: crates/sim/src/commands/rejected.rs
+msgid "No free route"
+msgstr "Nie ma wolnej drogi"
 
-#: crates/sim/src/types.rs
-msgid "Tin"
-msgstr "Cyna"
+#: crates/sim/src/commands/rejected.rs
+msgid "Not enough silver"
+msgstr "Za mało srebra"
 
-#: crates/sim/src/types.rs
-msgid "Iron ore"
-msgstr "Ruda żelaza"
+#: crates/sim/src/commands/rejected.rs
+msgid "Gateposts stand on roads"
+msgstr "Słupki bramne stawia się na drodze"
 
-#: crates/sim/src/types.rs
-msgid "Bronze"
-msgstr "Brąz"
+#: crates/sim/src/commands/rejected.rs
+msgid "Nothing to clear"
+msgstr "Nie ma czego usuwać"
 
-#: crates/sim/src/types.rs
-msgid "Weapons"
-msgstr "Broń"
+#: crates/sim/src/commands/rejected.rs
+msgid "Nothing to undo"
+msgstr "Nie ma czego cofać"
 
-#: crates/sim/src/types.rs
-msgid "Stone"
-msgstr "Kamień"
+#: crates/sim/src/commands/rejected.rs
+msgid "Value out of range"
+msgstr "Wartość poza zakresem"
 
-#: crates/sim/src/types.rs
-msgid "Cedar timber"
-msgstr "Drewno cedrowe"
+#: crates/sim/src/commands/rejected.rs
+msgid "The city's story has ended"
+msgstr "Dzieje tego miasta dobiegły końca"
 
-#: crates/sim/src/types.rs
-msgid "Wool"
-msgstr "Wełna"
+#: crates/sim/src/commands/rejected.rs
+msgid "Not known in this city"
+msgstr "Nieznane w tym mieście"
 
-#: crates/sim/src/types.rs
-msgid "Cloth"
-msgstr "Tkanina"
+#: crates/sim/src/commands/rejected.rs
+msgid "The storehouses do not hold enough"
+msgstr "W magazynach jest za mało"
 
-#: crates/sim/src/types.rs
-msgid "Murex shells"
-msgstr "Szkarłatniki"
+#: crates/sim/src/commands/rejected.rs
+msgid "No ship could come here: this water does not lead to the sea"
+msgstr "Żaden statek tu nie dopłynie: ta woda nie łączy się z morzem"
 
-#: crates/sim/src/types.rs
-msgid "Purple cloth"
-msgstr "Purpura"
+#: crates/sim/src/commands/rejected.rs
+msgid "Must be cut into bare rock"
+msgstr "Trzeba wykuć w nagiej skale"
 
-#: crates/sim/src/types.rs
-msgid "Silver ore"
-msgstr "Ruda srebra"
+#: crates/sim/src/commands/rejected.rs
+msgid "Must be cut into green copper-bearing rock"
+msgstr "Trzeba wykuć w zielonej skale z miedzią"
 
-#: crates/sim/src/types.rs
-msgid "Meat"
-msgstr "Mięso"
+#: crates/sim/src/commands/rejected.rs
+msgid "Must be cut into red iron-bearing rock"
+msgstr "Trzeba wykuć w czerwonej skale z żelazem"
 
-#: crates/sim/src/types.rs
-msgid "Wheat"
-msgstr "Pszenica"
+#: crates/sim/src/commands/rejected.rs
+msgid "Must be cut into pale silver-bearing rock"
+msgstr "Trzeba wykuć w jasnej skale ze srebrem"
 
-#: crates/sim/src/types.rs
-msgid "Vegetables"
-msgstr "Warzywa"
+#: crates/sim/src/commands/rejected.rs
+msgid "Granted for a great deed: 500, 1000 or 2000 people, a raid beaten off, or a first prize at the games"
+msgstr "Przyznawane za wielki czyn: 500, 1000 lub 2000 mieszkańców, odparty najazd albo pierwszą nagrodę na igrzyskach"
 
-#: crates/sim/src/types.rs
-msgid "Figs"
-msgstr "Figi"
+#: crates/sim/src/commands/rejected.rs
+msgid "Must be dug in clay: bare, red-brown ground"
+msgstr "Trzeba kopać w glinie: na nagiej, rdzawej ziemi"
 
-#: crates/sim/src/types.rs
-msgid "Grapes"
-msgstr "Winogrona"
+#: crates/sim/src/commands/rejected.rs
+msgid "Needs a wood: four trees within three tiles"
+msgstr "Potrzebny las: cztery drzewa w promieniu trzech pól"
 
-#: crates/sim/src/types.rs
-msgid "Dates"
-msgstr "Daktyle"
+#: crates/sim/src/commands/rejected.rs
+msgid "The great families want a finer neighbourhood (desirability 6)"
+msgstr "Wielkie rody chcą lepszej okolicy (atrakcyjność 6)"
 
-#: crates/sim/src/types.rs
-msgid "Sweet water"
-msgstr "Słodka woda"
+#: crates/sim/src/commands/rejected.rs
+msgid "The great families want pottery and oil in the storehouses first"
+msgstr "Wielkie rody chcą najpierw ceramiki i oliwy w magazynach"
 
-#: crates/sim/src/types.rs
-msgid "Priestess"
-msgstr "Kapłanka"
+#: crates/sim/src/commands/rejected.rs
+msgid "One is enough for any city"
+msgstr "Każdemu miastu wystarczy jeden"
 
-#: crates/sim/src/types.rs
-msgid "Scribe"
-msgstr "Pisarz"
+#: crates/sim/src/commands/rejected.rs
+msgid "No ship is free"
+msgstr "Żaden statek nie jest wolny"
 
-#: crates/sim/src/types.rs
-msgid "Athletes"
-msgstr "Zapaśnicy"
+#: crates/sim/src/commands/rejected.rs
+msgid "Nothing can leave the harbour now"
+msgstr "Nic nie może teraz wypłynąć z portu"
 
-#: crates/sim/src/types.rs
-msgid "Banquet"
-msgstr "Biesiada"
+#: crates/sim/src/commands/rejected.rs
+msgid "The last feast was less than half a year ago"
+msgstr "Od ostatniego święta minęło mniej niż pół roku"
 
-#: crates/sim/src/types.rs
-msgid "Food"
-msgstr "Żywność"
+#: crates/sim/src/commands/rejected.rs
+msgid "That god has no temple here"
+msgstr "Ten bóg nie ma tu świątyni"
 
-#: crates/sim/src/types.rs
-msgid "Water"
-msgstr "Woda"
+#: crates/sim/src/commands/rejected.rs
+msgid "No barracks has room for another company"
+msgstr "W żadnych koszarach nie ma miejsca na kolejną kompanię"
 
-#: crates/sim/src/types.rs
-msgid "Safety"
-msgstr "Bezpieczeństwo"
+#: crates/sim/src/commands/rejected.rs
+msgid "Nobody has been trained yet"
+msgstr "Nikt nie jest jeszcze wyszkolony"
 
-#: crates/sim/src/types.rs
-msgid "Storage and bazaars"
-msgstr "Magazyny i bazary"
+#: crates/sim/src/commands/rejected.rs
+msgid "Another company of spearmen needs another great house to lead it"
+msgstr "Kolejnej kompanii włóczników musi przewodzić kolejny wielki dom"
 
-#: crates/sim/src/types.rs
-msgid "Industry"
-msgstr "Rzemiosło"
+#: crates/sim/src/commands/rejected.rs
+msgid "Six companies are the most a city can keep"
+msgstr "Miasto utrzyma najwyżej sześć kompanii"
 
-#: crates/sim/src/types.rs
-msgid "Trade"
-msgstr "Handel"
+#: crates/sim/src/commands/rejected.rs
+msgid "They are beaten men. Give them time"
+msgstr "To pobici ludzie. Daj im czas"
 
-#: crates/sim/src/types.rs
-msgid "Services and tax"
-msgstr "Usługi i podatki"
+#: crates/sim/src/commands/rejected.rs
+msgid "Not with raiders so near"
+msgstr "Nie teraz, gdy najeźdźcy są tak blisko"
 
-#: crates/sim/src/types.rs
-msgid "Religion"
-msgstr "Religia"
+#: crates/sim/src/commands/rejected.rs
+msgid "More gifts this year would only make them wonder"
+msgstr "Więcej darów w tym roku tylko by ich zdziwiło"
 
-#: crates/sim/src/types.rs
-msgid "Monuments and shipyards"
-msgstr "Wielkie budowle i stocznie"
+#: crates/sim/src/commands/rejected.rs
+msgid "They have no reason to fear our soldiers"
+msgstr "Nie mają powodu bać się naszych żołnierzy"
 
-#: crates/sim/src/types.rs
-msgid "Army"
-msgstr "Wojsko"
+#: crates/sim/src/commands/rejected.rs
+msgid "They do not think well enough of us"
+msgstr "Nie myślą o nas dość dobrze"
 
-#: crates/sim/src/types.rs
-msgid "Merchants pay a tenth more, and your own ships come home safe."
-msgstr "Kupcy płacą o jedną dziesiątą więcej, a twoje statki wracają bezpiecznie."
+#: crates/sim/src/commands/rejected.rs
+msgid "We asked them for something less than a year ago"
+msgstr "Prosiliśmy ich o coś niecały rok temu"
 
-#: crates/sim/src/types.rs
-msgid "People are happier, and more settlers come."
-msgstr "Ludzie są szczęśliwsi i przybywa więcej osadników."
+#: crates/sim/src/commands/rejected.rs
+msgid "The stores have no room for it"
+msgstr "W magazynach nie ma na to miejsca"
 
-#: crates/sim/src/types.rs
-msgid "Fever takes twice as long to break out."
-msgstr "Gorączka wybucha dwa razy rzadziej."
+#: crates/sim/src/commands/rejected.rs
+msgid "Nobody threatens the city"
+msgstr "Nikt nie zagraża miastu"
 
-#: crates/sim/src/types.rs
-msgid "A fifth more rain falls into the cisterns."
-msgstr "Do cystern spada o jedną piątą więcej deszczu."
+#: crates/sim/src/commands/rejected.rs
+msgid "Their soldiers would need a barracks to camp in"
+msgstr "Ich żołnierze musieliby mieć koszary"
 
-#: crates/sim/src/types.rs
-msgid "Spearmen"
-msgstr "Włócznicy"
+#: crates/sim/src/commands/rejected.rs
+msgid "Each company needs a war galley in port to cross the sea"
+msgstr "Każda kompania potrzebuje na morze galery w porcie"
 
-#: crates/sim/src/types.rs
-msgid "Archers"
-msgstr "Łucznicy"
+#: crates/sim/src/commands/rejected.rs
+msgid "No fleet sails before April"
+msgstr "Żadna flota nie wypływa przed kwietniem"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "They are on campaign abroad"
+msgstr "Są na wyprawie za granicą"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "The city could not spare so many people"
+msgstr "Miasto nie może oddać tylu ludzi"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "No games are calling for champions"
+msgstr "Żadne igrzyska nie wzywają zawodników"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "Nobody here is fit to be sent. A wrestling ground or a music stage must be at work"
+msgstr "Nie ma kogo wysłać. Musi działać plac zapaśniczy albo scena muzyków"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "So great a festival needs a festival square beside a road"
+msgstr "Tak wielkie święto wymaga placu świątecznego przy drodze"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "A hero needs a hall of their own on a street where people live"
+msgstr "Bohater potrzebuje własnego domu przy ulicy, na której mieszkają ludzie"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "The city does not yet have all that the hero asks for"
+msgstr "Miasto nie ma jeszcze wszystkiego, czego żąda ten bohater"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "Only the right hero can do this, and they must be at home and well"
+msgstr "To zadanie dla jednego bohatera, a musi być w domu i zdrowy"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "Avenues are made of roads"
+msgstr "Aleje powstają z dróg"
 
 #: crates/sim/src/defs.rs
 msgid "Housing and roads"
 msgstr "Domy i drogi"
+
+#: crates/sim/src/defs.rs
+msgid "Food"
+msgstr "Żywność"
+
+#: crates/sim/src/defs.rs
+msgid "Water"
+msgstr "Woda"
 
 #: crates/sim/src/defs.rs
 msgid "Mines and raw materials"
@@ -6755,6 +6799,10 @@ msgstr "Magazyny i handel"
 #: crates/sim/src/defs.rs
 msgid "Safety and health"
 msgstr "Bezpieczeństwo i zdrowie"
+
+#: crates/sim/src/defs.rs
+msgid "Religion"
+msgstr "Religia"
 
 #: crates/sim/src/defs.rs
 msgid "Culture and government"
@@ -6789,6 +6837,10 @@ msgid "Water carrier"
 msgstr "Nosiwoda"
 
 #: crates/sim/src/defs.rs
+msgid "Priestess"
+msgstr "Kapłanka"
+
+#: crates/sim/src/defs.rs
 msgid "Musician"
 msgstr "Muzyk"
 
@@ -6803,6 +6855,10 @@ msgstr "Murarz"
 #: crates/sim/src/defs.rs
 msgid "Tax clerk"
 msgstr "Poborca podatków"
+
+#: crates/sim/src/defs.rs
+msgid "Scribe"
+msgstr "Pisarz"
 
 #: crates/sim/src/defs.rs
 msgid "Athlete"
@@ -6899,470 +6955,6 @@ msgstr "Łowca"
 #: crates/sim/src/defs.rs
 msgid "Luxury merchant"
 msgstr "Kupiec z targu luksusowego"
-
-#: crates/sim/src/world.rs
-msgid "Jan"
-msgstr "sty"
-
-#: crates/sim/src/world.rs
-msgid "Feb"
-msgstr "lut"
-
-#: crates/sim/src/world.rs
-msgid "Mar"
-msgstr "mar"
-
-#: crates/sim/src/world.rs
-msgid "Apr"
-msgstr "kwi"
-
-#: crates/sim/src/world.rs
-msgid "May"
-msgstr "maj"
-
-#: crates/sim/src/world.rs
-msgid "Jun"
-msgstr "cze"
-
-#: crates/sim/src/world.rs
-msgid "Jul"
-msgstr "lip"
-
-#: crates/sim/src/world.rs
-msgid "Aug"
-msgstr "sie"
-
-#: crates/sim/src/world.rs
-msgid "Sep"
-msgstr "wrz"
-
-#: crates/sim/src/world.rs
-msgid "Oct"
-msgstr "paź"
-
-#: crates/sim/src/world.rs
-msgid "Nov"
-msgstr "lis"
-
-#: crates/sim/src/world.rs
-msgid "Dec"
-msgstr "gru"
-
-#: crates/sim/src/world.rs
-msgid "Hopes for a new city"
-msgstr "Nadzieje na nowe miasto"
-
-#: crates/sim/src/world.rs
-msgid "Taxes"
-msgstr "Podatki"
-
-#: crates/sim/src/world.rs
-msgid "Wages"
-msgstr "Płace"
-
-#: crates/sim/src/world.rs
-msgid "Work"
-msgstr "Praca"
-
-#: crates/sim/src/world.rs
-msgid "Hunger"
-msgstr "Głód"
-
-#: crates/sim/src/world.rs
-msgid "Poor among the rich"
-msgstr "Biedni wśród bogatych"
-
-#: crates/sim/src/world.rs
-msgid "Varied food"
-msgstr "Urozmaicone jedzenie"
-
-#: crates/sim/src/world.rs
-msgid "Faith and music"
-msgstr "Wiara i muzyka"
-
-#: crates/sim/src/world.rs
-msgid "Good houses"
-msgstr "Dobre domy"
-
-#: crates/sim/src/world.rs
-msgid "Surroundings"
-msgstr "Okolica"
-
-#: crates/sim/src/world.rs
-msgid "Stench"
-msgstr "Smród"
-
-#: crates/sim/src/world.rs
-msgid "Feasts, games and the gods"
-msgstr "Święta, igrzyska i bogowie"
-
-#: crates/sim/src/world.rs
-msgid "War"
-msgstr "Wojna"
-
-#: crates/sim/src/commands.rs
-msgid "No such building"
-msgstr "Nie ma takiego budynku"
-
-#: crates/sim/src/commands.rs
-msgid "Outside the map"
-msgstr "Poza mapą"
-
-#: crates/sim/src/commands.rs
-msgid "Something is in the way"
-msgstr "Coś już tu stoi"
-
-#: crates/sim/src/commands.rs
-msgid "Cannot build on this ground"
-msgstr "Na tym gruncie nie można budować"
-
-#: crates/sim/src/commands.rs
-msgid "Needs fertile land"
-msgstr "Potrzebna żyzna ziemia"
-
-#: crates/sim/src/commands.rs
-msgid "Needs groundwater, shown by damp grass"
-msgstr "Potrzebna woda gruntowa: szukaj wilgotnej trawy"
-
-#: crates/sim/src/commands.rs
-msgid "Must stand on the shoreline"
-msgstr "Musi stać na linii brzegu"
-
-#: crates/sim/src/commands.rs
-msgid "No free route"
-msgstr "Nie ma wolnej drogi"
-
-#: crates/sim/src/commands.rs
-msgid "Not enough silver"
-msgstr "Za mało srebra"
-
-#: crates/sim/src/commands.rs
-msgid "Gateposts stand on roads"
-msgstr "Słupki bramne stawia się na drodze"
-
-#: crates/sim/src/commands.rs
-msgid "Nothing to clear"
-msgstr "Nie ma czego usuwać"
-
-#: crates/sim/src/commands.rs
-msgid "Nothing to undo"
-msgstr "Nie ma czego cofać"
-
-#: crates/sim/src/commands.rs
-msgid "Value out of range"
-msgstr "Wartość poza zakresem"
-
-#: crates/sim/src/commands.rs
-msgid "The city's story has ended"
-msgstr "Dzieje tego miasta dobiegły końca"
-
-#: crates/sim/src/commands.rs
-msgid "Not known in this city"
-msgstr "Nieznane w tym mieście"
-
-#: crates/sim/src/commands.rs
-msgid "The storehouses do not hold enough"
-msgstr "W magazynach jest za mało"
-
-#: crates/sim/src/commands.rs
-msgid "No ship could come here: this water does not lead to the sea"
-msgstr "Żaden statek tu nie dopłynie: ta woda nie łączy się z morzem"
-
-#: crates/sim/src/commands.rs
-msgid "Must be cut into bare rock"
-msgstr "Trzeba wykuć w nagiej skale"
-
-#: crates/sim/src/commands.rs
-msgid "Must be cut into green copper-bearing rock"
-msgstr "Trzeba wykuć w zielonej skale z miedzią"
-
-#: crates/sim/src/commands.rs
-msgid "Must be cut into red iron-bearing rock"
-msgstr "Trzeba wykuć w czerwonej skale z żelazem"
-
-#: crates/sim/src/commands.rs
-msgid "Must be cut into pale silver-bearing rock"
-msgstr "Trzeba wykuć w jasnej skale ze srebrem"
-
-#: crates/sim/src/commands.rs
-msgid "Granted for a great deed: 500, 1000 or 2000 people, a raid beaten off, or a first prize at the games"
-msgstr "Przyznawane za wielki czyn: 500, 1000 lub 2000 mieszkańców, odparty najazd albo pierwszą nagrodę na igrzyskach"
-
-#: crates/sim/src/commands.rs
-msgid "Must be dug in clay: bare, red-brown ground"
-msgstr "Trzeba kopać w glinie: na nagiej, rdzawej ziemi"
-
-#: crates/sim/src/commands.rs
-msgid "Needs a wood: four trees within three tiles"
-msgstr "Potrzebny las: cztery drzewa w promieniu trzech pól"
-
-#: crates/sim/src/commands.rs
-msgid "The great families want a finer neighbourhood (desirability 6)"
-msgstr "Wielkie rody chcą lepszej okolicy (atrakcyjność 6)"
-
-#: crates/sim/src/commands.rs
-msgid "The great families want pottery and oil in the storehouses first"
-msgstr "Wielkie rody chcą najpierw ceramiki i oliwy w magazynach"
-
-#: crates/sim/src/commands.rs
-msgid "One is enough for any city"
-msgstr "Każdemu miastu wystarczy jeden"
-
-#: crates/sim/src/commands.rs
-msgid "No ship is free"
-msgstr "Żaden statek nie jest wolny"
-
-#: crates/sim/src/commands.rs
-msgid "Nothing can leave the harbour now"
-msgstr "Nic nie może teraz wypłynąć z portu"
-
-#: crates/sim/src/commands.rs
-msgid "The last feast was less than half a year ago"
-msgstr "Od ostatniego święta minęło mniej niż pół roku"
-
-#: crates/sim/src/commands.rs
-msgid "That god has no temple here"
-msgstr "Ten bóg nie ma tu świątyni"
-
-#: crates/sim/src/commands.rs
-msgid "No barracks has room for another company"
-msgstr "W żadnych koszarach nie ma miejsca na kolejną kompanię"
-
-#: crates/sim/src/commands.rs
-msgid "Nobody has been trained yet"
-msgstr "Nikt nie jest jeszcze wyszkolony"
-
-#: crates/sim/src/commands.rs
-msgid "Another company of spearmen needs another great house to lead it"
-msgstr "Kolejnej kompanii włóczników musi przewodzić kolejny wielki dom"
-
-#: crates/sim/src/commands.rs
-msgid "Six companies are the most a city can keep"
-msgstr "Miasto utrzyma najwyżej sześć kompanii"
-
-#: crates/sim/src/commands.rs
-msgid "They are beaten men. Give them time"
-msgstr "To pobici ludzie. Daj im czas"
-
-#: crates/sim/src/commands.rs
-msgid "Not with raiders so near"
-msgstr "Nie teraz, gdy najeźdźcy są tak blisko"
-
-#: crates/sim/src/commands.rs
-msgid "More gifts this year would only make them wonder"
-msgstr "Więcej darów w tym roku tylko by ich zdziwiło"
-
-#: crates/sim/src/commands.rs
-msgid "They have no reason to fear our soldiers"
-msgstr "Nie mają powodu bać się naszych żołnierzy"
-
-#: crates/sim/src/commands.rs
-msgid "They do not think well enough of us"
-msgstr "Nie myślą o nas dość dobrze"
-
-#: crates/sim/src/commands.rs
-msgid "We asked them for something less than a year ago"
-msgstr "Prosiliśmy ich o coś niecały rok temu"
-
-#: crates/sim/src/commands.rs
-msgid "The stores have no room for it"
-msgstr "W magazynach nie ma na to miejsca"
-
-#: crates/sim/src/commands.rs
-msgid "Nobody threatens the city"
-msgstr "Nikt nie zagraża miastu"
-
-#: crates/sim/src/commands.rs
-msgid "Their soldiers would need a barracks to camp in"
-msgstr "Ich żołnierze musieliby mieć koszary"
-
-#: crates/sim/src/commands.rs
-msgid "Each company needs a war galley in port to cross the sea"
-msgstr "Każda kompania potrzebuje na morze galery w porcie"
-
-#: crates/sim/src/commands.rs
-msgid "No fleet sails before April"
-msgstr "Żadna flota nie wypływa przed kwietniem"
-
-#: crates/sim/src/commands.rs
-msgid "They are on campaign abroad"
-msgstr "Są na wyprawie za granicą"
-
-#: crates/sim/src/commands.rs
-msgid "The city could not spare so many people"
-msgstr "Miasto nie może oddać tylu ludzi"
-
-#: crates/sim/src/commands.rs
-msgid "No games are calling for champions"
-msgstr "Żadne igrzyska nie wzywają zawodników"
-
-#: crates/sim/src/commands.rs
-msgid "Nobody here is fit to be sent. A wrestling ground or a music stage must be at work"
-msgstr "Nie ma kogo wysłać. Musi działać plac zapaśniczy albo scena muzyków"
-
-#: crates/sim/src/commands.rs
-msgid "So great a festival needs a festival square beside a road"
-msgstr "Tak wielkie święto wymaga placu świątecznego przy drodze"
-
-#: crates/sim/src/commands.rs
-msgid "A hero needs a hall of their own on a street where people live"
-msgstr "Bohater potrzebuje własnego domu przy ulicy, na której mieszkają ludzie"
-
-#: crates/sim/src/commands.rs
-msgid "The city does not yet have all that the hero asks for"
-msgstr "Miasto nie ma jeszcze wszystkiego, czego żąda ten bohater"
-
-#: crates/sim/src/commands.rs
-msgid "Only the right hero can do this, and they must be at home and well"
-msgstr "To zadanie dla jednego bohatera, a musi być w domu i zdrowy"
-
-#: crates/sim/src/commands.rs
-msgid "Avenues are made of roads"
-msgstr "Aleje powstają z dróg"
-
-#: crates/sim/src/walkers.rs
-msgid "Hanno"
-msgstr "Hannon"
-
-#: crates/sim/src/walkers.rs
-msgid "Abdmelqart"
-msgstr "Abdmelkart"
-
-#: crates/sim/src/walkers.rs
-msgid "Bodashtart"
-msgstr "Bodasztart"
-
-#: crates/sim/src/walkers.rs
-msgid "Eshmunazar"
-msgstr "Eszmunazar"
-
-#: crates/sim/src/walkers.rs
-msgid "Ahiram"
-msgstr "Achiram"
-
-#: crates/sim/src/walkers.rs
-msgid "Gisco"
-msgstr "Giskon"
-
-#: crates/sim/src/walkers.rs
-msgid "Mattan"
-msgstr "Mattan"
-
-#: crates/sim/src/walkers.rs
-msgid "Baalyaton"
-msgstr "Baaljaton"
-
-#: crates/sim/src/walkers.rs
-msgid "Hamilcar"
-msgstr "Hamilkar"
-
-#: crates/sim/src/walkers.rs
-msgid "Adonibaal"
-msgstr "Adonibaal"
-
-#: crates/sim/src/walkers.rs
-msgid "Yehimilk"
-msgstr "Jehimilk"
-
-#: crates/sim/src/walkers.rs
-msgid "Zakarbaal"
-msgstr "Zakarbaal"
-
-#: crates/sim/src/walkers.rs
-msgid "Milkyaton"
-msgstr "Milkjaton"
-
-#: crates/sim/src/walkers.rs
-msgid "Shafat"
-msgstr "Szafat"
-
-#: crates/sim/src/walkers.rs
-msgid "Azrubaal"
-msgstr "Azrubaal"
-
-#: crates/sim/src/walkers.rs
-msgid "Bomilcar"
-msgstr "Bomilkar"
-
-#: crates/sim/src/walkers.rs
-msgid "Batbaal"
-msgstr "Batbaal"
-
-#: crates/sim/src/walkers.rs
-msgid "Elishat"
-msgstr "Eliszat"
-
-#: crates/sim/src/walkers.rs
-msgid "Amotmilk"
-msgstr "Amotmilk"
-
-#: crates/sim/src/walkers.rs
-msgid "Hannibaal's daughter"
-msgstr "Córka Hannibaala"
-
-#: crates/sim/src/walkers.rs
-msgid "Muttunbaal"
-msgstr "Muttunbaal"
-
-#: crates/sim/src/walkers.rs
-msgid "Shiptan"
-msgstr "Sziptan"
-
-#: crates/sim/src/walkers.rs
-msgid "Yzebel"
-msgstr "Izebel"
-
-#: crates/sim/src/nations.rs
-msgid "Friend"
-msgstr "Przyjaciel"
-
-#: crates/sim/src/nations.rs
-msgid "Rival"
-msgstr "Rywal"
-
-#: crates/sim/src/nations.rs
-msgid "Vassal"
-msgstr "Wasal"
-
-#: crates/sim/src/nations.rs
-msgid "Overlord"
-msgstr "Zwierzchnik"
-
-#: crates/sim/src/nations.rs
-msgid "Far away"
-msgstr "Daleko stąd"
-
-#: crates/sim/src/nations.rs
-msgid "They hate us"
-msgstr "Nienawidzą nas"
-
-#: crates/sim/src/nations.rs
-msgid "Cold towards us"
-msgstr "Są nam niechętni"
-
-#: crates/sim/src/nations.rs
-msgid "They neither like nor dislike us"
-msgstr "Jesteśmy im obojętni"
-
-#: crates/sim/src/nations.rs
-msgid "Well disposed"
-msgstr "Dobrze o nas myślą"
-
-#: crates/sim/src/nations.rs
-msgid "Devoted friends"
-msgstr "Oddani przyjaciele"
-
-#: crates/sim/src/nations.rs
-msgid "They want tribute every year, and mean to have it from the governor's own hand."
-msgstr "Chcą corocznego trybutu, i to z rąk samego namiestnika."
-
-#: crates/sim/src/nations.rs
-msgid "Send it, or they will come and take it."
-msgstr "Przyślij to, bo inaczej sami po to przyjdą."
-
-#: crates/sim/src/nations.rs
-msgid "They are in need, and will remember who helped."
-msgstr "Są w potrzebie i zapamiętają, kto im pomógł."
 
 #: crates/sim/src/explain.rs
 msgid "No road reaches this place."
@@ -7564,6 +7156,222 @@ msgstr "Wielkie święto"
 msgid "Grand festival"
 msgstr "Wspaniałe święto"
 
+#: crates/sim/src/nations/affairs.rs
+msgid "They want tribute every year, and mean to have it from the governor's own hand."
+msgstr "Chcą corocznego trybutu, i to z rąk samego namiestnika."
+
+#: crates/sim/src/nations/affairs.rs
+msgid "Send it, or they will come and take it."
+msgstr "Przyślij to, bo inaczej sami po to przyjdą."
+
+#: crates/sim/src/nations/affairs.rs
+msgid "They are in need, and will remember who helped."
+msgstr "Są w potrzebie i zapamiętają, kto im pomógł."
+
+#: crates/sim/src/nations.rs
+msgid "Friend"
+msgstr "Przyjaciel"
+
+#: crates/sim/src/nations.rs
+msgid "Rival"
+msgstr "Rywal"
+
+#: crates/sim/src/nations.rs
+msgid "Vassal"
+msgstr "Wasal"
+
+#: crates/sim/src/nations.rs
+msgid "Overlord"
+msgstr "Zwierzchnik"
+
+#: crates/sim/src/nations.rs
+msgid "Far away"
+msgstr "Daleko stąd"
+
+#: crates/sim/src/nations.rs
+msgid "They hate us"
+msgstr "Nienawidzą nas"
+
+#: crates/sim/src/nations.rs
+msgid "Cold towards us"
+msgstr "Są nam niechętni"
+
+#: crates/sim/src/nations.rs
+msgid "They neither like nor dislike us"
+msgstr "Jesteśmy im obojętni"
+
+#: crates/sim/src/nations.rs
+msgid "Well disposed"
+msgstr "Dobrze o nas myślą"
+
+#: crates/sim/src/nations.rs
+msgid "Devoted friends"
+msgstr "Oddani przyjaciele"
+
+#: crates/sim/src/types.rs
+msgid "Fish"
+msgstr "Ryby"
+
+#: crates/sim/src/types.rs
+msgid "Barley"
+msgstr "Jęczmień"
+
+#: crates/sim/src/types.rs
+msgid "Cheese"
+msgstr "Ser"
+
+#: crates/sim/src/types.rs
+msgid "Clay"
+msgstr "Glina"
+
+#: crates/sim/src/types.rs
+msgid "Pottery"
+msgstr "Ceramika"
+
+#: crates/sim/src/types.rs
+msgid "Olives"
+msgstr "Oliwki"
+
+#: crates/sim/src/types.rs
+msgid "Olive oil"
+msgstr "Oliwa"
+
+#: crates/sim/src/types.rs
+msgid "Copper ore"
+msgstr "Ruda miedzi"
+
+#: crates/sim/src/types.rs
+msgid "Tin"
+msgstr "Cyna"
+
+#: crates/sim/src/types.rs
+msgid "Iron ore"
+msgstr "Ruda żelaza"
+
+#: crates/sim/src/types.rs
+msgid "Bronze"
+msgstr "Brąz"
+
+#: crates/sim/src/types.rs
+msgid "Weapons"
+msgstr "Broń"
+
+#: crates/sim/src/types.rs
+msgid "Stone"
+msgstr "Kamień"
+
+#: crates/sim/src/types.rs
+msgid "Cedar timber"
+msgstr "Drewno cedrowe"
+
+#: crates/sim/src/types.rs
+msgid "Wool"
+msgstr "Wełna"
+
+#: crates/sim/src/types.rs
+msgid "Cloth"
+msgstr "Tkanina"
+
+#: crates/sim/src/types.rs
+msgid "Murex shells"
+msgstr "Szkarłatniki"
+
+#: crates/sim/src/types.rs
+msgid "Purple cloth"
+msgstr "Purpura"
+
+#: crates/sim/src/types.rs
+msgid "Silver ore"
+msgstr "Ruda srebra"
+
+#: crates/sim/src/types.rs
+msgid "Meat"
+msgstr "Mięso"
+
+#: crates/sim/src/types.rs
+msgid "Wheat"
+msgstr "Pszenica"
+
+#: crates/sim/src/types.rs
+msgid "Vegetables"
+msgstr "Warzywa"
+
+#: crates/sim/src/types.rs
+msgid "Figs"
+msgstr "Figi"
+
+#: crates/sim/src/types.rs
+msgid "Grapes"
+msgstr "Winogrona"
+
+#: crates/sim/src/types.rs
+msgid "Dates"
+msgstr "Daktyle"
+
+#: crates/sim/src/types.rs
+msgid "Sweet water"
+msgstr "Słodka woda"
+
+#: crates/sim/src/types.rs
+msgid "Athletes"
+msgstr "Zapaśnicy"
+
+#: crates/sim/src/types.rs
+msgid "Banquet"
+msgstr "Biesiada"
+
+#: crates/sim/src/types.rs
+msgid "Safety"
+msgstr "Bezpieczeństwo"
+
+#: crates/sim/src/types.rs
+msgid "Storage and bazaars"
+msgstr "Magazyny i bazary"
+
+#: crates/sim/src/types.rs
+msgid "Industry"
+msgstr "Rzemiosło"
+
+#: crates/sim/src/types.rs
+msgid "Trade"
+msgstr "Handel"
+
+#: crates/sim/src/types.rs
+msgid "Services and tax"
+msgstr "Usługi i podatki"
+
+#: crates/sim/src/types.rs
+msgid "Monuments and shipyards"
+msgstr "Wielkie budowle i stocznie"
+
+#: crates/sim/src/types.rs
+msgid "Army"
+msgstr "Wojsko"
+
+#: crates/sim/src/types.rs
+msgid "Merchants pay a tenth more, and your own ships come home safe."
+msgstr "Kupcy płacą o jedną dziesiątą więcej, a twoje statki wracają bezpiecznie."
+
+#: crates/sim/src/types.rs
+msgid "People are happier, and more settlers come."
+msgstr "Ludzie są szczęśliwsi i przybywa więcej osadników."
+
+#: crates/sim/src/types.rs
+msgid "Fever takes twice as long to break out."
+msgstr "Gorączka wybucha dwa razy rzadziej."
+
+#: crates/sim/src/types.rs
+msgid "A fifth more rain falls into the cisterns."
+msgstr "Do cystern spada o jedną piątą więcej deszczu."
+
+#: crates/sim/src/types.rs
+msgid "Spearmen"
+msgstr "Włócznicy"
+
+#: crates/sim/src/types.rs
+msgid "Archers"
+msgstr "Łucznicy"
+
 #: crates/sim/src/ventures.rs
 msgid "Gentle"
 msgstr "Łagodny"
@@ -7628,53 +7436,197 @@ msgstr "Szybkość"
 msgid "Difficulty"
 msgstr "Trudność"
 
-#: crates/data/src/mapgen.rs
-msgid "Open coast"
-msgstr "Otwarte wybrzeże"
+#: crates/sim/src/walkers.rs
+msgid "Hanno"
+msgstr "Hannon"
 
-#: crates/data/src/mapgen.rs
-msgid "Deep bay"
-msgstr "Głęboka zatoka"
+#: crates/sim/src/walkers.rs
+msgid "Abdmelqart"
+msgstr "Abdmelkart"
 
-#: crates/data/src/mapgen.rs
-msgid "Island"
-msgstr "Wyspa"
+#: crates/sim/src/walkers.rs
+msgid "Bodashtart"
+msgstr "Bodasztart"
 
-#: crates/data/src/mapgen.rs
-msgid "Peninsula"
-msgstr "Półwysep"
+#: crates/sim/src/walkers.rs
+msgid "Eshmunazar"
+msgstr "Eszmunazar"
 
-#: crates/data/src/mapgen.rs
-msgid "River mouth"
-msgstr "Ujście rzeki"
+#: crates/sim/src/walkers.rs
+msgid "Ahiram"
+msgstr "Achiram"
 
-#: crates/data/src/mapgen.rs
-msgid "Archipelago"
-msgstr "Archipelag"
+#: crates/sim/src/walkers.rs
+msgid "Gisco"
+msgstr "Giskon"
 
-#: crates/data/src/mapgen.rs
-msgid "A long shore and a broad plain. The easiest start."
-msgstr "Długi brzeg i szeroka równina. Najłatwiejszy początek."
+#: crates/sim/src/walkers.rs
+msgid "Mattan"
+msgstr "Mattan"
 
-#: crates/data/src/mapgen.rs
-msgid "A sheltered harbour that divides the land around it."
-msgstr "Osłonięty port, który dzieli ziemię wokół siebie."
+#: crates/sim/src/walkers.rs
+msgid "Baalyaton"
+msgstr "Baaljaton"
 
-#: crates/data/src/mapgen.rs
-msgid "Sea on every side. Little fertile land, and few springs."
-msgstr "Morze z każdej strony. Mało żyznej ziemi i niewiele źródeł."
+#: crates/sim/src/walkers.rs
+msgid "Hamilcar"
+msgstr "Hamilkar"
 
-#: crates/data/src/mapgen.rs
-msgid "Water on three sides and one road in."
-msgstr "Woda z trzech stron i jedna droga."
+#: crates/sim/src/walkers.rs
+msgid "Adonibaal"
+msgstr "Adonibaal"
 
-#: crates/data/src/mapgen.rs
-msgid "A wide river runs to the sea through rich fields."
-msgstr "Szeroka rzeka płynie do morza przez bogate pola."
+#: crates/sim/src/walkers.rs
+msgid "Yehimilk"
+msgstr "Jehimilk"
 
-#: crates/data/src/mapgen.rs
-msgid "One large island among small ones, with fish everywhere."
-msgstr "Jedna duża wyspa wśród małych, a wszędzie ryby."
+#: crates/sim/src/walkers.rs
+msgid "Zakarbaal"
+msgstr "Zakarbaal"
+
+#: crates/sim/src/walkers.rs
+msgid "Milkyaton"
+msgstr "Milkjaton"
+
+#: crates/sim/src/walkers.rs
+msgid "Shafat"
+msgstr "Szafat"
+
+#: crates/sim/src/walkers.rs
+msgid "Azrubaal"
+msgstr "Azrubaal"
+
+#: crates/sim/src/walkers.rs
+msgid "Bomilcar"
+msgstr "Bomilkar"
+
+#: crates/sim/src/walkers.rs
+msgid "Batbaal"
+msgstr "Batbaal"
+
+#: crates/sim/src/walkers.rs
+msgid "Elishat"
+msgstr "Eliszat"
+
+#: crates/sim/src/walkers.rs
+msgid "Amotmilk"
+msgstr "Amotmilk"
+
+#: crates/sim/src/walkers.rs
+msgid "Hannibaal's daughter"
+msgstr "Córka Hannibaala"
+
+#: crates/sim/src/walkers.rs
+msgid "Muttunbaal"
+msgstr "Muttunbaal"
+
+#: crates/sim/src/walkers.rs
+msgid "Shiptan"
+msgstr "Sziptan"
+
+#: crates/sim/src/walkers.rs
+msgid "Yzebel"
+msgstr "Izebel"
+
+#: crates/sim/src/world/city.rs
+msgid "Hopes for a new city"
+msgstr "Nadzieje na nowe miasto"
+
+#: crates/sim/src/world/city.rs
+msgid "Taxes"
+msgstr "Podatki"
+
+#: crates/sim/src/world/city.rs
+msgid "Wages"
+msgstr "Płace"
+
+#: crates/sim/src/world/city.rs
+msgid "Work"
+msgstr "Praca"
+
+#: crates/sim/src/world/city.rs
+msgid "Hunger"
+msgstr "Głód"
+
+#: crates/sim/src/world/city.rs
+msgid "Poor among the rich"
+msgstr "Biedni wśród bogatych"
+
+#: crates/sim/src/world/city.rs
+msgid "Varied food"
+msgstr "Urozmaicone jedzenie"
+
+#: crates/sim/src/world/city.rs
+msgid "Faith and music"
+msgstr "Wiara i muzyka"
+
+#: crates/sim/src/world/city.rs
+msgid "Good houses"
+msgstr "Dobre domy"
+
+#: crates/sim/src/world/city.rs
+msgid "Surroundings"
+msgstr "Okolica"
+
+#: crates/sim/src/world/city.rs
+msgid "Stench"
+msgstr "Smród"
+
+#: crates/sim/src/world/city.rs
+msgid "Feasts, games and the gods"
+msgstr "Święta, igrzyska i bogowie"
+
+#: crates/sim/src/world/city.rs
+msgid "War"
+msgstr "Wojna"
+
+#: crates/sim/src/world.rs
+msgid "Jan"
+msgstr "sty"
+
+#: crates/sim/src/world.rs
+msgid "Feb"
+msgstr "lut"
+
+#: crates/sim/src/world.rs
+msgid "Mar"
+msgstr "mar"
+
+#: crates/sim/src/world.rs
+msgid "Apr"
+msgstr "kwi"
+
+#: crates/sim/src/world.rs
+msgid "May"
+msgstr "maj"
+
+#: crates/sim/src/world.rs
+msgid "Jun"
+msgstr "cze"
+
+#: crates/sim/src/world.rs
+msgid "Jul"
+msgstr "lip"
+
+#: crates/sim/src/world.rs
+msgid "Aug"
+msgstr "sie"
+
+#: crates/sim/src/world.rs
+msgid "Sep"
+msgstr "wrz"
+
+#: crates/sim/src/world.rs
+msgid "Oct"
+msgstr "paź"
+
+#: crates/sim/src/world.rs
+msgid "Nov"
+msgstr "lis"
+
+#: crates/sim/src/world.rs
+msgid "Dec"
+msgstr "gru"
 
 #: crates/data/src/atelier.rs
 msgid "This map has no way in for settlers or for ships."
@@ -7727,6 +7679,54 @@ msgstr "Brak miejsca na kamieniołom."
 #: crates/data/src/atelier.rs
 msgid "No place for a mine."
 msgstr "Brak miejsca na kopalnię."
+
+#: crates/data/src/mapgen.rs
+msgid "Open coast"
+msgstr "Otwarte wybrzeże"
+
+#: crates/data/src/mapgen.rs
+msgid "Deep bay"
+msgstr "Głęboka zatoka"
+
+#: crates/data/src/mapgen.rs
+msgid "Island"
+msgstr "Wyspa"
+
+#: crates/data/src/mapgen.rs
+msgid "Peninsula"
+msgstr "Półwysep"
+
+#: crates/data/src/mapgen.rs
+msgid "River mouth"
+msgstr "Ujście rzeki"
+
+#: crates/data/src/mapgen.rs
+msgid "Archipelago"
+msgstr "Archipelag"
+
+#: crates/data/src/mapgen.rs
+msgid "A long shore and a broad plain. The easiest start."
+msgstr "Długi brzeg i szeroka równina. Najłatwiejszy początek."
+
+#: crates/data/src/mapgen.rs
+msgid "A sheltered harbour that divides the land around it."
+msgstr "Osłonięty port, który dzieli ziemię wokół siebie."
+
+#: crates/data/src/mapgen.rs
+msgid "Sea on every side. Little fertile land, and few springs."
+msgstr "Morze z każdej strony. Mało żyznej ziemi i niewiele źródeł."
+
+#: crates/data/src/mapgen.rs
+msgid "Water on three sides and one road in."
+msgstr "Woda z trzech stron i jedna droga."
+
+#: crates/data/src/mapgen.rs
+msgid "A wide river runs to the sea through rich fields."
+msgstr "Szeroka rzeka płynie do morza przez bogate pola."
+
+#: crates/data/src/mapgen.rs
+msgid "One large island among small ones, with fish everywhere."
+msgstr "Jedna duża wyspa wśród małych, a wszędzie ryby."
 
 #: crates/scene/src/city.rs
 msgid "City"
@@ -7843,6 +7843,470 @@ msgstr "Kolumny pokazują, ile miejsc pracy jest obsadzonych."
 #: crates/scene/src/city.rs
 msgid "Only buildings with something wrong."
 msgstr "Tylko budynki, którym coś dolega."
+
+#: crates/ui/src/advisors.rs
+msgid "Streets carry everything"
+msgstr "Wszystko idzie ulicą"
+
+#: crates/ui/src/advisors.rs
+msgid "Workers, carts, water and food all travel by road. A building needs a road beside it that leads to houses; a house needs one within two tiles."
+msgstr "Ludzie do pracy, wózki, woda i żywność poruszają się po drogach. Budynek potrzebuje obok drogi, która prowadzi do domów; dom potrzebuje jej najdalej o dwa pola."
+
+#: crates/ui/src/advisors.rs
+msgid "Patrols"
+msgstr "Patrole"
+
+#: crates/ui/src/advisors.rs
+msgid "Sellers, water carriers, priestesses, watchmen and the rest walk the streets and serve houses within two tiles. At a crossing they take the way used least lately. Click a building to see its next two rounds."
+msgstr "Przekupki, nosiwody, kapłanki, strażnicy i inni chodzą po ulicach i służą domom odległym najwyżej o dwa pola. Na skrzyżowaniu wybierają drogę, którą szli najdawniej. Kliknij budynek, a zobaczysz dwa następne obchody."
+
+#: crates/ui/src/advisors.rs
+msgid "Short loops work best"
+msgstr "Najlepsze są krótkie pętle"
+
+#: crates/ui/src/advisors.rs
+msgid "Many branches make a long wait between visits. Keep a quarter small, or set a gatepost: patrols turn back there, while carts and travellers go through."
+msgstr "Wiele odnóg to długie czekanie na wizytę. Trzymaj dzielnicę małą albo postaw słupki bramne: patrole tam zawracają, a wózki i podróżni przechodzą."
+
+#: crates/ui/src/advisors.rs
+msgid "People come and go"
+msgstr "Ludzie przychodzą i odchodzą"
+
+#: crates/ui/src/advisors.rs
+msgid "Settlers come while the mood is fair and homes are empty. Work, food, fair tax and pleasant streets keep it so. Industry, and above all stench, spoils it."
+msgstr "Osadnicy przybywają, gdy nastrój jest dobry, a domy stoją puste. Dbają o to praca, jedzenie, uczciwy podatek i miłe ulice. Psuje to przemysł, a najbardziej smród."
+
+#: crates/ui/src/advisors.rs
+msgid "Better houses"
+msgstr "Lepsze domy"
+
+#: crates/ui/src/advisors.rs
+msgid "Houses grow by themselves as they get water, food, faith, wares, culture and beauty. The great families want plots of their own in a fine quarter; they pay well and do no work."
+msgstr "Domy rosną same, gdy dostają wodę, żywność, wiarę, towary, kulturę i piękno. Wielkie rody chcą własnych działek w pięknej dzielnicy; płacą dobrze i nie pracują."
+
+#: crates/ui/src/advisors.rs
+msgid "Music, letters, games and banquets are four kinds. The better the house, the more kinds it wants. Courts and banquet halls stay empty until a school sends them somebody."
+msgstr "Są cztery rodzaje: muzyka, pismo, zapasy i biesiady. Im lepszy dom, tym więcej ich chce. Dziedzińce i sale biesiadne stoją puste, póki szkoła kogoś im nie przyśle."
+
+#: crates/ui/src/advisors.rs
+msgid "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why."
+msgstr "Szlaki otwierasz na stronie świata. Statki potrzebują przystani i pływają od kwietnia do października; karawany przychodzą do magazynu cały rok. Własne statki ze stoczni dostają lepsze ceny. Niektóre rynki rosną i spadają: które i dlaczego, mówi strona Handel."
+
+#: crates/ui/src/advisors.rs
+msgid "Over the water"
+msgstr "Przez wodę"
+
+#: crates/ui/src/advisors.rs
+msgid "Two ferry landings that face each other across the sea join their roads. Water boats fill a tank from a spring under the sea, where there is no rain or well."
+msgstr "Dwie przystanie promu naprzeciw siebie łączą swoje drogi. Łodzie z wodą napełniają zbiornik ze źródła pod morzem tam, gdzie brak deszczu i studni."
+
+#: crates/ui/src/advisors.rs
+msgid "Metals"
+msgstr "Metale"
+
+#: crates/ui/src/advisors.rs
+msgid "Copper and a little tin make bronze; iron ore and timber make iron. Smiths turn either into weapons. Silver ore becomes money. There is no tin in these hills."
+msgstr "Z miedzi i odrobiny cyny powstaje brąz, z rudy żelaza i drewna żelazo. Kowale robią broń z jednego i drugiego. Ruda srebra staje się pieniądzem. Cyny w tych wzgórzach nie ma."
+
+#: crates/ui/src/advisors.rs
+msgid "The gods"
+msgstr "Bogowie"
+
+#: crates/ui/src/advisors.rs
+msgid "Each god with a temple grows fond of the city, and gives a blessing above 60. Feasts help; the larger ones need a festival square and months of preparation. Large cities need more temples, or a great one."
+msgstr "Każdy bóg ze świątynią nabiera sympatii do miasta i powyżej 60 daje błogosławieństwo. Pomagają święta; większe wymagają placu świątecznego i miesięcy przygotowań. Duże miasta potrzebują więcej świątyń albo jednej wielkiej."
+
+#: crates/ui/src/advisors.rs
+msgid "Nations"
+msgstr "Narody"
+
+#: crates/ui/src/advisors.rs
+msgid "Friends trade, and help if they like you well; gifts and kept promises please them. Rivals close their markets and may come with an army. An overlord wants tribute every year, and a vassal pays it."
+msgstr "Przyjaciele handlują, a jeśli cię lubią, to i pomagają; cieszą ich dary i dotrzymane słowo. Rywale zamykają rynki i mogą przyjść z wojskiem. Zwierzchnik co roku chce trybutu, a wasal go płaci."
+
+#: crates/ui/src/advisors.rs
+msgid "Voyages"
+msgstr "Wyprawy"
+
+#: crates/ui/src/advisors.rs
+msgid "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away."
+msgstr "Z własnym statkiem możesz zakładać kolonie i szukać nowych lądów: zajrzyj do Wypraw na stronie świata. Kolonia handluje i co roku śle srebro, ale zaniedbana odłączy się od miasta."
+
+#: crates/ui/src/advisors.rs
+msgid "Heroes"
+msgstr "Bohaterowie"
+
+#: crates/ui/src/advisors.rs
+msgid "In some cities a hero may be called: build a hall and fetch all that they ask for. A hero helps the city, fights raiders and goes on quests. A beast can be killed by one hero only, so do not send that one away."
+msgstr "W niektórych miastach można wezwać bohatera: zbuduj mu dom i zdobądź wszystko, czego żąda. Bohater pomaga miastu, walczy z najeźdźcami i rusza na wyprawy. Każdą bestię może zabić tylko jeden bohater, więc akurat jego nie wysyłaj."
+
+#: crates/ui/src/advisors.rs
+msgid "War abroad"
+msgstr "Wojna za granicą"
+
+#: crates/ui/src/advisors.rs
+msgid "Send companies from the world page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it."
+msgstr "Na stronie świata wyślesz kompanie, żeby podbiły krainę albo złupiły jej towary. Za morze każda potrzebuje galery z szop okrętowych. Zaatakuj przyjaciela, a dowiedzą się o tym wszyscy pozostali."
+
+#: crates/ui/src/advisors.rs
+msgid "Raiders are seen months ahead. Pay them, bow to them, or raise companies in a barracks and send them out from the army page. An army that reaches the counting house takes the city; twice, and it is lost."
+msgstr "Najeźdźców widać na kilka miesięcy naprzód. Zapłać im, ukorz się albo zbierz kompanie w koszarach i wyślij je ze strony wojska. Kto dotrze do izby skarbowej, zdobywa miasto; za drugim razem jest ono stracone."
+
+#: crates/ui/src/advisors.rs
+msgid "Monuments rise in stages. Each stage needs stone, timber or finer things from the storehouses, and many hands."
+msgstr "Wielkie budowle rosną etapami. Każdy etap wymaga kamienia, drewna albo cenniejszych rzeczy z magazynów i wielu rąk."
+
+#: crates/ui/src/advisors.rs
+msgid "Overview"
+msgstr "Przegląd"
+
+#: crates/ui/src/advisors.rs
+msgid "Labour"
+msgstr "Praca"
+
+#: crates/ui/src/advisors.rs
+msgid "Treasury"
+msgstr "Skarbiec"
+
+#: crates/ui/src/advisors.rs
+msgid "The known world"
+msgstr "Znany świat"
+
+#: crates/ui/src/advisors.rs
+msgid "Voyages and games"
+msgstr "Wyprawy i igrzyska"
+
+#: crates/ui/src/advisors.rs
+msgid "The army"
+msgstr "Wojsko"
+
+#: crates/ui/src/advisors.rs
+msgid "Stores"
+msgstr "Zapasy"
+
+#: crates/ui/src/advisors.rs
+msgid "Messages"
+msgstr "Wiadomości"
+
+#: crates/ui/src/advisors.rs
+msgid "Through the years"
+msgstr "Na przestrzeni lat"
+
+#: crates/ui/src/advisors.rs
+msgid "How a city works"
+msgstr "Jak działa miasto"
+
+#: crates/ui/src/advisors.rs
+msgid "Close (Esc)"
+msgstr "Zamknij (Esc)"
+
+#: crates/ui/src/advisors.rs
+msgid "Now"
+msgstr "Teraz"
+
+#: crates/ui/src/advisors.rs
+msgid "Years"
+msgstr "Lata"
+
+#: crates/ui/src/advisors.rs
+msgid "The city"
+msgstr "Miasto"
+
+#: crates/ui/src/advisors.rs
+msgid "The world"
+msgstr "Świat"
+
+#: crates/ui/src/advisors.rs
+msgid "Keys"
+msgstr "Klawisze"
+
+#: crates/ui/src/advisors.rs
+msgid "Read the story again"
+msgstr "Przeczytaj jeszcze raz"
+
+#: crates/ui/src/advisors.rs
+msgid "Goals"
+msgstr "Cele"
+
+#: crates/ui/src/advisors.rs
+msgid "In the end"
+msgstr "Na koniec misji"
+
+#: crates/ui/src/advisors.rs
+msgid "None but your own."
+msgstr "Tylko twoje własne."
+
+#: crates/ui/src/advisors.rs
+msgid "Demands"
+msgstr "Żądania"
+
+#: crates/ui/src/advisors.rs
+msgid "Nobody is waiting on you."
+msgstr "Nikt na nic nie czeka."
+
+#: crates/ui/src/advisors.rs
+msgid "{have} of {want} {good:low} · {n} {n|month|months} left"
+msgstr "{good}: {have} z {want} · jeszcze {n} {n|miesiąc|miesiące|miesięcy}"
+
+#: crates/ui/src/advisors.rs
+msgid " · pays {pay}"
+msgstr " · zapłata: {pay}"
+
+#: crates/ui/src/advisors.rs
+msgid "Send it"
+msgstr "Wyślij"
+
+#: crates/ui/src/advisors.rs
+msgid "Goods leave from the storehouses"
+msgstr "Towar wyjeżdża z magazynów"
+
+#: crates/ui/src/advisors.rs
+msgid "Send a gift, {n} {n|shekel|shekels}"
+msgstr "Wyślij dar: {n} {n|szekel|szekle|szekli}"
+
+#: crates/ui/src/advisors.rs
+msgid "There has been a gift this half-year"
+msgstr "W tym półroczu był już dar"
+
+#: crates/ui/src/advisors.rs
+msgid "To those you answer to. It makes up for a demand you missed"
+msgstr "Dla tych, którym służysz. Wynagradza niespełnione żądanie"
+
+#: crates/ui/src/advisors.rs
+msgid "Short of workers."
+msgstr "Brakuje rąk do pracy."
+
+#: crates/ui/src/advisors.rs
+msgid "Going without {need}."
+msgstr "Brakuje: {need}."
+
+#: crates/ui/src/advisors.rs
+msgid "House"
+msgstr "Dom"
+
+#: crates/ui/src/advisors.rs
+msgid "None that anyone will admit to."
+msgstr "Żadnych, do których ktokolwiek się przyzna."
+
+#: crates/ui/src/advisors.rs
+msgid "Click to look there"
+msgstr "Kliknij, żeby tam spojrzeć"
+
+#: crates/ui/src/advisors.rs
+msgid "Troubles"
+msgstr "Kłopoty"
+
+#: crates/ui/src/advisors.rs
+msgid "People who can work: {hands}. Posts open: {jobs}, and {filled} are filled. {idle}% have no work."
+msgstr "Zdolni do pracy: {hands}. Miejsca pracy: {jobs}, obsadzone: {filled}. Bez pracy: {idle}%."
+
+#: crates/ui/src/advisors.rs
+msgid "{have} of {all}"
+msgstr "{have} z {all}"
+
+#: crates/ui/src/advisors.rs
+msgid "Staff this sooner"
+msgstr "Obsadź wcześniej"
+
+#: crates/ui/src/advisors.rs
+msgid "Staff this later"
+msgstr "Obsadź później"
+
+#: crates/ui/src/advisors.rs
+msgid "for ten workers. Other cities pay {n}."
+msgstr "za dziesięciu pracowników. Inne miasta płacą {n}."
+
+#: crates/ui/src/advisors.rs
+msgid "Sectors at the top are staffed first. Move the ones the city cannot do without upwards."
+msgstr "Dziedziny u góry dostają ludzi pierwsze. Przesuń wyżej te, bez których miasto się nie obejdzie."
+
+#: crates/ui/src/advisors.rs
+msgid "{n} a year"
+msgstr "{n} rocznie"
+
+#: crates/ui/src/advisors.rs
+msgid "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slower} {faster} speed · {closer} {farther} or wheel zoom · arrows move the view · {last} last view · {views} all views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page and most views have a key too: point at the button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button also move the view."
+msgstr "{road} droga · {house} dom · {avenue} aleja · {clear} usuń · {undo} cofnij · {pause} pauza · {slower} {faster} tempo · {closer} {farther} lub kółko zbliża i oddala · strzałki przesuwają widok · {last} ostatni widok · {views} wszystkie widoki · {save} zapis · {load} wczytanie · {bare} ukrywa interfejs · {picture} robi zdjęcie · Esc wstecz. Każda strona i większość widoków też mają klawisz: wskaż przycisk. Pełna lista jest w Opcjach, pod przyciskiem „Klawisze”, i tam je zmienisz. Widok przesuwają też dwa palce na gładziku lub prawy przycisk."
+
+#: crates/ui/src/advisors.rs
+msgid "From {a} to {b} BCE"
+msgstr "Od {a} do {b} r. p.n.e."
+
+#: crates/ui/src/advisors.rs
+msgid "Ten years"
+msgstr "Dziesięć lat"
+
+#: crates/ui/src/advisors.rs
+msgid "From the beginning"
+msgstr "Od początku"
+
+#: crates/ui/src/advisors.rs
+msgid "Silver, by weight"
+msgstr "Srebro, na wagę"
+
+#: crates/ui/src/advisors.rs
+msgid "Food in the granaries"
+msgstr "Żywność w spichlerzach"
+
+#: crates/ui/src/advisors.rs
+msgid "Without work, in percent"
+msgstr "Bez pracy, w procentach"
+
+#: crates/ui/src/advisors.rs
+msgid "{low} to {high}"
+msgstr "{low} do {high}"
+
+#: crates/ui/src/advisors.rs
+msgid "The city has a bad name. Nobody new will come."
+msgstr "Miasto ma złą sławę. Nikt nowy nie przyjdzie."
+
+#: crates/ui/src/advisors.rs
+msgid "The city has a good name. Settlers come as fast as there are homes for them."
+msgstr "Miasto ma dobrą sławę. Osadnicy przybywają, gdy tylko są dla nich domy."
+
+#: crates/ui/src/advisors.rs
+msgid "Word of the city is mixed. {n}% of the settlers who might come do."
+msgstr "O mieście mówią różnie. Przychodzi {n}% osadników, którzy by mogli."
+
+#: crates/ui/src/advisors.rs
+msgid "Empty plots"
+msgstr "Puste działki"
+
+#: crates/ui/src/advisors.rs
+msgid "What moves the mood"
+msgstr "Co wpływa na nastrój"
+
+#: crates/ui/src/advisors.rs
+msgid "Homes"
+msgstr "Domy"
+
+#: crates/ui/src/advisors.rs
+msgid "Last year"
+msgstr "Zeszły rok"
+
+#: crates/ui/src/advisors.rs
+msgid "This year"
+msgstr "Ten rok"
+
+#: crates/ui/src/advisors.rs
+msgid "Sales abroad"
+msgstr "Sprzedaż za granicę"
+
+#: crates/ui/src/advisors.rs
+msgid "Coins struck"
+msgstr "Wybite monety"
+
+#: crates/ui/src/advisors.rs
+msgid "Silver smelted"
+msgstr "Wytopione srebro"
+
+#: crates/ui/src/advisors.rs
+msgid "Purchases and routes"
+msgstr "Zakupy i szlaki"
+
+#: crates/ui/src/advisors.rs
+msgid "Building and feasts"
+msgstr "Budowa i święta"
+
+#: crates/ui/src/advisors.rs
+msgid "Soldiers and ransoms"
+msgstr "Żołnierze i okupy"
+
+#: crates/ui/src/advisors.rs
+msgid "Tribute and gifts"
+msgstr "Trybut i dary"
+
+#: crates/ui/src/advisors.rs
+msgid "Interest on debt"
+msgstr "Odsetki od długu"
+
+#: crates/ui/src/advisors.rs
+msgid "Stolen"
+msgstr "Kradzieże"
+
+#: crates/ui/src/advisors.rs
+msgid "Balance"
+msgstr "Bilans"
+
+#: crates/ui/src/advisors.rs
+msgid "Tax"
+msgstr "Podatek"
+
+#: crates/ui/src/advisors.rs
+msgid "{n} {n|shekel waits|shekels wait} to be collected."
+msgstr "{n} {n|szekel czeka|szekle czekają|szekli czeka} na poborcę."
+
+#: crates/ui/src/advisors.rs
+msgid "{n} {n|shekel|shekels} a year at this rate."
+msgstr "{n} {n|szekel|szekle|szekli} rocznie przy tej stawce."
+
+#: crates/ui/src/advisors.rs
+msgid "Silver over ten years"
+msgstr "Srebro przez dziesięć lat"
+
+#: crates/ui/src/advisors.rs
+msgid "Silver over ten years, by weight"
+msgstr "Srebro przez dziesięć lat, na wagę"
+
+#: crates/ui/src/advisors.rs
+msgid "See the offer"
+msgstr "Zobacz ofertę"
+
+#: crates/ui/src/advisors.rs
+msgid "A loan on offer"
+msgstr "Oferta pożyczki"
+
+#: crates/ui/src/advisors.rs
+msgid "In {n} {n|month|months}"
+msgstr "Za {n} {n|miesiąc|miesiące|miesięcy}"
+
+#: crates/ui/src/advisors.rs
+msgid "Pay it all back"
+msgstr "Spłać całość"
+
+#: crates/ui/src/advisors.rs
+msgid "Loan"
+msgstr "Pożyczka"
+
+#: crates/ui/src/advisors.rs
+msgid "Still owed"
+msgstr "Pozostało do spłaty"
+
+#: crates/ui/src/advisors.rs
+msgid "In store"
+msgstr "Zapas"
+
+#: crates/ui/src/advisors.rs
+msgid "Made a year"
+msgstr "Wyrób roczny"
+
+#: crates/ui/src/advisors.rs
+msgid "Used a year"
+msgstr "Zużycie roczne"
+
+#: crates/ui/src/advisors.rs
+msgid "Sold"
+msgstr "Sprzedane"
+
+#: crates/ui/src/advisors.rs
+msgid "Bought"
+msgstr "Kupione"
+
+#: crates/ui/src/advisors.rs
+msgid "Nothing has been made or stored yet."
+msgstr "Niczego jeszcze nie wytworzono ani nie odłożono."
+
+#: crates/ui/src/advisors.rs
+msgid "Nobody here depends on the bazaar for food yet."
+msgstr "Nikt jeszcze nie żywi się tu z bazaru."
+
+#: crates/ui/src/advisors.rs
+msgid "The granaries hold food for {n} {n|month|months}."
+msgstr "Żywności w spichlerzach starczy na {n} {n|miesiąc|miesiące|miesięcy}."
+
+#: crates/ui/src/advisors.rs
+msgid "No news yet."
+msgstr "Nie ma jeszcze wiadomości."
 
 #: crates/ui/src/atelier.rs
 msgid "Unsaved map"
@@ -8100,253 +8564,77 @@ msgstr "Twoje mapy"
 msgid "Main menu"
 msgstr "Menu główne"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Choose"
-msgstr "Wybierz"
+#: crates/ui/src/codex.rs
+msgid "The people"
+msgstr "Ludzie"
 
-#: crates/ui/src/pad/hints.rs
-msgid "To the map"
-msgstr "Na mapę"
+#: crates/ui/src/codex.rs
+msgid "The missions"
+msgstr "Misje"
 
-#: crates/ui/src/pad/hints.rs
+#: crates/ui/src/codex.rs
 msgid "Back"
 msgstr "Wróć"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Other pages"
-msgstr "Inne strony"
+#: crates/ui/src/codex.rs
+msgid "Codex"
+msgstr "Kodeks"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Scroll"
-msgstr "Przewiń"
+#: crates/ui/src/codex.rs
+msgid "All pages"
+msgstr "Wszystkie strony"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Paint"
-msgstr "Maluj"
+#: crates/ui/src/codex.rs
+msgid "Previous"
+msgstr "Poprzednia"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Brushes"
-msgstr "Pędzle"
+#: crates/ui/src/codex.rs
+msgid "Next"
+msgstr "Następna"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Undo"
-msgstr "Cofnij"
+#: crates/ui/src/codex.rs
+msgid "What we made up"
+msgstr "Co wymyśliliśmy"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Brush size"
-msgstr "Szerokość pędzla"
+#: crates/ui/src/frame.rs
+msgid "The picture is kept beside your saves: {name}"
+msgstr "Zdjęcie jest w folderze z zapisami: {name}"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Zoom"
-msgstr "Zoom"
+#: crates/ui/src/frame.rs
+msgid "{n} {n|shekel|shekels}"
+msgstr "{n} {n|szekel|szekle|szekli}"
 
-#: crates/ui/src/pad/hints.rs
-msgid "Menu"
-msgstr "Menu"
+#: crates/ui/src/game/acts.rs
+msgid "Press again to delete this save."
+msgstr "Naciśnij jeszcze raz, żeby usunąć ten zapis."
 
-#: crates/ui/src/pad/hints.rs
-msgid "The same"
-msgstr "To samo"
+#: crates/ui/src/game/files.rs
+msgid "That save is gone."
+msgstr "Tego zapisu już nie ma."
 
-#: crates/ui/src/pad/hints.rs
-msgid "Redo"
-msgstr "Ponów"
+#: crates/ui/src/game/files.rs
+msgid "Loaded. The clock is stopped: press {key} to go on."
+msgstr "Wczytano. Gra jest zatrzymana: naciśnij {key}, żeby grać dalej."
 
-#: crates/ui/src/pad/hints.rs
-msgid "Build"
-msgstr "Buduj"
+#: crates/ui/src/game.rs
+msgid "{month} {year} BCE"
+msgstr "{month} {year} p.n.e."
 
-#: crates/ui/src/pad/hints.rs
-msgid "Put away"
-msgstr "Odłóż"
+#: crates/ui/src/game.rs
+msgid "Marked. {key} brings you back here."
+msgstr "Zaznaczone. {key} przeniesie cię tu z powrotem."
 
-#: crates/ui/src/pad/hints.rs
-msgid "Tools"
-msgstr "Narzędzia"
+#: crates/ui/src/game.rs
+msgid "Ctrl and {key} marks this place."
+msgstr "Ctrl i {key} zaznacza to miejsce."
 
-#: crates/ui/src/pad/hints.rs
-msgid "Clear"
-msgstr "Usuń"
+#: crates/ui/src/game.rs
+msgid "Mint"
+msgstr "Mennica"
 
-#: crates/ui/src/pad/hints.rs
-msgid "House"
-msgstr "Dom"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Look"
-msgstr "Obejrzyj"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Close"
-msgstr "Zamknij"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Orders"
-msgstr "Polecenia"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Advisors"
-msgstr "Doradcy"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Speed"
-msgstr "Prędkość"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Views"
-msgstr "Widoki"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Go on"
-msgstr "Wznów"
-
-#: crates/ui/src/pad/hints.rs
-msgid "Stop"
-msgstr "Zatrzymaj"
-
-#: crates/ui/src/pad/hints.rs
-msgid "News"
-msgstr "Wieści"
-
-#: crates/ui/src/pad/layout.rs
-msgid "In the city"
-msgstr "W mieście"
-
-#: crates/ui/src/pad/layout.rs
-msgid "In panels and windows"
-msgstr "W panelach i oknach"
-
-#: crates/ui/src/pad/layout.rs
-msgid "In the map editor"
-msgstr "W edytorze map"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Farther"
-msgstr "Oddal"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Slower"
-msgstr "Wolniej"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Move the view"
-msgstr "Przesuwanie widoku"
-
-#: crates/ui/src/pad/layout.rs
-msgid "The left stick, pressed: stop or start the clock"
-msgstr "Wciśnięta lewa gałka: zatrzymanie i wznowienie czasu"
-
-#: crates/ui/src/pad/layout.rs
-msgid "One tile along the land"
-msgstr "O jedno pole po mapie"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Views: water, beauty, risks"
-msgstr "Widoki: woda, piękno, zagrożenia"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Build the same as under the pointer"
-msgstr "Buduj to samo, co pod wskaźnikiem"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Closer"
-msgstr "Przybliż"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Faster"
-msgstr "Szybciej"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Advisors; with a tool in hand, undo"
-msgstr "Doradcy, a podczas budowania: cofnij"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Tools; on an open paper, orders"
-msgstr "Narzędzia, a przy otwartej karcie: polecenia"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Put away the tool, or close the paper"
-msgstr "Odłóż narzędzie albo zamknij kartę"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Build, or look. Hold it to draw"
-msgstr "Buduj lub obejrzyj. Przytrzymaj, aby ciągnąć"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Move the pointer"
-msgstr "Ruch wskaźnika"
-
-#: crates/ui/src/pad/layout.rs
-msgid "The right stick, pressed: the last news"
-msgstr "Wciśnięta prawa gałka: ostatnie wydarzenie"
-
-#: crates/ui/src/pad/layout.rs
-msgid "The page before"
-msgstr "Poprzednia strona"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Go to the next control"
-msgstr "Następny przycisk na ekranie"
-
-#: crates/ui/src/pad/layout.rs
-msgid "The page after"
-msgstr "Następna strona"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Close the menu"
-msgstr "Zamknij menu"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Narrower brush"
-msgstr "Węższy pędzel"
-
-#: crates/ui/src/pad/layout.rs
-msgid "The ground under the pointer"
-msgstr "Teren spod wskaźnika"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Wider brush"
-msgstr "Szerszy pędzel"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Paint. Hold it to draw"
-msgstr "Maluj. Przytrzymaj, aby ciągnąć"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Scrolls, if Steam is set so"
-msgstr "Przewijanie, jeśli tak ustawisz w Steam"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Move the pointer, and press it to choose"
-msgstr "Ruch wskaźnika, a wciśnięcie wybiera"
-
-#: crates/ui/src/pad/layout.rs
-msgid "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H."
-msgstr "Przyciski od L4 do R5 są z tyłu i nie każdy kontroler je ma. Na Steam Decku przypisz im klawisze w ustawieniach kontrolera w Steam: L4 to Q, R4 to Del, L5 to R, a R5 to H."
-
-#: crates/ui/src/pad/layout.rs
-msgid "Press a button to see where it is."
-msgstr "Naciśnij przycisk, aby zobaczyć, gdzie jest."
-
-#: crates/ui/src/typing.rs
-msgid "Click to change the name"
-msgstr "Kliknij, aby zmienić nazwę"
-
-#: crates/ui/src/typing.rs
-msgid "Save"
-msgstr "Zapisz"
-
-#: crates/ui/src/typing.rs
-msgid "Space"
-msgstr "Spacja"
-
-#: crates/ui/src/typing.rs
-msgid "Erase"
-msgstr "Usuń znak"
-
-#: crates/ui/src/typing.rs
-msgid "There is a save of that name. Press again to replace it."
-msgstr "Jest już zapis o tej nazwie. Naciśnij jeszcze raz, aby go zastąpić."
+#: crates/ui/src/game.rs
+msgid "Silver house"
+msgstr "Dom srebra"
 
 #: crates/ui/src/heroes.rs
 msgid "There are no heroes and no beasts in this mission."
@@ -8447,738 +8735,6 @@ msgstr "Może go zabić tylko {hero}."
 #: crates/ui/src/heroes.rs
 msgid "“{line}”"
 msgstr "„{line}”"
-
-#: crates/ui/src/menus.rs
-msgid "Tiny"
-msgstr "Maleńki"
-
-#: crates/ui/src/menus.rs
-msgid "Small"
-msgstr "Mały"
-
-#: crates/ui/src/menus.rs
-msgid "Middling"
-msgstr "Średni"
-
-#: crates/ui/src/menus.rs
-msgid "Large"
-msgstr "Duży"
-
-#: crates/ui/src/menus.rs
-msgid "Vast"
-msgstr "Ogromny"
-
-#: crates/ui/src/menus.rs
-msgid "Boundless"
-msgstr "Bezkresny"
-
-#: crates/ui/src/menus.rs
-msgid "Lean"
-msgstr "Skąpo"
-
-#: crates/ui/src/menus.rs
-msgid "Enough"
-msgstr "Dość"
-
-#: crates/ui/src/menus.rs
-msgid "Rich"
-msgstr "Bogato"
-
-#: crates/ui/src/menus.rs
-msgid "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, Metamorphous, by James Grieshaber, and Gabriela, by Eduardo Tunni.\n\nFree software under the MIT licence."
-msgstr "SUFET to gra o budowaniu miast w duchu wielkich gier z lat dziewięćdziesiątych, osadzona wśród Fenicjan, którzy zostawili światu alfabet i bardzo mało książek.\n\nKażdy obraz, dźwięk i melodię tworzą programy z kodu źródłowego. Kroje pisma to Cinzel Natanaela Gamy, Metamorphous Jamesa Grieshabera i Gabriela Eduarda Tunniego.\n\nWolne oprogramowanie na licencji MIT."
-
-#: crates/ui/src/menus.rs
-msgid "SUFET"
-msgstr "SUFET"
-
-#: crates/ui/src/menus.rs
-msgid "Cities of the Purple Dye"
-msgstr "Miasta purpury"
-
-#: crates/ui/src/menus.rs
-msgid "Campaigns"
-msgstr "Kampanie"
-
-#: crates/ui/src/menus.rs
-msgid "Free play"
-msgstr "Wolna gra"
-
-#: crates/ui/src/menus.rs
-msgid "Load a city"
-msgstr "Wczytaj miasto"
-
-#: crates/ui/src/menus.rs
-msgid "Codex"
-msgstr "Kodeks"
-
-#: crates/ui/src/menus.rs
-msgid "Options"
-msgstr "Opcje"
-
-#: crates/ui/src/menus.rs
-msgid "About"
-msgstr "O grze"
-
-#: crates/ui/src/menus.rs
-msgid "Quit"
-msgstr "Zakończ"
-
-#: crates/ui/src/menus.rs
-msgid "Version {v}"
-msgstr "Wersja {v}"
-
-#: crates/ui/src/menus.rs
-msgid "Complete"
-msgstr "Ukończona"
-
-#: crates/ui/src/menus.rs
-msgid "{n} {n|mission|missions}"
-msgstr "{n} {n|misja|misje|misji}"
-
-#: crates/ui/src/menus.rs
-msgid "{won} of {all} won"
-msgstr "Wygrane: {won} z {all}"
-
-#: crates/ui/src/menus.rs
-msgid "How hard it is"
-msgstr "Poziom trudności"
-
-#: crates/ui/src/menus.rs
-msgid "Each is a story of its own. New to the game? Begin with the first."
-msgstr "Każda to osobna opowieść. Dopiero zaczynasz? Wybierz pierwszą."
-
-#: crates/ui/src/menus.rs
-msgid "Won, with {n} points. Click to play again."
-msgstr "Wygrana. Punkty: {n}. Kliknij, by zagrać jeszcze raz."
-
-#: crates/ui/src/menus.rs
-msgid "Won. Click to play again."
-msgstr "Wygrana. Kliknij, żeby zagrać jeszcze raz."
-
-#: crates/ui/src/menus.rs
-msgid "Click to hear your orders."
-msgstr "Kliknij, żeby poznać rozkazy."
-
-#: crates/ui/src/menus.rs
-msgid "Not yet reached."
-msgstr "Jeszcze niedostępne."
-
-#: crates/ui/src/menus.rs
-msgid "{n} {n|shekel|shekels}"
-msgstr "{n} {n|szekel|szekle|szekli}"
-
-#: crates/ui/src/menus.rs
-msgid "Quiet"
-msgstr "Spokojni"
-
-#: crates/ui/src/menus.rs
-msgid "They trade, and leave you alone unless you wrong them"
-msgstr "Handlują i zostawiają cię w spokoju, póki ich nie skrzywdzisz"
-
-#: crates/ui/src/menus.rs
-msgid "Lively"
-msgstr "Niespokojni"
-
-#: crates/ui/src/menus.rs
-msgid "They ask for help, and rivals who dislike you come with an army"
-msgstr "Proszą o pomoc, a niechętni rywale przychodzą z wojskiem"
-
-#: crates/ui/src/menus.rs
-msgid "None"
-msgstr "Brak"
-
-#: crates/ui/src/menus.rs
-msgid "You may still call heroes"
-msgstr "Bohaterów i tak można wzywać"
-
-#: crates/ui/src/menus.rs
-msgid "Some"
-msgstr "Są"
-
-#: crates/ui/src/menus.rs
-msgid "Every few years a beast comes, and only one hero can kill it"
-msgstr "Co kilka lat przychodzi bestia, a zabić ją może tylko jeden bohater"
-
-#: crates/ui/src/menus.rs
-msgid "Number {n}"
-msgstr "Numer {n}"
-
-#: crates/ui/src/menus.rs
-msgid "Its size"
-msgstr "Rozmiar"
-
-#: crates/ui/src/menus.rs
-msgid "Silver in hand"
-msgstr "Srebro na start"
-
-#: crates/ui/src/menus.rs
-msgid "The map"
-msgstr "Mapa"
-
-#: crates/ui/src/menus.rs
-msgid "The neighbours"
-msgstr "Sąsiedzi"
-
-#: crates/ui/src/menus.rs
-msgid "Beasts"
-msgstr "Bestie"
-
-#: crates/ui/src/menus.rs
-msgid "Surprise me"
-msgstr "Zaskocz mnie"
-
-#: crates/ui/src/menus.rs
-msgid "Another land, of any size, somewhere on this sea"
-msgstr "Inna kraina, dowolnej wielkości, gdzieś nad tym morzem"
-
-#: crates/ui/src/menus.rs
-msgid "Your map: {name}"
-msgstr "Twoja mapa: {name}"
-
-#: crates/ui/src/menus.rs
-msgid "There are no goals, and no king to please. The same land, size and number always give the same map."
-msgstr "Nie ma celów ani króla, któremu trzeba dogodzić. Ta sama kraina, rozmiar i numer zawsze dają tę samą mapę."
-
-#: crates/ui/src/menus.rs
-msgid "Change this map…"
-msgstr "Zmień tę mapę…"
-
-#: crates/ui/src/menus.rs
-msgid "Open it in the map editor"
-msgstr "Otwórz ją w edytorze map"
-
-#: crates/ui/src/menus.rs
-msgid "Found the city"
-msgstr "Załóż miasto"
-
-#: crates/ui/src/menus.rs
-msgid "{year} BCE"
-msgstr "{year} p.n.e."
-
-#: crates/ui/src/menus.rs
-msgid "Your charge"
-msgstr "Twoje zadanie"
-
-#: crates/ui/src/menus.rs
-msgid "History…"
-msgstr "Historia…"
-
-#: crates/ui/src/menus.rs
-msgid "What is known of this place, and what we made up"
-msgstr "Co wiadomo o tym miejscu, a co wymyśliliśmy"
-
-#: crates/ui/src/menus.rs
-msgid "To the city"
-msgstr "Do miasta"
-
-#: crates/ui/src/menus.rs
-msgid "Return to the map"
-msgstr "Wróć do mapy"
-
-#: crates/ui/src/menus.rs
-msgid "Leave the map"
-msgstr "Opuść mapę"
-
-#: crates/ui/src/menus.rs
-msgid "Return to the city"
-msgstr "Wróć do miasta"
-
-#: crates/ui/src/menus.rs
-msgid "Load"
-msgstr "Wczytaj"
-
-#: crates/ui/src/menus.rs
-msgid "Begin again"
-msgstr "Zacznij od nowa"
-
-#: crates/ui/src/menus.rs
-msgid "Leave the city"
-msgstr "Opuść miasto"
-
-#: crates/ui/src/menus.rs
-msgid "The game also saves by itself each New Year."
-msgstr "Gra zapisuje się też sama w każdy Nowy Rok."
-
-#: crates/ui/src/menus.rs
-msgid "There are no saved cities yet."
-msgstr "Nie ma jeszcze zapisanych miast."
-
-#: crates/ui/src/menus.rs
-msgid "{city}, {date} · People: {people} · Shekels: {money}"
-msgstr "{city}, {date} · Ludność: {people} · Szekle: {money}"
-
-#: crates/ui/src/menus.rs
-msgid "Overwrite this save"
-msgstr "Nadpisz ten zapis"
-
-#: crates/ui/src/menus.rs
-msgid "Delete this save"
-msgstr "Usuń ten zapis"
-
-#: crates/ui/src/menus.rs
-msgid "Auto"
-msgstr "Auto"
-
-#: crates/ui/src/menus.rs
-msgid "Large needs a screen of at least 2048 × 1400."
-msgstr "Duży wymaga ekranu co najmniej 2048 × 1400."
-
-#: crates/ui/src/menus.rs
-msgid "Two fingers move the view, and a wheel zooms. Some touchpads look like a wheel to the game: then choose Move."
-msgstr "Dwa palce przesuwają widok, a kółko przybliża. Niektóre gładziki udają kółko: wtedy wybierz Ruch."
-
-#: crates/ui/src/menus.rs
-msgid "Move"
-msgstr "Ruch"
-
-#: crates/ui/src/menus.rs
-msgid "Scrolling always moves the view. Hold Ctrl to zoom."
-msgstr "Przewijanie zawsze przesuwa widok. Z Ctrl przybliża."
-
-#: crates/ui/src/menus.rs
-msgid "Scrolling always zooms"
-msgstr "Przewijanie zawsze przybliża"
-
-#: crates/ui/src/menus.rs
-msgid "Yes"
-msgstr "Tak"
-
-#: crates/ui/src/menus.rs
-msgid "No"
-msgstr "Nie"
-
-#: crates/ui/src/menus.rs
-msgid "Sounds"
-msgstr "Dźwięki"
-
-#: crates/ui/src/menus.rs
-msgid "City sounds"
-msgstr "Odgłosy miasta"
-
-#: crates/ui/src/menus.rs
-msgid "Size of the interface"
-msgstr "Rozmiar interfejsu"
-
-#: crates/ui/src/menus.rs
-msgid "Language"
-msgstr "Język"
-
-#: crates/ui/src/menus.rs
-msgid "Touchpad and wheel"
-msgstr "Gładzik i kółko myszy"
-
-#: crates/ui/src/menus.rs
-msgid "Full screen"
-msgstr "Pełny ekran"
-
-#: crates/ui/src/menus.rs
-msgid "Scroll at the screen's edge"
-msgstr "Przewijaj przy krawędzi"
-
-#: crates/ui/src/menus.rs
-msgid "Clouds, birds and evening light"
-msgstr "Chmury, ptaki i wieczory"
-
-#: crates/ui/src/menus.rs
-msgid "Colour-blind friendly views"
-msgstr "Widoki dla daltonistów"
-
-#: crates/ui/src/menus.rs
-msgid "Keys and controller"
-msgstr "Klawisze i kontroler"
-
-#: crates/ui/src/menus.rs
-msgid "Keys…"
-msgstr "Klawisze…"
-
-#: crates/ui/src/menus.rs
-msgid "See the keys, and change them"
-msgstr "Zobacz klawisze i zmień je"
-
-#: crates/ui/src/menus.rs
-msgid "Controller…"
-msgstr "Kontroler…"
-
-#: crates/ui/src/menus.rs
-msgid "What the buttons of a controller do"
-msgstr "Co robią przyciski kontrolera"
-
-#: crates/ui/src/menus.rs
-msgid "Save every New Year"
-msgstr "Zapisuj w każdy Nowy Rok"
-
-#: crates/ui/src/menus.rs
-msgid "Part {n} of {all}"
-msgstr "Część {n} z {all}"
-
-#: crates/ui/src/menus.rs
-msgid "What to do now"
-msgstr "Co teraz zrobić"
-
-#: crates/ui/src/menus.rs
-msgid "New buildings"
-msgstr "Nowe budynki"
-
-#: crates/ui/src/menus.rs
-msgid "Silver sent to help you"
-msgstr "Srebro przysłane na pomoc"
-
-#: crates/ui/src/menus.rs
-msgid "The treasury is empty, and word gets around. A messenger has come to you with the offer of a loan, because you are well thought of."
-msgstr "Skarbiec jest pusty i wieść o tym się rozeszła. Ponieważ masz dobrą opinię, przybył posłaniec z ofertą pożyczki."
-
-#: crates/ui/src/menus.rs
-msgid "Who lends"
-msgstr "Kto pożycza"
-
-#: crates/ui/src/menus.rs
-msgid "You receive now"
-msgstr "Dostajesz teraz"
-
-#: crates/ui/src/menus.rs
-msgid "You pay back each year, for five years"
-msgstr "Spłacasz co roku, przez pięć lat"
-
-#: crates/ui/src/menus.rs
-msgid "You pay back in all"
-msgstr "Spłacasz w sumie"
-
-#: crates/ui/src/menus.rs
-msgid "The payment leaves the treasury by itself once a year. If there is not enough silver on that day, your favour falls. You can pay the whole debt sooner, on the page of the treasury. Borrowed silver does not count towards the goals of the mission."
-msgstr "Raz w roku rata sama znika ze skarbca. Jeśli tego dnia zabraknie srebra, stracisz część łaski. Cały dług można spłacić wcześniej, na stronie skarbca. Pożyczone srebro nie liczy się do celów misji."
-
-#: crates/ui/src/menus.rs
-msgid "You have disappointed too many, too often. A messenger has come with a new governor behind him."
-msgstr "Zbyt wielu ludzi zbyt często się na tobie zawiodło. Przybył posłaniec, a za nim nowy namiestnik."
-
-#: crates/ui/src/menus.rs
-msgid "Enemies have taken the city twice. Whoever governs here from now on, they will choose him."
-msgstr "Wrogowie zdobyli miasto dwa razy. Od teraz to oni wybierają tego, kto w nim rządzi."
-
-#: crates/ui/src/menus.rs
-msgid "For two years nobody has lived here. The wind goes in and out of the houses. There is nothing left to govern."
-msgstr "Od dwóch lat nikt tu nie mieszka. Wiatr hula po pustych domach. Nie ma już czym rządzić."
-
-#: crates/ui/src/menus.rs
-msgid "After a year of debt nobody has any patience left. Another will govern here."
-msgstr "Po roku długów nikt nie ma już cierpliwości. Rządzić tu będzie kto inny."
-
-#: crates/ui/src/menus.rs
-msgid "The city has become all it was meant to be."
-msgstr "Miasto stało się wszystkim, czym miało być."
-
-#: crates/ui/src/menus.rs
-msgid "People: {people} · Shekels: {money} · Years: {years}"
-msgstr "Ludność: {people} · Szekle: {money} · Lata: {years}"
-
-#: crates/ui/src/menus.rs
-msgid "Difficulty: {level}"
-msgstr "Poziom trudności: {level:low}"
-
-#: crates/ui/src/menus.rs
-msgid "Save the city"
-msgstr "Zapisz miasto"
-
-#: crates/ui/src/menus.rs
-msgid "Your maps are plain files beside the saves, and can be given to others."
-msgstr "Twoje mapy to zwykłe pliki obok zapisów gry. Możesz je dawać innym."
-
-#: crates/ui/src/menus.rs
-msgid "Save the map"
-msgstr "Zapisz mapę"
-
-#: crates/ui/src/menus.rs
-msgid "Look with W, A, S and D"
-msgstr "Widok na W, A, S i D"
-
-#: crates/ui/src/menus.rs
-msgid "The usual keys, but these four move the view."
-msgstr "Klawisze domyślne, ale te cztery przesuwają widok."
-
-#: crates/ui/src/menus.rs
-msgid "The usual keys"
-msgstr "Przywróć domyślne"
-
-#: crates/ui/src/menus.rs
-msgid "Keys"
-msgstr "Klawisze"
-
-#: crates/ui/src/menus.rs
-msgid "Controller"
-msgstr "Kontroler"
-
-#: crates/ui/src/menus.rs
-msgid "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:"
-msgstr "Poprzednim razem gra przerwała działanie z powodu błędu. Przepraszamy. Twoje zapisy są bezpieczne: wczytaj najnowszy albo ten, który gra zrobiła sama. W tym pliku jest opis błędu; jeśli go nam przyślesz, łatwiej będzie go naprawić:"
-
-#: crates/ui/src/menus.rs
-msgid "Something went wrong"
-msgstr "Wystąpił błąd"
-
-#: crates/ui/src/menus.rs
-msgid "To work"
-msgstr "Do dzieła"
-
-#: crates/ui/src/menus.rs
-msgid "Take the silver"
-msgstr "Przyjmij srebro"
-
-#: crates/ui/src/menus.rs
-msgid "No, thank you"
-msgstr "Nie, dziękuję"
-
-#: crates/ui/src/menus.rs
-msgid "An empty treasury"
-msgstr "Pusty skarbiec"
-
-#: crates/ui/src/menus.rs
-msgid "Stay a while"
-msgstr "Zostań jeszcze"
-
-#: crates/ui/src/menus.rs
-msgid "Go on building here"
-msgstr "Buduj dalej w tym mieście"
-
-#: crates/ui/src/menus.rs
-msgid "Sail on"
-msgstr "Płyń dalej"
-
-#: crates/ui/src/menus.rs
-msgid "Leave"
-msgstr "Odejdź"
-
-#: crates/ui/src/menus.rs
-msgid "The city stands"
-msgstr "Miasto stoi"
-
-#: crates/ui/src/menus.rs
-msgid "Dismissed"
-msgstr "Odwołanie"
-
-#: crates/ui/src/side.rs
-msgid "Drag along a road to line it with cypresses, lamps and small sphinxes. The street and the houses on it grow more pleasant."
-msgstr "Przeciągnij wzdłuż drogi, by obsadzić ją cyprysami, lampami i małymi sfinksami. Ulica i domy przy niej staną się milsze."
-
-#: crates/ui/src/side.rs
-msgid "Silver in the treasury, in shekels. The mints of Sidon and Tyre have begun to strike it into coins."
-msgstr "Srebro w skarbcu, w szeklach. Mennice Sydonu i Tyru zaczęły bić z niego monety."
-
-#: crates/ui/src/side.rs
-msgid "Silver in the treasury. A shekel is a weight, not a coin: silver is cut and weighed on the scale. The first Phoenician coins come about 450 BCE."
-msgstr "Srebro w skarbcu. Szekel to waga, nie moneta: srebro się tnie i waży. Pierwsze fenickie monety pojawią się około 450 r. p.n.e."
-
-#: crates/ui/src/side.rs
-msgid "People living in the city"
-msgstr "Mieszkańcy miasta"
-
-#: crates/ui/src/side.rs
-msgid "The city's mood. Above 20 it draws as many settlers as there is room for; below zero nobody comes."
-msgstr "Nastrój miasta. Powyżej 20 przyciąga tylu osadników, ilu się zmieści; poniżej zera nie przychodzi nikt."
-
-#: crates/ui/src/side.rs
-msgid "How you stand with those you answer to, from 0 to 100. At zero you are dismissed."
-msgstr "Jak cię widzą ci, którym służysz, od 0 do 100. Przy zerze tracisz urząd."
-
-#: crates/ui/src/side.rs
-msgid "Raiders are on their way."
-msgstr "Najeźdźcy są w drodze."
-
-#: crates/ui/src/side.rs
-msgid "A beast is about. Only the right hero can kill it."
-msgstr "W okolicy jest bestia. Zabić ją może tylko właściwy bohater."
-
-#: crates/ui/src/side.rs
-msgid "Strange ships shut the harbour. Pay them, fight them, or wait."
-msgstr "Obce okręty blokują port. Zapłać, walcz albo czekaj."
-
-#: crates/ui/src/side.rs
-msgid "A storm: every boat stays in the harbour."
-msgstr "Sztorm: wszystkie łodzie zostają w porcie."
-
-#: crates/ui/src/side.rs
-msgid "The rains: cisterns fill, and ships stay in port."
-msgstr "Pora deszczów: cysterny się napełniają, a statki stoją w porcie."
-
-#: crates/ui/src/side.rs
-msgid "The dry season: ships sail, and cisterns only empty."
-msgstr "Pora sucha: statki pływają, a wody w cysternach tylko ubywa."
-
-#: crates/ui/src/side.rs
-msgid "Paused"
-msgstr "Pauza"
-
-#: crates/ui/src/side.rs
-msgid "Farther away ({key})"
-msgstr "Oddal ({key})"
-
-#: crates/ui/src/side.rs
-msgid "Closer ({key})"
-msgstr "Przybliż ({key})"
-
-#: crates/ui/src/side.rs
-msgid "Overview: goals, demands and troubles"
-msgstr "Przegląd: cele, żądania i kłopoty"
-
-#: crates/ui/src/side.rs
-msgid "Labour: who works where"
-msgstr "Praca: kto gdzie pracuje"
-
-#: crates/ui/src/side.rs
-msgid "People: homes, mood and newcomers"
-msgstr "Ludność: domy, nastrój i przybysze"
-
-#: crates/ui/src/side.rs
-msgid "Treasury: taxes, wages and accounts"
-msgstr "Skarbiec: podatki, płace i rachunki"
-
-#: crates/ui/src/side.rs
-msgid "Stores: what the city has laid by"
-msgstr "Magazyny: co miasto odłożyło"
-
-#: crates/ui/src/side.rs
-msgid "Trade: what to buy and sell"
-msgstr "Handel: co kupować i sprzedawać"
-
-#: crates/ui/src/side.rs
-msgid "World: partners, routes and your own ships"
-msgstr "Świat: narody, szlaki i twoje statki"
-
-#: crates/ui/src/side.rs
-msgid "The gods: temples, blessings and feasts"
-msgstr "Bogowie: świątynie, błogosławieństwa i święta"
-
-#: crates/ui/src/side.rs
-msgid "The army: companies and raiders"
-msgstr "Wojsko: kompanie i najeźdźcy"
-
-#: crates/ui/src/side.rs
-msgid "Messages"
-msgstr "Wiadomości"
-
-#: crates/ui/src/side.rs
-msgid "Road, 4 shekels a tile ({key}). Drag to lay it."
-msgstr "Droga, 4 szekle za pole ({key}). Przeciągnij, żeby ją wytyczyć."
-
-#: crates/ui/src/side.rs
-msgid "Clear land and buildings ({key})"
-msgstr "Usuń drzewa i budynki ({key})"
-
-#: crates/ui/src/side.rs
-msgid "House plot, 15 shekels each ({key}). Drag to mark out several."
-msgstr "Działka pod dom, 15 szekli ({key}). Przeciągnij, żeby wyznaczyć kilka."
-
-#: crates/ui/src/side.rs
-msgid "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores."
-msgstr "Działka pod wielki dom, 120 szekli, dla pierwszych rodów. Chcą pięknej okolicy oraz ceramiki i oliwy w magazynach."
-
-#: crates/ui/src/side.rs
-msgid "Great houses are not known in this city."
-msgstr "To miasto nie zna wielkich domów."
-
-#: crates/ui/src/side.rs
-msgid "{kind}: nothing to build in this mission"
-msgstr "{kind}: w tej misji nie ma tu czego budować"
-
-#: crates/ui/src/side.rs
-msgid "Gatepost, 20 shekels ({key}). Patrols turn back here; carts and travellers pass."
-msgstr "Słupki bramne, 20 szekli ({key}). Patrole tu zawracają; wózki i podróżni przechodzą."
-
-#: crates/ui/src/side.rs
-msgid "Stop the clock ({key})"
-msgstr "Zatrzymaj zegar ({key})"
-
-#: crates/ui/src/side.rs
-msgid "Normal speed (slower: {key})"
-msgstr "Zwykłe tempo (wolniej: {key})"
-
-#: crates/ui/src/side.rs
-msgid "Fast (faster: {key})"
-msgstr "Szybko (szybciej: {key})"
-
-#: crates/ui/src/side.rs
-msgid "Fastest (faster: {key})"
-msgstr "Najszybciej (szybciej: {key})"
-
-#: crates/ui/src/side.rs
-msgid "Undo the last building ({key})"
-msgstr "Cofnij ostatnią budowę ({key})"
-
-#: crates/ui/src/side.rs
-msgid "View: {name}"
-msgstr "Widok: {name}"
-
-#: crates/ui/src/side.rs
-msgid "Look at the city another way ({key})"
-msgstr "Spójrz na miasto inaczej ({key})"
-
-#: crates/ui/src/side.rs
-msgid "Menu: save, load, options (Esc)"
-msgstr "Menu: zapis, wczytywanie, opcje (Esc)"
-
-#: crates/ui/src/side.rs
-msgid " · {n} {n|worker|workers}"
-msgstr " · {n} {n|pracownik|pracowników|pracowników}"
-
-#: crates/ui/src/side.rs
-msgid "{n} {n|shekel|shekels} a tile"
-msgstr "{n} {n|szekel|szekle|szekli} za pole"
-
-#: crates/ui/src/side.rs
-msgid "Avenue"
-msgstr "Aleja"
-
-#: crates/ui/src/side.rs
-msgid "Click where they should stand. They fight whoever comes within reach."
-msgstr "Kliknij miejsce, gdzie mają stanąć. Walczą z każdym, kto się zbliży."
-
-#: crates/ui/src/side.rs
-msgid "Send the company"
-msgstr "Wyślij kompanię"
-
-#: crates/ui/src/side.rs
-msgid "Goals reached"
-msgstr "Cele osiągnięte"
-
-#: crates/ui/src/side.rs
-msgid "Goals"
-msgstr "Cele"
-
-#: crates/ui/src/side.rs
-msgid "None but your own."
-msgstr "Tylko twoje własne."
-
-#: crates/ui/src/side.rs
-msgid "Along a road ({key})"
-msgstr "Wzdłuż drogi ({key})"
-
-#: crates/ui/src/side.rs
-msgid "{n} earned"
-msgstr "zdobyto: {n}"
-
-#: crates/ui/src/side.rs
-msgid "{n} {n|worker|workers}"
-msgstr "{n} {n|pracownik|pracowników|pracowników}"
-
-#: crates/ui/src/side.rs
-msgid "No workers"
-msgstr "Bez pracowników"
-
-#: crates/ui/src/side.rs
-msgid "Latest news"
-msgstr "Ostatnie wieści"
-
-#: crates/ui/src/side.rs
-msgid "Click to look there"
-msgstr "Kliknij, żeby tam spojrzeć"
-
-#: crates/ui/src/frame.rs
-msgid "The picture is kept beside your saves: {name}"
-msgstr "Zdjęcie jest w folderze z zapisami: {name}"
-
-#: crates/ui/src/info.rs
-msgid "Close (Esc)"
-msgstr "Zamknij (Esc)"
 
 #: crates/ui/src/info.rs
 msgid "{who}, from the {house:low}"
@@ -9285,10 +8841,6 @@ msgid "Stop the work and free its workers for other posts"
 msgstr "Wstrzymaj pracę i zwolnij ludzi do innych zajęć"
 
 #: crates/ui/src/info.rs
-msgid "{have} of {all}"
-msgstr "{have} z {all}"
-
-#: crates/ui/src/info.rs
 msgid "Stages"
 msgstr "Etapy"
 
@@ -9333,6 +8885,10 @@ msgid "Send it away to other stores"
 msgstr "Odeślij do innych magazynów"
 
 #: crates/ui/src/info.rs
+msgid "History…"
+msgstr "Historia…"
+
+#: crates/ui/src/info.rs
 msgid "What is known of such places"
 msgstr "Co wiadomo o takich miejscach"
 
@@ -9348,437 +8904,1141 @@ msgstr "Spiżarnia jest pusta."
 msgid "In the larder: {list}."
 msgstr "W spiżarni: {list}."
 
-#: crates/ui/src/advisors.rs
-msgid "Streets carry everything"
-msgstr "Wszystko idzie ulicą"
-
-#: crates/ui/src/advisors.rs
-msgid "Workers, carts, water and food all travel by road. A building needs a road beside it that leads to houses; a house needs one within two tiles."
-msgstr "Ludzie do pracy, wózki, woda i żywność poruszają się po drogach. Budynek potrzebuje obok drogi, która prowadzi do domów; dom potrzebuje jej najdalej o dwa pola."
-
-#: crates/ui/src/advisors.rs
-msgid "Patrols"
-msgstr "Patrole"
-
-#: crates/ui/src/advisors.rs
-msgid "Sellers, water carriers, priestesses, watchmen and the rest walk the streets and serve houses within two tiles. At a crossing they take the way used least lately. Click a building to see its next two rounds."
-msgstr "Przekupki, nosiwody, kapłanki, strażnicy i inni chodzą po ulicach i służą domom odległym najwyżej o dwa pola. Na skrzyżowaniu wybierają drogę, którą szli najdawniej. Kliknij budynek, a zobaczysz dwa następne obchody."
-
-#: crates/ui/src/advisors.rs
-msgid "Short loops work best"
-msgstr "Najlepsze są krótkie pętle"
-
-#: crates/ui/src/advisors.rs
-msgid "Many branches make a long wait between visits. Keep a quarter small, or set a gatepost: patrols turn back there, while carts and travellers go through."
-msgstr "Wiele odnóg to długie czekanie na wizytę. Trzymaj dzielnicę małą albo postaw słupki bramne: patrole tam zawracają, a wózki i podróżni przechodzą."
-
-#: crates/ui/src/advisors.rs
-msgid "People come and go"
-msgstr "Ludzie przychodzą i odchodzą"
-
-#: crates/ui/src/advisors.rs
-msgid "Settlers come while the mood is fair and homes are empty. Work, food, fair tax and pleasant streets keep it so. Industry, and above all stench, spoils it."
-msgstr "Osadnicy przybywają, gdy nastrój jest dobry, a domy stoją puste. Dbają o to praca, jedzenie, uczciwy podatek i miłe ulice. Psuje to przemysł, a najbardziej smród."
-
-#: crates/ui/src/advisors.rs
-msgid "Better houses"
-msgstr "Lepsze domy"
-
-#: crates/ui/src/advisors.rs
-msgid "Houses grow by themselves as they get water, food, faith, wares, culture and beauty. The great families want plots of their own in a fine quarter; they pay well and do no work."
-msgstr "Domy rosną same, gdy dostają wodę, żywność, wiarę, towary, kulturę i piękno. Wielkie rody chcą własnych działek w pięknej dzielnicy; płacą dobrze i nie pracują."
-
-#: crates/ui/src/advisors.rs
-msgid "Music, letters, games and banquets are four kinds. The better the house, the more kinds it wants. Courts and banquet halls stay empty until a school sends them somebody."
-msgstr "Są cztery rodzaje: muzyka, pismo, zapasy i biesiady. Im lepszy dom, tym więcej ich chce. Dziedzińce i sale biesiadne stoją puste, póki szkoła kogoś im nie przyśle."
-
-#: crates/ui/src/advisors.rs
-msgid "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why."
-msgstr "Szlaki otwierasz na stronie świata. Statki potrzebują przystani i pływają od kwietnia do października; karawany przychodzą do magazynu cały rok. Własne statki ze stoczni dostają lepsze ceny. Niektóre rynki rosną i spadają: które i dlaczego, mówi strona Handel."
-
-#: crates/ui/src/advisors.rs
-msgid "Over the water"
-msgstr "Przez wodę"
-
-#: crates/ui/src/advisors.rs
-msgid "Two ferry landings that face each other across the sea join their roads. Water boats fill a tank from a spring under the sea, where there is no rain or well."
-msgstr "Dwie przystanie promu naprzeciw siebie łączą swoje drogi. Łodzie z wodą napełniają zbiornik ze źródła pod morzem tam, gdzie brak deszczu i studni."
-
-#: crates/ui/src/advisors.rs
-msgid "Metals"
-msgstr "Metale"
-
-#: crates/ui/src/advisors.rs
-msgid "Copper and a little tin make bronze; iron ore and timber make iron. Smiths turn either into weapons. Silver ore becomes money. There is no tin in these hills."
-msgstr "Z miedzi i odrobiny cyny powstaje brąz, z rudy żelaza i drewna żelazo. Kowale robią broń z jednego i drugiego. Ruda srebra staje się pieniądzem. Cyny w tych wzgórzach nie ma."
-
-#: crates/ui/src/advisors.rs
-msgid "The gods"
-msgstr "Bogowie"
-
-#: crates/ui/src/advisors.rs
-msgid "Each god with a temple grows fond of the city, and gives a blessing above 60. Feasts help; the larger ones need a festival square and months of preparation. Large cities need more temples, or a great one."
-msgstr "Każdy bóg ze świątynią nabiera sympatii do miasta i powyżej 60 daje błogosławieństwo. Pomagają święta; większe wymagają placu świątecznego i miesięcy przygotowań. Duże miasta potrzebują więcej świątyń albo jednej wielkiej."
-
-#: crates/ui/src/advisors.rs
-msgid "Nations"
-msgstr "Narody"
-
-#: crates/ui/src/advisors.rs
-msgid "Friends trade, and help if they like you well; gifts and kept promises please them. Rivals close their markets and may come with an army. An overlord wants tribute every year, and a vassal pays it."
-msgstr "Przyjaciele handlują, a jeśli cię lubią, to i pomagają; cieszą ich dary i dotrzymane słowo. Rywale zamykają rynki i mogą przyjść z wojskiem. Zwierzchnik co roku chce trybutu, a wasal go płaci."
-
-#: crates/ui/src/advisors.rs
-msgid "Voyages"
-msgstr "Wyprawy"
-
-#: crates/ui/src/advisors.rs
-msgid "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away."
-msgstr "Z własnym statkiem możesz zakładać kolonie i szukać nowych lądów: zajrzyj do Wypraw na stronie świata. Kolonia handluje i co roku śle srebro, ale zaniedbana odłączy się od miasta."
-
-#: crates/ui/src/advisors.rs
-msgid "Heroes"
-msgstr "Bohaterowie"
-
-#: crates/ui/src/advisors.rs
-msgid "In some cities a hero may be called: build a hall and fetch all that they ask for. A hero helps the city, fights raiders and goes on quests. A beast can be killed by one hero only, so do not send that one away."
-msgstr "W niektórych miastach można wezwać bohatera: zbuduj mu dom i zdobądź wszystko, czego żąda. Bohater pomaga miastu, walczy z najeźdźcami i rusza na wyprawy. Każdą bestię może zabić tylko jeden bohater, więc akurat jego nie wysyłaj."
-
-#: crates/ui/src/advisors.rs
-msgid "War abroad"
-msgstr "Wojna za granicą"
-
-#: crates/ui/src/advisors.rs
-msgid "Send companies from the world page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it."
-msgstr "Na stronie świata wyślesz kompanie, żeby podbiły krainę albo złupiły jej towary. Za morze każda potrzebuje galery z szop okrętowych. Zaatakuj przyjaciela, a dowiedzą się o tym wszyscy pozostali."
-
-#: crates/ui/src/advisors.rs
-msgid "Raiders are seen months ahead. Pay them, bow to them, or raise companies in a barracks and send them out from the army page. An army that reaches the counting house takes the city; twice, and it is lost."
-msgstr "Najeźdźców widać na kilka miesięcy naprzód. Zapłać im, ukorz się albo zbierz kompanie w koszarach i wyślij je ze strony wojska. Kto dotrze do izby skarbowej, zdobywa miasto; za drugim razem jest ono stracone."
-
-#: crates/ui/src/advisors.rs
-msgid "Monuments rise in stages. Each stage needs stone, timber or finer things from the storehouses, and many hands."
-msgstr "Wielkie budowle rosną etapami. Każdy etap wymaga kamienia, drewna albo cenniejszych rzeczy z magazynów i wielu rąk."
-
-#: crates/ui/src/advisors.rs
-msgid "Overview"
-msgstr "Przegląd"
-
-#: crates/ui/src/advisors.rs
-msgid "Labour"
-msgstr "Praca"
-
-#: crates/ui/src/advisors.rs
-msgid "Treasury"
-msgstr "Skarbiec"
-
-#: crates/ui/src/advisors.rs
-msgid "The known world"
-msgstr "Znany świat"
-
-#: crates/ui/src/advisors.rs
-msgid "Voyages and games"
-msgstr "Wyprawy i igrzyska"
-
-#: crates/ui/src/advisors.rs
-msgid "The army"
-msgstr "Wojsko"
-
-#: crates/ui/src/advisors.rs
-msgid "Stores"
-msgstr "Zapasy"
-
-#: crates/ui/src/advisors.rs
-msgid "Through the years"
-msgstr "Na przestrzeni lat"
-
-#: crates/ui/src/advisors.rs
-msgid "How a city works"
-msgstr "Jak działa miasto"
-
-#: crates/ui/src/advisors.rs
-msgid "Now"
-msgstr "Teraz"
-
-#: crates/ui/src/advisors.rs
-msgid "Years"
-msgstr "Lata"
-
-#: crates/ui/src/advisors.rs
-msgid "The city"
-msgstr "Miasto"
-
-#: crates/ui/src/advisors.rs
-msgid "The world"
-msgstr "Świat"
-
-#: crates/ui/src/advisors.rs
-msgid "Read the story again"
-msgstr "Przeczytaj jeszcze raz"
-
-#: crates/ui/src/advisors.rs
-msgid "In the end"
-msgstr "Na koniec misji"
-
-#: crates/ui/src/advisors.rs
-msgid "Demands"
-msgstr "Żądania"
-
-#: crates/ui/src/advisors.rs
-msgid "Nobody is waiting on you."
-msgstr "Nikt na nic nie czeka."
-
-#: crates/ui/src/advisors.rs
-msgid "{have} of {want} {good:low} · {n} {n|month|months} left"
-msgstr "{good}: {have} z {want} · jeszcze {n} {n|miesiąc|miesiące|miesięcy}"
-
-#: crates/ui/src/advisors.rs
-msgid " · pays {pay}"
-msgstr " · zapłata: {pay}"
-
-#: crates/ui/src/advisors.rs
-msgid "Send it"
-msgstr "Wyślij"
-
-#: crates/ui/src/advisors.rs
-msgid "Goods leave from the storehouses"
-msgstr "Towar wyjeżdża z magazynów"
-
-#: crates/ui/src/advisors.rs
-msgid "Send a gift, {n} {n|shekel|shekels}"
-msgstr "Wyślij dar: {n} {n|szekel|szekle|szekli}"
-
-#: crates/ui/src/advisors.rs
-msgid "There has been a gift this half-year"
-msgstr "W tym półroczu był już dar"
-
-#: crates/ui/src/advisors.rs
-msgid "To those you answer to. It makes up for a demand you missed"
-msgstr "Dla tych, którym służysz. Wynagradza niespełnione żądanie"
-
-#: crates/ui/src/advisors.rs
-msgid "Short of workers."
-msgstr "Brakuje rąk do pracy."
-
-#: crates/ui/src/advisors.rs
-msgid "Going without {need}."
-msgstr "Brakuje: {need}."
-
-#: crates/ui/src/advisors.rs
-msgid "None that anyone will admit to."
-msgstr "Żadnych, do których ktokolwiek się przyzna."
-
-#: crates/ui/src/advisors.rs
-msgid "Troubles"
-msgstr "Kłopoty"
-
-#: crates/ui/src/advisors.rs
-msgid "People who can work: {hands}. Posts open: {jobs}, and {filled} are filled. {idle}% have no work."
-msgstr "Zdolni do pracy: {hands}. Miejsca pracy: {jobs}, obsadzone: {filled}. Bez pracy: {idle}%."
-
-#: crates/ui/src/advisors.rs
-msgid "Staff this sooner"
-msgstr "Obsadź wcześniej"
-
-#: crates/ui/src/advisors.rs
-msgid "Staff this later"
-msgstr "Obsadź później"
-
-#: crates/ui/src/advisors.rs
-msgid "for ten workers. Other cities pay {n}."
-msgstr "za dziesięciu pracowników. Inne miasta płacą {n}."
-
-#: crates/ui/src/advisors.rs
-msgid "Sectors at the top are staffed first. Move the ones the city cannot do without upwards."
-msgstr "Dziedziny u góry dostają ludzi pierwsze. Przesuń wyżej te, bez których miasto się nie obejdzie."
-
-#: crates/ui/src/advisors.rs
-msgid "{n} a year"
-msgstr "{n} rocznie"
-
-#: crates/ui/src/advisors.rs
-msgid "{road} road · {house} house · {avenue} avenue · {clear} clear · {undo} undo · {pause} pause · {slower} {faster} speed · {closer} {farther} or wheel zoom · arrows move the view · {last} last view · {views} all views · {save} save · {load} load · {bare} hides the interface · {picture} takes a picture · Esc back. Every page and most views have a key too: point at the button. Options, Keys lists them all, and lets you change them. Two fingers on a touchpad or the right button also move the view."
-msgstr "{road} droga · {house} dom · {avenue} aleja · {clear} usuń · {undo} cofnij · {pause} pauza · {slower} {faster} tempo · {closer} {farther} lub kółko zbliża i oddala · strzałki przesuwają widok · {last} ostatni widok · {views} wszystkie widoki · {save} zapis · {load} wczytanie · {bare} ukrywa interfejs · {picture} robi zdjęcie · Esc wstecz. Każda strona i większość widoków też mają klawisz: wskaż przycisk. Pełna lista jest w Opcjach, pod przyciskiem „Klawisze”, i tam je zmienisz. Widok przesuwają też dwa palce na gładziku lub prawy przycisk."
-
-#: crates/ui/src/advisors.rs
-msgid "From {a} to {b} BCE"
-msgstr "Od {a} do {b} r. p.n.e."
-
-#: crates/ui/src/advisors.rs
-msgid "Ten years"
-msgstr "Dziesięć lat"
-
-#: crates/ui/src/advisors.rs
-msgid "From the beginning"
-msgstr "Od początku"
-
-#: crates/ui/src/advisors.rs
-msgid "Silver, by weight"
-msgstr "Srebro, na wagę"
-
-#: crates/ui/src/advisors.rs
-msgid "Food in the granaries"
-msgstr "Żywność w spichlerzach"
-
-#: crates/ui/src/advisors.rs
-msgid "Without work, in percent"
-msgstr "Bez pracy, w procentach"
-
-#: crates/ui/src/advisors.rs
-msgid "{low} to {high}"
-msgstr "{low} do {high}"
-
-#: crates/ui/src/advisors.rs
-msgid "The city has a bad name. Nobody new will come."
-msgstr "Miasto ma złą sławę. Nikt nowy nie przyjdzie."
-
-#: crates/ui/src/advisors.rs
-msgid "The city has a good name. Settlers come as fast as there are homes for them."
-msgstr "Miasto ma dobrą sławę. Osadnicy przybywają, gdy tylko są dla nich domy."
-
-#: crates/ui/src/advisors.rs
-msgid "Word of the city is mixed. {n}% of the settlers who might come do."
-msgstr "O mieście mówią różnie. Przychodzi {n}% osadników, którzy by mogli."
-
-#: crates/ui/src/advisors.rs
-msgid "Empty plots"
-msgstr "Puste działki"
-
-#: crates/ui/src/advisors.rs
-msgid "What moves the mood"
-msgstr "Co wpływa na nastrój"
-
-#: crates/ui/src/advisors.rs
-msgid "Homes"
-msgstr "Domy"
-
-#: crates/ui/src/advisors.rs
-msgid "Last year"
-msgstr "Zeszły rok"
-
-#: crates/ui/src/advisors.rs
-msgid "This year"
-msgstr "Ten rok"
-
-#: crates/ui/src/advisors.rs
-msgid "Sales abroad"
-msgstr "Sprzedaż za granicę"
-
-#: crates/ui/src/advisors.rs
-msgid "Coins struck"
-msgstr "Wybite monety"
-
-#: crates/ui/src/advisors.rs
-msgid "Silver smelted"
-msgstr "Wytopione srebro"
-
-#: crates/ui/src/advisors.rs
-msgid "Purchases and routes"
-msgstr "Zakupy i szlaki"
-
-#: crates/ui/src/advisors.rs
-msgid "Building and feasts"
-msgstr "Budowa i święta"
-
-#: crates/ui/src/advisors.rs
-msgid "Soldiers and ransoms"
-msgstr "Żołnierze i okupy"
-
-#: crates/ui/src/advisors.rs
-msgid "Tribute and gifts"
-msgstr "Trybut i dary"
-
-#: crates/ui/src/advisors.rs
-msgid "Interest on debt"
-msgstr "Odsetki od długu"
-
-#: crates/ui/src/advisors.rs
-msgid "Stolen"
-msgstr "Kradzieże"
-
-#: crates/ui/src/advisors.rs
-msgid "Balance"
-msgstr "Bilans"
-
-#: crates/ui/src/advisors.rs
-msgid "Tax"
-msgstr "Podatek"
-
-#: crates/ui/src/advisors.rs
-msgid "{n} {n|shekel waits|shekels wait} to be collected."
-msgstr "{n} {n|szekel czeka|szekle czekają|szekli czeka} na poborcę."
-
-#: crates/ui/src/advisors.rs
-msgid "{n} {n|shekel|shekels} a year at this rate."
-msgstr "{n} {n|szekel|szekle|szekli} rocznie przy tej stawce."
-
-#: crates/ui/src/advisors.rs
-msgid "Silver over ten years"
-msgstr "Srebro przez dziesięć lat"
-
-#: crates/ui/src/advisors.rs
-msgid "Silver over ten years, by weight"
-msgstr "Srebro przez dziesięć lat, na wagę"
-
-#: crates/ui/src/advisors.rs
-msgid "See the offer"
-msgstr "Zobacz ofertę"
-
-#: crates/ui/src/advisors.rs
-msgid "A loan on offer"
-msgstr "Oferta pożyczki"
-
-#: crates/ui/src/advisors.rs
-msgid "In {n} {n|month|months}"
-msgstr "Za {n} {n|miesiąc|miesiące|miesięcy}"
-
-#: crates/ui/src/advisors.rs
-msgid "Pay it all back"
-msgstr "Spłać całość"
-
-#: crates/ui/src/advisors.rs
-msgid "Loan"
-msgstr "Pożyczka"
-
-#: crates/ui/src/advisors.rs
-msgid "Still owed"
-msgstr "Pozostało do spłaty"
-
-#: crates/ui/src/advisors.rs
-msgid "In store"
-msgstr "Zapas"
-
-#: crates/ui/src/advisors.rs
-msgid "Made a year"
-msgstr "Wyrób roczny"
-
-#: crates/ui/src/advisors.rs
-msgid "Used a year"
-msgstr "Zużycie roczne"
-
-#: crates/ui/src/advisors.rs
-msgid "Sold"
-msgstr "Sprzedane"
-
-#: crates/ui/src/advisors.rs
-msgid "Bought"
-msgstr "Kupione"
-
-#: crates/ui/src/advisors.rs
-msgid "Nothing has been made or stored yet."
-msgstr "Niczego jeszcze nie wytworzono ani nie odłożono."
-
-#: crates/ui/src/advisors.rs
-msgid "Nobody here depends on the bazaar for food yet."
-msgstr "Nikt jeszcze nie żywi się tu z bazaru."
-
-#: crates/ui/src/advisors.rs
-msgid "The granaries hold food for {n} {n|month|months}."
-msgstr "Żywności w spichlerzach starczy na {n} {n|miesiąc|miesiące|miesięcy}."
-
-#: crates/ui/src/advisors.rs
-msgid "No news yet."
-msgstr "Nie ma jeszcze wiadomości."
+#: crates/ui/src/keys.rs
+msgid "Stop or start the clock"
+msgstr "Zatrzymaj lub uruchom zegar"
+
+#: crates/ui/src/keys.rs
+msgid "Slower"
+msgstr "Wolniej"
+
+#: crates/ui/src/keys.rs
+msgid "Faster"
+msgstr "Szybciej"
+
+#: crates/ui/src/keys.rs
+msgid "Look left"
+msgstr "Przesuń w lewo"
+
+#: crates/ui/src/keys.rs
+msgid "Look right"
+msgstr "Przesuń w prawo"
+
+#: crates/ui/src/keys.rs
+msgid "Look up"
+msgstr "Przesuń w górę"
+
+#: crates/ui/src/keys.rs
+msgid "Look down"
+msgstr "Przesuń w dół"
+
+#: crates/ui/src/keys.rs
+msgid "Closer"
+msgstr "Przybliż"
+
+#: crates/ui/src/keys.rs
+msgid "Farther away"
+msgstr "Oddal"
+
+#: crates/ui/src/keys.rs
+msgid "Avenue"
+msgstr "Aleja"
+
+#: crates/ui/src/keys.rs
+msgid "Gatepost"
+msgstr "Słupki bramne"
+
+#: crates/ui/src/keys.rs
+msgid "Clear"
+msgstr "Usuń"
+
+#: crates/ui/src/keys.rs
+msgid "The same as under the pointer"
+msgstr "To samo, co pod wskaźnikiem"
+
+#: crates/ui/src/keys.rs
+msgid "Undo"
+msgstr "Cofnij"
+
+#: crates/ui/src/keys.rs
+msgid "Go to the next company"
+msgstr "Przejdź do następnej kompanii"
+
+#: crates/ui/src/keys.rs
+msgid "Look at the last news"
+msgstr "Pokaż ostatnie wydarzenie"
+
+#: crates/ui/src/keys.rs
+msgid "List of views"
+msgstr "Lista widoków"
+
+#: crates/ui/src/keys.rs
+msgid "The last view, and back"
+msgstr "Ostatni widok i z powrotem"
+
+#: crates/ui/src/keys.rs
+msgid "First marked place"
+msgstr "Pierwsze zaznaczone miejsce"
+
+#: crates/ui/src/keys.rs
+msgid "Second marked place"
+msgstr "Drugie zaznaczone miejsce"
+
+#: crates/ui/src/keys.rs
+msgid "Third marked place"
+msgstr "Trzecie zaznaczone miejsce"
+
+#: crates/ui/src/keys.rs
+msgid "Quick save"
+msgstr "Szybki zapis"
+
+#: crates/ui/src/keys.rs
+msgid "Quick load"
+msgstr "Szybkie wczytanie"
+
+#: crates/ui/src/keys.rs
+msgid "Full screen"
+msgstr "Pełny ekran"
+
+#: crates/ui/src/keys.rs
+msgid "Hide the interface"
+msgstr "Ukryj interfejs"
+
+#: crates/ui/src/keys.rs
+msgid "Take a picture"
+msgstr "Zrób zdjęcie"
+
+#: crates/ui/src/keys.rs
+msgid "Space"
+msgstr "Spacja"
+
+#: crates/ui/src/keys.rs
+msgid "Tab"
+msgstr "Tab"
+
+#: crates/ui/src/keys.rs
+msgid "No company is in the city."
+msgstr "W mieście nie ma żadnej kompanii."
+
+#: crates/ui/src/keys.rs
+msgid "That key always does the same thing."
+msgstr "Ten klawisz zawsze robi to samo."
+
+#: crates/ui/src/keys.rs
+msgid "View: {name}"
+msgstr "Widok: {name}"
+
+#: crates/ui/src/keys.rs
+msgid "Press the key beside an order, then the new one. The arrows always move the view, and Ctrl with {a}, {b} or {c} marks a place."
+msgstr "Naciśnij klawisz obok polecenia, a potem nowy. Strzałki zawsze przesuwają widok, a Ctrl z {a}, {b} lub {c} zaznacza miejsce."
+
+#: crates/ui/src/menus.rs
+msgid "Tiny"
+msgstr "Maleńki"
+
+#: crates/ui/src/menus.rs
+msgid "Small"
+msgstr "Mały"
+
+#: crates/ui/src/menus.rs
+msgid "Middling"
+msgstr "Średni"
+
+#: crates/ui/src/menus.rs
+msgid "Large"
+msgstr "Duży"
+
+#: crates/ui/src/menus.rs
+msgid "Vast"
+msgstr "Ogromny"
+
+#: crates/ui/src/menus.rs
+msgid "Boundless"
+msgstr "Bezkresny"
+
+#: crates/ui/src/menus.rs
+msgid "Lean"
+msgstr "Skąpo"
+
+#: crates/ui/src/menus.rs
+msgid "Enough"
+msgstr "Dość"
+
+#: crates/ui/src/menus.rs
+msgid "Rich"
+msgstr "Bogato"
+
+#: crates/ui/src/menus.rs
+msgid "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, Metamorphous, by James Grieshaber, and Gabriela, by Eduardo Tunni.\n\nFree software under the MIT licence."
+msgstr "SUFET to gra o budowaniu miast w duchu wielkich gier z lat dziewięćdziesiątych, osadzona wśród Fenicjan, którzy zostawili światu alfabet i bardzo mało książek.\n\nKażdy obraz, dźwięk i melodię tworzą programy z kodu źródłowego. Kroje pisma to Cinzel Natanaela Gamy, Metamorphous Jamesa Grieshabera i Gabriela Eduarda Tunniego.\n\nWolne oprogramowanie na licencji MIT."
+
+#: crates/ui/src/menus.rs
+msgid "SUFET"
+msgstr "SUFET"
+
+#: crates/ui/src/menus.rs
+msgid "Cities of the Purple Dye"
+msgstr "Miasta purpury"
+
+#: crates/ui/src/menus.rs
+msgid "Campaigns"
+msgstr "Kampanie"
+
+#: crates/ui/src/menus.rs
+msgid "Free play"
+msgstr "Wolna gra"
+
+#: crates/ui/src/menus.rs
+msgid "Load a city"
+msgstr "Wczytaj miasto"
+
+#: crates/ui/src/menus.rs
+msgid "Options"
+msgstr "Opcje"
+
+#: crates/ui/src/menus.rs
+msgid "About"
+msgstr "O grze"
+
+#: crates/ui/src/menus.rs
+msgid "Quit"
+msgstr "Zakończ"
+
+#: crates/ui/src/menus.rs
+msgid "Version {v}"
+msgstr "Wersja {v}"
+
+#: crates/ui/src/menus.rs
+msgid "Complete"
+msgstr "Ukończona"
+
+#: crates/ui/src/menus.rs
+msgid "{n} {n|mission|missions}"
+msgstr "{n} {n|misja|misje|misji}"
+
+#: crates/ui/src/menus.rs
+msgid "{won} of {all} won"
+msgstr "Wygrane: {won} z {all}"
+
+#: crates/ui/src/menus.rs
+msgid "How hard it is"
+msgstr "Poziom trudności"
+
+#: crates/ui/src/menus.rs
+msgid "Each is a story of its own. New to the game? Begin with the first."
+msgstr "Każda to osobna opowieść. Dopiero zaczynasz? Wybierz pierwszą."
+
+#: crates/ui/src/menus.rs
+msgid "Won, with {n} points. Click to play again."
+msgstr "Wygrana. Punkty: {n}. Kliknij, by zagrać jeszcze raz."
+
+#: crates/ui/src/menus.rs
+msgid "Won. Click to play again."
+msgstr "Wygrana. Kliknij, żeby zagrać jeszcze raz."
+
+#: crates/ui/src/menus.rs
+msgid "Click to hear your orders."
+msgstr "Kliknij, żeby poznać rozkazy."
+
+#: crates/ui/src/menus.rs
+msgid "Not yet reached."
+msgstr "Jeszcze niedostępne."
+
+#: crates/ui/src/menus.rs
+msgid "Quiet"
+msgstr "Spokojni"
+
+#: crates/ui/src/menus.rs
+msgid "They trade, and leave you alone unless you wrong them"
+msgstr "Handlują i zostawiają cię w spokoju, póki ich nie skrzywdzisz"
+
+#: crates/ui/src/menus.rs
+msgid "Lively"
+msgstr "Niespokojni"
+
+#: crates/ui/src/menus.rs
+msgid "They ask for help, and rivals who dislike you come with an army"
+msgstr "Proszą o pomoc, a niechętni rywale przychodzą z wojskiem"
+
+#: crates/ui/src/menus.rs
+msgid "None"
+msgstr "Brak"
+
+#: crates/ui/src/menus.rs
+msgid "You may still call heroes"
+msgstr "Bohaterów i tak można wzywać"
+
+#: crates/ui/src/menus.rs
+msgid "Some"
+msgstr "Są"
+
+#: crates/ui/src/menus.rs
+msgid "Every few years a beast comes, and only one hero can kill it"
+msgstr "Co kilka lat przychodzi bestia, a zabić ją może tylko jeden bohater"
+
+#: crates/ui/src/menus.rs
+msgid "Number {n}"
+msgstr "Numer {n}"
+
+#: crates/ui/src/menus.rs
+msgid "Its size"
+msgstr "Rozmiar"
+
+#: crates/ui/src/menus.rs
+msgid "Silver in hand"
+msgstr "Srebro na start"
+
+#: crates/ui/src/menus.rs
+msgid "The map"
+msgstr "Mapa"
+
+#: crates/ui/src/menus.rs
+msgid "The neighbours"
+msgstr "Sąsiedzi"
+
+#: crates/ui/src/menus.rs
+msgid "Beasts"
+msgstr "Bestie"
+
+#: crates/ui/src/menus.rs
+msgid "Surprise me"
+msgstr "Zaskocz mnie"
+
+#: crates/ui/src/menus.rs
+msgid "Another land, of any size, somewhere on this sea"
+msgstr "Inna kraina, dowolnej wielkości, gdzieś nad tym morzem"
+
+#: crates/ui/src/menus.rs
+msgid "Your map: {name}"
+msgstr "Twoja mapa: {name}"
+
+#: crates/ui/src/menus.rs
+msgid "There are no goals, and no king to please. The same land, size and number always give the same map."
+msgstr "Nie ma celów ani króla, któremu trzeba dogodzić. Ta sama kraina, rozmiar i numer zawsze dają tę samą mapę."
+
+#: crates/ui/src/menus.rs
+msgid "Change this map…"
+msgstr "Zmień tę mapę…"
+
+#: crates/ui/src/menus.rs
+msgid "Open it in the map editor"
+msgstr "Otwórz ją w edytorze map"
+
+#: crates/ui/src/menus.rs
+msgid "Found the city"
+msgstr "Załóż miasto"
+
+#: crates/ui/src/menus.rs
+msgid "{year} BCE"
+msgstr "{year} p.n.e."
+
+#: crates/ui/src/menus.rs
+msgid "Your charge"
+msgstr "Twoje zadanie"
+
+#: crates/ui/src/menus.rs
+msgid "What is known of this place, and what we made up"
+msgstr "Co wiadomo o tym miejscu, a co wymyśliliśmy"
+
+#: crates/ui/src/menus.rs
+msgid "To the city"
+msgstr "Do miasta"
+
+#: crates/ui/src/menus.rs
+msgid "Return to the map"
+msgstr "Wróć do mapy"
+
+#: crates/ui/src/menus.rs
+msgid "Save"
+msgstr "Zapisz"
+
+#: crates/ui/src/menus.rs
+msgid "Controller"
+msgstr "Kontroler"
+
+#: crates/ui/src/menus.rs
+msgid "Leave the map"
+msgstr "Opuść mapę"
+
+#: crates/ui/src/menus.rs
+msgid "Return to the city"
+msgstr "Wróć do miasta"
+
+#: crates/ui/src/menus.rs
+msgid "Load"
+msgstr "Wczytaj"
+
+#: crates/ui/src/menus.rs
+msgid "What the buttons of a controller do"
+msgstr "Co robią przyciski kontrolera"
+
+#: crates/ui/src/menus.rs
+msgid "Begin again"
+msgstr "Zacznij od nowa"
+
+#: crates/ui/src/menus.rs
+msgid "Leave the city"
+msgstr "Opuść miasto"
+
+#: crates/ui/src/menus.rs
+msgid "The game also saves by itself each New Year."
+msgstr "Gra zapisuje się też sama w każdy Nowy Rok."
+
+#: crates/ui/src/menus.rs
+msgid "There are no saved cities yet."
+msgstr "Nie ma jeszcze zapisanych miast."
+
+#: crates/ui/src/menus.rs
+msgid "{city}, {date} · People: {people} · Shekels: {money}"
+msgstr "{city}, {date} · Ludność: {people} · Szekle: {money}"
+
+#: crates/ui/src/menus.rs
+msgid "Overwrite this save"
+msgstr "Nadpisz ten zapis"
+
+#: crates/ui/src/menus.rs
+msgid "Delete this save"
+msgstr "Usuń ten zapis"
+
+#: crates/ui/src/menus.rs
+msgid "Auto"
+msgstr "Auto"
+
+#: crates/ui/src/menus.rs
+msgid "Large needs a screen of at least 2048 × 1400."
+msgstr "Duży wymaga ekranu co najmniej 2048 × 1400."
+
+#: crates/ui/src/menus.rs
+msgid "Two fingers move the view, and a wheel zooms. Some touchpads look like a wheel to the game: then choose Move."
+msgstr "Dwa palce przesuwają widok, a kółko przybliża. Niektóre gładziki udają kółko: wtedy wybierz Ruch."
+
+#: crates/ui/src/menus.rs
+msgid "Move"
+msgstr "Ruch"
+
+#: crates/ui/src/menus.rs
+msgid "Scrolling always moves the view. Hold Ctrl to zoom."
+msgstr "Przewijanie zawsze przesuwa widok. Z Ctrl przybliża."
+
+#: crates/ui/src/menus.rs
+msgid "Zoom"
+msgstr "Zoom"
+
+#: crates/ui/src/menus.rs
+msgid "Scrolling always zooms"
+msgstr "Przewijanie zawsze przybliża"
+
+#: crates/ui/src/menus.rs
+msgid "Yes"
+msgstr "Tak"
+
+#: crates/ui/src/menus.rs
+msgid "No"
+msgstr "Nie"
+
+#: crates/ui/src/menus.rs
+msgid "Sounds"
+msgstr "Dźwięki"
+
+#: crates/ui/src/menus.rs
+msgid "City sounds"
+msgstr "Odgłosy miasta"
+
+#: crates/ui/src/menus.rs
+msgid "Size of the interface"
+msgstr "Rozmiar interfejsu"
+
+#: crates/ui/src/menus.rs
+msgid "Language"
+msgstr "Język"
+
+#: crates/ui/src/menus.rs
+msgid "Touchpad and wheel"
+msgstr "Gładzik i kółko myszy"
+
+#: crates/ui/src/menus.rs
+msgid "Scroll at the screen's edge"
+msgstr "Przewijaj przy krawędzi"
+
+#: crates/ui/src/menus.rs
+msgid "Clouds, birds and evening light"
+msgstr "Chmury, ptaki i wieczory"
+
+#: crates/ui/src/menus.rs
+msgid "Colour-blind friendly views"
+msgstr "Widoki dla daltonistów"
+
+#: crates/ui/src/menus.rs
+msgid "Keys and controller"
+msgstr "Klawisze i kontroler"
+
+#: crates/ui/src/menus.rs
+msgid "Keys…"
+msgstr "Klawisze…"
+
+#: crates/ui/src/menus.rs
+msgid "See the keys, and change them"
+msgstr "Zobacz klawisze i zmień je"
+
+#: crates/ui/src/menus.rs
+msgid "Controller…"
+msgstr "Kontroler…"
+
+#: crates/ui/src/menus.rs
+msgid "Save every New Year"
+msgstr "Zapisuj w każdy Nowy Rok"
+
+#: crates/ui/src/menus.rs
+msgid "Part {n} of {all}"
+msgstr "Część {n} z {all}"
+
+#: crates/ui/src/menus.rs
+msgid "What to do now"
+msgstr "Co teraz zrobić"
+
+#: crates/ui/src/menus.rs
+msgid "New buildings"
+msgstr "Nowe budynki"
+
+#: crates/ui/src/menus.rs
+msgid "Silver sent to help you"
+msgstr "Srebro przysłane na pomoc"
+
+#: crates/ui/src/menus.rs
+msgid "The treasury is empty, and word gets around. A messenger has come to you with the offer of a loan, because you are well thought of."
+msgstr "Skarbiec jest pusty i wieść o tym się rozeszła. Ponieważ masz dobrą opinię, przybył posłaniec z ofertą pożyczki."
+
+#: crates/ui/src/menus.rs
+msgid "Who lends"
+msgstr "Kto pożycza"
+
+#: crates/ui/src/menus.rs
+msgid "You receive now"
+msgstr "Dostajesz teraz"
+
+#: crates/ui/src/menus.rs
+msgid "You pay back each year, for five years"
+msgstr "Spłacasz co roku, przez pięć lat"
+
+#: crates/ui/src/menus.rs
+msgid "You pay back in all"
+msgstr "Spłacasz w sumie"
+
+#: crates/ui/src/menus.rs
+msgid "The payment leaves the treasury by itself once a year. If there is not enough silver on that day, your favour falls. You can pay the whole debt sooner, on the page of the treasury. Borrowed silver does not count towards the goals of the mission."
+msgstr "Raz w roku rata sama znika ze skarbca. Jeśli tego dnia zabraknie srebra, stracisz część łaski. Cały dług można spłacić wcześniej, na stronie skarbca. Pożyczone srebro nie liczy się do celów misji."
+
+#: crates/ui/src/menus.rs
+msgid "You have disappointed too many, too often. A messenger has come with a new governor behind him."
+msgstr "Zbyt wielu ludzi zbyt często się na tobie zawiodło. Przybył posłaniec, a za nim nowy namiestnik."
+
+#: crates/ui/src/menus.rs
+msgid "Enemies have taken the city twice. Whoever governs here from now on, they will choose him."
+msgstr "Wrogowie zdobyli miasto dwa razy. Od teraz to oni wybierają tego, kto w nim rządzi."
+
+#: crates/ui/src/menus.rs
+msgid "For two years nobody has lived here. The wind goes in and out of the houses. There is nothing left to govern."
+msgstr "Od dwóch lat nikt tu nie mieszka. Wiatr hula po pustych domach. Nie ma już czym rządzić."
+
+#: crates/ui/src/menus.rs
+msgid "After a year of debt nobody has any patience left. Another will govern here."
+msgstr "Po roku długów nikt nie ma już cierpliwości. Rządzić tu będzie kto inny."
+
+#: crates/ui/src/menus.rs
+msgid "The city has become all it was meant to be."
+msgstr "Miasto stało się wszystkim, czym miało być."
+
+#: crates/ui/src/menus.rs
+msgid "People: {people} · Shekels: {money} · Years: {years}"
+msgstr "Ludność: {people} · Szekle: {money} · Lata: {years}"
+
+#: crates/ui/src/menus.rs
+msgid "Difficulty: {level}"
+msgstr "Poziom trudności: {level:low}"
+
+#: crates/ui/src/menus.rs
+msgid "Menu"
+msgstr "Menu"
+
+#: crates/ui/src/menus.rs
+msgid "Save the city"
+msgstr "Zapisz miasto"
+
+#: crates/ui/src/menus.rs
+msgid "Your maps are plain files beside the saves, and can be given to others."
+msgstr "Twoje mapy to zwykłe pliki obok zapisów gry. Możesz je dawać innym."
+
+#: crates/ui/src/menus.rs
+msgid "Save the map"
+msgstr "Zapisz mapę"
+
+#: crates/ui/src/menus.rs
+msgid "Look with W, A, S and D"
+msgstr "Widok na W, A, S i D"
+
+#: crates/ui/src/menus.rs
+msgid "The usual keys, but these four move the view."
+msgstr "Klawisze domyślne, ale te cztery przesuwają widok."
+
+#: crates/ui/src/menus.rs
+msgid "The usual keys"
+msgstr "Przywróć domyślne"
+
+#: crates/ui/src/menus.rs
+msgid "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:"
+msgstr "Poprzednim razem gra przerwała działanie z powodu błędu. Przepraszamy. Twoje zapisy są bezpieczne: wczytaj najnowszy albo ten, który gra zrobiła sama. W tym pliku jest opis błędu; jeśli go nam przyślesz, łatwiej będzie go naprawić:"
+
+#: crates/ui/src/menus.rs
+msgid "Something went wrong"
+msgstr "Wystąpił błąd"
+
+#: crates/ui/src/menus.rs
+msgid "To work"
+msgstr "Do dzieła"
+
+#: crates/ui/src/menus.rs
+msgid "Take the silver"
+msgstr "Przyjmij srebro"
+
+#: crates/ui/src/menus.rs
+msgid "No, thank you"
+msgstr "Nie, dziękuję"
+
+#: crates/ui/src/menus.rs
+msgid "An empty treasury"
+msgstr "Pusty skarbiec"
+
+#: crates/ui/src/menus.rs
+msgid "Stay a while"
+msgstr "Zostań jeszcze"
+
+#: crates/ui/src/menus.rs
+msgid "Go on building here"
+msgstr "Buduj dalej w tym mieście"
+
+#: crates/ui/src/menus.rs
+msgid "Sail on"
+msgstr "Płyń dalej"
+
+#: crates/ui/src/menus.rs
+msgid "Leave"
+msgstr "Odejdź"
+
+#: crates/ui/src/menus.rs
+msgid "The city stands"
+msgstr "Miasto stoi"
+
+#: crates/ui/src/menus.rs
+msgid "Dismissed"
+msgstr "Odwołanie"
+
+#: crates/ui/src/news.rs
+msgid "Building"
+msgstr "Budynek"
+
+#: crates/ui/src/news.rs
+msgid "Fire! The {what:low} is burning."
+msgstr "Pożar! Płonie budynek: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "A building has burned to the ground."
+msgstr "Budynek spłonął do cna."
+
+#: crates/ui/src/news.rs
+msgid "The {what:low} has collapsed. A mason might have saved it."
+msgstr "Zawalił się budynek: {what:low}. Murarz mógł temu zapobiec."
+
+#: crates/ui/src/news.rs
+msgid "Thieves have taken {money} {money|shekel|shekels}."
+msgstr "Złodzieje ukradli {money} {money|szekel|szekle|szekli}."
+
+#: crates/ui/src/news.rs
+msgid "Fever has carried off {people} {people|person|people}."
+msgstr "Gorączka zabrała {people} {people|osobę|osoby|osób}."
+
+#: crates/ui/src/news.rs
+msgid "Harvest: {units} {units|measure|measures} of {good:low}."
+msgstr "Zbiory: {good:low}, {units} {units|miara|miary|miar}."
+
+#: crates/ui/src/news.rs
+msgid "People are going hungry."
+msgstr "Ludzie głodują."
+
+#: crates/ui/src/news.rs
+msgid "Nobody lives here any more. Lower the tax or pay better wages, and new people will come."
+msgstr "Nikt już tu nie mieszka. Obniż podatki albo podnieś płace, a przyjdą nowi ludzie."
+
+#: crates/ui/src/news.rs
+msgid "A cistern has run dry."
+msgstr "Wyschła cysterna."
+
+#: crates/ui/src/news.rs
+msgid "The treasury is deep in debt. A year of this, and another will govern here."
+msgstr "Skarbiec tonie w długach. Jeszcze rok, a rządzić tu będzie kto inny."
+
+#: crates/ui/src/news.rs
+msgid "{from}: {money} {money|shekel|shekels} of the loan paid back."
+msgstr "{from}: spłacono {money} {money|szekel|szekle|szekli} pożyczki."
+
+#: crates/ui/src/news.rs
+msgid "{from}: a payment of {money} {money|shekel|shekels} is due, and the treasury cannot pay it. They will ask again in half a year."
+msgstr "{from}: minął termin raty ({money} {money|szekel|szekle|szekli}), a w skarbcu brakuje srebra. Za pół roku upomną się znowu."
+
+#: crates/ui/src/news.rs
+msgid "{from}: the loan is paid back in full."
+msgstr "{from}: cała pożyczka została spłacona."
+
+#: crates/ui/src/news.rs
+msgid "The rains have failed. Look to your cisterns."
+msgstr "Deszcze zawiodły. Zajrzyj do cystern."
+
+#: crates/ui/src/news.rs
+msgid "Another stage of the {what:low} is finished."
+msgstr "Skończony kolejny etap budowy: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "The {what:low} is finished!"
+msgstr "Budowa skończona: {what:low}!"
+
+#: crates/ui/src/news.rs
+msgid "{god} smiles on the city."
+msgstr "{god} uśmiecha się do miasta."
+
+#: crates/ui/src/news.rs
+msgid "The city keeps the feast of {god}."
+msgstr "Święto w mieście! Cześć odbiera {god}."
+
+#: crates/ui/src/news.rs
+msgid "The ground shakes! Weak walls are coming down."
+msgstr "Ziemia drży! Walą się słabe mury."
+
+#: crates/ui/src/news.rs
+msgid "Robbers have opened the royal tomb, curse or no curse."
+msgstr "Rabusie otworzyli grobowiec królewski mimo klątwy."
+
+#: crates/ui/src/news.rs
+msgid "{missing} {missing|post is|posts are} empty. Every trade works with fewer hands."
+msgstr "Brakuje rąk do pracy: {missing}. Każdy zawód pracuje w mniejszym składzie."
+
+#: crates/ui/src/news.rs
+msgid "The people grumble. They work less, and the angriest are leaving. See the page about people."
+msgstr "Lud szemrze. Pracuje gorzej, a najbardziej rozgniewani odchodzą. Zajrzyj na stronę o ludziach."
+
+#: crates/ui/src/news.rs
+msgid "A merchant ship has reached the dock."
+msgstr "Do przystani zawinął statek kupiecki."
+
+#: crates/ui/src/news.rs
+msgid "A caravan has come in from the hills."
+msgstr "Ze wzgórz przyszła karawana."
+
+#: crates/ui/src/news.rs
+msgid "The merchants paid {money} {money|shekel|shekels}."
+msgstr "Kupcy zapłacili {money} {money|szekel|szekle|szekli}."
+
+#: crates/ui/src/news.rs
+msgid "{from}: {loads} {loads|load|loads} of {good:low} wanted."
+msgstr "{from}: prośba o towar. {good}, {loads} {loads|ładunek|ładunki|ładunków}."
+
+#: crates/ui/src/news.rs
+msgid "{from}: what they asked for has arrived."
+msgstr "{from}: dostali to, o co prosili."
+
+#: crates/ui/src/news.rs
+msgid "{from}: they waited in vain, and will remember it."
+msgstr "{from}: czekali na próżno i zapamiętają to."
+
+#: crates/ui/src/news.rs
+msgid "{partner} will trade with us."
+msgstr "Szlak otwarty: {partner}."
+
+#: crates/ui/src/news.rs
+msgid "{good}: {text} See the Trade page."
+msgstr "{good}: {text} Zajrzyj na stronę Handel."
+
+#: crates/ui/src/news.rs
+msgid "{good}: the price is back to what it was."
+msgstr "{good}: cena wróciła do dawnej."
+
+#: crates/ui/src/news.rs
+msgid "A ship of our own has left the slip. Give it a route."
+msgstr "Z pochylni zszedł nasz własny statek. Wyznacz mu szlak."
+
+#: crates/ui/src/news.rs
+msgid "A war galley has left the slip."
+msgstr "Z pochylni zeszła galera wojenna."
+
+#: crates/ui/src/news.rs
+msgid "One of our ships has not come home."
+msgstr "Jeden z naszych statków nie wrócił do domu."
+
+#: crates/ui/src/news.rs
+msgid "A storm! Every boat stays in the harbour."
+msgstr "Sztorm! Wszystkie łodzie zostają w porcie."
+
+#: crates/ui/src/news.rs
+msgid "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the army page."
+msgstr "Obce okręty przed portem: {ships}. Nic nie przepłynie. Zajrzyj na stronę o wojsku."
+
+#: crates/ui/src/news.rs
+msgid "The strange ships are gone. The harbour is open."
+msgstr "Obce okręty odpłynęły. Port jest otwarty."
+
+#: crates/ui/src/news.rs
+msgid "Our galleys rowed out: {sunk} of theirs sunk, {lost} of ours lost."
+msgstr "Nasze okręty wypłynęły do walki. Zatopione obce: {sunk}, stracone nasze: {lost}."
+
+#: crates/ui/src/news.rs
+msgid "{nation} is now a friend of the city."
+msgstr "{nation}: odtąd przyjaciel miasta."
+
+#: crates/ui/src/news.rs
+msgid "{nation} is now a rival of the city."
+msgstr "{nation}: odtąd rywal miasta."
+
+#: crates/ui/src/news.rs
+msgid "{nation} bows to the city, and will pay tribute."
+msgstr "{nation}: hołd dla miasta i coroczny trybut."
+
+#: crates/ui/src/news.rs
+msgid "The city bows to {nation}, and owes tribute."
+msgstr "Miasto kłania się nowemu zwierzchnikowi i musi płacić trybut. Rządzi nami {nation}."
+
+#: crates/ui/src/news.rs
+msgid "{nation} has thrown off our rule!"
+msgstr "{nation}: bunt przeciwko naszej władzy!"
+
+#: crates/ui/src/news.rs
+msgid "Tribute from {nation}: {money} {money|shekel|shekels}."
+msgstr "{nation}: trybut dla nas, {money} {money|szekel|szekle|szekli}."
+
+#: crates/ui/src/news.rs
+msgid "{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer."
+msgstr "{nation}: czas na trybut, {money} {money|szekel|szekle|szekli}, do połowy lata."
+
+#: crates/ui/src/news.rs
+msgid "{nation} sent us a present: {n} {n|load|loads} of {good}."
+msgstr "{nation}: przysłano nam podarunek ({good}, {n} {n|ładunek|ładunki|ładunków})."
+
+#: crates/ui/src/news.rs
+msgid "Soldiers from {nation} have come to our aid."
+msgstr "{nation}: przybyli żołnierze, żeby nam pomóc."
+
+#: crates/ui/src/news.rs
+msgid "Victory over {nation}! {fallen} {fallen|man|men} fell."
+msgstr "{nation}: zwycięstwo! {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
+
+#: crates/ui/src/news.rs
+msgid "Defeat by {nation}. {fallen} {fallen|man|men} fell."
+msgstr "{nation}: klęska. {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
+
+#: crates/ui/src/news.rs
+msgid "The army has come home."
+msgstr "Wojsko wróciło do domu."
+
+#: crates/ui/src/news.rs
+msgid "The city has fallen to {nation}! It must pay tribute."
+msgstr "{nation}: ich wojsko zdobyło miasto! Trzeba płacić trybut."
+
+#: crates/ui/src/news.rs
+msgid "The settlers have landed. {nation} is ours."
+msgstr "Osadnicy zeszli na ląd. {nation} należy do nas."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship is home, with {money} {money|shekel|shekels} and a story."
+msgstr "{name}: statek wrócił, wiezie {money} {money|szekel|szekle|szekli} i opowieść."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship is home, with a full hold and a story."
+msgstr "{name}: statek wrócił z pełną ładownią i opowieścią."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship is home. They found nothing."
+msgstr "{name}: statek wrócił. Niczego nie znaleźli."
+
+#: crates/ui/src/news.rs
+msgid "{name}: the ship was never seen again."
+msgstr "{name}: statku nikt więcej nie zobaczył."
+
+#: crates/ui/src/news.rs
+msgid "Heralds from Tyre call champions to the games of Melqart at midsummer."
+msgstr "Heroldowie z Tyru wzywają zawodników na letnie igrzyska Melkarta."
+
+#: crates/ui/src/news.rs
+msgid "Our wrestler has won at the games of Melqart!"
+msgstr "Nasz zapaśnik zwyciężył na igrzyskach Melkarta!"
+
+#: crates/ui/src/news.rs
+msgid "Our singer has won at the games of Melqart!"
+msgstr "Nasz śpiewak zwyciężył na igrzyskach Melkarta!"
+
+#: crates/ui/src/news.rs
+msgid "Our champion took the second prize at the games."
+msgstr "Nasz zawodnik zdobył na igrzyskach drugą nagrodę."
+
+#: crates/ui/src/news.rs
+msgid "Our champion came home from the games with nothing."
+msgstr "Nasz zawodnik wrócił z igrzysk z niczym."
+
+#: crates/ui/src/news.rs
+msgid "Our galleys met the enemy at sea: {sunk} of them drowned, {lost} {lost|galley|galleys} lost."
+msgstr "Nasze galery starły się z wrogiem na morzu. Utonęło wrogów: {sunk}. Straty: {lost} {lost|galera|galery|galer}."
+
+#: crates/ui/src/news.rs
+msgid "A company stands at full strength."
+msgstr "Kompania stoi w pełnym składzie."
+
+#: crates/ui/src/news.rs
+msgid "{from}: {men} {men|man is|men are} gathering against us. See the army page."
+msgstr "{from}: zbierają się przeciwko nam, {men} {men|człowiek|ludzi|ludzi}. Zajrzyj na stronę wojska."
+
+#: crates/ui/src/news.rs
+msgid "{from}: they took the silver and went home."
+msgstr "{from}: wzięli srebro i wrócili do siebie."
+
+#: crates/ui/src/news.rs
+msgid "{from}: they are at the edge of the city!"
+msgstr "{from}: są już na skraju miasta!"
+
+#: crates/ui/src/news.rs
+msgid "Raiders have sacked the {what:low}."
+msgstr "Najeźdźcy splądrowali budynek: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "The wall is breached!"
+msgstr "Mur przerwany!"
+
+#: crates/ui/src/news.rs
+msgid "A company has broken and run."
+msgstr "Kompania poszła w rozsypkę."
+
+#: crates/ui/src/news.rs
+msgid "The raiders are gone."
+msgstr "Najeźdźcy odeszli."
+
+#: crates/ui/src/news.rs
+msgid "Half of them are dead, and the rest have run. The attack is beaten off!"
+msgstr "Połowa z nich padła, reszta uciekła. Atak odparty!"
+
+#: crates/ui/src/news.rs
+msgid "Nobody stopped the raiders. They took {money} {money|shekel|shekels} and {people} {people|person|people}."
+msgstr "Nikt nie zatrzymał najeźdźców. Zabrali {money} {money|szekel|szekle|szekli} i {people} {people|człowieka|ludzi|ludzi}."
+
+#: crates/ui/src/news.rs
+msgid "{beast} has pulled down the {what:low}!"
+msgstr "{beast} niszczy miasto! W gruzach: {what:low}."
+
+#: crates/ui/src/news.rs
+msgid "{beast} is dead! They sing of {hero} in every street."
+msgstr "{beast} nie żyje! Na każdej ulicy śpiewają: {hero}!"
+
+#: crates/ui/src/news.rs
+msgid "{hero} has come to live in the city."
+msgstr "W mieście mieszka teraz {hero}."
+
+#: crates/ui/src/news.rs
+msgid "{hero} is wounded, and has to rest for a month."
+msgstr "{hero}: ciężkie rany, miesiąc odpoczynku."
+
+#: crates/ui/src/news.rs
+msgid "{hero} has no hall here any more, and has left."
+msgstr "{hero} nie ma tu już domu i opuszcza miasto."
+
+#: crates/ui/src/news.rs
+msgid "{name}: a quest for a hero, from {from}. See the page of heroes."
+msgstr "{name}: wyprawa dla bohatera. Prosi: {from}. Zajrzyj na stronę bohaterów."
+
+#: crates/ui/src/pad/hints.rs
+msgid "Choose"
+msgstr "Wybierz"
+
+#: crates/ui/src/pad/hints.rs
+msgid "To the map"
+msgstr "Na mapę"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Other pages"
+msgstr "Inne strony"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Scroll"
+msgstr "Przewiń"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Paint"
+msgstr "Maluj"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Brushes"
+msgstr "Pędzle"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Brush size"
+msgstr "Szerokość pędzla"
+
+#: crates/ui/src/pad/hints.rs
+msgid "The same"
+msgstr "To samo"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Redo"
+msgstr "Ponów"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Build"
+msgstr "Buduj"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Put away"
+msgstr "Odłóż"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Tools"
+msgstr "Narzędzia"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Look"
+msgstr "Obejrzyj"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Close"
+msgstr "Zamknij"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Orders"
+msgstr "Polecenia"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Advisors"
+msgstr "Doradcy"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Speed"
+msgstr "Prędkość"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Views"
+msgstr "Widoki"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Go on"
+msgstr "Wznów"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+#: crates/ui/src/pad/hints.rs
+msgid "News"
+msgstr "Wieści"
+
+#: crates/ui/src/pad/layout.rs
+msgid "In the city"
+msgstr "W mieście"
+
+#: crates/ui/src/pad/layout.rs
+msgid "In panels and windows"
+msgstr "W panelach i oknach"
+
+#: crates/ui/src/pad/layout.rs
+msgid "In the map editor"
+msgstr "W edytorze map"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Farther"
+msgstr "Oddal"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Move the view"
+msgstr "Przesuwanie widoku"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The left stick, pressed: stop or start the clock"
+msgstr "Wciśnięta lewa gałka: zatrzymanie i wznowienie czasu"
+
+#: crates/ui/src/pad/layout.rs
+msgid "One tile along the land"
+msgstr "O jedno pole po mapie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Views: water, beauty, risks"
+msgstr "Widoki: woda, piękno, zagrożenia"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Build the same as under the pointer"
+msgstr "Buduj to samo, co pod wskaźnikiem"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Advisors; with a tool in hand, undo"
+msgstr "Doradcy, a podczas budowania: cofnij"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Tools; on an open paper, orders"
+msgstr "Narzędzia, a przy otwartej karcie: polecenia"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Put away the tool, or close the paper"
+msgstr "Odłóż narzędzie albo zamknij kartę"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Build, or look. Hold it to draw"
+msgstr "Buduj lub obejrzyj. Przytrzymaj, aby ciągnąć"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Move the pointer"
+msgstr "Ruch wskaźnika"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The right stick, pressed: the last news"
+msgstr "Wciśnięta prawa gałka: ostatnie wydarzenie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The page before"
+msgstr "Poprzednia strona"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Go to the next control"
+msgstr "Następny przycisk na ekranie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The page after"
+msgstr "Następna strona"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Close the menu"
+msgstr "Zamknij menu"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Narrower brush"
+msgstr "Węższy pędzel"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The ground under the pointer"
+msgstr "Teren spod wskaźnika"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Wider brush"
+msgstr "Szerszy pędzel"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Paint. Hold it to draw"
+msgstr "Maluj. Przytrzymaj, aby ciągnąć"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Scrolls, if Steam is set so"
+msgstr "Przewijanie, jeśli tak ustawisz w Steam"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Move the pointer, and press it to choose"
+msgstr "Ruch wskaźnika, a wciśnięcie wybiera"
+
+#: crates/ui/src/pad/layout.rs
+msgid "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H."
+msgstr "Przyciski od L4 do R5 są z tyłu i nie każdy kontroler je ma. Na Steam Decku przypisz im klawisze w ustawieniach kontrolera w Steam: L4 to Q, R4 to Del, L5 to R, a R5 to H."
+
+#: crates/ui/src/pad/layout.rs
+msgid "Press a button to see where it is."
+msgstr "Naciśnij przycisk, aby zobaczyć, gdzie jest."
 
 #: crates/ui/src/realm.rs
 msgid "This city lives in peace. It keeps no soldiers, and nobody will attack it."
@@ -10332,153 +10592,217 @@ msgstr "Werbunek: {troop:low}"
 msgid "A barracks houses two companies. Recruits come from the people, one in eight at most, and are paid by the treasury. The dead are not replaced for free: the city is smaller without them."
 msgstr "Koszary mieszczą dwie kompanie. Rekruci to mieszkańcy, najwyżej jeden na ośmiu, a płaci im skarbiec. Poległych nic nie zastąpi: bez nich miasto jest mniejsze."
 
-#: crates/ui/src/game.rs
-msgid "{month} {year} BCE"
-msgstr "{month} {year} p.n.e."
+#: crates/ui/src/save.rs
+msgid "The file is damaged."
+msgstr "Plik jest uszkodzony."
 
-#: crates/ui/src/game.rs
-msgid "Marked. {key} brings you back here."
-msgstr "Zaznaczone. {key} przeniesie cię tu z powrotem."
+#: crates/ui/src/save.rs
+msgid "Autosave"
+msgstr "Autozapis"
 
-#: crates/ui/src/game.rs
-msgid "Ctrl and {key} marks this place."
-msgstr "Ctrl i {key} zaznacza to miejsce."
+#: crates/ui/src/side.rs
+msgid "Drag along a road to line it with cypresses, lamps and small sphinxes. The street and the houses on it grow more pleasant."
+msgstr "Przeciągnij wzdłuż drogi, by obsadzić ją cyprysami, lampami i małymi sfinksami. Ulica i domy przy niej staną się milsze."
 
-#: crates/ui/src/game.rs
-msgid "Mint"
-msgstr "Mennica"
+#: crates/ui/src/side.rs
+msgid "Silver in the treasury, in shekels. The mints of Sidon and Tyre have begun to strike it into coins."
+msgstr "Srebro w skarbcu, w szeklach. Mennice Sydonu i Tyru zaczęły bić z niego monety."
 
-#: crates/ui/src/game.rs
-msgid "Silver house"
-msgstr "Dom srebra"
+#: crates/ui/src/side.rs
+msgid "Silver in the treasury. A shekel is a weight, not a coin: silver is cut and weighed on the scale. The first Phoenician coins come about 450 BCE."
+msgstr "Srebro w skarbcu. Szekel to waga, nie moneta: srebro się tnie i waży. Pierwsze fenickie monety pojawią się około 450 r. p.n.e."
 
-#: crates/ui/src/game/acts.rs
-msgid "Press again to delete this save."
-msgstr "Naciśnij jeszcze raz, żeby usunąć ten zapis."
+#: crates/ui/src/side.rs
+msgid "People living in the city"
+msgstr "Mieszkańcy miasta"
 
-#: crates/ui/src/game/files.rs
-msgid "That save is gone."
-msgstr "Tego zapisu już nie ma."
+#: crates/ui/src/side.rs
+msgid "The city's mood. Above 20 it draws as many settlers as there is room for; below zero nobody comes."
+msgstr "Nastrój miasta. Powyżej 20 przyciąga tylu osadników, ilu się zmieści; poniżej zera nie przychodzi nikt."
 
-#: crates/ui/src/game/files.rs
-msgid "Loaded. The clock is stopped: press {key} to go on."
-msgstr "Wczytano. Gra jest zatrzymana: naciśnij {key}, żeby grać dalej."
+#: crates/ui/src/side.rs
+msgid "How you stand with those you answer to, from 0 to 100. At zero you are dismissed."
+msgstr "Jak cię widzą ci, którym służysz, od 0 do 100. Przy zerze tracisz urząd."
 
-#: crates/ui/src/keys.rs
-msgid "Stop or start the clock"
-msgstr "Zatrzymaj lub uruchom zegar"
+#: crates/ui/src/side.rs
+msgid "Raiders are on their way."
+msgstr "Najeźdźcy są w drodze."
 
-#: crates/ui/src/keys.rs
-msgid "Look left"
-msgstr "Przesuń w lewo"
+#: crates/ui/src/side.rs
+msgid "A beast is about. Only the right hero can kill it."
+msgstr "W okolicy jest bestia. Zabić ją może tylko właściwy bohater."
 
-#: crates/ui/src/keys.rs
-msgid "Look right"
-msgstr "Przesuń w prawo"
+#: crates/ui/src/side.rs
+msgid "Strange ships shut the harbour. Pay them, fight them, or wait."
+msgstr "Obce okręty blokują port. Zapłać, walcz albo czekaj."
 
-#: crates/ui/src/keys.rs
-msgid "Look up"
-msgstr "Przesuń w górę"
+#: crates/ui/src/side.rs
+msgid "A storm: every boat stays in the harbour."
+msgstr "Sztorm: wszystkie łodzie zostają w porcie."
 
-#: crates/ui/src/keys.rs
-msgid "Look down"
-msgstr "Przesuń w dół"
+#: crates/ui/src/side.rs
+msgid "The rains: cisterns fill, and ships stay in port."
+msgstr "Pora deszczów: cysterny się napełniają, a statki stoją w porcie."
 
-#: crates/ui/src/keys.rs
-msgid "Farther away"
-msgstr "Oddal"
+#: crates/ui/src/side.rs
+msgid "The dry season: ships sail, and cisterns only empty."
+msgstr "Pora sucha: statki pływają, a wody w cysternach tylko ubywa."
 
-#: crates/ui/src/keys.rs
-msgid "Gatepost"
-msgstr "Słupki bramne"
+#: crates/ui/src/side.rs
+msgid "Paused"
+msgstr "Pauza"
 
-#: crates/ui/src/keys.rs
-msgid "The same as under the pointer"
-msgstr "To samo, co pod wskaźnikiem"
+#: crates/ui/src/side.rs
+msgid "Farther away ({key})"
+msgstr "Oddal ({key})"
 
-#: crates/ui/src/keys.rs
-msgid "Go to the next company"
-msgstr "Przejdź do następnej kompanii"
+#: crates/ui/src/side.rs
+msgid "Closer ({key})"
+msgstr "Przybliż ({key})"
 
-#: crates/ui/src/keys.rs
-msgid "Look at the last news"
-msgstr "Pokaż ostatnie wydarzenie"
+#: crates/ui/src/side.rs
+msgid "Overview: goals, demands and troubles"
+msgstr "Przegląd: cele, żądania i kłopoty"
 
-#: crates/ui/src/keys.rs
-msgid "List of views"
-msgstr "Lista widoków"
+#: crates/ui/src/side.rs
+msgid "Labour: who works where"
+msgstr "Praca: kto gdzie pracuje"
 
-#: crates/ui/src/keys.rs
-msgid "The last view, and back"
-msgstr "Ostatni widok i z powrotem"
+#: crates/ui/src/side.rs
+msgid "People: homes, mood and newcomers"
+msgstr "Ludność: domy, nastrój i przybysze"
 
-#: crates/ui/src/keys.rs
-msgid "First marked place"
-msgstr "Pierwsze zaznaczone miejsce"
+#: crates/ui/src/side.rs
+msgid "Treasury: taxes, wages and accounts"
+msgstr "Skarbiec: podatki, płace i rachunki"
 
-#: crates/ui/src/keys.rs
-msgid "Second marked place"
-msgstr "Drugie zaznaczone miejsce"
+#: crates/ui/src/side.rs
+msgid "Stores: what the city has laid by"
+msgstr "Magazyny: co miasto odłożyło"
 
-#: crates/ui/src/keys.rs
-msgid "Third marked place"
-msgstr "Trzecie zaznaczone miejsce"
+#: crates/ui/src/side.rs
+msgid "Trade: what to buy and sell"
+msgstr "Handel: co kupować i sprzedawać"
 
-#: crates/ui/src/keys.rs
-msgid "Quick save"
-msgstr "Szybki zapis"
+#: crates/ui/src/side.rs
+msgid "World: partners, routes and your own ships"
+msgstr "Świat: narody, szlaki i twoje statki"
 
-#: crates/ui/src/keys.rs
-msgid "Quick load"
-msgstr "Szybkie wczytanie"
+#: crates/ui/src/side.rs
+msgid "The gods: temples, blessings and feasts"
+msgstr "Bogowie: świątynie, błogosławieństwa i święta"
 
-#: crates/ui/src/keys.rs
-msgid "Hide the interface"
-msgstr "Ukryj interfejs"
+#: crates/ui/src/side.rs
+msgid "The army: companies and raiders"
+msgstr "Wojsko: kompanie i najeźdźcy"
 
-#: crates/ui/src/keys.rs
-msgid "Take a picture"
-msgstr "Zrób zdjęcie"
+#: crates/ui/src/side.rs
+msgid "Road, 4 shekels a tile ({key}). Drag to lay it."
+msgstr "Droga, 4 szekle za pole ({key}). Przeciągnij, żeby ją wytyczyć."
 
-#: crates/ui/src/keys.rs
-msgid "Tab"
-msgstr "Tab"
+#: crates/ui/src/side.rs
+msgid "Clear land and buildings ({key})"
+msgstr "Usuń drzewa i budynki ({key})"
 
-#: crates/ui/src/keys.rs
-msgid "No company is in the city."
-msgstr "W mieście nie ma żadnej kompanii."
+#: crates/ui/src/side.rs
+msgid "House plot, 15 shekels each ({key}). Drag to mark out several."
+msgstr "Działka pod dom, 15 szekli ({key}). Przeciągnij, żeby wyznaczyć kilka."
 
-#: crates/ui/src/keys.rs
-msgid "That key always does the same thing."
-msgstr "Ten klawisz zawsze robi to samo."
+#: crates/ui/src/side.rs
+msgid "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores."
+msgstr "Działka pod wielki dom, 120 szekli, dla pierwszych rodów. Chcą pięknej okolicy oraz ceramiki i oliwy w magazynach."
 
-#: crates/ui/src/keys.rs
-msgid "Press the key beside an order, then the new one. The arrows always move the view, and Ctrl with {a}, {b} or {c} marks a place."
-msgstr "Naciśnij klawisz obok polecenia, a potem nowy. Strzałki zawsze przesuwają widok, a Ctrl z {a}, {b} lub {c} zaznacza miejsce."
+#: crates/ui/src/side.rs
+msgid "Great houses are not known in this city."
+msgstr "To miasto nie zna wielkich domów."
 
-#: crates/ui/src/codex.rs
-msgid "The people"
-msgstr "Ludzie"
+#: crates/ui/src/side.rs
+msgid "{kind}: nothing to build in this mission"
+msgstr "{kind}: w tej misji nie ma tu czego budować"
 
-#: crates/ui/src/codex.rs
-msgid "The missions"
-msgstr "Misje"
+#: crates/ui/src/side.rs
+msgid "Gatepost, 20 shekels ({key}). Patrols turn back here; carts and travellers pass."
+msgstr "Słupki bramne, 20 szekli ({key}). Patrole tu zawracają; wózki i podróżni przechodzą."
 
-#: crates/ui/src/codex.rs
-msgid "All pages"
-msgstr "Wszystkie strony"
+#: crates/ui/src/side.rs
+msgid "Stop the clock ({key})"
+msgstr "Zatrzymaj zegar ({key})"
 
-#: crates/ui/src/codex.rs
-msgid "Previous"
-msgstr "Poprzednia"
+#: crates/ui/src/side.rs
+msgid "Normal speed (slower: {key})"
+msgstr "Zwykłe tempo (wolniej: {key})"
 
-#: crates/ui/src/codex.rs
-msgid "Next"
-msgstr "Następna"
+#: crates/ui/src/side.rs
+msgid "Fast (faster: {key})"
+msgstr "Szybko (szybciej: {key})"
 
-#: crates/ui/src/codex.rs
-msgid "What we made up"
-msgstr "Co wymyśliliśmy"
+#: crates/ui/src/side.rs
+msgid "Fastest (faster: {key})"
+msgstr "Najszybciej (szybciej: {key})"
+
+#: crates/ui/src/side.rs
+msgid "Undo the last building ({key})"
+msgstr "Cofnij ostatnią budowę ({key})"
+
+#: crates/ui/src/side.rs
+msgid "Look at the city another way ({key})"
+msgstr "Spójrz na miasto inaczej ({key})"
+
+#: crates/ui/src/side.rs
+msgid "Menu: save, load, options (Esc)"
+msgstr "Menu: zapis, wczytywanie, opcje (Esc)"
+
+#: crates/ui/src/side.rs
+msgid " · {n} {n|worker|workers}"
+msgstr " · {n} {n|pracownik|pracowników|pracowników}"
+
+#: crates/ui/src/side.rs
+msgid "{n} {n|shekel|shekels} a tile"
+msgstr "{n} {n|szekel|szekle|szekli} za pole"
+
+#: crates/ui/src/side.rs
+msgid "Click where they should stand. They fight whoever comes within reach."
+msgstr "Kliknij miejsce, gdzie mają stanąć. Walczą z każdym, kto się zbliży."
+
+#: crates/ui/src/side.rs
+msgid "Send the company"
+msgstr "Wyślij kompanię"
+
+#: crates/ui/src/side.rs
+msgid "Goals reached"
+msgstr "Cele osiągnięte"
+
+#: crates/ui/src/side.rs
+msgid "Along a road ({key})"
+msgstr "Wzdłuż drogi ({key})"
+
+#: crates/ui/src/side.rs
+msgid "{n} earned"
+msgstr "zdobyto: {n}"
+
+#: crates/ui/src/side.rs
+msgid "{n} {n|worker|workers}"
+msgstr "{n} {n|pracownik|pracowników|pracowników}"
+
+#: crates/ui/src/side.rs
+msgid "No workers"
+msgstr "Bez pracowników"
+
+#: crates/ui/src/side.rs
+msgid "Latest news"
+msgstr "Ostatnie wieści"
+
+#: crates/ui/src/typing.rs
+msgid "Click to change the name"
+msgstr "Kliknij, aby zmienić nazwę"
+
+#: crates/ui/src/typing.rs
+msgid "Erase"
+msgstr "Usuń znak"
+
+#: crates/ui/src/typing.rs
+msgid "There is a save of that name. Press again to replace it."
+msgstr "Jest już zapis o tej nazwie. Naciśnij jeszcze raz, aby go zastąpić."
 
 #: crates/ui/src/ventures.rs
 msgid "In port: {ships} {ships|ship|ships} · Renown: {renown}"
@@ -10571,327 +10895,3 @@ msgstr "{cost} {cost|szekel|szekle|szekli}. Szansa na pierwszą nagrodę: {n}%. 
 #: crates/ui/src/ventures.rs
 msgid "Score"
 msgstr "Wynik"
-
-#: crates/ui/src/save.rs
-msgid "The file is damaged."
-msgstr "Plik jest uszkodzony."
-
-#: crates/ui/src/save.rs
-msgid "Autosave"
-msgstr "Autozapis"
-
-#: crates/ui/src/news.rs
-msgid "Building"
-msgstr "Budynek"
-
-#: crates/ui/src/news.rs
-msgid "Fire! The {what:low} is burning."
-msgstr "Pożar! Płonie budynek: {what:low}."
-
-#: crates/ui/src/news.rs
-msgid "A building has burned to the ground."
-msgstr "Budynek spłonął do cna."
-
-#: crates/ui/src/news.rs
-msgid "The {what:low} has collapsed. A mason might have saved it."
-msgstr "Zawalił się budynek: {what:low}. Murarz mógł temu zapobiec."
-
-#: crates/ui/src/news.rs
-msgid "Thieves have taken {money} {money|shekel|shekels}."
-msgstr "Złodzieje ukradli {money} {money|szekel|szekle|szekli}."
-
-#: crates/ui/src/news.rs
-msgid "Fever has carried off {people} {people|person|people}."
-msgstr "Gorączka zabrała {people} {people|osobę|osoby|osób}."
-
-#: crates/ui/src/news.rs
-msgid "Harvest: {units} {units|measure|measures} of {good:low}."
-msgstr "Zbiory: {good:low}, {units} {units|miara|miary|miar}."
-
-#: crates/ui/src/news.rs
-msgid "People are going hungry."
-msgstr "Ludzie głodują."
-
-#: crates/ui/src/news.rs
-msgid "Nobody lives here any more. Lower the tax or pay better wages, and new people will come."
-msgstr "Nikt już tu nie mieszka. Obniż podatki albo podnieś płace, a przyjdą nowi ludzie."
-
-#: crates/ui/src/news.rs
-msgid "A cistern has run dry."
-msgstr "Wyschła cysterna."
-
-#: crates/ui/src/news.rs
-msgid "The treasury is deep in debt. A year of this, and another will govern here."
-msgstr "Skarbiec tonie w długach. Jeszcze rok, a rządzić tu będzie kto inny."
-
-#: crates/ui/src/news.rs
-msgid "{from}: {money} {money|shekel|shekels} of the loan paid back."
-msgstr "{from}: spłacono {money} {money|szekel|szekle|szekli} pożyczki."
-
-#: crates/ui/src/news.rs
-msgid "{from}: a payment of {money} {money|shekel|shekels} is due, and the treasury cannot pay it. They will ask again in half a year."
-msgstr "{from}: minął termin raty ({money} {money|szekel|szekle|szekli}), a w skarbcu brakuje srebra. Za pół roku upomną się znowu."
-
-#: crates/ui/src/news.rs
-msgid "{from}: the loan is paid back in full."
-msgstr "{from}: cała pożyczka została spłacona."
-
-#: crates/ui/src/news.rs
-msgid "The rains have failed. Look to your cisterns."
-msgstr "Deszcze zawiodły. Zajrzyj do cystern."
-
-#: crates/ui/src/news.rs
-msgid "Another stage of the {what:low} is finished."
-msgstr "Skończony kolejny etap budowy: {what:low}."
-
-#: crates/ui/src/news.rs
-msgid "The {what:low} is finished!"
-msgstr "Budowa skończona: {what:low}!"
-
-#: crates/ui/src/news.rs
-msgid "{god} smiles on the city."
-msgstr "{god} uśmiecha się do miasta."
-
-#: crates/ui/src/news.rs
-msgid "The city keeps the feast of {god}."
-msgstr "Święto w mieście! Cześć odbiera {god}."
-
-#: crates/ui/src/news.rs
-msgid "The ground shakes! Weak walls are coming down."
-msgstr "Ziemia drży! Walą się słabe mury."
-
-#: crates/ui/src/news.rs
-msgid "Robbers have opened the royal tomb, curse or no curse."
-msgstr "Rabusie otworzyli grobowiec królewski mimo klątwy."
-
-#: crates/ui/src/news.rs
-msgid "{missing} {missing|post is|posts are} empty. Every trade works with fewer hands."
-msgstr "Brakuje rąk do pracy: {missing}. Każdy zawód pracuje w mniejszym składzie."
-
-#: crates/ui/src/news.rs
-msgid "The people grumble. They work less, and the angriest are leaving. See the page about people."
-msgstr "Lud szemrze. Pracuje gorzej, a najbardziej rozgniewani odchodzą. Zajrzyj na stronę o ludziach."
-
-#: crates/ui/src/news.rs
-msgid "A merchant ship has reached the dock."
-msgstr "Do przystani zawinął statek kupiecki."
-
-#: crates/ui/src/news.rs
-msgid "A caravan has come in from the hills."
-msgstr "Ze wzgórz przyszła karawana."
-
-#: crates/ui/src/news.rs
-msgid "The merchants paid {money} {money|shekel|shekels}."
-msgstr "Kupcy zapłacili {money} {money|szekel|szekle|szekli}."
-
-#: crates/ui/src/news.rs
-msgid "{from}: {loads} {loads|load|loads} of {good:low} wanted."
-msgstr "{from}: prośba o towar. {good}, {loads} {loads|ładunek|ładunki|ładunków}."
-
-#: crates/ui/src/news.rs
-msgid "{from}: what they asked for has arrived."
-msgstr "{from}: dostali to, o co prosili."
-
-#: crates/ui/src/news.rs
-msgid "{from}: they waited in vain, and will remember it."
-msgstr "{from}: czekali na próżno i zapamiętają to."
-
-#: crates/ui/src/news.rs
-msgid "{partner} will trade with us."
-msgstr "Szlak otwarty: {partner}."
-
-#: crates/ui/src/news.rs
-msgid "{good}: {text} See the Trade page."
-msgstr "{good}: {text} Zajrzyj na stronę Handel."
-
-#: crates/ui/src/news.rs
-msgid "{good}: the price is back to what it was."
-msgstr "{good}: cena wróciła do dawnej."
-
-#: crates/ui/src/news.rs
-msgid "A ship of our own has left the slip. Give it a route."
-msgstr "Z pochylni zszedł nasz własny statek. Wyznacz mu szlak."
-
-#: crates/ui/src/news.rs
-msgid "A war galley has left the slip."
-msgstr "Z pochylni zeszła galera wojenna."
-
-#: crates/ui/src/news.rs
-msgid "One of our ships has not come home."
-msgstr "Jeden z naszych statków nie wrócił do domu."
-
-#: crates/ui/src/news.rs
-msgid "A storm! Every boat stays in the harbour."
-msgstr "Sztorm! Wszystkie łodzie zostają w porcie."
-
-#: crates/ui/src/news.rs
-msgid "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the army page."
-msgstr "Obce okręty przed portem: {ships}. Nic nie przepłynie. Zajrzyj na stronę o wojsku."
-
-#: crates/ui/src/news.rs
-msgid "The strange ships are gone. The harbour is open."
-msgstr "Obce okręty odpłynęły. Port jest otwarty."
-
-#: crates/ui/src/news.rs
-msgid "Our galleys rowed out: {sunk} of theirs sunk, {lost} of ours lost."
-msgstr "Nasze okręty wypłynęły do walki. Zatopione obce: {sunk}, stracone nasze: {lost}."
-
-#: crates/ui/src/news.rs
-msgid "{nation} is now a friend of the city."
-msgstr "{nation}: odtąd przyjaciel miasta."
-
-#: crates/ui/src/news.rs
-msgid "{nation} is now a rival of the city."
-msgstr "{nation}: odtąd rywal miasta."
-
-#: crates/ui/src/news.rs
-msgid "{nation} bows to the city, and will pay tribute."
-msgstr "{nation}: hołd dla miasta i coroczny trybut."
-
-#: crates/ui/src/news.rs
-msgid "The city bows to {nation}, and owes tribute."
-msgstr "Miasto kłania się nowemu zwierzchnikowi i musi płacić trybut. Rządzi nami {nation}."
-
-#: crates/ui/src/news.rs
-msgid "{nation} has thrown off our rule!"
-msgstr "{nation}: bunt przeciwko naszej władzy!"
-
-#: crates/ui/src/news.rs
-msgid "Tribute from {nation}: {money} {money|shekel|shekels}."
-msgstr "{nation}: trybut dla nas, {money} {money|szekel|szekle|szekli}."
-
-#: crates/ui/src/news.rs
-msgid "{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer."
-msgstr "{nation}: czas na trybut, {money} {money|szekel|szekle|szekli}, do połowy lata."
-
-#: crates/ui/src/news.rs
-msgid "{nation} sent us a present: {n} {n|load|loads} of {good}."
-msgstr "{nation}: przysłano nam podarunek ({good}, {n} {n|ładunek|ładunki|ładunków})."
-
-#: crates/ui/src/news.rs
-msgid "Soldiers from {nation} have come to our aid."
-msgstr "{nation}: przybyli żołnierze, żeby nam pomóc."
-
-#: crates/ui/src/news.rs
-msgid "Victory over {nation}! {fallen} {fallen|man|men} fell."
-msgstr "{nation}: zwycięstwo! {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
-
-#: crates/ui/src/news.rs
-msgid "Defeat by {nation}. {fallen} {fallen|man|men} fell."
-msgstr "{nation}: klęska. {fallen|Poległ|Poległo|Poległo} {fallen} {fallen|człowiek|ludzi|ludzi}."
-
-#: crates/ui/src/news.rs
-msgid "The army has come home."
-msgstr "Wojsko wróciło do domu."
-
-#: crates/ui/src/news.rs
-msgid "The city has fallen to {nation}! It must pay tribute."
-msgstr "{nation}: ich wojsko zdobyło miasto! Trzeba płacić trybut."
-
-#: crates/ui/src/news.rs
-msgid "The settlers have landed. {nation} is ours."
-msgstr "Osadnicy zeszli na ląd. {nation} należy do nas."
-
-#: crates/ui/src/news.rs
-msgid "{name}: the ship is home, with {money} {money|shekel|shekels} and a story."
-msgstr "{name}: statek wrócił, wiezie {money} {money|szekel|szekle|szekli} i opowieść."
-
-#: crates/ui/src/news.rs
-msgid "{name}: the ship is home, with a full hold and a story."
-msgstr "{name}: statek wrócił z pełną ładownią i opowieścią."
-
-#: crates/ui/src/news.rs
-msgid "{name}: the ship is home. They found nothing."
-msgstr "{name}: statek wrócił. Niczego nie znaleźli."
-
-#: crates/ui/src/news.rs
-msgid "{name}: the ship was never seen again."
-msgstr "{name}: statku nikt więcej nie zobaczył."
-
-#: crates/ui/src/news.rs
-msgid "Heralds from Tyre call champions to the games of Melqart at midsummer."
-msgstr "Heroldowie z Tyru wzywają zawodników na letnie igrzyska Melkarta."
-
-#: crates/ui/src/news.rs
-msgid "Our wrestler has won at the games of Melqart!"
-msgstr "Nasz zapaśnik zwyciężył na igrzyskach Melkarta!"
-
-#: crates/ui/src/news.rs
-msgid "Our singer has won at the games of Melqart!"
-msgstr "Nasz śpiewak zwyciężył na igrzyskach Melkarta!"
-
-#: crates/ui/src/news.rs
-msgid "Our champion took the second prize at the games."
-msgstr "Nasz zawodnik zdobył na igrzyskach drugą nagrodę."
-
-#: crates/ui/src/news.rs
-msgid "Our champion came home from the games with nothing."
-msgstr "Nasz zawodnik wrócił z igrzysk z niczym."
-
-#: crates/ui/src/news.rs
-msgid "Our galleys met the enemy at sea: {sunk} of them drowned, {lost} {lost|galley|galleys} lost."
-msgstr "Nasze galery starły się z wrogiem na morzu. Utonęło wrogów: {sunk}. Straty: {lost} {lost|galera|galery|galer}."
-
-#: crates/ui/src/news.rs
-msgid "A company stands at full strength."
-msgstr "Kompania stoi w pełnym składzie."
-
-#: crates/ui/src/news.rs
-msgid "{from}: {men} {men|man is|men are} gathering against us. See the army page."
-msgstr "{from}: zbierają się przeciwko nam, {men} {men|człowiek|ludzi|ludzi}. Zajrzyj na stronę wojska."
-
-#: crates/ui/src/news.rs
-msgid "{from}: they took the silver and went home."
-msgstr "{from}: wzięli srebro i wrócili do siebie."
-
-#: crates/ui/src/news.rs
-msgid "{from}: they are at the edge of the city!"
-msgstr "{from}: są już na skraju miasta!"
-
-#: crates/ui/src/news.rs
-msgid "Raiders have sacked the {what:low}."
-msgstr "Najeźdźcy splądrowali budynek: {what:low}."
-
-#: crates/ui/src/news.rs
-msgid "The wall is breached!"
-msgstr "Mur przerwany!"
-
-#: crates/ui/src/news.rs
-msgid "A company has broken and run."
-msgstr "Kompania poszła w rozsypkę."
-
-#: crates/ui/src/news.rs
-msgid "The raiders are gone."
-msgstr "Najeźdźcy odeszli."
-
-#: crates/ui/src/news.rs
-msgid "Half of them are dead, and the rest have run. The attack is beaten off!"
-msgstr "Połowa z nich padła, reszta uciekła. Atak odparty!"
-
-#: crates/ui/src/news.rs
-msgid "Nobody stopped the raiders. They took {money} {money|shekel|shekels} and {people} {people|person|people}."
-msgstr "Nikt nie zatrzymał najeźdźców. Zabrali {money} {money|szekel|szekle|szekli} i {people} {people|człowieka|ludzi|ludzi}."
-
-#: crates/ui/src/news.rs
-msgid "{beast} has pulled down the {what:low}!"
-msgstr "{beast} niszczy miasto! W gruzach: {what:low}."
-
-#: crates/ui/src/news.rs
-msgid "{beast} is dead! They sing of {hero} in every street."
-msgstr "{beast} nie żyje! Na każdej ulicy śpiewają: {hero}!"
-
-#: crates/ui/src/news.rs
-msgid "{hero} has come to live in the city."
-msgstr "W mieście mieszka teraz {hero}."
-
-#: crates/ui/src/news.rs
-msgid "{hero} is wounded, and has to rest for a month."
-msgstr "{hero}: ciężkie rany, miesiąc odpoczynku."
-
-#: crates/ui/src/news.rs
-msgid "{hero} has no hall here any more, and has left."
-msgstr "{hero} nie ma tu już domu i opuszcza miasto."
-
-#: crates/ui/src/news.rs
-msgid "{name}: a quest for a hero, from {from}. See the page of heroes."
-msgstr "{name}: wyprawa dla bohatera. Prosi: {from}. Zajrzyj na stronę bohaterów."

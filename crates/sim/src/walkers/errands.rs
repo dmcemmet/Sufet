@@ -90,89 +90,17 @@ impl World {
         }
     }
 
-    /// Units of a good that could still be sent to a building.
-    pub(crate) fn room(&self, defs: &Defs, b: &Building, g: Good) -> i32 {
-        match &defs.b(b.def).kind {
-            Kind::Store { food, capacity } => {
-                if *food != g.is_food() || !matches!(b.orders[g.i()], Order::Accept | Order::Fetch) {
-                    0
-                } else {
-                    store_room(b, *food, *capacity, g)
-                }
-            }
-            Kind::Producer { inputs, .. } => match inputs.iter().find(|i| i.0 == g) {
-                // Do not hoard what is used by the pinch.
-                Some((_, yearly)) => (if *yearly <= 200 { 200 } else { 400 }) - b.stock[g.i()] - b.incoming[g.i()],
-                None => 0,
-            },
-            Kind::Mint { input, .. } if input.0 == g => 400 - b.stock[g.i()] - b.incoming[g.i()],
-            Kind::Barracks if g == Good::Weapons => match self.map.building_at(b.at) {
-                Some(id) => self.arms_wanted(id) - b.stock[g.i()] - b.incoming[g.i()],
-                None => 0,
-            },
-            Kind::Monument { .. } | Kind::Shipyard { .. } => {
-                let need = self.materials(defs, b).iter().find(|n| n.0 == g).map_or(0, |n| n.1);
-                need - b.stock[g.i()] - b.incoming[g.i()]
-            }
-            _ => 0,
-        }
+    /// A crew sets out to gather something, or waits a few days if there is nothing.
+    fn crew_leaves(&mut self, id: Id, kind: WalkerKind, from: Pos, to: Option<Pos>) {
+        let Some(to) = to else {
+            self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
+            return;
+        };
+        let w = self.spawn(kind, Some(id), from, Job::GoGather { to });
+        let b = self.buildings.get_mut(id).unwrap();
+        b.roamer = Some(w);
+        b.patrols += 1;
     }
-
-    /// Whether a place that uses goods, not a store, should be sent some now.
-    pub(super) fn runs_low(&self, defs: &Defs, b: &Building, g: Good) -> bool {
-        match defs.b(b.def).kind {
-            Kind::Producer { .. } | Kind::Mint { .. } => b.stock[g.i()] + b.incoming[g.i()] < 200,
-            Kind::Store { .. } => false,
-            _ => true,
-        }
-    }
-
-    /// Where a cart should take goods: a workshop running low, else the nearest store.
-    pub(super) fn destination_for(&self, defs: &Defs, from: Pos, g: Good, units: i32, not: Option<Id>) -> Option<Id> {
-        let takers: Vec<(bool, Pos, Id)> = self
-            .buildings
-            .iter()
-            .filter(|(id, b)| Some(*id) != not && self.room(defs, b, g) >= units && self.staffed(defs, b))
-            .filter_map(|(id, b)| Some((!self.runs_low(defs, b, g), b.door?, id)))
-            .collect();
-        // The nearest that runs low will do; the nearest other only when none does.
-        let best = takers.iter().map(|t| t.0).min()?;
-        let flood = self.map.flood_until(
-            from,
-            false,
-            |p| self.map.is_way(p),
-            |p, _| takers.iter().any(|t| t.1 == p && t.0 == best),
-        );
-        takers
-            .iter()
-            .filter_map(|(high, door, id)| Some((*high, flood.dist(&self.map, *door)?, *id)))
-            .min()
-            .map(|t| t.2)
-    }
-
-    /// The nearest store with goods nobody else has been promised.
-    pub(super) fn source_of(&self, defs: &Defs, from: Pos, g: Good, not: Id) -> Option<(Id, i32)> {
-        let store = self.buildings.get(not).is_some_and(|b| matches!(defs.b(b.def).kind, Kind::Store { .. }));
-        let stores: Vec<(Pos, Id, i32)> = self
-            .buildings
-            .iter()
-            .filter(|(i, b)| *i != not && matches!(defs.b(b.def).kind, Kind::Store { .. }) && self.staffed(defs, b))
-            // Never tug goods to and fro between two stores that both fetch.
-            .filter(|(_, b)| !store || b.orders[g.i()] != Order::Fetch)
-            .filter_map(|(id, b)| {
-                let free = b.stock[g.i()] - b.promised[g.i()];
-                (free > 0).then_some((b.door?, id, free))
-            })
-            .collect();
-        if stores.is_empty() {
-            return None;
-        }
-        let there = |p: Pos, _| stores.iter().any(|s| s.0 == p);
-        let flood = self.map.flood_until(from, false, |p| self.map.is_way(p), there);
-        let near = stores.iter().filter_map(|(door, id, free)| Some((flood.dist(&self.map, *door)?, *id, *free)));
-        near.min().map(|(_, id, free)| (id, free))
-    }
-
     /// Boats go to the nearest shoals in turn.
     pub(super) fn go_fishing(&mut self, id: Id) {
         // Boats use the roamer slot, so the quay's cart can go out too.
@@ -191,15 +119,12 @@ impl World {
             self.map.shoals.iter().filter_map(|s| Some((flood.dist(&self.map, *s)?, *s))).collect();
         grounds.sort();
         grounds.truncate(GROUNDS);
-        if !grounds.is_empty() {
-            let to = grounds[n as usize % grounds.len()].1;
-            let w = self.spawn(WalkerKind::FishingBoat, Some(id), berth, Job::GoGather { to });
-            let b = self.buildings.get_mut(id).unwrap();
-            b.roamer = Some(w);
-            b.patrols += 1;
-        } else {
-            self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
-        }
+        self.crew_leaves(
+            id,
+            WalkerKind::FishingBoat,
+            berth,
+            grounds.get(n as usize % grounds.len().max(1)).map(|g| g.1),
+        );
     }
 
     /// A water boat goes to the spring.
@@ -210,12 +135,7 @@ impl World {
         let spring = area(&self.map, berth, 1, SPRING as i32)
             .filter_map(|p| Some((flood.dist(&self.map, p).filter(|d| *d <= SPRING)?, p)))
             .max_by_key(|s| (s.0, std::cmp::Reverse(s.1)));
-        if let Some((_, to)) = spring {
-            let w = self.spawn(WalkerKind::WaterBoat, Some(id), berth, Job::GoGather { to });
-            self.buildings.get_mut(id).unwrap().roamer = Some(w);
-        } else {
-            self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
-        }
+        self.crew_leaves(id, WalkerKind::WaterBoat, berth, spring.map(|s| s.1));
     }
 
     /// A woodcutter goes to the next tree.
@@ -238,15 +158,8 @@ impl World {
             .collect();
         trees.sort();
         trees.truncate(TREES);
-        if !trees.is_empty() {
-            let to = trees[b.patrols as usize % trees.len()].1;
-            let w = self.spawn(WalkerKind::Woodcutter, Some(id), door, Job::GoGather { to });
-            let b = self.buildings.get_mut(id).unwrap();
-            b.roamer = Some(w);
-            b.patrols += 1;
-        } else {
-            self.buildings.get_mut(id).unwrap().rest = LOOK_AGAIN;
-        }
+        let next = trees.get(b.patrols as usize % trees.len().max(1)).map(|t| t.1);
+        self.crew_leaves(id, WalkerKind::Woodcutter, door, next);
     }
 
     pub(super) fn send_courier(&mut self, defs: &Defs, id: Id) {
@@ -394,7 +307,7 @@ impl World {
             return false;
         }
         let kind = if dock { WalkerKind::Porter } else { WalkerKind::Buyer };
-        if let Kind::Store { .. } = defs.b(self.buildings.get(id).unwrap().def).kind {
+        if defs.b(self.buildings.get(id).unwrap().def).is_store() {
             // Reserve the space so that nobody else fills it meanwhile.
             self.buildings.get_mut(id).unwrap().incoming[good.i()] += units;
         }

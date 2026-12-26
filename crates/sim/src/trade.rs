@@ -195,15 +195,14 @@ impl World {
         }
         let from = if self.by_sea(&defs.partners[partner]) { w.home } else { self.surplus(defs, o.good) };
         let b = self.buildings.get_mut(from?)?;
-        if b.stock[i] - b.promised[i] < LOAD {
+        if b.free(o.good) < LOAD {
             return None;
         }
         b.stock[i] -= LOAD;
         let price = self.price(defs, partner, o, true, w.kind == WalkerKind::OwnShip);
         self.city.exported[i] += LOAD;
         self.city.routes[partner].traded[i] += LOAD;
-        self.city.money += price;
-        self.city.book(|l| l.exports += price);
+        self.gain(price, |l| l.exports += price);
         self.event(Some(w.tile), EventKind::Exported { good: o.good, units: LOAD, money: price });
         Some(price)
     }
@@ -222,18 +221,13 @@ impl World {
         let to = if self.by_sea(&defs.partners[partner]) {
             w.home.filter(|h| self.buildings.get(*h).is_some_and(|b| b.stock[i] < 800))
         } else {
-            let fits = |b: &Building| {
-                matches!(defs.b(b.def).kind, Kind::Store { .. })
-                    && self.staffed(defs, b)
-                    && self.room(defs, b, o.good) >= LOAD
-            };
-            self.buildings.iter().find(|(_, b)| fits(b)).map(|b| b.0)
+            let fits = |b: &Building| self.staffed(defs, b) && self.room(defs, b, o.good) >= LOAD;
+            self.stores(defs).find(|(_, b)| fits(b)).map(|b| b.0)
         };
         self.buildings.get_mut(to?)?.stock[i] += LOAD;
         self.city.imported[i] += LOAD;
         self.city.routes[partner].traded[i] += LOAD;
-        self.city.money -= price;
-        self.city.book(|l| l.imports += price);
+        self.lose(price, |l| l.imports += price);
         self.event(Some(w.tile), EventKind::Imported { good: o.good, units: LOAD, money: price });
         Some(-price)
     }
@@ -242,11 +236,7 @@ impl World {
         if self.stored(defs, g) - LOAD < self.city.level[g.i()] {
             return None;
         }
-        self.buildings
-            .iter()
-            .filter(|(_, b)| matches!(defs.b(b.def).kind, Kind::Store { .. }))
-            .max_by_key(|(id, b)| (b.stock[g.i()] - b.promised[g.i()], std::cmp::Reverse(*id)))
-            .map(|b| b.0)
+        self.stores(defs).max_by_key(|(id, b)| (b.free(g), std::cmp::Reverse(*id))).map(|b| b.0)
     }
 
     /// A ship of the city has left the bay. Some never return.
@@ -260,23 +250,19 @@ impl World {
     }
 
     pub(crate) fn open_route(&mut self, defs: &Defs, id: &str) -> Result<(), Rejected> {
-        let i = defs.partners.iter().position(|p| p.id == id).ok_or(Rejected::NothingThere)?;
+        let i = defs.partner(id).ok_or(Rejected::NothingThere)?;
         if !self.knows(defs, i) || !self.trades(i) || self.city.routes[i].open {
             return Err(Rejected::NotAvailable);
         }
         let cost = defs.partners[i].cost;
-        if self.city.money < cost {
-            return Err(Rejected::NotEnoughMoney);
-        }
-        self.city.money -= cost;
-        self.city.book(|l| l.imports += cost);
+        self.pay(cost, |l| l.imports += cost)?;
         self.city.routes[i].open = true;
         self.event(None, EventKind::RouteOpened { partner: defs.partners[i].name.clone() });
         Ok(())
     }
     /// Move one of the city's ships on or off a route.
     pub(crate) fn assign_ship(&mut self, defs: &Defs, id: &str, add: bool) -> Result<(), Rejected> {
-        let i = defs.partners.iter().position(|p| p.id == id).ok_or(Rejected::NothingThere)?;
+        let i = defs.partner(id).ok_or(Rejected::NothingThere)?;
         let ships = self.by_sea(&defs.partners[i]);
         let r = &mut self.city.routes[i];
         if !r.open || !ships {

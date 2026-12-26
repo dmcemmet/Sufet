@@ -98,7 +98,7 @@ impl World {
             "balance" => c.last_year.net() as i64,
             "wages" => c.all_time.wages as i64,
             "mood" => c.mood as i64,
-            "food" => Good::ALL.iter().filter(|g| g.is_food()).map(|g| w.stored(d, *g) as i64).sum(),
+            "food" => Good::foods().map(|g| w.stored(d, g) as i64).sum(),
             "pottery" => w.stored(d, Good::Pottery) as i64,
             "water" => w.buildings.iter().map(|(_, b)| b.water as i64).sum(),
             "houses" => houses().count() as i64,
