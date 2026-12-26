@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # These archives look for newer ones and put them in their place.
+  SUFET_PACKED: "1"
 jobs:
   # The release is there already if the tag was made on its page.
   page:
@@ -80,15 +83,22 @@ jobs:
         run: |
           cargo build --profile dist --locked -p app
           sh packaging/pack.sh windows target/dist/sufet.exe
+      # With the same programs of the system as the update within the game.
       - name: Unpack it and start it
         run: |
           mkdir try && cd try
           case ${{ matrix.system }} in
             linux) tar xzf ../dist/*.tar.gz; program=$(find . -name sufet) ;;
-            macos) ditto -x -k ../dist/*.zip .; program=$(find . -path '*MacOS/sufet') ;;
-            windows) 7z x -bso0 ../dist/*.zip; program=$(find . -name sufet.exe) ;;
+            macos)
+              /usr/bin/tar xf ../dist/*.zip
+              codesign --verify --strict "$(find . -name Sufet.app)"
+              program=$(find . -path '*MacOS/sufet')
+              ;;
+            windows) /c/Windows/System32/tar.exe -xf ../dist/*.zip; program=$(find . -name sufet.exe) ;;
           esac
           "$program" --check
+          # It asks the real GitHub, where this version is the newest or not out yet.
+          "$program" --update --check || echo "::warning::GitHub did not answer the look for updates."
       - name: Install it as on a Steam Deck
         if: runner.os == 'Linux'
         run: |

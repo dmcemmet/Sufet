@@ -79,6 +79,7 @@ impl View<'_> {
         let tiles = || (y0.max(0)..y1.min(m.h)).flat_map(move |y| (x0.max(0)..x1.min(m.w)).map(move |x| pos(x, y)));
 
         self.ground(list, a, (x0, y0, x1, y1), &|p| shown(p, t));
+        self.sea(list, a, tiles().filter(|p| shown(*p, t)));
         self.roads(list, a, tiles().filter(|p| shown(*p, t)));
 
         // Collect what stands on the ground.

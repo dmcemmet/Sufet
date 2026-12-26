@@ -1,6 +1,7 @@
 //! Little scenes from the life of a city, for the pages of the codex. Each is a
-//! small world of its own, drawn and moved like the city itself, so that no picture
-//! has to be kept for it.
+//! small world of its own, drawn like the city itself, so that no picture has to be
+//! kept for it. It is let live for a moment, so that people are at work and fields
+//! are full, and then stands still for good. Only those are in it whom it names.
 //!
 //! A scene is some lines of text. Besides those of `World::settle_line`:
 //!
@@ -13,8 +14,7 @@
 //! finished 17 17               a monument as it will be
 //! burning 17 17                a house on fire
 //! month 8                      the month it begins in; 1 is January
-//! meet 18 18                   let it live until somebody from this building is near
-//! run 300                      let it live for so many ticks before anybody looks
+//! run 100                      let it live for so many ticks; nobody comes to harm
 //! walker raider 14 20 3        somebody who stands there, looking one of eight ways
 //! walker cart 14 20 1 oil      with goods
 //! herd deer 17 14              wild animals
@@ -30,19 +30,12 @@ use sim::*;
 const SIDE: i16 = 38;
 /// Where the thing that a page is about stands.
 const AT: i16 = 18;
-/// A scene begins again before its people go hungry.
-const LONGEST: u64 = TICKS_PER_YEAR / 2;
 
 pub struct Diorama {
     pub(crate) world: World,
     cam: Pos,
-    /// Somebody stands for the picture who would not stay, so nothing moves.
-    still: bool,
     /// Seen from further away.
     far: bool,
-    lines: Vec<String>,
-    since: u64,
-    acc: f32,
 }
 
 impl Diorama {
@@ -51,15 +44,7 @@ impl Diorama {
         let mut scenario = scenario;
         (scenario.goals, scenario.raids, scenario.demands) = (vec![], vec![], vec![]);
         (scenario.stages, scenario.markets, scenario.lively, scenario.peace) = (vec![], vec![], false, false);
-        let mut d = Diorama {
-            world: World::new(defs, scenario, map, 1),
-            cam: pos(AT + 1, AT + 1),
-            still: false,
-            far: false,
-            lines: lines.to_vec(),
-            since: 0,
-            acc: 0.0,
-        };
+        let mut d = Diorama { world: World::new(defs, scenario, map, 1), cam: pos(AT + 1, AT + 1), far: false };
         // One in spring, when most things can be seen at work.
         d.world.tick = 3 * TICKS_PER_MONTH;
         for line in lines {
@@ -70,10 +55,12 @@ impl Diorama {
         }
         d.world.rebuild(defs);
         d.world.events.clear();
-        d.since = d.world.tick;
         Ok(d)
     }
 
+    pub fn world(&self) -> &World {
+        &self.world
+    }
     fn line(&mut self, defs: &Defs, text: &str) -> Result<(), String> {
         self.read(defs, text).ok_or(format!("cannot stage '{text}'"))
     }
@@ -111,25 +98,10 @@ impl Diorama {
                 b.burning = 20;
             }
             "month" => w.tick = (n(1)? as u64 - 1) * TICKS_PER_MONTH,
-            "run" => {
-                w.rebuild(defs);
-                (0..n(1)?).for_each(|_| w.step(defs));
-            }
+            "run" => self.settle_down(defs, n(1)?),
             "walker" => {
                 let load = words.get(5).and_then(|g| Good::named(g));
-                self.still |= w.pose(words[1], pos(n(2)?, n(3)?), n(4)? as u8, load)?;
-            }
-            "meet" => {
-                w.rebuild(defs);
-                let (id, at) = (standing(w, 1)?, pos(n(1)?, n(2)?));
-                let near = |p: Pos| (1..=4).contains(&(p.x - at.x).abs().max((p.y - at.y).abs()));
-                for tick in 0..1500 {
-                    w.step(defs);
-                    let out = |x: &Walker| x.home == Some(id) && near(x.tile) && x.tile != x.next;
-                    if tick > 90 && w.walkers.iter().any(|(_, x)| out(x)) {
-                        break;
-                    }
-                }
+                w.pose(words[1], pos(n(2)?, n(3)?), n(4)? as u8, load)?;
             }
             "herd" => {
                 let kind = [Species::Gazelle, Species::Deer, Species::Boar]
@@ -156,25 +128,28 @@ impl Diorama {
         Some(())
     }
 
-    /// Life goes on while somebody looks.
-    pub fn update(&mut self, defs: &Defs, dt: f32) {
-        if self.still {
-            return;
+    /// Work begins in it, and then everybody goes home. No service reaches so small a
+    /// town in time, so whatever its want could do is undone at every step.
+    fn settle_down(&mut self, defs: &Defs, ticks: i16) {
+        let w = &mut self.world;
+        w.rebuild(defs);
+        let homes: Vec<_> = w.buildings.iter().map(|(id, b)| (id, b.house.clone())).collect();
+        for _ in 0..ticks {
+            w.step(defs);
+            for (id, home) in &homes {
+                if let Some(b) = w.buildings.get_mut(*id) {
+                    (b.fire, b.damage) = (0, 0);
+                    b.house.clone_from(home);
+                }
+            }
         }
-        self.acc += dt * 20.0;
-        while self.acc >= 1.0 {
-            self.acc -= 1.0;
-            self.world.step(defs);
+        for id in w.walkers.ids() {
+            w.walkers.remove(id);
         }
-        self.world.events.clear();
-        if self.world.tick > self.since + LONGEST
-            && let Ok(again) = Diorama::new(defs, self.world.scenario.clone(), &self.lines)
-        {
-            *self = again;
-        }
+        w.wild.herds.clear();
     }
 
-    pub fn draw(&self, pen: &mut Pen, defs: &Defs, r: Rect, time: f32) {
+    pub fn draw(&self, pen: &mut Pen, defs: &Defs, r: Rect) {
         pen.p.frame("inset", r);
         let r = r.inset(6);
         pen.within(r, |pen| {
@@ -191,8 +166,8 @@ impl Diorama {
                 defs,
                 cam,
                 overlay: Overlay::None,
-                time,
-                between: if self.still { 0.0 } else { self.acc.min(1.0) },
+                time: 1.0,
+                between: 0.0,
                 marks: &marks,
                 weather: false,
                 light: false,
@@ -317,7 +292,7 @@ fn around(defs: &Defs, kind: &str) -> Vec<String> {
         say(format!("month {}", m + 1));
         say("run 100".into());
     } else {
-        say(format!("meet {AT} {AT}"));
+        say("run 100".into());
     }
     // Tall ones reach far up, and a row of small ones to the left.
     let (left, up) = (matches!(d.kind, Kind::Decor | Kind::Wall) && s == 1, s >= 4 && d.site != Site::Rock);

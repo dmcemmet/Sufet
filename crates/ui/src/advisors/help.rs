@@ -4,7 +4,7 @@ use super::*;
 pub(super) const HELP: &[(&str, &str)] = &[
     (
         "Streets carry everything",
-        "Workers, carts, water and food all travel by road. A building needs a road beside it that leads to houses; a house needs one within two tiles.",
+        "Workers, carts, water and food all travel by road. Every building and every house needs a road right beside it, and the road at a workplace must lead to houses.",
     ),
     (
         "Patrols",

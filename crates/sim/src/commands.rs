@@ -67,6 +67,13 @@ pub enum Command {
         mode: Trade,
         level: i32,
     },
+    /// The same as a person says it: so much a year, or as much as there are
+    /// takers for.
+    Deal {
+        good: Good,
+        mode: Trade,
+        yearly: Option<i32>,
+    },
     /// Send the goods asked for in one of the open demands.
     Send {
         demand: usize,
@@ -219,6 +226,14 @@ impl World {
                 }
                 self.city.trade[good.i()] = *mode;
                 self.city.level[good.i()] = *level;
+                self.city.yearly.remove(good);
+                Ok(())
+            }
+            Command::Deal { good, mode, yearly } => {
+                if yearly.is_some_and(|n| n < 0) {
+                    return Err(Rejected::BadValue);
+                }
+                self.deal(*good, *mode, *yearly);
                 Ok(())
             }
             Command::Send { demand } => self.send(defs, *demand),

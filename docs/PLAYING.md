@@ -6,7 +6,7 @@
    piece of advice at a time.
 2. Take the road tool (`R`) and drag from the coast road.
 3. Take house plots (`H`) and drag beside the street. Settlers walk in from the
-   edge of the map. A plot must be within two tiles of a road that reaches it.
+   edge of the map. A plot must lie right beside a road that reaches it.
 4. Dig a well where the grass is damp and dark. The Water view shows where.
 5. Build a fishing quay on the shore, a granary, and a bazaar near the houses,
    all joined by road.
@@ -79,6 +79,18 @@ same.
 *Options* also has **views for the colour-blind**: blue and orange, which differ in
 brightness too, in place of green and red.
 
+## New versions
+
+Each time the game starts, it asks GitHub in the background whether there is a newer version. If there is,
+the main menu offers it; *Install* downloads it, puts it in the place of the old one and starts the game again.
+Your saves and settings stay, and a city you are in is saved first. *Options*, *Look now* asks at once, and
+the switch beside it stops the asking at the start. The question holds nothing but the name of the game.
+
+- The game must lie in a folder that you can write to. On macOS move Sufet to *Applications* first.
+- If the download is damaged or does not run on your computer, nothing is changed.
+- From a terminal: `sufet --update`.
+- A game you built yourself does not look for versions; update it as you built it.
+
 To make a battery last, turn on *Save energy* in the options: the living city is then drawn 30 times a
 second instead of 60, and moving the view stays smooth. A stopped city needs least of all.
 
@@ -94,7 +106,7 @@ Full screen, the size of the interface, volumes and the language are under *Opti
 screen; a workshop you cannot hear may have nobody at work in it.
 
 The **codex**, in the main menu, has a page for every building and every rule of
-the game, each with a living picture. The **question mark** in the corner of a
+the game, each with a picture. The **question mark** in the corner of a
 building's window opens its page: what it does, its numbers, and links to the
 rules that touch it. Other pages, also behind *History…* and at every briefing,
 tell what is known about the places, things and gods, and what we made up.
@@ -110,6 +122,10 @@ The seasons show: grass is greenest in spring and straw-coloured at the end of t
 summer, and storks pass over in spring and autumn. Clouds, birds and the evening
 light only please the eye, and can be turned off under *Options*. Evenings come
 every nine minutes and have nothing to do with the calendar.
+
+Schools of fish swim in the sea, most of them where fishing boats would find a good
+catch, and now and then one leaps. In a storm they stay deep, and more waves
+break.
 
 ## A mission, part by part
 
@@ -307,7 +323,9 @@ empty.
   call from April to October, caravans all year. Caravans
   need a storehouse that is **joined by road to the main road**, the one that comes in
   from the edge of the map. Each partner takes a set number
-  of loads a year. *Keep* holds some back for the city.
+  of loads a year. How much of that you sell or buy is up to you: the number beside *Sell* or
+  *Buy* is for one year, and when it is reached, trade in that good stops until New Year. Nothing is held
+  back for the city by itself, so sell less of what your own homes need.
 - **Your own ships** from the shipyard sell for 30% more and buy for 20% less.
   Give each a route on the World page.
 - **Silver**: a mint turns eight loads of ore into 1,120 shekels. Before about

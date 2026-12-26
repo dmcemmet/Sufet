@@ -53,10 +53,14 @@ impl World {
         let mut sum = 0;
         let air: Vec<(i32, i32)> =
             self.buildings.iter().map(|(_, b)| (self.house_desire(b), self.house_stench(b))).collect();
-        for ((_, b), (desire, stench)) in self.buildings.iter_mut().zip(air) {
+        let (by_fire, by_illness) = self.troubled();
+        for ((id, b), (desire, stench)) in self.buildings.iter_mut().zip(air) {
             let grand = defs.b(b.def).elite;
             let Some(h) = b.house.as_mut().filter(|h| h.people > 0) else { continue };
             let mut c = common;
+            let ill = if h.ill > 0 { 20 } else { 0 };
+            let near = by_fire.contains(&id) as i32 * 15 + by_illness.contains(&id) as i32 * 8;
+            c[MoodCause::Trouble.i()] = -ill - near;
             // Gardens cheer a street. Kilns, forges and pigsties of industry do not.
             c[MoodCause::Beauty.i()] = (desire + stench).clamp(-16, 24) / 2;
             c[MoodCause::Stench.i()] = -stench.min(20);

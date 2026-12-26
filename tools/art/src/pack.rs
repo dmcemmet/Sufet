@@ -355,6 +355,17 @@ pub fn entries() -> Vec<Entry> {
             }
         }
     }
+    for f in 0..4 {
+        (0..8).for_each(|d| out.push(world(format!("fish/{d}/{f}"), tiles::fish(d, f))));
+    }
+    for f in 0..5 {
+        (0..2).for_each(|left| out.push(world(format!("leap/{left}/{f}"), tiles::leap(left == 1, f))));
+    }
+    (0..6).for_each(|f| out.push(world(format!("ring/{f}"), tiles::ring(f))));
+    for v in 0..3 {
+        out.push(world(format!("crest/{v}"), tiles::crest(v)));
+        out.push(world(format!("glint/{v}"), tiles::glint(v)));
+    }
     for (sheet, end) in [(&chart::EAST, ""), (&chart::WEST, "_west")] {
         let whole = chart::draw(sheet);
         let small = chart::reduced(&whole, 1400, 700);

@@ -1,4 +1,5 @@
 //! Controllers, and the keyboard that Steam shows on the screen.
+use gilrs::ff::{BaseEffect, BaseEffectType, Effect, EffectBuilder, Repeat, Replay, Ticks};
 use gilrs::{Axis, Event, EventType, Gilrs};
 use std::process::{Child, Command, Stdio};
 use ui::{Input, PadButton, Stick};
@@ -7,12 +8,14 @@ pub struct Pads {
     all: Option<Gilrs>,
     left: (f32, f32),
     right: (f32, f32),
+    /// The last shake, which would end if it were dropped.
+    shake: Option<Effect>,
 }
 
 impl Pads {
     pub fn new() -> Pads {
         let all = Gilrs::new().inspect_err(|e| eprintln!("No controllers: {e}")).ok();
-        Pads { all, left: (0.0, 0.0), right: (0.0, 0.0) }
+        Pads { all, left: (0.0, 0.0), right: (0.0, 0.0), shake: None }
     }
     /// What the controllers did since the last call. While another window has the
     /// keyboard they belong to that one.
@@ -24,6 +27,29 @@ impl Pads {
             }
         }
         out
+    }
+    /// Shake every controller that can: once and lightly, or twice and hard.
+    pub fn shake(&mut self, hard: bool) {
+        let Some(all) = &mut self.all else { return };
+        let able: Vec<_> = all.gamepads().filter(|(_, g)| g.is_ff_supported()).map(|(id, _)| id).collect();
+        if able.is_empty() {
+            return;
+        }
+        let (long, pause, times) = if hard { (200, 120, 2) } else { (140, 0, 1) };
+        let of = |ms: u32| Ticks::from_ms(ms);
+        let when = Replay { play_for: of(long), with_delay: of(pause), ..Default::default() };
+        let kinds = if hard {
+            [BaseEffectType::Strong { magnitude: 45_000 }, BaseEffectType::Weak { magnitude: 30_000 }]
+        } else {
+            [BaseEffectType::Strong { magnitude: 12_000 }, BaseEffectType::Weak { magnitude: 24_000 }]
+        };
+        let mut b = EffectBuilder::new();
+        for kind in kinds {
+            b.add_effect(BaseEffect { kind, scheduling: when, ..Default::default() });
+        }
+        b.repeat(Repeat::For(of((long + pause) * times))).gamepads(&able);
+        // A controller that cannot after all is no reason to stop the game.
+        self.shake = b.finish(all).ok().filter(|e| e.play().is_ok());
     }
     fn take(&mut self, e: EventType) -> Vec<Input> {
         let press = |b, down| button(b).map(|b| Input::Pad(b, down)).into_iter().collect();
@@ -178,7 +204,7 @@ mod tests {
     }
     #[test]
     fn a_controller_that_is_pulled_out_lets_go_of_everything() {
-        let mut p = Pads { all: None, left: (0.5, -1.0), right: (0.0, 0.0) };
+        let mut p = Pads { all: None, left: (0.5, -1.0), right: (0.0, 0.0), shake: None };
         let out = p.take(EventType::Disconnected);
         assert_eq!(out.len(), 2 + PadButton::ALL.len());
         assert_eq!(p.left, (0.0, 0.0));

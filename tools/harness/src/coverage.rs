@@ -15,7 +15,7 @@ macro_rules! names {
     };
 }
 names!(ORDERS, order_name, Command:
-    Road Avenue Build Fill Clear Gatepost Tax Priority Order Close Wage Trade Send Route Ship Feast Venture Compete Level
+    Road Avenue Build Fill Clear Gatepost Tax Priority Order Close Wage Trade Deal Send Route Ship Feast Venture Compete Level
     Raise Disband Muster Homage Borrow Repay Gift Present AskSilver Ask Aid Tribute March Submit Ransom Toll CallHero Quest Undo);
 names!(EVENTS, event_name, EventKind:
     BeastSeen Ravaged BeastSlain HeroCame HeroHurt HeroLeft QuestAsked QuestDone

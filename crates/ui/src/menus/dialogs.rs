@@ -61,82 +61,6 @@ impl Game {
         col(parts)
     }
 
-    pub(super) fn options<'a>(&self) -> Node<'a> {
-        let s = &self.profile.settings;
-        let with = |f: &dyn Fn(&mut Settings)| {
-            let mut n = s.clone();
-            f(&mut n);
-            Act::Set(n)
-        };
-        let volume = |v: i32, key: &str, set: &dyn Fn(&mut Settings, i32)| {
-            let to = |d: i32| with(&|n| set(n, (v + d).clamp(0, 10)));
-            row(vec![stepper(v.to_string(), to(-1), to(1), &format!("opt:{key}")).wide(200)])
-        };
-        let scales = ["Auto", "Small", "Large"].into_iter().enumerate().map(|(i, name)| {
-            button(name, with(&|n| n.scale = i as i32), format!("opt:scale{i}"))
-                .tip("Large needs a screen of at least 2048 × 1400.")
-                .on(s.scale == i as i32)
-        });
-        let langs = Lang::ALL
-            .into_iter()
-            .enumerate()
-            .map(|(i, l)| button(l.name(), with(&|n| n.language = l), format!("opt:lang{i}")).on(s.language == l));
-        let swipes = [
-            (
-                Swipe::Auto,
-                "Auto",
-                "Two fingers move the view, and a wheel zooms. Some touchpads look like a wheel to the game: then choose Move.",
-            ),
-            (Swipe::Move, "Move", "Scrolling always moves the view. Hold Ctrl to zoom."),
-            (Swipe::Zoom, "Zoom", "Scrolling always zooms"),
-        ];
-        let swipes = swipes.into_iter().enumerate().map(|(i, (k, name, tip))| {
-            button(name, with(&|n| n.swipe = k), format!("opt:swipe{i}")).tip(tip).on(s.swipe == k)
-        });
-        let toggle =
-            |on: bool, act: Act, key: &str| row(vec![button(if on { "Yes" } else { "No" }, act, key).on(on).wide(80)]);
-        let choices = |v: Vec<Node<'a>>| grid(4, v).gap(4);
-        let rows: Vec<(&str, Node)> = vec![
-            ("Music", volume(s.music, "music", &|n, v| n.music = v)),
-            ("Sounds", volume(s.sound, "sound", &|n, v| n.sound = v)),
-            ("City sounds", volume(s.city, "city", &|n, v| n.city = v)),
-            ("Size of the interface", choices(scales.collect())),
-            ("Language", choices(langs.collect())),
-            ("Difficulty", self.levels()),
-            ("Touchpad and wheel", choices(swipes.collect())),
-            ("Full screen", toggle(s.fullscreen, with(&|n| n.fullscreen = !n.fullscreen), "opt:full")),
-            (
-                "Scroll at the screen's edge",
-                toggle(s.edge_scroll, with(&|n| n.edge_scroll = !n.edge_scroll), "opt:edge"),
-            ),
-            ("Clouds, birds and evening light", toggle(s.light, with(&|n| n.light = !n.light), "opt:light")),
-            (
-                "Save energy",
-                row(vec![
-                    button(if s.thrift { "Yes" } else { "No" }, with(&|n| n.thrift = !n.thrift), "opt:thrift")
-                        .tip("Draws the living city 30 times a second instead of 60. Moving the view stays smooth.")
-                        .on(s.thrift)
-                        .wide(80),
-                ]),
-            ),
-            (
-                "Colour-blind friendly views",
-                toggle(s.safe_colours, with(&|n| n.safe_colours = !n.safe_colours), "opt:safe"),
-            ),
-            (
-                "Keys and controller",
-                choices(vec![
-                    button("Keys…", Act::Dialog(Dialog::Keys), "opt:keys").tip("See the keys, and change them"),
-                    button("Controller…", Act::Dialog(Dialog::Pad), "opt:pad")
-                        .tip("What the buttons of a controller do"),
-                ]),
-            ),
-            ("Save every New Year", toggle(s.autosave, with(&|n| n.autosave = !n.autosave), "opt:auto")),
-        ];
-        let one = |(name, control)| row(vec![line(Style::Bold, INK, name), control]).pad(0, 5);
-        table(rows.into_iter().map(one).collect()).gap(24)
-    }
-
     pub(crate) fn stage_mark(&self, w: &World, n: usize) -> String {
         t!("Part {n} of {all}", n = n + 1, all = w.story.stages.len())
     }
@@ -229,7 +153,7 @@ impl Game {
                 let body = col(vec![self.name_field(), words(Style::Small, FADED, text)]);
                 ("Save the map", 560, 0, body.gap(12), back())
             }
-            Dialog::Options => ("Options", 620, 0, self.options(), back()),
+            Dialog::Options => ("Options", 940, 0, self.options(), back()),
             Dialog::Keys => {
                 let mut foot = back();
                 foot.extend([
@@ -247,6 +171,10 @@ impl Game {
                 let text = "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:";
                 let body = col(vec![words(Style::Body, INK, text), words(Style::Small, FADED, self.wreck.as_str())]);
                 ("Something went wrong", 560, 0, body.gap(8), back())
+            }
+            Dialog::Update => {
+                let (body, foot) = self.update_page();
+                ("New versions", 560, 0, body, foot)
             }
             Dialog::Credits => ("About", 560, 0, words(Style::Body, INK, CREDITS), back()),
             Dialog::Stage => {

@@ -81,9 +81,11 @@ impl Game {
     /// What the city can build of a kind. What it cannot is left out.
     pub(super) fn draw_shelf(&self, pen: &mut Pen, w: &World, c: Category, x0: i32) {
         let mut rows = vec![];
+        // A fingertip is wider than an arrow.
+        let (pad, wide) = if self.fingers() { (11, 310) } else { (4, 264) };
         let one = |icon: &str, name: Node<'static>, under: &str, cost: Node<'static>| {
             let text = col(vec![name, line(Style::Small, FADED, under)]).gap(0).grow(1);
-            row(vec![picture(format!("icon/{icon}"), 44, 44), text, cost]).gap(6).pad(7, 4)
+            row(vec![picture(format!("icon/{icon}"), 44, 44), text, cost]).gap(6).pad(7, pad)
         };
         let face = |on: bool| if on { "slot_on" } else { "slot" };
         if c == Category::Beauty {
@@ -123,6 +125,6 @@ impl Game {
                 entry.press(Act::Nothing, key, &d.text).still()
             });
         }
-        self.drawer(pen, x0, 180, 264, c.label(), col(rows).gap(2));
+        self.drawer(pen, x0, 180, wide, c.label(), col(rows).gap(2));
     }
 }

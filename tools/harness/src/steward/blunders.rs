@@ -48,7 +48,7 @@ impl Steward {
             // Goods bought that nobody uses.
             (6, _) => {
                 let good = Good::ALL[n as usize % Good::ALL.len()];
-                self.give(s, Command::Trade { good, mode: Trade::Import, level: 300 })
+                self.give(s, Command::Deal { good, mode: Trade::Import, yearly: Some(300) })
             }
             // A road torn up in the middle of the town.
             (7, _) => {

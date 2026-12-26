@@ -151,7 +151,7 @@ impl Game {
             .map(|(i, name)| button(*name, Act::PadSheet(i), format!("pad:{i}")).on(i == now).wide(230).tall(32));
         let (deck, [mut left, mut right]) = (self.deck, layout(now));
         if deck {
-            left.push((LeftTouch, "Scrolls, if Steam is set so"));
+            left.push((LeftTouch, if now == 1 { "Scroll" } else { "Move the view" }));
             right.push((RightTouch, "Move the pointer, and press it to choose"));
         }
         let one = |(g, text): (Grip, &'static str)| {

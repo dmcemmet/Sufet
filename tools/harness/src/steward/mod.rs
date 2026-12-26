@@ -407,6 +407,9 @@ impl Steward {
         let small = d.size == 1 && d.workers == 0;
         let mid = self.middle();
         let sea = matches!(d.kind, Kind::Dock { .. } | Kind::Shipyard { .. }).then(|| m.sea());
+        // Players, priests and sellers do not pass the gateposts, so theirs must be
+        // a door on the town's own streets, if need be on a plot between the homes.
+        let calls = matches!(d.sector, Some(Sector::Services)) || matches!(d.kind, Kind::Fountain { .. });
         let mut best: Option<(i32, Pos, Option<Pos>)> = None;
         for i in 0..m.terrain.len() {
             let at = m.at(i);
@@ -425,7 +428,7 @@ impl Steward {
                 }
             }
             let inside = footprint(at, d.size).filter(|p| self.homes.contains(p)).count() as i32;
-            if inside > 0 && !small {
+            if inside > 0 && !small && !(calls && d.size <= 2) {
                 continue;
             }
             let door = ring(at, d.size, 1)
@@ -441,9 +444,6 @@ impl Steward {
                 continue;
             }
             let keep_off = (apart - dist_to_rect(at, pos(self.site.x, self.site.y), 1).min(at.dist(mid) - 10)).max(0);
-            // Players, priests and sellers do not pass the gateposts, so theirs
-            // must be a door on the town's own streets.
-            let calls = matches!(d.sector, Some(Sector::Services)) || matches!(d.kind, Kind::Fountain { .. });
             let shut_out = calls && door.is_none_or(|p| !self.streets.contains(&p));
             // Clay that is built over cannot be dug.
             let wasted = d.site != Site::Clay && footprint(at, d.size).any(|p| m.is_clay(m.i(p)));
@@ -486,7 +486,12 @@ impl Steward {
     pub(super) fn deal(&self, s: &mut Session, good: Good, mode: Trade, level: i32) {
         let c = &s.world.city;
         if c.trade[good.i()] != mode || c.level[good.i()] != level {
-            self.give(s, Command::Trade { good, mode, level });
+            // With nothing to keep back it says so as a person does.
+            let all = mode == Trade::Export && level == 0;
+            self.give(
+                s,
+                if all { Command::Deal { good, mode, yearly: None } } else { Command::Trade { good, mode, level } },
+            );
         }
     }
 }

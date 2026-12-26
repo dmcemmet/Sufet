@@ -31,19 +31,11 @@ impl World {
         let mut doors = vec![];
         for (id, b) in self.buildings.iter() {
             // Prefer the largest network, then the first tile clockwise.
-            let reach = if b.house.is_some() { 2 } else { 1 };
             let mut best: Option<(u32, Pos)> = None;
-            for r in 1..=reach {
-                for p in ring(b.at, b.size, r) {
-                    if self.map.is_road(p) {
-                        let s = size[net[self.map.i(p)] as usize];
-                        if best.is_none_or(|(bs, _)| s > bs) {
-                            best = Some((s, p));
-                        }
-                    }
-                }
-                if best.is_some() {
-                    break;
+            for p in ring(b.at, b.size, 1).into_iter().filter(|p| self.map.is_road(*p)) {
+                let s = size[net[self.map.i(p)] as usize];
+                if best.is_none_or(|(bs, _)| s > bs) {
+                    best = Some((s, p));
                 }
             }
             let door = best.map(|b| b.1);

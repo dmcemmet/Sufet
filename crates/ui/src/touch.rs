@@ -1,11 +1,13 @@
 //! Fingers on a screen. They move the same pointer as a mouse and a controller,
 //! so every button and tool works with them, and all of these can be used in turn:
 //!
-//! - a tap presses, looks or builds;
+//! - a tap presses or looks; with a tool in hand it shows where the thing would
+//!   stand, and a second tap or a button builds it: see `sketch.rs`;
 //! - one finger pulls the land, or a page that scrolls; with a tool in hand it
-//!   lays a street or a row of houses, and builds where it is lifted;
+//!   lays a street or a row of houses, or moves the building that is shown;
 //! - two fingers move the land and zoom, and a tap with two means "enough of this";
-//! - a finger that rests on a button shows what the button does, and presses nothing.
+//! - a finger that rests on a button shows what the button does, and presses
+//!   nothing. Tools are the exception: to take one in hand does no harm.
 //!
 //! Steam may turn a touch into the click of a mouse. On a Steam Deck a pointer that
 //! leaps and clicks at once is therefore taken for a finger too.
@@ -23,6 +25,8 @@ pub enum Finger {
 
 /// Units a finger may slip and still tap.
 const SLIP: i32 = 12;
+/// The same on a button, where nothing else is near.
+const ROLL: i32 = 22;
 /// Seconds after which a resting finger asks a button what it does.
 const REST: f32 = 0.5;
 /// Seconds in which two fingers come and go in a tap.
@@ -55,6 +59,8 @@ enum Deed {
     /// It does what a mouse with its button down would: lays a street, paints,
     /// moves the bar of a page or the frame on the small map.
     Draws,
+    /// It moves what it has put on the land and not built yet.
+    Shifts,
     /// Two of them, and whether they have moved. Then how far apart they were.
     Pair(bool, f32),
 }
@@ -199,8 +205,14 @@ impl Game {
             return self.slide_pair(moved, apart);
         }
         let (at, k) = (self.touch.down[0].1, self.scale());
-        let slipped = (at.0 - self.touch.from.0).abs().max((at.1 - self.touch.from.1).abs()) > SLIP * k;
+        let slip = if matches!(self.touch.deed, Deed::Presses | Deed::Asks) { ROLL } else { SLIP };
+        let (dx, dy) = (at.0 - self.touch.from.0, at.1 - self.touch.from.1);
+        let slipped = dx.abs().max(dy.abs()) > slip * k;
+        if self.touch.deed == Deed::Waits && slipped && self.sketches() && self.sketch_grab(self.touch.from) {
+            self.touch.deed = Deed::Shifts;
+        }
         match self.touch.deed {
+            Deed::Shifts => self.sketch_shift((dx, dy)),
             Deed::Waits if slipped && (self.tool.is_some() || self.screen == Screen::Atelier) => {
                 // From where the finger came down.
                 self.ptr.at = self.touch.from;
@@ -298,6 +310,15 @@ impl Game {
             return;
         }
         match deed {
+            Deed::Waits if self.sketches() => self.sketch_tap(),
+            Deed::Asks => {
+                let k = self.scale();
+                let (x, y) = (self.ptr.at.0 / k, self.ptr.at.1 / k);
+                let act = self.hits.iter().rev().find(|h| h.r.has(x, y)).map(|h| h.act.clone());
+                if let Some(a @ (Act::Tool(_) | Act::Shelf(_))) = act {
+                    self.act(a);
+                }
+            }
             Deed::Waits => {
                 self.take_input(Input::Down(Button::Left));
                 self.take_input(Input::Up(Button::Left));

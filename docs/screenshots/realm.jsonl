@@ -16,6 +16,7 @@
 {"shot":"out/shots/landing.png","size":[1600,900],"at":[24,79],"zoom":2,"bare":true}
 {"ui":"press","key":"menu"}
 {"ui":"press","key":"pause:options"}
+{"ui":"press","key":"opt:lang"}
 {"ui":"press","key":"opt:lang1"}
 {"ui":"key","key":"escape"}
 {"ui":"key","key":"escape"}

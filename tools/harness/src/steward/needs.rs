@@ -214,7 +214,14 @@ impl Steward {
                 }
                 Need::Culture { have, .. } => {
                     let kind = if have == 0 { "stage" } else { "wrestling_ground" };
-                    self.more(s, kind, at, l)
+                    // Another stage is no help while those that stand have no players.
+                    let c = &s.world.city;
+                    let players = c.priorities.iter().take(4).any(|x| *x == Sector::Services);
+                    if c.jobs > c.workforce && !players && self.count(s, kind) > 0 {
+                        self.give(s, Command::Priority { sector: Sector::Services, rank: 2 })
+                    } else {
+                        self.more(s, kind, at, l)
+                    }
                 }
                 Need::Visit(Service::Healer) => self.more(s, "healer", at, l),
                 Need::Ware(_) if s.world.stored(&s.defs, Good::Pottery) > 200 => self.more(s, "bazaar", at, l),

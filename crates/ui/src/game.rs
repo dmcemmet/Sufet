@@ -41,6 +41,9 @@ pub struct Game {
     pub places: [Option<Pos>; 3],
     pub(crate) hand: crate::swipe::Hand,
     pub views: bool,
+    /// The list in a window that is open, by that window and the
+    /// key of its box.
+    pub(crate) list: Option<(Option<Dialog>, String)>,
     pub tool: Option<Tool>,
     /// The one before, to take up again.
     pub(crate) before: Option<Tool>,
@@ -59,6 +62,15 @@ pub struct Game {
     /// What scrolls on the pages, and how far it is.
     pub rolls: Rolls,
     pub cues: Vec<Cue>,
+    /// The host can put newer versions in place.
+    pub updates: bool,
+    pub update: Update,
+    /// What it is asked to do for that.
+    pub errand: Option<Errand>,
+    pub(crate) offered: bool,
+    /// What the hands are to feel.
+    pub buzz: Vec<Buzz>,
+    pub(crate) feel: crate::buzz::Feel,
     /// Sounds of the city itself, for the host to play.
     pub heard: Vec<crate::noise::Heard>,
     pub(crate) ear: crate::noise::Ear,
@@ -108,6 +120,8 @@ pub struct Game {
     pub(crate) size: (i32, i32),
     pub ptr: crate::input::Pointer,
     pub(crate) touch: crate::touch::Touch,
+    /// What a finger has put on the land and not built yet.
+    pub(crate) sketch: Option<crate::sketch::Sketch>,
     /// How many pieces the last picture had: the next will have about as many.
     pub(crate) pieces: usize,
     pub(crate) acc: f32,
@@ -162,6 +176,7 @@ impl Game {
             places: [None; 3],
             hand: Default::default(),
             views: false,
+            list: None,
             tool: None,
             before: None,
             cam: Camera::at(pos(36, 37), 1),
@@ -175,6 +190,12 @@ impl Game {
             hits: vec![],
             rolls: Rolls::default(),
             cues: vec![],
+            updates: false,
+            update: Update::Unknown,
+            errand: None,
+            offered: false,
+            buzz: vec![],
+            feel: Default::default(),
             heard: vec![],
             ear: Default::default(),
             saves: vec![],
@@ -215,6 +236,7 @@ impl Game {
             size: (1280, 720),
             ptr: Default::default(),
             touch: Default::default(),
+            sketch: None,
             pieces: 0,
             acc: 0.0,
             stirred: 0.0,
@@ -234,6 +256,10 @@ impl Game {
     /// A screen as low as that of a Steam Deck, where every line counts.
     pub(crate) fn low(&self) -> bool {
         self.units().1 <= 800
+    }
+    /// Where the pointer is, in real pixels.
+    pub fn pointer(&self) -> (i32, i32) {
+        self.ptr.at
     }
     pub fn size(&self) -> (i32, i32) {
         self.size
@@ -293,7 +319,8 @@ impl Game {
         (self.tool, self.before, self.note) = (None, None, None);
         self.pad.zone = Default::default();
     }
-    pub fn enter(&mut self, w: World) {
+    pub fn enter(&mut self, mut w: World) {
+        w.deal_by_year();
         self.saved = self.saved.min(w.tick);
         // Look at the town, or at the middle of the land if there is none.
         let homes = || w.buildings.iter().filter(|(_, b)| b.house.is_some()).map(|(_, b)| b.at);

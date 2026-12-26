@@ -142,7 +142,61 @@ fn a_finger_builds_and_a_second_one_calls_it_off() {
     finger(&mut g, 0, at, Finger::Lost);
     assert!(!world(&g).map.is_road(q));
     tap(&mut g, at);
-    assert!(world(&g).map.is_road(q), "one tap, one tile");
+    assert!(!world(&g).map.is_road(q), "a tap shows where");
+    tap(&mut g, at);
+    assert!(world(&g).map.is_road(q), "a second one builds");
+}
+
+/// A finger hides a tile, so a building is shown first, then moved, then built.
+#[test]
+fn a_building_is_shown_moved_and_built() {
+    let mut g = city();
+    let p = meadow(&g);
+    g.cam = scene::Camera::at(p, 1);
+    for key in ["shelf:water", "build:well"] {
+        let at = control(&mut g, key);
+        tap(&mut g, at);
+    }
+    assert_eq!((&g.tool, g.shelf), (&Some(Tool::Build("well".into())), None), "nothing lies over the land");
+    // The land has its own mind about wells, so the plot of a house will do.
+    let at = control(&mut g, "tool:house");
+    // A finger that rests on a tool still takes it.
+    finger(&mut g, 0, at, Finger::Down);
+    rest(&mut g, 0.8);
+    finger(&mut g, 0, at, Finger::Up);
+    assert_eq!(g.tool, Some(Tool::Build("house".into())));
+    let house = |g: &Game, p: Pos| world(g).map.building_at(p).is_some();
+    let a = on(&g, p);
+    tap(&mut g, a);
+    assert!(!house(&g, p));
+    // From beside it, so that the finger does not lie on it.
+    let by = (on(&g, pos(p.x + 2, p.y)).0 - a.0, on(&g, pos(p.x + 2, p.y)).1 - a.1);
+    let from = (a.0 - 60, a.1 + 20);
+    let view = g.cam;
+    finger(&mut g, 0, from, Finger::Down);
+    finger(&mut g, 0, (from.0 + by.0, from.1 + by.1), Finger::Move);
+    finger(&mut g, 0, (from.0 + by.0, from.1 + by.1), Finger::Up);
+    assert_eq!((g.cam.x, g.cam.y), (view.x, view.y), "the land stayed");
+    assert!(!house(&g, p) && !house(&g, pos(p.x + 2, p.y)));
+    let yes = control(&mut g, "sketch:yes");
+    let r = g.hits.iter().find(|h| h.key == "sketch:yes").unwrap().r;
+    assert!(r.w >= 60 && r.h >= 56, "as large as a fingertip: {r:?}");
+    tap(&mut g, yes);
+    assert!(house(&g, pos(p.x + 2, p.y)) && !house(&g, p));
+    assert!(g.tool.is_some() && !g.hits.iter().any(|h| h.key == "sketch:yes"), "ready for the next");
+    // The other button puts it away.
+    tap(&mut g, a);
+    let no = control(&mut g, "sketch:no");
+    tap(&mut g, no);
+    assert!(g.tool.is_none() && !house(&g, p));
+    // A mouse builds at once, as ever.
+    let at = control(&mut g, "tool:house");
+    tap(&mut g, at);
+    (1..12).for_each(|i| g.input(Input::Move(a.0 - 12 + i, a.1)));
+    g.draw();
+    g.input(Input::Down(Button::Left));
+    g.input(Input::Up(Button::Left));
+    assert!(house(&g, p));
 }
 
 #[test]

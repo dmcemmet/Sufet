@@ -352,3 +352,90 @@ fn the_shelves_are_counted_in_loads_and_in_bays() {
     }
     assert_eq!(shelves(b, false, 3200), (5, 8));
 }
+
+/// Full danger is not the disaster yet: it strikes within some days, never on the
+/// same one, and help that comes before that is in time.
+#[test]
+fn a_danger_at_its_height_waits_some_days_before_it_strikes() {
+    let wait = |seed: u64| {
+        let (d, mut w) = plain();
+        build(&d, &mut w, "potter", 9, 11);
+        w.rng = Rng::new(seed);
+        let id = w.map.building_at(pos(9, 11)).unwrap();
+        w.buildings.get_mut(id).unwrap().fire = RISK_FULL;
+        assert_eq!(w.explain(&d, id)[0], Reason::FireSoon, "the player can read of it");
+        (1..200)
+            .find(|_| {
+                days(&d, &mut w, 1);
+                let b = w.buildings.get(id).unwrap();
+                assert!(b.fire <= RISK_FULL);
+                b.burning > 0
+            })
+            .expect("it burns in the end")
+    };
+    let all: Vec<i32> = (1..=40).map(wait).collect();
+    let mean = all.iter().sum::<i32>() / 40;
+    assert!((4..=13).contains(&mean), "{all:?}");
+    assert!(all.iter().filter(|n| **n > 3).count() > 20, "most leave time for help: {all:?}");
+}
+#[test]
+fn a_fire_and_an_illness_are_felt_next_door() {
+    let (d, mut w) = plain();
+    // The one in trouble, its neighbour, and one farther down the street.
+    let [bad, near, far] = [4, 6, 12].map(|x| build(&d, &mut w, "house", x, 11));
+    let start = w.clone();
+    let after = |fire: bool, ill: bool| {
+        let mut w = start.clone();
+        for id in [bad, near, far] {
+            let h = w.buildings.get_mut(id).unwrap().house.as_mut().unwrap();
+            // Content, as in a city that has stood for a while.
+            (h.people, h.mood) = (8, 32);
+        }
+        (w.city.people, w.city.arrived, w.city.left) = (24, 24, 0);
+        let b = w.buildings.get_mut(bad).unwrap();
+        b.burning = if fire { 20 } else { 0 };
+        b.house.as_mut().unwrap().ill = if ill { 20 } else { 0 };
+        days(&d, &mut w, 8);
+        [near, far].map(|id| {
+            let b = w.buildings.get(id).unwrap();
+            let h = b.house.as_ref().unwrap();
+            (b.fire, b.damage, h.sickness, h.mood)
+        })
+    };
+    let ([calm, calm_far], [hot, hot_far], [caught, caught_far]) =
+        (after(false, false), after(true, false), after(false, true));
+    assert!(hot.0 > calm.0 + 60 && hot.1 > calm.1 + 30 && hot.3 < calm.3, "{hot:?} {calm:?}");
+    assert!(caught.2 > calm.2 + 60 && caught.3 < calm.3, "{caught:?} {calm:?}");
+    // It does not reach across the street's length.
+    assert!(hot_far.0 < calm_far.0 + 30 && caught_far.2 == calm_far.2);
+}
+#[test]
+fn a_household_lies_ill_until_a_healer_comes() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 6);
+    days(&d, &mut w, 60);
+    let id = w.map.building_at(pos(6, 11)).unwrap();
+    let ill = |w: &World| w.buildings.get(id).unwrap().house.as_ref().unwrap().ill;
+    w.buildings.get_mut(id).unwrap().house.as_mut().unwrap().ill = 200;
+    assert!(w.explain(&d, id).contains(&Reason::Ill));
+    days(&d, &mut w, 20);
+    assert_eq!(ill(&w), 180, "nobody helps");
+    build(&d, &mut w, "healer", 9, 8);
+    days(&d, &mut w, 90);
+    assert_eq!(ill(&w), 0);
+}
+#[test]
+fn a_house_needs_a_road_right_beside_it() {
+    let (d, mut w) = plain();
+    let [beside, behind] = [(4, 11), (4, 13)].map(|(x, y)| build(&d, &mut w, "house", x, y));
+    // At the corner is not beside.
+    road(&d, &mut w, (20, 11), (20, 13));
+    let corner = build(&d, &mut w, "house", 21, 14);
+    days(&d, &mut w, 90);
+    let of = |id: Id| w.buildings.get(id).unwrap();
+    assert!(of(beside).door.is_some() && of(beside).house.as_ref().unwrap().people > 0);
+    for id in [behind, corner] {
+        assert_eq!((of(id).door, of(id).house.as_ref().unwrap().people), (None, 0));
+        assert_eq!(w.explain(&d, id)[0], Reason::NoRoad);
+    }
+}

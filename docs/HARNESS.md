@@ -100,13 +100,15 @@ Every control has a name, so a script plays as a person does.
 {"ui":"keys"}
 {"ui":"pad","key":"a"}
 {"ui":"stick","key":"left","x":1.0}
+{"ui":"version","text":"9.0.0"}
+{"ui":"thumb","path":[[0,0],[0.4,0.1]]}
 {"ui":"touch","fingers":[[[500,400],[400,350]]]}
 {"ui":"text","key":"Tyre"}
 ```
 
 `keys` lists every control now on screen.
 
-To see another language, press `opt:lang1` in the options.
+To see another language, press `opt:lang` and then `opt:lang1` in the options.
 
 ## A city to look at
 

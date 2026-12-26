@@ -133,6 +133,7 @@ city or a map gives way to another.
 | GPU | `wgpu` 30 | |
 | Window without GPU | `softbuffer` 0.4 | `--software`, or when no adapter is found |
 | Controllers | `gilrs` 0.11 | Only in `app` |
+| Ticks in the Deck's touchpads | `hidapi` 2.6 | Only in `app` on Linux, and only its part written in Rust |
 | Sound | `kira` 0.12 | Mixing, fades, loops |
 | Images | `image-webp`, `png` | The atlas; screenshots and the icon. The tools use `image` |
 | Files | `serde`, `ron`, `postcard`, `serde_json` | RON for data, MessagePack (`rmp-serde`) for saves, postcard for state hashes, JSON for the harness |
@@ -236,6 +237,8 @@ with a tint, or a plain colour. Both renderers draw exactly this list.
   corners around it, so 16 masks for each pair of grounds give rounded edges.
 - **Order:** ground, roads, shadows; then buildings and walkers by depth; then
   effects, signs and the interface.
+- **Sea:** glints, crests and schools of fish are drawn on the water, before roads and boats
+  (`sea.rs`). Each follows from the time and its place on the map, and the simulation knows nothing of them.
 - **Air:** rain, clouds, birds and evening light come last (`air.rs`). They follow
   from the date, the wind and the clock of the window, and never reach `sim`.
   Pictures from the harness leave them out unless asked with `"weather":true`.

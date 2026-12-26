@@ -117,7 +117,7 @@ pub struct Assets {
 }
 
 /// Characters beyond ASCII that the game writes.
-const EXTRA: &str = "–—’‘“”„‹›×·•…½éā\u{a0}ąćęłńóśźżĄĆĘŁŃÓŚŹŻ";
+const EXTRA: &str = "–—’‘“”„‹›×−·•…½éā\u{a0}ąćęłńóśźżĄĆĘŁŃÓŚŹŻ";
 
 fn unpack(webp: &[u8]) -> Vec<u8> {
     let mut d = image_webp::WebPDecoder::new(std::io::Cursor::new(webp)).expect("atlas page");

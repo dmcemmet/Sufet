@@ -493,3 +493,27 @@ fn clay_is_dug_where_it_lies_and_anywhere_on_maps_that_show_none() {
     assert_eq!(can(&w, "copper_mine", 20, 12), Err(Rejected::NeedsCopper));
     assert!(TileMap::parse("k,\nE,").unwrap().has_clay);
 }
+
+#[test]
+fn trade_stops_when_the_amount_for_the_year_is_reached() {
+    let sold = |yearly: Option<i32>| {
+        let (d, mut w) = plain();
+        town(&d, &mut w);
+        let s = build(&d, &mut w, "storehouse", 26, 11);
+        stock(&mut w, s, Good::Oil, 1000);
+        w.apply(&d, &Command::Deal { good: Good::Oil, mode: Trade::Export, yearly }).unwrap();
+        w.apply(&d, &Command::Route { partner: "damascus".into() }).unwrap();
+        days(&d, &mut w, 60);
+        w.traded(Good::Oil)
+    };
+    assert!(sold(None) >= 2 * LOAD);
+    assert_eq!(sold(Some(LOAD)), LOAD);
+    assert_eq!(sold(Some(0)), 0);
+    let (d, mut w) = plain();
+    let deal = Command::Deal { good: Good::Pottery, mode: Trade::Export, yearly: Some(-1) };
+    assert_eq!(w.apply(&d, &deal), Err(Rejected::BadValue));
+    // What an older city bought up to a level it now buys by the year.
+    w.apply(&d, &Command::Trade { good: Good::Tin, mode: Trade::Import, level: 800 }).unwrap();
+    w.deal_by_year();
+    assert_eq!(w.city.yearly.get(&Good::Tin), Some(&800));
+}

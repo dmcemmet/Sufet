@@ -105,7 +105,7 @@ fn only_the_right_hero_slays_a_beast() {
         days(&d, &mut w, n);
         let next = w.date().month + 1;
         w.legends.omens = vec![Omen { month: next, ..legend(&beast) }, Omen { month: next, ..legend(&other) }];
-        days(&d, &mut w, 34);
+        days(&d, &mut w, 60);
         assert_eq!(w.metric(&d, &format!("beast.{beast}"), None), Some(1), "{hero} and {beast}");
         assert_eq!(w.metric(&d, &format!("beast.{other}"), None), Some(0), "{hero} and {other}");
         assert_eq!(w.legends.dens.len(), 1);

@@ -8,8 +8,15 @@ impl Game {
     }
     /// Keep the city if the program is closing.
     pub fn closing(&mut self) {
+        self.rescue(self.profile.settings.autosave);
+    }
+    /// The same before the game starts again by itself, whatever the settings say.
+    pub(crate) fn keep_all(&mut self) {
+        self.rescue(true);
+    }
+    fn rescue(&mut self, city: bool) {
         self.rescue_map();
-        if let Some(w) = self.world.as_ref().filter(|w| w.tick > self.saved && self.profile.settings.autosave) {
+        if let Some(w) = self.world.as_ref().filter(|w| city && w.tick > self.saved) {
             let _ = self
                 .host
                 .write(&format!("{AUTOSAVE}.sufet"), &pack(&self.defs, w, self.voyage, self.places, &self.messages));

@@ -42,18 +42,35 @@ A mouse and a touchscreen work at the same time. Whoever moved last has the poin
 
 | Fingers | What they do |
 |---|---|
-| **Tap** | Press a button, look at a building or a person, or build |
-| **One finger, moved** | Move the view, or scroll a page. With a tool in hand: lay a street, a wall or a row of houses. In the map editor: paint |
+| **Tap** | Press a button, or look at a building or a person. With a tool in hand: show where it would stand |
+| **One finger, moved** | Move the view, or scroll a page. With a tool in hand: move the building that is shown, or lay a street, a wall or a row of houses. In the map editor: paint |
 | **Two fingers, moved** | Move the view and zoom, whatever is in hand |
 | **Tap with two** | Put the tool away, or close what is open |
-| **One finger, resting on a button** | Show what the button does, without pressing it |
+| **One finger, resting on a button** | Show what the button does, without pressing it. Tools and build menus are still chosen |
 
-A building is placed where the finger is lifted, so it can be moved into place first; a second
-finger calls it off. A touch just beside a button counts as the button. A tap on a
+A finger hides the ground under it, so a building is not built at once. A tap shows it on the land with two large
+buttons and the price between them. Move it from anywhere on the land: it goes as far as your finger does. **✓** or a tap on the building
+builds it, **✗** puts it away. Streets and rows are laid when the finger is lifted; a second finger calls them off. A touch just beside a button counts as the button. A tap on a
 name brings up letters to write with.
 
 The controller goes on where the finger stopped, and its buttons stay named at the
 foot of the screen. After a touch the first press of A only shows where the pointer is.
+
+## Lists
+
+Some options, and *Sell* or *Buy* on the Trade page, are boxes with an arrow. **A** opens the list with what is chosen
+now lit, up and down move in it, **A** takes a line and **B** closes it with nothing changed.
+
+## Vibration
+
+Under *Options*, *Vibration* (on a Steam Deck a list), each on until you turn it off:
+
+- **In the touchpads**, on a Steam Deck only: a light tick under the left thumb as the map moves,
+  and under the right one when the pointer reaches a button or, with a tool in hand, another tile. Steam
+  has ticks of its own for the right touchpad; if both are too much, turn one of them off.
+- **At important news**: once and lightly for news such as hunger or a victory, twice and harder
+  for a fire, a raid or a collapse. After that there are a few seconds of peace. It needs a controller that can
+  vibrate, on Linux or Windows; on macOS the game cannot do it.
 
 ## Writing
 
@@ -76,8 +93,10 @@ With a mouse no keyboard opens, for then there is a real one.
 2. In Gaming Mode open the game's controller settings and choose the template
    **Gamepad with Mouse Trackpad**. The sticks and buttons work as above, and the
    right touchpad moves the pointer like a mouse, with a click for the left button.
-3. We suggest that you also set the **left touchpad** to *Scroll Wheel*, to zoom over
-   the city and to scroll in pages.
+3. The **left touchpad** moves the map under your thumb, and scrolls in pages. The pointer
+   stays with the right one, so both can be used at once. The game reads this pad from the
+   Deck itself, so set it to *None* in Steam. If it does not move the map, set it to
+   *Joystick*: it then works like the left stick.
 4. Steam keeps the **buttons on the back** to itself, and a game sees only what they are
    set to. In the same settings make them press these keys: **L4** `Q`, **R4** `Del`,
    **L5** `R`, **R5** `H`. The same goes for a Steam Controller under SteamOS.
@@ -86,7 +105,7 @@ With a mouse no keyboard opens, for then there is a real one.
    finger still works in full, but two cannot be told apart.
 
 The two hands then share the work: the right thumb points at a place on the
-touchpad, and A builds there; the left stick moves the view.
+touchpad, and A builds there; the left thumb moves the map with the other touchpad or the stick.
 
 **The screen.** The Deck shows 1280 × 800 points on seven inches. On screens up to
 800 high, papers grow wider before they scroll, long lists stand in more columns,
@@ -116,7 +135,7 @@ Without the installer: *Games, Add a Non-Steam Game* in Steam, and pick `sufet`.
 Tests play the game with a controller: from the menu into a city, laying a road,
 every page and window, naming a map, and the editor. They also check that every
 control can be reached with the four directions. The buttons on the back
-are read by the numbers that [Linux gives them](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h). **Nobody has yet held a real
+are read by the numbers that [Linux gives them](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h). The left touchpad was tried with made-up reports, and nobody has felt the vibration yet. **Nobody has yet held a real
 controller or a real Deck, nor touched the game's screen.** Tests play it with made-up fingers, both as
 touches and as the clicks that Steam can make of them. The installer was tried on a made-up home folder and never
 on a machine with Steam. Steam's keyboard is asked for with the links that SDL
@@ -130,6 +149,12 @@ uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-or
   nothing that a mouse could not. Among controls it leaps to the nearest one that way;
   the frame tells it which part of the screen each control belongs to (`Pen::layer`).
   `pad/hints.rs` names the buttons at the foot, `pad/layout.rs` is the page in the options.
+- `crates/app/src/deck.rs` reads the left touchpad from the Deck's own reports, whose form is
+  in [Linux's driver](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/hid/hid-steam.c),
+  and only when Steam says that this is a Deck. `crates/ui/src/pad/thumb.rs` moves the land with it. While
+  the thumb is there, a wheel, a cross or a left stick is taken for Steam's reading of the same thumb and ignored.
+- `crates/ui/src/buzz.rs` decides what the hands feel. `deck.rs` passes the ticks on to the touchpads, and `pads.rs`
+  the news to every controller that can vibrate.
 - `crates/ui/src/touch.rs` turns fingers (`Input::Touch`) into the same pointer. Steam can
   send a touch as a click; on a Deck, a pointer that leaps after a rest and clicks at once is
   taken for a finger, since a touchpad glides.

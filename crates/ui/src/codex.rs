@@ -111,7 +111,7 @@ impl Game {
             side.push(paint(PLATE.0, PLATE.0 / 2, land));
         }
         if let Some(d) = &self.codex.scene {
-            side.push(paint(PLATE.0, PLATE.1, |pen, r| d.draw(pen, &self.defs, r, self.time)));
+            side.push(paint(PLATE.0, PLATE.1, |pen, r| d.draw(pen, &self.defs, r)));
         }
         side.extend(def.map(|d| facts::table_of(&self.defs, d)));
         let mut text = vec![];

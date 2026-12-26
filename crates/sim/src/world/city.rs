@@ -22,6 +22,9 @@ pub struct House {
     pub tax_due: i32,
     pub crime: i32,
     pub sickness: i32,
+    /// Days for which this household still lies ill.
+    #[serde(default, deserialize_with = "crate::saves::list::later")]
+    pub ill: u8,
     pub hungry: bool,
     /// How this household feels, from -100 to 100.
     pub mood: i32,
@@ -112,6 +115,7 @@ simple_enum!(MoodCause {
     Envy = "Poor among the rich",
     Food = "Varied food", Faith = "Faith and music", Housing = "Good houses",
     Beauty = "Surroundings", Stench = "Stench", Feast = "Feasts, games and the gods", War = "War",
+    Trouble = "Fire and illness next door",
 });
 
 /// Everything that changed the treasury, by cause.
@@ -178,6 +182,9 @@ pub struct City {
     /// Units: exports keep this much back, imports stop at this much.
     #[serde(with = "crate::saves::list")]
     pub level: Goods,
+    /// Units to sell or buy in a year. What is not here has no limit.
+    #[serde(default, deserialize_with = "crate::saves::list::later")]
+    pub yearly: BTreeMap<Good, i32>,
     pub routes: Vec<Route>,
     /// The city's own ships that wait for a route.
     pub ships: i32,
@@ -284,7 +291,8 @@ impl City {
             priorities: Sector::ALL.to_vec(),
             wage: defs.rules.wage,
             trade: [Trade::None; Good::N],
-            level: [200; Good::N],
+            level: [0; Good::N],
+            yearly: BTreeMap::new(),
             routes,
             ships: 0,
             peak: 0,

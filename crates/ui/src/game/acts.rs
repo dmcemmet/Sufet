@@ -26,9 +26,16 @@ impl Game {
         // not leave it for the land.
         let stays = match &a {
             Act::Nothing | Act::Minimap | Act::Shelf(_) | Act::Views => true,
-            Act::Tool(t) => !self.pad.snapped && self.shelf.is_some() && self.shelf == self.shelf_of(t),
+            // For fingers it would lie over the land where they want to build.
+            Act::Tool(t) => {
+                !self.pad.snapped && !self.fingers() && self.shelf.is_some() && self.shelf == self.shelf_of(t)
+            }
             _ => false,
         };
+        // A list closes with the choice, and whatever else is done.
+        if !matches!(a, Act::Nothing | Act::List(_) | Act::Back) {
+            self.list = None;
+        }
         if !stays {
             (self.shelf, self.views) = (None, false);
         }
@@ -41,6 +48,8 @@ impl Game {
         }
         match a {
             Act::Nothing => {}
+            Act::List(key) => self.toggle_list(key),
+            Act::Place(build) => self.settle_sketch(build),
             Act::Go(s) => {
                 self.screen = s;
                 if s == Screen::Maps {
@@ -77,7 +86,10 @@ impl Game {
                 }
             }
             Act::Back => self.back(),
-            Act::Tool(t) => self.take(t),
+            Act::Tool(t) => {
+                self.sketch = None;
+                self.take(t);
+            }
             Act::Shelf(c) => {
                 self.shelf = if self.shelf == Some(c) { None } else { Some(c) };
                 (self.views, self.page) = (false, None);
@@ -189,6 +201,7 @@ impl Game {
                 self.set(s);
             }
             Act::PlayOn => self.dialog = None,
+            Act::Update(e) => self.errand(e),
             Act::Loan(take) => {
                 self.dialog = None;
                 self.act(Act::Do(Command::Borrow { take }));
@@ -279,8 +292,13 @@ impl Game {
         {
             let _ = w.apply(&self.defs, &Command::Level { level: s.level });
         }
+        let alerts = s.alerts && !self.profile.settings.alerts;
         self.profile.settings = s;
         self.keep();
+        if alerts {
+            // So this is how it feels.
+            self.shake(Buzz::News);
+        }
     }
 
     /// Back to the chart or the menu. What is not saved is asked about once.
@@ -299,6 +317,9 @@ impl Game {
 
     pub(crate) fn back(&mut self) {
         (self.asking, self.typing) = (None, None);
+        if self.list.take().is_some() {
+            return;
+        }
         if self.dialog == Some(Dialog::Codex)
             && let Some(before) = self.codex.back()
         {

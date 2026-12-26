@@ -24,7 +24,7 @@ impl Game {
         }
         let lives = self.screen == Screen::City && !self.paused();
         match self.screen {
-            Screen::City | Screen::Atelier if !lives && self.dialog != Some(Dialog::Codex) => STILL,
+            Screen::City | Screen::Atelier if !lives => STILL,
             _ if lives && !self.profile.settings.thrift => FULL,
             _ => CALM,
         }
@@ -42,11 +42,9 @@ impl Game {
                 self.note = None;
             }
         }
+        self.offer_update();
         self.update_pad(dt);
         self.update_touch();
-        if let Some(d) = self.codex.scene.as_mut().filter(|_| self.dialog == Some(Dialog::Codex)) {
-            d.update(&self.defs, dt);
-        }
         if self.screen == Screen::Atelier {
             self.scroll(dt);
             return self.update_bench(dt);
@@ -108,6 +106,14 @@ impl Game {
 
     /// Turn what happened in the city into messages, sounds and endings.
     pub fn hear(&mut self) {
+        let mut felt = None;
+        self.tell(&mut felt);
+        if let Some(b) = felt {
+            self.shake(b);
+        }
+    }
+    /// `felt` becomes the strongest thing for the hands to feel.
+    fn tell(&mut self, felt: &mut Option<Buzz>) {
         if self.dialog.is_none() && !self.waiting.is_empty() {
             self.dialog = Some(self.waiting.remove(0));
         }
@@ -117,6 +123,7 @@ impl Game {
             match &e.kind {
                 EventKind::Won => {
                     self.dialog = Some(Dialog::Won);
+                    *felt = Some(Buzz::News);
                     self.cues.push(Cue::Won);
                     self.profile.won(&self.defs, w);
                     self.bare = false;
@@ -125,15 +132,20 @@ impl Game {
                 }
                 EventKind::Lost => {
                     self.dialog = Some(Dialog::Lost);
+                    *felt = Some(Buzz::Alarm);
                     self.cues.push(Cue::Lost);
                     self.bare = false;
                     return;
                 }
                 EventKind::NewStage { .. } => {
                     self.waiting.push(Dialog::Stage);
+                    *felt = Some(Buzz::News).max(*felt);
                     self.cues.push(Cue::Bell);
                 }
-                EventKind::LoanOffered { .. } => self.waiting.push(Dialog::Loan),
+                EventKind::LoanOffered { .. } => {
+                    self.waiting.push(Dialog::Loan);
+                    *felt = Some(Buzz::News).max(*felt);
+                }
                 EventKind::NewYear if self.profile.settings.autosave => {
                     let bytes = pack(&self.defs, w, self.voyage, self.places, &self.messages);
                     let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
@@ -146,6 +158,7 @@ impl Game {
             let fresh = |m: &Message| m.text == text && e.tick < m.tick + 14 * TICKS_PER_DAY;
             if !self.messages.iter().rev().take(6).any(fresh) {
                 self.messages.push(Message { tick: e.tick, text, at: e.at, bad, left: 9.0 });
+                *felt = Buzz::of(bad, cue).max(*felt);
             }
         }
     }

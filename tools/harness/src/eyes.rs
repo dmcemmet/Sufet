@@ -167,6 +167,25 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             let which = if key == "right" { ui::Stick::Right } else { ui::Stick::Left };
             g.input(Input::Stick(which, of("x"), of("y")));
         }
+        // The left touchpad of a Deck: [[x, y], …], each a picture later.
+        "thumb" => {
+            let path: Vec<(f32, f32)> =
+                v.get("path").and_then(|p| serde_json::from_value(p.clone()).ok()).unwrap_or_default();
+            if path.is_empty() {
+                return Err(bad("needs 'path': a list of places [x, y] from -1 to 1"));
+            }
+            for at in path.into_iter().map(Some).chain([None]) {
+                g.input(Input::Thumb(at));
+                g.update(0.033);
+                g.draw();
+            }
+        }
+        // A newer version of the game is said to be out.
+        "version" => {
+            g.updates = true;
+            g.updated(ui::Update::Ready(v.get("text").and_then(Value::as_str).unwrap_or("9.0.0").into()));
+            g.update(0.05);
+        }
         // One finger or more, each along its own points: [[[x, y], [x, y]], …].
         "touch" => {
             let paths: Vec<Vec<[i32; 2]>> =
@@ -200,7 +219,11 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             k.dedup();
             return Ok(json!({"keys": k}));
         }
-        _ => return Err(bad("ui must be press, key, text, move, click, drag, touch, pad, stick, wait or keys")),
+        _ => {
+            return Err(bad(
+                "ui must be press, key, text, move, click, drag, touch, pad, stick, thumb, version, wait or keys",
+            ));
+        }
     }
     g.draw();
     let screen = match g.screen {

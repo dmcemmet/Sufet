@@ -168,6 +168,7 @@ fn options_are_kept() {
     press(&mut g, "menu:options");
     press(&mut g, "opt:music-");
     press(&mut g, "opt:edge");
+    press(&mut g, "opt:lang");
     press(&mut g, "opt:lang1");
     assert_eq!(words::lang(), words::Lang::Polish);
     let host = std::mem::replace(&mut g.host, Box::new(proof::Memory::default()));
@@ -201,6 +202,7 @@ fn a_new_player_is_greeted_in_the_computers_language() {
     // Whoever chose English keeps it.
     let mut g = game();
     press(&mut g, "menu:options");
+    press(&mut g, "opt:lang");
     press(&mut g, "opt:lang0");
     let file = g.host.read(save::PROFILE).unwrap();
     let mut home = Warsaw::default();
@@ -232,7 +234,8 @@ fn the_level_is_chosen_before_and_during_a_city() {
     assert_eq!((c.level_now, c.easiest), (Level::Stern, Level::Stern));
     press(&mut g, "menu");
     press(&mut g, "pause:options");
-    press(&mut g, "level0");
+    press(&mut g, "opt:level");
+    press(&mut g, "opt:level0");
     let c = &world(&g).city;
     assert_eq!((c.level_now, c.easiest), (Level::Gentle, Level::Gentle));
     assert_eq!(g.profile.settings.level, Level::Gentle);

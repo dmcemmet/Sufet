@@ -1,7 +1,8 @@
 //! The state as bytes. A save names every field, building and nation, so that a
 //! later version of the game, or of its data, still understands it:
 //!
-//! - a new field needs `#[serde(default)]`; a field that is gone is skipped;
+//! - a new field needs `#[serde(default)]`, and one that is not the last of `World`
+//!   `deserialize_with = "crate::saves::list::later"` too; a field that is gone is skipped;
 //! - buildings, nations and ventures may be added and moved, but not renamed;
 //! - goods, services, gods and the like may only be added at the end of their
 //!   lists, and so may the kinds of house.
@@ -161,12 +162,20 @@ pub mod list {
                 Ok(out)
             }
         }
-        // Bytes without names do not say how long a list is.
-        let n = if N == crate::Good::N && OLD.get() { GOODS_THEN } else { N };
-        d.deserialize_tuple(n, Fill(std::marker::PhantomData))
+        d.deserialize_tuple(if OLD.get() { then(N) } else { N }, Fill(std::marker::PhantomData))
     }
-    /// How many goods there were when saves held numbers alone.
-    const GOODS_THEN: usize = 20;
+    /// How long a list was when saves held numbers alone, which do not say it.
+    fn then(now: usize) -> usize {
+        match now {
+            crate::Good::N => 20,
+            crate::MoodCause::N => crate::MoodCause::Trouble as usize,
+            _ => now,
+        }
+    }
+    /// A field that came later, in the middle of a struct.
+    pub fn later<'de, D: Deserializer<'de>, T: Deserialize<'de> + Default>(d: D) -> Result<T, D::Error> {
+        if OLD.get() { Ok(T::default()) } else { T::deserialize(d) }
+    }
     thread_local! { static OLD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) } }
     /// Read something from the time when saves held numbers alone.
     pub fn of_old<T>(read: impl FnOnce() -> T) -> T {

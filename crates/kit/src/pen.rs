@@ -131,7 +131,7 @@ impl<'a, A: Clone + Default + PartialEq> Pen<'a, A> {
         self.p.audit().into_iter().for_each(|a| a.faces.push(r));
         self.p.frame(name, r);
     }
-    fn face(&mut self, r: Rect, on: bool, enabled: bool) -> i32 {
+    pub(crate) fn face(&mut self, r: Rect, on: bool, enabled: bool) -> i32 {
         let over = enabled && self.over(r);
         let name = if !enabled {
             "button_off"

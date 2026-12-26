@@ -259,7 +259,7 @@ impl World {
                     let have = b.stock[g.i()];
                     let offers = self.offers(defs, g, true, Some(true));
                     if self.city.trade[g.i()] == Trade::Export && !offers.is_empty() {
-                        if offers.iter().any(|o| o.2 > 0) {
+                        if offers.iter().any(|o| o.2 > 0) && self.may_trade(g) {
                             wanted.push((held[g.i()], g));
                         }
                     } else if have > 0 && self.send_cart(defs, id, door, g, have.min(DONKEY)) {

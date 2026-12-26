@@ -102,7 +102,7 @@ impl World {
                 (Hunger, 5, near.iter().any(|h| h.hungry)),
                 (Thirst, 3, near.iter().any(dry)),
                 (Stench, 4, self.stench[self.map.i(w.tile)] > 4),
-                (Sick, 4, near.iter().any(|h| h.sickness > 500)),
+                (Sick, 4, near.iter().any(|h| h.sickness > 500 || h.ill > 0)),
                 (Thieves, 4, near.iter().any(|h| h.crime > 500)),
                 (Pots, 3, near.iter().any(|h| h.tier >= 3 && h.stock[Good::Pottery.i()] == 0)),
                 (Jobless, 3, self.jobless_percent() > 20 && c.people > 100),
