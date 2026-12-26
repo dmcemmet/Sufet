@@ -1,4 +1,5 @@
 //! The tile map and path searches.
+// words: none
 use crate::types::*;
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;

@@ -52,11 +52,7 @@ impl Steward {
                     && !s.world.city.routes[*i].open
                     && p.buys.iter().any(|o| matches!(o.good, Good::Pottery | Good::Oil))
             };
-            let pick = (0..s.defs.partners.len()).filter(buys).min_by_key(|i| s.defs.partners[*i].cost);
-            if let Some(i) = pick {
-                let partner = s.defs.partners[i].id.clone();
-                self.give(s, Command::Route { partner });
-            }
+            self.open_cheapest(s, (0..s.defs.partners.len()).filter(buys).collect());
         }
         // Room in the stores comes before anything that would fill them.
         let (mut held, mut room) = (0, 0);
@@ -230,16 +226,18 @@ impl Steward {
         false
     }
 
+    fn open_cheapest(&self, s: &mut Session, partners: Vec<usize>) {
+        if let Some(i) = partners.into_iter().min_by_key(|i| s.defs.partners[*i].cost) {
+            let partner = s.defs.partners[i].id.clone();
+            self.give(s, Command::Route { partner });
+        }
+    }
     /// Buy a good abroad, opening the cheapest route to somebody who sells it.
     pub(super) fn obtain(&self, s: &mut Session, good: Good, level: i32) {
         if s.world.offers(&s.defs, good, false, None).is_empty() {
             let sells =
                 |i: &usize| s.world.knows(&s.defs, *i) && s.defs.partners[*i].sells.iter().any(|o| o.good == good);
-            let pick = (0..s.defs.partners.len()).filter(sells).min_by_key(|i| s.defs.partners[*i].cost);
-            if let Some(i) = pick {
-                let partner = s.defs.partners[i].id.clone();
-                self.give(s, Command::Route { partner });
-            }
+            self.open_cheapest(s, (0..s.defs.partners.len()).filter(sells).collect());
         }
         self.deal(s, good, Trade::Import, level);
     }
@@ -373,7 +371,7 @@ impl Steward {
         // A loan is the last resort, deep in debt or when the city has not got back on
         // its feet while the offer stood. It is paid back as soon as there is silver.
         let (l, money) = (&s.world.loan, s.world.city.money);
-        let last_call = s.world.tick + DAYS_PER_MONTH * TICKS_PER_DAY >= l.offer_until;
+        let last_call = s.world.tick + TICKS_PER_MONTH >= l.offer_until;
         if l.offer > 0 && (money < -s.defs.rules.debt_limit / 2 || last_call && money < 150) {
             self.give(s, Command::Borrow { take: true });
         } else if l.owed > 0 && money > l.owed + 2500 {

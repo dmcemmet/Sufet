@@ -3,7 +3,7 @@ use crate::advisors::*;
 use crate::*;
 use scene::*;
 use sim::*;
-use words::{t, tr};
+use words::t;
 
 impl Game {
     pub(crate) fn page_voyages<'a>(&self, w: &World) -> Node<'a> {
@@ -25,7 +25,7 @@ impl Game {
             row([vec![picture(mark, 28, 28), text], more].into_iter().flatten().collect()).pad(12, 5)
         };
         for v in &w.city.voyages {
-            let months = v.due.saturating_sub(w.tick).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+            let months = w.months_until(v.due);
             let text = t!("Under way. We expect news in {n} {n|month|months}.", n = months);
             let name = &self.defs.ventures[v.venture as usize].name;
             parts.push(entry("sign/ship", name, text, vec![]).face("slot_on"));
@@ -37,12 +37,11 @@ impl Game {
         for i in open {
             let v = &self.defs.ventures[i];
             // What is missing is named by the refusal; here, all that is needed.
-            let goods = v.goods.iter().map(|(g, n)| format!("{} {}", number(*n as i64), words::low(&tr(g.label()))));
             let mut needs = vec![t!("{n} {n|shekel|shekels}", n = v.money)];
             if v.people > 0 {
                 needs.push(t!("{n} {n|settler|settlers}", n = v.people));
             }
-            needs.extend(goods);
+            needs.extend(loads_of(&v.goods));
             let danger = |escort| format!("{}%", w.danger(&self.defs, i, escort));
             let time = t!("{n} {n|month|months} · danger: {danger}", n = v.months, danger = danger(false));
             let sail = |escort| Act::Do(Command::Venture { id: v.id.clone(), escort });

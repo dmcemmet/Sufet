@@ -6,6 +6,7 @@
 //! house 12 31 tier=3 people=18 water=9 seller=11 fish=40
 //! granary 20 31 barley=900
 //! ```
+// words: none
 use crate::*;
 use std::fmt::Write;
 

@@ -18,14 +18,7 @@ pub(super) fn royal_tomb(s: &mut Scene, stage: usize) {
         }
     };
     if stage == 0 {
-        for (a, b) in
-            [((0.7, 0.7), (3.3, 0.7)), ((0.7, 0.7), (0.7, 3.3)), ((3.3, 0.7), (3.3, 3.3)), ((0.7, 3.3), (3.3, 3.3))]
-        {
-            s.cap([a.0, a.1, 0.18], [b.0, b.1, 0.18], 0.008, Flat(STRAW));
-        }
-        for (x, y) in [(0.7, 0.7), (3.3, 0.7), (0.7, 3.3), (3.3, 3.3)] {
-            s.cyl(x, y, 0.0, 0.3, 0.03, Wood(CEDAR, 2));
-        }
+        marked_out(s, 0.7, 3.3, 0.18);
         s.bx([1.3, 1.3, 0.0], [2.5, 2.2, 0.02], Flat(HOLE));
         heap(s, 2.8, 2.3, 0.0, 1.7, ROCKY, 5);
         heap(s, 1.1, 2.6, 0.0, 1.2, ROCKY, 21);
@@ -127,13 +120,9 @@ pub(super) fn great_temple(s: &mut Scene, melqart: bool, stage: usize) {
     ground(s, 5.0, SAND);
     let paint = if melqart { PURPLE } else { rgb(0x3F8A6B) };
     if stage == 0 {
-        for (a, b) in
-            [((0.4, 0.4), (4.6, 0.4)), ((0.4, 0.4), (0.4, 4.6)), ((4.6, 0.4), (4.6, 4.6)), ((0.4, 4.6), (4.6, 4.6))]
-        {
-            s.cap([a.0, a.1, 0.16], [b.0, b.1, 0.16], 0.008, Flat(STRAW));
-        }
-        for (x, y) in [(0.4, 0.4), (4.6, 0.4), (0.4, 4.6), (4.6, 4.6), (2.5, 0.4), (0.4, 2.5)] {
-            s.cyl(x, y, 0.0, 0.3, 0.03, Wood(CEDAR, 2));
+        marked_out(s, 0.4, 4.6, 0.16);
+        for (x, y) in [(2.5, 0.4), (0.4, 2.5)] {
+            stake(s, x, y);
         }
         s.bx([0.5, 0.5, 0.0], [2.6, 1.6, 0.03], Dirt(rgb(0x9A7648)));
         heap(s, 3.2, 1.0, 0.0, 1.6, rgb(0xA88458), 5);
@@ -330,7 +319,7 @@ pub(super) fn palace(s: &mut Scene, stage: usize) {
         s.bx([0.4, 0.4, 0.0], [3.6, 0.7, 0.03], Dirt(rgb(0x9A7648)));
         s.bx([0.4, 0.4, 0.0], [0.7, 3.6, 0.03], Dirt(rgb(0x9A7648)));
         for (x, y) in [(0.35, 0.35), (3.65, 0.35), (0.35, 3.65), (3.65, 3.65)] {
-            s.cyl(x, y, 0.0, 0.3, 0.03, Wood(CEDAR, 2));
+            stake(s, x, y);
         }
         s.cap([0.35, 3.65, 0.2], [3.65, 3.65, 0.2], 0.008, Flat(STRAW));
         s.cap([3.65, 0.35, 0.2], [3.65, 3.65, 0.2], 0.008, Flat(STRAW));
@@ -450,4 +439,17 @@ pub(super) fn mole(s: &mut Scene, stage: usize) {
     }
     crate_(s, 1.6, 1.4, 0.32, 0.28);
     crate_(s, 1.95, 1.45, 0.32, 0.24);
+}
+
+fn stake(s: &mut Scene, x: f32, y: f32) {
+    s.cyl(x, y, 0.0, 0.3, 0.03, Wood(CEDAR, 2));
+}
+/// Ropes between four stakes, where the first stone will lie.
+fn marked_out(s: &mut Scene, a: f32, b: f32, z: f32) {
+    for (from, to) in [((a, a), (b, a)), ((a, a), (a, b)), ((b, a), (b, b)), ((a, b), (b, b))] {
+        s.cap([from.0, from.1, z], [to.0, to.1, z], 0.008, Flat(STRAW));
+    }
+    for (x, y) in [(a, a), (b, a), (a, b), (b, b)] {
+        stake(s, x, y);
+    }
 }

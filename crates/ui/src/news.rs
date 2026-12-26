@@ -1,7 +1,7 @@
 //! What the player is told when something happens: the text, whether it is bad,
 //! and the sound that goes with it.
 use crate::game::Cue;
-use sim::{Art, Defs, EventKind, Stance};
+use sim::{Art, Defs, EventKind, LOAD, Stance};
 use words::{t, tr};
 
 pub(crate) type News = (String, bool, Cue);
@@ -27,11 +27,9 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
         ),
         Theft { money } => (t!("Thieves have taken {money} {money|shekel|shekels}.", money), true, Cue::News),
         Fever { people } => (t!("Fever has carried off {people} {people|person|people}.", people), true, Cue::News),
-        Harvest { good, units } => (
-            t!("Harvest: {units} {units|measure|measures} of {good:low}.", units, good = good.label()),
-            false,
-            Cue::News,
-        ),
+        Harvest { good, units } => {
+            (t!("Harvest: {good:low}, {n}.", good = good.label(), n = good.amount(*units)), false, Cue::News)
+        }
         Hungry => (tr("People are going hungry.").into_owned(), true, Cue::News),
         Deserted => {
             let text = "Nobody lives here any more. Lower the tax or pay better wages, and new people will come.";
@@ -71,8 +69,7 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
             Cue::News,
         ),
         Grumbling => (
-            tr("The people grumble. They work less, and the angriest are leaving. See the page about people.")
-                .into_owned(),
+            tr("The people grumble. They work less, and the angriest are leaving. See the People page.").into_owned(),
             true,
             Cue::News,
         ),
@@ -89,7 +86,7 @@ fn trade(e: &EventKind) -> Option<News> {
             (t!("The merchants paid {money} {money|shekel|shekels}.", money), false, Cue::Coin)
         }
         Demanded { from, good, loads } => (
-            t!("{from}: {loads} {loads|load|loads} of {good:low} wanted.", from, loads, good = good.label()),
+            t!("A request from {from}: {good:low}, {n}.", from, good = good.label(), n = good.amount(loads * LOAD)),
             false,
             Cue::News,
         ),
@@ -108,7 +105,7 @@ fn trade(e: &EventKind) -> Option<News> {
         Storm => (tr("A storm! Every boat stays in the harbour.").into_owned(), true, Cue::Ship),
         Blockade { ships } => (
             t!(
-                "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the army page.",
+                "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the Army page.",
                 ships
             ),
             true,
@@ -148,12 +145,7 @@ fn nations(e: &EventKind) -> Option<News> {
             Cue::News,
         ),
         PresentCame { nation, good, loads } => (
-            t!(
-                "{nation} sent us a present: {n} {n|load|loads} of {good}.",
-                nation,
-                n = loads,
-                good = words::low(&tr(good.label()))
-            ),
+            t!("A present from {nation}: {good:low}, {n}.", nation, good = good.label(), n = good.amount(loads * LOAD)),
             false,
             Cue::Coin,
         ),
@@ -214,7 +206,7 @@ fn war(defs: &Defs, e: &EventKind) -> Option<News> {
         ),
         CompanyReady => (tr("A company stands at full strength.").into_owned(), false, Cue::Horn),
         RaidSeen { from, men } => (
-            t!("{from}: {men} {men|man is|men are} gathering against us. See the army page.", from, men),
+            t!("{from}: {men} {men|man is|men are} gathering against us. See the Army page.", from, men),
             true,
             Cue::Horn,
         ),
@@ -260,7 +252,7 @@ fn legends(defs: &Defs, e: &EventKind) -> Option<News> {
         HeroHurt { hero } => (t!("{hero} is wounded, and has to rest for a month.", hero = tr(hero)), true, Cue::News),
         HeroLeft { hero } => (t!("{hero} has no hall here any more, and has left.", hero = tr(hero)), true, Cue::News),
         QuestAsked { name, from } => (
-            t!("{name}: a quest for a hero, from {from}. See the page of heroes.", name = tr(name), from = tr(from)),
+            t!("{name}: a quest for a hero, from {from}. See the Heroes page.", name = tr(name), from = tr(from)),
             false,
             Cue::Horn,
         ),

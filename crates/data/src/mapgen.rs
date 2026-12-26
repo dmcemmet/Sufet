@@ -15,25 +15,22 @@ pub enum Land {
 }
 impl Land {
     pub const ALL: [Land; 6] = [Land::Coast, Land::Bay, Land::Island, Land::Peninsula, Land::Valley, Land::Archipelago];
-    pub fn label(self) -> &'static str {
+    /// Its name, and what a city there can hope for.
+    fn about(self) -> [&'static str; 2] {
         match self {
-            Land::Coast => "Open coast",
-            Land::Bay => "Deep bay",
-            Land::Island => "Island",
-            Land::Peninsula => "Peninsula",
-            Land::Valley => "River mouth",
-            Land::Archipelago => "Archipelago",
+            Land::Coast => ["Open coast", "A long shore and a broad plain. The easiest start."],
+            Land::Bay => ["Deep bay", "A sheltered harbour that divides the land around it."],
+            Land::Island => ["Island", "Sea on every side. Little fertile land, and few springs."],
+            Land::Peninsula => ["Peninsula", "Water on three sides and one road in."],
+            Land::Valley => ["River mouth", "A wide river runs to the sea through rich fields."],
+            Land::Archipelago => ["Archipelago", "One large island among small ones, with fish everywhere."],
         }
     }
+    pub fn label(self) -> &'static str {
+        self.about()[0]
+    }
     pub fn text(self) -> &'static str {
-        match self {
-            Land::Coast => "A long shore and a broad plain. The easiest start.",
-            Land::Bay => "A sheltered harbour that divides the land around it.",
-            Land::Island => "Sea on every side. Little fertile land, and few springs.",
-            Land::Peninsula => "Water on three sides and one road in.",
-            Land::Valley => "A wide river runs to the sea through rich fields.",
-            Land::Archipelago => "One large island among small ones, with fish everywhere.",
-        }
+        self.about()[1]
     }
 }
 

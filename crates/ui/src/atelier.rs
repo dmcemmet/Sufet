@@ -47,46 +47,36 @@ pub struct OwnMap {
     pub size: Option<(i16, i16)>,
 }
 
-fn label(g: Ground) -> (&'static str, &'static str) {
-    match g {
-        Ground::Deep => ("Deep sea", "Ships and boats sail here"),
-        Ground::Shallow => ("Shallows", "Docks and quays stand in them, beside dry land"),
-        Ground::Shoal => ("Fish", "Shallow water where fishing boats go"),
-        Ground::Sand => ("Beach", "Open ground on which nothing grows"),
-        Ground::Grass => ("Grass", "Plain open ground"),
-        Ground::Damp => ("Springs", "Damp grass over sweet water. Here wells can be dug"),
-        Ground::Fertile => ("Fertile soil", "For farms, vines and olives"),
-        Ground::Trees => ("Trees", "Woodcutters fell them"),
-        Ground::Clay => ("Clay", "Clay pits are dug here"),
-        Ground::Rock => ("Rock", "Nobody crosses it. Quarries are cut into its edge"),
-        Ground::Copper => ("Copper", "A vein in the rock, for a copper mine"),
-        Ground::Iron => ("Iron", "A vein in the rock, for an iron mine"),
-        Ground::Silver => ("Silver", "A vein in the rock, for a silver mine"),
-        Ground::Road => ("Road", "A road that is there from the start"),
-        Ground::LandEntry => ("Settlers", "Where settlers and caravans come in. A map has one"),
-        Ground::SeaEntry => ("Ships", "Where ships come in. A map has one"),
-    }
+/// How a brush looks and what it is called.
+struct Brush {
+    /// The ground of its little picture, and what stands on it.
+    under: &'static str,
+    on: &'static str,
+    name: &'static str,
+    tip: &'static str,
 }
-/// The ground under a brush's little picture, and what stands on it.
-fn look(g: Ground) -> (&'static str, &'static str) {
-    match g {
-        Ground::Deep => ("sea/0/0", ""),
-        Ground::Shallow => ("shallow/0/0", ""),
-        Ground::Shoal => ("shallow/0/0", "fish"),
-        Ground::Sand => ("ground/sand/0/0", ""),
-        Ground::Grass => ("ground/grass/0/0", ""),
-        Ground::Damp => ("ground/damp/0/0", ""),
-        Ground::Fertile => ("ground/fertile/0/0", ""),
-        Ground::Trees => ("ground/grass/0/0", "tree/0"),
-        Ground::Clay => ("ground/clay/0/0", ""),
-        Ground::Rock => ("ground/stone/0/0", "rock/mid/0"),
-        Ground::Copper => ("ground/stone/0/0", "ore/copper/0"),
-        Ground::Iron => ("ground/stone/0/0", "ore/ironore/0"),
-        Ground::Silver => ("ground/stone/0/0", "ore/silverore/0"),
-        Ground::Road => ("ground/grass/0/0", "road/5/0"),
-        Ground::LandEntry => ("ground/grass/0/0", "in"),
-        Ground::SeaEntry => ("sea/0/0", "in"),
-    }
+fn brush(g: Ground) -> Brush {
+    let (under, on, name, tip) = match g {
+        Ground::Deep => ("sea/0/0", "", "Deep sea", "Ships and boats sail here"),
+        Ground::Shallow => ("shallow/0/0", "", "Shallows", "Docks and quays stand in them, beside dry land"),
+        Ground::Shoal => ("shallow/0/0", "fish", "Fish", "Shallow water where fishing boats go"),
+        Ground::Sand => ("ground/sand/0/0", "", "Beach", "Open ground on which nothing grows"),
+        Ground::Grass => ("ground/grass/0/0", "", "Grass", "Plain open ground"),
+        Ground::Damp => ("ground/damp/0/0", "", "Springs", "Damp grass over sweet water. Here wells can be dug"),
+        Ground::Fertile => ("ground/fertile/0/0", "", "Fertile soil", "For farms, vines and olives"),
+        Ground::Trees => ("ground/grass/0/0", "tree/0", "Trees", "Woodcutters fell them"),
+        Ground::Clay => ("ground/clay/0/0", "", "Clay", "Clay pits are dug here"),
+        Ground::Rock => ("ground/stone/0/0", "rock/mid/0", "Rock", "Nobody crosses it. Quarries are cut into its edge"),
+        Ground::Copper => ("ground/stone/0/0", "ore/copper/0", "Copper", "A vein in the rock, for a copper mine"),
+        Ground::Iron => ("ground/stone/0/0", "ore/ironore/0", "Iron", "A vein in the rock, for an iron mine"),
+        Ground::Silver => ("ground/stone/0/0", "ore/silverore/0", "Silver", "A vein in the rock, for a silver mine"),
+        Ground::Road => ("ground/grass/0/0", "road/5/0", "Road", "A road that is there from the start"),
+        Ground::LandEntry => {
+            ("ground/grass/0/0", "in", "Settlers", "Where settlers and caravans come in. A map has one")
+        }
+        Ground::SeaEntry => ("sea/0/0", "in", "Ships", "Where ships come in. A map has one"),
+    };
+    Brush { under, on, name, tip }
 }
 
 impl Game {
@@ -276,12 +266,7 @@ impl Game {
 
     pub(crate) fn draw_bench(&self, pen: &mut Pen) {
         let Some(b) = &self.bench else { return };
-        let (sw, sh) = self.units();
-        let x0 = sw - SIDE;
-        let side = rect(x0, 0, SIDE, sh);
-        pen.p.frame("wood", side);
-        pen.block(side);
-        self.draw_minimap(pen, &b.land.world);
+        self.sidebar(pen, &b.land.world);
 
         let top = vec![
             button("Save…", Act::Dialog(Dialog::KeepMap), "bench:save").tall(28).grow(1),
@@ -289,7 +274,7 @@ impl Game {
             sign("gear", Act::Dialog(Dialog::Pause), "menu").tip("Menu: save, options, leave (Esc)").wide(38).tall(28),
         ];
         let brushes = Ground::ALL.map(|g| {
-            let (name, tip) = label(g);
+            let Brush { name, tip, .. } = brush(g);
             let picture = paint(34, 26, move |pen, r| swatch(pen, r, g));
             let on = b.ground == g;
             row(vec![picture, line(Style::Small, INK, name)])
@@ -322,10 +307,7 @@ impl Game {
             row(vec![fill.tall(28).grow(1), shores.tall(28).grow(1), undo, redo]).gap(2),
         ])
         .gap(6);
-        let y = 126 + board.high(&pen.p, SIDE - 20);
-        board.put(pen, rect(x0 + 10, 126, SIDE - 20, y - 126));
-
-        let r = rect(x0 + 10, y + 8, SIDE - 20, sh - y - 18);
+        let r = self.lay_controls(pen, board);
         if r.h >= 60 {
             pen.p.frame("tip", r);
             let mut parts = vec![head("The land")];
@@ -412,7 +394,7 @@ impl Game {
 fn swatch(pen: &mut Pen, r: Rect, g: Ground) {
     let k = pen.p.scale;
     let zoom = (k - 1).clamp(0, 1) as usize;
-    let (under, on) = look(g);
+    let Brush { under, on, .. } = brush(g);
     let (x, y) = ((r.x + 1) * k, (r.y + 9) * k);
     let a = pen.p.assets;
     // Sand would be lost on the paper of the button.

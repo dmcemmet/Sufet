@@ -52,7 +52,7 @@ impl Game {
         let slayer = lore.slayer(d.beast as usize).map_or("", |h| &lore.heroes[h].name);
         let what = match w.walkers.get(d.walker).map(|x| x.job.clone()) {
             Some(Job::Lie { until, .. }) if until > w.tick => {
-                let n = (until - w.tick).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+                let n = w.months_until(until);
                 t!(
                     "It sleeps in its lair, and wakes in {n} {n|month|months}. Only {hero} can kill it.",
                     n,
@@ -70,16 +70,15 @@ impl Game {
     fn hero<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let h = &self.defs.lore.heroes[i];
         let at = w.legends.champion(i).map(|c| c.at);
-        let left = |due: u64| due.saturating_sub(w.tick);
         let state = match at {
             None => None,
             Some(Whereabouts::Coming(due)) => {
-                let n = left(due).div_ceil(TICKS_PER_DAY);
+                let n = due.saturating_sub(w.tick).div_ceil(TICKS_PER_DAY);
                 Some((t!("On the way: {n} {n|day|days}", n), FADED))
             }
             Some(Whereabouts::Hurt(_)) => Some((tr("In bed, with wounds").into_owned(), RED)),
             Some(Whereabouts::Away(_, due)) => {
-                let n = left(due).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+                let n = w.months_until(due);
                 Some((t!("On a quest: {n} {n|month|months}", n), FADED))
             }
             Some(Whereabouts::Here) => {
@@ -98,8 +97,7 @@ impl Game {
                 let done = have >= want;
                 let mark = picture(if done { "sign/check" } else { "sign/close" }, 20, 20);
                 let loads = g.metric.starts_with("stored.");
-                let unit = if loads { LOAD as i64 } else { 1 };
-                let (have, want) = (have.min(want) / unit, want / unit);
+                let have = have.min(want);
                 let count = match want {
                     _ if loads => t!("{have} of {n} {n|load|loads}", have, n = want),
                     1 => String::new(),
@@ -129,12 +127,8 @@ impl Game {
     fn quest<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let q = &w.legends.quests[i];
         let who = self.defs.lore.hero(&q.hero).map_or("", |h| &self.defs.lore.heroes[h].name);
-        let goods = q.goods.iter().map(|(g, n)| {
-            let good = tr(g.label());
-            t!("{n} {n|load|loads} of {good:low}", n, good)
-        });
         let mut needs = vec![t!("{hero}: {n} {n|month|months} away", hero = tr(who), n = q.months)];
-        needs.extend(goods);
+        needs.extend(loads_of(&q.goods));
         let may = w.may_send(&self.defs, i);
         let tip = match &may {
             Ok(_) => "While the hero is away, nobody else can fight a beast".to_string(),

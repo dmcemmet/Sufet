@@ -101,7 +101,7 @@ fn neighbours(defs: &Defs, w: &mut World, near: Pos) {
     for c in &mut w.city.companies {
         (c.men, c.morale) = (COMPANY, 80);
     }
-    w.tick = 5 * DAYS_PER_MONTH * TICKS_PER_DAY;
+    w.tick = 5 * TICKS_PER_MONTH;
     w.scenario.raids.push(Raid {
         year: 99,
         month: 0,

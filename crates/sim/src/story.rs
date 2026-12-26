@@ -1,5 +1,6 @@
 //! A mission told in stages, each with goals of its own, and the king's loan to a
 //! city whose silver has run out.
+// words: none
 use crate::*;
 use serde::{Deserialize, Serialize};
 
@@ -62,7 +63,6 @@ pub struct Loan {
 
 /// Silver that comes with every new part of a mission, from whoever backs the city.
 pub const GRANT: i32 = 600;
-const MONTH: u64 = DAYS_PER_MONTH * TICKS_PER_DAY;
 /// Years to pay a loan back, and what it costs on top, in percent.
 pub const LOAN_YEARS: i32 = 5;
 pub const LOAN_COST: i32 = 10;
@@ -105,8 +105,7 @@ impl World {
     pub fn aims(&self, defs: &Defs) -> Vec<(String, i64, i64)> {
         match self.stage() {
             Some((_, s)) if !s.steps.is_empty() && !self.city.won => {
-                let have = |g: &Step| (g.text.clone(), self.metric(defs, &g.metric, None).unwrap_or(0), g.want);
-                s.steps.iter().map(have).collect()
+                s.steps.iter().map(|g| self.towards(defs, &g.text, &g.metric, g.want)).collect()
             }
             _ => self.progress(defs),
         }
@@ -156,7 +155,7 @@ impl World {
     /// Go on to the next stage when all steps are done, with a month between two.
     pub(crate) fn turn_page(&mut self, defs: &Defs) {
         let Some((at, stage)) = self.stage() else { return };
-        let rested = at == 0 || self.tick >= self.story.since + MONTH;
+        let rested = at == 0 || self.tick >= self.story.since + TICKS_PER_MONTH;
         if self.city.won || stage.steps.is_empty() || !rested {
             return;
         }
@@ -164,8 +163,7 @@ impl World {
             self.story.at += 1;
             self.story.since = self.tick;
             if !self.loan.lender.is_empty() {
-                self.city.money += GRANT;
-                self.city.book(|l| l.tribute += GRANT);
+                self.gain(GRANT, |l| l.tribute += GRANT);
             }
             self.event(None, EventKind::NewStage { stage: self.story.at });
         }
@@ -187,8 +185,8 @@ impl World {
         if kind && self.city.money <= 0 && l.offer == 0 && self.tick >= l.quiet_until {
             // Enough to get out of debt and pay the wages of a year.
             let sum = self.city.employed * self.city.wage / 10 - self.city.money;
-            l.offer = (sum / 500 * 500).clamp(LOAN_SUMS.0, LOAN_SUMS.1);
-            l.offer_until = self.tick + 6 * MONTH;
+            self.loan.offer = (sum / 500 * 500).clamp(LOAN_SUMS.0, LOAN_SUMS.1);
+            self.loan.offer_until = self.in_months(6);
             self.event(None, EventKind::LoanOffered { from: self.loan.lender.clone(), money: self.loan.offer });
         }
     }
@@ -197,11 +195,11 @@ impl World {
         if self.city.money < sum {
             let after = (self.city.favour - LOAN_MISSED).max(LOAN_FLOOR);
             self.city.favour = self.city.favour.min(after);
-            self.loan.due = self.tick + 6 * MONTH;
+            self.loan.due = self.in_months(6);
             return self.event(None, EventKind::LoanMissed { from: self.loan.lender.clone(), money: sum });
         }
         self.pay_back(sum);
-        self.loan.due = self.tick + 12 * MONTH;
+        self.loan.due = self.in_months(12);
         let kind = if self.loan.owed == 0 {
             EventKind::LoanRepaid { from: self.loan.lender.clone() }
         } else {
@@ -219,7 +217,7 @@ impl World {
         self.loan.lent -= sum - cost;
         self.city.book(|l| l.interest += cost);
         if self.loan.owed == 0 {
-            self.loan.quiet_until = self.tick + 12 * MONTH;
+            self.loan.quiet_until = self.in_months(12);
         }
     }
     /// Take the loan on offer, or turn it down.
@@ -233,9 +231,9 @@ impl World {
             self.loan.lent = sum;
             self.loan.owed = Loan::price(sum);
             self.loan.part = self.loan.owed / LOAN_YEARS;
-            self.loan.due = self.tick + 12 * MONTH;
+            self.loan.due = self.in_months(12);
         } else {
-            self.loan.quiet_until = self.tick + 12 * MONTH;
+            self.loan.quiet_until = self.in_months(12);
         }
         Ok(())
     }

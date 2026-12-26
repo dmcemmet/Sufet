@@ -61,9 +61,13 @@ touches the shore, a lake or the damp bed of a stream, in made and campaign maps
 - A producer sends its cart itself and **stops until the cart is back**. If no
   store will take the goods, the cart waits at the door.
 - Markets send buyers to stores, and separate sellers round the houses.
-- Sea traders land at a dock, whose porters go to and from the warehouses.
+- Sea traders land at a dock, whose porters go to and from the warehouses. In
+  *Zeus* a pier has 15 bays of its own, and sells only what lies in them [13].
+- Wares are counted in loads and food in hundreds.
+- A buyer in *Caesar III* and *Pharaoh* goes no farther than 40 tiles [14].
 
-We kept these too. When a cart is stuck, the building says why.
+We kept all but the last. Our buyers walk as far as the road goes; a long way costs
+them time, which the player can see, while a hidden limit cannot be seen. When a cart is stuck, the building says why.
 
 ## Trade routes
 
@@ -176,6 +180,12 @@ for the city, and a separate dentist and barber.
    <https://sierrahelp.com/Documents/Misc/Pharaoh_Appendices.html>
 11. Keys of *Caesar III*, listed by players: <https://defkey.com/caesar-3-heaven-shortcuts>
 12. Keys of *Pharaoh*, listed by players: <https://defkey.com/pharaoh-shortcuts>
+13. *Zeus: Master of Olympus*, Prima's official strategy guide, 2000:
+    <https://ia600104.us.archive.org/21/items/Tekken3PrimasOfficialStrategyGuide1998/Zeus-MasterOfOlympusprimasOfficialStrategyGuide-2000.pdf>
+14. *Caesar III*, the game's mechanics:
+    <https://gog.com/forum/caesar_series/caesar_3_understanding_the_game_mechanics_experiments_and_general_infolinks>;
+    a remake of *Pharaoh*:
+    <https://dalerank.github.io/Akhenaten/wiki/player/buildings/bazaar.html>
 
 ## Heroes
 

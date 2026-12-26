@@ -16,7 +16,7 @@ simple_enum!(
 );
 impl Scale {
     /// Months of preparation.
-    pub fn months(self) -> u64 {
+    pub fn months(self) -> u32 {
         [0, 2, 3][self.i()]
     }
     /// What it adds to the god's devotion, to the mood, and to the city's name.
@@ -89,19 +89,11 @@ impl World {
             return Err(Rejected::NoSquare);
         }
         let cost = self.feast_cost(scale);
-        if self.city.money < cost {
-            return Err(Rejected::NotEnoughMoney);
-        }
-        let goods = self.feast_goods(scale);
-        if goods.iter().any(|(g, n)| self.unpromised(defs, *g) < n * LOAD) {
-            return Err(Rejected::NotEnoughGoods);
-        }
-        for (g, n) in goods {
-            self.take_from_stores(defs, g, n * LOAD)?;
-        }
+        self.afford(cost)?;
+        self.take_loads(defs, &self.feast_goods(scale))?;
         self.spend(cost);
         self.city.feast_after = self.tick + TICKS_PER_YEAR / 2;
-        let due = self.tick + scale.months() * DAYS_PER_MONTH * TICKS_PER_DAY;
+        let due = self.in_months(scale.months());
         self.city.festival = Some(Festival { god, scale, due });
         if scale == Scale::Common {
             self.revel(defs);

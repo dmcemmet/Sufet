@@ -1,4 +1,5 @@
 //! Small shared types: positions, goods, ids, the arena and the random generator.
+use crate::LOAD;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Debug, Default, Serialize, Deserialize)]
@@ -28,6 +29,11 @@ pub const DIRS8: [(i16, i16); 8] = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-
 impl Pos {
     pub fn step(self, d: (i16, i16)) -> Pos {
         pos(self.x + d.0, self.y + d.1)
+    }
+    /// The facing from here towards another place, as an index into `DIRS8`.
+    pub fn facing(self, to: Pos) -> Option<u8> {
+        let d = ((to.x - self.x).signum(), (to.y - self.y).signum());
+        DIRS8.iter().position(|e| *e == d).map(|f| f as u8)
     }
     /// Chebyshev distance.
     pub fn dist(self, o: Pos) -> i32 {
@@ -66,12 +72,28 @@ simple_enum!(Good {
     Meat = "Meat", Wheat = "Wheat", Vegetables = "Vegetables", Figs = "Figs", Grapes = "Grapes", Dates = "Dates",
 });
 impl Good {
+    /// An amount as the player reads it. Food is counted in measures, a hundred to
+    /// a load: 1200. Everything else is counted in loads: 12.
+    pub fn amount(self, units: i32) -> String {
+        if self.is_food() { words::number(units as i64) } else { words::hundredths(units as i64) }
+    }
+    /// The units in one of what the player counts.
+    pub fn unit(self) -> i32 {
+        if self.is_food() { 1 } else { LOAD }
+    }
     pub fn is_food(self) -> bool {
         use Good::*;
         matches!(self, Fish | Barley | Cheese | Meat | Wheat | Vegetables | Figs | Grapes | Dates)
     }
+    pub fn foods() -> impl Iterator<Item = Good> {
+        Good::ALL.iter().copied().filter(|g| g.is_food())
+    }
 }
 pub type Goods = [i32; Good::N];
+/// How many kinds of food there are among goods.
+pub fn kinds_of_food(stock: &Goods) -> usize {
+    Good::foods().filter(|g| stock[g.i()] > 0).count()
+}
 
 simple_enum!(
     /// Services delivered by a visiting walker and remembered by a house.
@@ -194,6 +216,10 @@ impl Rng {
         let s = self.0;
         self.0 = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
         ((((s >> 18) ^ s) >> 27) as u32).rotate_right((s >> 59) as u32)
+    }
+    /// One of a list, each as likely. Nothing is drawn for an empty one.
+    pub fn pick<T: Copy>(&mut self, list: &[T]) -> Option<T> {
+        if list.is_empty() { None } else { Some(list[self.below(list.len() as u32) as usize]) }
     }
     /// Uniform in `0..n`.
     pub fn below(&mut self, n: u32) -> u32 {

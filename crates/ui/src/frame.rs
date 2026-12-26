@@ -55,17 +55,13 @@ impl Game {
                 let d = &self.defs.buildings[self.defs.find(k).unwrap()];
                 let at = if let Command::Build { at, .. } = c { at } else { p };
                 m.area = match d.kind {
-                    _ if d.stench > 0 => {
-                        smell(&w.map, at, size, d.stench, w.scenario.wind).into_iter().map(|s| s.0).collect()
-                    }
-                    Kind::Tower { range } => area(&w.map, at, size, range).collect(),
-                    Kind::Well { radius } | Kind::Shrine { radius } => area(&w.map, at, size, radius).collect(),
+                    _ if d.stench > 0 => stinking(w, d, at),
                     Kind::Cistern { area: r, boats: 0, .. } => area(&w.map, at, size, r).collect(),
                     Kind::Fountain { reach, .. } => match w.cistern_for(&self.defs, at, size, reach) {
                         Some(id) => w.buildings.get(id).map(|c| footprint(c.at, c.size).collect()).unwrap_or_default(),
                         None => vec![],
                     },
-                    _ => vec![],
+                    _ => reach(w, d, at),
                 };
             }
             m.ghost = Some((name, size, pieces));
@@ -78,16 +74,10 @@ impl Game {
             m.patrols = w.preview_patrols(&self.defs, id, 2);
             let d = self.defs.b(b.def);
             match d.kind {
-                _ if d.stench > 0 && b.workers > 0 => {
-                    m.area = smell(&w.map, b.at, b.size, d.stench, w.scenario.wind).into_iter().map(|s| s.0).collect()
-                }
-                Kind::Tower { range } => m.area = area(&w.map, b.at, b.size, range).collect(),
+                _ if d.stench > 0 && b.workers > 0 => m.area = stinking(w, d, b.at),
                 Kind::Cistern { boats: 0, .. } => m.area = w.catchment(&self.defs, id),
                 Kind::Ferry => m.area = w.crossing(id),
-                Kind::Well { radius } | Kind::Shrine { radius } => {
-                    m.area = area(&w.map, b.at, b.size, radius).collect()
-                }
-                _ => {}
+                _ => m.area = reach(w, d, b.at),
             }
         }
         (m, price)
@@ -226,27 +216,15 @@ impl Game {
         if !tip.is_empty() && self.hides_pointer() {
             // Beside the pointer it would cover the next control. It lies at the
             // foot, out of the way.
-            let wide = (sw - SIDE) * 2 / 3;
-            let lines = pen.p.wrap(Style::Small, wide, &tip);
-            let w = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
-            let h = lines.len() as i32 * Style::Small.line() + 8;
+            let paper = Paper::new(pen, (sw - SIDE) * 2 / 3, 4, &tip);
             let right = if self.on_land() { sw - SIDE } else { sw };
-            let r = rect(right - w - 6, sh - h - 3, w, h);
-            pen.p.frame("tip", r);
-            for (i, l) in lines.iter().enumerate() {
-                pen.p.text(Style::Small, r.x + 8, r.y + 4 + i as i32 * Style::Small.line(), INK, l);
-            }
+            paper.lay(pen, right - paper.wide - 6, sh - paper.tall - 3);
         } else if !tip.is_empty() && !self.ptr.down {
-            let lines = pen.p.wrap(Style::Small, 260, &tip);
-            let w = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
-            let h = lines.len() as i32 * Style::Small.line() + 12;
-            let x = if mx + 16 + w > sw { mx - w - 8 } else { mx + 16 };
-            let r = rect(x, (my + 20).min(sh - h - 2), w, h);
-            pen.p.fill(rect(r.x + 3, r.y + 3, r.w, r.h), [0, 0, 0, 80]);
-            pen.p.frame("tip", r);
-            for (i, l) in lines.iter().enumerate() {
-                pen.p.text(Style::Small, r.x + 8, r.y + 6 + i as i32 * Style::Small.line(), INK, l);
-            }
+            let paper = Paper::new(pen, 260, 6, &tip);
+            let x = if mx + 16 + paper.wide > sw { mx - paper.wide - 8 } else { mx + 16 };
+            let y = (my + 20).min(sh - paper.tall - 2);
+            pen.p.fill(rect(x + 3, y + 3, paper.wide, paper.tall), [0, 0, 0, 80]);
+            paper.lay(pen, x, y);
         }
         if let Some((n, _)) = &self.note {
             let w = pen.p.width(Style::Bold, n) + 32;
@@ -254,6 +232,42 @@ impl Game {
             let r = rect(mid - w / 2, sh - 60 - self.skirt(), w, 34);
             pen.p.frame("tip", r);
             pen.p.text(Style::Bold, r.x + 16, r.y + 7, INK, n);
+        }
+    }
+}
+
+/// The ground that a tower, a well or a shrine serves.
+fn reach(w: &World, d: &BuildingDef, at: Pos) -> Vec<Pos> {
+    match d.kind {
+        Kind::Tower { range: r } | Kind::Well { radius: r } | Kind::Shrine { radius: r } => {
+            area(&w.map, at, d.size, r).collect()
+        }
+        _ => vec![],
+    }
+}
+/// Where the wind carries the stench of a workshop.
+fn stinking(w: &World, d: &BuildingDef, at: Pos) -> Vec<Pos> {
+    smell(&w.map, at, d.size, d.stench, w.scenario.wind).into_iter().map(|s| s.0).collect()
+}
+
+/// A tip, broken into lines.
+struct Paper {
+    lines: Vec<String>,
+    edge: i32,
+    wide: i32,
+    tall: i32,
+}
+impl Paper {
+    fn new(pen: &Pen, most: i32, edge: i32, tip: &str) -> Paper {
+        let lines = pen.p.wrap(Style::Small, most, tip);
+        let wide = lines.iter().map(|l| pen.p.width(Style::Small, l)).max().unwrap_or(0) + 16;
+        let tall = lines.len() as i32 * Style::Small.line() + 2 * edge;
+        Paper { lines, edge, wide, tall }
+    }
+    fn lay(&self, pen: &mut Pen, x: i32, y: i32) {
+        pen.p.frame("tip", rect(x, y, self.wide, self.tall));
+        for (i, l) in self.lines.iter().enumerate() {
+            pen.p.text(Style::Small, x + 8, y + self.edge + i as i32 * Style::Small.line(), INK, l);
         }
     }
 }

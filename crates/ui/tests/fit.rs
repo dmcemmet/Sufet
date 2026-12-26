@@ -118,7 +118,7 @@ fn legends(d: &Defs, w: &mut World) {
     for q in &mut w.legends.quests {
         (q.year, q.month) = (date.year, date.month);
     }
-    (0..DAYS_PER_MONTH * TICKS_PER_DAY).for_each(|_| w.step(d));
+    (0..TICKS_PER_MONTH).for_each(|_| w.step(d));
     for q in &mut w.legends.quests {
         q.year = 0;
     }
@@ -169,6 +169,17 @@ fn words_fit_in_every_language() {
     });
     assert!(bad.is_empty(), "{} faults:\n{}", bad.len(), bad.join("\n"));
 }
+/// A number for everything that a frame shows and every control on it. With
+/// `SUFET_DRAWN` set to a folder, `words_fit_in_every_language` writes one for each
+/// frame it looks at: after a change that should not be seen, compare the files.
+fn print(list: &scene::DrawList, g: &Game) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut bytes = vec![];
+    list.quads.iter().for_each(|q| q.write(&mut bytes));
+    let mut h = std::hash::DefaultHasher::new();
+    (bytes, format!("{:?}", g.hits)).hash(&mut h);
+    h.finish()
+}
 const DECK: (i32, i32) = (1280, 800);
 /// A television, across the room from a controller.
 const TV: (i32, i32) = (1280, 720);
@@ -180,9 +191,14 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
         g.audit = Some(Default::default());
         words::speak(lang);
         words::watch();
+        let mut drawn = String::new();
         let mut look = |g: &mut Game, what: &str| {
-            g.draw();
+            let list = g.draw();
             let what = format!("{} {}x{} {what}", lang.name(), size.0, size.1);
+            if let Ok(dir) = std::env::var("SUFET_DRAWN") {
+                drawn.push_str(&format!("{:016x} {what}\n", print(&list, g)));
+                std::fs::write(format!("{dir}/{}{}.txt", lang.name(), size.0 + size.1), &drawn).unwrap();
+            }
             bad.extend(tidy(g, &what));
             // Tips are only drawn under the pointer, but must be translated too.
             // A key at the end is no word.

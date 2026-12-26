@@ -117,7 +117,7 @@ fn main() {
     }
     // The island sends to the far bank for jars.
     order(&mut w, Command::Order { at: at(5, 7), good: Good::Pottery, order: Order::Fetch });
-    w.tick = 5 * DAYS_PER_MONTH * TICKS_PER_DAY;
+    w.tick = 5 * TICKS_PER_MONTH;
     w.rebuild(&defs);
     w.city.festival = Some(Festival { god: God::Melqart, scale: Scale::Grand, due: w.tick });
     w.city.ships = 2;

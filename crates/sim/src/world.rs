@@ -1,10 +1,15 @@
 //! The state of a city, and the caches derived from it.
 use crate::*;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
-mod events;
-pub use events::*;
 mod caches;
+mod city;
+mod events;
+mod ground;
+mod scenario;
+pub use city::*;
+pub use events::*;
+pub use ground::*;
+pub use scenario::*;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Date {
@@ -18,409 +23,6 @@ impl Date {
     pub fn is_rainy(self) -> bool {
         self.month < 3 || self.month >= 10
     }
-}
-
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
-pub struct House {
-    pub tier: u8,
-    pub people: i32,
-    /// Settlers walking here now.
-    pub incoming: i32,
-    /// Days until each service is forgotten.
-    #[serde(with = "crate::saves::list")]
-    pub services: [u8; Service::N],
-    #[serde(with = "crate::saves::list")]
-    pub stock: Goods,
-    /// Fractions of a unit eaten or used, in 1/192.
-    pub eaten: i32,
-    pub used: i32,
-    pub good_days: u8,
-    pub bad_days: u8,
-    /// Hundredths of a shekel waiting for the clerk.
-    pub tax_due: i32,
-    pub crime: i32,
-    pub sickness: i32,
-    pub hungry: bool,
-    /// How this household feels, from -100 to 100.
-    pub mood: i32,
-}
-
-impl House {
-    /// How many kinds of culture have visited lately.
-    pub fn culture(&self) -> usize {
-        Service::CULTURE.iter().filter(|s| self.services[s.i()] > 0).count()
-    }
-}
-
-/// What the dock does with one good.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Trade {
-    #[default]
-    None,
-    Export,
-    Import,
-}
-
-/// What a store does with one good.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Order {
-    #[default]
-    Accept,
-    Refuse,
-    /// Send a donkey to bring this good from other stores.
-    Fetch,
-    Empty,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Building {
-    pub def: u16,
-    pub at: Pos,
-    pub size: i16,
-    pub built: u64,
-    pub workers: i32,
-    /// Days left to burn; 0 when not on fire.
-    pub burning: u8,
-    pub fire: i32,
-    pub damage: i32,
-    #[serde(with = "crate::saves::list")]
-    pub stock: Goods,
-    /// Units on their way here, and units promised to someone on their way.
-    #[serde(with = "crate::saves::list")]
-    pub incoming: Goods,
-    #[serde(with = "crate::saves::list")]
-    pub promised: Goods,
-    #[serde(with = "crate::saves::list")]
-    pub orders: [Order; Good::N],
-    /// Shut by the governor: it has no posts and does no work.
-    pub closed: bool,
-    /// Work done, in worker-days, times the yearly output.
-    pub progress: i32,
-    /// Jars, for a cistern.
-    pub water: i32,
-    /// Days that trained performers will still appear here.
-    pub troupe: u16,
-    /// Stages finished, for a monument.
-    pub stage: u8,
-    /// Where a tower last shot.
-    pub aim: Option<Pos>,
-    /// Ticks until the next patrol may leave.
-    pub rest: u16,
-    pub roamer: Option<Id>,
-    /// A second patrol, from a building with all its workers.
-    pub relief: Option<Id>,
-    pub courier: Option<Id>,
-    pub patrols: u32,
-    /// Junction memory: when each of the four exits of a tile was last taken.
-    pub memory: BTreeMap<Pos, [u32; 4]>,
-    pub memory_clock: u32,
-    pub house: Option<House>,
-    /// Road tile used as the front door. A cache, rebuilt when the map changes.
-    #[serde(skip)]
-    pub door: Option<Pos>,
-    /// Whether that road leads to an inhabited house. Also a cache.
-    #[serde(skip)]
-    pub linked: bool,
-}
-
-simple_enum!(MoodCause {
-    Base = "Hopes for a new city", Tax = "Taxes", Wages = "Wages", Jobs = "Work", Hunger = "Hunger",
-    Envy = "Poor among the rich",
-    Food = "Varied food", Faith = "Faith and music", Housing = "Good houses",
-    Beauty = "Surroundings", Stench = "Stench", Feast = "Feasts, games and the gods", War = "War",
-});
-
-/// Everything that changed the treasury, by cause.
-#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
-pub struct Ledger {
-    pub taxes: i32,
-    pub exports: i32,
-    pub imports: i32,
-    pub wages: i32,
-    pub building: i32,
-    pub interest: i32,
-    pub theft: i32,
-    /// Silver struck by the mint.
-    pub mint: i32,
-    /// Soldiers' pay and ransoms.
-    pub army: i32,
-    /// Tribute received, less tribute and gifts sent.
-    pub tribute: i32,
-}
-impl Ledger {
-    pub fn net(&self) -> i32 {
-        self.taxes + self.exports + self.mint + self.tribute
-            - self.imports
-            - self.wages
-            - self.building
-            - self.interest
-            - self.theft
-            - self.army
-    }
-}
-
-#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
-pub struct Month {
-    pub tick: u64,
-    pub people: i32,
-    pub money: i32,
-    pub mood: i32,
-    pub jobless: i32,
-    pub food: i32,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct City {
-    pub name: String,
-    pub money: i32,
-    pub tax_rate: i32,
-    pub mood: i32,
-    #[serde(with = "crate::saves::list")]
-    pub causes: [i32; MoodCause::N],
-    /// What the kings think of the governor, 0 to 100.
-    pub favour: i32,
-    pub asked: Vec<Asked>,
-    pub start_money: i32,
-    pub people: i32,
-    pub workforce: i32,
-    pub jobs: i32,
-    pub employed: i32,
-    pub priorities: Vec<Sector>,
-    /// Shekels a year for ten workers.
-    pub wage: i32,
-    #[serde(with = "crate::saves::list")]
-    pub trade: [Trade; Good::N],
-    /// Units: exports keep this much back, imports stop at this much.
-    #[serde(with = "crate::saves::list")]
-    pub level: Goods,
-    pub routes: Vec<Route>,
-    /// The city's own ships that wait for a route.
-    pub ships: i32,
-    /// The most people the city has ever had.
-    pub peak: i32,
-    /// What each god thinks of the city, 0 to 100, and whether that is enough.
-    #[serde(with = "crate::saves::list")]
-    pub devotion: [i32; God::N],
-    #[serde(with = "crate::saves::list")]
-    pub blessed_by: [bool; God::N],
-    pub feast_after: u64,
-    pub feast_until: u64,
-    /// How much the last festival cheers people, and the next one.
-    pub cheer: i32,
-    pub festival: Option<Festival>,
-    /// Partners that this city, or its governor, founded.
-    pub colonies: Vec<u8>,
-    pub voyages: Vec<Voyage>,
-    /// Ventures from which a ship has returned.
-    pub explored: Vec<u8>,
-    /// How widely the city is spoken of.
-    pub renown: i32,
-    pub champion: Option<Entry>,
-    pub games_won: i32,
-    pub level_now: Level,
-    /// The lowest level ever played at, which is the one that counts.
-    pub easiest: Level,
-    /// No earthquake before this tick.
-    pub quiet_until: u64,
-    pub won_at: Option<u64>,
-    pub companies: Vec<Company>,
-    pub last_company: u16,
-    pub threats: Vec<Threat>,
-    pub fighting: bool,
-    /// The nation whose men are in the city, and whether it has given in to them.
-    pub foe: Option<u8>,
-    pub yielded: bool,
-    /// How each partner stands to the city, in the order of `Defs::partners`.
-    pub relations: Vec<Relation>,
-    pub campaigns: Vec<Campaign>,
-    /// War galleys in port.
-    pub galleys: i32,
-    pub raids_met: i32,
-    pub slain: i32,
-    pub this_year: Ledger,
-    pub last_year: Ledger,
-    pub all_time: Ledger,
-    /// Hundredths of a shekel of wages not yet paid.
-    pub wage_part: i32,
-    pub debt_months: u8,
-    pub history: Vec<Month>,
-    #[serde(with = "crate::saves::list")]
-    pub made: Goods,
-    #[serde(with = "crate::saves::list")]
-    pub used: Goods,
-    #[serde(with = "crate::saves::list")]
-    pub imported: Goods,
-    #[serde(with = "crate::saves::list")]
-    pub exported: Goods,
-    #[serde(with = "crate::saves::list")]
-    pub lost: Goods,
-    pub arrived: i32,
-    pub left: i32,
-    pub won: bool,
-    pub over: bool,
-}
-
-/// How a governor can lose a city.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Downfall {
-    /// A year of debt.
-    Debt,
-    /// The kings have had enough.
-    Favour,
-    /// Enemies took the city twice.
-    Taken,
-    /// Two years without a single inhabitant.
-    Deserted,
-}
-
-impl City {
-    /// For how many months nobody has lived in a city that once had people.
-    pub fn empty_months(&self) -> usize {
-        let empty = self.history.iter().rev().take_while(|m| m.people == 0).count();
-        if empty < self.history.len() { empty } else { 0 }
-    }
-    /// How each nation stands to a city that nobody has heard of yet.
-    pub(crate) fn strangers(defs: &Defs, scenario: &Scenario) -> (Vec<Relation>, Vec<Route>) {
-        let relations = defs
-            .partners
-            .iter()
-            .map(|p| {
-                // A colony that others founded is a sister, and pays us nothing.
-                let sister = p.colony && scenario.partners.contains(&p.id);
-                let usual = if sister { Stance::Friend } else { p.stance };
-                let stance = scenario.stances.iter().find(|s| s.0 == p.id).map_or(usual, |s| s.1);
-                let regard = if stance == Stance::Rival { 35 } else { 50 };
-                Relation {
-                    stance,
-                    regard,
-                    gifts: 0,
-                    ask_after: 0,
-                    owed: 0,
-                    beaten: 0,
-                    hurt: 0,
-                    revolt: false,
-                    provoked: false,
-                }
-            })
-            .collect();
-        (relations, defs.partners.iter().map(|p| Route { open: p.cost == 0, ..Default::default() }).collect())
-    }
-    /// Enter a change of the treasury in both ledgers.
-    pub(crate) fn book(&mut self, f: impl Fn(&mut Ledger)) {
-        f(&mut self.this_year);
-        f(&mut self.all_time);
-    }
-}
-
-/// Something to reach: a metric (see `metrics.rs`) and its target.
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Goal {
-    pub text: String,
-    pub metric: String,
-    pub want: i64,
-}
-
-/// A request from a king or a city, made on a given date.
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Demand {
-    /// Years after the start, and the month (0 = January).
-    pub year: u32,
-    pub month: u8,
-    pub from: String,
-    pub good: Good,
-    pub loads: i32,
-    /// Months allowed.
-    pub months: u32,
-    /// Shekels paid on delivery; 0 for tribute.
-    pub pay: i32,
-    pub text: String,
-    /// The nation that asks, if the answer changes its regard for the city.
-    #[serde(default)]
-    pub nation: Option<String>,
-}
-
-/// A demand that has been made and not yet settled.
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
-pub struct Asked {
-    /// Index into the scenario's demands.
-    pub demand: u16,
-    pub due: u64,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Scenario {
-    pub id: String,
-    pub name: String,
-    pub briefing: String,
-    /// Year BCE at the start.
-    pub year: u32,
-    pub goals: Vec<Goal>,
-    /// Not used any more: missions are told in `stages`. The oldest saves are read
-    /// by position and still have it.
-    #[serde(default)]
-    pub lessons: Vec<Goal>,
-    /// Buildings the governor may use. Empty means all.
-    #[serde(default)]
-    pub buildings: Vec<String>,
-    /// Shekels in hand; 0 for the usual sum.
-    #[serde(default)]
-    pub money: i32,
-    #[serde(default)]
-    pub demands: Vec<Demand>,
-    /// Rainfall in given winters, in percent of the usual. Winters are numbered
-    /// by the year in which they end.
-    #[serde(default)]
-    pub rain: Vec<(u32, i32)>,
-    #[serde(default)]
-    pub raids: Vec<Raid>,
-    /// Trade partners by id. Empty means all.
-    #[serde(default)]
-    pub partners: Vec<String>,
-    /// Nations that stand otherwise than usual to this city.
-    #[serde(default)]
-    pub stances: Vec<(String, Stance)>,
-    /// Whether nations make requests and rivals make war by themselves.
-    #[serde(default)]
-    pub lively: bool,
-    /// The way the wind blows on the map.
-    #[serde(default = "sea_wind")]
-    pub wind: (i16, i16),
-    /// Nobody makes war here, and the city keeps no soldiers. A world moves this
-    /// and the next to its `fortunes`, so saves do not hold them here.
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub peace: bool,
-    /// Prices that rise and fall.
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub markets: Vec<Market>,
-    /// Heroes who may be called, beasts that come, and what heroes are asked to
-    /// do. A world moves them to its `legends`.
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub heroes: Vec<String>,
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub omens: Vec<Omen>,
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub quests: Vec<Quest>,
-    /// The kinds of food that this land gives, or nothing for all of them. A
-    /// world moves it to its list of `buildings`.
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub foods: Vec<Good>,
-    /// The parts of the mission, and who lends silver. From `tales.ron`; a world
-    /// moves them to its `story` and `loan`.
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub stages: Vec<Chapter>,
-    #[serde(default, skip_serializing, deserialize_with = "in_data_files")]
-    pub lender: String,
-}
-/// For fields that only the data files have. The oldest saves are read by position,
-/// and there is nothing to read in them.
-fn in_data_files<'de, D: serde::Deserializer<'de>, T: Deserialize<'de> + Default>(d: D) -> Result<T, D::Error> {
-    if d.is_human_readable() { T::deserialize(d) } else { Ok(T::default()) }
-}
-/// From the sea at the lower left of the screen towards the hills.
-fn sea_wind() -> (i16, i16) {
-    (0, -1)
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -466,8 +68,6 @@ pub struct World {
 
 impl World {
     pub fn new(defs: &Defs, mut scenario: Scenario, map: TileMap, seed: u64) -> World {
-        let start_money = if scenario.money > 0 { scenario.money } else { defs.rules.start_money };
-        let (relations, routes) = City::strangers(defs, &scenario);
         let fortunes = Fortunes {
             peace: std::mem::take(&mut scenario.peace),
             markets: std::mem::take(&mut scenario.markets),
@@ -491,69 +91,7 @@ impl World {
         let mut w = World {
             tick: 0,
             rng: Rng::new(seed),
-            city: City {
-                name: scenario.name.clone(),
-                money: start_money,
-                start_money,
-                favour: 50,
-                asked: vec![],
-                tax_rate: 10,
-                mood: 40,
-                causes: [0; MoodCause::N],
-                people: 0,
-                workforce: 0,
-                jobs: 0,
-                employed: 0,
-                priorities: Sector::ALL.to_vec(),
-                wage: defs.rules.wage,
-                trade: [Trade::None; Good::N],
-                level: [200; Good::N],
-                routes,
-                ships: 0,
-                peak: 0,
-                devotion: [0; God::N],
-                blessed_by: [false; God::N],
-                feast_after: 0,
-                feast_until: 0,
-                cheer: 0,
-                festival: None,
-                colonies: vec![],
-                voyages: vec![],
-                explored: vec![],
-                renown: 0,
-                champion: None,
-                games_won: 0,
-                level_now: Level::Fair,
-                easiest: Level::Fair,
-                quiet_until: 0,
-                won_at: None,
-                companies: vec![],
-                last_company: 0,
-                threats: vec![],
-                fighting: false,
-                foe: None,
-                yielded: false,
-                relations,
-                campaigns: vec![],
-                galleys: 0,
-                raids_met: 0,
-                slain: 0,
-                this_year: Ledger::default(),
-                last_year: Ledger::default(),
-                all_time: Ledger::default(),
-                wage_part: 0,
-                debt_months: 0,
-                history: vec![],
-                made: [0; Good::N],
-                used: [0; Good::N],
-                imported: [0; Good::N],
-                exported: [0; Good::N],
-                lost: [0; Good::N],
-                arrived: 0,
-                left: 0,
-                won: false,
-                over: false,
-            },
+            city: City::found(defs, &scenario),
             scenario,
             map,
             buildings: Arena::default(),
@@ -586,6 +124,14 @@ impl World {
             month: (d / DAYS_PER_MONTH % 12) as u8,
             day: (d % DAYS_PER_MONTH) as u8,
         }
+    }
+    /// The tick that is so many months from now.
+    pub(crate) fn in_months(&self, n: u32) -> u64 {
+        self.tick + n as u64 * TICKS_PER_MONTH
+    }
+    /// Months until a tick, the one that has begun included.
+    pub fn months_until(&self, due: u64) -> u64 {
+        due.saturating_sub(self.tick).div_ceil(TICKS_PER_MONTH)
     }
     pub fn day(&self) -> u64 {
         self.tick / TICKS_PER_DAY
@@ -715,60 +261,8 @@ impl World {
     pub fn has_fine_markets(&self, defs: &Defs) -> bool {
         defs.buildings.iter().any(|d| matches!(d.kind, Kind::Bazaar { fine: true, .. }) && self.allows(&d.id))
     }
-    /// Units of a good held in all stores.
-    pub fn stored(&self, defs: &Defs, g: Good) -> i32 {
-        self.buildings
-            .iter()
-            .filter(|(_, b)| matches!(defs.b(b.def).kind, Kind::Store { .. }))
-            .map(|(_, b)| b.stock[g.i()])
-            .sum()
-    }
 }
 
 /// Tiles that an avenue makes pleasanter, and the longest ferry crossing.
 const AVENUE_REACH: i32 = 2;
 const CROSSING: u16 = 40;
-
-/// Where a smell of this strength reaches: a little way all round, and far down
-/// a widening cone where the wind takes it.
-pub fn smell(m: &TileMap, at: Pos, size: i16, strength: i32, wind: (i16, i16)) -> Vec<(Pos, i32)> {
-    area(m, at, size, strength.min(12))
-        .filter_map(|p| {
-            // Twice the offset from the middle, along and across the wind.
-            let (dx, dy) = (2 * (p.x - at.x) - size + 1, 2 * (p.y - at.y) - size + 1);
-            let along = ((dx * wind.0 + dy * wind.1 - size + 1) as i32).max(0) / 2;
-            let across = ((dx * wind.1 - dy * wind.0).abs() - size + 1) as i32 / 2;
-            let down = if along > 0 && across <= along / 2 { strength + 1 - along } else { 0 };
-            let near = (strength / 2) - 2 * (dist_to_rect(p, at, size) - 1).max(0);
-            let near = if dist_to_rect(p, at, size) <= 2 { near } else { 0 };
-            let v = down.max(near);
-            (v > 0).then_some((p, v))
-        })
-        .collect()
-}
-pub fn footprint(at: Pos, size: i16) -> impl Iterator<Item = Pos> {
-    (0..size).flat_map(move |y| (0..size).map(move |x| pos(at.x + x, at.y + y)))
-}
-/// The cistern with the most water, and of equals the first.
-pub(crate) fn fullest<'a>(cisterns: impl Iterator<Item = (Id, &'a Building)>) -> Option<Id> {
-    cisterns.max_by_key(|(id, c)| (c.water, std::cmp::Reverse(*id))).map(|c| c.0)
-}
-/// Tiles within `r` of a footprint, inside the map.
-pub fn area(m: &TileMap, at: Pos, size: i16, r: i32) -> impl Iterator<Item = Pos> + use<> {
-    let r = r as i16;
-    let (x0, y0) = ((at.x - r).max(0), (at.y - r).max(0));
-    let (x1, y1) = ((at.x + size + r).min(m.w), (at.y + size + r).min(m.h));
-    (y0..y1).flat_map(move |y| (x0..x1).map(move |x| pos(x, y)))
-}
-/// The square ring at distance `r` around a footprint, without its corners
-/// when `r` is 1: those tiles touch only diagonally.
-pub fn ring(at: Pos, size: i16, r: i16) -> Vec<Pos> {
-    let mut v = vec![];
-    let (a, b) = (-r, size + r - 1);
-    let c = if r == 1 { 0 } else { r };
-    v.extend((-c..size + c).map(|i| pos(at.x + i, at.y + a)));
-    v.extend((-c..size + c).map(|i| pos(at.x + b, at.y + i)));
-    v.extend((-c..size + c).map(|i| pos(at.x + i, at.y + b)));
-    v.extend((-c..size + c).map(|i| pos(at.x + a, at.y + i)));
-    v
-}

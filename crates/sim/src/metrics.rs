@@ -32,6 +32,17 @@ pub const METRICS: &[&str] = &[
     "left",
 ];
 
+/// `oil` or `iron_ore`, as the data and the tests write them.
+fn good_called(name: &str) -> Option<Good> {
+    let name = name.replace('_', "");
+    Good::ALL.iter().copied().find(|g| format!("{g:?}").eq_ignore_ascii_case(&name))
+}
+/// How much of a metric makes one of what the player counts: a load of wares.
+pub fn metric_unit(metric: &str) -> i64 {
+    let good = metric.strip_prefix("exported.").or(metric.strip_prefix("stored.")).and_then(good_called);
+    good.or((metric == "pottery").then_some(Good::Pottery)).map_or(1, Good::unit) as i64
+}
+
 impl World {
     /// A number describing the city, or the building at `at` for names with a dot.
     pub fn metric(&self, d: &Defs, name: &str, at: Option<Pos>) -> Option<i64> {
@@ -42,7 +53,7 @@ impl World {
             let k = d.find(kind)? as u16;
             return Some(w.buildings.iter().filter(|(_, b)| b.def == k).count() as i64);
         }
-        let good = |n: &str| Good::ALL.iter().copied().find(|g| format!("{g:?}").eq_ignore_ascii_case(n));
+        let good = good_called;
         if let Some(g) = name.strip_prefix("exported.") {
             return Some(c.exported[good(g)?.i()] as i64);
         }
@@ -98,7 +109,7 @@ impl World {
             "balance" => c.last_year.net() as i64,
             "wages" => c.all_time.wages as i64,
             "mood" => c.mood as i64,
-            "food" => Good::ALL.iter().filter(|g| g.is_food()).map(|g| w.stored(d, *g) as i64).sum(),
+            "food" => Good::foods().map(|g| w.stored(d, g) as i64).sum(),
             "pottery" => w.stored(d, Good::Pottery) as i64,
             "water" => w.buildings.iter().map(|(_, b)| b.water as i64).sum(),
             "houses" => houses().count() as i64,

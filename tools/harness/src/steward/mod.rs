@@ -406,7 +406,7 @@ impl Steward {
         // Small things that need no road may stand among the houses.
         let small = d.size == 1 && d.workers == 0;
         let mid = self.middle();
-        let sea = matches!(d.kind, Kind::Dock | Kind::Shipyard { .. }).then(|| m.sea());
+        let sea = matches!(d.kind, Kind::Dock { .. } | Kind::Shipyard { .. }).then(|| m.sea());
         let mut best: Option<(i32, Pos, Option<Pos>)> = None;
         for i in 0..m.terrain.len() {
             let at = m.at(i);

@@ -187,20 +187,13 @@ impl View<'_> {
                 Overlay::Beauty => {
                     let d = w.desire[i] as i32;
                     if d != 0 && !w.map.terrain[i].is_water() {
-                        paint(
-                            p,
-                            if d > 0 {
-                                {
-                                    let [r, g, b] = if self.safe { [40, 110, 220] } else { [90, 200, 80] };
-                                    [r, g, b, (50 + d * 8).min(190) as u8]
-                                }
-                            } else {
-                                {
-                                    let [r, g, b] = if self.safe { [240, 120, 10] } else { [225, 70, 40] };
-                                    [r, g, b, (50 - d * 14).min(200) as u8]
-                                }
-                            },
-                        );
+                        let ([r, g, b], a) = match (d > 0, self.safe) {
+                            (true, true) => ([40, 110, 220], (50 + d * 8).min(190)),
+                            (true, false) => ([90, 200, 80], (50 + d * 8).min(190)),
+                            (false, true) => ([240, 120, 10], (50 - d * 14).min(200)),
+                            (false, false) => ([225, 70, 40], (50 - d * 14).min(200)),
+                        };
+                        paint(p, [r, g, b, a as u8]);
                     }
                 }
                 Overlay::Stench if w.stench[i] > 0 => {

@@ -1,4 +1,5 @@
 //! Campaigns: sets of missions, and the charts they are laid out on.
+// words: none
 use serde::Deserialize;
 use std::collections::BTreeSet;
 

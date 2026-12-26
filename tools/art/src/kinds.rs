@@ -1,5 +1,6 @@
 //! The pictures on the shelves of the build menu. A shelf holds many buildings,
 //! so it shows what they are for, not one of them: a fish and grain for food.
+use crate::brush::hex;
 use crate::trace::*;
 use std::f32::consts::PI;
 
@@ -54,9 +55,6 @@ pub const KINDS: &[&str] = &[
     "mood_bad",
 ];
 
-fn hex(v: u32) -> V {
-    [16, 8, 0].map(|s| ((v >> s) & 255) as f32 / 255.0)
-}
 fn seg(p: P, a: P, b: P, w: f32) -> f32 {
     let (pa, ba) = ([p[0] - a[0], p[1] - a[1]], [b[0] - a[0], b[1] - a[1]]);
     let h = ((pa[0] * ba[0] + pa[1] * ba[1]) / (ba[0] * ba[0] + ba[1] * ba[1])).clamp(0.0, 1.0);

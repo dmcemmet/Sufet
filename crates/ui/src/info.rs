@@ -1,5 +1,5 @@
 //! The panel about one building or one person.
-use crate::advisors::{FULL, LOW};
+use crate::advisors::{FULL, LOW, heap};
 use crate::*;
 use scene::*;
 use sim::*;
@@ -50,7 +50,7 @@ impl Game {
         let said = t!("“{line}”", line = w.walker_line(&self.defs, x));
         let mut body = vec![words(Style::Bold, FADED, from), words(Style::Body, INK, said)];
         if let Some((g, n)) = x.cargo {
-            body.push(words(Style::Bold, INK, t!("Carrying {n} {good:low}", n, good = g.label())));
+            body.push(words(Style::Bold, INK, t!("Carrying {n} {good:low}", n = g.amount(n), good = g.label())));
         } else if let Some(k) = x.company.and_then(|c| w.company(c)) {
             body.push(row(vec![
                 button("Send…", Act::Tool(Tool::Muster(k.id)), "info:muster")
@@ -96,7 +96,7 @@ impl Game {
         // Workers are asked for here, unless the governor has closed the place.
         let work = posts > 0 || b.closed;
         let link = match d.kind {
-            Kind::Dock => Some(("Trade…", Page::Trade, "info:trade", "Choose what to buy and sell")),
+            Kind::Dock { .. } => Some(("Trade…", Page::Trade, "info:trade", "Choose what to buy and sell")),
             Kind::Shipyard { war: true, .. } => {
                 Some(("Nations…", Page::Routes, "info:nations", "Send your galleys to war"))
             }
@@ -150,12 +150,16 @@ impl Game {
         if let Kind::Store { food, capacity } = d.kind {
             let (full, all) = shelves(b, food, capacity);
             let c = if full >= all { LOW } else { FULL };
-            body.push(gauge(if food { "Loads" } else { "Bays" }, full, all, c));
+            body.push(gauge(if food { "Food" } else { "Bays" }, full, all, c));
+        }
+        if let Kind::Dock { capacity } = d.kind {
+            let (full, all) = shelves(b, false, capacity);
+            body.push(gauge("Bays", full, all, if full >= all { LOW } else { FULL }));
         }
         if let Kind::Cistern { capacity, .. } = d.kind {
             body.push(gauge("Water", b.water, capacity, [70, 150, 200, 255]));
         }
-        body.extend(held.iter().map(|g| fact(g.label(), b.stock[g.i()].to_string(), INK)));
+        body.extend(held.iter().map(|g| fact(g.label(), g.amount(b.stock[g.i()]), INK)));
         let orders = goods.iter().map(|g| {
             let one = |(o, name, tip): (Order, &str, &str)| {
                 let act = Act::Do(Command::Order { at: b.at, good: *g, order: o });
@@ -169,7 +173,7 @@ impl Game {
                 (Order::Empty, "Empty", "Send it away to other stores"),
             ];
             let cells =
-                vec![line(Style::Small, INK, g.label()), line(Style::Bold, INK, b.stock[g.i()].to_string()).right()];
+                vec![line(Style::Small, INK, g.label()), line(Style::Bold, INK, g.amount(b.stock[g.i()])).right()];
             row(cells.into_iter().chain(orders.map(one)).collect()).pad(0, 1)
         });
         if !goods.is_empty() {
@@ -202,8 +206,9 @@ impl Game {
             fact("Tax a year", tax.to_string(), INK),
         ];
         let larder = Good::ALL.iter().filter(|g| h.stock[g.i()] > 0);
-        let larder: Vec<String> =
-            larder.map(|g| format!("{} {}", h.stock[g.i()], words::low(&tr(g.label())))).collect();
+        // Of wares a house has less than a load, so they are only named.
+        let one = |g: &Good| if g.is_food() { heap(*g, h.stock[g.i()]) } else { words::low(&tr(g.label())) };
+        let larder: Vec<String> = larder.map(one).collect();
         let larder = if larder.is_empty() {
             "Nothing in the larder.".into()
         } else {

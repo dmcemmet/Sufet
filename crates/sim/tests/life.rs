@@ -341,9 +341,9 @@ fn the_shelves_are_counted_in_loads_and_in_bays() {
     let (d, mut w) = plain();
     let id = build(&d, &mut w, "granary", 5, 5);
     let b = w.buildings.get_mut(id).unwrap();
-    assert_eq!(shelves(b, true, 2400), (0, 24));
+    assert_eq!(shelves(b, true, 2400), (0, 2400));
     (b.stock[Good::Fish.i()], b.stock[Good::Barley.i()]) = (250, 60);
-    assert_eq!(shelves(b, true, 2400), (4, 24), "310 units are four loads, the last one begun");
+    assert_eq!(shelves(b, true, 2400), (310, 2400));
     assert_eq!(store_room(b, true, 2400, Good::Fish), 2090);
     // Scraps of three goods and a bay and a bit of a fourth: five bays.
     b.stock = [0; Good::N];

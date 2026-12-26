@@ -44,7 +44,6 @@ pub struct Fortunes {
     pub markets: Vec<Market>,
 }
 
-const MONTH: u64 = DAYS_PER_MONTH * TICKS_PER_DAY;
 /// Days that a storm lasts, and its chance in each month of the season, in percent.
 const STORM_DAYS: u64 = 5;
 const STORM_CHANCE: u32 = 20;
@@ -112,13 +111,16 @@ impl World {
         }
         for (_, b) in self.buildings.iter_mut() {
             let d = defs.b(b.def);
-            if matches!(d.kind, Kind::Dock | Kind::Shipyard { .. } | Kind::Producer { boat: true, .. }) {
+            if matches!(d.kind, Kind::Dock { .. } | Kind::Shipyard { .. } | Kind::Producer { boat: true, .. }) {
                 b.damage += RISK_FULL / 5 + self.rng.below(RISK_FULL as u32 / 5) as i32;
             }
         }
         let at_sea: Vec<usize> = (0..self.city.routes.len()).filter(|i| self.city.routes[*i].ships > 0).collect();
-        if !at_sea.is_empty() && !self.blessed(God::Melqart) && self.rng.below(100) < 25 {
-            let i = at_sea[self.rng.below(at_sea.len() as u32) as usize];
+        if !at_sea.is_empty()
+            && !self.blessed(God::Melqart)
+            && self.rng.below(100) < 25
+            && let Some(i) = self.rng.pick(&at_sea)
+        {
             self.city.routes[i].ships -= 1;
             self.event(None, EventKind::ShipLost);
         }
@@ -129,7 +131,7 @@ impl World {
         // They leave before the autumn storms.
         let toll = 100 + 80 * ships + self.city.money.clamp(0, 10_000) / 25;
         self.fortunes.corsairs_after = self.tick + CORSAIR_PEACE * TICKS_PER_YEAR;
-        self.close_port(defs, Blockade { until: self.tick + 4 * MONTH, ships, toll, nation: None });
+        self.close_port(defs, Blockade { until: self.tick + 4 * TICKS_PER_MONTH, ships, toll, nation: None });
     }
     fn close_port(&mut self, defs: &Defs, b: Blockade) {
         let berths = self.lurking_places(defs, b.ships as usize);
@@ -143,7 +145,7 @@ impl World {
     /// Open water off the docks, or at the way in where there are none, not too
     /// close together.
     fn lurking_places(&self, defs: &Defs, n: usize) -> Vec<Pos> {
-        let docks = self.buildings.iter().filter(|(_, b)| defs.b(b.def).kind == Kind::Dock);
+        let docks = self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_dock());
         let berth = docks.filter_map(|(id, _)| self.berth(id)).next().unwrap_or(self.map.sea_entry);
         let sea = self.map.flood(berth, true, |p| self.map.is_sailable(p));
         let mut near: Vec<(u16, Pos)> = (0..self.map.terrain.len())
@@ -168,11 +170,7 @@ impl World {
         if b.toll == 0 {
             return Err(Rejected::NotAvailable);
         }
-        if self.city.money < b.toll {
-            return Err(Rejected::NotEnoughMoney);
-        }
-        self.city.money -= b.toll;
-        self.city.book(|l| l.army += b.toll);
+        self.pay(b.toll, |l| l.army += b.toll)?;
         self.lift_blockade();
         Ok(())
     }
@@ -184,7 +182,7 @@ impl World {
             let siege = self.city.threats.iter().find_map(|t| {
                 let i = self.foe_of(defs, t.raid)?;
                 let p = &defs.partners[i];
-                let near = t.due.saturating_sub(self.tick) < 2 * MONTH;
+                let near = t.due.saturating_sub(self.tick) < 2 * TICKS_PER_MONTH;
                 let men = self.scenario.raids[t.raid as usize].men;
                 (near && men >= SIEGE && (self.by_sea(p) || p.fleet)).then_some((i as u8, t.due, men))
             });
@@ -217,27 +215,6 @@ impl World {
         }
     }
 
-    /// A lamp falls over in the dry season. Watchmen prevent what grows slowly, but
-    /// not this; they can only be near.
-    fn accident(&mut self, defs: &Defs) {
-        let burns: Vec<Id> = self
-            .buildings
-            .iter()
-            .filter(|(_, b)| b.burning == 0 && defs.b(b.def).kind != Kind::Wall)
-            .filter(|(_, b)| defs.b(b.def).fire > 0 || b.house.as_ref().is_some_and(|h| h.people > 0))
-            .map(|b| b.0)
-            .collect();
-        if burns.is_empty() {
-            return;
-        }
-        let id = burns[self.rng.below(burns.len() as u32) as usize];
-        let b = self.buildings.get_mut(id).unwrap();
-        b.burning = 24;
-        b.workers = 0;
-        let (at, kind) = (b.at, defs.b(b.def).id.clone());
-        self.event(Some(at), EventKind::Fire { kind });
-    }
-
     /// Raiders run when half of them are dead.
     pub(crate) fn raid_breaks(&self) -> bool {
         let f = &self.fortunes.fray;
@@ -250,8 +227,7 @@ impl World {
             return;
         }
         let money = self.city.money.max(0) * (f.sacked * 3).min(40) / 100;
-        self.city.money -= money;
-        self.city.book(|l| l.theft += money);
+        self.lose(money, |l| l.theft += money);
         let people = (f.sacked * 2).min(self.city.people / 8);
         self.bury(people);
         self.fortunes.grief_until = self.tick + TICKS_PER_YEAR / 2;

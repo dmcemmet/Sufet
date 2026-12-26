@@ -375,55 +375,17 @@ fn grips() -> Picture {
     c.picture()
 }
 
-/// What is on the screen: a ship of Tyre before the hills.
-fn view(c: &mut Relief, mid: P, half: P) {
-    let frame = slab(mid, half, 1.5);
-    let sea = mid.1 + half.1 * 0.3;
+/// What is on the screen: the game itself.
+fn view(c: &mut Relief, mid: P) {
+    let (w, h) = crate::miniature::SIZE;
+    let game = crate::miniature::paint();
+    let frame = slab(mid, (w / 2.0, h / 2.0), 1.5);
     c.each(|x, y| {
         let a = (0.5 - frame(x, y) * 2.0).clamp(0.0, 1.0);
-        if a == 0.0 {
-            return None;
-        }
-        let ridge = |far: f32, high: f32, seed: f32| sea - high * (0.4 + fbm([x / far, seed, 0.0]));
-        let c = if y > sea {
-            let t = (y - sea) / (mid.1 + half.1 - sea);
-            let glint = noise([x / 16.0, y * 0.9, 3.0]);
-            let c = mix(hex(0x3E8FA3), hex(0x123F5E), t.sqrt());
-            mix(c, hex(0xE9C98A), if glint > 0.72 { 0.35 * (1.0 - t) } else { 0.0 })
-        } else if y > ridge(26.0, 26.0, 1.0) {
-            hex(0xA9744A)
-        } else if y > ridge(44.0, 52.0, 7.0) {
-            hex(0xC99A6C)
-        } else {
-            mix(hex(0xF3CF8E), hex(0x7FB4BE), ((sea - y) / (half.1 * 1.3)).clamp(0.0, 1.0))
-        };
-        Some((c, a))
+        let on = |v: f32, most: usize| ((v * 2.0).max(0.0) as usize).min(most - 1);
+        let (i, j) = (on(x - mid.0 + w / 2.0, game.w), on(y - mid.1 + h / 2.0, game.h));
+        (a > 0.0).then(|| (game.px[j * game.w + i], a))
     });
-    let at = |x: f32, y: f32| (mid.0 + 40.0 + x, sea + 14.0 + y);
-    let shape = |p: &[P]| {
-        let mut p: Vec<P> = p.iter().map(|p| at(p.0, p.1)).collect();
-        p.push(p[0]);
-        p
-    };
-    let sail = shape(&[(-26.0, -62.0), (26.0, -62.0), (31.0, -22.0), (-31.0, -22.0)]);
-    c.flat(&wire(vec![at(0.0, -72.0), at(0.0, 0.0)], 2.2), 0x4A2E1C, 1.0);
-    c.flat(&within(sail.clone()), 0xEFE2C4, 1.0);
-    let cloth = within(sail);
-    for x in [-20.0, 0.0, 20.0] {
-        let band = wire(vec![at(x * 0.9, -64.0), at(x * 1.1, -20.0)], 9.0);
-        c.flat(&|x, y| band(x, y).max(cloth(x, y)), 0x7E2A6C, 1.0);
-    }
-    c.flat(&wire(vec![at(-28.0, -62.0), at(28.0, -62.0)], 2.0), 0x4A2E1C, 1.0);
-    let hull = [(-50.0, -20.0), (-42.0, -6.0), (-20.0, -3.0), (20.0, -3.0), (42.0, -6.0), (52.0, -24.0)];
-    let foot = [(48.0, 2.0), (30.0, 12.0), (0.0, 14.0), (-30.0, 12.0), (-46.0, 2.0)];
-    c.part(&within(shape(&[&hull[..], &foot[..]].concat())), 0x7A4A28, 9.0, 0.8, 0.0);
-    // The horse's head that Greeks named these ships for.
-    c.flat(&wire(vec![at(51.0, -18.0), at(54.0, -29.0), at(61.0, -26.0)], 4.5), 0x7A4A28, 1.0);
-    c.flat(&wire(vec![at(-42.0, 3.0), at(0.0, 6.0), at(44.0, 3.0)], 1.4), 0xD9A441, 1.0);
-    for i in 0..7 {
-        let x = -33.0 + i as f32 * 11.0;
-        c.flat(&wire(vec![at(x, 5.0), at(x - 6.0, 19.0)], 1.1), 0xD8B27A, 1.0);
-    }
 }
 
 /// The one with a screen between the hands.
@@ -509,7 +471,7 @@ fn deck() -> Picture {
             c.part(&disc((p.0 + x * 149.6, p.1 + y), 2.0), BEADS[i % 3], 1.8, 0.8, 0.2);
         }
     }
-    view(&mut c, at(512.0, 207.0), (143.4, 90.0));
+    view(&mut c, at(512.0, 207.0));
     c.picture()
 }
 

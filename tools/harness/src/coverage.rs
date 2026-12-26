@@ -159,7 +159,7 @@ fn works(w: &World, defs: &Defs, id: Id, b: &Building) -> bool {
         | Kind::Tax { .. }
         | Kind::Temple { .. } => b.roamer.is_some(),
         Kind::School { walker, .. } => someone(*walker),
-        Kind::Bazaar { .. } | Kind::Store { .. } | Kind::Dock => b.stock.iter().any(|n| *n > 0),
+        Kind::Bazaar { .. } | Kind::Store { .. } | Kind::Dock { .. } => b.stock.iter().any(|n| *n > 0),
         Kind::Ferry => w.crossing(id).iter().any(|p| w.map.is_way(*p)),
         Kind::Square => {
             w.walkers.iter().any(|(_, x)| x.kind == WalkerKind::Priest && dist_to_rect(x.tile, b.at, b.size) == 0)

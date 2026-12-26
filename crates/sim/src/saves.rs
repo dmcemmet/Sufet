@@ -76,6 +76,12 @@ impl World {
         if names != Names::of(defs) {
             world.renumber(defs, &names)?;
         }
+        // Goals counted measures of wares once; now the player sees loads.
+        let steps = world.story.stages.iter_mut().flat_map(|s| s.steps.iter_mut().map(|g| (&g.metric, &mut g.text)));
+        let goals = world.scenario.goals.iter_mut().map(|g| (&g.metric, &mut g.text)).chain(steps);
+        for (_, text) in goals.filter(|g| metric_unit(g.0) > 1) {
+            *text = text.replacen("Measures of", "Loads of", 1); // words: skip
+        }
         world.rebuild(defs);
         Ok(world)
     }

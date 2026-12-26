@@ -85,20 +85,37 @@ for a tool.
 `harness` never depends on `gpu`, `audio` or a window library, so it builds and
 runs anywhere.
 
-In `sim`, `world.rs` holds the state, `world/events.rs` what can happen,
-`world/caches.rs` what is worked out again after a change; `walkers.rs` moves
-people, `walkers/errands.rs` sends them out and `walkers/arrivals.rs` says what
-they do there. `heroes.rs` has heroes, beasts and quests. In `scene`, `city.rs` puts the picture in order, `city/land.rs`
-and `city/folk.rs` draw its parts, and `air.rs` what moves above it.
+A file with parts of its own has a folder of the same name beside it.
+
+In `sim`:
+
+| Files | Work |
+|---|---|
+| `world.rs`, `world/` | The state; events, scenarios, the ground, and what is worked out again after a change (`caches.rs`) |
+| `commands.rs`, `commands/` | What a player may order, and why an order is refused |
+| `daily.rs`, `daily/` | Once a day: labour, industry, homes, mood, dangers |
+| `walkers.rs`, `walkers/` | People move; who is sent out (`errands.rs`), and what they do on arrival (`arrivals.rs`) |
+| `trade.rs`, `markets.rs`, `stores.rs`, `treasury.rs` | Goods and silver |
+| `nations.rs`, `nations/`, `army.rs`, `army/` | Opinions, gifts, demands, war and battle |
+| `faith.rs`, `heroes.rs`, `heroes/`, `ventures.rs`, `works.rs`, `wild.rs` | Gods, heroes and beasts, voyages, great works, game for the hunters |
+| `story.rs`, `metrics.rs`, `explain.rs`, `voices.rs` | Goals, what is counted, why a building stands idle, what people say |
+
+In `data`, `files.rs` lists what is built into the program, `pack.rs` reads and
+checks a whole game, and `mapgen.rs`, `land.rs` and `land/` make maps.
+
+In `scene`, `city.rs` puts the picture in order from what `city/gather.rs`
+collects; `city/land.rs` and `city/folk.rs` draw land and people,
+`city/overlay.rs` holds the views, `city/camera.rs` the eye, and `air.rs` what
+moves above it all.
 
 In `ui`, by what they do:
 
 | Files | Work |
 |---|---|
-| `game.rs`, `game/acts.rs`, `game/files.rs` | The state of the interface; what every control does (`Act`); cities kept in files |
+| `game.rs`, `game/` | The state of the interface; what every control does (`Act`, `acts.rs`), the clock, cities kept in files |
 | `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `pad/layout.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, keys, controller; and fields for names |
 | `frame.rs`, `pad/hints.rs` | Puts a frame together; the names of the controller's buttons |
-| `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `heroes.rs`, `menus.rs`, `codex.rs`, `atelier.rs` | The panels, pages and windows; the codex; the map editor |
+| `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `heroes.rs`, `menus.rs`, `codex.rs`, `atelier.rs`, and the folders `side/`, `advisors/`, `realm/`, `menus/` | The panels, pages and windows, one file to a page or a group of them; the codex; the map editor |
 | `news.rs`, `noise.rs` | Events of the city as messages; what can be heard, and the music |
 | `save.rs`, `campaign.rs` | The form of files and the profile; how places fall on the chart |
 

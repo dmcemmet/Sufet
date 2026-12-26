@@ -37,7 +37,7 @@
         (text: "A temple", metric: "count.temple", want: 1),
      ]),
     (id: "arwad", name: "Arwad", year: 876,
-     briefing: "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAssyria, the kingdom on the Tigris, has the strongest army in the world. Its king Ashurnasirpal has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and \"Arwad, which is in the midst of the sea\". He will ask for it again. Pay him, and his army will stay on the mainland.",
+     briefing: "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAssyria, the kingdom on the Tigris, has the strongest army in the world. Its king Ashurnasirpal has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and “Arwad, which is in the midst of the sea”. He will ask for it again. Pay him, and his army will stay on the mainland.",
      money: 7500,
      foods: [fish, cheese, figs, vegetables],
      partners: ["tyre", "egypt", "cyprus", "damascus", "assyria", "greece", "tarshish", "que", "philistia"],
@@ -67,8 +67,8 @@
      ],
      goals: [
         (text: "People", metric: "people", want: 600),
-        (text: "Measures of oil sold abroad", metric: "exported.oil", want: 2000),
-        (text: "Measures of copper sold abroad", metric: "exported.copper", want: 1000),
+        (text: "Loads of oil sold abroad", metric: "exported.oil", want: 2000),
+        (text: "Loads of copper sold abroad", metric: "exported.copper", want: 1000),
         (text: "A temple", metric: "count.temple", want: 1),
         (text: "Favour", metric: "favour", want: 60),
      ]),
@@ -106,7 +106,7 @@
      goals: [
         (text: "People", metric: "people", want: 700),
         (text: "Shekels of silver cast", metric: "minted", want: 2500),
-        (text: "Measures of oil sold abroad", metric: "exported.oil", want: 1500),
+        (text: "Loads of oil sold abroad", metric: "exported.oil", want: 1500),
         (text: "The great temple of Melqart", metric: "done.great_temple", want: 1),
      ]),
     (id: "tyre_siege", name: "Tyre besieged", year: 586,
@@ -175,7 +175,7 @@
      foods: [fish, barley, figs, grapes, meat],
      partners: ["tyre", "egypt", "cyprus", "mycenae", "crete"],
      demands: [
-        (year: 3, month: 4, from: "Kadmos, son of Agenor", good: barley, loads: 5, months: 14, pay: 250, text: "Five loads of barley. His ships are going out to look among the islands."),
+        (year: 3, month: 4, from: "Kadmos, son of Agenor", good: barley, loads: 5, months: 14, pay: 250, text: "Five hundred measures of barley. His ships are going out to look among the islands."),
      ],
      goals: [
         (text: "People", metric: "people", want: 550),
@@ -332,7 +332,7 @@
      heroes: ["kadmos", "iolaos"],
      omens: [
         (beast: "serpent", year: 2, month: 8, text: "Women who went for water have run home without their jars. A serpent with a golden crest lies by the spring. When Kadmos heard about it, he had to sit down."),
-        (beast: "litan", year: 6, month: 3, text: "Seven heads have appeared in the bay: Litan has come here too. Only Iolaos can kill it. Build him a hall and call him."),
+        (beast: "litan", year: 6, month: 3, text: "Seven heads have appeared in the bay: one of Litan's young has come here. Only Iolaos can kill it. Build him a hall and call him."),
      ],
      quests: [
         (id: "oxcart", hero: "kadmos", year: 3, month: 5, from: "The Encheleans", name: "The old man on the ox cart", months: 5, goods: [(weapons, 2)], silver: 1500, renown: 12,
@@ -367,7 +367,7 @@
      ],
      goals: [
         (text: "People", metric: "people", want: 500),
-        (text: "Measures of purple sold abroad", metric: "exported.purple", want: 400),
+        (text: "Loads of purple sold abroad", metric: "exported.purple", want: 400),
         (text: "Shekels in the treasury", metric: "money", want: 3000),
      ]),
     (id: "kommos", name: "Kommos", year: 800,
@@ -409,7 +409,7 @@
      ],
      goals: [
         (text: "People", metric: "people", want: 800),
-        (text: "Measures of iron sold abroad", metric: "exported.iron", want: 2500),
+        (text: "Loads of iron sold abroad", metric: "exported.iron", want: 2500),
         (text: "Silver gained in the last year", metric: "balance", want: 1500),
      ]),
     (id: "memphis", name: "Memphis", year: 560,
@@ -422,7 +422,7 @@
      demands: [
         (year: 2, month: 4, from: "The customs house of Pharaoh", good: pottery, loads: 5, months: 14, pay: 0, text: "Five loads of jars. They will be filled with water, and buried along the desert road for travellers."),
         (year: 4, month: 6, from: "The customs house of Pharaoh", good: cloth, loads: 5, months: 14, pay: 0, text: "Five loads of cloth, for the temple of Neith at Sais. The goddess weaves, and will look at the seams."),
-        (year: 7, month: 3, from: "The customs house of Pharaoh", good: barley, loads: 15, months: 14, pay: 0, text: "Fifteen loads of barley for a royal granary. It ought to have been full. Nobody is to ask where the grain went."),
+        (year: 7, month: 3, from: "The customs house of Pharaoh", good: barley, loads: 15, months: 14, pay: 0, text: "Fifteen hundred measures of barley for a royal granary. It ought to have been full. Nobody is to ask where the grain went."),
      ],
      markets: [
         (year: 2, month: 8, months: 14, good: barley, price: 180, text: "The river has hardly risen. Half the fields of Egypt have not seen water."),
@@ -487,7 +487,7 @@
      stances: [("tyre", rival), ("cyprus", friend), ("philistia", friend)],
      demands: [
         (year: 3, month: 2, from: "The priest of Paphos", good: oil, loads: 6, months: 14, pay: 300, text: "Six loads of oil for the lamps of the goddess, who dislikes the dark."),
-        (year: 5, month: 2, from: "Elissa", good: barley, loads: 10, months: 14, pay: 400, text: "Ten loads of barley for the voyage. She does not say how long it will be."),
+        (year: 5, month: 2, from: "Elissa", good: barley, loads: 10, months: 14, pay: 400, text: "A thousand measures of barley for the voyage. She does not say how long it will be."),
      ],
      raids: [
         (year: 4, month: 6, from: "Pygmalion's ships", men: 12, nation: Some("tyre"), ransom: 1000, text: "They wish to speak to the king's sister. They have brought chains, in case she is shy."),
@@ -496,7 +496,7 @@
      rain: [(3, 60)],
      goals: [
         (text: "People", metric: "people", want: 850),
-        (text: "Measures of copper sold abroad", metric: "exported.copper", want: 2500),
+        (text: "Loads of copper sold abroad", metric: "exported.copper", want: 2500),
         (text: "Temples of Astarte", metric: "count.temple_astarte", want: 2),
         (text: "The city's mood", metric: "mood", want: 30),
      ]),
@@ -575,7 +575,7 @@
      rain: [(5, 60)],
      goals: [
         (text: "People", metric: "people", want: 1000),
-        (text: "Measures of purple sold abroad", metric: "exported.purple", want: 800),
+        (text: "Loads of purple sold abroad", metric: "exported.purple", want: 800),
         (text: "Two-storey houses", metric: "atleast7", want: 10),
      ]),
     (id: "ybusim", name: "Ybusim", year: 654,
@@ -596,7 +596,7 @@
      rain: [(2, 60), (5, 45), (6, 55), (9, 50)],
      goals: [
         (text: "People", metric: "people", want: 1000),
-        (text: "Measures of cloth sold abroad", metric: "exported.cloth", want: 4000),
+        (text: "Loads of cloth sold abroad", metric: "exported.cloth", want: 4000),
         (text: "Shekels in the treasury", metric: "money", want: 5000),
         (text: "The city's mood", metric: "mood", want: 25),
      ]),
@@ -608,7 +608,7 @@
      stances: [("iberia", friend), ("libya", rival)],
      lively: true,
      demands: [
-        (year: 3, month: 3, from: "Hanno of Carthage", good: barley, loads: 12, months: 16, pay: 400, text: "Twelve loads of barley. He has sixty ships, he says, and thirty thousand people. You counted, and it was less.", nation: Some("qart")),
+        (year: 3, month: 3, from: "Hanno of Carthage", good: barley, loads: 12, months: 16, pay: 400, text: "Twelve hundred measures of barley. He has sixty ships, he says, and thirty thousand people. You counted, and it was less.", nation: Some("qart")),
         (year: 6, month: 3, from: "The temple of Melqart at Gadir", good: oil, loads: 8, months: 16, pay: 500, text: "Eight loads of oil. They do not admit that your altar is older.", nation: Some("gadir")),
      ],
      raids: [
@@ -624,7 +624,7 @@
 
     // Under the Great Kings.
     (id: "akko", name: "Akko", year: 703,
-     briefing: "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion: Assyria is weak. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of corn. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either.",
+     briefing: "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion: Assyria is weak. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of grain. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either.",
      money: 5000,
      foods: [fish, cheese, wheat, vegetables, figs, barley],
      partners: ["tyre", "egypt", "cyprus", "assyria", "damascus", "greece", "philistia", "que", "tarshish"],
@@ -646,15 +646,15 @@
         (text: "Favour", metric: "favour", want: 60),
      ]),
     (id: "dor", name: "Dor", year: 500,
-     briefing: "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings, as we call the king of Persia, gave him and his mother Dor and Joppa, \"the rich lands of Dagon in the plain of Sharon\", for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats.",
+     briefing: "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings, as we call the king of Persia, gave him and his mother Dor and Joppa, “the rich lands of Dagon in the plain of Sharon”, for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats.",
      money: 5000,
      foods: [fish, cheese, barley, wheat, grapes, figs],
      partners: ["tyre", "egypt", "cyprus", "athens", "greece", "persia", "damascus", "etruria"],
      stances: [("persia", lord), ("athens", rival)],
      demands: [
-        (year: 2, month: 8, from: "The queen mother in Sidon", good: barley, loads: 15, months: 12, pay: 450, text: "Fifteen loads of barley. She ruled for her son, and nobody has told her to stop."),
-        (year: 4, month: 8, from: "The Great King", good: barley, loads: 25, months: 14, pay: 600, text: "Twenty-five loads. He is going to teach the Greeks manners, and will be back by autumn.", nation: Some("persia")),
-        (year: 7, month: 8, from: "The Great King", good: barley, loads: 30, months: 14, pay: 500, text: "Thirty loads. He was not back by autumn.", nation: Some("persia")),
+        (year: 2, month: 8, from: "The queen mother in Sidon", good: barley, loads: 15, months: 12, pay: 450, text: "Fifteen hundred measures of barley. She ruled for her son, and nobody has told her to stop."),
+        (year: 4, month: 8, from: "The Great King", good: barley, loads: 25, months: 14, pay: 600, text: "Twenty-five hundred measures. He is going to teach the Greeks manners, and will be back by autumn.", nation: Some("persia")),
+        (year: 7, month: 8, from: "The Great King", good: barley, loads: 30, months: 14, pay: 500, text: "Three thousand. He was not back by autumn.", nation: Some("persia")),
      ],
      raids: [
         (year: 5, month: 5, from: "Bandits from Carmel", men: 18, ransom: 1300, text: "There are sixty caves in the mountain, and in each of them somebody has watched your barley go by."),
@@ -728,7 +728,7 @@
         (text: "Ships of our own", metric: "ships", want: 4),
      ]),
     (id: "new_carthage", name: "New Carthage", year: 228,
-     briefing: "The war with Rome cost us Sicily. Three years later Rome took Sardinia as well, against its own treaty. The general Hamilcar Barca took what was left, an army and three sons, and sailed to Iberia to begin again. He drowned there, in a river, covering a retreat. His son-in-law Hasdrubal prefers to talk.\n\nHe has talked himself into half of Spain, a second wife, and this place: a harbour like a bottle, five hills, a lagoon behind them, and behind that the richest silver in the world. He calls it Qart-hadasht, like the other one. The Romans, to avoid confusion, call it New Carthage.\n\nStrike the silver. Build the palace, for they say that Hasdrubal would like to be a king. Make the Iberians swear loyalty. There is a boy of nineteen in the camp who swore another oath, on an altar, when he was nine: never to be a friend of Rome. His name is Hannibal, and one day he will need all that you build here.",
+     briefing: "The war with Rome cost us Sicily. Three years later Rome took Sardinia as well, against its own treaty. The general Hamilcar Barca took what was left, an army and three sons, and sailed to Iberia to begin again. He drowned there, in a river, covering a retreat. His son-in-law Hasdrubal prefers to talk.\n\nHe has talked himself into half of Iberia, a second wife, and this place: a harbour like a bottle, five hills, a lagoon behind them, and behind that the richest silver in the world. He calls it Qart-hadasht, like the other one. The Romans, to avoid confusion, call it New Carthage.\n\nStrike the silver. Build the palace, for they say that Hasdrubal would like to be a king. Make the Iberians swear loyalty. There is a boy of nineteen in the camp who swore another oath, on an altar, when he was nine: never to be a friend of Rome. His name is Hannibal, and one day he will need all that you build here.",
      money: 6000,
      foods: [fish, barley, cheese, vegetables, meat],
      partners: ["qart", "gadir", "egypt", "etruria", "iberia", "numidia", "tarshish", "rome"],
@@ -751,15 +751,15 @@
         (text: "Nations that bow to you", metric: "vassals", want: 1),
      ]),
     (id: "carthage_sufet", name: "Hannibal sufet", year: 196,
-     briefing: "Hannibal crossed the Alps, and for sixteen years no army in Italy could beat him. Then he was called home and lost one battle, at Zama, and that was the war. Rome took the fleet, the elephants and Spain. It wants two hundred talents of silver a year, for fifty years, and without its leave we may not fight anyone, not even to defend ourselves.\n\nLast year the judges, who run the city as they please, paid with bad silver, and proposed a tax to make it good. The people have elected Hannibal sufet instead. He has asked to see the accounts. It seems there was always enough money. It had only been sitting in the wrong houses.\n\nHe has put his veterans to planting olive trees.\n\nPay Rome every year and to the last shekel, for it is waiting for an excuse. Then show it something it did not expect: a city that can pay the whole debt at once.",
+     briefing: "Hannibal crossed the Alps, and for sixteen years no army in Italy could beat him. Then he was called home and lost one battle, at Zama, and that was the war. Rome took the fleet, the elephants and Iberia. It wants two hundred talents of silver a year, for fifty years, and without its leave we may not fight anyone, not even to defend ourselves.\n\nLast year the judges, who run the city as they please, paid with bad silver, and proposed a tax to make it good. The people have elected Hannibal sufet instead. He has asked to see the accounts. It seems there was always enough money. It had only been sitting in the wrong houses.\n\nHe has put his veterans to planting olive trees.\n\nPay Rome every year and to the last shekel, for it is waiting for an excuse. Then show it something it did not expect: a city that can pay the whole debt at once.",
      money: 4000,
      foods: [fish, cheese, barley, wheat, figs, dates, vegetables],
      partners: ["rome", "egypt", "numidia", "macedon", "sicily", "etruria", "utica", "athens"],
      stances: [("rome", lord), ("numidia", rival), ("macedon", friend), ("sicily", friend), ("etruria", friend)],
      lively: true,
      demands: [
-        (year: 2, month: 3, from: "The Senate and People of Rome", good: barley, loads: 25, months: 14, pay: 0, text: "Twenty-five loads of barley for an army in Greece. A gift between friends, they say, and name the day.", nation: Some("rome")),
-        (year: 5, month: 3, from: "The Senate and People of Rome", good: barley, loads: 35, months: 14, pay: 0, text: "Thirty-five loads this time. The army has gone on to Asia.", nation: Some("rome")),
+        (year: 2, month: 3, from: "The Senate and People of Rome", good: barley, loads: 25, months: 14, pay: 0, text: "Twenty-five hundred measures of barley for an army in Greece. A gift between friends, they say, and name the day.", nation: Some("rome")),
+        (year: 5, month: 3, from: "The Senate and People of Rome", good: barley, loads: 35, months: 14, pay: 0, text: "Thirty-five hundred this time. The army has gone on to Asia.", nation: Some("rome")),
         (year: 8, month: 3, from: "The Senate and People of Rome", good: oil, loads: 20, months: 14, pay: 0, text: "Twenty loads of oil. Their envoys have been to look at the new groves. They did not enjoy them.", nation: Some("rome")),
      ],
      raids: [
@@ -770,7 +770,7 @@
      goals: [
         (text: "People", metric: "people", want: 1500),
         (text: "Shekels in the treasury", metric: "money", want: 9000),
-        (text: "Measures of oil sold abroad", metric: "exported.oil", want: 6000),
+        (text: "Loads of oil sold abroad", metric: "exported.oil", want: 6000),
         (text: "Favour", metric: "favour", want: 65),
      ]),
     (id: "carthage_last", name: "The last siege", year: 149,

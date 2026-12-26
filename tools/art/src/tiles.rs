@@ -1,4 +1,5 @@
 //! Ground textures, coast masks, roads and effects.
+use crate::brush::{hex, lattice};
 use crate::trace::*;
 use std::f32::consts::PI;
 
@@ -8,13 +9,7 @@ pub const PERIOD: usize = 4;
 /// Value noise on a lattice that wraps every `PERIOD` tiles.
 fn wrap(x: f32, y: f32, freq: i32, seed: i32) -> f32 {
     let n = PERIOD as i32 * freq;
-    let (x, y) = (x * freq as f32, y * freq as f32);
-    let (xi, yi) = (x.floor(), y.floor());
-    let f = |t: f32| t * t * (3.0 - 2.0 * t);
-    let (u, v) = (f(x - xi), f(y - yi));
-    let h = |i: i32, j: i32| hash((xi as i32 + i).rem_euclid(n), (yi as i32 + j).rem_euclid(n), seed);
-    let l = |a: f32, b: f32, t: f32| a + (b - a) * t;
-    l(l(h(0, 0), h(1, 0), u), l(h(0, 1), h(1, 1), u), v)
+    lattice(x * freq as f32, y * freq as f32, (n, n), seed)
 }
 fn soft(x: f32, y: f32, seed: i32) -> f32 {
     wrap(x, y, 1, seed) * 0.5 + wrap(x, y, 2, seed + 1) * 0.3 + wrap(x, y, 5, seed + 2) * 0.2
@@ -25,9 +20,6 @@ fn grain(x: f32, y: f32, seed: i32) -> f32 {
 fn smooth(a: f32, b: f32, x: f32) -> f32 {
     let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
-}
-fn hex(v: u32) -> V {
-    [(v >> 16 & 255) as f32 / 255.0, (v >> 8 & 255) as f32 / 255.0, (v & 255) as f32 / 255.0]
 }
 
 /// Paint one tile diamond. Every screen pixel belongs to exactly one tile.

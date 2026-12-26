@@ -97,7 +97,7 @@ impl World {
     }
     /// A city the player ruled in an earlier mission, and what it thinks of the player.
     pub fn inherit(&mut self, defs: &Defs, id: &str, regard: i32) {
-        let Some(i) = defs.partners.iter().position(|p| p.id == id && p.colony) else { return };
+        let Some(i) = defs.partner(id).filter(|i| defs.partners[*i].colony) else { return };
         self.adopt(i, Stance::Friend, regard);
     }
     fn adopt(&mut self, nation: usize, stance: Stance, regard: i32) {
@@ -114,7 +114,7 @@ impl World {
         let v = &defs.ventures[i];
         let begun = self.city.voyages.iter().any(|y| y.venture as usize == i);
         let settled = match &v.prize {
-            Prize::Colony(id) => defs.partners.iter().position(|p| p.id == *id).is_none_or(|p| self.knows(defs, p)),
+            Prize::Colony(id) => defs.partner(id).is_none_or(|p| self.knows(defs, p)),
             Prize::Find { .. } => self.city.explored.contains(&(i as u8)),
         };
         (v.until..=v.since).contains(&self.year()) && !begun && !settled && self.scenario.id != v.not_from
@@ -148,24 +148,19 @@ impl World {
         if self.city.people < v.people * 4 {
             return Err(Rejected::TooFewPeople);
         }
-        if self.city.money < v.money {
-            return Err(Rejected::NotEnoughMoney);
-        }
-        if v.goods.iter().any(|(g, n)| self.unpromised(defs, *g) < n * LOAD) {
-            return Err(Rejected::NotEnoughGoods);
-        }
-        for (g, n) in &v.goods {
-            self.take_from_stores(defs, *g, n * LOAD)?;
-        }
+        self.afford(v.money)?;
+        self.take_loads(defs, &v.goods)?;
         self.spend(v.money);
         self.bury(v.people);
         self.city.ships -= 1;
         self.city.galleys -= escort as i32;
-        let due = self.tick + v.months as u64 * DAYS_PER_MONTH * TICKS_PER_DAY;
+        let due = self.in_months(v.months);
         self.city.voyages.push(Voyage { venture: i as u8, due, escort });
         // Anyone on the shore can watch the sail grow small.
-        let port =
-            self.buildings.iter().find(|(_, b)| matches!(defs.b(b.def).kind, Kind::Shipyard { .. } | Kind::Dock));
+        let port = self
+            .buildings
+            .iter()
+            .find(|(_, b)| matches!(defs.b(b.def).kind, Kind::Shipyard { .. } | Kind::Dock { .. }));
         if let Some(at) = port.and_then(|p| self.berth(p.0)) {
             self.spawn(WalkerKind::OwnShip, None, at, Job::ShipOut);
         }
@@ -193,7 +188,7 @@ impl World {
             match &v.prize {
                 // The ship stays with the settlers.
                 Prize::Colony(id) => {
-                    let i = defs.partners.iter().position(|p| p.id == *id).expect("checked on load");
+                    let i = defs.partner(id).expect("checked on load");
                     self.adopt(i, Stance::Vassal, 70);
                     self.city.renown += 12;
                     self.event(None, EventKind::ColonyFounded { nation: defs.partners[i].name.clone() });
@@ -207,8 +202,7 @@ impl World {
                         continue;
                     }
                     self.city.renown += renown;
-                    self.city.money += money;
-                    self.city.book(|l| l.exports += money);
+                    self.gain(*money, |l| l.exports += money);
                     for (g, n) in goods {
                         self.unload(defs, *g, *n);
                     }
@@ -260,10 +254,7 @@ impl World {
             return Err(Rejected::NoChampion);
         }
         let cost = FARE + trained as i32 * TRAINING;
-        if self.city.money < cost {
-            return Err(Rejected::NotEnoughMoney);
-        }
-        self.spend(cost);
+        self.pay(cost, |l| l.building += cost)?;
         self.city.champion = Some(Entry { art, trained });
         Ok(())
     }
@@ -293,7 +284,7 @@ impl World {
             1 => {
                 self.city.games_won += 1;
                 self.city.renown += 10;
-                self.city.favour = (self.city.favour + 6).min(100);
+                self.please_king(6);
                 self.city.feast_until = self.city.feast_until.max(self.tick + TICKS_PER_YEAR / 4);
                 for i in 0..defs.partners.len() {
                     if self.knows(defs, i) && self.city.relations[i].stance != Stance::Distant {

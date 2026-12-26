@@ -133,7 +133,7 @@ impl Reason {
             Reason::SeaClosed => "Ships stay in port until April.",
             Reason::MonumentDone => "Finished, and the pride of the city.",
             Reason::NoFarLanding => "It needs a second landing with a road across the water.",
-            Reason::NoCompany => "No company has been raised. See the army page.",
+            Reason::NoCompany => "No company has been raised. See the Army page.",
             Reason::NoPerformers => "Nobody to perform here. A school must train and send them.",
             Reason::Shut => "Closed by your order. Nobody works here until you open it again.",
             Reason::Closed => "No route is open. See the World page.",
@@ -155,7 +155,7 @@ impl Reason {
                 return t!("No watchman passes, and thieves are digging: {percent}% of the way in.", percent);
             }
             Reason::NeedsMaterial { good, units } => {
-                return t!("Waits for {units} more measures of {good:low}.", units, good = good.label());
+                return t!("Still needed: {good:low}, {n}.", good = good.label(), n = good.amount(*units));
             }
             Reason::Building { text, percent } => return t!("{text} {percent}% done.", text, percent),
         };
@@ -310,7 +310,7 @@ impl World {
             Kind::Bazaar { fine, .. } if b.stock.iter().sum::<i32>() == 0 => {
                 out.push(if *fine { Reason::NoLuxuries } else { Reason::NothingToSell })
             }
-            Kind::Dock => {
+            Kind::Dock { .. } => {
                 if !defs.partners.iter().zip(&self.city.routes).any(|(p, r)| self.by_sea(p) && r.open) {
                     out.push(Reason::Closed);
                 }

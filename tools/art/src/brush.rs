@@ -6,6 +6,15 @@ pub type P = (f32, f32);
 pub fn hex(v: u32) -> V {
     [(v >> 16 & 255) as f32 / 255.0, (v >> 8 & 255) as f32 / 255.0, (v & 255) as f32 / 255.0]
 }
+/// Smooth noise in the plane that repeats after `n` cells each way.
+pub fn lattice(x: f32, y: f32, n: (i32, i32), seed: i32) -> f32 {
+    let (xi, yi) = (x.floor(), y.floor());
+    let f = |t: f32| t * t * (3.0 - 2.0 * t);
+    let (u, v) = (f(x - xi), f(y - yi));
+    let h = |i: i32, j: i32| hash((xi as i32 + i).rem_euclid(n.0), (yi as i32 + j).rem_euclid(n.1), seed);
+    let l = |a: f32, b: f32, t: f32| a + (b - a) * t;
+    l(l(h(0, 0), h(1, 0), u), l(h(0, 1), h(1, 1), u), v)
+}
 
 pub struct Canvas {
     pub w: usize,

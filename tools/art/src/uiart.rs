@@ -1,9 +1,7 @@
 //! Interface art: carved cedar, bronze and papyrus.
+use crate::brush::{hex, lattice};
 use crate::trace::*;
 
-fn hex(v: u32) -> V {
-    [(v >> 16 & 255) as f32 / 255.0, (v >> 8 & 255) as f32 / 255.0, (v & 255) as f32 / 255.0]
-}
 fn out(c: V, a: f32) -> [f32; 4] {
     [c[0].clamp(0.0, 1.0), c[1].clamp(0.0, 1.0), c[2].clamp(0.0, 1.0), a]
 }
@@ -11,12 +9,7 @@ fn out(c: V, a: f32) -> [f32; 4] {
 /// so that the middle of a frame can be tiled without a seam.
 fn cells(x: f32, y: f32, nx: i32, ny: i32, seed: i32) -> f32 {
     let (u, v) = ((x - BORDER as f32) / CENTRE as f32 * nx as f32, (y - BORDER as f32) / CENTRE as f32 * ny as f32);
-    let (i, j) = (u.floor(), v.floor());
-    let f = |t: f32| t * t * (3.0 - 2.0 * t);
-    let (a, b) = (f(u - i), f(v - j));
-    let h = |di: i32, dj: i32| hash((i as i32 + di).rem_euclid(nx), (j as i32 + dj).rem_euclid(ny), seed);
-    let l = |p: f32, q: f32, t: f32| p + (q - p) * t;
-    l(l(h(0, 0), h(1, 0), a), l(h(0, 1), h(1, 1), a), b)
+    lattice(u, v, (nx, ny), seed)
 }
 fn wood(x: f32, y: f32, k: f32) -> V {
     let (x, y) = (x / k, y / k);

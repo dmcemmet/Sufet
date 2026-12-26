@@ -28,8 +28,6 @@ const TREES: usize = 12;
 const LOOK_AGAIN: u16 = 160;
 /// How far out the water boats row.
 const SPRING: u16 = 6;
-/// Units in one storehouse bay.
-pub const BAY: i32 = 400;
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -150,6 +148,9 @@ impl Walker {
     pub fn ticks_per_tile(&self) -> u8 {
         if self.kind.is_vessel() { VESSEL_TICKS } else { TICKS_PER_TILE }
     }
+    pub(crate) fn look_at(&mut self, to: Pos) {
+        self.facing = self.tile.facing(to).unwrap_or(self.facing);
+    }
     pub fn full_name(&self) -> &'static str {
         const M: [&str; 16] = [
             "Hanno",
@@ -181,37 +182,6 @@ impl Walker {
             WalkerKind::Citizen => self.name % 3 != 1 || matches!(self.job, Job::Errand { laden: true, .. }),
             _ => false,
         }
-    }
-}
-
-/// A granary heaps everything together. A storehouse has bays of four loads,
-/// and a bay holds a single good, so many small lots fill it early.
-pub fn store_room(b: &Building, food: bool, capacity: i32, g: Good) -> i32 {
-    let due = |i: usize| b.stock[i] + b.incoming[i];
-    if food {
-        return capacity - (0..Good::N).map(due).sum::<i32>();
-    }
-    let bays = |n: i32| (n + BAY - 1) / BAY;
-    let used: i32 = (0..Good::N).map(|i| bays(due(i))).sum();
-    (capacity / BAY - used).max(0) * BAY + bays(due(g.i())) * BAY - due(g.i())
-}
-
-/// Units of a good a building can still hold, whatever its orders say.
-fn space(defs: &Defs, b: &Building, g: Good) -> i32 {
-    match defs.b(b.def).kind {
-        Kind::Store { food, capacity } => store_room(b, food, capacity, g).max(0),
-        _ => i32::MAX,
-    }
-}
-
-/// What is taken in a store and what there is: loads in a granary, bays in a
-/// storehouse. Goods still on their way are not counted.
-pub fn shelves(b: &Building, food: bool, capacity: i32) -> (i32, i32) {
-    let up = |n: i32, by: i32| (n + by - 1) / by;
-    if food {
-        (up(b.stock.iter().sum(), LOAD), capacity / LOAD)
-    } else {
-        (b.stock.iter().map(|n| up(*n, BAY)).sum(), capacity / BAY)
     }
 }
 
@@ -298,8 +268,12 @@ impl World {
         })
     }
 
+    /// Open ground beside a building, or a little way off.
+    pub(crate) fn outside(&self, at: Pos, size: i16) -> Option<Pos> {
+        (1..4).flat_map(|r| ring(at, size, r)).find(|p| self.map.is_open(*p))
+    }
     pub(crate) fn spawn_emigrants(&mut self, at: Pos, size: i16) {
-        if let Some(p) = (1..4).flat_map(|r| ring(at, size, r)).find(|p| self.map.is_open(*p)) {
+        if let Some(p) = self.outside(at, size) {
             self.spawn(WalkerKind::Emigrant, None, p, Job::Leave);
         }
     }
@@ -385,31 +359,30 @@ impl World {
             _ => w.cargo,
         };
         if let (Some((g, n)), Some(b)) = (promise, w.home.and_then(|h| self.buildings.get_mut(h)))
-            && let Kind::Store { .. } = defs.b(b.def).kind
+            && defs.b(b.def).is_store()
         {
             b.incoming[g.i()] -= n;
         }
     }
 
     fn passable(&self, w: &Walker, p: Pos) -> bool {
+        let across = self.map.is_open(p) || self.map.is_crossing(p);
         match w.job {
             _ if w.kind.is_vessel() => self.map.is_sailable(p),
             Job::Revel { square, .. } => self.map.is_way(p) || self.map.building_at(p) == Some(square),
             Job::Raid { .. } => self.map.is_undefended(p),
             Job::CaravanIn => self.map.is_road(p) || self.map.is_crossing(p),
-            Job::Settle { .. } | Job::Leave | Job::FightFire { .. } | Job::Stand { .. } => {
-                self.map.is_open(p) || self.map.is_crossing(p)
-            }
-            Job::Hunt { .. } | Job::Lie { .. } | Job::Prowl { .. } => self.map.is_open(p) || self.map.is_crossing(p),
-            Job::Home if w.kind.is_soldier() || w.kind == WalkerKind::Hero => {
-                self.map.is_open(p) || self.map.is_crossing(p)
-            }
-            Job::Stalk { .. } | Job::BringHome if w.kind == WalkerKind::Hunter => {
-                self.map.is_open(p) || self.map.is_crossing(p)
-            }
-            Job::GoGather { .. } | Job::BringHome => self.map.is_open(p),
+            Job::Settle { .. }
+            | Job::Leave
+            | Job::FightFire { .. }
+            | Job::Stand { .. }
+            | Job::Hunt { .. }
+            | Job::Lie { .. }
+            | Job::Prowl { .. } => across,
             // A watchman coming back from a fire may start off the road.
-            Job::Home if w.kind == WalkerKind::Watchman => self.map.is_open(p) || self.map.is_crossing(p),
+            Job::Home if w.kind.is_soldier() || matches!(w.kind, WalkerKind::Hero | WalkerKind::Watchman) => across,
+            Job::Stalk { .. } | Job::BringHome if w.kind == WalkerKind::Hunter => across,
+            Job::GoGather { .. } | Job::BringHome => self.map.is_open(p),
             _ => self.map.is_way(p),
         }
     }
@@ -551,10 +524,7 @@ impl World {
 
     pub(crate) fn face(&self, w: &mut Walker, n: Pos) {
         w.next = n;
-        let d = ((n.x - w.tile.x).signum(), (n.y - w.tile.y).signum());
-        if let Some(f) = DIRS8.iter().position(|e| *e == d) {
-            w.facing = f as u8;
-        }
+        w.look_at(n);
     }
 
     /// The target is unreachable. Release promises, then return home or vanish.

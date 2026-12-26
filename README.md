@@ -30,7 +30,8 @@ exactly what is done.
 ### Download
 
 Get the file for your system from the
-**[releases page](https://github.com/dmcemmet/Sufet/releases)**, about 100 MB. Look
+**[releases page](https://github.com/dmcemmet/Sufet/releases)**, about 100 MB, or
+200 MB for macOS, which serves both kinds of Mac. Look
 under *Assets*; the number in the name is the version. Nothing else has to be installed.
 
 | System | File | How to start |

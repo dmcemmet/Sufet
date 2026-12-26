@@ -1,5 +1,6 @@
 //! What people say when the player asks them. The lines are data; here is decided
 //! which of them are true at the moment.
+// words: none
 use crate::types::simple_enum;
 use crate::*;
 use serde::{Deserialize, Serialize};
@@ -126,7 +127,7 @@ impl World {
     /// and differs from one walker to the next.
     pub fn walker_line(&self, defs: &Defs, w: &Walker) -> String {
         if let Some(h) = w.hero(defs) {
-            let month = self.tick / (TICKS_PER_DAY * DAYS_PER_MONTH);
+            let month = self.tick / TICKS_PER_MONTH;
             let i = (month as usize + w.name as usize) % h.lines.len().max(1);
             return h.lines.get(i).map_or(String::new(), |l| words::tr(l).into_owned());
         }
@@ -146,16 +147,13 @@ impl World {
             pools.retain(|p| !p.0.is_empty());
         }
         // Not the city's own dice: to look must not change what happens.
-        let month = self.tick / (TICKS_PER_DAY * DAYS_PER_MONTH);
+        let month = self.tick / TICKS_PER_MONTH;
         let mut dice = Rng::new(w.born.wrapping_mul(31) ^ (w.name as u64) << 32 ^ month.wrapping_mul(0x9E37_79B9));
         let mut at = dice.below(pools.iter().map(|p| p.1).sum::<u32>().max(1));
         for (lines, n) in &pools {
             if at < *n {
-                let (load, n) = w.cargo.map_or(("", 0), |(g, n)| (g.label(), n));
-                return words::fill(
-                    lines[dice.below(lines.len() as u32) as usize],
-                    &[("goods", load.into()), ("n", (&n).into())],
-                );
+                let load = w.cargo.map_or("", |(g, _)| g.label());
+                return words::fill(lines[dice.below(lines.len() as u32) as usize], &[("goods", load.into())]);
             }
             at -= n;
         }

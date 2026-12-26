@@ -9,69 +9,37 @@ fn write(entry: &Entry) -> String {
     format!("msgid {}\nmsgstr {}\n", quote(&entry.id), quote(&entry.text))
 }
 
+/// Stands in a file that no player ever reads a word of.
+const SILENT: &str = "// words: none";
+
 /// The files with texts for the player, and the texts, in order.
 pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
     let mut files: Vec<String> =
         ["buildings", "campaigns", "codex", "heroes", "houses", "partners", "scenarios", "tales", "ventures", "voices"]
             .map(|f| format!("data/{f}.ron"))
             .into();
-    files.extend(
-        [
-            "types",
-            "defs",
-            "world",
-            "world/events",
-            "commands",
-            "walkers",
-            "walkers/arrivals",
-            "walkers/errands",
-            "nations",
-            "explain",
-            "heroes",
-            "faith",
-            "ventures",
-        ]
-        .map(|f| format!("crates/sim/src/{f}.rs")),
-    );
-    files.extend([
-        "crates/data/src/mapgen.rs".into(),
-        "crates/data/src/atelier.rs".into(),
-        "crates/scene/src/city.rs".into(),
-    ]);
-    files.extend(
-        [
-            "campaign",
-            "atelier",
-            "pad",
-            "pad/hints",
-            "pad/layout",
-            "typing",
-            "heroes",
-            "menus",
-            "side",
-            "frame",
-            "info",
-            "advisors",
-            "realm",
-            "game",
-            "game/acts",
-            "game/files",
-            "keys",
-            "codex",
-            "ventures",
-            "save",
-            "news",
-        ]
-        .map(|f| format!("crates/ui/src/{f}.rs")),
-    );
+    files.extend(["sim", "data", "scene", "ui"].iter().flat_map(|c| code(root, &format!("crates/{c}/src"))));
     let mut seen = std::collections::HashSet::new();
     let read = |f: String| {
         let text = std::fs::read_to_string(format!("{root}/{f}")).unwrap_or_else(|e| panic!("{f}: {e}"));
-        let mut list = harvest(&text);
+        let mut list = if text.contains(SILENT) { vec![] } else { harvest(&text) };
         list.retain(|t| seen.insert(t.clone()));
         (f, list)
     };
     files.into_iter().map(read).collect()
+}
+
+/// Every Rust file in a folder and below, by name.
+fn code(root: &str, folder: &str) -> Vec<String> {
+    let list = std::fs::read_dir(format!("{root}/{folder}")).unwrap_or_else(|e| panic!("{folder}: {e}"));
+    let mut names: Vec<_> =
+        list.map(|f| f.unwrap()).map(|f| (f.file_name().into_string().unwrap(), f.path())).collect();
+    names.sort();
+    let inside = |(name, path): (String, std::path::PathBuf)| {
+        let below = format!("{folder}/{name}");
+        if path.is_dir() { code(root, &below) } else { vec![below] }
+    };
+    names.into_iter().flat_map(inside).filter(|f| f.ends_with(".rs")).collect()
 }
 
 /// A new file from the old translations and the present texts. Also returns how
@@ -182,47 +150,6 @@ mod tests {
         assert!(missing.is_empty(), "run `cargo xtask words` and translate: {missing:#?}");
         let idle: Vec<_> = book.keys().filter(|k| !k.is_empty() && !wanted.contains(*k)).collect();
         assert!(idle.is_empty(), "no longer in the game: {idle:#?}");
-    }
-    /// A new file with texts would else be forgotten without a word.
-    #[test]
-    fn every_file_is_read_for_texts_or_known_to_have_none() {
-        const WITHOUT: [&str; 21] = [
-            "sim/src/army.rs",
-            "sim/src/works.rs",
-            "sim/src/voices.rs",
-            "sim/src/story.rs",
-            "sim/src/markets.rs",
-            "sim/src/trade.rs",
-            "sim/src/lib.rs",
-            "sim/src/saves.rs",
-            "sim/src/streets.rs",
-            "sim/src/map.rs",
-            "sim/src/daily.rs",
-            "sim/src/metrics.rs",
-            "sim/src/fortunes.rs",
-            "sim/src/town.rs",
-            "sim/src/wild.rs",
-            "sim/src/world/caches.rs",
-            "ui/src/lib.rs",
-            "ui/src/input.rs",
-            "ui/src/swipe.rs",
-            "ui/src/noise.rs",
-            "ui/src/campaign.rs",
-        ];
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-        let read: BTreeSet<String> = sources(root).into_iter().map(|s| s.0).collect();
-        let mut found = vec![];
-        let mut folders: Vec<_> = ["sim", "ui"].map(|c| format!("crates/{c}/src")).into();
-        while let Some(d) = folders.pop() {
-            for f in std::fs::read_dir(format!("{root}/{d}")).unwrap() {
-                let f = f.unwrap();
-                let path = format!("{d}/{}", f.file_name().into_string().unwrap());
-                if f.file_type().unwrap().is_dir() { folders.push(path) } else { found.push(path) }
-            }
-        }
-        let lost: Vec<_> =
-            found.iter().filter(|f| !read.contains(*f) && !WITHOUT.iter().any(|w| f.ends_with(w))).collect();
-        assert!(lost.is_empty(), "add them to `sources`, or here if no player sees their words: {lost:#?}");
     }
     #[test]
     fn only_words_for_players_are_harvested() {

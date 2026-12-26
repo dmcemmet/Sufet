@@ -20,9 +20,6 @@ fn port() -> (Defs, World) {
 fn send(id: &str, escort: bool) -> Command {
     Command::Venture { id: id.into(), escort }
 }
-fn colony(d: &Defs, id: &str) -> usize {
-    d.partners.iter().position(|p| p.id == id).unwrap()
-}
 /// Send the same ship from copies of a city until one voyage ends as wanted.
 fn until(d: &Defs, w: &World, id: &str, months: u64, want: impl Fn(&EventKind) -> bool) -> World {
     for seed in 0..60 {
@@ -41,7 +38,7 @@ fn until(d: &Defs, w: &World, id: &str, months: u64, want: impl Fn(&EventKind) -
 #[test]
 fn a_colony_takes_people_goods_and_a_ship_and_then_trades() {
     let (d, w) = port();
-    let i = colony(&d, "kition");
+    let i = nation(&d, "kition");
     assert!(!w.knows(&d, i), "nobody has founded it");
     let (people, cedar) = (w.city.people, w.stored(&d, Good::Cedar));
     let mut early = w.clone();
@@ -79,7 +76,7 @@ fn a_ship_needs_everything_on_its_list() {
 #[test]
 fn a_neglected_colony_breaks_away_and_gifts_win_it_back() {
     let (d, w) = port();
-    let i = colony(&d, "kition");
+    let i = nation(&d, "kition");
     let mut w = until(&d, &w, "found_kition", 3, |e| matches!(e, EventKind::ColonyFounded { .. }));
     let mut kept = w.clone();
     let mut years = 0;
@@ -121,7 +118,7 @@ fn ships_come_home_rich_or_empty_or_not_at_all() {
 #[test]
 fn an_earlier_city_is_remembered() {
     let (d, mut w) = plain();
-    let i = colony(&d, "qart");
+    let i = nation(&d, "qart");
     w.inherit(&d, "qart", 80);
     assert!(w.knows(&d, i) && w.trades(i));
     assert_eq!((w.is_colony(i), w.relation(i).stance, w.relation(i).regard), (true, Stance::Friend, 80));

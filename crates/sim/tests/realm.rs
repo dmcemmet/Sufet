@@ -3,10 +3,6 @@ mod common;
 use common::*;
 use sim::*;
 
-fn has(w: &World, id: Id, g: Good) -> i32 {
-    w.buildings.get(id).unwrap().stock[g.i()]
-}
-
 // Raw materials and workshops
 
 #[test]
@@ -252,8 +248,7 @@ fn a_monument_rises_stage_by_stage() {
 fn a_shipyard_builds_ships_that_earn_more() {
     let (d, mut w) = plain();
     town(&d, &mut w);
-    road(&d, &mut w, (22, 11), (22, 38));
-    road(&d, &mut w, (18, 38), (26, 38));
+    shore_road(&d, &mut w, 26);
     let y = build(&d, &mut w, "shipyard", 23, 39);
     stock(&mut w, y, Good::Cedar, 600);
     stock(&mut w, y, Good::Cloth, 200);
@@ -297,8 +292,7 @@ fn a_caravan_trades_at_the_storehouse() {
 fn a_year_at_the_quay(goods: &[Good], partners: &[&str]) -> World {
     let (d, mut w) = plain();
     town(&d, &mut w);
-    road(&d, &mut w, (22, 11), (22, 38));
-    road(&d, &mut w, (18, 38), (22, 38));
+    shore_road(&d, &mut w, 22);
     let dock = build(&d, &mut w, "dock", 18, 39);
     for p in partners {
         w.apply(&d, &Command::Route { partner: (*p).into() }).unwrap();
@@ -332,8 +326,7 @@ fn partners_take_turns_at_the_berth() {
 fn a_dock_keeps_three_porters_on_the_road() {
     let (d, mut w) = plain();
     town(&d, &mut w);
-    road(&d, &mut w, (22, 11), (22, 38));
-    road(&d, &mut w, (18, 38), (22, 38));
+    shore_road(&d, &mut w, 22);
     build(&d, &mut w, "dock", 18, 39);
     let s = build(&d, &mut w, "storehouse", 23, 30);
     stock(&mut w, s, Good::Pottery, 1500);

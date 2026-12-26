@@ -95,7 +95,7 @@ impl World {
                 if done {
                     self.city.renown += RENOWN;
                     // Kings like to be seen as friends of a splendid city.
-                    self.city.favour = (self.city.favour + 10).min(100);
+                    self.please_king(10);
                 }
                 self.event(
                     Some(at),

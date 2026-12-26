@@ -81,6 +81,17 @@ impl Piece {
         }
         steps
     }
+    /// Tunes that begin at bars of their own, each bar so many steps long.
+    fn lyres(&mut self, bar: usize, tunes: &[(usize, &str)], octave: i32, gain: f32, pan: f32) {
+        for (i, tune) in tunes {
+            self.lyre(i * bar, tune, octave, gain, pan);
+        }
+    }
+    fn pipes(&mut self, bar: usize, tunes: &[(usize, &str)], octave: i32, gain: f32, pan: f32) {
+        for (i, tune) in tunes {
+            self.pipe(i * bar, tune, octave, gain, pan);
+        }
+    }
     /// `D` deep, `t` rim, `c` cymbal, `.` nothing; repeated to fill `steps`.
     fn drums(&mut self, from: usize, steps: usize, pattern: &str, gain: f32) {
         let p: Vec<char> = pattern.chars().filter(|c| !c.is_whitespace()).collect();
@@ -225,12 +236,8 @@ pub fn purple_sea() -> Sound {
         p.lyre(i * 32, low, -1, 0.42, -0.35);
         p.drone(i * 32, 32, 1, -2, 0.30);
     }
-    for (i, t) in [(1, A), (2, B), (3, C), (6, B)] {
-        p.lyre(i * 32, t, 0, 0.75, 0.2);
-    }
-    for (i, t) in [(4, A), (5, B), (7, C)] {
-        p.pipe(i * 32, t, 0, 0.42, 0.25);
-    }
+    p.lyres(32, &[(1, A), (2, B), (3, C), (6, B)], 0, 0.75, 0.2);
+    p.pipes(32, &[(4, A), (5, B), (7, C)], 0, 0.42, 0.25);
     p.drums(3 * 32, 32 * 4, "D . . t . . D . | D . . t . t . .", 0.55);
     p.drums(4 * 32, 32 * 3, ". . . . . . . . | . . . . c . . .", 0.6);
     p.end(0.55)
@@ -247,12 +254,8 @@ pub fn morning() -> Sound {
     for (i, low) in [LOW, LOW, LOW_B, LOW, LOW, LOW_B, LOW_B, LOW].into_iter().enumerate() {
         p.lyre(i * 32, low, -1, 0.40, -0.3);
     }
-    for (i, t) in [(0, A), (1, A), (2, B), (4, C), (6, B)] {
-        p.lyre(i * 32, t, 0, 0.7, 0.15);
-    }
-    for (i, t) in [(3, C), (5, B), (7, A)] {
-        p.pipe(i * 32, t, 0, 0.26, 0.5);
-    }
+    p.lyres(32, &[(0, A), (1, A), (2, B), (4, C), (6, B)], 0, 0.7, 0.15);
+    p.pipes(32, &[(3, C), (5, B), (7, A)], 0, 0.26, 0.5);
     for i in [2, 5, 6] {
         p.drone(i * 32, 32, 1, -1, 0.14);
     }
@@ -272,12 +275,8 @@ pub fn harbour() -> Sound {
     for (i, t) in low.into_iter().enumerate() {
         p.lyre(i * 28, t, -1, 0.55, -0.3);
     }
-    for (i, t) in [(1, A), (2, A2), (3, B), (4, B2), (7, B), (8, B2), (10, A), (11, A2)] {
-        p.lyre(i * 28, t, 1, 0.55, 0.1);
-    }
-    for (i, t) in [(5, A), (6, A2), (7, B), (8, B2), (9, B2), (11, A2)] {
-        p.pipe(i * 28, t, 1, 0.26, 0.35);
-    }
+    p.lyres(28, &[(1, A), (2, A2), (3, B), (4, B2), (7, B), (8, B2), (10, A), (11, A2)], 1, 0.55, 0.1);
+    p.pipes(28, &[(5, A), (6, A2), (7, B), (8, B2), (9, B2), (11, A2)], 1, 0.26, 0.35);
     p.drums(0, 28 * 12, "D . t D . t .", 0.6);
     p.drums(28 * 3, 28 * 8, "c . . . . c . | . . . . c . .", 0.7);
     p.drums(28 * 5, 28 * 4, ". t . . t . t", 0.5);
@@ -297,12 +296,8 @@ pub fn dry_well() -> Sound {
     for i in [2, 5] {
         p.drone(i * 32, 32, 2, -1, 0.12);
     }
-    for (i, t) in [(1, A), (3, B), (6, A)] {
-        p.pipe(i * 32, t, 0, 0.36, 0.2);
-    }
-    for (i, t) in [(2, A), (4, B), (5, A)] {
-        p.lyre(i * 32, t, 0, 0.6, 0.3);
-    }
+    p.pipes(32, &[(1, A), (3, B), (6, A)], 0, 0.36, 0.2);
+    p.lyres(32, &[(2, A), (4, B), (5, A)], 0, 0.6, 0.3);
     p.drums(32, 32 * 6, "D . . . . . . . | . . . . . . D t", 0.6);
     p.end(0.7)
 }
@@ -318,12 +313,8 @@ pub fn orchard() -> Sound {
     for i in 0..12 {
         p.lyre(i * 24, if i % 4 < 2 { LOW } else { LOW_B }, -1, 0.42, -0.35);
     }
-    for (i, t) in [(1, A), (2, B), (4, A), (5, C), (8, B), (10, C)] {
-        p.lyre(i * 24, t, 0, 0.7, 0.2);
-    }
-    for (i, t) in [(3, C), (6, A), (7, B), (9, A), (11, C)] {
-        p.pipe(i * 24, t, 0, 0.25, 0.45);
-    }
+    p.lyres(24, &[(1, A), (2, B), (4, A), (5, C), (8, B), (10, C)], 0, 0.7, 0.2);
+    p.pipes(24, &[(3, C), (6, A), (7, B), (9, A), (11, C)], 0, 0.25, 0.45);
     p.drums(24 * 4, 24 * 6, "D . . t . .", 0.3);
     for i in [2, 7, 10] {
         p.drone(i * 24, 24, 1, -1, 0.13);
@@ -341,9 +332,7 @@ pub fn caravan() -> Sound {
     for i in 0..10 {
         p.lyre(i * 32, LOW, -1, 0.55, -0.3);
     }
-    for (i, t) in [(1, A), (2, B), (4, C), (6, A), (8, C)] {
-        p.lyre(i * 32, t, 0, 0.7, 0.15);
-    }
+    p.lyres(32, &[(1, A), (2, B), (4, C), (6, A), (8, C)], 0, 0.7, 0.15);
     for (i, t) in [(3, A), (5, B), (7, C), (8, B), (9, A)] {
         p.pipe(i * 32, t, if i == 8 { 0 } else { 1 }, 0.24, 0.4);
     }
@@ -363,12 +352,8 @@ pub fn feast() -> Sound {
     for i in 0..8 {
         p.lyre(i * 48, LOW, -1, 0.55, -0.3);
     }
-    for (i, t) in [(0, A), (2, A), (3, B), (5, B), (6, A)] {
-        p.lyre(i * 48, t, 0, 0.6, 0.1);
-    }
-    for (i, t) in [(1, A), (3, B), (4, A), (5, B), (7, B)] {
-        p.pipe(i * 48, t, 0, 0.3, 0.35);
-    }
+    p.lyres(48, &[(0, A), (2, A), (3, B), (5, B), (6, A)], 0, 0.6, 0.1);
+    p.pipes(48, &[(1, A), (3, B), (4, A), (5, B), (7, B)], 0, 0.3, 0.35);
     p.drums(0, 48 * 8, "D . t D t t", 0.65);
     p.drums(48, 48 * 7, ". . . t . . ", 0.8);
     p.drums(48 * 3, 48 * 5, "c . . . . c", 0.6);
