@@ -10,13 +10,27 @@ pub const PAGE: usize = 2048;
 pub const TILES: [usize; 3] = [32, 64, 128];
 
 /// Pictures at the three zooms. Interface art skips the smallest.
-type Entry = (String, [Option<Picture>; 3]);
+pub struct Entry {
+    name: String,
+    at: [Option<Picture>; 3],
+    /// The smaller ones are the largest made half as large, and half again. They
+    /// are not kept in files: the game makes them itself as it starts.
+    halved: bool,
+}
+/// Drawn anew for each zoom.
+fn drawn(name: String, at: [Option<Picture>; 3]) -> Entry {
+    Entry { name, at, halved: false }
+}
+/// Interface art, drawn at its largest.
+fn shown(name: String, p: Picture) -> Entry {
+    Entry { name, at: [None, Some(p.half()), Some(p)], halved: true }
+}
 
 fn world(name: String, p: Picture) -> Entry {
     let p = p.trimmed();
     let h = p.half();
     let q = h.half();
-    (name, [Some(q), Some(h), Some(p)])
+    Entry { name, at: [Some(q), Some(h), Some(p)], halved: true }
 }
 type Draw = Box<dyn Fn(&mut Scene) + Send + Sync>;
 
@@ -299,15 +313,15 @@ pub fn entries() -> Vec<Entry> {
             let mut v = vec![];
             if *icon {
                 let id = name.split('/').next().unwrap();
-                v.push((format!("icon/{id}"), [None, Some(uiart::icon(&p, 44)), Some(uiart::icon(&p, 88))]));
-                v.push((format!("small/{id}"), [None, Some(uiart::icon(&p, 28)), Some(uiart::icon(&p, 56))]));
+                v.push(drawn(format!("icon/{id}"), [None, Some(uiart::icon(&p, 44)), Some(uiart::icon(&p, 88))]));
+                v.push(drawn(format!("small/{id}"), [None, Some(uiart::icon(&p, 28)), Some(uiart::icon(&p, 56))]));
             }
             v.push(world(format!("shadow/{name}"), sh));
             v.push(world(name.clone(), p));
             v
         })
         .collect();
-    let mut tile = |name: String, f: &dyn Fn(usize) -> Picture| out.push((name, TILES.map(|t| Some(f(t)))));
+    let mut tile = |name: String, f: &dyn Fn(usize) -> Picture| out.push(drawn(name, TILES.map(|t| Some(f(t)))));
     for p in 0..16 {
         for k in ["sand", "grass", "fertile", "damp", "stone", "clay"] {
             for v in 0..tiles::VERSIONS {
@@ -344,40 +358,51 @@ pub fn entries() -> Vec<Entry> {
     for (sheet, end) in [(&chart::EAST, ""), (&chart::WEST, "_west")] {
         let whole = chart::draw(sheet);
         let small = chart::reduced(&whole, 1400, 700);
-        out.push((format!("map{end}"), [None, Some(small.half()), Some(small)]));
-        out.push((format!("chart{end}"), [None, Some(whole.half()), Some(whole)]));
+        out.push(shown(format!("map{end}"), small));
+        out.push(shown(format!("chart{end}"), whole));
     }
     for (n, p) in crate::ornament::all() {
-        out.push((format!("ornament/{n}"), [None, Some(p.half()), Some(p)]));
+        out.push(shown(format!("ornament/{n}"), p));
     }
     for n in uiart::PANELS {
         let p = uiart::panel(n, 2.0).half();
-        out.push((format!("ui/{n}"), [None, Some(p.half()), Some(p)]));
+        out.push(shown(format!("ui/{n}"), p));
     }
     for n in crate::kinds::KINDS {
-        out.push((format!("mark/{n}"), [None, Some(crate::kinds::kind(n, 26)), Some(crate::kinds::kind(n, 52))]));
-        out.push((format!("kind/{n}"), [None, Some(crate::kinds::kind(n, 40)), Some(crate::kinds::kind(n, 80))]));
+        out.push(drawn(format!("mark/{n}"), [None, Some(crate::kinds::kind(n, 26)), Some(crate::kinds::kind(n, 52))]));
+        out.push(drawn(format!("kind/{n}"), [None, Some(crate::kinds::kind(n, 40)), Some(crate::kinds::kind(n, 80))]));
     }
     for n in uiart::SYMBOLS {
-        out.push((format!("sign/{n}"), [None, Some(uiart::symbol(n, 0.5)), Some(uiart::symbol(n, 1.0))]));
+        out.push(drawn(format!("sign/{n}"), [None, Some(uiart::symbol(n, 0.5)), Some(uiart::symbol(n, 1.0))]));
     }
     out
 }
 
 pub struct Atlas {
+    /// The pages kept in files.
     pub pages: Vec<Vec<u8>>,
+    /// How many more there are, which the game makes from the next larger zoom.
+    pub made: usize,
     /// One line per sprite: name, page, x, y, width, height, offset x, offset y.
     pub index: String,
 }
 
 pub fn pack(entries: &[Entry], zoom: usize) -> Atlas {
-    let mut items: Vec<(&str, &Picture)> =
-        entries.iter().filter_map(|(n, p)| Some((n.as_str(), p[zoom].as_ref()?))).collect();
-    items.sort_by_key(|(n, p)| (std::cmp::Reverse(p.h), *n));
+    let mut items: Vec<(bool, &str, &Picture)> = entries
+        .iter()
+        .filter_map(|e| Some((e.halved && zoom + 1 < TILES.len(), e.name.as_str(), e.at[zoom].as_ref()?)))
+        .collect();
+    items.sort_by_key(|(made, n, p)| (*made, std::cmp::Reverse(p.h), *n));
     let mut pages: Vec<Vec<u8>> = vec![];
+    let mut kept = 0;
     let mut index = String::new();
     let (mut x, mut y, mut row) = (PAGE, PAGE, 0);
-    for (name, p) in items {
+    let mut before = false;
+    for (made, name, p) in items {
+        // What the game makes itself begins on a page of its own.
+        if made && !before {
+            (x, y, row, kept, before) = (PAGE, PAGE, 0, pages.len(), true);
+        }
         if x + p.w + 1 > PAGE {
             x = 0;
             y += row;
@@ -395,5 +420,10 @@ pub fn pack(entries: &[Entry], zoom: usize) -> Atlas {
         writeln!(index, "{name} {} {x} {y} {} {} {} {}", pages.len() - 1, p.w, p.h, p.ox, p.oy).unwrap();
         x += p.w + 1;
     }
-    Atlas { pages, index }
+    if !before {
+        kept = pages.len();
+    }
+    let made = pages.len() - kept;
+    pages.truncate(kept);
+    Atlas { pages, made, index }
 }

@@ -40,33 +40,41 @@ enum Task {
         out: String,
     },
 }
+/// A page as a WebP file, half as large as a PNG. Colours may be off by a step or
+/// two out of 256; shapes are exact.
+fn webp(page: &[u8], side: u32) -> Vec<u8> {
+    let mut c = webp::WebPConfig::new().expect("settings");
+    (c.lossless, c.near_lossless, c.quality, c.method) = (1, 60, 90.0, 6);
+    webp::Encoder::from_rgba(page, side, side).encode_advanced(&c).expect("a page as WebP").to_vec()
+}
 fn main() {
     match Task::parse() {
         Task::Art => {
             let entries = art::pack::entries();
             let _ = std::fs::remove_dir_all("assets/atlas");
             std::fs::create_dir_all("assets/atlas").expect("create assets/atlas");
-            let mut list = String::from("// Written by `cargo xtask art`.\n[\n");
+            let mut list = String::from(
+                "// Written by `cargo xtask art`. The index, the pages, and how many more the game makes.\n[\n",
+            );
             for (zoom, tile) in art::pack::TILES.iter().enumerate() {
                 let a = art::pack::pack(&entries, zoom);
                 std::fs::write(format!("assets/atlas/{tile}.txt"), &a.index).expect("write index");
                 use rayon::prelude::*;
                 a.pages.par_iter().enumerate().for_each(|(i, p)| {
                     let n = art::pack::PAGE as u32;
-                    let f = std::fs::File::create(format!("assets/atlas/{tile}-{i}.png")).expect("create page");
-                    let e = image::codecs::png::PngEncoder::new_with_quality(
-                        std::io::BufWriter::new(f),
-                        image::codecs::png::CompressionType::Best,
-                        image::codecs::png::FilterType::Adaptive,
-                    );
-                    image::ImageEncoder::write_image(e, p, n, n, image::ExtendedColorType::Rgba8).expect("write page");
+                    std::fs::write(format!("assets/atlas/{tile}-{i}.webp"), webp(p, n)).expect("write page");
                 });
-                list += &format!("    (include_str!(\"{tile}.txt\"), &[\n");
+                list += &format!("    (include_str!(\"{tile}.txt\"), vec![\n");
                 for i in 0..a.pages.len() {
-                    list += &format!("        include_bytes!(\"{tile}-{i}.png\") as &[u8],\n");
+                    list += &format!("        shelf::asset!(\"atlas/{tile}-{i}.webp\"),\n");
                 }
-                list += "    ]),\n";
-                println!("tile {tile}: {} sprites on {} pages", a.index.lines().count(), a.pages.len());
+                list += &format!("    ], {}),\n", a.made);
+                println!(
+                    "tile {tile}: {} sprites on {} pages, and {} that the game makes",
+                    a.index.lines().count(),
+                    a.pages.len(),
+                    a.made
+                );
             }
             std::fs::write("assets/atlas/list.rs", list + "]\n").expect("write list");
         }
@@ -103,9 +111,8 @@ fn main() {
                 |(name, make)| {
                     let from = format!("out/{name}.wav");
                     std::fs::write(&from, make().wav()).expect("write WAV");
-                    let quality = if name.starts_with("music") { "5" } else { "3" };
                     let ok = std::process::Command::new("ffmpeg")
-                        .args(["-y", "-loglevel", "error", "-i", &from, "-c:a", "libvorbis", "-q:a", quality])
+                        .args(["-y", "-loglevel", "error", "-i", &from, "-c:a", "libvorbis", "-q:a", "3"])
                         // No encoder name or date, so that equal sound gives equal files.
                         .args(["-fflags", "+bitexact", "-flags:a", "+bitexact", &format!("assets/audio/{name}.ogg")])
                         .status()

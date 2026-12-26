@@ -5,13 +5,17 @@ edition.workspace = true
 license.workspace = true
 [lints]
 workspace = true
+[features]
+# For macOS: pictures and sounds lie in the application's folder, once for both
+# kinds of Mac. `packaging/pack.sh` puts them there.
+apart = ["shelf/apart"]
 [dependencies]
 audio.workspace = true
-clap.workspace = true
-image.workspace = true
+png.workspace = true
 gilrs = "0.11.2"
 gpu.workspace = true
 raster.workspace = true
+shelf.workspace = true
 scene.workspace = true
 data.workspace = true
 softbuffer.workspace = true

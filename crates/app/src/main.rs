@@ -1,8 +1,10 @@
 //! The windowed game: hands input, time and sound between the system and `ui`.
 #![cfg_attr(windows, windows_subsystem = "windows")]
+mod args;
 mod crash;
 mod host;
 mod pads;
+use args::Args;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -12,26 +14,6 @@ use winit::dpi::LogicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::{Fullscreen, Window, WindowId};
-
-#[derive(clap::Parser)]
-#[command(name = "sufet", about = "A Phoenician city builder")]
-struct Args {
-    /// Draw with the processor instead of the graphics card.
-    #[arg(long)]
-    software: bool,
-    /// Keep saves and settings in this directory.
-    #[arg(long)]
-    data: Option<PathBuf>,
-    /// Play another game: a folder with the files that docs/ENGINE.md describes.
-    #[arg(long)]
-    game: Option<PathBuf>,
-    /// Load the game, paint one picture without a window, and stop.
-    #[arg(long)]
-    check: bool,
-    /// Do not open a sound device.
-    #[arg(long)]
-    silent: bool,
-}
 
 enum Painter {
     Gpu(Box<gpu::Gpu>, gpu::Screen),
@@ -247,7 +229,7 @@ impl ApplicationHandler for App {
 }
 
 fn main() {
-    let args: Args = clap::Parser::parse();
+    let args = Args::given();
     let folder = args.data.clone().unwrap_or_else(host::data_dir);
     if args.check {
         let ok = check(&args, folder);
@@ -286,6 +268,7 @@ fn load(args: &Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(Game, 
 /// Everything but the window, the sound and the graphics card: load, live
 /// through a second, and paint. Says whether a copy of the program is whole.
 fn check(args: &Args, folder: PathBuf) -> Result<(), String> {
+    audio::check()?;
     let (mut game, pages) = load(args, folder, None)?;
     game.input(Input::Resize(1280, 800));
     game.update(1.0);
@@ -328,7 +311,6 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use clap::Parser;
 
     fn folder(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("sufet-test-{name}-{}", std::process::id()));
@@ -339,7 +321,7 @@ mod tests {
     #[test]
     fn the_program_starts_paints_and_leaves_nothing_behind() {
         let dir = folder("check");
-        let args = Args::try_parse_from(["sufet", "--silent"]).unwrap();
+        let args = Args::read(["--silent"]).unwrap();
         check(&args, dir.clone()).unwrap();
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0, "a check writes no saves");
         std::fs::remove_dir_all(dir).unwrap();
@@ -348,7 +330,7 @@ mod tests {
     #[test]
     fn another_game_is_read_from_its_folder_or_refused_with_a_reason() {
         let dir = folder("game");
-        let args = |d: &std::path::Path| Args::try_parse_from(["sufet", "--game", d.to_str().unwrap()]).unwrap();
+        let args = |d: &std::path::Path| Args::read(["--game", d.to_str().unwrap()]).unwrap();
         check(&args(std::path::Path::new("../../data")), dir.clone()).unwrap();
         let empty = dir.join("nothing");
         assert!(!check(&args(&empty), dir.clone()).unwrap_err().is_empty());
@@ -358,7 +340,7 @@ mod tests {
     #[test]
     fn a_crash_of_last_time_is_told_when_the_game_opens() {
         let dir = folder("told");
-        let args = Args::try_parse_from(["sufet"]).unwrap();
+        let args = Args::default();
         let (calm, _) = load(&args, dir.clone(), None).unwrap();
         let (told, _) = load(&args, dir.clone(), Some(dir.join("last crash.txt"))).unwrap();
         assert!(calm.dialog.is_none() && told.dialog.is_some());

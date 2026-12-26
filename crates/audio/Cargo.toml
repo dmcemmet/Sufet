@@ -7,5 +7,6 @@ license.workspace = true
 workspace = true
 [dependencies]
 kira.workspace = true
+shelf.workspace = true
 sim.workspace = true
 ui.workspace = true

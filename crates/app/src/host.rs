@@ -67,18 +67,24 @@ fn key_name(k: &Key) -> Option<String> {
 /// RGBA rows as a PNG file.
 pub fn png(px: &[u8], size: (i32, i32)) -> Result<Vec<u8>, String> {
     let mut out = vec![];
-    let e = image::codecs::png::PngEncoder::new(&mut out);
-    image::ImageEncoder::write_image(e, px, size.0 as u32, size.1 as u32, image::ExtendedColorType::Rgba8)
-        .map_err(|e| e.to_string())?;
+    let mut e = png::Encoder::new(&mut out, size.0 as u32, size.1 as u32);
+    e.set_color(png::ColorType::Rgba);
+    e.write_header().and_then(|mut w| w.write_image_data(px)).map_err(|e| e.to_string())?;
     Ok(out)
+}
+/// An RGBA picture and its size, from a PNG file.
+fn from_png(file: &[u8]) -> Option<(Vec<u8>, (u32, u32))> {
+    let mut r = png::Decoder::new(std::io::Cursor::new(file)).read_info().ok()?;
+    let mut px = vec![0; r.output_buffer_size()?];
+    let info = r.next_frame(&mut px).ok()?;
+    (info.color_type == png::ColorType::Rgba).then_some((px, (info.width, info.height)))
 }
 
 /// The picture that Windows and Linux show for the window. macOS takes its own
 /// from the application's folder.
 pub fn icon() -> Option<winit::window::Icon> {
-    let p = image::load_from_memory(include_bytes!("../../../assets/icon/64.png")).ok()?.to_rgba8();
-    let (w, h) = p.dimensions();
-    winit::window::Icon::from_rgba(p.into_raw(), w, h).ok()
+    let (px, (w, h)) = from_png(include_bytes!("../../../assets/icon/64.png"))?;
+    winit::window::Icon::from_rgba(px, w, h).ok()
 }
 
 #[cfg(test)]
@@ -131,7 +137,6 @@ mod tests {
         let px: Vec<u8> = (0..3 * 2 * 4).map(|i| i * 10).collect();
         let file = png(&px, (3, 2)).unwrap();
         assert!(file.starts_with(b"\x89PNG"));
-        let back = image::load_from_memory(&file).unwrap().to_rgba8();
-        assert_eq!((back.dimensions(), back.into_raw()), ((3, 2), px));
+        assert_eq!(from_png(&file), Some((px, (3, 2))));
     }
 }

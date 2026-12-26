@@ -50,6 +50,7 @@ in `tools/`. Nothing in `crates/` needs anything in `tools/` outside of its test
 
 | Crate | Responsibility | Uses |
 |---|---|---|
+| `shelf` | Finds pictures and sounds: in the program, or beside it on macOS | – |
 | `words` | Languages: the catalogue, plurals, numbers | – |
 | `sim` | All rules and state | `serde`, `postcard`, `rmp-serde`, `xxhash-rust` only |
 | `data` | Data files built in and checked; map generator; the rules of the map editor | `sim` |
@@ -133,12 +134,17 @@ city or a map gives way to another.
 | Window without GPU | `softbuffer` 0.4 | `--software`, or when no adapter is found |
 | Controllers | `gilrs` 0.11 | Only in `app` |
 | Sound | `kira` 0.12 | Mixing, fades, loops |
-| Images | `image` 0.25 | PNG only |
+| Images | `image-webp`, `png` | The atlas; screenshots and the icon. The tools use `image` |
 | Files | `serde`, `ron`, `postcard`, `serde_json` | RON for data, MessagePack (`rmp-serde`) for saves, postcard for state hashes, JSON for the harness |
 | Compression | `zstd` | Saves |
 | State hash | `xxhash-rust` | xxh3 |
-| Command line | `clap` 4 | |
+| Command line | Our own `args.rs` | `clap` 4 in the tools |
 | Language of the computer | `sys-locale` 0.3 | First run only |
+
+Features of libraries that we do not use are switched off in `Cargo.toml` (`kira`
+reads only Ogg, `zstd` leaves out its oldest formats). `wgpu`, `naga` and `winit`
+are most of the program's code. They stay whole: a cut copy would have to follow
+every change in drivers and systems by hand, for a few MB.
 
 Text, layout, controls, random numbers and the map generator are our own.
 
@@ -331,7 +337,7 @@ before and after the work of the first speed review:
 | Drawn by the processor, far / middle / near | 34 / 42 / 41 | 10 / 13 / 12 | 30 / 35 / 39 | 8 / 10 / 12 |
 
 Numbers move by a fifth from one run to the next. Loading the pictures takes
-0.2 s, a save under 3 ms and opening one under 4 ms in the smaller city.
+0.7 s, a save under 3 ms and opening one under 4 ms in the smaller city.
 
 What holds this up, and should stay:
 

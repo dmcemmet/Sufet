@@ -11,26 +11,44 @@ use ui::{Ambience, Cue, Heard, save::Settings};
 
 macro_rules! ogg {
     ($n:literal) => {
-        include_bytes!(concat!("../../../assets/audio/", $n, ".ogg")).as_slice()
+        shelf::asset!("audio/", $n, ".ogg")
     };
 }
+/// Sounds by number, each fetched when it is wanted.
+macro_rules! oggs {
+    ($($n:literal)+) => { [$(|| ogg!($n)),+] };
+}
+type Fetch = fn() -> &'static [u8];
 /// In the order of `Ambience::music`.
-const MUSIC: [&[u8]; 13] = [
-    ogg!("music_menu"),
-    ogg!("music_calm"),
-    ogg!("music_lively"),
-    ogg!("music_uneasy"),
-    ogg!("music_still"),
-    ogg!("music_rains"),
-    ogg!("music_incense"),
-    ogg!("music_war"),
-    ogg!("music_orchard"),
-    ogg!("music_caravan"),
-    ogg!("music_feast"),
-    ogg!("music_elders"),
-    ogg!("music_voyage"),
-];
-const BACK: [&[u8]; 5] = [ogg!("sea"), ogg!("town"), ogg!("birds"), ogg!("rain"), ogg!("wind")];
+#[rustfmt::skip]
+const MUSIC: [Fetch; 13] = oggs!(
+    "music_menu"
+    "music_calm"
+    "music_lively"
+    "music_uneasy"
+    "music_still"
+    "music_rains"
+    "music_incense"
+    "music_war"
+    "music_orchard"
+    "music_caravan"
+    "music_feast"
+    "music_elders"
+    "music_voyage"
+);
+const BACK: [Fetch; 5] = oggs!("sea" "town" "birds" "rain" "wind");
+const CUES: [Cue; 15] = {
+    use Cue::*;
+    [Click, Road, Build, Clear, Deny, Coin, Fire, Crash, Ship, News, Horn, Bell, Won, Lost, Roar]
+};
+
+/// Read every sound. Says whether a copy of the game is whole, without playing any.
+pub fn check() -> Result<(), String> {
+    let some = CUES.into_iter().map(file).chain(Noise::ALL.iter().map(|n| place(*n)));
+    let all = some.chain(MUSIC.iter().chain(&BACK).map(|fetch| fetch()));
+    let odd = all.filter(|f| !f.starts_with(b"OggS")).count();
+    if odd == 0 { Ok(()) } else { Err(format!("{odd} sounds are not Ogg files")) }
+}
 
 fn file(c: Cue) -> &'static [u8] {
     match c {
@@ -133,7 +151,7 @@ impl Player {
         let mut m = AudioManager::<DefaultBackend>::new(AudioManagerSettings::default()).map_err(|e| e.to_string())?;
         let mut back = vec![];
         for b in BACK {
-            let s = StaticSoundData::from_cursor(Cursor::new(b)).map_err(|e| e.to_string())?;
+            let s = StaticSoundData::from_cursor(Cursor::new(b())).map_err(|e| e.to_string())?;
             back.push((m.play(s.loop_region(..).volume(Decibels::SILENCE)).map_err(|e| e.to_string())?, 0.0));
         }
         Ok(Player { m, cues: vec![], places: vec![], back, music: None, since: 0 })
@@ -170,7 +188,7 @@ impl Player {
             if let Some((_, mut old, _)) = self.music.take() {
                 old.stop(slow(3.0));
             }
-            if let Ok(d) = StreamingSoundData::from_cursor(Cursor::new(MUSIC[a.music]))
+            if let Ok(d) = StreamingSoundData::from_cursor(Cursor::new(MUSIC[a.music]()))
                 && let Ok(h) = self.m.play(d.loop_region(..).volume(db(volume)).fade_in_tween(slow(2.0)))
             {
                 self.music = Some((a.music, h, volume));
@@ -191,8 +209,8 @@ mod tests {
 
     #[test]
     fn every_file_decodes_and_loops_have_length() {
-        use Cue::*;
-        for c in [Click, Road, Build, Clear, Deny, Coin, Fire, Crash, Ship, News, Horn, Bell, Won, Lost] {
+        assert_eq!(check(), Ok(()));
+        for c in CUES {
             let d = StaticSoundData::from_cursor(Cursor::new(file(c))).unwrap();
             assert!((0.05..6.0).contains(&d.duration().as_secs_f32()), "{c:?}");
         }
@@ -201,7 +219,7 @@ mod tests {
             assert!((0.5..6.0).contains(&d.duration().as_secs_f32()), "{n:?}");
         }
         for m in MUSIC.iter().chain(&BACK) {
-            assert!(StreamingSoundData::from_cursor(Cursor::new(*m)).unwrap().duration().as_secs_f32() > 10.0);
+            assert!(StreamingSoundData::from_cursor(Cursor::new(m())).unwrap().duration().as_secs_f32() > 10.0);
         }
     }
 }

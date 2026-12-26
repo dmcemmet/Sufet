@@ -6,7 +6,7 @@ members = ["crates/*", "tools/*"]
 default-members = ["crates/app"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/dmcemmet/Sufet"
@@ -15,6 +15,7 @@ repository = "https://github.com/dmcemmet/Sufet"
 sim = { path = "crates/sim" }
 data = { path = "crates/data" }
 art = { path = "tools/art" }
+shelf = { path = "crates/shelf" }
 scene = { path = "crates/scene" }
 kit = { path = "crates/kit" }
 ui = { path = "crates/ui" }
@@ -32,15 +33,19 @@ rmp-serde = "1.3"
 postcard = { version = "1", features = ["use-std"] }
 xxhash-rust = { version = "0.8", features = ["xxh3"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
+image-webp = "0.2"
+png = "0.18"
+webp = { version = "0.3", default-features = false }
 rayon = "1"
 clap = { version = "4", features = ["derive"] }
 ab_glyph = "0.2"
-zstd = "0.14"
+zstd = { version = "0.14", default-features = false }
 wgpu = "30"
 winit = "0.30"
 pollster = "1"
 softbuffer = "0.4"
-kira = "0.12"
+# Of all it could read, only what our sounds are written in.
+kira = { version = "0.12", default-features = false, features = ["cpal", "ogg", "vorbis"] }
 sys-locale = "0.3"
 
 [workspace.lints.rust]
@@ -71,3 +76,17 @@ inherits = "release"
 lto = "fat"
 codegen-units = 1
 strip = true
+# The report of a crash is written before the game ends, so nothing is lost by
+# not unwinding.
+panic = "abort"
+# Libraries that are busy as the game starts and idle ever after.
+[profile.dist.package.naga]
+opt-level = "s"
+[profile.dist.package.winit]
+opt-level = "s"
+[profile.dist.package.ron]
+opt-level = "s"
+[profile.dist.package.wayland-client]
+opt-level = "s"
+[profile.dist.package.tiny-skia]
+opt-level = "s"
