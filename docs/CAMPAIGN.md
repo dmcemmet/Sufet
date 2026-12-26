@@ -265,8 +265,38 @@ Cato's sentence.
 The game shows most of this in its codex, `data/codex.ron`: a page for each
 mission, god and kind of building, with what is known and what we made up kept
 apart. What the pages on missions say comes from the table above. The pages on
-things and gods are written **from general knowledge**, apart from what is linked
-on this page. They were not reviewed by a historian.
+things and gods were first written from general knowledge and then checked. These
+sources bear them out:
+
+| Page | What was checked | Source |
+|---|---|---|
+| Letters | Greeks took over the letters, by most accounts in the 8th century, by some in the 9th | [History of the Greek alphabet](https://en.wikipedia.org/wiki/History_of_the_Greek_alphabet), [Archaeology](https://archaeology.org/news/2025/05/08/is-the-greek-alphabet-older-than-once-thought/) |
+| Silver | The shekel of Tyre, 450–425 BCE: a median of 13.6 g | [KBR](https://silver.kbr.be/Tyre,_silver,_shekels_(dolphin/standing_owl)_(450-425_BCE)) |
+| Houses, purple | Tyre: more storeys than Rome; dye works make it unpleasant to live in | [Strabo 16.2.23](https://www.philipharland.com/Blog/2024/08/phoenicians-strabo-on-the-achievements-of-tyrians-and-sidonians-early-first-century-ce/) |
+| Purple | 12,000 snails for 1.4 g | [Review in *Molecules*](https://www.mdpi.com/1420-3049/15/8/5561) |
+| Bronze | Uluburun: 10 tons of copper and one of tin, enough for 11 of bronze | [Uluburun shipwreck](https://en.wikipedia.org/wiki/Uluburun_shipwreck) |
+| Iron | Slow spread from the 12th to the 10th century | [Erb-Satullo 2019](https://link.springer.com/article/10.1007/s10814-019-09129-6) |
+| Harbour | Wood in the mole at Atlit points to about 800 BCE | [Gambash 2024](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Levant/Israel-Gambash2024.pdf), [Haggi 2010](https://ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Levant/Atlit-Haggi2010.pdf) |
+| Ships | Two wrecks off Ashkelon, 8th century BCE; the depths given range from 300 to 460 m | [Harvard Gazette](https://news.harvard.edu/gazette/story/1999/09/archaeology-team-helps-find-oldest-deep-sea-shipwrecks), [MIT](https://news.mit.edu/1999/ships-0714.html) |
+| Galleys | Two rows of oars and a ram on a relief of about 700 BCE | [World History Encyclopedia](https://www.worldhistory.org/image/6990/phoenician-assyrian-warship/) |
+| Galleys | Sidon won the race of Xerxes | [Herodotus 7.44](https://www.perseus.tufts.edu/hopper/text?doc=Perseus%3Atext%3A1999.01.0126%3Abook%3D7%3Achapter%3D44) |
+| Galleys | Ship sheds at Kition, 5th or 4th century | [White Levy Program](https://whitelevy.fas.harvard.edu/kition-bamboula-viii-les-n%C3%A9oria-du-port-de-guerre) |
+| Army | 200 men of Arwad at Qarqar; 500 of Gebal, if “Gu-a-a” is read so | [Livius](https://www.livius.org/articles/battle/qarqar-853-bce/) |
+| Games | Games at Tyre every fourth year, with a sacrifice to Herakles | [2 Maccabees 4](https://bible.usccb.org/bible/2mc/4) |
+| Tombs | The curse on the coffin of Ahiram | [Ahiram sarcophagus](https://en.wikipedia.org/wiki/Ahiram_sarcophagus) |
+| Gardens | The book of Mago, translated for the Senate | [Mago](https://en.wikipedia.org/wiki/Mago_(agricultural_writer)) |
+| Astarte | The kings of Sidon as her priests | [Tabnit sarcophagus](https://en.wikipedia.org/wiki/Tabnit_sarcophagus) |
+| Eshmun | The hunter and Astronoe; the temple on Byrsa | [Eshmun](https://en.wikipedia.org/wiki/Eshmun) |
+| Baal | The prayer of Yehimilk; the evil wind against ships | [Yehimilk inscription](https://en.wikipedia.org/wiki/Yehimilk_inscription), [Treaty of Esarhaddon](https://en.wikipedia.org/wiki/Esarhaddon%27s_Treaty_with_Ba%27al_of_Tyre) |
+
+Still from general knowledge, because it was not compared with a source: the
+pages on market, cloth, clay, oil, healing, feasts, music and Melqart; the letter
+that has water rowed to Tyre; the earthquake above Sidon; the words of
+Eshmunazar to robbers; the last stand in the temple of Eshmun. A historian has
+not reviewed any of it.
+
+The pages on buildings and rules, `data/guide.ron`, tell how the game works and
+make no claims about history.
 
 ### Songs of the Heroes
 
@@ -432,7 +462,8 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 4. To begin with a town, let the steward build one and correct it by hand:
    `sufet-headless town --scenario <id> --people 400 --out data/towns/<id>.txt`.
    List it in `TOWNS`. The format is described in `crates/sim/src/town.rs`.
-5. Write its page of the codex in `data/codex.ron`; a test asks for it.
+5. Write its page of the codex in `data/codex.ron`, with a `scene` for the
+   picture; a test asks for it.
 6. Translate its texts ([how](TRANSLATING.md)).
 7. Add it to `tools/harness/tests/cities.rs`, and see that the steward wins.
 

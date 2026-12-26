@@ -120,7 +120,7 @@
     (id: "mint", name: "Silver house and mint", category: industry, size: 2, cost: 250, workers: 12, sector: Some(industry),
      desirability: (-3, 1, 3), fire: 5, damage: 2,
      kind: Mint(input: (silver_ore, 800), pays: 140),
-     sound: Some(strike), text: "Turns silver ore into shekels. For most of this age that means weighed and stamped ingots; true coins come only about 450 BCE."),
+     sound: Some(strike), text: "Turns silver ore into shekels. For most of this age that means pieces of silver of a known weight; true coins come only about 450 BCE."),
     (id: "clay_pit", name: "Clay pit", category: raw, size: 2, cost: 40, workers: 10, sector: Some(industry),
      site: Clay, desirability: (-6, 1, 4), damage: 3,
      kind: Producer(inputs: [], output: (clay, 2400), harvest: None, boat: false),

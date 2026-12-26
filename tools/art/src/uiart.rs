@@ -192,7 +192,7 @@ pub fn panel(kind: &str, k: f32) -> Picture {
 
 pub const SYMBOLS: &[&str] = &[
     "pause", "play", "fast", "faster", "undo", "close", "check", "warn", "plus", "minus", "gear", "sun", "rain", "up",
-    "down", "left", "right", "ship", "pillar", "star", "serpent", "storm", "redo",
+    "down", "left", "right", "ship", "pillar", "star", "serpent", "storm", "redo", "help",
 ];
 
 /// Signs drawn from distance fields in a unit square, -1..1.
@@ -232,6 +232,16 @@ pub fn symbol(name: &str, k: f32) -> Picture {
                 line(seg(p, [-0.45, -0.45], [0.45, 0.45]).min(seg(p, [0.45, -0.45], [-0.45, 0.45])), 0.13),
                 hex(0x8E2F20),
             ),
+            // A question mark with the curl of a palm capital.
+            "help" => {
+                let q = [p[0], p[1] + 0.24];
+                // Three quarters of a ring, open below on the left.
+                let ring = if q[1] < 0.0 || q[0] > 0.0 { (q[0].hypot(q[1]) - 0.34).abs() } else { 9.0 };
+                let curl = (p[0] + 0.24).hypot(p[1] + 0.2) - 0.17;
+                let stem = seg(p, [0.0, 0.1], [0.0, 0.3]) - 0.11;
+                let dot = (p[0].abs() + (p[1] - 0.62).abs()) * 0.72 - 0.13;
+                ((ring - 0.115).min(curl).min(stem).min(dot), hex(0x6A2C7A))
+            }
             "check" => (
                 line(seg(p, [-0.5, 0.05], [-0.12, 0.42]).min(seg(p, [-0.12, 0.42], [0.55, -0.42])), 0.13),
                 hex(0x3F7A36),

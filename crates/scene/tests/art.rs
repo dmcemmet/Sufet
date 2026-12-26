@@ -17,6 +17,13 @@ fn every_building_good_and_walker_has_its_pictures() {
                 need(format!("{}/0", b.id));
                 need(format!("shadow/{}/0", b.id));
             }
+            match &b.kind {
+                sim::Kind::Cistern { boats: 0, .. } | sim::Kind::Store { food: true, .. } => {
+                    (1..4).for_each(|i| need(format!("{}/{i}", b.id)))
+                }
+                sim::Kind::Store { .. } => (1..9).for_each(|i| need(format!("{}/{i}", b.id))),
+                _ => {}
+            }
             if let sim::Kind::Monument { stages, .. } = &b.kind {
                 for i in 0..=stages.len() {
                     need(format!("{}/{i}", b.id));
@@ -190,4 +197,25 @@ fn a_view_shows_only_its_own_people() {
     assert!(!seen(Overlay::Health, Watchman, None) && !seen(Overlay::Water, Seller, None));
     assert!(seen(Overlay::Food, Cart, Some((Good::Fish, 100))) && !seen(Overlay::Food, Cart, Some((Good::Clay, 100))));
     assert!(seen(Overlay::None, Citizen, None));
+}
+
+/// Water boats keep their water under a roof, so they always look the same.
+#[test]
+fn buildings_have_a_picture_however_full_they_are() {
+    let (a, defs, marks) = (Assets::load(), data::defs().unwrap(), Marks::default());
+    let world = data::demo_town(&defs);
+    let (time, between) = (0.0, 0.0);
+    let (world, defs, marks) = (&world, &defs, &marks);
+    let cam = Camera::at(sim::pos(0, 0), 1);
+    let overlay = Overlay::None;
+    let view = View { world, defs, cam, overlay, time, between, marks, weather: false, safe: false, light: false };
+    let some = world.buildings.iter().find(|b| b.1.house.is_none()).unwrap().1;
+    for (i, d) in defs.buildings.iter().enumerate() {
+        if let sim::Kind::Cistern { capacity, .. } = d.kind {
+            for water in [0, 1, capacity / 2, capacity] {
+                let name = view.picture(&sim::Building { def: i as _, water, ..some.clone() });
+                assert!(a.sprite(1, &name).is_some(), "{} with {water}: {name}", d.id);
+            }
+        }
+    }
 }

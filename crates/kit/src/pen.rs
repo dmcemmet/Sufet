@@ -94,7 +94,9 @@ impl<'a, A: Clone + Default + PartialEq> Pen<'a, A> {
             let mid = r.x + r.w / 2;
             let half = self.p.width(Style::Title, title) / 2;
             self.p.text_mid(Style::Title, mid, r.y + 14, INK, title);
-            if half + 76 < r.w / 2 {
+            // The small ones carry two signs in the corner.
+            let signs = if r.w < 500 { 120 } else { 76 };
+            if half + signs < r.w / 2 {
                 self.p.image("ornament/palmette_l", mid - half - 32, r.y + 19, WHITE);
                 self.p.image("ornament/palmette_r", mid + half + 10, r.y + 19, WHITE);
             }

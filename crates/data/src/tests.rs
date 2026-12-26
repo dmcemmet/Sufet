@@ -10,13 +10,17 @@ fn the_codex_speaks_of_everything() {
         assert!(pack.codex.leaf(&s.id).is_some(), "nothing on {}", s.id);
     }
     for b in &pack.defs.buildings {
-        assert!(pack.codex.on(&b.id).is_some(), "nothing on {}", b.id);
+        assert!(pack.codex.on(&b.id).is_some(), "no history of {}", b.id);
+        let own = pack.codex.leaf(&b.id).unwrap_or_else(|| panic!("no page for {}", b.id));
+        assert_eq!(own.part, crate::codex::Part::Building, "{}", b.id);
+        assert!(pack.codex.about(&b.id).count() > 0, "nothing more to read on {}", b.id);
     }
     assert_eq!(pack.codex.on("temple_eshmun").unwrap().id, "eshmun", "a god before the general leaf");
     let mut wrong = pack.codex.clone();
-    wrong.0[3].about.push("pyramid".into());
-    wrong.0[6].id = "atlantis".into();
-    wrong.0[7].known.clear();
+    let at = |part| pack.codex.0.iter().position(|l| l.part == part).unwrap();
+    wrong.0[at(crate::codex::Part::City)].about.push("pyramid".into());
+    wrong.0[at(crate::codex::Part::Mission)].id = "atlantis".into();
+    wrong.0[at(crate::codex::Part::God)].known.clear();
     assert_eq!(wrong.problems(|id| id != "atlantis", |b| b != "pyramid").len(), 3);
 }
 

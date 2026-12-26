@@ -21,6 +21,9 @@ impl Game {
             }
         }
         self.update_pad(dt);
+        if let Some(d) = self.codex.scene.as_mut().filter(|_| self.dialog == Some(Dialog::Codex)) {
+            d.update(&self.defs, dt);
+        }
         if self.screen == Screen::Atelier {
             self.scroll(dt);
             return self.update_bench(dt);

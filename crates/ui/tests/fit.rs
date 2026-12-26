@@ -222,9 +222,14 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             key(&mut g, "escape");
         }
         press(&mut g, "menu:codex");
-        for part in ["people", "mission", "city", "god"] {
+        for part in ["building", "rule", "people", "mission", "city", "god"] {
             press(&mut g, &format!("codex:{part}"));
             look(&mut g, &format!("codex {part}"));
+        }
+        for c in Category::ALL {
+            g.act(Act::Codex(data::codex::Part::Building));
+            g.act(Act::Volume(*c));
+            look(&mut g, &format!("codex {c:?}"));
         }
         for l in g.pack.codex.0.clone() {
             g.act(Act::Read(l.id.clone()));

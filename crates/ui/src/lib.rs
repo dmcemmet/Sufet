@@ -5,6 +5,7 @@ mod advisors;
 mod atelier;
 pub mod campaign;
 mod codex;
+mod diorama;
 mod frame;
 mod game;
 mod heroes;
@@ -23,6 +24,7 @@ mod typing;
 mod ventures;
 
 pub use atelier::{Bench, OwnMap};
+pub use diorama::Diorama;
 pub use game::*;
 pub(crate) use kit::{
     BLUE, CREAM, FADED, GOLD, GREEN, INK, RED, Sheet, bar, button, col, fact, grid, line, mark, paint, picture, row,

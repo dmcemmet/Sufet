@@ -233,8 +233,8 @@ msgid "Silver house and mint"
 msgstr "Dom srebra i mennica"
 
 #: data/buildings.ron
-msgid "Turns silver ore into shekels. For most of this age that means weighed and stamped ingots; true coins come only about 450 BCE."
-msgstr "Zamienia rudę srebra w szekle. Przez większą część tej epoki to ważone i stemplowane sztabki; prawdziwe monety pojawią się dopiero około 450 r. p.n.e."
+msgid "Turns silver ore into shekels. For most of this age that means pieces of silver of a known weight; true coins come only about 450 BCE."
+msgstr "Zamienia rudę srebra w szekle. Przez większą część tej epoki to kawałki srebra o znanej wadze; prawdziwe monety pojawią się dopiero około 450 r. p.n.e."
 
 #: data/buildings.ron
 msgid "Clay pit"
@@ -334,7 +334,7 @@ msgstr "Strażnik pilnuje przed ogniem i złodziejami i pobiegnie do każdego po
 
 #: data/buildings.ron
 msgid "Mason's yard"
-msgstr "Dwór murarza"
+msgstr "Warsztat murarza"
 
 #: data/buildings.ron
 msgid "A mason inspects walls and beams, so that buildings do not collapse."
@@ -1345,8 +1345,8 @@ msgid "Silver before coins"
 msgstr "Srebro przed monetami"
 
 #: data/codex.ron
-msgid "For most of this age money was weighed. Merchants cut silver into pieces, put them on a scale, and set stone or bronze weights in the other pan, some of them shaped like animals. A shekel was a weight, a little over a dozen grams at Tyre by the time it was struck into coins. The first Phoenician coins were made about 450 BCE, long after those of Lydia."
-msgstr "Przez większą część tej epoki pieniądz ważono. Kupcy cięli srebro na kawałki, kładli je na szalce, a na drugiej stawiali odważniki z kamienia lub brązu, czasem w kształcie zwierząt. Szekel był jednostką wagi: w Tyrze, gdy zaczęto z niego bić monety, ważył kilkanaście gramów. Pierwsze monety fenickie powstały około 450 r. p.n.e., długo po lidyjskich."
+msgid "For most of this age money was weighed. Merchants cut silver into pieces, put them on a scale, and set stone or bronze weights in the other pan, some of them shaped like animals. A shekel was a weight, about thirteen and a half grams in the first coins of Tyre. The first Phoenician coins were made about 450 BCE, long after those of Lydia."
+msgstr "Przez większą część tej epoki pieniądz ważono. Kupcy cięli srebro na kawałki, kładli je na szalce, a na drugiej stawiali odważniki z kamienia lub brązu, czasem w kształcie zwierząt. Szekel był jednostką wagi: w pierwszych monetach Tyru ważył około trzynastu i pół grama. Pierwsze monety fenickie powstały około 450 r. p.n.e., długo po lidyjskich."
 
 #: data/codex.ron
 msgid "In the game silver is weighed and cast in a silver house, which in time becomes a mint."
@@ -1417,8 +1417,8 @@ msgid "We made up the orders that come from the temple in Tyre."
 msgstr "Wymyśliliśmy polecenia, które przychodzą ze świątyni w Tyrze."
 
 #: data/codex.ron
-msgid "King Nebuchadnezzar of Babylon besieged Tyre after he had taken Jerusalem. The historian Josephus says that it lasted thirteen years, but he wrote some 650 years later. The prophet Ezekiel describes how the soldiers wore themselves out: their heads were rubbed bald and their shoulders raw, and they got nothing for all that work. In the end Tyre made peace with Babylon."
-msgstr "Król Babilonu Nabuchodonozor oblegał Tyr po zdobyciu Jerozolimy. Historyk Józef Flawiusz podaje, że trwało to trzynaście lat, ale pisał jakieś 650 lat później. Prorok Ezechiel opisuje, jak wyczerpani byli żołnierze: głowy mieli wytarte do łysa, ramiona otarte do krwi, a cały ten trud nic im nie dał. W końcu Tyr zawarł z Babilonem pokój."
+msgid "King Nebuchadnezzar of Babylon besieged Tyre after he had taken Jerusalem. The historian Josephus says that it lasted thirteen years, but he wrote more than 650 years later. The prophet Ezekiel describes how the soldiers wore themselves out: their heads were rubbed bald and their shoulders raw, and they got nothing for all that work. In the end Tyre made peace with Babylon."
+msgstr "Król Babilonu Nabuchodonozor oblegał Tyr po zdobyciu Jerozolimy. Historyk Józef Flawiusz podaje, że trwało to trzynaście lat, ale pisał ponad 650 lat później. Prorok Ezechiel opisuje, jak wyczerpani byli żołnierze: głowy mieli wytarte do łysa, ramiona otarte do krwi, a cały ten trud nic im nie dał. W końcu Tyr zawarł z Babilonem pokój."
 
 #: data/codex.ron
 msgid "In the game the Babylonians land on the island. No source says that they ever reached it."
@@ -1457,8 +1457,8 @@ msgid "The mission takes place centuries after that eruption."
 msgstr "Misja rozgrywa się całe wieki po tym wybuchu."
 
 #: data/codex.ron
-msgid "Herodotus visited Thasos and saw old Phoenician gold mines there. In their search for gold, he writes, people had turned a great mountain upside down. He also saw a temple of Herakles of Tyre. That was the Greek name for Melqart."
-msgstr "Herodot odwiedził Tasos i widział tam stare fenickie kopalnie złota. Pisze, że szukając kruszcu, ludzie przewrócili do góry nogami wielką górę. Widział też świątynię Heraklesa z Tyru. Tak Grecy nazywali Melkarta."
+msgid "Herodotus visited Thasos and saw old Phoenician gold mines there. In their search for gold, he writes, people had turned a great mountain upside down. He also saw a temple of Herakles that the Phoenicians had founded. Herakles was the Greek name for Melqart."
+msgstr "Herodot odwiedził Tasos i widział tam stare fenickie kopalnie złota. Pisze, że szukając kruszcu, ludzie przewrócili do góry nogami wielką górę. Widział też świątynię Heraklesa, którą założyli Fenicjanie. Heraklesem Grecy nazywali Melkarta."
 
 #: data/codex.ron
 msgid "The real mines gave gold. In the game they give silver. We also made up the year and the raids."
@@ -1729,8 +1729,8 @@ msgid "Copper, tin and bronze"
 msgstr "Miedź, cyna i brąz"
 
 #: data/codex.ron
-msgid "Bronze is copper with about a tenth of tin. Copper came from Cyprus. Tin is rare and came from very far away, and scholars still argue from where. A ship that sank off the south coast of Turkey about 1300 BCE carried ten tons of copper and one ton of tin, just the amounts for ten tons and more of bronze."
-msgstr "Brąz to miedź z mniej więcej jedną dziesiątą cyny. Miedź pochodziła z Cypru. Cyna jest rzadka i przywożono ją z bardzo daleka, a uczeni wciąż spierają się skąd. Statek, który zatonął u południowych brzegów Turcji około 1300 roku p.n.e., wiózł dziesięć ton miedzi i tonę cyny, akurat na ponad dziesięć ton brązu."
+msgid "Bronze is copper with about a tenth of tin. Copper came from Cyprus. Tin is rare and came from very far away, and scholars still argue from where. A ship that sank off the south coast of Turkey about 1300 BCE carried ten tons of copper and one ton of tin, just the amounts for eleven tons of bronze."
+msgstr "Brąz to miedź z mniej więcej jedną dziesiątą cyny. Miedź pochodziła z Cypru. Cyna jest rzadka i przywożono ją z bardzo daleka, a uczeni wciąż spierają się skąd. Statek, który zatonął u południowych brzegów Turcji około 1300 roku p.n.e., wiózł dziesięć ton miedzi i tonę cyny, akurat na jedenaście ton brązu."
 
 #: data/codex.ron
 msgid "The game needs more tin than that, so that you have to trade for it."
@@ -1749,8 +1749,8 @@ msgid "Purple"
 msgstr "Purpura"
 
 #: data/codex.ron
-msgid "The dye comes from a small gland in the murex, a spiny sea snail. A chemist who made it in 1909 needed twelve thousand snails for less than a gram and a half. The glands were steeped in vats for days, and the stench was such that the works were kept outside the walls. The colour does not fade. In time only the very rich and kings could wear it. Heaps of shells still lie at Tyre and Sidon."
-msgstr "Barwnik pochodzi z małego gruczołu kolczastego ślimaka morskiego, szkarłatnika. Chemik, który wytworzył go w 1909 roku, potrzebował dwunastu tysięcy ślimaków na niecałe półtora grama. Gruczoły moczono w kadziach całymi dniami, a smród był taki, że wytwórnie trzymano za murami. Kolor nie blaknie. Z czasem na purpurę stać było tylko najbogatszych i królów. Stosy muszli do dziś leżą w Tyrze i Sydonie."
+msgid "The dye comes from a small gland in the murex, a spiny sea snail. A chemist who made it in 1909 needed twelve thousand snails for less than a gram and a half. The glands were steeped in vats for days, and they stank: Strabo writes that the dye works made Tyre an unpleasant place to live. The colour does not fade. In time only the very rich and kings could wear it. Heaps of shells still lie at Tyre and Sidon."
+msgstr "Barwnik pochodzi z małego gruczołu kolczastego ślimaka morskiego, szkarłatnika. Chemik, który wytworzył go w 1909 roku, potrzebował dwunastu tysięcy ślimaków na niecałe półtora grama. Gruczoły moczono w kadziach całymi dniami, i cuchnęły: Strabon pisze, że przez farbiarnie w Tyrze nieprzyjemnie się mieszkało. Kolor nie blaknie. Z czasem na purpurę stać było tylko najbogatszych i królów. Stosy muszli do dziś leżą w Tyrze i Sydonie."
 
 #: data/codex.ron
 msgid "Wool and cloth"
@@ -1773,8 +1773,8 @@ msgid "Olives and oil"
 msgstr "Oliwki i oliwa"
 
 #: data/codex.ron
-msgid "An olive tree needs years before it bears, and then bears for centuries. The fruit was crushed under stone, packed in baskets and pressed with a long beam weighted with stones. The oil was food, light for the lamps, soap and medicine. With wine it was the best that the hills of the coast had to sell."
-msgstr "Drzewo oliwne zaczyna owocować po latach, ale potem rodzi przez stulecia. Owoce miażdżono kamieniem, wkładano do koszy i prasowano długą belką obciążoną głazami. Oliwa była jedzeniem, światłem w lampach, mydłem i lekarstwem. Razem z winem była najlepszym towarem z nadbrzeżnych wzgórz."
+msgid "An olive tree needs years before it bears, and then bears for centuries. The fruit was crushed under stone, packed in baskets and pressed with a long beam weighted with stones. The oil was food, light for the lamps, ointment for the skin and medicine. With wine it was the best that the hills of the coast had to sell."
+msgstr "Drzewo oliwne zaczyna owocować po latach, ale potem rodzi przez stulecia. Owoce miażdżono kamieniem, wkładano do koszy i prasowano długą belką obciążoną głazami. Oliwa była jedzeniem, światłem w lampach, maścią do ciała i lekarstwem. Razem z winem była najlepszym towarem z nadbrzeżnych wzgórz."
 
 #: data/codex.ron
 msgid "Stores and markets"
@@ -1793,16 +1793,16 @@ msgid "Harbours and moles"
 msgstr "Porty i falochrony"
 
 #: data/codex.ron
-msgid "Tyre had two harbours, one facing Sidon and one facing Egypt, so that ships could come in with any wind. The harbour mole at Atlit, south of Haifa, was built by Phoenician masons in the ninth or eighth century BCE: long blocks laid side by side with their short ends to the sea, on a bed of pebbles. It still stands in the water."
-msgstr "Tyr miał dwa porty, jeden od strony Sydonu, a drugi od strony Egiptu, więc statki mogły wpłynąć przy każdym wietrze. Falochron w Atlit, na południe od Hajfy, zbudowali feniccy kamieniarze w IX lub VIII wieku p.n.e.: długie bloki leżą obok siebie krótszym bokiem do morza, na podsypce z otoczaków. Do dziś stoi w wodzie."
+msgid "Tyre had two harbours, one facing Sidon and one facing Egypt, so that ships could come in with any wind. The harbour mole at Atlit, south of Haifa, was built by Phoenician masons about 800 BCE: long blocks laid side by side with their short ends to the sea, on a bed of pebbles. It still stands in the water."
+msgstr "Tyr miał dwa porty, jeden od strony Sydonu, a drugi od strony Egiptu, więc statki mogły wpłynąć przy każdym wietrze. Falochron w Atlit, na południe od Hajfy, zbudowali feniccy kamieniarze około 800 roku p.n.e.: długie bloki leżą obok siebie krótszym bokiem do morza, na podsypce z otoczaków. Do dziś stoi w wodzie."
 
 #: data/codex.ron
 msgid "Merchant ships"
 msgstr "Statki kupieckie"
 
 #: data/codex.ron
-msgid "A Phoenician merchantman was broad and round, with one square sail. The Greeks called a small one the “horse”, for the carved head on its bow. In 1999 two ships of the eighth century BCE were found standing upright on the sea bed off Ashkelon, four hundred metres down. Each had carried hundreds of jars of wine. Sailors steered at night by the Little Bear, which the Greeks called the Phoenician star."
-msgstr "Fenicki statek kupiecki był szeroki i pękaty, z jednym prostokątnym żaglem. Mniejsze Grecy nazywali „końmi”, od rzeźbionej głowy na dziobie. W 1999 roku naprzeciw Aszkelonu, czterysta metrów pod wodą, znaleziono dwa statki z VIII wieku p.n.e., stojące prosto na dnie. Każdy wiózł setki dzbanów wina. Nocą żeglarze kierowali się Małą Niedźwiedzicą, którą Grecy zwali Gwiazdą Fenicką."
+msgid "A Phoenician merchantman was broad and round, with one square sail. The Greeks called a small one the “horse”, for the carved head on its bow. In 1999 two ships of the eighth century BCE were found standing upright on the sea bed off Ashkelon, more than three hundred metres down. Each had carried hundreds of jars of wine. Sailors steered at night by the Little Bear, which the Greeks called the Phoenician star."
+msgstr "Fenicki statek kupiecki był szeroki i pękaty, z jednym prostokątnym żaglem. Mniejsze Grecy nazywali „końmi”, od rzeźbionej głowy na dziobie. W 1999 roku naprzeciw Aszkelonu, ponad trzysta metrów pod wodą, znaleziono dwa statki z VIII wieku p.n.e., stojące prosto na dnie. Każdy wiózł setki dzbanów wina. Nocą żeglarze kierowali się Małą Niedźwiedzicą, którą Grecy zwali Gwiazdą Fenicką."
 
 #: data/codex.ron
 msgid "Watchmen and masons"
@@ -1893,16 +1893,16 @@ msgid "Soldiers and walls"
 msgstr "Żołnierze i mury"
 
 #: data/codex.ron
-msgid "These cities were small, and often it was cheaper to pay a king than to fight him. When they did fight, they trusted in their walls and in the sea. Soldiers from Arwad and Gebal stood against Assyria at Qarqar in 853 BCE. Carthage hired its armies: Libyans, Iberians, Numidian horsemen and slingers from the Balearic Islands."
-msgstr "Te miasta były małe i często taniej było zapłacić królowi, niż z nim walczyć. Gdy już walczyły, ufały murom i morzu. Żołnierze z Arwadu i Gebal stanęli przeciw Asyrii pod Karkar w 853 roku p.n.e. Kartagina najmowała wojska: Libijczyków, Iberów, numidyjskich jeźdźców i procarzy z Balearów."
+msgid "These cities were small, and often it was cheaper to pay a king than to fight him. When they did fight, they trusted in their walls and in the sea. Soldiers from Arwad, and probably from Gebal, stood against Assyria at Qarqar in 853 BCE. Carthage hired its armies: Libyans, Iberians, Numidian horsemen and slingers from the Balearic Islands."
+msgstr "Te miasta były małe i często taniej było zapłacić królowi, niż z nim walczyć. Gdy już walczyły, ufały murom i morzu. Żołnierze z Arwadu, a zapewne i z Gebal, stanęli przeciw Asyrii pod Karkar w 853 roku p.n.e. Kartagina najmowała wojska: Libijczyków, Iberów, numidyjskich jeźdźców i procarzy z Balearów."
 
 #: data/codex.ron
 msgid "War galleys"
 msgstr "Galery wojenne"
 
 #: data/codex.ron
-msgid "The weapon of a war galley was the bronze ram on its bow. Phoenician yards built ships with two rows of oars by the seventh century BCE. When Xerxes of Persia held races before he invaded Greece in 480, the ships of Sidon won. At Kition the sheds have been found where galleys were pulled out of the water to dry."
-msgstr "Bronią galery wojennej był taran z brązu na dziobie. Fenickie stocznie najpóźniej w VII wieku p.n.e. budowały okręty o dwóch rzędach wioseł. Gdy przed najazdem na Grecję w 480 roku Kserkses urządził regaty, wygrały okręty Sydonu. W Kition odnaleziono szopy okrętowe, w których wyciągano galery z wody, żeby schły."
+msgid "The weapon of a war galley was the bronze ram on its bow. A carving from the palace of Sennacherib of Assyria, made about 700 BCE, shows Phoenician ships with two rows of oars. When Xerxes of Persia held races before he invaded Greece in 480, the ships of Sidon won. At Kition the sheds have been found where galleys were pulled out of the water to dry."
+msgstr "Bronią galery wojennej był taran z brązu na dziobie. Płaskorzeźba z pałacu asyryjskiego króla Sennacheryba, wykuta około 700 roku p.n.e., pokazuje fenickie okręty o dwóch rzędach wioseł. Gdy przed najazdem na Grecję w 480 roku Kserkses urządził regaty, wygrały okręty Sydonu. W Kition odnaleziono szopy okrętowe, w których wyciągano galery z wody, żeby schły."
 
 #: data/codex.ron
 msgid "The tombs of kings"
@@ -1959,6 +1959,626 @@ msgstr "Baal znaczy „pan”, a panów było wielu: gór, źródeł, miast. Ten
 #: data/codex.ron
 msgid "In the game his favour brings a fifth more rain. That is our idea."
 msgstr "W grze jego łaska daje o jedną piątą więcej deszczu. To nasz pomysł."
+
+#: data/guide.ron
+msgid "Mark out plots where you want people to live; the houses are built by the settlers themselves. A plot needs a road within two tiles that leads to the road settlers come by. What a house wants must be carried past its door: water, food, faith, wares, culture. When all its wants have been met for eight days it grows into a better house, with room for more people and more tax to pay. When something has been missing for thirty-two days it falls back by one step.\nFour people in ten work. Click a house to see what it still wants."
+msgstr "Wyznacz działki tam, gdzie mają mieszkać ludzie; domy stawiają sami osadnicy. Działka potrzebuje drogi nie dalej niż dwa pola, połączonej z drogą, którą przychodzą osadnicy. To, czego dom chce, ktoś musi przynieść pod jego drzwi: wodę, żywność, wiarę, towary, kulturę. Gdy przez osiem dni niczego nie brakuje, dom zmienia się w lepszy: mieści więcej ludzi i płaci wyższy podatek. Gdy czegoś brakuje przez trzydzieści dwa dni, cofa się o jeden stopień.\nPracuje czworo ludzi na dziesięcioro. Kliknij dom, aby zobaczyć, czego jeszcze chce."
+
+#: data/guide.ron
+msgid "The great families come only to a fine street: desirability 6 at the plot, and at least one load of pottery and one of oil in the storehouses. A great house grows like any other, from a walled house to the house of a merchant prince. On the way it wants bronze and purple too, which only a luxury market sells.\nIts people never work, but they pay the highest taxes in the city. A great house also gives your army an officer: every company of spearmen after the first needs one."
+msgstr "Wielkie rody zamieszkają tylko przy pięknej ulicy: działka musi mieć atrakcyjność 6, a w magazynach musi być co najmniej ładunek ceramiki i ładunek oliwy. Wielki dom rozwija się jak każdy inny, od domu za murem po dom księcia kupców. Po drodze zechce też brązu i purpury, które sprzedaje tylko targ luksusowy.\nJego mieszkańcy nigdy nie pracują, ale płacą najwyższe podatki w mieście. Wielki dom daje też armii dowódcę: potrzebuje go każda kompania włóczników po pierwszej."
+
+#: data/guide.ron
+msgid "The boat rows to the nearest shoal, fills its nets and comes home; then a cart takes the fish to a granary. The nearer the shoal, the more trips the boat makes, so look for the ripples where fish gather before you build. Storms keep the boat in harbour for five days, and corsairs for as long as they lie outside.\nFish is caught all year, which makes it a good first food for a new town."
+msgstr "Łódź płynie do najbliższej ławicy, napełnia sieci i wraca, a wózek odwozi ryby do spichlerza. Im bliżej ławica, tym więcej wypraw, więc przed budową poszukaj na wodzie zmarszczek, które zdradzają ryby. Sztorm zatrzymuje łódź w porcie na pięć dni, a korsarze na tak długo, jak długo stoją przed portem.\nRyby łowi się cały rok, dlatego to dobra pierwsza żywność dla nowego miasta."
+
+#: data/guide.ron
+msgid "The field is sown in autumn and ripens through the winter. The harvest depends on the work of the whole year: a field that had half its workers gives half a harvest. After the harvest carts carry the grain to a granary, four loads at a time, so keep a granary near and leave room in it.\nBarley feeds a large town cheaply, but it comes all at once. The granaries must last until next May."
+msgstr "Pole obsiewa się jesienią, a zboże dojrzewa przez zimę. Plon zależy od pracy przez cały rok: pole, które miało połowę pracowników, da pół plonu. Po żniwach wózki odwożą ziarno do spichlerza, po cztery ładunki, więc postaw spichlerz blisko i zostaw w nim miejsce.\nJęczmień tanio wyżywi duże miasto, ale przychodzi cały naraz. Zapasy w spichlerzach muszą starczyć do następnego maja."
+
+#: data/guide.ron
+msgid "The goats graze on the slopes around the fold and the herdsmen make cheese all year round. A fold takes little room and stands on any dry ground, so it can be built where nothing else will grow. It gives less food than a field. Its best use is as a second or third kind of food, which better houses ask for.\nBecause of the smell and the noise, people do not like to live right beside it."
+msgstr "Kozy pasą się na stokach wokół zagrody, a pasterze przez cały rok robią ser. Zagroda zajmuje mało miejsca i stanie na każdym suchym gruncie, także tam, gdzie nic nie urośnie. Daje mniej żywności niż pole. Najlepiej służy jako drugi albo trzeci rodzaj jedzenia, którego chcą lepsze domy.\nPrzez zapach i hałas ludzie nie lubią mieszkać tuż obok."
+
+#: data/guide.ron
+msgid "Wheat works like barley: the harvest depends on how many people worked the field during the year, and carts then take it to a granary. It costs more and wants more hands, but gives more from the same ground. Where fertile land is scarce, wheat is the better choice.\nFields of both kinds spread the work of the carts, because barley is cut in May and wheat in June."
+msgstr "Pszenica rośnie tak jak jęczmień: plon zależy od tego, ilu ludzi pracowało na polu przez cały rok, a potem wózki wiozą go do spichlerza. Pole kosztuje więcej i chce więcej rąk, ale z tej samej ziemi daje większy plon. Gdzie żyznej ziemi jest mało, pszenica to lepszy wybór.\nPola obu rodzajów rozkładają pracę wózków, bo jęczmień ścina się w maju, a pszenicę w czerwcu."
+
+#: data/guide.ron
+msgid "Water close under the ground lets the beds bear all year round, summer included. A garden is small, needs few hands and hardly disturbs its neighbours, so it fits well at the edge of a quarter. One tile of damp ground under it is enough.\nIt does not give much. Use it to add another kind of food, not to feed a city alone."
+msgstr "Dzięki wodzie tuż pod ziemią grządki rodzą cały rok, także latem. Ogród jest mały, potrzebuje niewielu rąk i prawie nie przeszkadza sąsiadom, więc pasuje na skraj dzielnicy. Wystarczy, że pod jednym polem ogrodu ziemia jest wilgotna.\nPlon jest skromny. Ogród ma dodać kolejny rodzaj jedzenia, a nie wyżywić całe miasto."
+
+#: data/guide.ron
+msgid "An orchard asks for no special ground and makes the street beside it pleasanter, so it can stand among the houses. As with every field, the harvest depends on the work of the whole year. The figs come in August, when the grain has been brought in and the carts are free."
+msgstr "Sad nie potrzebuje szczególnej ziemi i upiększa ulicę, przy której rośnie, więc może stać wśród domów. Jak na każdym polu, plon zależy od pracy przez cały rok. Figi zbiera się w sierpniu, kiedy zboże jest już zwiezione i wózki są wolne."
+
+#: data/guide.ron
+msgid "Vines grow on any dry ground and please the neighbours. A vineyard wants two more workers than a fig orchard and gives a little more. The harvest depends on the work of the whole year, and carts take the grapes to a granary in September."
+msgstr "Winorośl rośnie na każdym suchym gruncie i cieszy sąsiadów. Winnica potrzebuje dwóch pracowników więcej niż sad figowy i daje trochę więcej. Plon zależy od pracy przez cały rok, a we wrześniu wózki wiozą winogrona do spichlerza."
+
+#: data/guide.ron
+msgid "The palms stand with their feet in water and their heads in the sun: at least one tile of the grove must be damp ground. People like living near them more than near any other field. The harvest is the last of the year, and depends on the work of the whole year.\nDates bought from abroad can take the place of a grove on dry land."
+msgstr "Palmy lubią mieć stopy w wodzie, a głowę w słońcu: przynajmniej jedno pole gaju musi leżeć na wilgotnej ziemi. Żadne inne pole nie podoba się sąsiadom tak bardzo. Zbiory są ostatnie w roku i zależą od pracy przez cały rok.\nGdzie ziemia jest sucha, zamiast sadzić gaj, można kupować daktyle z zagranicy."
+
+#: data/guide.ron
+msgid "Hunters go up to 45 tiles to find gazelle on open ground, deer in the woods or boar near water. One animal falls to an arrow, the rest run, and the hunter carries the meat home; a cart takes it to a granary.\nA herd is never used up for good, but too many lodges on one herd will wait for the animals to come back. Do not build houses where the herd grazes, or it will move away."
+msgstr "Łowcy chodzą aż na 45 pól, by znaleźć gazele na otwartym terenie, jelenie w lesie albo dziki przy wodzie. Jedno zwierzę pada od strzały, reszta ucieka, a łowca niesie mięso do chaty; stamtąd wózek zabiera je do spichlerza.\nStada nie da się wybić na zawsze, ale gdy poluje na nie zbyt wiele chat, łowcy czekają, aż zwierzęta wrócą. Nie stawiaj domów tam, gdzie stado się pasie, bo odejdzie."
+
+#: data/guide.ron
+msgid "A well needs no road, no workers and no walker: every house within four tiles has water at once. This is enough for simple houses. From the courtyard house upwards people want sweet water from a fountain house, and a well no longer helps.\nThe Water view shows where damp ground lies, and which houses a well reaches."
+msgstr "Studnia nie potrzebuje drogi ani pracowników i nikt nie musi z niej nosić wody: każdy dom w promieniu czterech pól ma wodę od razu. Prostym domom to wystarcza. Dom z dziedzińcem i każdy lepszy chce już słodkiej wody z domu fontanny i wtedy studnia nie pomoże.\nWidok wody pokazuje, gdzie ziemia jest wilgotna i do których domów sięga studnia."
+
+#: data/guide.ron
+msgid "Rain falls from November to March. In those months every roofed or paved tile within seven tiles sends its share into the cistern: houses, workshops, roads and paved courts. In open fields it stays nearly empty, so build it in the middle of a quarter.\nThe cistern does not give water to houses itself. A fountain house within 14 tiles draws from it. Watch the level at the end of winter: what is there must last until November."
+msgstr "Deszcz pada od listopada do marca. W tych miesiącach każde zadaszone lub brukowane pole w promieniu siedmiu pól oddaje cysternie swoją część wody: domy, warsztaty, drogi i brukowane place. W szczerym polu cysterna będzie prawie pusta, więc zbuduj ją w środku dzielnicy.\nSama nie daje wody domom. Czerpie z niej dom fontanny, oddalony najwyżej o 14 pól. Pod koniec zimy sprawdź poziom: to, co jest w cysternie, musi starczyć do listopada."
+
+#: data/guide.ron
+msgid "Water carriers fill their jars here and walk the streets. Every house they pass within two tiles has sweet water for a while, so they must come by again and again. With all its workers the fountain house sends out two of them.\nWithout water in a cistern within 14 tiles nobody leaves. When a fountain house stands idle in autumn, the cistern has run dry: add another, or a landing for water boats."
+msgstr "Nosiwody napełniają tu dzbany i ruszają na ulice. Każdy dom, który miną w odległości dwóch pól, ma przez pewien czas słodką wodę, więc muszą wracać raz za razem. Przy pełnej obsadzie dom fontanny wysyła dwoje.\nBez wody w cysternie oddalonej najwyżej o 14 pól nikt nie wyjdzie. Jeśli jesienią dom fontanny stoi bezczynnie, cysterna wyschła: dodaj drugą albo postaw przystań łodzi z wodą."
+
+#: data/guide.ron
+msgid "The boat rows to a spring under the sea, fills its skins and brings back 110 jars a trip. The landing keeps them in a tank of its own, and a fountain house within 14 tiles draws from it as from a cistern. Dry winters do not matter to it.\nThis is the water for a small island with no damp ground. In a storm, or while corsairs lie outside, the boat stays at home."
+msgstr "Łódź płynie do źródła na dnie morza, napełnia bukłaki i z każdej wyprawy przywozi 110 dzbanów wody. Przystań trzyma ją we własnym zbiorniku, a dom fontanny oddalony najwyżej o 14 pól czerpie z niego jak z cysterny. Suche zimy jej nie szkodzą.\nTo woda dla małej wyspy, na której nie ma wilgotnej ziemi. W czasie sztormu i gdy przed portem stoją korsarze, łódź nie wypływa."
+
+#: data/guide.ron
+msgid "Each woodcutter walks to a tree within nine tiles, fells it and drags the timber home, and then a cart takes it to a storehouse. The camp needs four trees within three tiles when you build it. Trees grow back slowly, and a wood that is cut from too many camps gets thin.\nIn Phoenicia cedar is treasure as well as timber: Egypt has none and pays well."
+msgstr "Każdy drwal idzie do drzewa w promieniu dziewięciu pól, ścina je i ciągnie drewno do obozu, a wózek odwozi je do magazynu. Przy budowie obozu w promieniu trzech pól muszą rosnąć cztery drzewa. Las odrasta powoli i rzednie, gdy tnie go zbyt wiele obozów.\nW Fenicji cedr to nie tylko drewno, lecz i skarb: Egipt go nie ma i dobrze płaci."
+
+#: data/guide.ron
+msgid "The masons cut into the edge of the rock and carts take the blocks to a storehouse. At least half of the quarry must lie on rock, and a street must still reach it, so the best place is where an outcrop meets open ground.\nA great temple takes about 28 loads of stone. Fill a storehouse before you begin one. Nobody likes to live beside the dust and noise."
+msgstr "Kamieniarze wcinają się w brzeg skały, a wózki wiozą bloki do magazynu. Przynajmniej połowa kamieniołomu musi leżeć na skale, a zarazem musi do niego dochodzić droga, więc najlepsze miejsce jest tam, gdzie skała styka się z otwartym terenem.\nWielka świątynia pochłania około 28 ładunków kamienia. Zanim ją zaczniesz, napełnij magazyn. Nikt nie lubi mieszkać obok kurzu i hałasu."
+
+#: data/guide.ron
+msgid "At least half of the mine must lie on rock, and one tile on the green stains that show copper. Ore by itself is cheap and bronze is not, so smelt it rather than sell it. One mine keeps two foundries at work.\nMines collapse more often than other buildings. Keep a mason's round nearby."
+msgstr "Przynajmniej połowa kopalni musi leżeć na skale, a jedno jej pole na zielonych naciekach, które zdradzają miedź. Sama ruda jest tania, a brąz nie, więc zamiast ją sprzedawać, lepiej ją przetopić. Jedna kopalnia zaopatrzy dwie odlewnie.\nKopalnie zawalają się częściej niż inne budynki. Zadbaj, żeby murarz miał blisko."
+
+#: data/guide.ron
+msgid "At least half of the mine must lie on rock, and one tile on the red stains that show iron. The ore goes to a storehouse, and from there to the iron smelters. One mine keeps one smelter and half of another busy.\nLike every mine it needs a mason who passes often."
+msgstr "Przynajmniej połowa kopalni musi leżeć na skale, a jedno jej pole na czerwonych naciekach, które zdradzają żelazo. Ruda jedzie do magazynu, a stamtąd do dymarek. Jedna kopalnia zaopatrzy półtorej dymarki.\nJak każda kopalnia, potrzebuje murarza, który często przechodzi obok."
+
+#: data/guide.ron
+msgid "At least half of the mine must lie on rock, and one tile on the pale veins that show silver. A silver house turns the ore into shekels; one mine keeps one silver house at work. You may also sell the ore abroad, but it is worth more at home.\nSilver is rare. If your land has any, open the mine as soon as you can pay its workers."
+msgstr "Przynajmniej połowa kopalni musi leżeć na skale, a jedno jej pole na jasnych żyłach, które zdradzają srebro. Dom srebra zamienia rudę w szekle; jedna kopalnia wystarcza na jeden taki dom. Rudę można też sprzedać za granicę, ale w domu jest warta więcej.\nSrebro jest rzadkie. Jeśli kryje je twoja ziemia, otwórz kopalnię, gdy tylko stać cię na jej pracowników."
+
+#: data/guide.ron
+msgid "The flock grazes around the fold and is shorn all year round in small lots. Carts take the wool to a storehouse, or straight to a weaver who is short of it. One fold keeps one weaver at work."
+msgstr "Stado pasie się wokół zagrody i jest strzyżone przez cały rok, po kilka owiec naraz. Wózki wiozą wełnę do magazynu albo prosto do tkalni, której jej brakuje. Jedna zagroda zaopatruje jedną tkalnię."
+
+#: data/guide.ron
+msgid "The shells come from the sea bed close to the landing, so it needs no shoal. One landing keeps one dyeworks supplied. The shellfish rot quickly and smell badly, and the wind carries it over the houses: put the landing at the far end of the shore."
+msgstr "Muszle wydobywa się z dna tuż przy przystani, więc nie trzeba szukać ławicy. Jedna przystań zaopatruje jedną farbiarnię. Ślimaki szybko się psują i cuchną, a wiatr niesie smród nad domy: postaw przystań na dalekim końcu wybrzeża."
+
+#: data/guide.ron
+msgid "The foundry takes ore and tin from the storehouses, six loads of copper for each load of tin, and gives bronze. Tin comes from Tarshish and other far partners, so open a route and order it before you build. With one of the two missing the furnace stays cold.\nIt burns easily and smells of smoke: give it a watchman, and keep it away from homes."
+msgstr "Odlewnia bierze z magazynów rudę i cynę, sześć ładunków miedzi na jeden ładunek cyny, i daje brąz. Cyna przypływa z daleka, więc zanim zaczniesz budowę, otwórz szlak do kogoś, kto ją sprzedaje, i ją zamów. Gdy brakuje jednego albo drugiego, piec stygnie.\nŁatwo tu o pożar, a dym cuchnie: zadbaj o strażnika i trzymaj odlewnię z dala od domów."
+
+#: data/guide.ron
+msgid "For three loads of iron the smelter wants four loads of ore and three of timber. That is half the yearly work of a woodcutters' camp for each smelter, so count your trees before your mines. The iron goes to a blacksmith, or abroad.\nNo building burns more easily. Never leave one without a watchman."
+msgstr "Na trzy ładunki żelaza dymarka zużywa cztery ładunki rudy i trzy drewna. Każda pochłania więc połowę rocznej pracy obozu drwali: zanim policzysz kopalnie, policz drzewa. Żelazo trafia do kuźni albo za granicę.\nŻaden budynek nie płonie łatwiej. Nigdy nie zostawiaj dymarki bez strażnika."
+
+#: data/guide.ron
+msgid "One foundry keeps one bronzesmith at work. A load of weapons arms one spearman; the rest can be sold, and nations at war pay well for them. Heroes and ship sheds want weapons too.\nBronze also goes to the great houses and into the pillars of a great temple. Do not let the smith use it all."
+msgstr "Jedna odlewnia zaopatruje jeden warsztat. Ładunek broni wystarcza dla jednego włócznika; resztę można sprzedać, a narody w stanie wojny dobrze płacą. Broni chcą też bohaterowie i szopy okrętowe.\nBrąz jest potrzebny również wielkim domom i na kolumny wielkiej świątyni. Nie pozwól, żeby warsztat zużył cały."
+
+#: data/guide.ron
+msgid "A blacksmith makes the same weapons as a bronzesmith, from iron. Choose by what your land holds: iron needs no tin from abroad, but it eats the woods. One smelter keeps one blacksmith at work."
+msgstr "Kuźnia wykuwa z żelaza taką samą broń, jaką warsztat brązownika robi z brązu. Wybierz według tego, co kryje twoja ziemia: żelazo nie wymaga cyny z zagranicy, ale pożera lasy. Jedna dymarka zaopatruje jedną kuźnię."
+
+#: data/guide.ron
+msgid "The weaver turns every load of wool into a load of cloth. A merchant's house and the better great houses want cloth, a shipyard needs it for sails and a dyeworks for purple, and what is left sells well abroad.\nA weaver disturbs its street less than any other workshop, so it may stand close to homes."
+msgstr "Tkalnia zamienia każdy ładunek wełny w ładunek tkanin. Chce ich dom kupca i lepsze wielkie domy, stoczni są potrzebne na żagle, a farbiarni na purpurę; to, co zostanie, dobrze sprzedaje się za granicą.\nTkalnia przeszkadza ulicy mniej niż inne warsztaty, więc może stać blisko domów."
+
+#: data/guide.ron
+msgid "Twelve loads of shells and three of cloth make three loads of purple a year. It is little, but one load is worth as much as ten loads of pottery. The princes of the city want it as well.\nThe Stench view shows where the wind blows the smell. Put the dyeworks at the edge of the city, on the side the wind blows towards."
+msgstr "Z dwunastu ładunków muszli i trzech tkanin powstają w ciągu roku trzy ładunki purpury. To niewiele, ale jeden jest wart tyle co dziesięć ładunków ceramiki. Purpury chcą też najbogatsi w mieście.\nWidok smrodu pokazuje, dokąd wiatr niesie zapach. Postaw farbiarnię na skraju miasta, po tej stronie, w którą wieje wiatr."
+
+#: data/guide.ron
+msgid "The mint takes silver ore from the storehouses and pays what it makes straight into the treasury, 140 shekels for each load. Nothing has to be sold and no ship has to come, so it keeps a city alive when trade stops.\nIf your land has no silver, you can buy the ore and still gain, as long as it costs you less than 140 a load."
+msgstr "Mennica bierze z magazynów rudę srebra i wszystko, co zrobi, wpłaca prosto do skarbca: 140 szekli z każdego ładunku. Niczego nie trzeba sprzedawać i nie trzeba czekać na statek, więc utrzyma miasto także wtedy, gdy handel ustanie.\nJeśli twoja ziemia nie ma srebra, możesz kupować rudę i wciąż zarabiać, o ile ładunek kosztuje mniej niż 140 szekli."
+
+#: data/guide.ron
+msgid "The pit must lie on clay with at least half of its ground. Clay is often found beside streams and near the shore. The pit never runs out. Anything else built on the patch hides the clay for good, so leave it free until you know how many potters you want."
+msgstr "Przynajmniej połowa glinianki musi leżeć na glinie, której szukaj przy strumieniach i blisko brzegu. Glinianka nigdy się nie wyczerpie. Wszystko inne, co staje na glinie, zakrywa ją, więc zostaw to miejsce wolne, dopóki nie wiesz, ilu garncarzy chcesz mieć."
+
+#: data/guide.ron
+msgid "Each load of clay becomes a load of pottery. It is the first ware that houses ask for, and the great families will not come without it. Nearly every partner around the sea buys pots, so two potters and a dock are the usual start of a city's trade.\nThe kiln can set the house on fire: a watchman should pass."
+msgstr "Każdy ładunek gliny staje się ładunkiem ceramiki. To pierwszy towar, którego chcą domy, i bez niego nie przyjdą wielkie rody. Garnki kupuje prawie każdy nad tym morzem, więc handel miasta zwykle zaczyna się od dwóch garncarzy i przystani.\nPiec może wzniecić pożar: niech przechodzi tędy strażnik."
+
+#: data/guide.ron
+msgid "The trees need fertile land, like grain, so you must choose between bread and oil. The harvest depends on the work of the whole year and is brought to the storehouses in October. One grove gives olives for two presses; make sure there is room for 24 loads.\nPeople like to live near the grove."
+msgstr "Drzewa potrzebują żyznej ziemi tak jak zboże, więc trzeba wybierać między chlebem a oliwą. Plon zależy od pracy przez cały rok i w październiku trafia do magazynów. Jeden gaj daje oliwek na dwie tłocznie; zadbaj o miejsce na 24 ładunki.\nLudzie lubią mieszkać w pobliżu gaju."
+
+#: data/guide.ron
+msgid "The press works through the year on the olives of the last harvest, a load of oil from every load of olives. Two-storey houses and all great houses want oil, and it sells well almost everywhere. The great families will not come before there is oil in the stores."
+msgstr "Tłocznia przez cały rok przerabia oliwki z ostatnich zbiorów: z każdego ładunku oliwek jest ładunek oliwy. Chcą jej domy piętrowe i wszystkie wielkie domy, a prawie wszędzie dobrze się sprzedaje. Dopóki w magazynach nie ma oliwy, nie przyjdą wielkie rody."
+
+#: data/guide.ron
+msgid "Carts bring food from quays, farms and lodges, and bazaar buyers take it away. Click the granary to give orders for each food: accept it, refuse it, fetch it from other granaries, or send it away.\nOne food can fill the whole granary after a harvest and leave no room for the rest. Refuse it for a time, or build a second granary for it. Food does not spoil."
+msgstr "Wózki zwożą tu żywność z przystani, pól i chat, a zaopatrzeniowcy z bazarów ją zabierają. Kliknij spichlerz, aby wydać polecenie dla każdego rodzaju żywności: przyjmij, odmów, dowieź z innych spichlerzy albo opróżnij.\nPo żniwach jeden rodzaj może zapełnić cały spichlerz i nie zostawić miejsca na resztę. Wstrzymaj jego przyjmowanie na jakiś czas albo postaw dla niego drugi spichlerz. Żywność się nie psuje."
+
+#: data/guide.ron
+msgid "Everything that is not food passes through here. A few loads of many different goods can take every bay, even when the storehouse looks half empty, so give your stores orders: this one for clay and pottery, that one for what the dock sells.\nWorkshops fetch nothing themselves; carts from the storehouse bring them what they lack. Caravans trade at a storehouse too, if it is joined to the main road."
+msgstr "Przechodzi tędy wszystko, co nie jest żywnością. Kilka ładunków różnych towarów może zająć wszystkie boksy, choć magazyn wygląda na wpół pusty, więc wydaj polecenia: ten na glinę i ceramikę, tamten na to, co sprzedaje przystań.\nWarsztaty same niczego nie przynoszą; brakujące surowce dowożą im wózki z magazynu. Przy magazynie handlują też karawany, jeśli łączy go droga z głównym szlakiem."
+
+#: data/guide.ron
+msgid "A bazaar sends a buyer with a donkey whenever one of its goods falls below four loads. He goes to the nearest store that has it, however far, and brings up to four loads. Sellers then walk the streets, and each house within two tiles buys what it needs.\nKeep the bazaar among the houses. A long way to the granary only costs the buyer time, but a seller who has to walk far reaches fewer homes."
+msgstr "Bazar wysyła zaopatrzeniowca z osłem, gdy tylko któregoś towaru jest mniej niż cztery ładunki. Idzie on do najbliższego składu, który go ma, choćby daleko, i przywozi do czterech ładunków. Potem przekupki chodzą po ulicach, a każdy dom w odległości dwóch pól kupuje, czego mu trzeba.\nTrzymaj bazar wśród domów. Daleki spichlerz kosztuje zaopatrzeniowca tylko czas, ale przekupka, która ma daleko, dotrze do mniejszej liczby domów."
+
+#: data/guide.ron
+msgid "It works like a bazaar, for great houses only. Food still comes to them from an ordinary bazaar, so a fine street needs both. Bronze is wanted from the shipowner's mansion upwards, and purple by the merchant princes.\nBuild it when your first great house stands; before that its merchant has nobody to call on."
+msgstr "Działa jak bazar, ale tylko dla wielkich domów. Żywność nadal przynoszą im przekupki ze zwykłego bazaru, więc dobra ulica potrzebuje obu. Brązu chcą rezydencja armatora i dom księcia kupców, a purpury tylko ten ostatni.\nZbuduj go, gdy stanie pierwszy wielki dom; wcześniej kupiec nie ma kogo odwiedzać."
+
+#: data/guide.ron
+msgid "One landing alone does nothing. Build the second straight across the water, join each to a road, and the two roads become one: people, carts, buyers and workers all cross. If one landing has no ferrymen, carts wait on the shore.\nWith a ferry an island can keep its homes and fetch food and stone from the mainland."
+msgstr "Sama jedna przystań nic nie daje. Zbuduj drugą dokładnie po przeciwnej stronie wody i połącz obie z drogami, a dwie drogi staną się jedną: przeprawiają się ludzie, wózki, zaopatrzeniowcy i pracownicy. Gdy na którejś brakuje przewoźników, wózki czekają na brzegu.\nDzięki promowi wyspa może zachować miejsce na domy, a żywność i kamień sprowadzać z lądu."
+
+#: data/guide.ron
+msgid "First open a route on the World page; without one no ship comes. On the Trade page choose what to sell and what to buy, and how much to keep at home. A ship carries twelve loads and calls every 24 days in season. Its captain trades with what lies on the quay, so the porters must have brought it in time.\nWhat you buy is landed here and carted to the stores. Food goes to a granary: keep room in it."
+msgstr "Najpierw otwórz szlak na stronie świata; bez niego nie przypłynie żaden statek. Na stronie handlu wybierz, co sprzedawać, co kupować i ile zostawiać w domu. Statek mieści dwanaście ładunków i w sezonie zawija co 24 dni. Kapitan handluje tym, co leży na nabrzeżu, więc tragarze muszą to przynieść na czas.\nZakupy są tu wyładowywane, a wózki rozwożą je po składach. Żywność trafia do spichlerza: zostaw w nim miejsce."
+
+#: data/guide.ron
+msgid "Each ship is laid down when the cedar and the sailcloth have arrived, and takes half a year with all the workers. Give it a route on the World page. Your own ships sell for 30% more and buy for 20% less than foreign merchants, whose place they take on that route. The partner still trades the same number of loads a year.\nYou also need a ship of your own to found a colony or explore. Some ships are lost on the way, unless Melqart is pleased."
+msgstr "Budowa statku rusza, gdy dotrą cedr i płótno na żagle, a przy pełnej obsadzie trwa pół roku. Potem wyznacz mu szlak na stronie świata. Własne statki sprzedają o 30% drożej i kupują o 20% taniej niż obcy kupcy, których zastępują na tym szlaku. Partner nadal handluje w ciągu roku tą samą liczbą ładunków.\nWłasny statek jest też potrzebny, by założyć kolonię albo odkrywać nowe ziemie. Niektóre statki przepadają w drodze, chyba że Melkart jest zadowolony."
+
+#: data/guide.ron
+msgid "Every building the watchman passes is safe from fire for a while, and thieves keep away from the houses. If a fire breaks out, the nearest watchman runs to it with water. A fire lasts 24 days, destroys the building and can jump to the next one.\nPlace one in every quarter, and one near the furnaces."
+msgstr "Każdy budynek, obok którego przejdzie strażnik, jest przez pewien czas bezpieczny od ognia, a złodzieje omijają pilnowane domy. Gdy wybuchnie pożar, najbliższy strażnik biegnie do niego z wodą. Ogień płonie 24 dni, niszczy budynek i może przeskoczyć na następny.\nPostaw po jednej strażnicy w każdej dzielnicy i jedną przy piecach."
+
+#: data/guide.ron
+msgid "Every building grows weaker with time, mines and workshops fastest. When a mason walks past, it is put right. A building that nobody has looked after for too long falls down, and only rubble is left. What was in store is lost.\nThe Damage view shows which buildings are in danger. Those in good repair also stand up better to an earthquake."
+msgstr "Każdy budynek z czasem słabnie, najszybciej kopalnie i warsztaty. Gdy przejdzie murarz, wszystko jest naprawione. Budynek, którego zbyt długo nikt nie doglądał, zawala się i zostaje po nim gruz, a zapasy przepadają.\nWidok uszkodzeń pokazuje, co jest zagrożone. Zadbane budynki lepiej znoszą też trzęsienie ziemi."
+
+#: data/guide.ron
+msgid "Fever breaks out in houses of twenty people and more that no healer visits, and it carries off one person in four. The healer walks the streets like a priestess or a seller; a house that he has passed is safe for a while.\nTwo-storey houses and better will not grow without one."
+msgstr "Gorączka wybucha w domach, w których mieszka dwadzieścia osób lub więcej, a których nie odwiedza uzdrowiciel, i zabiera jedną osobę na cztery. Uzdrowiciel chodzi po ulicach jak kapłanka czy przekupka; dom, obok którego przeszedł, jest przez pewien czas bezpieczny.\nBez niego nie powstanie dom piętrowy ani żaden lepszy."
+
+#: data/guide.ron
+msgid "A shrine needs no road and no workers. Every house within four tiles has its faith at once, and the street gains in beauty. That makes it the cheapest way to raise a cabin to a mudbrick house.\nIt is not a temple: no god notices it, and it brings no blessing."
+msgstr "Kapliczka nie potrzebuje drogi ani pracowników. Każdy dom w promieniu czterech pól ma od razu zaspokojoną wiarę, a ulica zyskuje na urodzie. To najtańszy sposób, by lepianka zmieniła się w dom z cegły mułowej.\nNie jest jednak świątynią: żaden bóg jej nie dostrzega i nie przynosi błogosławieństwa."
+
+#: data/guide.ron
+msgid "Priestesses go out to the houses, and each house they pass has its faith for a while. The temple also wins the regard of its god. One temple is enough for 400 people; when the city outgrows it, build another or the god grows cold. Above 60 of 100 he gives his blessing.\nMelqart is the god for a city that lives by trade."
+msgstr "Kapłanki wychodzą do domów, a każdy dom, który miną, ma przez pewien czas zaspokojoną wiarę. Świątynia zjednuje też swojego boga. Jedna wystarcza dla 400 osób; gdy miasto ją przerośnie, zbuduj następną, bo inaczej bóg zobojętnieje. Powyżej 60 punktów na 100 bóg daje błogosławieństwo.\nMelkart to bóg dla miasta, które żyje z handlu."
+
+#: data/guide.ron
+msgid "Like every temple it sends out priestesses, serves 400 people and wins the regard of its goddess. Her blessing begins above 60 of 100. It lifts the mood in every house, and settlers come faster, so she is the goddess for a young city that wants to grow, and for one whose people are unhappy."
+msgstr "Jak każda świątynia wysyła kapłanki, wystarcza dla 400 osób i zjednuje swoją boginię. Błogosławieństwo zaczyna się powyżej 60 punktów na 100. Poprawia nastrój w każdym domu i przyciąga osadników, więc Asztarte to bogini dla młodego miasta, które chce rosnąć, i dla takiego, którego mieszkańcy są nieszczęśliwi."
+
+#: data/guide.ron
+msgid "Like every temple it sends out priestesses, serves 400 people and wins the regard of its god. His blessing begins above 60 of 100: fever then takes twice as long to break out. It does not replace a healer, whom the better houses want in any case, but it gives you time when the city grows faster than its streets."
+msgstr "Jak każda świątynia wysyła kapłanki, wystarcza dla 400 osób i zjednuje swojego boga. Błogosławieństwo zaczyna się powyżej 60 punktów na 100: gorączka potrzebuje wtedy dwa razy więcej czasu, by wybuchnąć. Nie zastąpi to uzdrowiciela, którego lepsze domy i tak chcą, ale daje czas, gdy miasto rośnie szybciej niż jego ulice."
+
+#: data/guide.ron
+msgid "Like every temple it sends out priestesses, serves 400 people and wins the regard of its god. His blessing begins above 60 of 100 and brings a fifth more rain into the cisterns. It is worth most to a city that drinks from cisterns and has seen a dry winter."
+msgstr "Jak każda świątynia wysyła kapłanki, wystarcza dla 400 osób i zjednuje swojego boga. Błogosławieństwo zaczyna się powyżej 60 punktów na 100 i napełnia cysterny o jedną piątą obficiej. Najwięcej znaczy dla miasta, które pije z cystern i ma za sobą suchą zimę."
+
+#: data/guide.ron
+msgid "The square needs no workers, only a street that leads to it. When a great or grand festival begins, a procession walks through the city and gathers around the altar. Festivals are ordered on the page of the gods. Between them the square is simply a fine place to live beside.\nIt takes 25 tiles, so leave room for it early."
+msgstr "Plac nie potrzebuje pracowników, tylko ulicy, która do niego prowadzi. Gdy zaczyna się wielkie święto, procesja idzie przez miasto i gromadzi się wokół ołtarza. Święta zamawia się na stronie bogów. Między nimi plac jest po prostu miejscem, przy którym dobrze się mieszka.\nZajmuje 25 pól, więc zostaw na niego miejsce zawczasu."
+
+#: data/guide.ron
+msgid "Musicians need no school. They leave the stage with a dancer and a drummer, and every house they pass has music for a while. Music is one of the four kinds of culture, and usually the first a city gets, because it is the cheapest.\nMore stages also give your singer a better chance at the games of Melqart."
+msgstr "Muzycy nie potrzebują szkoły. Wychodzą ze sceny z tancerką i bębniarzem, a każdy dom, który miną, ma przez pewien czas muzykę. To jeden z czterech rodzajów kultury i zwykle pierwszy w mieście, bo najtańszy.\nKażda kolejna scena zwiększa też szansę twojego śpiewaka na igrzyskach Melkarta."
+
+#: data/guide.ron
+msgid "Athletes need no school. They train here and walk the streets with their fellows, and every house they pass counts them as one of the four kinds of culture. It is larger and dearer than a music stage, but no less welcome to its neighbours.\nMore grounds, and more homes that they reach, give your wrestler a better chance at the games of Melqart."
+msgstr "Atleci nie potrzebują szkoły. Ćwiczą tutaj i chodzą po ulicach z towarzyszami, a każdy dom, który miną, ma przez pewien czas jeden z czterech rodzajów kultury. Plac jest większy i droższy od sceny muzyków, ale sąsiedzi lubią go tak samo.\nIm więcej placów i domów, do których docierają atleci, tym większa szansa twojego zapaśnika na igrzyskach Melkarta."
+
+#: data/guide.ron
+msgid "Heroes come only where they are honoured. Build a hall on a street where people live, fetch what the hero asks for, and then call them on the page of heroes. In twelve days they are at the gates. While they live here the whole city gains by their gift, and they go out against raiders and against their own beast.\nA wounded hero comes home to this hall to rest."
+msgstr "Bohaterowie przychodzą tylko tam, gdzie się ich szanuje. Postaw dom przy ulicy, przy której mieszkają ludzie, zgromadź to, o co bohater prosi, a potem wezwij go na stronie bohaterów. Za dwanaście dni stanie u bram. Dopóki tu mieszka, z jego daru korzysta całe miasto, a on sam wyrusza przeciw najeźdźcom i swojej bestii.\nRanny wraca do tego domu, by odpocząć."
+
+#: data/guide.ron
+msgid "The school itself serves no house. It teaches one scribe at a time and sends him along the streets to a court of letters, where he works for half a year. A court without a scribe stands empty, so build the school first and join the two by road.\nKadmos will not come to a city without a school of letters."
+msgstr "Sama szkoła nie służy żadnemu domowi. Uczy jednego pisarza naraz i wysyła go ulicami na dziedziniec pisma, gdzie pracuje on przez pół roku. Dziedziniec bez pisarza stoi pusty, więc najpierw zbuduj szkołę i połącz oba miejsca drogą.\nDo miasta bez szkoły pisma nie przyjdzie Kadmos."
+
+#: data/guide.ron
+msgid "As long as a scribe from the school is here, others go out from the court into the streets with their pupils, and every house they pass has letters for a while: one of the four kinds of culture. When half a year is over and nobody new has come, the court falls silent.\nPut it among the better houses. The school may stand further off."
+msgstr "Dopóki jest tu pisarz ze szkoły, z dziedzińca wychodzą na ulice pisarze z uczniami, a każdy dom, który miną, ma przez pewien czas pismo: jeden z czterech rodzajów kultury. Gdy minie pół roku, a nikt nowy nie przyjdzie, dziedziniec milknie.\nUmieść go wśród lepszych domów. Szkoła może stać dalej."
+
+#: data/guide.ron
+msgid "The school itself serves no house. Each singer trains for forty days and then walks to a banquet hall, where they stay for half a year. Without the school a banquet hall is only an empty room. Join the two by road."
+msgstr "Sama szkoła nie służy żadnemu domowi. Każdy śpiewak uczy się czterdzieści dni, a potem idzie do sali biesiadnej, gdzie zostaje na pół roku. Bez szkoły sala biesiadna to tylko pusta izba. Połącz oba miejsca drogą."
+
+#: data/guide.ron
+msgid "While it has a singer, the hosts of the hall go through the streets and invite the neighbours, and every house they pass counts the banquet as one of the four kinds of culture. The great families want all four before they build the finest houses.\nIt is also the most pleasant of these places to live beside."
+msgstr "Dopóki sala ma śpiewaka, jej gospodarze chodzą po ulicach i zapraszają sąsiadów, a każdy dom, który miną, ma przez pewien czas jeden z czterech rodzajów kultury. Najbogatsze rody chcą wszystkich czterech, zanim postawią najwspanialsze domy.\nZ tych czterech miejsc przy sali biesiadnej mieszka się najprzyjemniej."
+
+#: data/guide.ron
+msgid "The clerk walks the streets like everybody else, and every house he passes pays what it owes since his last visit, up to one year. Better houses pay much more, and great houses most of all, so make sure he reaches them. Set the rate on the Treasury page: above 10% people begin to grumble.\nAn enemy army marches for this house or for the palace, whichever is nearer."
+msgstr "Poborca chodzi po ulicach jak wszyscy inni, a każdy dom, który minie, płaci to, co jest winien od jego ostatniej wizyty, najwyżej za rok. Lepsze domy płacą dużo więcej, a wielkie domy najwięcej, więc zadbaj, by do nich docierał. Stawkę ustala się na stronie skarbca: powyżej 10% ludzie zaczynają narzekać.\nWroga armia maszeruje na ten budynek albo na pałac, zależnie od tego, co jest bliżej."
+
+#: data/guide.ron
+msgid "Everything in this menu works in the same way: it makes the tiles around it more desirable, most of all right beside it. It needs no road and no workers. Houses need a pleasant street to grow, and people in pleasant streets are happier.\nA garden is the cheapest of them for the good it does. Fill the gaps between houses with it."
+msgstr "Wszystko w tym menu działa tak samo: podnosi atrakcyjność pól dookoła, najbardziej tuż obok. Nie potrzebuje drogi ani pracowników. Domy rosną tylko w przyjemnej okolicy, a ludzie w ładnych ulicach są szczęśliwsi.\nOgród daje najwięcej za najmniejsze pieniądze. Wypełniaj nim luki między domami."
+
+#: data/guide.ron
+msgid "The court raises desirability a little, like a garden. It also counts as a roof for the rain: within seven tiles of a cistern each paved tile adds water in winter. Where a cistern does not fill, paving the empty corners helps more than a second cistern."
+msgstr "Bruk trochę podnosi atrakcyjność, jak ogród. Zbiera też deszcz tak jak dach: każde brukowane pole w promieniu siedmiu pól od cysterny dodaje jej zimą wody. Jeśli cysterna się nie napełnia, wybrukowanie pustych kątów pomoże bardziej niż druga cysterna."
+
+#: data/guide.ron
+msgid "It gives twice the desirability of a garden on the same tile, for four times the price. Where there is no room left for gardens, statues lift the last houses over the threshold. They need no road and no workers."
+msgstr "Na takim samym polu daje dwa razy większą atrakcyjność niż ogród, za cztery razy wyższą cenę. Gdzie nie ma już miejsca na ogrody, posąg pomoże ostatnim domom przekroczyć próg. Nie potrzebuje drogi ani pracowników."
+
+#: data/guide.ron
+msgid "Palms are the cheapest thing you can put beside a street, and only a little less pleasing than a garden. Plant them between houses and workshops to soften the bad neighbourhood. They need no road and no workers, and nobody cuts them for timber."
+msgstr "Palmy to najtańsza ozdoba ulicy, tylko trochę skromniejsza od ogrodu. Sadź je między domami a warsztatami, żeby złagodzić złe sąsiedztwo. Nie potrzebują drogi ani pracowników i nikt nie ścina ich na drewno."
+
+#: data/guide.ron
+msgid "Between a garden and a statue in price and in effect. A row of pillars beside a road looks best in front of a temple or a palace. It needs no road and no workers."
+msgstr "I ceną, i działaniem mieści się między ogrodem a posągiem. Rząd kolumn przy drodze najlepiej wygląda przed świątynią albo pałacem. Nie potrzebuje drogi ani pracowników."
+
+#: data/guide.ron
+msgid "No other single tile raises desirability so much, except a stele of honour, which cannot be bought. A pair of sphinxes at a street corner can be enough to bring a great family. They need no road and no workers."
+msgstr "Żadna inna ozdoba na jednym polu nie podnosi atrakcyjności tak bardzo, oprócz steli honorowej, której nie da się kupić. Para sfinksów na rogu ulicy może wystarczyć, by zamieszkał tu wielki ród. Nie potrzebują drogi ani pracowników."
+
+#: data/guide.ron
+msgid "A pool lifts a whole block by itself: its effect reaches five tiles. It takes no water from your cisterns and needs no damp ground, no road and no workers. Put it in the middle, with houses on every side."
+msgstr "Sadzawka sama podnosi wartość całego kwartału: działa na odległość pięciu pól. Nie zabiera wody z cystern i nie potrzebuje wilgotnej ziemi, drogi ani pracowników. Umieść ją pośrodku, z domami z każdej strony."
+
+#: data/guide.ron
+msgid "The finest thing you can buy for a neighbourhood. It reaches further than a pool or a statue, so one pavilion can serve several streets. It needs no road and no workers."
+msgstr "Najwspanialsza ozdoba, jaką można kupić. Sięga dalej niż sadzawka i posąg, więc jedna altana może upiększyć kilka ulic. Nie potrzebuje drogi ani pracowników."
+
+#: data/guide.ron
+msgid "A stele cannot be bought. The people offer you one for each great deed, and it costs nothing: you only choose the place. Until you have earned one it cannot be built. If you pull it down, you may set it up again elsewhere.\nNothing on a single tile makes a street more desirable, so save it for the great houses."
+msgstr "Steli nie da się kupić. Ludzie ofiarowują ją za każdy wielki czyn i nic ona nie kosztuje: wybierasz tylko miejsce. Dopóki nie masz zasługi, nie można jej postawić. Jeśli ją usuniesz, możesz ustawić ją gdzie indziej.\nNic innego na jednym polu nie podnosi atrakcyjności tak bardzo, więc zachowaj ją dla wielkich domów."
+
+#: data/guide.ron
+msgid "The barracks trains one man every five days, so two companies take most of a year. Begin long before the enemy is due. Recruits leave their homes and their work; no more than one person in eight can be a soldier, and each costs two shekels a month.\nChoose spearmen or archers on the Army page, and send a company by clicking where it should stand. The city can have six companies at most."
+msgstr "Koszary szkolą jednego człowieka na pięć dni, więc dwie kompanie zajmują większą część roku. Zacznij na długo przed nadejściem wroga. Rekruci opuszczają domy i pracę; żołnierzem może być najwyżej jedna osoba na osiem, a każdy kosztuje dwa szekle miesięcznie.\nWłóczników albo łuczników wybiera się na stronie wojska, a kompanię wysyła, klikając miejsce, w którym ma stanąć. Miasto może mieć najwyżej sześć kompanii."
+
+#: data/guide.ron
+msgid "Each galley takes cedar and weapons from the storehouses. One galley carries one company to war beyond the sea. In port, every galley stops four men of a fleet before it can land, and a few of them can drive corsairs away.\nA galley beside a merchant ship also makes a voyage of discovery half as dangerous."
+msgstr "Każda galera zużywa cedr i broń z magazynów. Jedna przewozi jedną kompanię na wojnę za morzem. W porcie każda galera zatrzymuje czterech ludzi z wrogiej floty, zanim ta wyląduje, a kilka potrafi przepędzić korsarzy.\nGalera płynąca obok statku kupieckiego o połowę zmniejsza też niebezpieczeństwo wyprawy odkrywczej."
+
+#: data/guide.ron
+msgid "The guards shoot by themselves at every raider within range, but only if the tower has workers, so a road and homes must be near. Towers cannot stop an army alone. They do most when a wall holds the enemy in front of them.\nWith Aqhat in the city they hit a third harder."
+msgstr "Załoga sama strzela do każdego najeźdźcy w zasięgu, ale tylko wtedy, gdy wieża ma ludzi, więc w pobliżu musi być droga i domy. Same wieże nie zatrzymają armii. Najwięcej dają tam, gdzie mur trzyma wroga przed nimi.\nGdy w mieście mieszka Akhat, trafiają o jedną trzecią mocniej."
+
+#: data/guide.ron
+msgid "A wall hurts nobody; it buys time. Raiders walk around it if they can, and break through it if they cannot. Close the gap where a road passes with a gatepost: your people walk through, and raiders must break it down.\nRun the wall within seven tiles of a tower, and wait with your archers behind it."
+msgstr "Mur nikogo nie rani; daje czas. Najeźdźcy obejdą go, jeśli mogą, a jeśli nie, muszą go przebić. Tam, gdzie przechodzi droga, zamknij lukę słupkami bramnymi: twoi ludzie przejdą, a najeźdźcy muszą je wyłamać.\nPoprowadź mur nie dalej niż siedem pól od wieży i czekaj za nim z łucznikami."
+
+#: data/guide.ron
+msgid "A city can have one. You pay for the site, and then each stage waits until its stone, cedar, bronze and cloth have been carted from the storehouses; only then do the builders' days count. With fewer workers it takes longer. When it is finished it does the work of four temples for Melqart and gives faith to every house, with no priestess and no walk.\nIt brings the city renown and favour, and makes a whole district desirable."
+msgstr "Miasto może mieć jedną. Płacisz za plac, a potem każdy etap czeka, aż wózki przywiozą z magazynów kamień, cedr, brąz i tkaniny; dopiero wtedy liczą się dni pracy budowniczych. Im mniej pracowników, tym dłużej to trwa. Gotowa zastępuje cztery świątynie Melkarta i zaspokaja wiarę każdego domu, bez kapłanek i bez chodzenia.\nPrzynosi miastu sławę i łaskę, a cała okolica staje się atrakcyjna."
+
+#: data/guide.ron
+msgid "It is built like the great temple of Melqart, stage by stage from the storehouses, and a city can have one. The terrace needs even more stone at the start. When it is finished it counts as four temples of Eshmun, so his blessing against fever is easy to keep, and it gives faith to every house."
+msgstr "Buduje się ją jak wielką świątynię Melkarta, etap po etapie, z zapasów w magazynach, i miasto może mieć jedną. Taras na początku pochłania jeszcze więcej kamienia. Gotowa liczy się jak cztery świątynie Eszmuna, więc łatwo utrzymać jego błogosławieństwo chroniące przed gorączką, i zaspokaja wiarę każdego domu."
+
+#: data/guide.ron
+msgid "The palace rises in three stages from stone, cedar and cloth, and a city can have one. From the day it is finished every house pays a fifth more tax, and nobody complains about it. The more great houses you have, the more it is worth.\nAn enemy army comes for the palace as well as for the counting house, so think of its defence."
+msgstr "Pałac powstaje w trzech etapach z kamienia, cedru i tkanin, a miasto może mieć jeden. Od dnia ukończenia każdy dom płaci podatek wyższy o jedną piątą i nikt się na to nie skarży. Im więcej masz wielkich domów, tym więcej jest wart.\nWroga armia idzie po pałac tak samo jak po izbę skarbową, więc pomyśl o jego obronie."
+
+#: data/guide.ron
+msgid "The mole takes 28 loads of stone in three stages, more than its size suggests. When it is finished every partner trades half as much again each year, by land and by sea. It also breaks the waves: storms no longer damage your quays or sink ships, though boats still wait for the weather.\nBuild it when your goods wait for ships, and not your ships for goods."
+msgstr "Falochron pochłania w trzech etapach 28 ładunków kamienia, więcej, niż można by sądzić po jego rozmiarze. Gdy jest gotowy, każdy partner handluje co roku o połowę więcej, na lądzie i na morzu. Łamie też fale: sztormy nie niszczą już nabrzeży i nie topią statków, choć łodzie nadal czekają na pogodę.\nBuduj go wtedy, gdy to towary czekają na statki, a nie statki na towary."
+
+#: data/guide.ron
+msgid "The tomb is cut into bare rock in three stages, and a city can have one. As long as it is whole the people are proud and happier. Robbers dig their way in after 144 days without a watchman, and then the chamber must be furnished again with cloth, bronze and oil.\nKeep a watch-post beside it from the first day."
+msgstr "Grobowiec wykuwa się w nagiej skale w trzech etapach, a miasto może mieć jeden. Dopóki jest nienaruszony, ludzie są dumni i szczęśliwsi. Rabusie dokopią się do środka po 144 dniach bez strażnika, a wtedy komorę trzeba na nowo wyposażyć w tkaniny, brąz i oliwę.\nOd pierwszego dnia trzymaj obok strażnicę."
+
+#: data/guide.ron
+msgid "Streets"
+msgstr "Ulice"
+
+#: data/guide.ron
+msgid "Everything in the city goes by road: workers, water, food, goods and priests. A house needs a road within two tiles. A workplace needs a road right beside it, and that road must lead to homes, or nobody comes to work.\nThe road that comes in from the edge of the map is the main road. Settlers and caravans arrive on it, so join your streets to it.\nDrag with the road tool to lay a street. It finds its own way around houses. The same road serves both sides, so build on both."
+msgstr "W mieście wszystko porusza się drogami: pracownicy, woda, żywność, towary i kapłanki. Dom potrzebuje drogi w odległości dwóch pól. Miejsce pracy potrzebuje drogi tuż obok, a ta droga musi prowadzić do domów, bo inaczej nikt nie przyjdzie do pracy.\nDroga, która wchodzi na mapę z jej skraju, to główny szlak. Przychodzą nim osadnicy i karawany, więc połącz z nim swoje ulice.\nAby poprowadzić ulicę, przeciągnij narzędziem drogi. Samo omija domy. Ulica służy obu stronom, więc buduj po obu."
+
+#: data/guide.ron
+msgid "Patrols"
+msgstr "Patrole"
+
+#: data/guide.ron
+msgid "Sellers, water carriers, priestesses, watchmen and the rest walk through the streets and serve every house and building within two tiles of their way. What they bring lasts for half a year, so they must come again and again.\nAt a crossing they take the street they have used least lately. In this way every street gets its turn, but the more side streets there are, the longer each has to wait. A round has a fixed length, and then they go home.\nA building with all its workers keeps two people on their rounds; with fewer it keeps one and sends him out less often. Below a quarter of the workers nobody goes."
+msgstr "Przekupki, nosiwody, kapłanki, strażnicy i inni chodzą po ulicach i służą każdemu domowi i budynkowi w odległości dwóch pól od swojej trasy. To, co przynoszą, starcza na pół roku, więc muszą wracać raz za razem.\nNa skrzyżowaniu wybierają ulicę, którą ostatnio chodzili najrzadziej. Tak każda ulica doczeka się swojej kolei, ale im więcej bocznych uliczek, tym dłużej trzeba czekać. Obchód ma stałą długość, a potem wracają.\nBudynek z pełną obsadą ma na obchodzie dwie osoby naraz; z niepełną jedną, i wysyła ją rzadziej. Gdy obsadzona jest mniej niż ćwierć miejsc, nikt nie wychodzi."
+
+#: data/guide.ron
+msgid "Gateposts and avenues"
+msgstr "Słupki bramne i aleje"
+
+#: data/guide.ron
+msgid "A gatepost stands on a road and turns patrols back. Carts, buyers, settlers and caravans go through it. Put one where a street leaves a quarter, and the quarter's own sellers and priestesses will stay among its houses. Clear it once to take the post away and keep the road.\nIn war a gatepost is a gate: your people pass, and raiders have to break it.\nAn avenue is a road lined with trees, lamps and sphinxes. It is drawn over a road that already exists and pleases everyone within two tiles."
+msgstr "Słupki bramne stawia się na drodze i zawracają one obchody. Wózki, zaopatrzeniowcy, osadnicy i karawany przechodzą. Ustaw je tam, gdzie ulica wychodzi z dzielnicy, a jej przekupki i kapłanki zostaną wśród swoich domów. Usuń raz, a znikną słupki i zostanie droga.\nW czasie wojny słupki są bramą: twoi ludzie przechodzą, a najeźdźcy muszą je wyłamać.\nAleja to droga obsadzona drzewami, z lampami i sfinksami. Kładzie się ją na istniejącej drodze i cieszy wszystkich w odległości dwóch pól."
+
+#: data/guide.ron
+msgid "Carts and buyers"
+msgstr "Wózki i zaopatrzeniowcy"
+
+#: data/guide.ron
+msgid "Unlike patrols, carts know where they are going. They take the shortest road, however far it is. A handcart carries one load of wares. Donkeys carry up to four loads of food, or of stone and timber for a great work.\nA cart with wares goes first to a workshop that is running low, then to the nearest store that will take them. If the shelf is full when it comes, it looks for another, and waits at the door if there is none.\nBuyers go the other way: from the bazaar or the dock to a store and back with up to four loads. A long road only makes them slow. If something is always short, build the store nearer, or build another bazaar."
+msgstr "Wózki, inaczej niż obchody, wiedzą, dokąd jadą. Wybierają najkrótszą drogę, choćby była daleka. Ręczny wózek wiezie jeden ładunek towarów. Osły niosą do czterech ładunków żywności, a także kamienia i drewna na wielkie dzieło.\nWózek z towarem jedzie najpierw do warsztatu, w którym go brakuje, a potem do najbliższego składu, który go przyjmie. Jeśli na miejscu półka jest już pełna, szuka innej, a gdy innej nie ma, czeka pod drzwiami.\nZaopatrzeniowcy chodzą w drugą stronę: z bazaru albo przystani do składu i z powrotem, z najwyżej czterema ładunkami. Daleka droga tylko ich spowalnia. Jeśli czegoś ciągle brakuje, zbuduj skład bliżej albo dodaj drugi bazar."
+
+#: data/guide.ron
+msgid "How houses grow"
+msgstr "Jak rosną domy"
+
+#: data/guide.ron
+msgid "A house climbs one step when all the wants of the next step have been met for eight days: first water, then food, faith and pottery, later more kinds of food, sweet water, oil, a healer, cloth and culture. The street must become more desirable with each step as well.\nIt falls one step when something has been missing for thirty-two days. Click it to see what it lacks. Often one thing holds a whole street back: a seller who comes too seldom, or a workshop next door.\nBetter houses hold more people on the same ground and pay more tax. A merchant's house has 46 people where a reed shelter had eight."
+msgstr "Dom wspina się o jeden stopień, gdy przez osiem dni ma wszystko, czego wymaga następny: najpierw wodę, potem żywność, wiarę i ceramikę, później kolejne rodzaje żywności, słodką wodę, oliwę, uzdrowiciela, tkaniny i kulturę. Z każdym stopniem także okolica musi być bardziej atrakcyjna.\nCofa się o stopień, gdy czegoś brakuje przez trzydzieści dwa dni. Kliknij go, aby zobaczyć, czego. Często całą ulicę wstrzymuje jedna rzecz: przekupka, która przychodzi za rzadko, albo warsztat za ścianą.\nLepsze domy mieszczą na tej samej ziemi więcej ludzi i płacą wyższy podatek. W domu kupca mieszka 46 osób tam, gdzie w szałasie z trzciny mieszkało osiem."
+
+#: data/guide.ron
+msgid "The great families"
+msgstr "Wielkie rody"
+
+#: data/guide.ron
+msgid "The great families want a plot of their own in a fine street, with pottery and oil in the storehouses before they come. Then they ask for more: several kinds of food, faith, cloth, all four kinds of culture, and at last bronze and purple.\nThey do no work, so they take nothing from your workshops and give nothing to them. What they give is silver: the house of a merchant prince pays more than four merchants' houses. They have cisterns of their own and need no water.\nOrdinary people who live badly beside rich neighbours grow bitter. Keep the great houses together, a little apart from the poorest streets."
+msgstr "Wielkie rody chcą własnej działki przy pięknej ulicy, a zanim przyjdą, w magazynach musi być ceramika i oliwa. Potem proszą o więcej: kilka rodzajów żywności, wiarę, tkaniny, cztery rodzaje kultury, a na koniec brąz i purpurę.\nNie pracują, więc warsztaty nic z nich nie mają. Dają za to srebro: dom księcia kupców płaci więcej niż cztery domy zwykłych kupców. Mają własne cysterny i nie trzeba im wody.\nZwykli ludzie, którym źle się żyje obok bogatych sąsiadów, są rozgoryczeni. Trzymaj wielkie domy razem, trochę dalej od najbiedniejszych ulic."
+
+#: data/guide.ron
+msgid "Water for the city"
+msgstr "Woda dla miasta"
+
+#: data/guide.ron
+msgid "There are two kinds of water. Plain water comes from wells, which stand on damp ground and serve the houses around them. Sweet water is rain, kept in cisterns and carried through the streets from fountain houses. The better houses drink nothing else.\nIt rains from November to March, more in some winters than in others. A cistern catches what falls on the roofs and roads around it, and must then last for seven dry months. Look at the Water view in March: if the cisterns are not full, build another before the summer.\nOn an island without damp ground, water boats bring sweet water from a spring under the sea."
+msgstr "Woda jest dwojaka. Zwykłą dają studnie, które stoją na wilgotnej ziemi i służą domom wokół siebie. Słodka woda to deszcz zebrany w cysternach i roznoszony po ulicach z domów fontanny. Lepsze domy nie piją innej.\nPada od listopada do marca, w jedne zimy więcej, w inne mniej. Cysterna łapie to, co spada na dachy i drogi wokół niej, a potem musi to starczyć na siedem suchych miesięcy. W marcu spójrz na widok wody: jeśli cysterny nie są pełne, zbuduj przed latem następną.\nNa wyspie bez wilgotnej ziemi słodką wodę przywożą łodzie ze źródła pod dnem morza."
+
+#: data/guide.ron
+msgid "Food"
+msgstr "Żywność"
+
+#: data/guide.ron
+msgid "Each person eats six measures of food a year. It goes from the quay, the field or the fold to a granary, from there to a bazaar, and with a seller to the house. If houses are hungry, look for the link that is missing: the Food view and the Stores page show it.\nThere are nine kinds of food. A simple house is content with one. A courtyard house wants two, a two-storey house three, and a merchant prince four. Several kinds also make people happier.\nWhat your land does not give you can buy. Nobody makes people so angry as a governor who lets them go hungry."
+msgstr "Każdy człowiek zjada rocznie sześć miar żywności. Z przystani, pola albo zagrody trafia ona do spichlerza, stamtąd na bazar, a z przekupką do domu. Jeśli domy głodują, poszukaj brakującego ogniwa: widok żywności i strona zapasów je pokażą.\nJest dziewięć rodzajów żywności. Prostemu domowi wystarcza jeden. Dom z dziedzińcem chce dwóch, dom piętrowy trzech, a książę kupców czterech. Różnorodny stół poprawia też ludziom nastrój.\nCzego nie daje twoja ziemia, możesz kupić. Nic nie gniewa ludzi tak jak głód."
+
+#: data/guide.ron
+msgid "Fields and seasons"
+msgstr "Pola i pory roku"
+
+#: data/guide.ron
+msgid "A field gives its whole yield once a year. The year brings barley in May, wheat in June, figs in August, grapes in September, and dates and olives in October. Quays, folds, gardens and lodges give a little all the time.\nThe harvest is measured by the work of the whole year, not only of the last month. A field built in winter gives only part of a harvest in the first year, and closing a farm between harvests costs you grain.\nPlan the stores for the harvest: a big barley farm brings twelve loads in one month. A new city should not depend on its first field alone; fish or cheese fills the gap."
+msgstr "Pole daje cały plon raz w roku. Rok przynosi jęczmień w maju, pszenicę w czerwcu, figi w sierpniu, winogrona we wrześniu, a daktyle i oliwki w październiku. Przystanie, zagrody, ogrody i chaty łowców dają po trochu przez cały czas.\nO plonie decyduje praca przez cały rok, a nie tylko w ostatnim miesiącu. Pole założone zimą da w pierwszym roku tylko część plonu, a zamykanie farmy między zbiorami kosztuje ziarno.\nPrzygotuj składy na zbiory: jedno pole jęczmienia przynosi w ciągu miesiąca dwanaście ładunków. Nowe miasto nie powinno liczyć tylko na pierwsze pole; lukę wypełnią ryby albo ser."
+
+#: data/guide.ron
+msgid "Herds"
+msgstr "Stada"
+
+#: data/guide.ron
+msgid "Wild animals live in herds: gazelle on open ground, deer in the woods, boar near water. Hunters find them within 45 tiles of their lodge. When one animal falls, the others run, and come back when it is quiet.\nFor every animal killed another walks in from the edge of the map after five months. A herd that is hunted too hard is small for a while, but it never dies out.\nHerds keep nine tiles away from houses. If you build where they graze they move on, and in the end they may have nowhere to go."
+msgstr "Dzikie zwierzęta żyją w stadach: gazele na otwartym terenie, jelenie w lesie, dziki przy wodzie. Łowcy znajdują je w promieniu 45 pól od swojej chaty. Gdy jedno zwierzę padnie, reszta ucieka i wraca, kiedy jest spokojnie.\nZa każde upolowane zwierzę po pięciu miesiącach przychodzi ze skraju mapy nowe. Stado, na które poluje się zbyt często, jest przez jakiś czas małe, ale nigdy nie ginie.\nStada trzymają się dziewięć pól od domów. Jeśli budujesz tam, gdzie się pasą, odchodzą dalej, a w końcu może im zabraknąć miejsca."
+
+#: data/guide.ron
+msgid "From raw goods to wares"
+msgstr "Od surowca do towaru"
+
+#: data/guide.ron
+msgid "A raw good is dug, cut or grown at one place and made into something dearer at another. Between the two stands a storehouse, or the cart goes straight to the workshop that is running low.\nClay makes pottery, olives make oil, wool makes cloth. Copper with a little tin makes bronze; iron ore with timber makes iron; and either makes weapons. Murex shells and cloth make purple.\nA workshop keeps a small stock of what it uses, and stops when three finished loads wait at its door. So if workshops stand still, look at both ends: is there raw material, and is there room in the stores? Each page of a building says how much it uses and makes in a year."
+msgstr "Surowiec wydobywa się, ścina albo uprawia w jednym miejscu, a w innym robi się z niego coś droższego. Między nimi stoi magazyn albo wózek jedzie prosto do warsztatu, w którym surowca brakuje.\nZ gliny powstaje ceramika, z oliwek oliwa, z wełny tkaniny. Miedź z odrobiną cyny daje brąz, ruda żelaza z drewnem żelazo, a z jednego i drugiego robi się broń. Z muszli szkarłatników i tkanin powstaje purpura.\nWarsztat trzyma mały zapas surowca i staje, gdy pod drzwiami czekają trzy gotowe ładunki. Jeśli więc warsztaty stoją, sprawdź oba końce: czy jest surowiec i czy jest miejsce w składach. Strona każdego budynku mówi, ile zużywa i wytwarza w ciągu roku."
+
+#: data/guide.ron
+msgid "What the ground bears"
+msgstr "Co kryje ziemia"
+
+#: data/guide.ron
+msgid "Look at the ground before you build. Bright green land is fertile and bears grain and olives. Dark, damp green has water beneath: wells, vegetable gardens and date palms stand there. Bare, red-brown patches are clay.\nGrey rock gives stone. Green stains in it are copper, red ones iron, and pale veins silver. A quarry or a mine must lie on rock with half of its ground, at the edge where a road can reach it.\nWhile you hold a building it is green where it can stand and red where it cannot, and a line beside it says why. Houses and gardens will stand anywhere, so leave the good ground to those who need it."
+msgstr "Zanim zaczniesz budować, przyjrzyj się ziemi. Jasnozielona jest żyzna i rodzi zboże i oliwki. Pod ciemną, wilgotną zielenią jest woda: tam stają studnie, ogrody warzywne i palmy daktylowe. Nagie, rudobrązowe plamy to glina.\nSzara skała daje kamień. Zielone nacieki to miedź, czerwone żelazo, a jasne żyły srebro. Kamieniołom i kopalnia muszą leżeć na skale przynajmniej połową powierzchni, na jej skraju, dokąd dojdzie droga.\nGdy trzymasz budynek, jest on zielony tam, gdzie może stanąć, a czerwony tam, gdzie nie może; napis obok mówi dlaczego. Domy i ogrody staną wszędzie, więc dobrą ziemię zostaw tym, którzy jej potrzebują."
+
+#: data/guide.ron
+msgid "Work and workers"
+msgstr "Praca i pracownicy"
+
+#: data/guide.ron
+msgid "Four people in ten can work; those in great houses never do. They walk to work, so a workplace gets hands only from homes that its road leads to. Ferries count as roads. Two districts without a road between them cannot help each other.\nWhen there are more posts than hands, every trade is sure of half its fair share. The rest is given out in the order set on the Work page: move food and water to the top. A building with less than a quarter of its workers does nothing.\nWages are the same for all and are the largest expense of most cities. Close a workshop that has nothing to do, and its people go elsewhere."
+msgstr "Pracować może czworo ludzi na dziesięcioro; mieszkańcy wielkich domów nie pracują nigdy. Do pracy chodzi się pieszo, więc miejsce pracy ma ręce tylko z domów, do których prowadzi jego droga. Prom liczy się jak droga. Dwie dzielnice bez drogi między sobą nie mogą sobie pomóc.\nGdy miejsc pracy jest więcej niż rąk, każda branża ma pewną połowę tego, co jej się należy. Resztę dzieli się według kolejności na stronie pracy: przesuń żywność i wodę na górę. Budynek, w którym obsadzono mniej niż ćwierć miejsc, nic nie robi.\nPłace są dla wszystkich równe i w większości miast to największy wydatek. Zamknij warsztat, który nie ma co robić, a jego ludzie znajdą pracę gdzie indziej."
+
+#: data/guide.ron
+msgid "Stores and their orders"
+msgstr "Składy i polecenia"
+
+#: data/guide.ron
+msgid "Food is kept in granaries, everything else in storehouses. A granary has one large room. A storehouse has eight bays of four loads, and a bay holds one kind of goods at a time, so a single load of tin takes a whole bay.\nClick a store to give it orders. Accept takes what is brought. Refuse takes no more, but keeps what is there. Fetch sends donkeys to bring the goods from other stores. Empty sends the goods away.\nA city that trades and builds needs more than one storehouse. Let the one by the workshops hold raw goods, and the one by the dock fetch what you sell. When all are full, farms and workshops stop."
+msgstr "Żywność trzyma się w spichlerzach, wszystko inne w magazynach. Spichlerz to jedna duża izba. Magazyn ma osiem boksów po cztery ładunki, a w boksie leży naraz jeden rodzaj towaru, więc pojedynczy ładunek cyny zajmuje cały boks.\nKliknij skład, aby wydać polecenia. „Przyjmij” bierze to, co przywiozą. „Odmów” wstrzymuje dostawy, ale zostawia zapas. „Dowieź” wysyła osły po towar do innych składów. „Opróżnij” odsyła towar.\nMiasto, które handluje i buduje, potrzebuje więcej niż jednego magazynu. Ten przy warsztatach niech trzyma surowce, a ten przy przystani niech sprowadza to, co sprzedajesz. Gdy wszystkie są pełne, pola i warsztaty stają."
+
+#: data/guide.ron
+msgid "Trade"
+msgstr "Handel"
+
+#: data/guide.ron
+msgid "Trade is how a Phoenician city lives. On the World page, pay once to open a route to a partner. Partners over the sea need a dock, and those on land a storehouse joined to the main road. Then choose on the Trade page what to sell and what to buy.\nShips sail from April to October and call every 24 days with room for twelve loads. Caravans come all year, every 32 days, with eight. Each partner takes and brings only a certain number of loads a year.\nSet a level for each good: what lies below it stays in the city. The more a nation likes you, the better its prices and the more it trades."
+msgstr "Fenickie miasto żyje z handlu. Na stronie świata zapłać raz, aby otworzyć szlak do partnera. Partnerzy zza morza potrzebują przystani handlowej, a ci na lądzie magazynu połączonego z głównym szlakiem. Potem na stronie handlu wybierz, co sprzedawać i co kupować.\nStatki pływają od kwietnia do października i zawijają co 24 dni, z miejscem na dwanaście ładunków. Karawany przychodzą cały rok, co 32 dni, z ośmioma. Każdy partner bierze i przywozi w ciągu roku tylko określoną liczbę ładunków.\nUstal dla każdego towaru poziom: to, co jest poniżej, zostaje w mieście. Im bardziej lubi cię dany naród, tym lepsze ma ceny i tym więcej handluje."
+
+#: data/guide.ron
+msgid "Ships of your own"
+msgstr "Własne statki"
+
+#: data/guide.ron
+msgid "Merchants from abroad keep part of the profit. A ship of your own sells for 30% more and buys for 20% less. Build it in a shipyard, then give it a route on the World page, where it takes the place of the foreign merchant. The partner still trades only so many loads a year.\nThree voyages in a hundred end on the rocks, and ship and cargo are lost. When Melqart is pleased none are.\nYou also need such a ship to found a colony or to look for new lands. A war galley from the ship sheds does not trade: it carries soldiers and guards the harbour."
+msgstr "Obcy kupcy zatrzymują część zysku. Własny statek sprzedaje o 30% drożej i kupuje o 20% taniej. Zbuduj go w stoczni, a potem wyznacz mu szlak na stronie świata, gdzie zastąpi obcego kupca. Partner nadal handluje w ciągu roku tylko określoną liczbą ładunków.\nTrzy rejsy na sto kończą się na skałach i statek przepada z ładunkiem. Gdy Melkart jest zadowolony, nie ginie żaden.\nTakiego statku potrzeba też, by założyć kolonię albo szukać nowych ziem. Galera wojenna z szop okrętowych nie handluje: przewozi żołnierzy i strzeże portu."
+
+#: data/guide.ron
+msgid "Prices that rise and fall"
+msgstr "Ceny, które się zmieniają"
+
+#: data/guide.ron
+msgid "In some missions prices do not stand still. A bad harvest, a glut or a new fashion makes a good dearer or cheaper for some months, with one partner or everywhere. It may also change how many loads they trade.\nThe news tells you when it begins and when it ends. The Trade page lists what is moving and why. A green price is better for you than usual, a red one worse.\nGoods do not spoil. Buy raw goods while they are cheap, and keep a store of what you make for the day when its price goes up."
+msgstr "W niektórych misjach ceny nie stoją w miejscu. Przez nieurodzaj, nadmiar albo nową modę towar bywa przez kilka miesięcy droższy lub tańszy, u jednego partnera albo wszędzie. Może się też zmienić liczba ładunków, którymi handlują.\nWieści mówią, kiedy to się zaczyna i kończy. Strona handlu wymienia, co się zmienia i dlaczego. Zielona cena jest dla ciebie lepsza niż zwykle, czerwona gorsza.\nTowary się nie psują. Kupuj surowce, gdy są tanie, i trzymaj zapas własnych wyrobów na dzień, w którym zdrożeją."
+
+#: data/guide.ron
+msgid "Silver, wages and taxes"
+msgstr "Srebro, płace i podatki"
+
+#: data/guide.ron
+msgid "Silver comes in from trade, from taxes and from a mint. It goes out for building, for what you buy and, most of all, for wages. The Treasury page shows each of them, this year and last.\nThe usual wage is 60 shekels a year for ten workers. Pay less and people grumble; pay more and they come more gladly.\nTax is paid only when a clerk passes the house, and a house owes for one year at most. At 10% nobody minds. Less makes people happier, and above 12% they grow angry fast. Poor houses hardly pay, so taxes do not feed a young city. Trade does."
+msgstr "Srebro przychodzi z handlu, z podatków i z mennicy. Wydaje się je na budowę, na zakupy i przede wszystkim na płace. Strona skarbca pokazuje każdą z tych pozycji w tym roku i w poprzednim.\nZwykła płaca to 60 szekli rocznie za dziesięciu pracowników. Gdy płacisz mniej, ludzie narzekają; gdy więcej, chętniej przychodzą.\nPodatek płaci się tylko wtedy, gdy obok domu przejdzie poborca, a dom jest winien najwyżej za rok. Przy 10% nikomu to nie przeszkadza. Niższy podatek cieszy, a powyżej 12% gniew szybko rośnie. Biedne domy prawie nie płacą, więc młodego miasta podatki nie utrzymają. Utrzyma je handel."
+
+#: data/guide.ron
+msgid "Debts and loans"
+msgstr "Długi i pożyczki"
+
+#: data/guide.ron
+msgid "The treasury may fall below nothing, down to 3,000 shekels of debt. After that you can build nothing more, and a whole year in debt ends your office.\nIf the silver runs out while your favour is 50 or more, the one who backs you in the mission offers a loan. You pay it back in five yearly payments, a tenth more in all, or at once on the Treasury page. A payment you miss costs favour. A loan does not count towards a goal of silver, and there are none in free play.\nBefore you borrow, close workshops that make nothing, lay off soldiers and sell what lies in the stores."
+msgstr "Skarbiec może zejść poniżej zera, do 3000 szekli długu. Potem nie zbudujesz już nic, a cały rok w długach kończy twoje rządy.\nJeśli srebro się skończy, a twoja łaska wynosi 50 lub więcej, ten, kto wspiera cię w misji, zaproponuje pożyczkę. Spłaca się ją w pięciu rocznych ratach, razem o jedną dziesiątą więcej, albo od razu na stronie skarbca. Niezapłacona rata kosztuje łaskę. Pożyczka nie liczy się do celu w srebrze, a w wolnej grze pożyczek nie ma.\nZanim pożyczysz, zamknij warsztaty, które nic nie robią, rozpuść część żołnierzy i sprzedaj to, co leży w składach."
+
+#: data/guide.ron
+msgid "Why people come and go"
+msgstr "Kto przychodzi, a kto odchodzi"
+
+#: data/guide.ron
+msgid "Every household has a mood, and the city's mood is their average. Hunger spoils it most. High taxes, low wages, too little work, stench, ugly streets and living poorly beside the rich spoil it too. Food of several kinds, faith, culture, beauty, good houses and feasts raise it. The People page shows what weighs how much.\nA new city lives on hope, which fades within three years.\nAt 40 and more settlers come as fast as there is room. The lower the mood, the fewer they are; below 10 the angriest families pack up and leave, and below −10 nobody comes and many stop working. A grievance grows the longer it lasts, so act early."
+msgstr "Każdy dom ma swój nastrój, a nastrój miasta to ich średnia. Najbardziej psuje go głód. Szkodzą też wysokie podatki, niskie płace, brak pracy, smród, brzydkie ulice i życie w biedzie obok bogatych. Poprawiają go różnorodne jedzenie, wiara, kultura, piękno, dobre domy i święta. Strona ludności pokazuje, co ile waży.\nNowe miasto żyje nadzieją, która gaśnie w ciągu trzech lat.\nPrzy 40 i więcej osadnicy przychodzą tak szybko, jak przybywa miejsca. Im gorszy nastrój, tym jest ich mniej; poniżej 10 najbardziej rozgniewane rodziny pakują się i odchodzą, a poniżej −10 nie przychodzi nikt i wielu przestaje pracować. Krzywda rośnie, im dłużej trwa, więc działaj wcześnie."
+
+#: data/guide.ron
+msgid "Beauty and stench"
+msgstr "Piękno i smród"
+
+#: data/guide.ron
+msgid "Every building makes the ground around it more desirable or less, most of all right beside it. Workshops, mines, docks and stores lower it. Temples, gardens, statues, pools and avenues raise it. Good and bad add up, so a few palms can make up for a potter, but not for a foundry.\nA house can grow only as far as its street allows. The Beauty view shows this for every tile.\nStench is another matter. Smelters, murex landings and above all dyeworks smell, and the wind carries it. No garden covers it, and it spoils the mood of everyone who lives in it. The Stench view shows how far it reaches and which way the wind blows."
+msgstr "Każdy budynek podnosi albo obniża atrakcyjność ziemi wokół siebie, najbardziej tuż obok. Warsztaty, kopalnie, przystanie i składy ją obniżają. Świątynie, ogrody, posągi, sadzawki i aleje podnoszą. Dobre i złe się sumuje, więc kilka palm wyrówna sąsiedztwo garncarza, ale nie odlewni.\nDom urośnie tylko na tyle, na ile pozwala okolica. Widok piękna pokazuje to dla każdego pola.\nSmród to co innego. Śmierdzą dymarki, odlewnie, przystanie szkarłatników, a najbardziej farbiarnie, i wiatr to roznosi. Żaden ogród tego nie ukryje, a każdy, kto w tym mieszka, ma gorszy nastrój. Widok smrodu pokazuje, jak daleko sięga i dokąd wieje wiatr."
+
+#: data/guide.ron
+msgid "The four kinds of culture"
+msgstr "Cztery rodzaje kultury"
+
+#: data/guide.ron
+msgid "The better a house, the more kinds of culture it wants. There are four: music, letters, wrestling and banquets. A courtyard house and a two-storey house want one, a merchant's house two, and a merchant prince all four. A house counts a kind when its performers have passed within the last half-year.\nMusicians and athletes come straight from the stage and the wrestling ground. Letters and banquets need two buildings: a school that trains people, and a court or hall from which they go out. One school keeps two of them supplied.\nCulture also makes people happier. The Culture view shows which houses are reached."
+msgstr "Im lepszy dom, tym więcej rodzajów kultury chce. Są cztery: muzyka, pismo, zapasy i biesiady. Dom z dziedzińcem i dom piętrowy chcą jednego, dom kupca dwóch, a książę kupców wszystkich czterech. Dom liczy dany rodzaj, jeśli jego artyści przeszli obok w ciągu ostatniego pół roku.\nMuzycy i atleci wychodzą prosto ze sceny i z placu zapaśniczego. Pismo i biesiady wymagają dwóch budynków: szkoły, która uczy, oraz dziedzińca lub sali, z których wychodzi się do ludzi. Jedna szkoła wystarcza na dwa takie miejsca.\nKultura poprawia też nastrój. Widok kultury pokazuje, do których domów dociera."
+
+#: data/guide.ron
+msgid "Gods and blessings"
+msgstr "Bogowie i błogosławieństwa"
+
+#: data/guide.ron
+msgid "People want faith at their door: a shrine within four tiles, or a priestess who passes. That is one thing. The gods themselves are another.\nA god with a temple in the city takes an interest in it, and his regard moves slowly towards what he thinks he deserves. One temple is enough for 400 people, a great temple for four times as many. Festivals raise it at once. A god without a temple neither helps nor harms.\nAbove 60 of 100 he gives his blessing. Melqart makes merchants pay a tenth more and brings your ships home. Astarte lifts the mood and draws settlers. Eshmun holds back fever, and Baal Shamem sends a fifth more rain."
+msgstr "Ludzie chcą mieć wiarę pod drzwiami: kapliczkę w promieniu czterech pól albo kapłankę, która przechodzi obok. To jedna sprawa. Sami bogowie to druga.\nBóg, który ma w mieście świątynię, interesuje się nim, a jego życzliwość powoli zmierza ku temu, co jego zdaniem mu się należy. Jedna świątynia wystarcza dla 400 osób, wielka dla czterokrotnie większej liczby. Święta podnoszą ją od razu. Bóg bez świątyni ani nie pomaga, ani nie szkodzi.\nPowyżej 60 punktów na 100 bóg daje błogosławieństwo. Dzięki Melkartowi kupcy płacą o jedną dziesiątą więcej, a statki wracają całe. Asztarte poprawia nastrój i przyciąga osadników. Eszmun powstrzymuje gorączkę, a Baal Szamem zsyła o jedną piątą więcej deszczu."
+
+#: data/guide.ron
+msgid "Festivals"
+msgstr "Święta"
+
+#: data/guide.ron
+msgid "A festival pleases one god at once and the people for a season. Choose the god and the kind of festival on the page of the gods. You can hold two a year, and a larger city pays more.\nA common feast begins at once and raises the god's regard by 30. A great festival costs twice as much, takes two months to prepare and gives 40. A grand festival costs three times as much, takes three months, and wants barley and oil from the stores; it gives 60.\nThe two larger kinds need a festival square, where the procession ends."
+msgstr "Święto od razu zjednuje jednego boga, a ludzi cieszy przez całą porę roku. Boga i rodzaj święta wybiera się na stronie bogów. W ciągu roku mogą być dwa, a większe miasto płaci więcej.\nZwykłe święto zaczyna się od razu i podnosi życzliwość boga o 30. Wielkie kosztuje dwa razy tyle, przygotowuje się je dwa miesiące i daje 40. Wspaniałe kosztuje trzy razy tyle, wymaga trzech miesięcy oraz jęczmienia i oliwy ze składów, a daje 60.\nDwa większe rodzaje potrzebują placu świątecznego, na którym kończy się procesja."
+
+#: data/guide.ron
+msgid "Fire and collapse"
+msgstr "Ogień i zawalenia"
+
+#: data/guide.ron
+msgid "In every building two dangers grow day by day: that it burns, and that it falls down. A passing watchman brings the first back to nothing, a passing mason the second. Smelters and smithies burn easily, mines and docks fall easily, and dry summers make fires more likely.\nA fire lasts 24 days, destroys the building and may jump to the next. A watchman within 40 tiles runs to put it out.\nIn a large city a lamp may also fall over by accident. Nobody can prevent that, so a watch-post must be near everywhere. The Fire and Damage views show what needs a visit."
+msgstr "W każdym budynku z dnia na dzień rosną dwa niebezpieczeństwa: że spłonie i że się zawali. Przechodzący strażnik usuwa pierwsze, przechodzący murarz drugie. Łatwo płoną dymarki i kuźnie, łatwo walą się kopalnie i przystanie, a suche lato sprzyja pożarom.\nPożar trwa 24 dni, niszczy budynek i może przeskoczyć na następny. Strażnik w promieniu 40 pól biegnie go ugasić.\nW dużym mieście lampa może też przewrócić się przez przypadek. Nikt temu nie zapobiegnie, więc wszędzie w pobliżu musi być strażnica. Widoki ognia i uszkodzeń pokazują, dokąd trzeba zajrzeć."
+
+#: data/guide.ron
+msgid "Thieves"
+msgstr "Złodzieje"
+
+#: data/guide.ron
+msgid "Theft grows in houses that are angry, and where many people have no work. When it comes to a head somebody takes up to 200 shekels from the treasury and runs. A watchman who passes the house in time prevents it.\nMore watch-posts only treat the sickness. The cure is work and a better mood: a contented city has hardly any thieves at all, even in its poorest street.\nThe Crime view shows where the next one will come from."
+msgstr "Kradzieże dojrzewają w domach rozgniewanych i tam, gdzie wielu nie ma pracy. W końcu ktoś zabiera ze skarbca do 200 szekli i ucieka. Zapobiega temu strażnik, który w porę przejdzie obok domu.\nKolejne strażnice łagodzą tylko objawy. Lekarstwem jest praca i lepszy nastrój: w zadowolonym mieście złodziei prawie nie ma, nawet przy najbiedniejszej ulicy.\nWidok przestępczości pokazuje, skąd przyjdzie następny."
+
+#: data/guide.ron
+msgid "Fever"
+msgstr "Gorączka"
+
+#: data/guide.ron
+msgid "When many people live close together and no healer comes by, fever builds up. It breaks out in houses of twenty people or more, and carries off one person in four. The house then has room again, but the city has lost workers.\nA healer passing within two tiles protects a house for half a year. Build one as soon as your cabins turn into brick houses.\nWhen Eshmun is pleased fever takes twice as long to break out, and when Iolaos lives in the city too. The Health view shows where it is near."
+msgstr "Gdy wielu ludzi mieszka blisko siebie, a nie zagląda do nich uzdrowiciel, narasta gorączka. Wybucha w domach, w których mieszka dwadzieścia osób lub więcej, i zabiera jedną na cztery. W domu znów jest miejsce, ale miasto traci pracowników.\nUzdrowiciel, który przejdzie w odległości dwóch pól, chroni dom przez pół roku. Zbuduj jego dom, gdy tylko lepianki zmienią się w domy z cegły.\nKiedy Eszmun jest zadowolony, gorączka potrzebuje dwa razy więcej czasu, by wybuchnąć; tak samo jest, gdy w mieście mieszka Jolaos. Widok zdrowia pokazuje, gdzie jest blisko."
+
+#: data/guide.ron
+msgid "Great works"
+msgstr "Wielkie budowle"
+
+#: data/guide.ron
+msgid "A great work is built in stages. First the goods for the stage must come from the storehouses, four loads at a time; then the builders work for the days it takes. If either stops, the work waits, and nothing is lost.\nFill the stores before you begin. A great temple needs about 30 loads of stone and 12 of cedar, besides bronze and cloth. It also takes up to 30 workers, so begin when you can spare them.\nEach finished work brings renown and favour, and something that lasts: the temples serve every house, the palace raises taxes by a fifth, the mole lets everyone trade half as much again, and the tomb makes people proud."
+msgstr "Wielkie dzieło powstaje etapami. Najpierw z magazynów muszą przyjechać towary na dany etap, po cztery ładunki naraz; potem budowniczowie pracują tyle dni, ile trzeba. Gdy zabraknie jednego albo drugiego, praca czeka, ale nic nie przepada.\nZanim zaczniesz, napełnij składy. Wielka świątynia wymaga około 30 ładunków kamienia i 12 cedru, a oprócz tego brązu i tkanin. Zajmuje też do 30 pracowników, więc zacznij, gdy możesz ich oddać.\nKażde ukończone dzieło przynosi sławę i łaskę oraz coś trwałego: świątynie służą każdemu domowi, pałac podnosi podatki o jedną piątą, dzięki falochronowi wszyscy handlują o połowę więcej, a grobowiec napawa ludzi dumą."
+
+#: data/guide.ron
+msgid "Demands and favour"
+msgstr "Żądania i łaska"
+
+#: data/guide.ron
+msgid "In many missions a king or a nation asks for goods and names a day. The Messages page shows what is wanted and how many months are left. If the goods lie in your stores, send them from there; there is no need for a cart.\nMeeting a demand raises your favour, and a late one lowers it. At nothing you lose your office. A gift of 400 shekels to the king wins back 6, once every half-year.\nMost demands are known long before they are due. Set a level on the Trade page, so that your merchants do not sell what the king wants."
+msgstr "W wielu misjach król albo naród prosi o towary i wyznacza termin. Strona wiadomości pokazuje, czego chce i ile zostało miesięcy. Jeśli towar leży w składach, wyślij go stamtąd; wózek nie jest potrzebny.\nSpełnione żądanie podnosi twoją łaskę, a spóźnione ją obniża. Przy zerze tracisz urząd. Dar dla króla za 400 szekli przywraca 6 punktów, raz na pół roku.\nO większości żądań wiadomo dużo wcześniej. Ustal poziom na stronie handlu, żeby kupcy nie sprzedali tego, czego chce król."
+
+#: data/guide.ron
+msgid "Nations and their regard"
+msgstr "Narody i ich życzliwość"
+
+#: data/guide.ron
+msgid "Each nation on the World page is something to you. A friend trades. A rival sends no merchants and may send an army. A vassal pays you each year. An overlord wants tribute from you. The distant ones only trade.\nTheir regard runs from 0 to 100. From 60 they trade more and at better prices, and below 30 less and at worse. A rival becomes a friend at 70, and a friend below 10 a rival.\nTheir pages on the World map show what they buy and what they make. Attacking a friend lowers the regard of all your friends, so think before you do it."
+msgstr "Każdy naród na stronie świata kimś dla ciebie jest. Przyjaciel handluje. Rywal nie przysyła kupców, a może przysłać armię. Wasal płaci ci co roku. Zwierzchnik chce od ciebie daniny. Odlegli tylko handlują.\nIch życzliwość wynosi od 0 do 100. Od 60 handlują więcej i po lepszych cenach, a poniżej 30 mniej i po gorszych. Rywal staje się przyjacielem przy 70, a przyjaciel poniżej 10 rywalem.\nIch strony na mapie świata pokazują, co kupują i co wytwarzają. Atak na przyjaciela obniża życzliwość wszystkich przyjaciół, więc najpierw się zastanów."
+
+#: data/guide.ron
+msgid "Gifts, requests and demands"
+msgstr "Dary, prośby i żądania"
+
+#: data/guide.ron
+msgid "On the World page you can give to a nation and ask of it. Give up to four gifts a year. Goods that a nation buys please it most, goods that it makes itself hardly at all, and each further gift counts for less. Silver always works.\nYou may ask each nation for one thing a year: food from a regard of 45, goods or silver from 60, soldiers in time of danger from 75. Asking costs some of that regard.\nOf rivals, and of those who dislike you, you can only demand. They yield if your soldiers at home are as many as theirs, and like you less for it. Friends and vassals will ask you for things too: sending them wins 15, and keeping them waiting costs as much."
+msgstr "Na stronie świata możesz coś narodowi dać i o coś go prosić. W ciągu roku możesz wysłać cztery dary. Najbardziej cieszy to, co naród kupuje, a prawie wcale to, co sam wytwarza; każdy następny dar liczy się mniej. Srebro działa zawsze.\nKażdy naród możesz raz w roku o coś poprosić: o żywność od życzliwości 45, o towary lub srebro od 60, a w niebezpieczeństwie o żołnierzy od 75. Prośba kosztuje część tej życzliwości.\nOd rywali i od tych, którzy cię nie lubią, możesz tylko żądać. Ustąpią, jeśli masz w domu co najmniej tylu żołnierzy co oni, i będą lubić cię mniej. Przyjaciele i wasale też będą cię prosić: wysłanie tego daje 15, a zwlekanie tyle samo kosztuje."
+
+#: data/guide.ron
+msgid "War abroad"
+msgstr "Wojna za granicą"
+
+#: data/guide.ron
+msgid "From the World page you can send companies against another nation. Conquer it, and it becomes your vassal and pays you every year. Plunder it, and you bring home one of its goods and meet only half its army. Before you decide, a line under each choice shows your chances.\nOver the sea each company needs a war galley, and fleets sail from April to October. By land they can go at any time.\nWhile the companies are away the city has nobody to guard it. A vassal that thinks you weak will rebel. And if you attack a friend, all your other friends hear of it."
+msgstr "Ze strony świata możesz wysłać kompanie przeciw innemu narodowi. Podbity zostaje wasalem i płaci ci co roku. Z wyprawy po łupy przywozisz jeden z jego towarów i spotykasz tylko połowę jego armii. Zanim zdecydujesz, wiersz pod każdym wyborem pokaże twoje szanse.\nZa morze każda kompania potrzebuje galery wojennej, a floty pływają od kwietnia do października. Lądem można iść o każdej porze.\nGdy kompanii nie ma, nikt nie broni miasta. Wasal, który uzna cię za słabość, zbuntuje się. A jeśli zaatakujesz przyjaciela, dowiedzą się o tym wszyscy inni."
+
+#: data/guide.ron
+msgid "Defending the city"
+msgstr "Obrona miasta"
+
+#: data/guide.ron
+msgid "An attack is announced five or six months ahead. On the Army page you can pay the enemy, submit and become his vassal, or fight.\nWait for him near the road that he will come by. Click a company, then the place where it should stand. Spearmen hold the front, archers shoot from behind, towers help within seven tiles, and walls gain time. Each soldier who falls frightens the rest; a company that has lost heart runs home.\nWhen half the enemies are dead the others flee, and the attack is beaten off. If raiders of another nation reach the counting house or the palace, the city must pay them tribute. The second time it is lost."
+msgstr "O ataku wiadomo pięć albo sześć miesięcy wcześniej. Na stronie wojska możesz zapłacić wrogowi, poddać się i zostać jego wasalem albo walczyć.\nCzekaj na niego przy drodze, którą nadejdzie. Kliknij kompanię, a potem miejsce, w którym ma stanąć. Włócznicy trzymają pierwszą linię, łucznicy strzelają zza nich, wieże pomagają w promieniu siedmiu pól, a mury dają czas. Każdy poległy odbiera innym odwagę; kompania, która straciła ducha, ucieka do domu.\nGdy zginie połowa wrogów, reszta ucieka i atak jest odparty. Jeśli najeźdźcy obcego narodu dotrą do izby skarbowej albo pałacu, miasto musi płacić im daninę. Za drugim razem jest stracone."
+
+#: data/guide.ron
+msgid "Storms, corsairs, earthquakes"
+msgstr "Sztormy, korsarze, wstrząsy"
+
+#: data/guide.ron
+msgid "Storms come between October and April. For five days no boat leaves; quays are damaged, and ships at sea may be lost. A harbour mole prevents all of it but the waiting.\nCorsairs lie in wait before a city that lives by trade, once in three years at most. While they are there no merchant comes and no boat puts out. Pay them on the Army page, let your war galleys drive them off, or wait up to four months until they leave. An army with ships shuts the harbour too, for two months before it lands. Then only full granaries help.\nEarthquakes are rare. They damage every building, and those that a mason visits often are the likeliest to stand."
+msgstr "Sztormy przychodzą między październikiem a kwietniem. Przez pięć dni nie wypływa żadna łódź; nabrzeża są uszkodzone, a statki na morzu mogą zatonąć. Falochron zapobiega wszystkiemu prócz czekania.\nKorsarze czatują przed miastem, które żyje z handlu, najwyżej raz na trzy lata. Póki tam są, nie przypływa żaden kupiec i nie wychodzi żadna łódź. Zapłać im na stronie wojska, przepędź ich galerami wojennymi albo poczekaj do czterech miesięcy, aż odpłyną. Port zamyka też armia z okrętami, na dwa miesiące przed lądowaniem. Wtedy pomogą tylko pełne spichlerze.\nTrzęsienia ziemi są rzadkie. Szkodzą każdemu budynkowi, a największą szansę mają te, które często odwiedza murarz."
+
+#: data/guide.ron
+msgid "Voyages and colonies"
+msgstr "Wyprawy i kolonie"
+
+#: data/guide.ron
+msgid "With a ship of your own you can look beyond the known world. The Voyages tab of the World page lists where you can go in your time, what it costs, how many months it takes and how many such ships never return. A war galley alongside halves the danger, and a pleased Melqart takes off another quarter.\nA colony takes settlers from your city and keeps the ship. After that it trades with you and sends silver every year. Trade with it or send gifts, for a colony that is forgotten breaks away.\nA voyage of discovery brings silver, goods and renown. One in five comes home with nothing but a story."
+msgstr "Z własnym statkiem możesz wyjrzeć poza znany świat. Zakładka wypraw na stronie świata pokazuje, dokąd można popłynąć w twoich czasach, ile to kosztuje, ile trwa miesięcy i ile takich statków nie wraca. Galera wojenna u boku zmniejsza niebezpieczeństwo o połowę, a zadowolony Melkart o kolejną ćwierć.\nKolonia zabiera osadników z miasta i zatrzymuje statek. Potem handluje z tobą i co roku przysyła srebro. Handluj z nią albo wysyłaj dary, bo zapomniana się oderwie.\nWyprawa odkrywcza przynosi srebro, towary i sławę. Jedna na pięć wraca tylko z opowieścią."
+
+#: data/guide.ron
+msgid "Heroes and beasts"
+msgstr "Bohaterowie i bestie"
+
+#: data/guide.ron
+msgid "In “Songs of the Heroes” and in free play you can call heroes to your city. The page of heroes shows what each asks for. Build a hall for each of them, gather what they want, and call them.\nWhile a hero lives with you the whole city gains by it, and raiders have one more enemy. You can also send heroes on quests that bring silver, goods or renown, but then they are away for months.\nA beast sleeps near the city for five months, then comes in and pulls down two buildings, again and again. Soldiers cannot kill it. For each beast there is one hero who can, so keep that one at home until it is dead."
+msgstr "W „Pieśniach o bohaterach” i w wolnej grze możesz wzywać do miasta bohaterów. Strona bohaterów pokazuje, o co prosi każdy z nich. Dla każdego zbuduj osobny dom, zgromadź to, czego chce, i wezwij go.\nDopóki bohater mieszka u ciebie, korzysta na tym całe miasto, a najeźdźcy mają o jednego wroga więcej. Bohaterów można też wysyłać na wyprawy, które przynoszą srebro, towary albo sławę, ale wtedy nie ma ich przez wiele miesięcy.\nBestia śpi blisko miasta przez pięć miesięcy, a potem wchodzi do niego i burzy dwa budynki, i tak raz za razem. Żołnierze jej nie zabiją. Na każdą jest jeden bohater, który to potrafi, więc trzymaj go w domu, dopóki bestia żyje."
+
+#: data/guide.ron
+msgid "The games at Tyre"
+msgstr "Igrzyska w Tyrze"
+
+#: data/guide.ron
+msgid "Every second spring heralds call the cities to the games of Melqart. You have until June to send a champion, a wrestler or a singer, from the Voyages tab of the World page.\nYour chance of the prize grows with the number of wrestling grounds or music stages, with the number of homes that they reach, and with what you pay for training.\nThe winner brings home renown, favour and the regard of your friends. For every first prize the people also offer you a stele."
+msgstr "Co drugą wiosnę heroldowie wzywają miasta na igrzyska Melkarta. Do czerwca możesz wysłać zapaśnika albo śpiewaka z zakładki wypraw na stronie świata.\nSzansa na nagrodę rośnie z liczbą placów zapaśniczych lub scen muzyków, z liczbą domów, do których docierają, i z tym, ile zapłacisz za trening.\nZwycięzca przywozi sławę, łaskę i życzliwość przyjaciół. Za każdą pierwszą nagrodę ludzie ofiarują ci też stelę."
+
+#: data/guide.ron
+msgid "Across the water"
+msgstr "Przez wodę"
+
+#: data/guide.ron
+msgid "Two ferry landings that face each other across the water join the roads on both shores into one. Then everything works as if there were a bridge: people go to work on the other side, carts bring stone, and buyers fetch food.\nBoth landings must stand beside a road and have ferrymen. If one has none, carts wait at the water's edge. Settlers do not wait: they row themselves.\nThis is how a city on an island grows. Keep the island for houses, temples and the harbour, and leave the fields, the woods and the bad smells to the mainland."
+msgstr "Dwie przystanie promu, które stoją naprzeciw siebie po obu stronach wody, łączą drogi na obu brzegach w jedną. Wtedy wszystko działa tak, jakby był tam most: ludzie chodzą do pracy na drugą stronę, wózki wiozą kamień, a zaopatrzeniowcy przynoszą żywność.\nObie przystanie muszą stać przy drodze i mieć przewoźników. Gdy na jednej ich brakuje, wózki czekają nad wodą. Osadnicy nie czekają: wiosłują sami.\nTak rośnie miasto na wyspie. Zachowaj wyspę dla domów, świątyń i portu, a pola, lasy i przykre zapachy zostaw na lądzie."
+
+#: data/guide.ron
+msgid "Views of the city"
+msgstr "Widoki miasta"
+
+#: data/guide.ron
+msgid "A view shows one thing about the whole city: water, food, beauty, stench, culture, fire, damage, crime, health, faith, mood, taxes, workers or problems. Open the list with the button above the small map, or with a key.\nBuildings that the view is about are drawn clearly, in the colour of their state, and carry a column. The taller the column, the more there is of what the view shows. In Fire, Damage, Crime and Health a tall red column is bad. Everything else is pale. In the streets you see only the people whose work it is.\nLook at Problems first when something is wrong and you do not know what."
+msgstr "Widok pokazuje jedną rzecz w całym mieście: wodę, żywność, piękno, smród, kulturę, ogień, uszkodzenia, przestępczość, zdrowie, wiarę, nastrój, podatki, pracowników albo kłopoty. Listę otwiera przycisk nad małą mapą albo klawisz.\nBudynki, których widok dotyczy, są wyraźne, w kolorze swojego stanu, i mają kolumnę. Im wyższa, tym więcej jest tego, co widok pokazuje. Przy ogniu, uszkodzeniach, przestępczości i zdrowiu wysoka czerwona kolumna to zły znak. Wszystko inne jest blade. Na ulicach widać tylko ludzi, których to jest praca.\nGdy coś jest nie tak i nie wiadomo co, zacznij od widoku kłopotów."
+
+#: data/guide.ron
+msgid "Missions, difficulty and score"
+msgstr "Misje, trudność i wynik"
+
+#: data/guide.ron
+msgid "A mission of a campaign comes in parts. Each has goals of its own, listed on the right, and when they are done a window tells what happens next. Later parts bring new buildings and some silver. What you have done stays done. If you reach the goals of the whole mission at once, you have won.\nThe difficulty can be changed under Options at any time. It decides how much silver you begin with, how strong raiders are and how often misfortune comes. The easiest level you used counts for the score.\nThe score adds up people, silver, mood, renown, great works, colonies and speed. The chart of the campaign keeps your best."
+msgstr "Misja kampanii składa się z części. Każda ma własne cele, wypisane po prawej, a gdy są spełnione, okno opowiada, co dalej. Późniejsze części przynoszą nowe budynki i trochę srebra. Co raz zrobione, to zrobione. Jeśli spełnisz od razu cele całej misji, wygrywasz.\nTrudność można zmienić w opcjach w każdej chwili. Decyduje ona o tym, ile srebra masz na początku, jak silni są najeźdźcy i jak często zdarzają się nieszczęścia. Do wyniku liczy się najłatwiejszy użyty poziom.\nWynik to suma ludzi, srebra, nastroju, sławy, wielkich dzieł, kolonii i szybkości. Mapa kampanii pamięta najlepszy."
 
 #: data/heroes.ron
 msgid "Aqhat"
@@ -3710,7 +4330,7 @@ msgstr "Starzy ludzie wciąż pamiętają noc, w której płonęły pałace. Nie
 
 #: data/tales.ron
 msgid "Add a watch-post against fire, and a mason's yard to keep houses from falling down."
-msgstr "Dodaj strażnicę, która chroni przed ogniem, i dwór murarza, żeby domy się nie waliły."
+msgstr "Dodaj strażnicę, która chroni przed ogniem, i warsztat murarza, żeby domy się nie waliły."
 
 #: data/tales.ron
 msgid "Put a shrine among the houses. Click any house to read what it still wants."
@@ -6777,10 +7397,6 @@ msgid "Housing and roads"
 msgstr "Domy i drogi"
 
 #: crates/sim/src/defs.rs
-msgid "Food"
-msgstr "Żywność"
-
-#: crates/sim/src/defs.rs
 msgid "Water"
 msgstr "Woda"
 
@@ -6815,10 +7431,6 @@ msgstr "Ozdoby"
 #: crates/sim/src/defs.rs
 msgid "Army and walls"
 msgstr "Wojsko i mury"
-
-#: crates/sim/src/defs.rs
-msgid "Great works"
-msgstr "Wielkie budowle"
 
 #: crates/sim/src/defs.rs
 msgid "Settler"
@@ -7331,10 +7943,6 @@ msgstr "Magazyny i bazary"
 #: crates/sim/src/types.rs
 msgid "Industry"
 msgstr "Rzemiosło"
-
-#: crates/sim/src/types.rs
-msgid "Trade"
-msgstr "Handel"
 
 #: crates/sim/src/types.rs
 msgid "Services and tax"
@@ -7853,10 +8461,6 @@ msgid "Workers, carts, water and food all travel by road. A building needs a roa
 msgstr "Ludzie do pracy, wózki, woda i żywność poruszają się po drogach. Budynek potrzebuje obok drogi, która prowadzi do domów; dom potrzebuje jej najdalej o dwa pola."
 
 #: crates/ui/src/advisors/help.rs
-msgid "Patrols"
-msgstr "Patrole"
-
-#: crates/ui/src/advisors/help.rs
 msgid "Sellers, water carriers, priestesses, watchmen and the rest walk the streets and serve houses within two tiles. At a crossing they take the way used least lately. Click a building to see its next two rounds."
 msgstr "Przekupki, nosiwody, kapłanki, strażnicy i inni chodzą po ulicach i służą domom odległym najwyżej o dwa pola. Na skrzyżowaniu wybierają drogę, którą szli najdawniej. Kliknij budynek, a zobaczysz dwa następne obchody."
 
@@ -7939,10 +8543,6 @@ msgstr "Bohaterowie"
 #: crates/ui/src/advisors/help.rs
 msgid "In some cities a hero may be called: build a hall and fetch all that they ask for. A hero helps the city, fights raiders and goes on quests. A beast can be killed by one hero only, so do not send that one away."
 msgstr "W niektórych miastach można wezwać bohatera: zbuduj mu dom i zdobądź wszystko, czego żąda. Bohater pomaga miastu, walczy z najeźdźcami i rusza na wyprawy. Każdą bestię może zabić tylko jeden bohater, więc akurat jego nie wysyłaj."
-
-#: crates/ui/src/advisors/help.rs
-msgid "War abroad"
-msgstr "Wojna za granicą"
 
 #: crates/ui/src/advisors/help.rs
 msgid "Send companies from the World page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it."
@@ -8564,6 +9164,174 @@ msgstr "Twoje mapy"
 msgid "Main menu"
 msgstr "Menu główne"
 
+#: crates/ui/src/codex/facts.rs
+msgid "Any dry ground"
+msgstr "Każda sucha ziemia"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Fertile land"
+msgstr "Żyzna ziemia"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Damp ground"
+msgstr "Wilgotna ziemia"
+
+#: crates/ui/src/codex/facts.rs
+msgid "The shore"
+msgstr "Brzeg"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Bare rock"
+msgstr "Naga skała"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Rock with copper"
+msgstr "Skała z miedzią"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Rock with iron"
+msgstr "Skała z żelazem"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Rock with silver"
+msgstr "Skała ze srebrem"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Four trees near"
+msgstr "Cztery drzewa w pobliżu"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} {good:low}"
+msgstr "{good:low}: {n}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Size"
+msgstr "Rozmiar"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} × {n} tiles"
+msgstr "{n} × {n} pola"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Price"
+msgstr "Koszt"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} {n|shekel|shekels}"
+msgstr "{n} {n|szekel|szekle|szekli}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Ground"
+msgstr "Podłoże"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} {n|tile|tiles}"
+msgstr "{n} {n|pole|pola|pól}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "People, at most"
+msgstr "Najwięcej osób"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Serves houses within"
+msgstr "Służy domom do"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Holds"
+msgstr "Mieści"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} jars"
+msgstr "{n} {n|dzban|dzbany|dzbanów}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Collects rain within"
+msgstr "Zbiera deszcz do"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Draws on a cistern within"
+msgstr "Cysterna nie dalej niż"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Length of a round"
+msgstr "Długość obchodu"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Uses in a year"
+msgstr "Zużywa rocznie"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Makes in a year"
+msgstr "Daje rocznie"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Harvest"
+msgstr "Zbiory"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} measures"
+msgstr "{n} {n|miara|miary|miar}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} {n|load|loads}"
+msgstr "{n} {n|ładunek|ładunki|ładunków}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "For one ship"
+msgstr "Na jeden statek"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Time for one ship"
+msgstr "Czas budowy statku"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{n} {n|day|days}"
+msgstr "{n} {n|dzień|dni|dni}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Stages"
+msgstr "Etapy"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Work in all"
+msgstr "Praca łącznie"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Shoots as far as"
+msgstr "Strzela na"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Desirability nearby"
+msgstr "Wpływ na okolicę"
+
+#: crates/ui/src/codex/facts.rs
+msgid "{v}, within {n} {n|tile|tiles}"
+msgstr "{v}, do {n} {n|pola|pól|pól}"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Small"
+msgstr "Mały"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Middling"
+msgstr "Średni"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Great"
+msgstr "Duży"
+
+#: crates/ui/src/codex/facts.rs
+msgid "Danger of fire"
+msgstr "Ryzyko pożaru"
+
+#: crates/ui/src/codex.rs
+msgid "Buildings"
+msgstr "Budynki"
+
+#: crates/ui/src/codex.rs
+msgid "How it works"
+msgstr "Zasady gry"
+
 #: crates/ui/src/codex.rs
 msgid "The people"
 msgstr "Ludzie"
@@ -8596,13 +9364,13 @@ msgstr "Następna"
 msgid "What we made up"
 msgstr "Co wymyśliliśmy"
 
+#: crates/ui/src/codex.rs
+msgid "Read more"
+msgstr "Zobacz też"
+
 #: crates/ui/src/frame.rs
 msgid "The picture is kept beside your saves: {name}"
 msgstr "Zdjęcie jest w folderze z zapisami: {name}"
-
-#: crates/ui/src/frame.rs
-msgid "{n} {n|shekel|shekels}"
-msgstr "{n} {n|szekel|szekle|szekli}"
 
 #: crates/ui/src/game/acts.rs
 msgid "Press again to delete this save."
@@ -8733,6 +9501,10 @@ msgid "“{line}”"
 msgstr "„{line}”"
 
 #: crates/ui/src/info.rs
+msgid "How this works"
+msgstr "Jak to działa"
+
+#: crates/ui/src/info.rs
 msgid "{who}, from the {house:low}"
 msgstr "{who} ({house:low})"
 
@@ -8835,10 +9607,6 @@ msgstr "Zamknij"
 #: crates/ui/src/info.rs
 msgid "Stop the work and free its workers for other posts"
 msgstr "Wstrzymaj pracę i zwolnij ludzi do innych zajęć"
-
-#: crates/ui/src/info.rs
-msgid "Stages"
-msgstr "Etapy"
 
 #: crates/ui/src/info.rs
 msgid "Bays"
@@ -9089,10 +9857,6 @@ msgid "Auto"
 msgstr "Auto"
 
 #: crates/ui/src/menus/dialogs.rs
-msgid "Small"
-msgstr "Mały"
-
-#: crates/ui/src/menus/dialogs.rs
 msgid "Large"
 msgstr "Duży"
 
@@ -9335,10 +10099,6 @@ msgstr "Odwołanie"
 #: crates/ui/src/menus/free.rs
 msgid "Tiny"
 msgstr "Maleńki"
-
-#: crates/ui/src/menus/free.rs
-msgid "Middling"
-msgstr "Średni"
 
 #: crates/ui/src/menus/free.rs
 msgid "Vast"

@@ -18,9 +18,9 @@ impl Game {
     }
 
     /// A paper in the lower left corner, as high as what is on it.
-    fn corner(&self, pen: &mut Pen, title: &str, body: Vec<Node>) {
+    fn corner(&self, pen: &mut Pen, title: &str, leaf: Option<&str>, body: Vec<Node>) {
         let body = col(body).gap(6);
-        let mut wide = 396.max(body.least(&pen.p) + 48);
+        let mut wide = 396.max(body.least(&pen.p) + 48).max(pen.p.width(Style::Title, title) + 160);
         let sh = self.units().1 - self.skirt();
         let room = sh - TOP - 24;
         if body.high(&pen.p, wide - 48) + 74 > room {
@@ -31,12 +31,16 @@ impl Game {
         let r = rect(12, sh - h - 12, wide, h);
         pen.panel(r, title);
         pen.sign(rect(r.x + r.w - 40, r.y + 14, 26, 24), "close", Act::Deselect, "info:close", "Close (Esc)", false);
+        if let Some(leaf) = leaf {
+            let sign = rect(r.x + r.w - 72, r.y + 14, 26, 24);
+            pen.sign(sign, "help", Act::Read(leaf.into()), "info:help", "How this works", false);
+        }
         scroll("info", body).put(pen, rect(r.x + 24, r.y + 56, r.w - 48, h - 74));
     }
 
     fn draw_walker(&self, pen: &mut Pen, w: &World, x: &Walker) {
         if let Some((name, body)) = self.tale(w, x) {
-            return self.corner(pen, &name, body);
+            return self.corner(pen, &name, None, body);
         }
         let from = x
             .home
@@ -62,11 +66,12 @@ impl Game {
         } else if x.kind.is_roamer() {
             body.push(words(Style::Small, FADED, t!("Houses served on this round: {n}", n = x.served)));
         }
-        self.corner(pen, x.full_name(), body);
+        self.corner(pen, x.full_name(), None, body);
     }
 
     fn draw_building(&self, pen: &mut Pen, w: &World, id: Id, b: &Building) {
         let d = self.defs.b(b.def);
+        let leaf = self.pack.codex.leaf(&d.id).map(|l| l.id.as_str());
         let mut texts: Vec<(String, Rgba)> = vec![];
         for r in w.explain(&self.defs, id).iter().take(4) {
             let c = match r {
@@ -121,7 +126,7 @@ impl Game {
         if let Some(h) = house {
             body.extend(self.home(w, b, h));
             body.extend(self.history(&d.id).map(|n| row(vec![n])));
-            return self.corner(pen, &self.defs.tiers[h.tier as usize].name, body);
+            return self.corner(pen, &self.defs.tiers[h.tier as usize].name, leaf, body);
         }
         if work {
             let c = if b.workers >= posts { GREEN } else { RED };
@@ -185,7 +190,7 @@ impl Game {
             body.push(row(more));
         }
         body.push(words(Style::Small, FADED, &d.text));
-        self.corner(pen, self.called(w, d), body);
+        self.corner(pen, self.called(w, d), leaf, body);
     }
 
     /// To the leaf of the codex about a kind of building.
