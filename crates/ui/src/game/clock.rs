@@ -3,9 +3,31 @@ use super::*;
 
 /// Ticks per second at each speed.
 pub(super) const RATES: [f32; 4] = [0.0, 20.0, 60.0, 180.0];
+/// Pictures a second, at work and at rest.
+const FULL: u32 = 60;
+const CALM: u32 = 30;
+/// Only water, clouds and birds move.
+const STILL: u32 = 20;
+/// Seconds after the last touch in which the picture stays quick.
+const LIVELY: f32 = 1.0;
+
 impl Game {
     pub(crate) fn paused(&self) -> bool {
         self.speed == 0 || self.dialog.is_some()
+    }
+    /// How many pictures a second are worth drawing now. A host that draws no more
+    /// spares the battery: only a hand at work needs them all.
+    pub fn pace(&self) -> u32 {
+        let hands = self.ptr.down || self.touching() || self.ptr.pan.is_some();
+        if hands || self.time - self.stirred < LIVELY {
+            return FULL;
+        }
+        let lives = self.screen == Screen::City && !self.paused();
+        match self.screen {
+            Screen::City | Screen::Atelier if !lives && self.dialog != Some(Dialog::Codex) => STILL,
+            _ if lives && !self.profile.settings.thrift => FULL,
+            _ => CALM,
+        }
     }
     /// Advance by real seconds.
     pub fn update(&mut self, dt: f32) {
@@ -76,6 +98,9 @@ impl Game {
         }
         if held("down") || self.holds("down") || edge && self.ptr.at.1 >= self.size.1 - 2 {
             y += 1.0;
+        }
+        if (x, y) != (0.0, 0.0) {
+            self.stirred = self.time;
         }
         let v = dt as f64 * 900.0 * self.scale() as f64;
         self.pan_by(x * v, y * v);

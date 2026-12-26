@@ -15,7 +15,7 @@ pub const SURF: u8 = 2;
 
 /// One rectangle. Source and destination sizes may differ; both renderers
 /// then repeat whole pixels, so results do not depend on a filter.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Quad {
     pub dst: [i16; 4],
     pub src: [u16; 4],
@@ -65,6 +65,7 @@ impl Rect {
     }
 }
 
+#[derive(PartialEq)]
 pub struct DrawList {
     pub quads: Vec<Quad>,
     /// Real pixels.

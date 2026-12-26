@@ -515,6 +515,7 @@ impl Game {
         if still && self.pad.down.is_empty() && self.pad.roll == 0.0 {
             return;
         }
+        self.stirred = self.time;
         self.pad.last = self.time;
         let k = self.scale();
         self.pad.zoom -= dt;

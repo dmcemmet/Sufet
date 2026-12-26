@@ -100,6 +100,10 @@ impl Game {
     }
 
     pub fn input(&mut self, i: Input) {
+        // A stick trembles at rest; one that is pushed counts in `update_pad`.
+        if !matches!(i, Input::Stick(..)) {
+            self.stirred = self.time;
+        }
         match i {
             Input::Pad(b, down) => self.pad_button(b, down),
             Input::Stick(s, x, y) => self.stick(s, x, y),

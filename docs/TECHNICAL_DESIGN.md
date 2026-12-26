@@ -357,6 +357,29 @@ What holds this up, and should stay:
 None of it changes a city or a picture: five cities played on for a year and 49
 pictures were compared byte for byte.
 
+### Energy
+
+The game was drawing 60 pictures a second at all times. Now it draws what is worth seeing
+(`Game::pace`), and the window program rests in between:
+
+| | Pictures a second |
+|---|---|
+| A hand on mouse, keys, screen or controller, and one second after | 60 |
+| A living city | 60, or 30 with *Options, Save energy* |
+| Menus, and the codex | 30 |
+| A stopped city, windows over it, and the map editor | 20 |
+| Another window has the keyboard | 30 at most |
+| Covered or minimised | 10 steps, nothing drawn |
+
+A picture equal to the last is not painted again. Where there are two graphics
+chips the thriftier is asked for; `WGPU_POWER_PREF=high` asks for the other.
+
+Measured with the window program at 1280×800 without a graphics card, in parts of one
+processor core: the menu 2.5 before and 1.3 after; a stopped city 2.7 and 0.9 to 1.2; a
+living city 2.7, and 1.8 with *Save energy*. With a card the processor only makes the list of pieces, 1 to 4 ms a
+picture, so its work falls in the same proportion. Watts on a laptop or a Steam Deck
+**have not been measured**.
+
 The goals were 10,000 people within 1 ms a tick, which holds on average and for
 99 ticks in 100, though not for the worst; and 60 frames a second at 1080p on
 integrated graphics, which **has not been measured**, since there was no such

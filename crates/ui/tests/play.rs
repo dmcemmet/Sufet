@@ -601,3 +601,45 @@ fn stories_and_offers_open_one_after_the_other() {
     press(&mut g, "loan:repay");
     assert_eq!(g.world.as_ref().unwrap().loan.owed, 0);
 }
+
+/// A picture that nobody needs costs battery.
+#[test]
+fn the_picture_is_quick_only_while_something_happens() {
+    let mut g = game();
+    let rest = |g: &mut Game| (0..30).for_each(|_| g.update(0.05));
+    rest(&mut g);
+    assert_eq!(g.pace(), 30, "the menu");
+    g.input(Input::Move(300, 300));
+    assert_eq!(g.pace(), 60, "a hand is at work");
+    begin(&mut g, "byblos");
+    g.speed = 1;
+    rest(&mut g);
+    assert_eq!(g.pace(), 60, "people walk");
+    g.speed = 0;
+    assert_eq!(g.pace(), 20, "they stand");
+    // A stick that trembles is no hand; one that is pushed is.
+    g.input(Input::Stick(ui::Stick::Left, 0.05, 0.02));
+    g.update(0.05);
+    assert_eq!(g.pace(), 20);
+    g.input(Input::Stick(ui::Stick::Left, 0.9, 0.0));
+    g.update(0.05);
+    assert_eq!(g.pace(), 60);
+    g.input(Input::Stick(ui::Stick::Left, 0.0, 0.0));
+    g.input(Input::Down(Button::Left));
+    rest(&mut g);
+    assert_eq!(g.pace(), 60, "a button is held");
+    g.input(Input::Up(Button::Left));
+    // The player can ask for less.
+    press(&mut g, "menu");
+    press(&mut g, "pause:options");
+    press(&mut g, "opt:thrift");
+    key(&mut g, "escape");
+    key(&mut g, "escape");
+    assert!(g.dialog.is_none());
+    g.speed = 1;
+    rest(&mut g);
+    assert_eq!(g.pace(), 30);
+    g.input(Input::Key("left".into(), true));
+    rest(&mut g);
+    assert_eq!(g.pace(), 60, "the view moves");
+}

@@ -40,6 +40,10 @@ struct App {
     /// The system's arrow is hidden, for a controller moves another.
     arrowless: bool,
     failed: Option<String>,
+    /// The picture on the screen, so that the same is not painted twice.
+    shown: Option<scene::DrawList>,
+    /// We asked for the next picture ourselves.
+    asked: bool,
 }
 
 impl App {
@@ -85,12 +89,18 @@ impl App {
         if std::mem::take(&mut self.game.snap) {
             self.snap();
         }
-        match &mut self.painter {
-            _ if self.hidden => {}
-            Some(Painter::Gpu(g, screen)) => screen.show(g, &self.game.draw()),
-            Some(Painter::Soft(s, pages, px)) => {
-                let list = self.game.draw();
-                raster::render_into(pages, &list, px);
+        // The system asks when it has lost what was on the screen.
+        if !std::mem::take(&mut self.asked) {
+            self.shown = None;
+        }
+        let list = (!self.hidden).then(|| self.game.draw());
+        let new = list.filter(|l| self.shown.as_ref() != Some(l));
+        let mut done = true;
+        match (&mut self.painter, &new) {
+            (_, None) => {}
+            (Some(Painter::Gpu(g, screen)), Some(list)) => done = screen.show(g, list),
+            (Some(Painter::Soft(s, pages, px)), Some(list)) => {
+                raster::render_into(pages, list, px);
                 let (w, h) = (list.size.0 as u32, list.size.1 as u32);
                 if let (Some(w), Some(h)) = (w.try_into().ok(), h.try_into().ok())
                     && s.resize(w, h).is_ok()
@@ -102,7 +112,10 @@ impl App {
                     let _ = b.present();
                 }
             }
-            None => {}
+            _ => {}
+        }
+        if new.is_some() {
+            self.shown = new.filter(|_| done);
         }
         let (cues, heard) = (std::mem::take(&mut self.game.cues), std::mem::take(&mut self.game.heard));
         if let Some(p) = &mut self.sound {
@@ -168,6 +181,7 @@ impl ApplicationHandler for App {
             }
             WindowEvent::Occluded(hidden) => self.hidden = hidden,
             WindowEvent::Resized(s) => {
+                self.shown = None;
                 self.hidden = s.width == 0 || s.height == 0;
                 if s.width > 0 && s.height > 0 {
                     self.game.input(Input::Resize(s.width as i32, s.height as i32));
@@ -227,14 +241,28 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
-        // The card waits for the screen; the processor is held to 60 a second.
-        el.set_control_flow(ControlFlow::WaitUntil(self.last + Duration::from_millis(16)));
+        let wait = Duration::from_millis(rest(self.game.pace(), self.hidden, self.ours));
+        el.set_control_flow(ControlFlow::WaitUntil(self.last + wait));
         if let Some(w) = &self.window
-            && self.last.elapsed() >= Duration::from_millis(15)
+            && self.last.elapsed() + Duration::from_millis(1) >= wait
         {
+            self.asked = true;
             w.request_redraw();
         }
     }
+}
+
+/// Milliseconds from one picture to the next. Behind other windows the city lives
+/// on, and that needs few steps; without the keyboard it is only looked at.
+fn rest(pace: u32, hidden: bool, ours: bool) -> u64 {
+    let most = if hidden {
+        10
+    } else if ours {
+        60
+    } else {
+        30
+    };
+    1000 / pace.min(most) as u64
 }
 
 fn main() {
@@ -309,6 +337,8 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
         ours: true,
         arrowless: false,
         failed: None,
+        shown: None,
+        asked: false,
     };
     EventLoop::new()?.run_app(&mut app)?;
     match app.failed {
@@ -325,6 +355,12 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("sufet-test-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn a_window_that_nobody_looks_at_rests() {
+        assert_eq!((rest(60, false, true), rest(30, false, true)), (16, 33));
+        assert_eq!((rest(60, false, false), rest(60, true, false)), (33, 100));
     }
 
     #[test]

@@ -249,7 +249,9 @@ impl Gpu {
 
 fn adapter(instance: &Instance, surface: Option<&Surface<'static>>) -> Result<Adapter, String> {
     let o = RequestAdapterOptions {
-        power_preference: PowerPreference::HighPerformance,
+        // Flat pictures are little work: the chip that spares the battery will do.
+        // WGPU_POWER_PREF=high asks for the stronger one.
+        power_preference: PowerPreference::from_env().unwrap_or(PowerPreference::LowPower),
         compatible_surface: surface,
         ..Default::default()
     };
@@ -269,13 +271,17 @@ impl Screen {
         (self.config.width, self.config.height) = (w.max(1), h.max(1));
         self.surface.configure(&gpu.device, &self.config);
     }
-    pub fn show(&mut self, gpu: &mut Gpu, list: &DrawList) {
+    /// False if the picture did not reach the screen.
+    pub fn show(&mut self, gpu: &mut Gpu, list: &DrawList) -> bool {
         use CurrentSurfaceTexture::*;
         let (frame, stale) = match self.surface.get_current_texture() {
             Success(t) => (t, false),
             Suboptimal(t) => (t, true),
-            Outdated | Lost => return self.surface.configure(&gpu.device, &self.config),
-            _ => return,
+            Outdated | Lost => {
+                self.surface.configure(&gpu.device, &self.config);
+                return false;
+            }
+            _ => return false,
         };
         let enc = gpu.draw(list, &frame.texture.create_view(&Default::default()));
         gpu.queue.submit([enc.finish()]);
@@ -283,5 +289,6 @@ impl Screen {
         if stale {
             self.surface.configure(&gpu.device, &self.config);
         }
+        true
     }
 }

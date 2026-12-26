@@ -111,6 +111,15 @@ impl Game {
             ),
             ("Clouds, birds and evening light", toggle(s.light, with(&|n| n.light = !n.light), "opt:light")),
             (
+                "Save energy",
+                row(vec![
+                    button(if s.thrift { "Yes" } else { "No" }, with(&|n| n.thrift = !n.thrift), "opt:thrift")
+                        .tip("Draws the living city 30 times a second instead of 60. Moving the view stays smooth.")
+                        .on(s.thrift)
+                        .wide(80),
+                ]),
+            ),
+            (
                 "Colour-blind friendly views",
                 toggle(s.safe_colours, with(&|n| n.safe_colours = !n.safe_colours), "opt:safe"),
             ),
