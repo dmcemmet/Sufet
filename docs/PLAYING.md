@@ -79,6 +79,9 @@ same.
 *Options* also has **views for the colour-blind**: blue and orange, which differ in
 brightness too, in place of green and red.
 
+To make a battery last, turn on *Save energy* in the options: the living city is then drawn 30 times a
+second instead of 60, and moving the view stays smooth. A stopped city needs least of all.
+
 The game tells a touchpad from a mouse wheel by how it moves. Some touchpads and
 some fine wheels look alike to it; then choose what scrolling does under
 *Options*. Pinching reaches the game on macOS and on most Windows laptops, and

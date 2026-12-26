@@ -111,6 +111,8 @@ pub struct Game {
     /// How many pieces the last picture had: the next will have about as many.
     pub(crate) pieces: usize,
     pub(crate) acc: f32,
+    /// When a hand last did something, or the view moved.
+    pub(crate) stirred: f32,
 }
 
 pub const SIDE: i32 = 236;
@@ -215,6 +217,7 @@ impl Game {
             touch: Default::default(),
             pieces: 0,
             acc: 0.0,
+            stirred: 0.0,
         }
     }
 

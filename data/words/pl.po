@@ -9929,6 +9929,14 @@ msgid "Clouds, birds and evening light"
 msgstr "Chmury, ptaki i wieczory"
 
 #: crates/ui/src/menus/dialogs.rs
+msgid "Save energy"
+msgstr "Oszczędzanie energii"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "Draws the living city 30 times a second instead of 60. Moving the view stays smooth."
+msgstr "Żywe miasto jest rysowane 30 razy na sekundę zamiast 60. Przesuwanie widoku pozostaje płynne."
+
+#: crates/ui/src/menus/dialogs.rs
 msgid "Colour-blind friendly views"
 msgstr "Widoki dla daltonistów"
 

@@ -153,6 +153,8 @@ pub struct Settings {
     pub safe_colours: bool,
     /// Clouds, birds and evening light.
     pub light: bool,
+    /// The living city is drawn half as often.
+    pub thrift: bool,
     /// Orders with another key than the usual one.
     pub keys: BTreeMap<String, String>,
 }
@@ -171,6 +173,7 @@ impl Default for Settings {
             level: Level::Fair,
             safe_colours: false,
             light: true,
+            thrift: false,
             keys: BTreeMap::new(),
         }
     }
