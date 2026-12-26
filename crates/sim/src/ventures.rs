@@ -308,12 +308,15 @@ impl World {
     }
     pub fn shake(&mut self, defs: &Defs) {
         self.city.quiet_until = self.tick + 4 * TICKS_PER_YEAR;
-        for (_, b) in self.buildings.iter_mut() {
-            if defs.b(b.def).damage > 0 {
-                b.damage += 200 + self.rng.below(500) as i32;
+        self.event(None, EventKind::Quake);
+        for id in self.buildings.ids() {
+            let Some(b) = self.buildings.get_mut(id).filter(|b| defs.b(b.def).damage > 0) else { continue };
+            b.damage += 200 + self.rng.below(500) as i32;
+            if b.damage >= RISK_FULL {
+                self.collapse(defs, id);
             }
         }
-        self.event(None, EventKind::Quake);
+        self.rebuild(defs);
     }
 
     /// What the city is worth, line by line. The last line is the level's share.

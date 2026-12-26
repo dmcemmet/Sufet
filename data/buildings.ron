@@ -5,7 +5,7 @@
 [
     // Housing and roads
     (id: "house", name: "House plot", category: housing, size: 2, cost: 15, damage: 2, kind: House,
-     text: "Settlers build here if a road is within two tiles. The house improves by itself as its needs are met."),
+     text: "Settlers build here if a road runs right beside the plot. The house improves by itself as its needs are met."),
     (id: "great_house", name: "Great house plot", category: housing, size: 3, cost: 120, damage: 1, elite: true, kind: House,
      desirability: (3, 1, 3),
      text: "For the shipowners and princes of the city. They ask for a fine street, pottery and oil in the stores and some culture, and pay for it in tax. They have their own cisterns, and do no work."),

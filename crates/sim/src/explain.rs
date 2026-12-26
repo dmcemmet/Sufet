@@ -38,6 +38,12 @@ pub enum Reason {
         need: i32,
     },
     OnFire,
+    /// The household lies ill.
+    Ill,
+    /// These may happen on any day now.
+    FireSoon,
+    CollapseSoon,
+    FeverSoon,
     NobodyHome,
     /// Missing for the tier the house has now: it will decline.
     Losing {
@@ -118,6 +124,10 @@ impl Reason {
             }
             Reason::NoMainRoad => "Caravans cannot get here: no road joins it to the main road.",
             Reason::OnFire => "It is on fire!",
+            Reason::Ill => "The people here have a fever, and the neighbours may catch it. A healer ends it.",
+            Reason::FireSoon => "It may catch fire any day now, unless a watchman passes.",
+            Reason::CollapseSoon => "It may collapse any day now, unless a mason passes.",
+            Reason::FeverSoon => "Fever may break out here any day now, unless a healer passes.",
             Reason::NobodyHome => "Empty. Settlers will come while the city's mood is fair.",
             Reason::FinestHouse => "The finest house this city can support.",
             Reason::NoCisternInReach => "No cistern is within reach.",
@@ -204,6 +214,16 @@ impl World {
         let mut out = vec![];
         if b.burning > 0 {
             out.push(Reason::OnFire);
+        } else if b.fire >= RISK_FULL {
+            out.push(Reason::FireSoon);
+        }
+        if b.damage >= RISK_FULL {
+            out.push(Reason::CollapseSoon);
+        }
+        match &b.house {
+            Some(h) if h.ill > 0 => out.push(Reason::Ill),
+            Some(h) if h.sickness >= RISK_FULL => out.push(Reason::FeverSoon),
+            _ => {}
         }
         if let Some(h) = &b.house {
             if b.door.is_none() {

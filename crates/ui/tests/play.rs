@@ -699,7 +699,7 @@ fn a_new_version_is_offered_in_the_menu_and_put_in_place_when_asked() {
     // No is no, until the game starts again.
     press(&mut g, "dialog:back");
     g.update(0.1);
-    assert_eq!((g.dialog.clone(), g.errand), (None, None));
+    assert_eq!((g.dialog, g.errand), (None, None));
     // By hand, from the options.
     press(&mut g, "menu:options");
     press(&mut g, "opt:look");
@@ -729,7 +729,7 @@ fn a_new_version_never_breaks_into_a_city_and_loses_nothing() {
     g.errand = None;
     g.updated(Update::Fetched("9.0.0".into()));
     g.update(1.0);
-    assert_eq!((g.dialog.clone(), g.errand), (None, None));
+    assert_eq!((g.dialog, g.errand), (None, None));
     g.world.as_mut().unwrap().step(&g.defs.clone());
     g.act(Act::Update(Errand::Place));
     assert!(g.host.list().iter().any(|n| n.starts_with(ui::save::AUTOSAVE)), "the city is kept first");

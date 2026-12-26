@@ -5,6 +5,7 @@ mod assets;
 mod city;
 mod company;
 mod draw;
+mod sea;
 pub use assets::*;
 pub use city::*;
 pub use draw::*;

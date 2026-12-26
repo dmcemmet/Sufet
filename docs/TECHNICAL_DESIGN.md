@@ -237,6 +237,8 @@ with a tint, or a plain colour. Both renderers draw exactly this list.
   corners around it, so 16 masks for each pair of grounds give rounded edges.
 - **Order:** ground, roads, shadows; then buildings and walkers by depth; then
   effects, signs and the interface.
+- **Sea:** glints, crests and schools of fish are drawn on the water, before roads and boats
+  (`sea.rs`). Each follows from the time and its place on the map, and the simulation knows nothing of them.
 - **Air:** rain, clouds, birds and evening light come last (`air.rs`). They follow
   from the date, the wind and the clock of the window, and never reach `sim`.
   Pictures from the harness leave them out unless asked with `"weather":true`.

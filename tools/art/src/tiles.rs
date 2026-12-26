@@ -351,16 +351,20 @@ pub fn bird(stork: bool, dir: usize, frame: usize) -> Picture {
         }
         add([-0.03, side * 0.98, lift], tip, 1.4, 0.8, black);
     }
+    limbs(w, h, &parts, 0.22)
+}
+/// Limbs one over the other, around the middle. The lower edge of each lies in
+/// its own shade.
+fn limbs(w: usize, h: usize, parts: &[Limb], dark: f32) -> Picture {
     Picture::new(w, h, -(w as i32) / 2, -(h as i32) / 2, |px, py| {
         let p = [px as f32 + 0.5 - w as f32 / 2.0, py as f32 + 0.5 - h as f32 / 2.0];
         let mut out = [0.0; 4];
-        for (a, b, wa, wb, c) in &parts {
+        for (a, b, wa, wb, c) in parts {
             let (pa, ba) = ([p[0] - a[0], p[1] - a[1]], [b[0] - a[0], b[1] - a[1]]);
             let t = ((pa[0] * ba[0] + pa[1] * ba[1]) / (ba[0] * ba[0] + ba[1] * ba[1]).max(1e-4)).clamp(0.0, 1.0);
             let d = (pa[0] - ba[0] * t).hypot(pa[1] - ba[1] * t) - (wa + (wb - wa) * t);
             let cover = smooth(0.7, -0.7, d);
-            // The lower edge lies in its own shade.
-            let shade = 1.0 - 0.22 * smooth(-0.5, 2.0, pa[1] - ba[1] * t);
+            let shade = 1.0 - dark * smooth(-0.5, 2.0, pa[1] - ba[1] * t);
             let all = cover + out[3] * (1.0 - cover);
             if all > 0.0 {
                 for i in 0..3 {
@@ -370,5 +374,141 @@ pub fn bird(stork: bool, dir: usize, frame: usize) -> Picture {
             out[3] = all;
         }
         out
+    })
+}
+
+/// Half the width of a fish, `a` from its nose at 1 towards its tail at -0.85.
+fn girth(a: f32) -> f32 {
+    if !(-0.85..1.0).contains(&a) {
+        return 0.0;
+    }
+    let s = (1.0 - a) / 1.85;
+    0.92 * s.powf(0.62) * (1.0 - s).powf(1.15) + 0.045
+}
+/// The mean of many looks at each pixel, for shapes with fine edges.
+fn fine(w: usize, h: usize, look: impl Fn(f32, f32) -> [f32; 4] + Sync) -> Picture {
+    const N: usize = 5;
+    Picture::new(w, h, -(w as i32) / 2, -(h as i32) / 2, |px, py| {
+        let mut sum = [0.0; 4];
+        for i in 0..N * N {
+            let at = |p: usize, i: usize, of: usize| p as f32 + (i as f32 + 0.5) / N as f32 - of as f32 / 2.0;
+            let c = look(at(px, i % N, w), at(py, i / N, h));
+            (0..3).for_each(|k| sum[k] += c[k] * c[3]);
+            sum[3] += c[3];
+        }
+        let all = sum[3].max(1e-6);
+        [sum[0] / all, sum[1] / all, sum[2] / all, sum[3] / (N * N) as f32]
+    })
+}
+/// A fish under the water, seen from above: thickest behind the head, slender
+/// before the forked tail, and bent as the tail beats.
+pub fn fish(dir: usize, frame: usize) -> Picture {
+    let turn = dir as f32 * std::f32::consts::FRAC_PI_4;
+    let (sin, cos) = turn.sin_cos();
+    let beat = [0.0, 1.0, 0.0, -1.0][frame];
+    let (back, side, fin) = (hex(0x103A50), hex(0x86B8BC), hex(0x1F5468));
+    fine(60, 44, |sx, sy| {
+        let (p, q) = (sx / 12.0, sy / 8.0);
+        let (x, y) = ((p + q) / 2.0, (q - p) / 2.0);
+        let (a, b) = (x * cos + y * sin, y * cos - x * sin);
+        let behind = (0.25 - a).max(0.0);
+        let b = (b - beat * 0.17 * behind * behind).abs();
+        let w = girth(a);
+        if b < w {
+            let k = smooth(0.35, 1.0, b / w) * 0.6;
+            let c = [0, 1, 2].map(|i| back[i] * (1.0 - k) + side[i] * k);
+            return [c[0], c[1], c[2], 1.0];
+        }
+        // How far along the tail, and along the fins behind the head.
+        let k = (-0.7 - a) / 0.5;
+        let tail = (0.0..1.0).contains(&k) && b < 0.05 + 0.36 * k && b > (k - 0.5) * 0.5;
+        let k = (0.4 - a) / 0.42;
+        let fins = (0.0..1.0).contains(&k) && b < w + 0.26 * k && b > w + 0.3 * (k - 0.5);
+        [fin[0], fin[1], fin[2], if tail || fins { 0.85 } else { 0.0 }]
+    })
+}
+/// A silver fish out of the water, seen from the side: nose up at first and nose
+/// down at last.
+pub fn leap(left: bool, frame: usize) -> Picture {
+    let (sin, cos) = [-0.95f32, -0.5, 0.0, 0.5, 0.95][frame].sin_cos();
+    let way = if left { -1.0 } else { 1.0 };
+    let (back, belly, fin) = (hex(0x2F5A70), hex(0xEEF5F3), hex(0x6C94A0));
+    fine(48, 40, |sx, sy| {
+        let (x, y) = (sx * way / 11.0, sy / 11.0);
+        let (a, b) = (x * cos + y * sin, y * cos - x * sin);
+        // Bent like a bow.
+        let b = b - a * a * 0.16;
+        let w = girth(a) * 1.05;
+        let mut c = fin;
+        let mut there = 0.95;
+        if b.abs() < w {
+            let k = smooth(-0.45, 0.15, b / w);
+            c = [0, 1, 2].map(|i| back[i] * (1.0 - k) + belly[i] * k);
+            // The eye, and the edge of the gill.
+            if (a - 0.72).hypot(b + 0.05) < 0.075 {
+                c = hex(0x101C22);
+            } else if (a - 0.48 + b * b * 1.5).abs() < 0.03 {
+                c = c.map(|v| v * 0.72);
+            }
+        } else {
+            let k = (-0.7 - a) / 0.5;
+            let tail = (0.0..1.0).contains(&k) && b.abs() < 0.05 + 0.42 * k && b.abs() > (k - 0.45) * 0.55;
+            let k = (0.3 - a) / 0.6;
+            let above = (0.0..1.0).contains(&k) && b < 0.0 && b > -w - 0.24 * (k * std::f32::consts::PI).sin();
+            let k = (0.0 - a) / 0.35;
+            let below = (0.0..1.0).contains(&k) && b > 0.0 && b < w + 0.18 * k;
+            if !(tail || above || below) {
+                there = 0.0;
+            }
+        }
+        [c[0], c[1], c[2], there]
+    })
+}
+/// Rings that run out where something broke the water.
+pub fn ring(frame: usize) -> Picture {
+    let (w, h) = (96usize, 48usize);
+    let far = 0.18 + frame as f32 * 0.15;
+    Picture::new(w, h, -(w as i32) / 2, -(h as i32) / 2, |px, py| {
+        let (x, y) = ((px as f32 + 0.5) / 48.0 - 1.0, (py as f32 + 0.5) / 24.0 - 1.0);
+        let d = x.hypot(y);
+        let line = |r: f32, half: f32| smooth(half, 0.0, (d - r).abs());
+        let v = line(far, 0.07) + line(far * 0.55, 0.06) * 0.6;
+        [0.86, 0.96, 0.95, (v * smooth(1.0, 0.85, d)).min(1.0)]
+    })
+}
+/// A crest that catches the light: a thin bow, thick in the middle.
+pub fn crest(version: usize) -> Picture {
+    let (w, h) = (88usize, 26usize);
+    let seed = version as f32 * 7.0;
+    Picture::new(w, h, -(w as i32) / 2, -(h as i32) / 2, |px, py| {
+        let (x, y) = ((px as f32 + 0.5) / 44.0 - 1.0, py as f32 + 0.5 - 13.0);
+        let line = |shift: f32, long: f32, bow: f32| {
+            let u = (x - shift) / long;
+            let rise = bow * u * u + (fbm([x * 2.5 + seed, shift, 2.0]) - 0.5) * 5.0 - bow * 0.4;
+            let half = 1.7 * (1.0 - u * u).max(0.0) + 0.05;
+            // Sharp above, and soft where the wave falls away below.
+            let d = y - rise;
+            let v = if d < 0.0 { smooth(-half, 0.0, d) } else { smooth(half * 2.6, 0.0, d) };
+            v * smooth(1.0, 0.5, u.abs())
+        };
+        let v = line(-0.12, 0.8, 6.0).max(line(0.45, 0.42, -4.0) * 0.6);
+        [0.88, 0.97, 0.96, v.min(1.0)]
+    })
+}
+/// The sun on a ripple.
+pub fn glint(version: usize) -> Picture {
+    let (w, h) = (30usize, 12usize);
+    Picture::new(w, h, -(w as i32) / 2, -(h as i32) / 2, |px, py| {
+        let (x, y) = (px as f32 + 0.5 - 15.0, py as f32 + 0.5 - 6.0);
+        let dash = |cx: f32, cy: f32, long: f32| {
+            let u = ((x - cx) / long).abs();
+            smooth(1.5 * (1.0 - u * u).max(0.0) + 0.01, 0.0, (y - cy).abs()) * smooth(1.0, 0.6, u)
+        };
+        let v = match version {
+            0 => dash(0.0, 0.0, 9.0),
+            1 => dash(-4.0, -1.5, 6.0).max(dash(5.0, 1.5, 7.0)),
+            _ => dash(3.0, -2.0, 7.0).max(dash(-5.0, 2.0, 5.0) * 0.8),
+        };
+        [1.0, 1.0, 0.94, v]
     })
 }

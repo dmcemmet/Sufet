@@ -19,6 +19,7 @@ documentation, so treat numbers here as good approximations.
 | Closed loops give the surest coverage; crossings spoil it [1][2] | Loops are still best, but a crossing only shares patrols out, evenly |
 | *Pharaoh*'s roadblocks stop roamers but not those walking home or to a target | Gateposts do the same |
 | Recruiters must pass a house before a building gets staff | Dropped. A road link to an inhabited house is enough |
+| A house may stand two tiles from a road | A house must touch one |
 
 ## Why people come and go
 

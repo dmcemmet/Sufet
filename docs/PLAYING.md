@@ -6,7 +6,7 @@
    piece of advice at a time.
 2. Take the road tool (`R`) and drag from the coast road.
 3. Take house plots (`H`) and drag beside the street. Settlers walk in from the
-   edge of the map. A plot must be within two tiles of a road that reaches it.
+   edge of the map. A plot must lie right beside a road that reaches it.
 4. Dig a well where the grass is damp and dark. The Water view shows where.
 5. Build a fishing quay on the shore, a granary, and a bazaar near the houses,
    all joined by road.
@@ -122,6 +122,10 @@ The seasons show: grass is greenest in spring and straw-coloured at the end of t
 summer, and storks pass over in spring and autumn. Clouds, birds and the evening
 light only please the eye, and can be turned off under *Options*. Evenings come
 every nine minutes and have nothing to do with the calendar.
+
+Schools of fish swim in the sea, most of them where fishing boats would find a good
+catch, and now and then one leaps. In a storm they stay deep, and more waves
+break.
 
 ## A mission, part by part
 

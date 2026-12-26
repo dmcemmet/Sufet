@@ -241,7 +241,7 @@ the building. **Goods are never silently destroyed**: any loss is an event.
 ## 6. Housing
 
 Houses always occupy a **2×2 plot** and grow taller. Settlers arrive when a
-plot is within 2 tiles of a road that connects to a map entry, and city mood
+plot lies right beside a road that connects to a map entry, and city mood
 is not negative.
 
 Each tier needs everything from the tiers below it, plus its own additions.
@@ -541,7 +541,12 @@ may have a patron god whose mood moves twice as fast.
 
 Risk meters rise steadily and are visible in overlays. A hazard fires when its
 meter is full, not on a hidden dice roll. Seeded randomness only varies the
-exact day.
+exact day: fire, collapse and fever strike on one day in eight once the meter is
+full, so on average there are eight days in which a patrol can still help.
+
+A fire wears down the buildings that touch it and brings them closer to catching
+fire. A household with fever is ill for 24 days or until a healer passes; it is
+unhappy, and fever builds up faster next door. People beside either are less content.
 
 ---
 

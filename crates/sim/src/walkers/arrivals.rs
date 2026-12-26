@@ -212,7 +212,7 @@ impl World {
                 WalkerKind::Host => h.services[Service::Feast.i()] = memory,
                 WalkerKind::Healer => {
                     h.services[Service::Healer.i()] = memory;
-                    h.sickness = 0;
+                    (h.sickness, h.ill) = (0, 0);
                 }
                 WalkerKind::TaxClerk => {
                     // A well-ruled city pays more readily.

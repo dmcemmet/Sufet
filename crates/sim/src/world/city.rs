@@ -22,6 +22,9 @@ pub struct House {
     pub tax_due: i32,
     pub crime: i32,
     pub sickness: i32,
+    /// Days for which this household still lies ill.
+    #[serde(default, deserialize_with = "crate::saves::list::later")]
+    pub ill: u8,
     pub hungry: bool,
     /// How this household feels, from -100 to 100.
     pub mood: i32,
@@ -112,6 +115,7 @@ simple_enum!(MoodCause {
     Envy = "Poor among the rich",
     Food = "Varied food", Faith = "Faith and music", Housing = "Good houses",
     Beauty = "Surroundings", Stench = "Stench", Feast = "Feasts, games and the gods", War = "War",
+    Trouble = "Fire and illness next door",
 });
 
 /// Everything that changed the treasury, by cause.

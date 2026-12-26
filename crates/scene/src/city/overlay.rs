@@ -157,7 +157,7 @@ impl View<'_> {
                 None => keep(matches!(d.kind, Kind::Watch { .. })),
             },
             Overlay::Health => match h {
-                Some(h) => risk(h.sickness),
+                Some(h) => risk(if h.ill > 0 { RISK_FULL } else { h.sickness }),
                 None => keep(d.id == "healer"),
             },
             Overlay::Faith => match service(Service::Faith) {
