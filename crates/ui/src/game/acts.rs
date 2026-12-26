@@ -22,10 +22,11 @@ impl Game {
             self.sure = None;
         }
         // Whatever is not a submenu closes the one that is open. A shelf stays while
-        // things are taken from it.
+        // things are taken from it, but not in the way of a controller, which could
+        // not leave it for the land.
         let stays = match &a {
             Act::Nothing | Act::Minimap | Act::Shelf(_) | Act::Views => true,
-            Act::Tool(t) => self.shelf.is_some() && self.shelf == self.shelf_of(t),
+            Act::Tool(t) => !self.pad.snapped && self.shelf.is_some() && self.shelf == self.shelf_of(t),
             _ => false,
         };
         if !stays {
@@ -255,7 +256,9 @@ impl Game {
         if !matches!(t, Tool::Muster(_)) {
             self.before = Some(t.clone());
         }
-        self.tool = if self.tool.as_ref() == Some(&t) { None } else { Some(t) };
+        // The same again puts it down; a controller has B for that.
+        let down = self.tool.as_ref() == Some(&t) && !self.pad.snapped;
+        self.tool = if down { None } else { Some(t) };
         (self.page, self.selected, self.walker, self.views) = (None, None, None, false);
         // Show what matters for the thing in hand.
         let near = match &self.tool {

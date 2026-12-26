@@ -195,6 +195,63 @@ fn shelves_pages_and_windows_open_and_close_with_a_controller() {
     pad(&mut g, PadButton::Menu);
     assert!(g.dialog.is_none());
 }
+/// Whatever is chosen from a shelf is in hand, and the next press of A builds it.
+#[test]
+fn a_controller_takes_buildings_from_the_shelves_to_the_land() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs.clone()));
+    g.draw();
+    pad(&mut g, PadButton::X);
+    let shelves: Vec<_> = g.choices().into_iter().filter(|k| k.starts_with("shelf:")).collect();
+    let mut taken = 0;
+    for shelf in shelves {
+        let open = |g: &mut Game| {
+            pad(g, PadButton::X);
+            assert!(g.choose(&shelf));
+            pad(g, PadButton::A);
+        };
+        pad(&mut g, PadButton::B);
+        open(&mut g);
+        let things = g.choices();
+        for thing in things {
+            // Twice, for the second time it is in hand already.
+            for _ in 0..2 {
+                assert!(g.choose(&thing), "{thing}");
+                pad(&mut g, PadButton::A);
+                assert!(g.tool.is_some() && g.shelf.is_none(), "{thing} from {shelf}");
+                assert_eq!(chosen(&g), "", "the pointer is over the land with {thing}");
+                open(&mut g);
+            }
+            taken += 1;
+        }
+        pad(&mut g, PadButton::B);
+        pad(&mut g, PadButton::B);
+        pad(&mut g, PadButton::B);
+    }
+    assert!(taken > 20, "only {taken}");
+}
+#[test]
+fn a_well_is_built_with_nothing_but_a_controller() {
+    let mut g = game();
+    g.start("tyre").unwrap();
+    g.draw();
+    let wells = |g: &Game| world(g).buildings.iter().filter(|(_, b)| g.defs.b(b.def).id == "well").count();
+    let before = wells(&g);
+    pad(&mut g, PadButton::X);
+    assert!(g.choose("shelf:water"));
+    pad(&mut g, PadButton::A);
+    assert!(g.choose("build:well"));
+    pad(&mut g, PadButton::A);
+    // Tile by tile, until there is room.
+    for _ in 0..40 {
+        pad(&mut g, PadButton::A);
+        if wells(&g) > before {
+            break;
+        }
+        pad(&mut g, PadButton::Right);
+    }
+    assert_eq!(wells(&g), before + 1);
+}
 /// Every control of every window can be reached with the four directions.
 #[test]
 fn every_control_can_be_reached_with_a_controller() {
