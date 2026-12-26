@@ -135,8 +135,8 @@ fn teller(path: &Path) -> Option<impl FnMut(&[u8]) -> bool + use<>> {
     Some(move |r: &[u8]| deck.send_feature_report(r).is_ok())
 }
 #[cfg(not(target_os = "linux"))]
-fn teller(_: &Path) -> Option<fn(&[u8]) -> bool> {
-    None
+fn teller(_: &Path) -> Option<impl FnMut(&[u8]) -> bool + use<>> {
+    None::<fn(&[u8]) -> bool>
 }
 
 /// Where the left thumb is, from -1 to 1 rightward and down; `Some(None)` when it is
