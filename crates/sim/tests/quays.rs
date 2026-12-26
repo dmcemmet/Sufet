@@ -7,8 +7,7 @@ use sim::*;
 fn harbour(goods: &[Good]) -> (Defs, World, Id) {
     let (d, mut w) = plain();
     town(&d, &mut w);
-    road(&d, &mut w, (22, 11), (22, 38));
-    road(&d, &mut w, (18, 38), (22, 38));
+    shore_road(&d, &mut w, 22);
     let dock = build(&d, &mut w, "dock", 18, 39);
     let shed = build(&d, &mut w, "storehouse", 23, 30);
     for g in goods {

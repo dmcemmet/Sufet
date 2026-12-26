@@ -69,6 +69,15 @@ pub fn stock(w: &mut World, id: Id, good: Good, units: i32) {
 pub fn has(w: &World, id: Id, g: Good) -> i32 {
     w.buildings.get(id).unwrap().stock[g.i()]
 }
+/// A road from the town to the shore, and along it as far as `end`.
+pub fn shore_road(d: &Defs, w: &mut World, end: i16) {
+    road(d, w, (22, 11), (22, 38));
+    road(d, w, (18, 38), (end, 38));
+}
+/// The number of a nation, by its id.
+pub fn nation(d: &Defs, id: &str) -> usize {
+    d.partner(id).unwrap()
+}
 /// A crowded, well-watched street, for rules that need many hands.
 pub fn town(d: &Defs, w: &mut World) {
     hamlet(d, w, 10);

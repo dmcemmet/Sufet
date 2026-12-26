@@ -326,7 +326,7 @@ pub fn duration(s: &str) -> Option<u64> {
         total += k * match c {
             't' => 1,
             'd' => TICKS_PER_DAY,
-            'm' => TICKS_PER_DAY * DAYS_PER_MONTH,
+            'm' => TICKS_PER_MONTH,
             'y' => TICKS_PER_YEAR,
             _ => return None,
         };

@@ -426,7 +426,7 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
    building the mission does not allow.
 2. Draw a map in `data/maps/<id>.txt`, or add its shape to
    `data/places.ron` and run `cargo run --release -p xtask -- maps`.
-3. List the map in `MAPS` in `crates/data/src/lib.rs`.
+3. List the map in `MAPS` in `crates/data/src/files.rs`.
    Give it a place in its campaign in `data/campaigns.ron`, with a `call` that
    leads there and a `won` that says what became of it.
 4. To begin with a town, let the steward build one and correct it by hand:

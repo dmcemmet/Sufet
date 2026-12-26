@@ -1,6 +1,6 @@
 //! What is heard at a workshop, a pen or a market, and from people in the
 //! street. Each is a second or two long and plays now and then, never as a loop.
-use crate::effects::{one, wind};
+use crate::effects::{Spark, one, wind};
 use crate::instruments::*;
 use crate::{RATE, Rng, Sound};
 use std::f32::consts::{PI, TAU};
@@ -297,15 +297,8 @@ pub fn clash() -> Sound {
 pub fn crackle() -> Sound {
     let mut g = Rng(269);
     let mut p = vec![(0.0, wind(2.3, 271, |t| (300.0 + 90.0 * (t * 13.0).sin(), (PI * t / 2.3).sin()), 0.9), 0.9, 0.0)];
-    for _ in 0..40 {
-        let (f, s) = (g.range(1300.0, 4600.0), (g.unit() * 1e8) as u32);
-        p.push((
-            g.range(0.1, 2.1),
-            wind(0.022, s, move |t| (f, (-t * 230.0).exp()), 0.4),
-            g.range(0.4, 2.0),
-            g.range(-0.6, 0.6),
-        ));
-    }
+    let spark = Spark { pitch: (1300.0, 4600.0), long: 0.022, fall: 230.0, breath: 0.4, loud: (0.4, 2.0), wide: 0.6 };
+    spark.spread(&mut g, 40, (0.1, 2.1), &mut p);
     one(2.4, 0.36, 0.1, &p)
 }
 /// Far thunder: a crack that is mostly gone, then the long roll.
@@ -525,15 +518,8 @@ pub fn cheer() -> Sound {
         });
         p.push((g.range(0.0, 0.5), v, g.range(0.2, 0.6), g.range(-0.8, 0.8)));
     }
-    for _ in 0..70 {
-        let (f, s) = (g.range(900.0, 1700.0), (g.unit() * 1e8) as u32);
-        p.push((
-            g.range(0.3, 2.1),
-            wind(0.03, s, move |t| (f, (-t * 150.0).exp()), 0.6),
-            g.range(0.3, 0.9),
-            g.range(-0.8, 0.8),
-        ));
-    }
+    let spark = Spark { pitch: (900.0, 1700.0), long: 0.03, fall: 150.0, breath: 0.6, loud: (0.3, 0.9), wide: 0.8 };
+    spark.spread(&mut g, 70, (0.3, 2.1), &mut p);
     one(2.5, 0.28, 0.4, &p)
 }
 /// Priestesses hum before the altar, and a sistrum shakes.

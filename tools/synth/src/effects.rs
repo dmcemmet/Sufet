@@ -20,6 +20,28 @@ pub(crate) fn wind(seconds: f32, seed: u32, shape: impl Fn(f32) -> (f32, f32), n
         })
         .collect()
 }
+/// Short bursts of noise by the dozen: embers, or many hands.
+pub(crate) struct Spark {
+    pub pitch: (f32, f32),
+    pub long: f32,
+    /// How fast each dies away.
+    pub fall: f32,
+    pub breath: f32,
+    pub loud: (f32, f32),
+    /// How far to each side.
+    pub wide: f32,
+}
+impl Spark {
+    pub fn spread(&self, g: &mut Rng, count: usize, when: (f32, f32), parts: &mut Vec<(f32, Vec<f32>, f32, f32)>) {
+        let fall = self.fall;
+        for _ in 0..count {
+            let (f, s) = (g.range(self.pitch.0, self.pitch.1), (g.unit() * 1e8) as u32);
+            let at = g.range(when.0, when.1);
+            let burst = wind(self.long, s, move |t| (f, (-t * fall).exp()), self.breath);
+            parts.push((at, burst, g.range(self.loud.0, self.loud.1), g.range(-self.wide, self.wide)));
+        }
+    }
+}
 /// A mono sound with a little room round it.
 pub(crate) fn one(seconds: f32, peak: f32, echo: f32, parts: &[(f32, Vec<f32>, f32, f32)]) -> Sound {
     let mut s = Sound::silent(seconds);
@@ -115,15 +137,8 @@ pub fn fire() -> Sound {
     let roar =
         wind(2.4, 7, |t| (320.0 + 120.0 * (t * 9.0).sin(), (t * 4.0).min(1.0) * ((2.4 - t) * 1.2).min(1.0)), 0.9);
     let mut parts = vec![(0.0, roar, 1.0, 0.0)];
-    for _ in 0..42 {
-        let (f, s) = (g.range(1400.0, 4200.0), (g.unit() * 1e8) as u32);
-        parts.push((
-            g.range(0.05, 2.1),
-            wind(0.025, s, move |t| (f, (-t * 210.0).exp()), 0.4),
-            g.range(0.5, 2.4),
-            g.range(-0.7, 0.7),
-        ));
-    }
+    let spark = Spark { pitch: (1400.0, 4200.0), long: 0.025, fall: 210.0, breath: 0.4, loud: (0.5, 2.4), wide: 0.7 };
+    spark.spread(&mut g, 42, (0.05, 2.1), &mut parts);
     parts.push((0.0, horn(294.0, 0.28, 0.6), 0.5, 0.0));
     parts.push((0.32, horn(294.0, 0.28, 0.6), 0.5, 0.0));
     one(2.5, 0.6, 0.1, &parts)

@@ -26,7 +26,7 @@ fn said(defs: &Defs, w: &mut World, id: Id, kind: WalkerKind, job: Job) -> std::
     let start = w.tick;
     let all = (0..200)
         .map(|m| {
-            w.tick = start + m * TICKS_PER_DAY * DAYS_PER_MONTH;
+            w.tick = start + m * TICKS_PER_MONTH;
             w.walker_line(defs, &x)
         })
         .collect();

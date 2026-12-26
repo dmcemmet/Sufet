@@ -202,38 +202,8 @@ pub(super) fn burden(s: &mut Scene, kind: &str, a: f32, bob: f32, hz: f32) -> (O
             nation_shield(s, kind);
             left = Some([0.04, -0.12, 0.36]);
         }
-        "archer" => {
-            // A bow in the left hand and a quiver behind.
-            for i in 0..8 {
-                let f = |i: usize| {
-                    let t = i as f32 / 8.0 * 2.0 - 1.0;
-                    [0.17 - 0.09 * t * t, -0.07, 0.38 + t * 0.21]
-                };
-                s.cap(f(i), f(i + 1), 0.011, Wood(DARKWOOD, 2));
-            }
-            s.cap([0.08, -0.07, 0.18], [0.08, -0.07, 0.58], 0.003, Flat(WHITE));
-            left = Some([0.16, -0.07, 0.38]);
-            s.cap([-0.09, 0.05, 0.3], [-0.1, -0.03, 0.53], 0.03, Clay(rgb(0x7A3A22)));
-            for y in [-0.05, -0.03, -0.01] {
-                s.cap([-0.1, y, 0.53], [-0.1, y, 0.61], 0.007, Flat(WHITE));
-            }
-        }
-        "hunter" => {
-            // A bow in the left hand and a quiver behind.
-            for i in 0..8 {
-                let f = |i: usize| {
-                    let t = i as f32 / 8.0 * 2.0 - 1.0;
-                    [0.17 - 0.09 * t * t, -0.07, 0.38 + t * 0.21]
-                };
-                s.cap(f(i), f(i + 1), 0.011, Wood(DARKWOOD, 2));
-            }
-            s.cap([0.08, -0.07, 0.18], [0.08, -0.07, 0.58], 0.003, Flat(WHITE));
-            left = Some([0.16, -0.07, 0.38]);
-            s.cap([-0.09, 0.05, 0.3], [-0.1, -0.03, 0.53], 0.03, Clay(rgb(0x6E5236)));
-            for y in [-0.05, -0.03, -0.01] {
-                s.cap([-0.1, y, 0.53], [-0.1, y, 0.61], 0.007, Flat(WHITE));
-            }
-        }
+        "archer" => left = Some(bow_and_quiver(s, rgb(0x7A3A22))),
+        "hunter" => left = Some(bow_and_quiver(s, rgb(0x6E5236))),
         // The string drawn back to the ear, and an arrow on it.
         "hunter_draws" => {
             let pull = 0.07 + 0.07 * (a * 0.16).min(1.0);
@@ -499,4 +469,21 @@ pub(super) fn nation_shield(s: &mut Scene, kind: &str) {
             s.bx([-0.02, y - 0.012, 0.14], [0.14, y + 0.012, 0.54], Cloth(rgb(0x9A5A34), rgb(0xE0B45C), 0.05));
         }
     }
+}
+
+/// A bow in the left hand and a quiver behind. Returns where the hand is.
+fn bow_and_quiver(s: &mut Scene, leather: V) -> [f32; 3] {
+    for i in 0..8 {
+        let f = |i: usize| {
+            let t = i as f32 / 8.0 * 2.0 - 1.0;
+            [0.17 - 0.09 * t * t, -0.07, 0.38 + t * 0.21]
+        };
+        s.cap(f(i), f(i + 1), 0.011, Wood(DARKWOOD, 2));
+    }
+    s.cap([0.08, -0.07, 0.18], [0.08, -0.07, 0.58], 0.003, Flat(WHITE));
+    s.cap([-0.09, 0.05, 0.3], [-0.1, -0.03, 0.53], 0.03, Clay(leather));
+    for y in [-0.05, -0.03, -0.01] {
+        s.cap([-0.1, y, 0.53], [-0.1, y, 0.61], 0.007, Flat(WHITE));
+    }
+    [0.16, -0.07, 0.38]
 }

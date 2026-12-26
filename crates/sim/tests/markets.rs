@@ -7,12 +7,9 @@ fn market(good: Good, price: i32, loads: i32, partners: &[&str]) -> Market {
     let partners = partners.iter().map(|p| p.to_string()).collect();
     Market { year: 0, month: 2, months: 3, good, price, loads, partners, text: "Something has happened.".into() }
 }
-fn at(d: &Defs, id: &str) -> usize {
-    d.partners.iter().position(|p| p.id == id).unwrap()
-}
 /// What a partner pays for a good now, and how many loads it wants.
 fn deal(d: &Defs, w: &World, partner: &str, good: Good) -> (i32, i32) {
-    let i = at(d, partner);
+    let i = nation(d, partner);
     let o = d.partners[i].buys.iter().find(|o| o.good == good).unwrap();
     (w.price(d, i, o, true, false), w.quota(d, i, o))
 }
@@ -79,7 +76,7 @@ fn a_city_at_peace_builds_everything_but_what_is_for_war() {
 fn hatred_brings_an_army_only_where_there_is_war() {
     for peace in [false, true] {
         let (d, mut w) = with(|s| (s.peace, s.lively) = (peace, true));
-        let i = at(&d, "egypt");
+        let i = nation(&d, "egypt");
         for _ in 0..36 {
             let r = &mut w.city.relations[i];
             (r.stance, r.regard, r.provoked) = (Stance::Rival, 0, true);
@@ -93,12 +90,12 @@ fn corsairs_stay_away_from_a_city_at_peace() {
     for peace in [false, true] {
         let (d, mut w) = with(|s| s.peace = peace);
         (w.city.money, w.city.start_money) = (500_000, 500_000);
-        w.city.routes[at(&d, "egypt")].open = true;
+        w.city.routes[nation(&d, "egypt")].open = true;
         let mut seen = false;
         for _ in 0..12 * 12 {
             // As rich and as large as they like it.
             (w.city.people, w.city.all_time.exports) = (900, 9000);
-            (0..DAYS_PER_MONTH * TICKS_PER_DAY).for_each(|_| w.step(&d));
+            (0..TICKS_PER_MONTH).for_each(|_| w.step(&d));
             seen |= w.events.drain(..).any(|e| matches!(e.kind, EventKind::Blockade { .. }));
         }
         assert_eq!(seen, !peace, "peace: {peace}");

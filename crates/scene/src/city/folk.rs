@@ -37,20 +37,22 @@ impl View<'_> {
 
     /// Ground position in tiles and stride, between ticks.
     pub fn position(&self, w: &Walker) -> (f32, f32, f32) {
-        let moving = w.next != w.tile && w.wait == 0;
-        let f = if moving { ((w.prog as f32 + self.between) / w.ticks_per_tile() as f32).min(1.0) } else { 0.0 };
         // People keep a little apart rather than walking through each other.
         let side = if w.kind.is_vessel() { 0.0 } else { (w.name % 5) as f32 * 0.07 - 0.14 };
-        let l = |a: i16, b: i16| a as f32 + (b - a) as f32 * f;
-        (l(w.tile.x, w.next.x) + side, l(w.tile.y, w.next.y) - side, f)
+        let (x, y, f) = self.between_tiles(w.tile, w.next, w.wait == 0, w.prog, w.ticks_per_tile());
+        (x + side, y - side, f)
     }
 
     /// The same for a wild animal.
     pub(super) fn stands(&self, h: &Head) -> (f32, f32, f32) {
-        let moving = h.next != h.tile && h.wait == 0;
-        let f = if moving { ((h.prog as f32 + self.between) / h.ticks_per_tile() as f32).min(1.0) } else { 0.0 };
+        self.between_tiles(h.tile, h.next, h.wait == 0, h.prog, h.ticks_per_tile())
+    }
+    /// How far somebody is on the way from one tile to the next, and where that is.
+    fn between_tiles(&self, a: Pos, b: Pos, walks: bool, prog: u8, ticks: u8) -> (f32, f32, f32) {
+        let moving = walks && a != b;
+        let f = if moving { ((prog as f32 + self.between) / ticks as f32).min(1.0) } else { 0.0 };
         let l = |a: i16, b: i16| a as f32 + (b - a) as f32 * f;
-        (l(h.tile.x, h.next.x), l(h.tile.y, h.next.y), f)
+        (l(a.x, b.x), l(a.y, b.y), f)
     }
     pub(super) fn animal(&self, list: &mut DrawList, a: &Assets, i: usize) {
         let Some((kind, h)) = self.world.animals().nth(i) else { return };

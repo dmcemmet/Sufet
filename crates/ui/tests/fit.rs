@@ -118,7 +118,7 @@ fn legends(d: &Defs, w: &mut World) {
     for q in &mut w.legends.quests {
         (q.year, q.month) = (date.year, date.month);
     }
-    (0..DAYS_PER_MONTH * TICKS_PER_DAY).for_each(|_| w.step(d));
+    (0..TICKS_PER_MONTH).for_each(|_| w.step(d));
     for q in &mut w.legends.quests {
         q.year = 0;
     }

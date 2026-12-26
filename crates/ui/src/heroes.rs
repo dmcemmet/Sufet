@@ -52,7 +52,7 @@ impl Game {
         let slayer = lore.slayer(d.beast as usize).map_or("", |h| &lore.heroes[h].name);
         let what = match w.walkers.get(d.walker).map(|x| x.job.clone()) {
             Some(Job::Lie { until, .. }) if until > w.tick => {
-                let n = (until - w.tick).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+                let n = w.months_until(until);
                 t!(
                     "It sleeps in its lair, and wakes in {n} {n|month|months}. Only {hero} can kill it.",
                     n,
@@ -70,16 +70,15 @@ impl Game {
     fn hero<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let h = &self.defs.lore.heroes[i];
         let at = w.legends.champion(i).map(|c| c.at);
-        let left = |due: u64| due.saturating_sub(w.tick);
         let state = match at {
             None => None,
             Some(Whereabouts::Coming(due)) => {
-                let n = left(due).div_ceil(TICKS_PER_DAY);
+                let n = due.saturating_sub(w.tick).div_ceil(TICKS_PER_DAY);
                 Some((t!("On the way: {n} {n|day|days}", n), FADED))
             }
             Some(Whereabouts::Hurt(_)) => Some((tr("In bed, with wounds").into_owned(), RED)),
             Some(Whereabouts::Away(_, due)) => {
-                let n = left(due).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+                let n = w.months_until(due);
                 Some((t!("On a quest: {n} {n|month|months}", n), FADED))
             }
             Some(Whereabouts::Here) => {

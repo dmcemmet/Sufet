@@ -132,7 +132,7 @@ fn a_nation_with_ships_shuts_the_harbour_before_it_lands() {
     w.city.threats[0].due = w.tick + 28 * TICKS_PER_DAY;
     days(&d, &mut w, 2);
     let b = w.fortunes.blockade.expect("nobody came");
-    assert_eq!(b.nation, d.partners.iter().position(|p| p.id == "babylon").map(|i| i as u8));
+    assert_eq!(b.nation, d.partner("babylon").map(|i| i as u8));
     assert_eq!(w.apply(&d, &Command::Toll), Err(Rejected::NotAvailable));
     // A save made by one version finds the same nation in the next.
     let back = World::load(&d, &w.save(&d)).unwrap();

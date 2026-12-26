@@ -25,7 +25,7 @@ impl Game {
             row([vec![picture(mark, 28, 28), text], more].into_iter().flatten().collect()).pad(12, 5)
         };
         for v in &w.city.voyages {
-            let months = v.due.saturating_sub(w.tick).div_ceil(DAYS_PER_MONTH * TICKS_PER_DAY);
+            let months = w.months_until(v.due);
             let text = t!("Under way. We expect news in {n} {n|month|months}.", n = months);
             let name = &self.defs.ventures[v.venture as usize].name;
             parts.push(entry("sign/ship", name, text, vec![]).face("slot_on"));
