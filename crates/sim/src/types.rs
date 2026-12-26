@@ -1,4 +1,5 @@
 //! Small shared types: positions, goods, ids, the arena and the random generator.
+use crate::LOAD;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Debug, Default, Serialize, Deserialize)]
@@ -71,6 +72,15 @@ simple_enum!(Good {
     Meat = "Meat", Wheat = "Wheat", Vegetables = "Vegetables", Figs = "Figs", Grapes = "Grapes", Dates = "Dates",
 });
 impl Good {
+    /// An amount as the player reads it. Food is counted in measures, a hundred to
+    /// a load: 1200. Everything else is counted in loads: 12.
+    pub fn amount(self, units: i32) -> String {
+        if self.is_food() { words::number(units as i64) } else { words::hundredths(units as i64) }
+    }
+    /// The units in one of what the player counts.
+    pub fn unit(self) -> i32 {
+        if self.is_food() { 1 } else { LOAD }
+    }
     pub fn is_food(self) -> bool {
         use Good::*;
         matches!(self, Fish | Barley | Cheese | Meat | Wheat | Vegetables | Figs | Grapes | Dates)

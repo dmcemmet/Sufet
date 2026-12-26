@@ -141,10 +141,10 @@
     // Storage and trade
     (id: "granary", name: "Granary", category: storage, size: 3, cost: 100, workers: 6, sector: Some(storage),
      desirability: (-3, 1, 3), damage: 2, kind: Store(food: true, capacity: 2400),
-     sound: Some(jars), text: "Holds 24 loads of food. Bazaar buyers collect from here."),
+     sound: Some(jars), text: "Holds 2400 measures of food. Bazaar buyers collect it from here, however far they have to walk."),
     (id: "storehouse", name: "Storehouse", category: storage, size: 3, cost: 100, workers: 6, sector: Some(storage),
      desirability: (-4, 1, 3), fire: 2, damage: 2, kind: Store(food: false, capacity: 3200),
-     sound: Some(jars), text: "Eight bays of four loads. A bay holds one kind of goods at a time."),
+     sound: Some(jars), text: "Eight bays of four loads, 32 in all. A bay holds one kind of goods at a time."),
     (id: "bazaar", name: "Bazaar", category: storage, size: 2, cost: 60, workers: 6, sector: Some(storage),
      desirability: (-1, 1, 3), fire: 2, kind: Bazaar(range: 36),
      sound: Some(market), text: "A buyer fetches food and wares from the stores; a seller takes them round the houses."),
@@ -155,8 +155,8 @@
      desirability: (-1, 1, 2), damage: 2, kind: Ferry,
      sound: Some(oars), text: "Two landings facing each other across the water, each beside a road, make a ferry. Carts cross while both have ferrymen. Settlers row themselves."),
     (id: "dock", name: "Trade dock", category: storage, size: 3, cost: 150, workers: 12, sector: Some(trade),
-     site: Shore, desirability: (-5, 1, 4), damage: 2, kind: Dock,
-     sound: Some(gulls), text: "Merchant ships call from April to October. Choose what to buy and sell on the Trade page."),
+     site: Shore, desirability: (-5, 1, 4), damage: 2, kind: Dock(capacity: 6000),
+     sound: Some(gulls), text: "Merchant ships call from April to October. The quay has 15 bays of four loads: porters fill them from the storehouses, and carts take away what has been landed. Choose what to buy and sell on the Trade page."),
 
     (id: "shipyard", name: "Shipyard", category: storage, size: 3, cost: 300, workers: 20, sector: Some(works),
      site: Shore, desirability: (-6, 1, 4), fire: 5, damage: 2, kind: Shipyard(needs: [(cedar, 600), (cloth, 200)], days: 96),

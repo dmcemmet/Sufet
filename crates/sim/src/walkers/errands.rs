@@ -37,14 +37,14 @@ impl World {
                 self.serve(defs, &mut walker);
                 self.walkers.put(w, walker);
             }
-            let busy = if d.kind == Kind::Dock { self.porters(id).count() >= PORTERS } else { carrying };
+            let busy = if d.is_dock() { self.porters(id).count() >= PORTERS } else { carrying };
             if !busy && (self.tick + id.idx as u64 * 5).is_multiple_of(20) {
                 self.send_courier(defs, id);
             }
         }
     }
 
-    pub(super) fn porters(&self, dock: Id) -> impl Iterator<Item = &Walker> {
+    pub(crate) fn porters(&self, dock: Id) -> impl Iterator<Item = &Walker> {
         let carries = |w: &Walker| matches!(w.kind, WalkerKind::Porter | WalkerKind::Cart);
         self.walkers.iter().map(|w| w.1).filter(move |w| w.home == Some(dock) && carries(w))
     }
@@ -251,32 +251,27 @@ impl World {
                     }
                 }
             }
-            Kind::Dock => {
+            Kind::Dock { capacity } => {
                 // Landed cargo, or goods no longer for sale, go to a store.
+                let held = self.on_quay(id);
                 let mut wanted: Vec<(i32, Good)> = vec![];
                 for g in Good::ALL.iter().copied() {
                     let have = b.stock[g.i()];
                     let offers = self.offers(defs, g, true, Some(true));
                     if self.city.trade[g.i()] == Trade::Export && !offers.is_empty() {
                         if offers.iter().any(|o| o.2 > 0) {
-                            wanted.push((have, g));
+                            wanted.push((held[g.i()], g));
                         }
                     } else if have > 0 && self.send_cart(defs, id, door, g, have.min(DONKEY)) {
                         return;
                     }
                 }
                 // Then whatever there is least of on the quay, with what is on its way.
-                for w in self.porters(id) {
-                    if let Job::Fetch { good, units, .. } = w.job {
-                        wanted.iter_mut().filter(|x| x.1 == good).for_each(|x| x.0 += units);
-                    } else if let Some((good, units)) = w.cargo.filter(|_| w.kind == WalkerKind::Porter) {
-                        wanted.iter_mut().filter(|x| x.1 == good).for_each(|x| x.0 += units);
-                    }
-                }
                 wanted.sort();
+                let most = self.quay_share(defs, *capacity);
                 for (have, g) in wanted {
-                    let most = defs.rules.ship_loads * LOAD;
-                    if have < most && self.send_buyer(defs, id, door, g, self.city.level[g.i()]) {
+                    let room = self.quay_room(defs, id, g).min(most - have);
+                    if room >= LOAD && self.send_buyer(defs, id, door, g, self.city.level[g.i()]) {
                         return;
                     }
                 }
@@ -301,8 +296,8 @@ impl World {
         let promised: i32 = self.buildings.iter().map(|(_, b)| b.promised[good.i()]).sum();
         let units = free.min(DONKEY).min(self.stored(defs, good) - promised - keep);
         // The dock works in whole loads.
-        let dock = matches!(defs.b(self.buildings.get(id).unwrap().def).kind, Kind::Dock);
-        let units = if dock { units / LOAD * LOAD } else { units };
+        let dock = defs.b(self.buildings.get(id).unwrap().def).is_dock();
+        let units = if dock { units.min(self.quay_room(defs, id, good)) / LOAD * LOAD } else { units };
         if units <= 0 {
             return false;
         }

@@ -152,11 +152,8 @@ impl World {
         let mut at = dice.below(pools.iter().map(|p| p.1).sum::<u32>().max(1));
         for (lines, n) in &pools {
             if at < *n {
-                let (load, n) = w.cargo.map_or(("", 0), |(g, n)| (g.label(), n));
-                return words::fill(
-                    lines[dice.below(lines.len() as u32) as usize],
-                    &[("goods", load.into()), ("n", (&n).into())],
-                );
+                let load = w.cargo.map_or("", |(g, _)| g.label());
+                return words::fill(lines[dice.below(lines.len() as u32) as usize], &[("goods", load.into())]);
             }
             at -= n;
         }

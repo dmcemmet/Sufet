@@ -84,6 +84,15 @@ pub(crate) fn halves<'a>(left: Vec<Node<'a>>, right: Vec<Node<'a>>) -> Node<'a> 
     grid(2, vec![col(left), col(right)]).gap(30).grow(1)
 }
 
+/// Some loads of each of these goods, as in "4 olive oil".
+pub(crate) fn loads_of(goods: &[(Good, i32)]) -> Vec<String> {
+    goods.iter().map(|(g, n)| heap(*g, n * LOAD)).collect()
+}
+/// An amount of a good for the middle of a sentence.
+pub(crate) fn heap(g: Good, units: i32) -> String {
+    format!("{} {}", g.amount(units), words::low(&tr(g.label())))
+}
+
 impl Game {
     /// The space left of the sidebar and under the top bar.
     pub(crate) fn field(&self) -> Rect {
@@ -192,8 +201,8 @@ impl Game {
             let (want, good) = (d.loads * LOAD, d.good.label());
             let mut text = t!(
                 "{have} of {want} {good:low} · {n} {n|month|months} left",
-                have = have.min(want),
-                want,
+                have = d.good.amount(have.min(want)),
+                want = d.good.amount(want),
                 good,
                 n = months
             );
@@ -522,7 +531,7 @@ impl Game {
     fn page_stores<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let years = (w.tick / TICKS_PER_DAY) as i64;
-        let year = |n: i32| number(n as i64 * DAYS_PER_YEAR as i64 / years.max(1));
+        let year = |g: Good, n: i32| g.amount((n as i64 * DAYS_PER_YEAR as i64 / years.max(1)) as i32);
         let top = |t: &str| line(Style::Small, FADED, t).right().grow(1);
         let titles = ["In store", "Made a year", "Used a year", "Sold", "Bought"];
         let mut rows = vec![row([vec![space(0, 0)], titles.map(top).into()].into_iter().flatten().collect())];
@@ -534,11 +543,11 @@ impl Game {
         for g in Good::ALL.iter().filter(seen) {
             let i = g.i();
             let v = [
-                number(w.stored(&self.defs, *g) as i64),
-                year(c.made[i]),
-                year(c.used[i]),
-                number(c.exported[i] as i64),
-                number(c.imported[i] as i64),
+                g.amount(w.stored(&self.defs, *g)),
+                year(*g, c.made[i]),
+                year(*g, c.used[i]),
+                g.amount(c.exported[i]),
+                g.amount(c.imported[i]),
             ];
             let mut cells = vec![line(Style::Body, INK, g.label()).wide(130)];
             cells.extend(v.map(|v| line(Style::Body, INK, v).right()));
@@ -573,12 +582,11 @@ impl Game {
             let d = self.defs.b(b.def);
             let (full, all) = shelves(b, food, capacity);
             let held = Good::ALL.iter().filter(|g| b.stock[g.i()] > 0);
-            let held: Vec<String> =
-                held.map(|g| format!("{} {}", tr(g.label()), number(b.stock[g.i()] as i64))).collect();
+            let held: Vec<String> = held.map(|g| format!("{} {}", tr(g.label()), g.amount(b.stock[g.i()]))).collect();
             let cells = vec![
                 line(Style::Body, INK, &d.name),
                 bar(full * 100 / all, if full >= all { LOW } else { PART }).tall(14).wide(140).grow(0),
-                line(Style::Small, INK, format!("{full}/{all}")).wide(36).right(),
+                line(Style::Small, INK, words::progress(full as i64, all as i64)).wide(76).right(),
                 words(Style::Small, FADED, held.join(", ")),
             ];
             stores.push(row(cells).pad(0, 2).press(Act::Center(b.at), "store", "Click to look there"));

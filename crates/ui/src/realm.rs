@@ -13,7 +13,7 @@ impl Game {
     pub(crate) fn page_trade<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let defs = &self.defs;
-        let docks = w.buildings.iter().any(|(_, b)| defs.b(b.def).kind == Kind::Dock);
+        let docks = w.buildings.iter().any(|(_, b)| defs.b(b.def).is_dock());
         let stores = w.buildings.iter().any(|(_, b)| matches!(defs.b(b.def).kind, Kind::Store { food: false, .. }));
         let (intro, bad) = if !stores {
             ("Trade goods leave from storehouses. Build one, and a trade dock for the ships.", true)
@@ -21,7 +21,7 @@ impl Game {
             ("Merchant ships need a trade dock. They call from April to October. Caravans come to a storehouse.", true)
         } else {
             (
-                "Prices are in shekels for a load of 100. What you sell leaves only what is above the level you set.",
+                "Prices are in shekels for one load of wares, or for 100 measures of food. What you sell leaves only what is above the level you set.",
                 false,
             )
         };
@@ -58,10 +58,10 @@ impl Game {
                 }
             };
             let values = [
-                (number(w.stored(defs, g) as i64), INK),
+                (g.amount(w.stored(defs, g)), INK),
                 (price(&pay), tint(&pay, true)),
                 (price(&ask), tint(&ask, false)),
-                (format!("{done}/{}", done + left), INK),
+                (format!("{}/{}", g.amount(done * LOAD), g.amount((done + left) * LOAD)), INK),
             ];
             let mut cells = vec![line(Style::Bold, INK, g.label())];
             cells.extend(values.map(|(v, tint)| line(Style::Body, tint, v).right()));
@@ -79,8 +79,8 @@ impl Game {
             let n = c.level[i];
             let set = |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (n + d).max(0) });
             let text = match c.trade[i] {
-                Trade::Export => t!("keep {n}", n = number(n as i64)),
-                _ => t!("up to {n}", n = number(n as i64)),
+                Trade::Export => t!("keep {n}", n = g.amount(n)),
+                _ => t!("up to {n}", n = g.amount(n)),
             };
             // Its place is kept, so that nothing moves when trade begins.
             cells.push(if c.trade[i] == Trade::None {
@@ -353,7 +353,8 @@ impl Game {
                 Some(o) => number(w.price(&self.defs, i, o, selling, false) as i64),
                 None => "–".into(),
             };
-            let done = format!("{}/{}", route.traded[g.i()] / LOAD, w.quota(&self.defs, i, any));
+            let done = g.amount(route.traded[g.i()]);
+            let done = format!("{done}/{}", g.amount(w.quota(&self.defs, i, any) * LOAD));
             let cell = |c, t| line(Style::Small, c, t).right();
             rows.push(row(vec![
                 line(Style::Small, INK, g.label()),
@@ -426,7 +427,7 @@ impl Game {
             let key = format!("give:{g:?}").to_lowercase();
             list.push(self.choice(
                 &self.emblem(g),
-                format!("{} ×{loads}", tr(g.label())),
+                format!("{}: {}", tr(g.label()), g.amount(loads * LOAD)),
                 up(worth),
                 act,
                 &key,
@@ -490,7 +491,7 @@ impl Game {
             let need = if o.good.is_food() { GIVES_FOOD } else { GIVES_GOODS };
             let key = format!("ask:{:?}", o.good).to_lowercase();
             let act = Command::Ask { nation: nation(), good: o.good };
-            let name = format!("{} ×{ASKED_LOADS}", tr(o.good.label()));
+            let name = format!("{}: {}", tr(o.good.label()), o.good.amount(ASKED_LOADS * LOAD));
             list.push(row(&self.emblem(o.good), name, need, ASKED_GOODS, true, act, &key));
         }
         let text = match w.grants(defs, i, GIVES_FOOD) {
@@ -598,12 +599,11 @@ impl Game {
             let key = format!("rite:{s:?}").to_lowercase();
             rites.push(button(s.label(), Act::Rite(*s), key).tip(tip).on(self.rite == *s));
         }
-        let one = |(g, n): &(Good, i32)| format!("{} {}", number(*n as i64), words::low(&tr(g.label())));
-        let needs = w.feast_goods(self.rite).iter().map(one).collect::<Vec<_>>().join(", ");
+        let needs = loads_of(&w.feast_goods(self.rite)).join(", ");
         let (need, bad) = if self.rite != Scale::Common && !square {
             (tr("Needs a festival square.").into_owned(), true)
         } else if !needs.is_empty() {
-            (t!("Loads needed: {list}", list = needs), false)
+            (t!("Goods needed: {list}", list = needs), false)
         } else {
             (String::new(), false)
         };
@@ -774,9 +774,9 @@ impl Game {
             parts.push(words(Style::Body, if here { RED } else { GREEN }, text));
         }
         let text = t!(
-            "Soldiers: {men} · Loads of weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}",
+            "Soldiers: {men} · Weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}",
             men = w.soldiers(),
-            loads = w.stored(defs, Good::Weapons) / LOAD,
+            loads = Good::Weapons.amount(w.stored(defs, Good::Weapons)),
             raids = c.raids_met,
             slain = c.slain
         );

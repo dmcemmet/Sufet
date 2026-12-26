@@ -273,16 +273,16 @@ msgid "Granary"
 msgstr "Spichlerz"
 
 #: data/buildings.ron
-msgid "Holds 24 loads of food. Bazaar buyers collect from here."
-msgstr "Mieści 24 ładunki żywności. Stąd zabierają ją zaopatrzeniowcy bazarów."
+msgid "Holds 2400 measures of food. Bazaar buyers collect it from here, however far they have to walk."
+msgstr "Mieści 2400 miar żywności. Zaopatrzeniowcy bazarów zabierają ją stąd, choćby mieli daleko."
 
 #: data/buildings.ron
 msgid "Storehouse"
 msgstr "Magazyn"
 
 #: data/buildings.ron
-msgid "Eight bays of four loads. A bay holds one kind of goods at a time."
-msgstr "Osiem boksów po cztery ładunki. W boksie leży naraz jeden rodzaj towaru."
+msgid "Eight bays of four loads, 32 in all. A bay holds one kind of goods at a time."
+msgstr "Osiem boksów po cztery ładunki, razem 32. W boksie leży naraz jeden rodzaj towaru."
 
 #: data/buildings.ron
 msgid "Bazaar"
@@ -313,8 +313,8 @@ msgid "Trade dock"
 msgstr "Przystań handlowa"
 
 #: data/buildings.ron
-msgid "Merchant ships call from April to October. Choose what to buy and sell on the Trade page."
-msgstr "Statki kupieckie zawijają od kwietnia do października. Na stronie handlu wybierz, co kupować i sprzedawać."
+msgid "Merchant ships call from April to October. The quay has 15 bays of four loads: porters fill them from the storehouses, and carts take away what has been landed. Choose what to buy and sell on the Trade page."
+msgstr "Statki kupieckie zawijają od kwietnia do października. Nabrzeże ma 15 boksów po cztery ładunki: tragarze znoszą do nich towary z magazynów, a wózki odwożą to, co przypłynęło. Na stronie handlu wybierz, co kupować i sprzedawać."
 
 #: data/buildings.ron
 msgid "Shipyard"
@@ -2533,12 +2533,12 @@ msgid "They say the mines were theirs before the ships came. Five hundred shekel
 msgstr "Mówią, że kopalnie były ich, zanim przypłynęły statki. Pięćset szekli pomogłoby im o tym zapomnieć."
 
 #: data/scenarios.ron
-msgid "Measures of oil sold abroad"
-msgstr "Miary oliwy sprzedane za granicę"
+msgid "Loads of oil sold abroad"
+msgstr "Ładunki oliwy sprzedane za granicę"
 
 #: data/scenarios.ron
-msgid "Measures of copper sold abroad"
-msgstr "Miary miedzi sprzedane za granicę"
+msgid "Loads of copper sold abroad"
+msgstr "Ładunki miedzi sprzedane za granicę"
 
 #: data/scenarios.ron
 msgid "Pygmalion, king of Tyre, had his sister's husband killed for his gold. Elissa put the gold in her ships and sailed by night, and half the great families sailed with her.\n\nOn the coast of Libya she asked for as much land as an oxhide would cover, had the hide cut into the thinnest of strips, and laid them round this hill. So the story goes. The name is plain enough: Qart-hadasht, the New City. Others will say Carthage.\n\nThere is no king above you now. Build a city that never needs one."
@@ -2717,8 +2717,8 @@ msgid "Kadmos, son of Agenor"
 msgstr "Kadmos, syn Agenora"
 
 #: data/scenarios.ron
-msgid "Five loads of barley. His ships are going out to look among the islands."
-msgstr "Pięć ładunków jęczmienia. Jego statki ruszają szukać wśród wysp."
+msgid "Five hundred measures of barley. His ships are going out to look among the islands."
+msgstr "Pięćset miar jęczmienia. Jego statki ruszają szukać wśród wysp."
 
 #: data/scenarios.ron
 msgid "A temple of Baal Shamem"
@@ -3009,8 +3009,8 @@ msgid "Tyre has opened three new dyeworks at once. There is more purple about th
 msgstr "Tyr otworzył naraz trzy nowe farbiarnie. Purpury jest teraz więcej niż ramion, które mogłyby ją nosić."
 
 #: data/scenarios.ron
-msgid "Measures of purple sold abroad"
-msgstr "Miary purpury sprzedane za granicę"
+msgid "Loads of purple sold abroad"
+msgstr "Ładunki purpury sprzedane za granicę"
 
 #: data/scenarios.ron
 msgid "Ninety years have passed. The weights now belong to Arishat's great-grandson, and he has noticed something. Every ship from Tyre to the silver countries of the west stops at the same beach in the south of Crete, because a reef breaks the waves there and there is a spring. The crews drink, sleep and sail on. Nobody sells them anything.\n\nHe sends you to build a town on that beach. Others from home have been here before you: in the small temple of the villagers stand three upright stones, set as we set them at home.\n\nThe land will feed the town but not make it rich. Profit has to come from what passes by. Buy goods where there is plenty of them, and sell them where they are scarce. Build ships of your own as well, for then no foreign merchant takes his share."
@@ -3073,8 +3073,8 @@ msgid "The nomads have had two good winters, and nobody can count the lambs."
 msgstr "Koczownicy mieli dwie dobre zimy i nikt nie może się doliczyć jagniąt."
 
 #: data/scenarios.ron
-msgid "Measures of iron sold abroad"
-msgstr "Miary żelaza sprzedane za granicę"
+msgid "Loads of iron sold abroad"
+msgstr "Ładunki żelaza sprzedane za granicę"
 
 #: data/scenarios.ron
 msgid "Silver gained in the last year"
@@ -3097,8 +3097,8 @@ msgid "Five loads of cloth, for the temple of Neith at Sais. The goddess weaves,
 msgstr "Pięć ładunków sukna dla świątyni Neit w Sais. Bogini sama tka i obejrzy szwy."
 
 #: data/scenarios.ron
-msgid "Fifteen loads of barley for a royal granary. It ought to have been full. Nobody is to ask where the grain went."
-msgstr "Piętnaście ładunków jęczmienia do królewskiego spichlerza. Powinien być pełny. Proszę nie pytać, gdzie się podziało zboże."
+msgid "Fifteen hundred measures of barley for a royal granary. It ought to have been full. Nobody is to ask where the grain went."
+msgstr "Półtora tysiąca miar jęczmienia do królewskiego spichlerza. Powinien być pełny. Proszę nie pytać, gdzie się podziało zboże."
 
 #: data/scenarios.ron
 msgid "The river has hardly risen. Half the fields of Egypt have not seen water."
@@ -3181,8 +3181,8 @@ msgid "Elissa"
 msgstr "Elissa"
 
 #: data/scenarios.ron
-msgid "Ten loads of barley for the voyage. She does not say how long it will be."
-msgstr "Dziesięć ładunków jęczmienia na podróż. Nie mówi, jak długą."
+msgid "A thousand measures of barley for the voyage. She does not say how long it will be."
+msgstr "Tysiąc miar jęczmienia na podróż. Nie mówi, jak długą."
 
 #: data/scenarios.ron
 msgid "Pygmalion's ships"
@@ -3313,8 +3313,8 @@ msgid "They drank last time's silver, and have come back for more."
 msgstr "Poprzednie srebro przepili i wrócili po więcej."
 
 #: data/scenarios.ron
-msgid "Measures of cloth sold abroad"
-msgstr "Miary sukna sprzedane za granicę"
+msgid "Loads of cloth sold abroad"
+msgstr "Ładunki sukna sprzedane za granicę"
 
 #: data/scenarios.ron
 msgid "Beyond the Pillars of Melqart, where the ocean begins, the water is another colour. It goes out twice a day, and comes back. On the first river of the African coast there is a hill, and on the hill an altar of Melqart which, they say, is older than the one at Gadir. In its garden, the story says, grew the golden apples that Herakles came to steal. All that is left of the garden is a few wild olives, but a story does not need more.\n\nAfter Lixus there is only the coast, and nobody can say how much of it.\n\nCarthage means to find out. Hanno is one of the two sufets, who govern Carthage. He is coming with ships to follow the shore south until it ends. He will need bread, water and men who speak to the river people. Give him all three. Build the god a house at the end of the world. And send your own ship after Hanno, or before him."
@@ -3325,8 +3325,8 @@ msgid "Hanno of Carthage"
 msgstr "Hannon z Kartaginy"
 
 #: data/scenarios.ron
-msgid "Twelve loads of barley. He has sixty ships, he says, and thirty thousand people. You counted, and it was less."
-msgstr "Dwanaście ładunków jęczmienia. Mówi, że ma sześćdziesiąt statków i trzydzieści tysięcy ludzi. Po przeliczeniu wyszło mniej."
+msgid "Twelve hundred measures of barley. He has sixty ships, he says, and thirty thousand people. You counted, and it was less."
+msgstr "Tysiąc dwieście miar jęczmienia. Mówi, że ma sześćdziesiąt statków i trzydzieści tysięcy ludzi. Po przeliczeniu wyszło mniej."
 
 #: data/scenarios.ron
 msgid "The temple of Melqart at Gadir"
@@ -3393,16 +3393,16 @@ msgid "The queen mother in Sidon"
 msgstr "Królowa matka w Sydonie"
 
 #: data/scenarios.ron
-msgid "Fifteen loads of barley. She ruled for her son, and nobody has told her to stop."
-msgstr "Piętnaście ładunków jęczmienia. Rządziła za syna i nikt jej nie powiedział, że ma przestać."
+msgid "Fifteen hundred measures of barley. She ruled for her son, and nobody has told her to stop."
+msgstr "Półtora tysiąca miar jęczmienia. Rządziła za syna i nikt jej nie powiedział, że ma przestać."
 
 #: data/scenarios.ron
-msgid "Twenty-five loads. He is going to teach the Greeks manners, and will be back by autumn."
-msgstr "Dwadzieścia pięć ładunków. Idzie nauczyć Greków manier i wróci przed jesienią."
+msgid "Twenty-five hundred measures. He is going to teach the Greeks manners, and will be back by autumn."
+msgstr "Dwa i pół tysiąca miar. Idzie nauczyć Greków manier i wróci przed jesienią."
 
 #: data/scenarios.ron
-msgid "Thirty loads. He was not back by autumn."
-msgstr "Trzydzieści ładunków. Nie wrócił przed jesienią."
+msgid "Three thousand. He was not back by autumn."
+msgstr "Trzy tysiące. Nie wrócił przed jesienią."
 
 #: data/scenarios.ron
 msgid "Bandits from Carmel"
@@ -3581,12 +3581,12 @@ msgid "The Senate and People of Rome"
 msgstr "Senat i Lud Rzymski"
 
 #: data/scenarios.ron
-msgid "Twenty-five loads of barley for an army in Greece. A gift between friends, they say, and name the day."
-msgstr "Dwadzieścia pięć ładunków jęczmienia dla wojska w Grecji. Dar między przyjaciółmi, mówią i podają termin."
+msgid "Twenty-five hundred measures of barley for an army in Greece. A gift between friends, they say, and name the day."
+msgstr "Dwa i pół tysiąca miar jęczmienia dla wojska w Grecji. Dar między przyjaciółmi, mówią i podają termin."
 
 #: data/scenarios.ron
-msgid "Thirty-five loads this time. The army has gone on to Asia."
-msgstr "Tym razem trzydzieści pięć ładunków. Wojsko poszło dalej, do Azji."
+msgid "Thirty-five hundred this time. The army has gone on to Asia."
+msgstr "Tym razem trzy i pół tysiąca. Wojsko poszło dalej, do Azji."
 
 #: data/scenarios.ron
 msgid "Twenty loads of oil. Their envoys have been to look at the new groves. They did not enjoy them."
@@ -3845,8 +3845,8 @@ msgid "A messenger has crossed from the mainland in a fishing boat, and was sick
 msgstr "Posłaniec przeprawił się z lądu łodzią rybacką i przez całą drogę wymiotował. Potem tak długo odczytywał tytuły swojego króla, że zdążył się zacząć odpływ.\n\nKrótko mówiąc: Asyria lubi ładne rzeczy i nie znosi czekać. Arwad nie ma pól, które można spalić, ani bramy, którą można wyłamać. Ale chleb i drewno kupuje na brzegu naprzeciwko, a tam stoi Asyria. Przygotuj dzbany, zanim o nie poprosi."
 
 #: data/tales.ron
-msgid "Measures of pottery in store"
-msgstr "Miary ceramiki w magazynach"
+msgid "Loads of pottery in store"
+msgstr "Ładunki ceramiki w magazynach"
 
 #: data/tales.ron
 msgid "Make jars from clay, or buy them, and keep them in a storehouse."
@@ -3891,6 +3891,10 @@ msgstr "Świątynia na ruinach"
 #: data/tales.ron
 msgid "While they were digging a well, your people struck a wall of huge squared stones. It was a temple. Nobody knows who built it or which god lived there, but the older workers will not take a single stone from it.\n\nSo build ours on top, with room for both. A god who has waited three hundred years will not mind a neighbour."
 msgstr "Kopiąc studnię, twoi ludzie trafili na mur z wielkich, równo ciosanych kamieni. To była świątynia. Nikt nie wie, kto ją zbudował ani jaki bóg w niej mieszkał, ale starsi robotnicy nie chcą zabrać stamtąd ani jednego kamienia.\n\nZbuduj więc naszą na wierzchu, z miejscem dla obu. Bóg, który czekał trzysta lat, zniesie sąsiada."
+
+#: data/tales.ron
+msgid "Measures of copper sold abroad"
+msgstr "Miary miedzi sprzedane za granicę"
 
 #: data/tales.ron
 msgid "Open a route to somebody who buys copper, and set copper to export on the Trade page."
@@ -4965,6 +4969,10 @@ msgid "A party of Greeks has paid a visit. They were charming. They praised the 
 msgstr "Z wizytą przyszła grupa Greków. Byli uroczy. Chwalili purpurę, pytali o głębokość laguny, a jeden przeszedł się groblą, licząc na głos kroki.\n\nKupujący są mile widziani, nawet ci, którzy liczą kroki. Sprzedawaj jednak do wielu portów, a nie do jednego, żeby żaden sąsiad nie mógł zagłodzić miasta, zostając w domu."
 
 #: data/tales.ron
+msgid "Measures of purple sold abroad"
+msgstr "Miary purpury sprzedane za granicę"
+
+#: data/tales.ron
 msgid "Up to the sky"
 msgstr "Aż do nieba"
 
@@ -4999,6 +5007,10 @@ msgstr "Bóg w spiczastej czapce"
 #: data/tales.ron
 msgid "Sailors have brought a small bronze god to the island: a dancing dwarf called Bes, with a beard and feathers on his head. He comes from Egypt and is afraid of nothing. They say that he is the one who drove out the snakes.\n\nPeople put him over their doors and laugh at him. Perhaps that is his secret. A house where people laugh is a house where they stay."
 msgstr "Żeglarze przywieźli na wyspę małego boga z brązu: tańczącego karła z brodą i piórami na głowie, zwanego Besem. Pochodzi z Egiptu i niczego się nie boi. Podobno to on wypędził stąd węże.\n\nLudzie wieszają go nad drzwiami i śmieją się z niego. Może na tym polega jego sekret. W domu, w którym ludzie się śmieją, ludzie zostają."
+
+#: data/tales.ron
+msgid "Measures of cloth sold abroad"
+msgstr "Miary sukna sprzedane za granicę"
 
 #: data/tales.ron
 msgid "Halfway to the silver"
@@ -6205,8 +6217,8 @@ msgid "Oil I could carry, but in what? Bring me jars!"
 msgstr "Oliwę da się nosić, tylko w czym? Dajcie dzbany!"
 
 #: data/voices.ron
-msgid "{n} measures of {goods:low}, and my back feels each one."
-msgstr "Mój ładunek to {goods:low}: {n} miar, i każdą czuję w krzyżu."
+msgid "This is {goods:low}, and my back feels every bit of it."
+msgstr "Mój ładunek to {goods:low}. Czuję go w krzyżu przy każdym kroku."
 
 #: data/voices.ron
 msgid "Mind your feet! A load of {goods:low}, coming through!"
@@ -7073,8 +7085,8 @@ msgid "No watchman passes, and thieves are digging: {percent}% of the way in."
 msgstr "Nie zagląda tu strażnik i złodzieje kopią: {percent}% drogi do środka."
 
 #: crates/sim/src/explain.rs
-msgid "Waits for {units} more measures of {good:low}."
-msgstr "Potrzeba jeszcze: {good:low}, {units} {units|miara|miary|miar}."
+msgid "Still needed: {good:low}, {n}."
+msgstr "Potrzeba jeszcze: {good:low}, {n}."
 
 #: crates/sim/src/explain.rs
 msgid "{text} {percent}% done."
@@ -8701,10 +8713,6 @@ msgid "Look at them on the map"
 msgstr "Zobacz na mapie"
 
 #: crates/ui/src/heroes.rs
-msgid "{n} {n|load|loads} of {good:low}"
-msgstr "{good}: {n} {n|ładunek|ładunki|ładunków}"
-
-#: crates/ui/src/heroes.rs
 msgid "{hero}: {n} {n|month|months} away"
 msgstr "{hero}: {n} {n|miesiąc|miesiące|miesięcy} w drodze"
 
@@ -8843,10 +8851,6 @@ msgstr "Wstrzymaj pracę i zwolnij ludzi do innych zajęć"
 #: crates/ui/src/info.rs
 msgid "Stages"
 msgstr "Etapy"
-
-#: crates/ui/src/info.rs
-msgid "Loads"
-msgstr "Ładunki"
 
 #: crates/ui/src/info.rs
 msgid "Bays"
@@ -9557,8 +9561,8 @@ msgid "Fever has carried off {people} {people|person|people}."
 msgstr "Gorączka zabrała {people} {people|osobę|osoby|osób}."
 
 #: crates/ui/src/news.rs
-msgid "Harvest: {units} {units|measure|measures} of {good:low}."
-msgstr "Zbiory: {good:low}, {units} {units|miara|miary|miar}."
+msgid "Harvest: {good:low}, {n}."
+msgstr "Zbiory: {good:low}, {n}."
 
 #: crates/ui/src/news.rs
 msgid "People are going hungry."
@@ -9637,8 +9641,8 @@ msgid "The merchants paid {money} {money|shekel|shekels}."
 msgstr "Kupcy zapłacili {money} {money|szekel|szekle|szekli}."
 
 #: crates/ui/src/news.rs
-msgid "{from}: {loads} {loads|load|loads} of {good:low} wanted."
-msgstr "{from}: prośba o towar. {good}, {loads} {loads|ładunek|ładunki|ładunków}."
+msgid "A request from {from}: {good:low}, {n}."
+msgstr "{from}: prośba o towar. {good}, {n}."
 
 #: crates/ui/src/news.rs
 msgid "{from}: what they asked for has arrived."
@@ -9717,8 +9721,8 @@ msgid "{nation} expects tribute: {money} {money|shekel|shekels}, by midsummer."
 msgstr "{nation}: czas na trybut, {money} {money|szekel|szekle|szekli}, do połowy lata."
 
 #: crates/ui/src/news.rs
-msgid "{nation} sent us a present: {n} {n|load|loads} of {good}."
-msgstr "{nation}: przysłano nam podarunek ({good}, {n} {n|ładunek|ładunki|ładunków})."
+msgid "A present from {nation}: {good:low}, {n}."
+msgstr "{nation}: przysłano nam podarunek. {good}, {n}."
 
 #: crates/ui/src/news.rs
 msgid "Soldiers from {nation} have come to our aid."
@@ -10053,8 +10057,8 @@ msgid "Merchant ships need a trade dock. They call from April to October. Carava
 msgstr "Statki kupieckie potrzebują przystani handlowej. Zawijają od kwietnia do października. Karawany przychodzą do magazynu."
 
 #: crates/ui/src/realm.rs
-msgid "Prices are in shekels for a load of 100. What you sell leaves only what is above the level you set."
-msgstr "Ceny w szeklach za ładunek 100 miar. Sprzedajesz tylko to, co przekracza ustalony poziom."
+msgid "Prices are in shekels for one load of wares, or for 100 measures of food. What you sell leaves only what is above the level you set."
+msgstr "Ceny w szeklach za jeden ładunek towaru albo za 100 miar żywności. Sprzedajesz tylko to, co przekracza ustalony poziom."
 
 #: crates/ui/src/realm.rs
 msgid "Trade routes…"
@@ -10421,8 +10425,8 @@ msgid "Needs a festival square."
 msgstr "Trzeba placu świątecznego."
 
 #: crates/ui/src/realm.rs
-msgid "Loads needed: {list}"
-msgstr "Potrzebne ładunki: {list}"
+msgid "Goods needed: {list}"
+msgstr "Potrzebne towary: {list}"
 
 #: crates/ui/src/realm.rs
 msgid "A temple serves four hundred people. A god who is honoured well enough gives the city a blessing; a god without a temple takes no interest, and no offence."
@@ -10565,7 +10569,7 @@ msgid "No enemy has been seen."
 msgstr "Nie widać żadnego wroga."
 
 #: crates/ui/src/realm.rs
-msgid "Soldiers: {men} · Loads of weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}"
+msgid "Soldiers: {men} · Weapons in store: {loads} · Raids beaten off: {raids} · Raiders slain: {slain}"
 msgstr "Żołnierze: {men} · Ładunki broni: {loads} · Odparte najazdy: {raids} · Zabici najeźdźcy: {slain}"
 
 #: crates/ui/src/realm.rs

@@ -3,10 +3,6 @@ mod common;
 use common::*;
 use sim::*;
 
-fn has(w: &World, id: Id, g: Good) -> i32 {
-    w.buildings.get(id).unwrap().stock[g.i()]
-}
-
 // Raw materials and workshops
 
 #[test]

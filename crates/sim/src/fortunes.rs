@@ -111,7 +111,7 @@ impl World {
         }
         for (_, b) in self.buildings.iter_mut() {
             let d = defs.b(b.def);
-            if matches!(d.kind, Kind::Dock | Kind::Shipyard { .. } | Kind::Producer { boat: true, .. }) {
+            if matches!(d.kind, Kind::Dock { .. } | Kind::Shipyard { .. } | Kind::Producer { boat: true, .. }) {
                 b.damage += RISK_FULL / 5 + self.rng.below(RISK_FULL as u32 / 5) as i32;
             }
         }
@@ -145,7 +145,7 @@ impl World {
     /// Open water off the docks, or at the way in where there are none, not too
     /// close together.
     fn lurking_places(&self, defs: &Defs, n: usize) -> Vec<Pos> {
-        let docks = self.buildings.iter().filter(|(_, b)| defs.b(b.def).kind == Kind::Dock);
+        let docks = self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_dock());
         let berth = docks.filter_map(|(id, _)| self.berth(id)).next().unwrap_or(self.map.sea_entry);
         let sea = self.map.flood(berth, true, |p| self.map.is_sailable(p));
         let mut near: Vec<(u16, Pos)> = (0..self.map.terrain.len())

@@ -1,6 +1,6 @@
 // What people say when they are asked, by who they are and what is going on. An
 // empty `who` is anybody of the town. `on` is a trouble or a mood: see `Topic` in
-// crates/sim/src/voices.rs. {goods} and {n} are what somebody carries.
+// crates/sim/src/voices.rs. {goods} is what somebody carries.
 [
     (who: [], on: hunger, lines: [
         "The granary echoes when you shout into it.",
@@ -327,7 +327,7 @@
         "Oil I could carry, but in what? Bring me jars!",
     ]),
     (who: [buyer, cart, porter], on: laden, lines: [
-        "{n} measures of {goods:low}, and my back feels each one.",
+        "This is {goods:low}, and my back feels every bit of it.",
         "Mind your feet! A load of {goods:low}, coming through!",
         "Today it is {goods:low}. Yesterday it was {goods:low} too.",
     ]),

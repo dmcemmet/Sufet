@@ -384,8 +384,14 @@ than two landings share one, and recover when rested.
 
 ### Storage
 
+- **A load is 100 units.** The player sees wares in loads (*2.5 olive oil*) and
+  food in units, called measures (*250 barley*). The rules, the data (`want`) and
+  the saves count units everywhere.
 - **Storehouse:** 8 bays, 4 loads each, any goods except food.
-- **Granary:** 24 loads of food.
+- **Granary:** 2,400 measures of food.
+- **Dock:** 15 bays, 4 loads each, for goods on their way out or in. What is for
+  sale lies side by side, each kind with its share of the bays and at least one.
+  When no bay is free, a merchant lands nothing.
 - Orders per good: *accept*, *do not accept*, *fetch*, *empty*, and *keep N*.
 - Couriers prefer the nearest valid store. A blocked courier waits at its
   building and shows the reason.
@@ -395,6 +401,8 @@ than two landings share one, and recover when rested.
 A **bazaar** sends *buyers* to stores and *sellers* on patrol. Sellers refill
 houses with the food and goods the player has allowed at that bazaar. A buyer
 does not walk for less than half a load while there is more of something else.
+It takes up to 4 loads a trip from the nearest store by road that has them, at
+any distance, but the longer the way, the fewer the trips.
 
 A **luxury market** does the same for the great houses alone, with every ware
 that they ask for. Where it can be built, bazaars leave out what only great

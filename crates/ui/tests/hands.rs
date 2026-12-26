@@ -441,6 +441,7 @@ fn the_page_of_the_controller_turns_and_names_every_button_once() {
     let w = data::demo_town(&g.defs);
     g.enter(w);
     for place in ["city", "editor"] {
+        g.dialog = None;
         pad(&mut g, PadButton::Menu);
         press(&mut g, "pause:pad");
         assert_eq!(g.dialog, Some(Dialog::Pad), "{place}");

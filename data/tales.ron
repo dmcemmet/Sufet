@@ -99,7 +99,7 @@
              story: "A messenger has crossed from the mainland in a fishing boat, and was sick all the way. He read out his king's titles for so long that the tide turned.\n\nIn short, Assyria likes fine things and hates waiting. Arwad has no fields to burn and no gate to break. But it buys its bread and wood on the shore opposite, and Assyria stands there. Have jars ready before he asks for them.",
              steps: [
                 (text: "People", metric: "people", want: 280),
-                (text: "Measures of pottery in store", metric: "stored.pottery", want: 300, how: "Make jars from clay, or buy them, and keep them in a storehouse."),
+                (text: "Loads of pottery in store", metric: "stored.pottery", want: 300, how: "Make jars from clay, or buy them, and keep them in a storehouse."),
              ]),
             (name: "Upwards",
              opens: ["great_house", "woodcutters", "quarry", "copper_mine", "iron_mine", "silver_mine", "sheepfold", "murex_landing", "foundry", "bloomery", "bronzesmith", "blacksmith", "weaver", "dyeworks", "mint", "luxury_market", "shipyard", "temple_astarte", "temple_eshmun", "temple_baal", "scribal_school", "letters_court", "singers_school", "banquet_hall", "paving", "statue", "pillar", "sphinx", "lotus_pool", "pavilion", "stele", "barracks", "arsenal", "tower", "wall", "great_temple", "great_temple_eshmun", "palace", "mole", "royal_tomb"],

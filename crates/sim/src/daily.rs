@@ -133,9 +133,11 @@ impl World {
     pub fn progress(&self, defs: &Defs) -> Vec<(String, i64, i64)> {
         self.scenario.goals.iter().map(|g| self.towards(defs, &g.text, &g.metric, g.want)).collect()
     }
-    /// Something to reach: its name, how far the city is, and the target.
+    /// Something to reach: its name, how far the city is, and the target. Wares are
+    /// counted in loads, though the data and `metric` count units.
     pub(crate) fn towards(&self, defs: &Defs, text: &str, metric: &str, want: i64) -> (String, i64, i64) {
-        (text.into(), self.metric(defs, metric, None).unwrap_or(0), want)
+        let unit = metric_unit(metric);
+        (text.into(), self.metric(defs, metric, None).unwrap_or(0) / unit, want / unit)
     }
 
     fn judge(&mut self, defs: &Defs) {

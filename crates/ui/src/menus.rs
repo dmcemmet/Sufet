@@ -333,7 +333,8 @@ impl Game {
             words(Style::Body, INK, &s.briefing),
         ];
         if !s.goals.is_empty() {
-            let goals = s.goals.iter().map(|g| fact(&g.text, number(g.want), RED)).collect();
+            let goals =
+                s.goals.iter().map(|g| fact(&g.text, number(g.want / sim::metric_unit(&g.metric)), RED)).collect();
             parts.push(col(vec![head("Your charge"), grid(2, goals).gap(28).grow(1)]));
         }
         if s.peace {

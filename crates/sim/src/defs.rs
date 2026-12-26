@@ -137,7 +137,10 @@ pub enum Kind {
         food: bool,
         capacity: i32,
     },
-    Dock,
+    /// Merchant ships call here. Its quay has bays like a storehouse.
+    Dock {
+        capacity: i32,
+    },
     /// One end of a crossing. Two of them on facing shores make a ferry.
     Ferry,
     /// Where festivals are held.
@@ -209,6 +212,9 @@ pub struct BuildingDef {
 }
 impl BuildingDef {
     /// A granary or a storehouse.
+    pub fn is_dock(&self) -> bool {
+        matches!(self.kind, Kind::Dock { .. })
+    }
     pub fn is_store(&self) -> bool {
         matches!(self.kind, Kind::Store { .. })
     }

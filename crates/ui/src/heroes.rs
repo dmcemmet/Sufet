@@ -98,8 +98,7 @@ impl Game {
                 let done = have >= want;
                 let mark = picture(if done { "sign/check" } else { "sign/close" }, 20, 20);
                 let loads = g.metric.starts_with("stored.");
-                let unit = if loads { LOAD as i64 } else { 1 };
-                let (have, want) = (have.min(want) / unit, want / unit);
+                let have = have.min(want);
                 let count = match want {
                     _ if loads => t!("{have} of {n} {n|load|loads}", have, n = want),
                     1 => String::new(),
@@ -129,12 +128,8 @@ impl Game {
     fn quest<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let q = &w.legends.quests[i];
         let who = self.defs.lore.hero(&q.hero).map_or("", |h| &self.defs.lore.heroes[h].name);
-        let goods = q.goods.iter().map(|(g, n)| {
-            let good = tr(g.label());
-            t!("{n} {n|load|loads} of {good:low}", n, good)
-        });
         let mut needs = vec![t!("{hero}: {n} {n|month|months} away", hero = tr(who), n = q.months)];
-        needs.extend(goods);
+        needs.extend(loads_of(&q.goods));
         let may = w.may_send(&self.defs, i);
         let tip = match &may {
             Ok(_) => "While the hero is away, nobody else can fight a beast".to_string(),

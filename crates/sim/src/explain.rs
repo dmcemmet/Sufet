@@ -155,7 +155,7 @@ impl Reason {
                 return t!("No watchman passes, and thieves are digging: {percent}% of the way in.", percent);
             }
             Reason::NeedsMaterial { good, units } => {
-                return t!("Waits for {units} more measures of {good:low}.", units, good = good.label());
+                return t!("Still needed: {good:low}, {n}.", good = good.label(), n = good.amount(*units));
             }
             Reason::Building { text, percent } => return t!("{text} {percent}% done.", text, percent),
         };
@@ -310,7 +310,7 @@ impl World {
             Kind::Bazaar { fine, .. } if b.stock.iter().sum::<i32>() == 0 => {
                 out.push(if *fine { Reason::NoLuxuries } else { Reason::NothingToSell })
             }
-            Kind::Dock => {
+            Kind::Dock { .. } => {
                 if !defs.partners.iter().zip(&self.city.routes).any(|(p, r)| self.by_sea(p) && r.open) {
                     out.push(Reason::Closed);
                 }

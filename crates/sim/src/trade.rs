@@ -114,7 +114,7 @@ impl World {
             }
             let post = self.buildings.iter().find(|(id, b)| {
                 let fits = match defs.b(b.def).kind {
-                    Kind::Dock => self.by_sea(p) && self.berth(*id).is_some(),
+                    Kind::Dock { .. } => self.by_sea(p) && self.berth(*id).is_some(),
                     Kind::Store { food, .. } => !self.by_sea(p) && !food && self.on_main_road(b),
                     _ => false,
                 };
@@ -213,13 +213,16 @@ impl World {
         if self.city.trade[i] != Trade::Import || self.city.money < price {
             return None;
         }
-        let docks = self.buildings.iter().filter(|(_, b)| defs.b(b.def).kind == Kind::Dock);
+        let docks = self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_dock());
         let landed: i32 = docks.map(|(_, b)| b.stock[i]).sum();
         if self.stored(defs, o.good) + landed >= self.city.level[i] {
             return None;
         }
         let to = if self.by_sea(&defs.partners[partner]) {
-            w.home.filter(|h| self.buildings.get(*h).is_some_and(|b| b.stock[i] < 800))
+            {
+                let fits = |h: &Id| self.quay_room(defs, *h, o.good) >= LOAD;
+                w.home.filter(|h| fits(h) && self.buildings.get(*h).is_some_and(|b| b.stock[i] < 2 * BAY))
+            }
         } else {
             let fits = |b: &Building| self.staffed(defs, b) && self.room(defs, b, o.good) >= LOAD;
             self.stores(defs).find(|(_, b)| fits(b)).map(|b| b.0)

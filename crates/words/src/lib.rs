@@ -125,6 +125,17 @@ pub fn number(n: i64) -> String {
     out
 }
 
+/// Hundredths as wholes, with one place after the point where it matters: 250 as
+/// "2.5", 1200 as "12". A little is never nothing.
+pub fn hundredths(n: i64) -> String {
+    let tenths = if n > 0 { (n / 10).max(1) } else { n / 10 };
+    let point = if lang() == Lang::Polish { ',' } else { '.' };
+    match tenths % 10 {
+        0 => number(tenths / 10),
+        t => format!("{}{point}{}", number(tenths / 10), t.abs()),
+    }
+}
+
 /// The same where there is little room: 9493 as "9.5k", 1250000 as "1.3M".
 pub fn brief(n: i64) -> String {
     tenths(n, 1)

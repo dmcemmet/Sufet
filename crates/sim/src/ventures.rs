@@ -157,8 +157,10 @@ impl World {
         let due = self.in_months(v.months);
         self.city.voyages.push(Voyage { venture: i as u8, due, escort });
         // Anyone on the shore can watch the sail grow small.
-        let port =
-            self.buildings.iter().find(|(_, b)| matches!(defs.b(b.def).kind, Kind::Shipyard { .. } | Kind::Dock));
+        let port = self
+            .buildings
+            .iter()
+            .find(|(_, b)| matches!(defs.b(b.def).kind, Kind::Shipyard { .. } | Kind::Dock { .. }));
         if let Some(at) = port.and_then(|p| self.berth(p.0)) {
             self.spawn(WalkerKind::OwnShip, None, at, Job::ShipOut);
         }

@@ -22,8 +22,8 @@ fn translations_keep_the_values_and_have_three_plurals() {
 #[test]
 fn sentences_are_put_together_by_the_rules_of_the_language() {
     let good = "Tin";
-    let say = |n: i32| t!("Harvest: {units} {units|measure|measures} of {good:low}.", units = n, good);
-    assert_eq!([say(1), say(200)], ["Harvest: 1 measure of tin.", "Harvest: 200 measures of tin."]);
+    let say = |n: i32| t!("{have} of {want} {good:low} · {n} {n|month|months} left", have = 3, want = 8, good, n);
+    assert_eq!([say(1), say(20)], ["3 of 8 tin · 1 month left", "3 of 8 tin · 20 months left"]);
     assert_eq!(number(-1234567), "-1,234,567");
     let brief = [0, 999, 1000, 9493, 12_000, 999_960, 1_250_000, -9493].map(words::brief);
     assert_eq!(brief, ["0", "999", "1k", "9.5k", "12k", "1M", "1.3M", "-9.5k"]);
@@ -31,10 +31,12 @@ fn sentences_are_put_together_by_the_rules_of_the_language() {
     assert_eq!(far, ["4.9k/5k", "5k/5k", "7/5k", "9.7k/5k"]);
     speak(Lang::Polish);
     assert_eq!(words::brief(9493), "9,5k");
-    let ends = [(1, "miara"), (2, "miary"), (5, "miar"), (12, "miar"), (22, "miary"), (112, "miar"), (101, "miar")];
+    let ends =
+        [(1, "miesiąc"), (2, "miesiące"), (5, "miesięcy"), (12, "miesięcy"), (22, "miesiące"), (112, "miesięcy")];
     for (n, word) in ends {
-        assert_eq!(say(n), format!("Zbiory: cyna, {n} {word}."));
+        assert_eq!(say(n), format!("Cyna: 3 z 8 · jeszcze {n} {word}"));
     }
+    assert_eq!(say(101), "Cyna: 3 z 8 · jeszcze 101 miesięcy");
     assert_eq!((number(1234), number(12345)), ("1234".into(), "12\u{a0}345".into()));
     assert_eq!(tr("no such text"), "no such text");
     speak(Lang::English);

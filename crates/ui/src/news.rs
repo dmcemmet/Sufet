@@ -1,7 +1,7 @@
 //! What the player is told when something happens: the text, whether it is bad,
 //! and the sound that goes with it.
 use crate::game::Cue;
-use sim::{Art, Defs, EventKind, Stance};
+use sim::{Art, Defs, EventKind, LOAD, Stance};
 use words::{t, tr};
 
 pub(crate) type News = (String, bool, Cue);
@@ -27,11 +27,9 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
         ),
         Theft { money } => (t!("Thieves have taken {money} {money|shekel|shekels}.", money), true, Cue::News),
         Fever { people } => (t!("Fever has carried off {people} {people|person|people}.", people), true, Cue::News),
-        Harvest { good, units } => (
-            t!("Harvest: {units} {units|measure|measures} of {good:low}.", units, good = good.label()),
-            false,
-            Cue::News,
-        ),
+        Harvest { good, units } => {
+            (t!("Harvest: {good:low}, {n}.", good = good.label(), n = good.amount(*units)), false, Cue::News)
+        }
         Hungry => (tr("People are going hungry.").into_owned(), true, Cue::News),
         Deserted => {
             let text = "Nobody lives here any more. Lower the tax or pay better wages, and new people will come.";
@@ -89,7 +87,7 @@ fn trade(e: &EventKind) -> Option<News> {
             (t!("The merchants paid {money} {money|shekel|shekels}.", money), false, Cue::Coin)
         }
         Demanded { from, good, loads } => (
-            t!("{from}: {loads} {loads|load|loads} of {good:low} wanted.", from, loads, good = good.label()),
+            t!("A request from {from}: {good:low}, {n}.", from, good = good.label(), n = good.amount(loads * LOAD)),
             false,
             Cue::News,
         ),
@@ -148,12 +146,7 @@ fn nations(e: &EventKind) -> Option<News> {
             Cue::News,
         ),
         PresentCame { nation, good, loads } => (
-            t!(
-                "{nation} sent us a present: {n} {n|load|loads} of {good}.",
-                nation,
-                n = loads,
-                good = words::low(&tr(good.label()))
-            ),
+            t!("A present from {nation}: {good:low}, {n}.", nation, good = good.label(), n = good.amount(loads * LOAD)),
             false,
             Cue::Coin,
         ),

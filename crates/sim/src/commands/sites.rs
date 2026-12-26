@@ -64,7 +64,7 @@ impl World {
         if self.raiders_near(at, d.size) {
             return Err(Rejected::UnderAttack);
         }
-        if matches!(d.kind, Kind::Dock | Kind::Shipyard { .. }) && !self.map.by_the_sea(at, d.size) {
+        if matches!(d.kind, Kind::Dock { .. } | Kind::Shipyard { .. }) && !self.map.by_the_sea(at, d.size) {
             return Err(Rejected::NoWayToSea);
         }
         let same = || self.buildings.iter().any(|(_, b)| defs.b(b.def).id == d.id);

@@ -65,6 +65,10 @@ pub fn stock(w: &mut World, id: Id, good: Good, units: i32) {
     w.buildings.get_mut(id).unwrap().stock[good.i()] += units;
     w.city.made[good.i()] += units;
 }
+/// Units of a good in a building.
+pub fn has(w: &World, id: Id, g: Good) -> i32 {
+    w.buildings.get(id).unwrap().stock[g.i()]
+}
 /// A crowded, well-watched street, for rules that need many hands.
 pub fn town(d: &Defs, w: &mut World) {
     hamlet(d, w, 10);

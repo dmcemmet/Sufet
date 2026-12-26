@@ -6,13 +6,14 @@ pub const BAY: i32 = 400;
 /// A granary heaps everything together. A storehouse has bays of four loads,
 /// and a bay holds a single good, so many small lots fill it early.
 pub fn store_room(b: &Building, food: bool, capacity: i32, g: Good) -> i32 {
-    let due = |i: usize| b.stock[i] + b.incoming[i];
-    if food {
-        return capacity - (0..Good::N).map(due).sum::<i32>();
-    }
+    let due: Goods = std::array::from_fn(|i| b.stock[i] + b.incoming[i]);
+    if food { capacity - due.iter().sum::<i32>() } else { bay_room(&due, capacity, g) }
+}
+/// Units of a good that still fit into bays that hold this much.
+fn bay_room(held: &Goods, capacity: i32, g: Good) -> i32 {
     let bays = |n: i32| (n + BAY - 1) / BAY;
-    let used: i32 = (0..Good::N).map(|i| bays(due(i))).sum();
-    (capacity / BAY - used).max(0) * BAY + bays(due(g.i())) * BAY - due(g.i())
+    let used: i32 = held.iter().map(|n| bays(*n)).sum();
+    (capacity / BAY - used).max(0) * BAY + bays(held[g.i()]) * BAY - held[g.i()]
 }
 
 /// Units of a good a building can still hold, whatever its orders say.
@@ -23,15 +24,11 @@ pub(crate) fn space(defs: &Defs, b: &Building, g: Good) -> i32 {
     }
 }
 
-/// What is taken in a store and what there is: loads in a granary, bays in a
-/// storehouse. Goods still on their way are not counted.
+/// What is taken in a store and what there is: food in a granary, bays in a
+/// storehouse or on a quay. Goods still on their way are not counted.
 pub fn shelves(b: &Building, food: bool, capacity: i32) -> (i32, i32) {
     let up = |n: i32, by: i32| (n + by - 1) / by;
-    if food {
-        (up(b.stock.iter().sum(), LOAD), capacity / LOAD)
-    } else {
-        (b.stock.iter().map(|n| up(*n, BAY)).sum(), capacity / BAY)
-    }
+    if food { (b.stock.iter().sum(), capacity) } else { (b.stock.iter().map(|n| up(*n, BAY)).sum(), capacity / BAY) }
 }
 
 impl Building {
@@ -121,6 +118,36 @@ impl World {
             }
             _ => 0,
         }
+    }
+
+    /// What lies on a quay and what its porters are bringing.
+    pub(super) fn on_quay(&self, dock: Id) -> Goods {
+        let mut held = self.buildings.get(dock).map_or([0; Good::N], |b| b.stock);
+        for w in self.porters(dock) {
+            let coming = match w.job {
+                Job::Fetch { good, units, .. } => Some((good, units)),
+                _ => w.cargo.filter(|_| w.kind == WalkerKind::Porter),
+            };
+            if let Some((g, n)) = coming {
+                held[g.i()] += n;
+            }
+        }
+        held
+    }
+    /// Units of a good that still fit on a quay.
+    pub(super) fn quay_room(&self, defs: &Defs, dock: Id, g: Good) -> i32 {
+        let Some(Kind::Dock { capacity }) = self.buildings.get(dock).map(|b| &defs.b(b.def).kind) else { return 0 };
+        bay_room(&self.on_quay(dock), *capacity, g)
+    }
+    /// The most of one good that is brought to a quay. All that is traded by sea
+    /// has to fit there side by side.
+    pub(super) fn quay_share(&self, defs: &Defs, capacity: i32) -> i32 {
+        let traded = |g: &&Good| {
+            let t = self.city.trade[g.i()];
+            t != Trade::None && !self.offers(defs, **g, t == Trade::Export, Some(true)).is_empty()
+        };
+        let kinds = Good::ALL.iter().filter(traded).count() as i32;
+        ((capacity / BAY / kinds.max(1)).max(1) * BAY).min(defs.rules.ship_loads * LOAD)
     }
 
     /// Whether a place that uses goods, not a store, should be sent some now.
