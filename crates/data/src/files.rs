@@ -11,7 +11,7 @@ pub(crate) type Texts = &'static [(&'static str, &'static str)];
 
 #[rustfmt::skip]
 pub(crate) const RULES: Texts = texts!("", ".ron":
-    "buildings" "houses" "rules" "partners" "ventures" "heroes" "voices" "scenarios" "tales" "campaigns" "codex"
+    "buildings" "houses" "rules" "partners" "ventures" "heroes" "voices" "scenarios" "tales" "campaigns" "codex" "guide"
 );
 #[rustfmt::skip]
 pub(crate) const MAPS: Texts = texts!("maps/", ".txt":

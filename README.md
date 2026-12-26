@@ -20,7 +20,7 @@ fight twenty-five nations, each with its own wares, wants and opinion of you.
 You can call heroes, send them on quests and have them fight the beasts of legend. There are eight
 campaigns with forty missions, told in parts that open new buildings as they go, free
 play on generated maps, a map editor, saving and loading, music and sound, in
-**English and Polish**. It plays with mouse and keyboard, a controller or a Steam
+**English and Polish**. It plays with mouse and keyboard, a controller, a touchscreen or a Steam
 Deck. A computer player has tried every mission; few people have, so tell us where the
 balance is off. The [roadmap](docs/ROADMAP.md) says
 exactly what is done.
@@ -76,7 +76,7 @@ Without a usable graphics card, add `-- --software`.
 | ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land in many forms, six sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
 | ![Iolaos and Litan](docs/screenshots/litan.jpg) Iolaos meets Litan of the seven heads | ![The page of heroes](docs/screenshots/heroes.jpg) What a hero asks for |
 | ![Hunters](docs/screenshots/hunt.jpg) Hunters and a herd near Ugarit | ![A luxury market](docs/screenshots/luxury.jpg) A luxury market among great houses * |
-| ![An evening](docs/screenshots/evening.jpg) An evening at the end of summer, and storks on their way south | ![The codex](docs/screenshots/codex.jpg) The codex: the history behind the game |
+| ![An evening](docs/screenshots/evening.jpg) An evening at the end of summer, and storks on their way south | ![The codex](docs/screenshots/codex.jpg) The codex: how everything works, and the history behind it |
 | ![A Steam Deck](docs/screenshots/deck.jpg) With a controller, at the size of a Steam Deck | ![The map editor](docs/screenshots/editor.jpg) The map editor |
 | ![The controller](docs/screenshots/controller.jpg) What every button does, in the options | ![The covers for a Steam library](assets/steam/wide.jpg) The game in a Steam library |
 | ![Carthage from afar](docs/screenshots/carthage_far.jpg) Carthage from afar | ![Carthage](docs/screenshots/carthage.jpg) Carthage, built by the computer player |

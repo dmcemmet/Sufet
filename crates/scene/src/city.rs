@@ -122,7 +122,8 @@ impl View<'_> {
                 let t = if h.people > 0 { h.tier as usize + 1 } else { 0 };
                 return format!("house/{t}/{}", r % 2);
             }
-            Kind::Cistern { capacity, .. } => third(b.water, *capacity),
+            // The boats keep theirs under a roof.
+            Kind::Cistern { capacity, boats: 0, .. } => third(b.water, *capacity),
             Kind::Store { food: true, capacity } => third(b.stock.iter().sum(), *capacity),
             Kind::Store { .. } => b.stock.iter().map(|n| (n + BAY - 1) / BAY).sum::<i32>().min(8),
             Kind::Producer { harvest: Some(m), .. } if d.id != "barley_farm" && d.id != "wheat_field" => {

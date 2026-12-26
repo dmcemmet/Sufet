@@ -39,6 +39,9 @@ so that the noun can stay in the nominative: "Zbiory: {good:low}", not
   today, says Hiszpania.
 - Soldiers serve in companies (*kompanie*), and corn is always "grain".
 
+- The codex speaks plainly: what a building needs, what it gives, what goes wrong.
+  The lines of a `scene` in `codex.ron` and `guide.ron` are not texts.
+
 ## What the tests check
 
 - Every text in the source is translated, and none is left over.

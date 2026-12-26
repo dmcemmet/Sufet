@@ -51,7 +51,7 @@ impl Game {
     pub(crate) fn tile(&self) -> Option<Pos> {
         let k = self.scale();
         let (x, y) = (self.ptr.at.0 / k, self.ptr.at.1 / k);
-        if !self.on_land() || self.hits.iter().any(|h| h.r.has(x, y)) {
+        if !self.on_land() || self.untouched() || self.hits.iter().any(|h| h.r.has(x, y)) {
             return None;
         }
         Some(self.cam.pick(self.size, self.ptr.at.0, self.ptr.at.1))
@@ -103,6 +103,7 @@ impl Game {
         match i {
             Input::Pad(b, down) => self.pad_button(b, down),
             Input::Stick(s, x, y) => self.stick(s, x, y),
+            Input::Touch(id, x, y, what) => self.touched(id, x, y, what),
             i if self.other_hand(&i) => {}
             i => self.take_input(i),
         }
@@ -110,7 +111,7 @@ impl Game {
     /// The same, whoever moves the pointer.
     pub(crate) fn take_input(&mut self, i: Input) {
         match i {
-            Input::Pad(..) | Input::Stick(..) => {}
+            Input::Pad(..) | Input::Stick(..) | Input::Touch(..) => {}
             Input::Text(s) => self.typed(&s),
             Input::Resize(w, h) => self.size = (w.max(320), h.max(240)),
             Input::Move(x, y) => {
@@ -182,13 +183,8 @@ impl Game {
                 // A right click that did not pan means "enough of this".
                 if let Some((_, _, false)) = self.ptr.pan.take()
                     && b == Button::Right
-                    && (self.tool.is_some()
-                        || self.page.is_some()
-                        || self.shelf.is_some()
-                        || self.selected.is_some()
-                        || self.walker.is_some())
                 {
-                    self.back();
+                    self.enough();
                 }
             }
             Input::Down(_) => {}
@@ -206,6 +202,14 @@ impl Game {
         }
     }
 
+    /// Put down the tool or close what is open. With nothing to leave it does nothing.
+    pub(crate) fn enough(&mut self) {
+        let held = self.tool.is_some() || self.shelf.is_some() || self.selected.is_some() || self.walker.is_some();
+        if held || self.page.is_some() || self.views && self.fingers() || self.dialog.is_some() && self.fingers() {
+            self.back();
+        }
+    }
+
     /// The window lost the keyboard: let go of everything.
     pub fn release(&mut self) {
         self.ptr.keys.clear();
@@ -214,6 +218,7 @@ impl Game {
         self.ptr.pressed = None;
         self.lift();
         self.drop_pad();
+        self.drop_touch();
     }
 
     /// Look at what stands under the pointer.

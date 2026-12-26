@@ -14,10 +14,21 @@ const SILENT: &str = "// words: none";
 
 /// The files with texts for the player, and the texts, in order.
 pub fn sources(root: &str) -> Vec<(String, Vec<String>)> {
-    let mut files: Vec<String> =
-        ["buildings", "campaigns", "codex", "heroes", "houses", "partners", "scenarios", "tales", "ventures", "voices"]
-            .map(|f| format!("data/{f}.ron"))
-            .into();
+    let mut files: Vec<String> = [
+        "buildings",
+        "campaigns",
+        "codex",
+        "guide",
+        "heroes",
+        "houses",
+        "partners",
+        "scenarios",
+        "tales",
+        "ventures",
+        "voices",
+    ]
+    .map(|f| format!("data/{f}.ron"))
+    .into();
     files.extend(["sim", "data", "scene", "ui"].iter().flat_map(|c| code(root, &format!("crates/{c}/src"))));
     let mut seen = std::collections::HashSet::new();
     let read = |f: String| {
@@ -100,6 +111,9 @@ pub fn harvest(source: &str) -> Vec<String> {
         if rest.starts_with("//") {
             let line = rest.lines().next().unwrap_or("");
             i += line.len();
+        } else if rest.starts_with("scene: [") {
+            // Stage directions for a picture.
+            i += rest.find(']').unwrap_or(rest.len());
         } else if rest.starts_with("'\"'") {
             i += 3;
         } else if b[i] == b'"' {

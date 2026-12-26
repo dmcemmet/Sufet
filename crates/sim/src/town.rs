@@ -8,10 +8,14 @@
 //! ```
 // words: none
 use crate::*;
+use serde::Deserialize;
 use std::fmt::Write;
 
-fn good(name: &str) -> Option<Good> {
-    Good::ALL.iter().copied().find(|g| format!("{g:?}").eq_ignore_ascii_case(name))
+impl Good {
+    /// By its name in the text of a town.
+    pub fn named(name: &str) -> Option<Good> {
+        Good::ALL.iter().copied().find(|g| format!("{g:?}").eq_ignore_ascii_case(name))
+    }
 }
 fn service(name: &str) -> Option<Service> {
     Service::ALL.iter().copied().find(|s| format!("{s:?}").eq_ignore_ascii_case(name))
@@ -48,6 +52,19 @@ impl World {
             out.push('\n');
         }
         out
+    }
+
+    /// Somebody who only stands there, for a picture: a kind as it is written in
+    /// saves. True for people, who would walk away when time goes on; ships lie at
+    /// anchor.
+    pub fn pose(&mut self, kind: &str, at: Pos, facing: u8, load: Option<Good>) -> Option<bool> {
+        type Text<'a> = serde::de::value::StrDeserializer<'a, serde::de::value::Error>;
+        let kind = WalkerKind::deserialize(Text::new(kind)).ok()?;
+        let job = if kind.is_vessel() { Job::Moor { at } } else { Job::Stand { at } };
+        let id = self.spawn(kind, None, at, job);
+        let w = self.walkers.get_mut(id)?;
+        (w.facing, w.cargo) = (facing % 8, load.map(|g| (g, LOAD)));
+        Some(!kind.is_vessel())
     }
 
     /// Put a town on an empty map. Its people were always here, and it costs nothing.
@@ -97,7 +114,7 @@ impl World {
                         h.services[s.i()] = u8::try_from(n).ok()?;
                         continue;
                     }
-                    let g = good(name)?.i();
+                    let g = Good::named(name)?.i();
                     self.city.made[g] += n;
                     match house {
                         Some(h) => h.stock[g] += n,

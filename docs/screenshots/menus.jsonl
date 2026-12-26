@@ -19,8 +19,8 @@
 {"shot":"out/shots/free_play.png","size":[1280,720]}
 {"ui":"key","key":"escape"}
 {"ui":"press","key":"menu:codex"}
-{"ui":"press","key":"codex:god"}
-{"ui":"press","key":"leaf:melqart"}
+{"ui":"press","key":"codex:rule"}
+{"ui":"press","key":"leaf:harvests"}
 {"shot":"out/shots/codex.png","size":[1280,720]}
 {"ui":"key","key":"escape"}
 {"ui":"key","key":"escape"}

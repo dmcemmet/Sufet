@@ -36,7 +36,24 @@ L4 to R5 are the buttons on the back of a Steam Deck, a Steam Controller or an X
 Elite controller. L4 and R4 are the upper ones. The strip names them once you have
 used one.
 
-A mouse works at the same time. Whoever moved last has the pointer.
+A mouse and a touchscreen work at the same time. Whoever moved last has the pointer.
+
+## Touchscreen
+
+| Fingers | What they do |
+|---|---|
+| **Tap** | Press a button, look at a building or a person, or build |
+| **One finger, moved** | Move the view, or scroll a page. With a tool in hand: lay a street, a wall or a row of houses. In the map editor: paint |
+| **Two fingers, moved** | Move the view and zoom, whatever is in hand |
+| **Tap with two** | Put the tool away, or close what is open |
+| **One finger, resting on a button** | Show what the button does, without pressing it |
+
+A building is placed where the finger is lifted, so it can be moved into place first; a second
+finger calls it off. A touch just beside a button counts as the button. A tap on a
+name brings up letters to write with.
+
+The controller goes on where the finger stopped, and its buttons stay named at the
+foot of the screen. After a touch the first press of A only shows where the pointer is.
 
 ## Writing
 
@@ -45,6 +62,8 @@ Saves and maps can be given names. When a controller chooses the name:
 - **Under Steam** the game opens Steam's own keyboard beside the field, and puts it
   away when you are done. This works in Gaming Mode and with Steam on a desktop.
 - **Without Steam** the game shows a board of letters of its own.
+
+The same goes for a name that is tapped with a finger.
 
 With a mouse no keyboard opens, for then there is a real one.
 
@@ -62,6 +81,9 @@ With a mouse no keyboard opens, for then there is a real one.
 4. Steam keeps the **buttons on the back** to itself, and a game sees only what they are
    set to. In the same settings make them press these keys: **L4** `Q`, **R4** `Del`,
    **L5** `R`, **R5** `H`. The same goes for a Steam Controller under SteamOS.
+
+5. The **touchscreen** needs no setting. If Steam is set to turn touches into clicks, one
+   finger still works in full, but two cannot be told apart.
 
 The two hands then share the work: the right thumb points at a place on the
 touchpad, and A builds there; the left stick moves the view.
@@ -95,7 +117,8 @@ Tests play the game with a controller: from the menu into a city, laying a road,
 every page and window, naming a map, and the editor. They also check that every
 control can be reached with the four directions. The buttons on the back
 are read by the numbers that [Linux gives them](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h). **Nobody has yet held a real
-controller or a real Deck.** The installer was tried on a made-up home folder and never
+controller or a real Deck, nor touched the game's screen.** Tests play it with made-up fingers, both as
+touches and as the clicks that Steam can make of them. The installer was tried on a made-up home folder and never
 on a machine with Steam. Steam's keyboard is asked for with the links that SDL
 uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-org/SDL/blob/main/src/video/x11/SDL_x11keyboard.c) shows.
 
@@ -107,6 +130,9 @@ uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-or
   nothing that a mouse could not. Among controls it leaps to the nearest one that way;
   the frame tells it which part of the screen each control belongs to (`Pen::layer`).
   `pad/hints.rs` names the buttons at the foot, `pad/layout.rs` is the page in the options.
+- `crates/ui/src/touch.rs` turns fingers (`Input::Touch`) into the same pointer. Steam can
+  send a touch as a click; on a Deck, a pointer that leaps after a rest and clicks at once is
+  taken for a finger, since a touchpad glides.
 - `packaging/steamos/install.py` is the installer, with its tests beside it:
   `python3 -m unittest discover -s packaging/steamos`.
 - `crates/ui/src/typing.rs` is the field and the board of letters.

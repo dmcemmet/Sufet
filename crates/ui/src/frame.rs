@@ -111,7 +111,8 @@ impl Game {
         let painter = Painter::new(&mut list, &assets, scale);
         #[cfg(feature = "proof")]
         let painter = Painter { audit: self.audit.as_ref().map(|_| scene::Audit::default()), ..painter };
-        let mouse = (self.ptr.at.0 / scale, self.ptr.at.1 / scale);
+        // A finger that has gone points at nothing.
+        let mouse = if self.untouched() { (-999, -999) } else { (self.ptr.at.0 / scale, self.ptr.at.1 / scale) };
         let mut pen = Pen::new(painter, self.rolls.fresh(), mouse);
         (pen.down, pen.low) = (self.ptr.down, self.low());
         match self.screen {
@@ -208,17 +209,26 @@ impl Game {
                 None => (words::t!("{n} {n|shekel|shekels}", n = cost), INK),
             };
             let w = pen.p.width(Style::Bold, &text) + 16;
-            let r = rect((mx + 18).min(sw - SIDE - w), my + 18, w, 26);
+            // Above a finger, which would hide it.
+            let y = if self.touching() { (my - 70).max(TOP + 4) } else { my + 18 };
+            let r = rect((mx + 18).min(sw - SIDE - w), y, w, 26);
             pen.p.frame("tip", r);
             pen.p.text(Style::Bold, r.x + 8, r.y + 3, c, &text);
         }
         let tip = pen.hits.iter().rev().find(|h| h.r.has(mx, my)).map(|h| h.tip.clone()).unwrap_or_default();
-        if !tip.is_empty() && self.hides_pointer() {
+        if !tip.is_empty() && self.pad.snapped {
             // Beside the pointer it would cover the next control. It lies at the
             // foot, out of the way.
             let paper = Paper::new(pen, (sw - SIDE) * 2 / 3, 4, &tip);
             let right = if self.on_land() { sw - SIDE } else { sw };
             paper.lay(pen, right - paper.wide - 6, sh - paper.tall - 3);
+        } else if !tip.is_empty() && self.touching() {
+            if self.asks() {
+                let paper = Paper::new(pen, 300, 6, &tip);
+                let x = (mx - paper.wide / 2).clamp(2, sw - paper.wide - 2);
+                let over = my - paper.tall - 40;
+                paper.lay(pen, x, if over < 2 { my + 40 } else { over });
+            }
         } else if !tip.is_empty() && !self.ptr.down {
             let paper = Paper::new(pen, 260, 6, &tip);
             let x = if mx + 16 + paper.wide > sw { mx - paper.wide - 8 } else { mx + 16 };

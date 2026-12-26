@@ -79,6 +79,14 @@ lists them. Also `count.<building>`, `stored.<good>`, `exported.<good>` and
 The picture is drawn by the software renderer from the same list of rectangles
 that the graphics card draws in the window.
 
+The pictures of the codex can be looked at all at once, on one sheet:
+
+    cargo build --release -p harness --example scenes
+    target/release/examples/scenes out/scenes.png dock fountain festivals
+
+The words after the file are pages. How a scene is written is explained in
+`crates/ui/src/diorama.rs`.
+
 ## Working the interface
 
 Every control has a name, so a script plays as a person does.
@@ -92,6 +100,7 @@ Every control has a name, so a script plays as a person does.
 {"ui":"keys"}
 {"ui":"pad","key":"a"}
 {"ui":"stick","key":"left","x":1.0}
+{"ui":"touch","fingers":[[[500,400],[400,350]]]}
 {"ui":"text","key":"Tyre"}
 ```
 

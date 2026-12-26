@@ -418,6 +418,62 @@ fn the_codex_opens_from_the_menu_a_briefing_and_a_building() {
     key(&mut g, "escape");
     assert!(g.dialog.is_none() && g.selected.is_some());
 }
+/// The sign in the corner of a building leads to its page, and that to others.
+#[test]
+fn every_building_explains_itself() {
+    let mut g = game();
+    g.start("tyre").unwrap();
+    let all: Vec<_> =
+        world(&g).buildings.iter().map(|(i, b)| (i, g.defs.b(b.def).id.clone(), b.house.is_some())).collect();
+    let work = all.iter().find(|b| !b.2).unwrap().clone();
+    let home = all.iter().find(|b| b.2).unwrap().clone();
+    for (at, kind, _) in [work, home] {
+        g.selected = Some(at);
+        g.audit = Some(Default::default());
+        g.draw();
+        // The window lies in the middle of the city, between the top bar and the side.
+        let (w, h) = g.units();
+        let paper = g.audit.take().unwrap().papers.pop().unwrap();
+        let off = (2 * paper.x + paper.w - (w - ui::SIDE), 2 * paper.y + paper.h - (h + ui::TOP));
+        assert!(off.0.abs() <= 1 && off.1.abs() <= 1, "{off:?} beside the middle");
+        press(&mut g, "info:help");
+        assert_eq!(g.codex.open.as_deref(), Some(kind.as_str()));
+        let more = g.pack.codex.about(&kind).next().unwrap().id.clone();
+        press(&mut g, &format!("see:{more}"));
+        assert_eq!(g.codex.open.as_ref(), Some(&more));
+        press(&mut g, &format!("about:{kind}"));
+        assert_eq!(g.codex.open.as_deref(), Some(kind.as_str()), "and round again");
+        key(&mut g, "escape");
+        key(&mut g, "escape");
+        assert_eq!((g.dialog, g.codex.open.as_deref()), (Some(Dialog::Codex), Some(kind.as_str())), "step by step");
+        key(&mut g, "escape");
+        assert!(g.dialog.is_none() && g.selected == Some(at), "back in the city");
+    }
+}
+/// Each page has a picture, and the city in it goes on living.
+#[test]
+fn every_page_of_the_codex_has_a_picture() {
+    let part = |n: usize| {
+        let g = game();
+        let one = |l: &data::codex::Leaf| match g.scene_of(l) {
+            Some(Ok(_)) => None,
+            Some(Err(e)) => Some(format!("{}: {e}", l.id)),
+            None => Some(format!("{}: no picture", l.id)),
+        };
+        g.pack.codex.0.iter().skip(n).step_by(4).filter_map(one).collect::<Vec<_>>()
+    };
+    let bad: Vec<String> = std::thread::scope(|t| {
+        let work: Vec<_> = (0..4).map(|n| t.spawn(move || part(n))).collect();
+        work.into_iter().flat_map(|w| w.join().unwrap()).collect()
+    });
+    let g = game();
+    assert!(bad.is_empty(), "{bad:#?}");
+    let stage = |lines: &[&str]| {
+        let lines: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
+        ui::Diorama::new(&g.defs, g.pack.scenarios[0].clone(), &lines)
+    };
+    assert!(stage(&["of pyramid"]).is_err() && stage(&["dance 3 4"]).is_err());
+}
 /// The free paper under the goals holds the latest news, and never more.
 #[test]
 fn the_latest_news_lie_under_the_goals() {

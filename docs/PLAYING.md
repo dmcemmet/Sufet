@@ -42,6 +42,7 @@ Who played *Caesar III* or *Pharaoh* will find most keys where they were.
 | Left click or drag | Build, or look at something |
 | Right click | Put the tool away |
 | Right drag, the arrows, two fingers on a touchpad | Move the view |
+| A touchscreen: tap, one finger, two fingers | Choose or build, move the view, zoom. [More](CONTROLLER.md#touchscreen) |
 | Mouse wheel, pinch, `Ctrl` and scroll, `PgUp`, `PgDn`, or the buttons on the small map | Zoom |
 | `P` | Pause. You can build while paused |
 | `[` `]` | Slower, faster |
@@ -89,8 +90,11 @@ Full screen, the size of the interface, volumes and the language are under *Opti
 *City sounds* are the workshops, animals, voices, sea and birds of what is on the
 screen; a workshop you cannot hear may have nobody at work in it.
 
-The **codex**, in the main menu, at a briefing and at every building, tells what is
-known about the places, things and gods of the game, and what we made up.
+The **codex**, in the main menu, has a page for every building and every rule of
+the game, each with a living picture. The **question mark** in the corner of a
+building's window opens its page: what it does, its numbers, and links to the
+rules that touch it. Other pages, also behind *History…* and at every briefing,
+tell what is known about the places, things and gods, and what we made up.
 
 If the game breaks down, it writes what went wrong into a file beside the saves
 and tells you at the next start where it is. The report says which system the

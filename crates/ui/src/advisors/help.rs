@@ -68,13 +68,18 @@ pub(super) const HELP: &[(&str, &str)] = &[
     ),
 ];
 
+const TOUCH: (&str, &str) = (
+    "Touchscreen",
+    "Tap to choose or to build. One finger moves the view, or lays a street when a tool is in hand. Two fingers move the view and zoom; a tap with two puts the tool away or closes a page. Rest a finger on a button to see what it does.",
+);
+
 impl Game {
     pub(super) fn page_help<'a>(&self) -> Node<'a> {
-        let half = (HELP.len() + 1).div_ceil(2);
+        let half = (HELP.len() + 2).div_ceil(2);
         let tabs = ["The city", "The world"].into_iter().enumerate();
         let tabs = tabs.map(|(i, n)| button(n, Act::Leaf(i), format!("leaf{i}")).on(self.leaf == i)).collect();
         let keys = self.keys_help();
-        let all: Vec<(&str, &str)> = HELP.iter().copied().chain([("Keys", keys.as_str())]).collect();
+        let all: Vec<(&str, &str)> = HELP.iter().copied().chain([TOUCH, ("Keys", keys.as_str())]).collect();
         let leaf = all.chunks(half).nth(self.leaf).unwrap_or(&[]);
         let part = |(h, t): &(&str, &str)| col(vec![line(Style::Bold, RED, *h), words(Style::Small, INK, *t)]).gap(0);
         let mut sides = leaf.chunks(half.div_ceil(2)).map(|c| c.iter().map(part).collect::<Vec<_>>());

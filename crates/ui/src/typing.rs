@@ -1,4 +1,4 @@
-//! Writing a name. A keyboard types it; with a controller the host opens the
+//! Writing a name. A keyboard types it; with a controller or a finger the host opens the
 //! system's keyboard on the screen, or where it has none we show our own.
 use crate::*;
 use scene::{Rect, Style, rect};
@@ -14,19 +14,19 @@ const LETTERS: &str = "abcdefghijklmnopqrstuvwxyząćęłńóśźż0123456789-,.
 pub struct Typing {
     /// The caret, in letters from the start.
     pub at: usize,
-    /// It began while a controller was in use.
+    /// It began with a controller or a finger, so there may be no keyboard.
     pub by_pad: bool,
 }
 
 impl Game {
     /// Put the caret at the end of the field.
     pub(crate) fn write_here(&mut self) {
-        self.typing = Some(Typing { at: self.text.chars().count(), by_pad: self.pad.held });
+        self.typing = Some(Typing { at: self.text.chars().count(), by_pad: self.pad.held || self.fingers() });
         if self.board() {
             self.pad.want = Some("letter:a".into());
         }
     }
-    /// Show letters to choose from: a controller writes, and the system has no
+    /// Show letters to choose from: a controller or a finger writes, and the system has no
     /// keyboard for it.
     pub(crate) fn board(&self) -> bool {
         !self.steam_keys && self.typing.is_some_and(|t| t.by_pad)

@@ -31,11 +31,12 @@ struct Tale {
 type Reader<'a> = &'a dyn Fn(&str) -> Result<String, String>;
 
 /// What a game may do without, and what is read then.
-const SPARE: [(&str, &str); 4] = [
+const SPARE: [(&str, &str); 5] = [
     ("campaigns", "(charts: [], campaigns: [])"),
     ("heroes", "(heroes: [], beasts: [])"),
     ("tales", "{}"),
     ("codex", "[]"),
+    ("guide", "[]"),
 ];
 
 /// Goals that nobody can reach in a scenario at peace.
@@ -99,8 +100,10 @@ impl Pack {
         if let Some(id) = tales.keys().next() {
             return Err(format!("tales.ron: no scenario called '{id}'"));
         }
-        let pack =
-            Pack { defs, scenarios, voyages: part(text, "campaigns")?, codex: part(text, "codex")?, maps, towns };
+        // How it works, and then the history.
+        let mut codex: codex::Codex = part(text, "guide")?;
+        codex.0.extend(part::<codex::Codex>(text, "codex")?.0);
+        let pack = Pack { defs, scenarios, voyages: part(text, "campaigns")?, codex, maps, towns };
         let problems = pack.problems();
         if problems.is_empty() { Ok(pack) } else { Err(problems.join("\n")) }
     }

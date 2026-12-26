@@ -107,6 +107,7 @@ pub struct Game {
     saved: u64,
     pub(crate) size: (i32, i32),
     pub ptr: crate::input::Pointer,
+    pub(crate) touch: crate::touch::Touch,
     /// How many pieces the last picture had: the next will have about as many.
     pub(crate) pieces: usize,
     pub(crate) acc: f32,
@@ -211,6 +212,7 @@ impl Game {
             saved: 0,
             size: (1280, 720),
             ptr: Default::default(),
+            touch: Default::default(),
             pieces: 0,
             acc: 0.0,
         }

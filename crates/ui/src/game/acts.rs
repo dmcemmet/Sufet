@@ -70,8 +70,8 @@ impl Game {
                     _ => {}
                 }
                 self.dialog = Some(d);
-                // With a controller the field waits to be chosen, for writing opens a keyboard.
-                if d == Dialog::KeepMap && !self.pad.held {
+                // With a controller or a finger the field waits to be chosen, for writing opens a keyboard.
+                if d == Dialog::KeepMap && !self.pad.held && !self.fingers() {
                     self.write_here();
                 }
             }
@@ -164,12 +164,19 @@ impl Game {
             Act::Foods(food) => self.trade_foods = food,
             Act::Codex(part) => {
                 (self.codex.part, self.codex.open, self.codex.listed) = (part, None, true);
+                (self.codex.scene, self.codex.trail) = (None, vec![]);
                 self.dialog = Some(Dialog::Codex);
             }
             Act::Read(id) => {
                 self.codex.listed &= self.dialog == Some(Dialog::Codex);
+                self.codex.trail.clear();
                 self.read(&id);
             }
+            Act::Follow(id) => {
+                self.codex.trail.extend(self.codex.open.take());
+                self.read(&id);
+            }
+            Act::Volume(kind) => self.codex.shelf = Some(kind),
             Act::Ask(id) => self.asking = if self.asking == Some(id) { None } else { Some(id) },
             Act::PadSheet(i) => self.pad.sheet = i,
             Act::UsualKeys(letters) => {
@@ -289,8 +296,11 @@ impl Game {
 
     pub(crate) fn back(&mut self) {
         (self.asking, self.typing) = (None, None);
-        if self.dialog == Some(Dialog::Codex) && self.codex.listed && self.codex.open.take().is_some() {
-            return;
+        if self.dialog == Some(Dialog::Codex)
+            && let Some(before) = self.codex.back()
+        {
+            self.codex.scene = None;
+            return before.into_iter().for_each(|id| self.read(&id));
         }
         if let Some(d) = self.dialog {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);

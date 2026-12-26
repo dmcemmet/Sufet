@@ -196,7 +196,14 @@ impl Game {
         }
         let back = "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H.";
         let note = |text| col(vec![words(Style::Small, FADED, text)]).grow(1);
-        let (press, back) = (note("Press a button to see where it is."), note(if now == 1 { "" } else { back }));
+        let (press, back) = (
+            note(if deck {
+                "Press a button to see where it is. The touchscreen works too: tap to choose, move the view with one finger, zoom with two."
+            } else {
+                "Press a button to see where it is."
+            }),
+            note(if now == 1 { "" } else { back }),
+        );
         col(vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), row(columns).gap(14).top()])
             .gap(10)
     }
