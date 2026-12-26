@@ -5,7 +5,11 @@ use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
 pub const PAGE: usize = 2048;
-const ATLAS: [(&str, &[&[u8]]); 3] = include!("../../../assets/atlas/list.rs");
+/// For each zoom the index, the pages, and how many more are made from the next zoom.
+type Zoom = (&'static str, Vec<&'static [u8]>, usize);
+fn atlas() -> [Zoom; 3] {
+    include!("../../../assets/atlas/list.rs")
+}
 
 /// A picture on one page, and where to draw it relative to its origin.
 #[derive(Clone, Copy, Debug, Default)]
@@ -115,20 +119,95 @@ pub struct Assets {
 /// Characters beyond ASCII that the game writes.
 const EXTRA: &str = "–—’‘“”„‹›×·•…½éā\u{a0}ąćęłńóśźżĄĆĘŁŃÓŚŹŻ";
 
+fn unpack(webp: &[u8]) -> Vec<u8> {
+    let mut d = image_webp::WebPDecoder::new(std::io::Cursor::new(webp)).expect("atlas page");
+    let mut px = vec![0; d.output_buffer_size().expect("a size")];
+    assert!(d.has_alpha() && px.len() == PAGE * PAGE * 4, "an atlas page is RGBA, {PAGE} by {PAGE}");
+    d.read_image(&mut px).expect("atlas page");
+    px
+}
+
+/// Make the smaller pictures that are not in the files: zoom 1 from zoom 2, then
+/// zoom 0 from zoom 1.
+fn halve(atlas: &[Zoom; 3], pages: &mut [Vec<u8>], sprites: &[Names; 3]) {
+    let mut end = pages.len() - atlas[2].1.len();
+    for zoom in [1, 0] {
+        let first = end - atlas[zoom].2;
+        let mut work: Vec<Vec<(Sprite, Sprite)>> = vec![vec![]; end - first];
+        for (name, both) in &sprites[zoom] {
+            if both.0.layer as usize >= first {
+                work[both.0.layer as usize - first].push((sprites[zoom + 1][name].0, both.0));
+            }
+        }
+        let made: Vec<Vec<u8>> = work
+            .par_iter()
+            .map(|list| {
+                let mut page = vec![0; PAGE * PAGE * 4];
+                list.iter().for_each(|(from, to)| half(&pages[from.layer as usize], *from, &mut page, *to));
+                page
+            })
+            .collect();
+        pages[first..end].iter_mut().zip(made).for_each(|(old, new)| *old = new);
+        end = first - atlas[zoom].1.len();
+    }
+}
+
+/// A picture at half its size: four pixels become one, each counting by how much
+/// it covers, and then the inside is made a little sharper.
+fn half(source: &[u8], from: Sprite, page: &mut [u8], to: Sprite) {
+    let (w, h) = (to.w as usize, to.h as usize);
+    let (dx, dy) = ((from.ox - to.ox * 2) as usize, (from.oy - to.oy * 2) as usize);
+    let mut soft = vec![[0.0f32; 4]; w * h];
+    for y in 0..from.h as usize {
+        let at = ((from.y as usize + y) * PAGE + from.x as usize) * 4;
+        for (x, p) in source[at..at + from.w as usize * 4].chunks_exact(4).enumerate() {
+            let (o, a) = (&mut soft[(y + dy) / 2 * w + (x + dx) / 2], p[3] as f32);
+            (0..3).for_each(|c| o[c] += p[c] as f32 * a);
+            o[3] += a;
+        }
+    }
+    for p in &mut soft {
+        let a = p[3].max(1.0);
+        (0..3).for_each(|c| p[c] /= a);
+        p[3] /= 4.0;
+    }
+    const FULL: f32 = 0.6 * 255.0;
+    for y in 0..h {
+        for x in 0..w {
+            let i = y * w + x;
+            let mut p = soft[i];
+            if p[3] > FULL {
+                let near =
+                    [(x > 0, i.wrapping_sub(1)), (x + 1 < w, i + 1), (y > 0, i.wrapping_sub(w)), (y + 1 < h, i + w)];
+                let (mut sum, mut n) = ([0.0; 3], 0.0);
+                for q in near.iter().filter(|q| q.0).map(|q| soft[q.1]).filter(|q| q[3] > FULL) {
+                    (0..3).for_each(|c| sum[c] += q[c]);
+                    n += 1.0;
+                }
+                if n > 0.0 {
+                    (0..3).for_each(|c| p[c] += (p[c] - sum[c] / n) * 0.25);
+                }
+            }
+            let at = ((to.y as usize + y) * PAGE + to.x as usize + x) * 4;
+            // A number that does not fit becomes the nearest that does.
+            page[at..at + 4].iter_mut().zip(p).for_each(|(o, v)| *o = (v + 0.5) as u8);
+        }
+    }
+}
+
 impl Assets {
     pub fn load() -> Assets {
-        let jobs: Vec<&[u8]> = ATLAS.iter().flat_map(|a| a.1.iter().copied()).collect();
+        let atlas = atlas();
+        let jobs: Vec<Option<&[u8]>> = atlas
+            .iter()
+            .flat_map(|(_, kept, made)| kept.iter().map(|p| Some(*p)).chain(std::iter::repeat_n(None, *made)))
+            .collect();
         let mut pages = vec![vec![0u8; PAGE * PAGE * 4]];
-        pages.par_extend(jobs.par_iter().map(|png| {
-            image::load_from_memory_with_format(png, image::ImageFormat::Png)
-                .expect("atlas page")
-                .into_rgba8()
-                .into_raw()
-        }));
+        pages.par_extend(jobs.par_iter().map(|page| page.map_or_else(|| vec![0; PAGE * PAGE * 4], unpack)));
         let mut first = 1u8;
-        let sprites = ATLAS.map(|(index, list)| {
+        let sprites = atlas.each_ref().map(|(index, list, made)| {
             let base = first;
-            first += list.len() as u8;
+            first += (list.len() + made) as u8;
             let all: HashMap<String, Sprite> = index
                 .lines()
                 .map(|l| {
@@ -152,6 +231,7 @@ impl Assets {
             let shadow = |n: &str| all.get(&format!("shadow/{n}")).copied();
             all.iter().map(|(n, s)| (n.clone(), (*s, shadow(n)))).collect()
         });
+        halve(&atlas, &mut pages, &sprites);
         let tiles = sprites.iter().map(Tiles::find).collect();
         let mut a = Assets { pages, sprites, tiles, glyphs: HashMap::new() };
         a.set_type();
@@ -291,6 +371,32 @@ impl Tiles {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_picture_is_halved_by_what_it_covers() {
+        // Two by two at the corner of a page: red, half clear blue, nothing, nothing.
+        let mut from = vec![0u8; PAGE * PAGE * 4];
+        from[..8].copy_from_slice(&[200, 0, 0, 255, 0, 0, 100, 85]);
+        let mut to = vec![0u8; PAGE * PAGE * 4];
+        let one = Sprite { w: 2, h: 2, ox: -4, oy: 6, ..Default::default() };
+        let small = Sprite { x: 5, w: 1, h: 1, ox: -2, oy: 3, ..Default::default() };
+        half(&from, one, &mut to, small);
+        assert_eq!(to[20..24], [150, 0, 25, 85]);
+        assert!(to[..20].iter().chain(&to[24..]).all(|v| *v == 0), "and nothing beside it");
+    }
+    #[test]
+    fn small_pictures_are_the_large_ones_halved() {
+        let a = Assets::load();
+        for zoom in 0..2 {
+            for (name, s) in a.sprites[zoom].iter().filter(|(n, _)| n.starts_with("house/")) {
+                let (large, small) = (a.sprites[zoom + 1][name].0, s.0);
+                assert_eq!((large.ox.div_euclid(2), large.oy.div_euclid(2)), (small.ox, small.oy), "{name}");
+                let page = &a.pages[small.layer as usize];
+                let row =
+                    |y: usize| &page[((small.y as usize + y) * PAGE + small.x as usize) * 4..][..small.w as usize * 4];
+                assert!((0..small.h as usize).any(|y| row(y).chunks(4).any(|p| p[3] == 255)), "{name} is empty");
+            }
+        }
+    }
     #[test]
     fn both_typefaces_have_every_letter_that_the_game_writes() {
         let faces: [(&str, &[u8]); 2] = [

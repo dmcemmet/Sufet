@@ -10,8 +10,9 @@ workspace = true
 proof = []
 [dependencies]
 words.workspace = true
+shelf.workspace = true
 sim.workspace = true
-image.workspace = true
+image-webp.workspace = true
 rayon.workspace = true
 ab_glyph.workspace = true
 

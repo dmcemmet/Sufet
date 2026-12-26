@@ -10,7 +10,7 @@ weight, so `Assets::set_type` widens the strokes for bold text.
 
 | Output, committed | Source | Rebuild with |
 |---|---|---|
-| `assets/atlas/*.png`, `*.txt` | `tools/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
+| `assets/atlas/*.webp`, `*.txt` | `tools/art` | `cargo run --release -p xtask -- art` (a minute when few models changed, a quarter of an hour for all of them on 4 cores; the cache is in `target/sprites`) |
 | `assets/icon/*` | `tools/art/src/icon.rs` | `cargo run --release -p xtask -- icon` |
 | `assets/steam/*` | `tools/xtask/src/library.rs`: a view of the demonstration town, and the name | `cargo run --release -p xtask -- library` (needs `ffmpeg`) |
 | `assets/audio/*.ogg` | `tools/synth` | `cargo run --release -p xtask -- audio` (seconds; needs `ffmpeg` to encode) |
@@ -22,9 +22,27 @@ after changing a source, and commit both together. `assets/atlas/list.rs` is
 written by the packer too, and tells the game which pages to build in. A test
 fails if a building, tier or button has no picture, or if a map is out of date.
 
+## Keeping the game small
+
+Pictures and sounds are nine tenths of what a player downloads.
+
+- **Pages are WebP**, packed without loss after colours were rounded to a step or
+  two of 256 (`near_lossless`). That is half the size of PNG. Compared as they
+  appear on the screen, no pixel of 7,500 sprites moved by more than 8 of 256,
+  and the mean is under 1.
+- **Smaller zooms are not in the files** where they are only the largest one made
+  half as large: the packer leaves those pages out, `list.rs` says how many, and
+  `Assets::load` makes them. Ground, roads, small icons and signs are drawn anew
+  for each zoom and are kept.
+- **Sounds are Ogg Vorbis at quality 3.** Higher made the music half as large
+  again.
+- **macOS keeps them once.** That download holds a program for each kind of Mac.
+  They are built with `--features apart` and read the files from the
+  application's folder (`crates/shelf`).
+
 ## Keeping the repository small
 
-The atlas is about 50 MB, and Git keeps every version of it for ever. By the end
+The atlas is about 28 MB, and Git keeps every version of it for ever. By the end
 of 2026 old versions made up most of a 500 MB repository, so the history was
 rewritten: **commits from before then name their pictures and sounds, but no
 longer hold them**. Their code is all there to read and compare, but those
@@ -35,7 +53,7 @@ So that it does not happen again:
 - Commit the atlas, the sounds and the screenshots once, when a piece of work is
   done, not after each try. `examples/sheet` shows a model without the atlas.
 - A change to `trace.rs` or `soft.rs` redraws everything and costs the whole
-  50 MB. Gather such changes.
+  28 MB. Gather such changes.
 - `docs/screenshots/make.sh` retakes all pictures. Run it for a release.
 
 ## Where to change a picture
@@ -83,7 +101,8 @@ fails if anything carried cuts through the body.
 - A sprite's origin is the top corner of its first tile. Atlas indexes list
   `name page x y width height offset-x offset-y`.
 - Shadows are separate sprites named `shadow/...`, drawn on the ground first.
-- Three atlases hold the same names at tile widths 32, 64 and 128.
+- Three atlases hold the same names at tile widths 32, 64 and 128. The two
+  smaller ones are mostly made as the game starts.
 - Colours use straight alpha.
 
 ## Where to change a sound

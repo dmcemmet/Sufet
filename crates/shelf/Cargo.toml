@@ -1,0 +1,11 @@
+[package]
+name = "shelf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[lints]
+workspace = true
+[features]
+# Read pictures and sounds from the application's folder instead of building
+# them in. For macOS, where one download holds a program for each kind of Mac.
+apart = []

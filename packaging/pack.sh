@@ -30,6 +30,10 @@ macos)
     mkdir -p "$app/MacOS" "$app/Resources"
     cp "$program" "$app/MacOS/sufet"
     cp assets/icon/sufet.icns "$app/Resources/"
+    # Built with `apart`, the program reads these instead of holding them.
+    mkdir -p "$app/Resources/assets/atlas" "$app/Resources/assets/audio"
+    cp assets/atlas/*.webp "$app/Resources/assets/atlas/"
+    cp assets/audio/*.ogg "$app/Resources/assets/audio/"
     sed "s/VERSION/$version/" packaging/Info.plist > "$app/Info.plist"
     # Without any signature an Apple processor would not run it at all.
     codesign --force --sign - "dist/$name/Sufet.app"
