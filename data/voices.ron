@@ -373,7 +373,7 @@
     (who: [settler], on: any, lines: [
         "They say there is room here for honest hands.",
         "Everything we own is on this back, and some of it is asleep.",
-        "Is it far? You said so yesterday as well.",
+        "Nearly there? We were nearly there yesterday too.",
         "Will there be a well near the house? She keeps asking.",
     ]),
     (who: [emigrant], on: taxes, lines: [

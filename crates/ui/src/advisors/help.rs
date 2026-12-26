@@ -28,7 +28,7 @@ pub(super) const HELP: &[(&str, &str)] = &[
     ),
     (
         "Trade",
-        "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why.",
+        "Open routes on the World page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why.",
     ),
     (
         "Over the water",
@@ -48,7 +48,7 @@ pub(super) const HELP: &[(&str, &str)] = &[
     ),
     (
         "Voyages",
-        "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away.",
+        "With a ship of your own you can found colonies and look for new lands: see Voyages, on the World page. A colony trades and sends silver each year, but one that is forgotten breaks away.",
     ),
     (
         "Heroes",
@@ -56,11 +56,11 @@ pub(super) const HELP: &[(&str, &str)] = &[
     ),
     (
         "War abroad",
-        "Send companies from the world page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it.",
+        "Send companies from the World page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it.",
     ),
     (
         "War",
-        "Raiders are seen months ahead. Pay them, bow to them, or raise companies in a barracks and send them out from the army page. An army that reaches the counting house takes the city; twice, and it is lost.",
+        "Raiders are seen months ahead. Pay them, bow to them, or raise companies in a barracks and send them out from the Army page. An army that reaches the counting house takes the city; twice, and it is lost.",
     ),
     (
         "Great works",

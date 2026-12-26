@@ -292,7 +292,7 @@
      ]),
     (id: "utica", name: "Utica", sea: true, cost: 0, since: 9999, until: 0, at: (101, 371), colony: true,
      mark: "colony", dress: "raider", might: 16, wealth: 1, months: 2, stance: vassal,
-     text: "The Old Town, at the mouth of the river Bagradas, on the best corn land in Africa.",
+     text: "The Old Town, at the mouth of the river Bagradas, on the best grain land in Africa.",
      buys: [
         (good: pottery, price: 120, loads: 10),
         (good: oil, price: 135, loads: 8),

@@ -71,17 +71,15 @@ pub fn mission(plan: Plan, theme: Option<Theme>) -> Result<(Theme, Scenario), St
     s.money = 6000;
     s.goals = match theme {
         Theme::Growth => vec![people(&mut d, 100), goal("Plastered houses or better", "atleast5", d.round(8, 20, 4))],
-        Theme::Potters => vec![
-            people(&mut d, 80),
-            goal("Measures of pottery sold abroad", "exported.pottery", d.round(3000, 6000, 500)),
-        ],
-        Theme::Oil => {
-            vec![people(&mut d, 80), goal("Measures of oil sold abroad", "exported.oil", d.round(1500, 3500, 500))]
+        Theme::Potters => {
+            vec![people(&mut d, 80), goal("Loads of pottery sold abroad", "exported.pottery", d.round(3000, 6000, 500))]
         }
-        Theme::Copper => vec![
-            people(&mut d, 80),
-            goal("Measures of copper sold abroad", "exported.copper", d.round(1000, 2500, 500)),
-        ],
+        Theme::Oil => {
+            vec![people(&mut d, 80), goal("Loads of oil sold abroad", "exported.oil", d.round(1500, 3500, 500))]
+        }
+        Theme::Copper => {
+            vec![people(&mut d, 80), goal("Loads of copper sold abroad", "exported.copper", d.round(1000, 2500, 500))]
+        }
         Theme::Mint => vec![people(&mut d, 90), goal("Shekels struck", "minted", d.round(1500, 3000, 500))],
         Theme::Monument => {
             s.money = 9000;

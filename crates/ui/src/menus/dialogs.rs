@@ -161,7 +161,7 @@ impl Game {
             fact("You pay back each year, for five years", number((all / sim::LOAN_YEARS) as i64), RED),
             fact("You pay back in all", number(all as i64), INK),
         ];
-        let rest = "The payment leaves the treasury by itself once a year. If there is not enough silver on that day, your favour falls. You can pay the whole debt sooner, on the page of the treasury. Borrowed silver does not count towards the goals of the mission.";
+        let rest = "The payment leaves the treasury by itself once a year. If there is not enough silver on that day, your favour falls. You can pay the whole debt sooner, on the Treasury page. Borrowed silver does not count towards the goals of the mission.";
         col(vec![words(Style::Body, INK, text), col(terms).gap(4), words(Style::Small, FADED, rest)]).gap(12)
     }
 

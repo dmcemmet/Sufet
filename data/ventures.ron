@@ -30,7 +30,7 @@
      text: "Ships blown out past the Pillars tell of a great green island with rivers and fruit trees. They may even have seen it."),
     (id: "africa", name: "Around Africa for the pharaoh", since: 609, until: 595,
      money: 600, goods: [(barley, 6), (oil, 2)], months: 36, risk: 22, prize: Find(money: 4000, goods: [], renown: 30),
-     text: "Necho of Egypt will pay Phoenicians to sail down the Red Sea and come home through the Pillars. They must sow corn on the way, and wait for it to ripen."),
+     text: "Necho of Egypt will pay Phoenicians to sail down the Red Sea and come home through the Pillars. They must sow grain on the way, and wait for it to ripen."),
     (id: "tin", name: "The tin islands", since: 525,
      money: 900, goods: [(barley, 5), (pottery, 3)], months: 14, risk: 18, prize: Find(money: 600, goods: [(tin, 8)], renown: 14),
      text: "Himilco went north for four months, through fog, weed and beasts of the sea. He said so himself, and he had no wish to be followed."),

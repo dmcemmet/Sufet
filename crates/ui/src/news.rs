@@ -69,8 +69,7 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
             Cue::News,
         ),
         Grumbling => (
-            tr("The people grumble. They work less, and the angriest are leaving. See the page about people.")
-                .into_owned(),
+            tr("The people grumble. They work less, and the angriest are leaving. See the People page.").into_owned(),
             true,
             Cue::News,
         ),
@@ -106,7 +105,7 @@ fn trade(e: &EventKind) -> Option<News> {
         Storm => (tr("A storm! Every boat stays in the harbour.").into_owned(), true, Cue::Ship),
         Blockade { ships } => (
             t!(
-                "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the army page.",
+                "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the Army page.",
                 ships
             ),
             true,
@@ -207,7 +206,7 @@ fn war(defs: &Defs, e: &EventKind) -> Option<News> {
         ),
         CompanyReady => (tr("A company stands at full strength.").into_owned(), false, Cue::Horn),
         RaidSeen { from, men } => (
-            t!("{from}: {men} {men|man is|men are} gathering against us. See the army page.", from, men),
+            t!("{from}: {men} {men|man is|men are} gathering against us. See the Army page.", from, men),
             true,
             Cue::Horn,
         ),
@@ -253,7 +252,7 @@ fn legends(defs: &Defs, e: &EventKind) -> Option<News> {
         HeroHurt { hero } => (t!("{hero} is wounded, and has to rest for a month.", hero = tr(hero)), true, Cue::News),
         HeroLeft { hero } => (t!("{hero} has no hall here any more, and has left.", hero = tr(hero)), true, Cue::News),
         QuestAsked { name, from } => (
-            t!("{name}: a quest for a hero, from {from}. See the page of heroes.", name = tr(name), from = tr(from)),
+            t!("{name}: a quest for a hero, from {from}. See the Heroes page.", name = tr(name), from = tr(from)),
             false,
             Cue::Horn,
         ),

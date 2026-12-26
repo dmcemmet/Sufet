@@ -34,7 +34,7 @@ msgstr "Pole jęczmienia"
 
 #: data/buildings.ron
 msgid "Grows all year and is harvested once, in May. Needs fertile land."
-msgstr "Rośnie cały rok, a żniwa są raz, w maju. Potrzebuje żyznej ziemi."
+msgstr "Rośnie cały rok, a żniwa są raz, w maju. Wymaga żyznej ziemi."
 
 #: data/buildings.ron
 msgid "Goat fold"
@@ -98,7 +98,7 @@ msgstr "Studnia"
 
 #: data/buildings.ron
 msgid "Plain water for the houses around it. Needs groundwater, shown by damp green grass."
-msgstr "Zwykła woda dla okolicznych domów. Potrzebuje wody gruntowej, którą zdradza wilgotna zielona trawa."
+msgstr "Zwykła woda dla okolicznych domów. Wymaga wody gruntowej, którą zdradza wilgotna, zielona trawa."
 
 #: data/buildings.ron
 msgid "Rain cistern"
@@ -418,7 +418,7 @@ msgstr "Dom bohatera"
 
 #: data/buildings.ron
 msgid "A home for one hero. Each hero needs a separate hall. The Heroes page shows what each of them asks for before they come."
-msgstr "Dom dla jednego bohatera. Każdy bohater potrzebuje osobnego domu. Na stronie „Bohaterowie” zobaczysz, czego każdy z nich żąda, zanim przyjdzie."
+msgstr "Dom dla jednego bohatera. Każdy bohater potrzebuje osobnego domu. Na stronie bohaterów zobaczysz, czego każdy z nich żąda, zanim przyjdzie."
 
 #: data/buildings.ron
 msgid "School of letters"
@@ -766,7 +766,7 @@ msgstr "Wybierz drogę: trybut dla Asyrii w Arwadzie albo kolonia na Cyprze. Ka�
 
 #: data/campaigns.ron
 msgid "The Assyrian has his silver and his jars, and has gone home. Arwad keeps its walls, its ships and its name."
-msgstr "Asyryjczyk dostał swoje srebro i dzbany i wrócił do domu. Arwad zachował mury, statki i imię."
+msgstr "Asyryjczyk dostał swoje srebro i dzbany i wrócił do domu. Arwad zachował mury, statki i nazwę."
 
 #: data/campaigns.ron
 msgid "Kition"
@@ -802,7 +802,7 @@ msgstr "Za Słupami Melkarta za oliwę płacą srebrem."
 
 #: data/campaigns.ron
 msgid "Two pillars of bronze stand at the end of the world, with the price of everything written on them. The silver goes east on every tide."
-msgstr "Na końcu świata stoją dwa słupy z brązu, a na nich zapisano cenę wszystkiego. Srebro odpływa na wschód z każdym odpływem."
+msgstr "Na końcu świata stoją dwa słupy z brązu, a na nich zapisano cenę wszystkiego. Z każdym odpływem srebro płynie na wschód."
 
 #: data/campaigns.ron
 msgid "Tyre besieged"
@@ -830,7 +830,7 @@ msgstr "Woda płynie przez tarasy Eszmuna, a kupcy z całego morza odliczają mo
 
 #: data/campaigns.ron
 msgid "Carthage at war"
-msgstr "Kartagina w ogniu"
+msgstr "Wojna o Kartaginę"
 
 #: data/campaigns.ron
 msgid "The Greeks have landed in Africa. Carthage calls."
@@ -882,7 +882,7 @@ msgstr "W popiele rosną winorośle, w cysternach stoi woda. Membliaros przesta�
 
 #: data/campaigns.ron
 msgid "Thasos"
-msgstr "Tazos"
+msgstr "Tasos"
 
 #: data/campaigns.ron
 msgid "There is no bull in the north, but there is a mountain with metal in it."
@@ -990,7 +990,7 @@ msgstr "Czworo bohaterów przeciwko czterem potworom. Łowca Akhat odmawia bogin
 
 #: data/campaigns.ron
 msgid "The beasts are dead, and all five cities are safe."
-msgstr "Bestie nie żyją, a wszystkie pięć miast jest bezpiecznych."
+msgstr "Bestie nie żyją, a we wszystkich pięciu miastach jest bezpiecznie."
 
 #: data/campaigns.ron
 msgid "Ugarit"
@@ -1142,7 +1142,7 @@ msgstr "We wzgórzach Sardynii jest srebro, a tuż przy brzegu wyspa. Zacznij w 
 
 #: data/campaigns.ron
 msgid "Silver goes out by one harbour, and bread comes in by the other. The people of the towers were asked to supper, and brought their own wine."
-msgstr "Jednym portem wypływa srebro, drugim wpływa chleb. Lud wież przyszedł na wieczerzę i przyniósł własne wino."
+msgstr "Jednym portem wypływa srebro, drugim wpływa chleb. Lud wież przyszedł na kolację i przyniósł własne wino."
 
 #: data/campaigns.ron
 msgid "Motya"
@@ -1458,7 +1458,7 @@ msgstr "Misja rozgrywa się całe wieki po tym wybuchu."
 
 #: data/codex.ron
 msgid "Herodotus visited Thasos and saw old Phoenician gold mines there. In their search for gold, he writes, people had turned a great mountain upside down. He also saw a temple of Herakles of Tyre. That was the Greek name for Melqart."
-msgstr "Herodot odwiedził Tazos i widział tam stare fenickie kopalnie złota. Pisze, że szukając kruszcu, ludzie przewrócili do góry nogami wielką górę. Widział też świątynię Heraklesa z Tyru. Tak Grecy nazywali Melkarta."
+msgstr "Herodot odwiedził Tasos i widział tam stare fenickie kopalnie złota. Pisze, że szukając kruszcu, ludzie przewrócili do góry nogami wielką górę. Widział też świątynię Heraklesa z Tyru. Tak Grecy nazywali Melkarta."
 
 #: data/codex.ron
 msgid "The real mines gave gold. In the game they give silver. We also made up the year and the raids."
@@ -1626,7 +1626,7 @@ msgstr "W grze Akko może się obronić. Naprawdę się poddało."
 
 #: data/codex.ron
 msgid "The stone coffin of King Eshmunazar of Sidon bears a long inscription. In it he says that the king of Persia gave him Dor and Joppa, rich grain lands in the plain of Sharon, as a reward for his great deeds."
-msgstr "Na kamiennym sarkofagu króla Sydonu Eszmunazara jest długi napis. Król mówi w nim, że władca Persji dał mu Dor i Jafę, bogate w zboże ziemie na równinie Szaron, w nagrodę za wielkie czyny."
+msgstr "Na kamiennym sarkofagu króla Sydonu Eszmunazara jest długi napis. Król mówi w nim, że władca Persji dał mu Dor i Joppę, bogate w zboże ziemie na równinie Szaron, w nagrodę za wielkie czyny."
 
 #: data/codex.ron
 msgid "We made up which harvests are good, and all the orders for barley."
@@ -1918,7 +1918,7 @@ msgstr "Melkart"
 
 #: data/codex.ron
 msgid "His name means “king of the city”, and the city was Tyre. He looked after its people, its trade and its settlements abroad. Where Tyrians went they built him a temple, at Gadir, on Thasos, at Lixus. Carthage sent him gifts every year. The Greeks called him Herakles, and so the rocks at Gibraltar became the Pillars of Herakles."
-msgstr "Jego imię znaczy „król miasta”, a chodzi o Tyr. Opiekował się jego ludźmi, handlem i osadami za morzem. Gdziekolwiek Tyryjczycy dotarli, stawiali mu świątynię: w Gadirze, na Tazos, w Liksusie. Kartagina co roku posyłała mu dary. Grecy nazywali go Heraklesem i dlatego skały przy Gibraltarze to Słupy Heraklesa."
+msgstr "Jego imię znaczy „król miasta”, a chodzi o Tyr. Opiekował się jego ludźmi, handlem i osadami za morzem. Gdziekolwiek Tyryjczycy dotarli, stawiali mu świątynię: w Gadirze, na Tasos, w Liksusie. Kartagina co roku posyłała mu dary. Grecy nazywali go Heraklesem i dlatego skały przy Gibraltarze to Słupy Heraklesa."
 
 #: data/codex.ron
 msgid "In the game his favour helps your ships. That is our idea."
@@ -2070,7 +2070,7 @@ msgstr "Gorączka szerzy się o połowę wolniej."
 
 #: data/heroes.ron
 msgid "Melqart cuts off the heads, and I burn the necks. Then they sing about Melqart."
-msgstr "Melkart odcina głowy, a ja przypalam szyje. A potem śpiewają o Melqarcie."
+msgstr "Melkart odcina głowy, a ja przypalam szyje. A potem śpiewają o Melkarcie."
 
 #: data/heroes.ron
 msgid "My horses are standing at the gate. Please do not touch them. They bite."
@@ -2126,7 +2126,7 @@ msgstr "Żona mówi, że syczę przez sen. Oboje trochę się tym martwimy."
 
 #: data/heroes.ron
 msgid "The lion of the hills"
-msgstr "Lew z gór"
+msgstr "Lew ze wzgórz"
 
 #: data/heroes.ron
 msgid "The biggest lion that anybody has seen. Common arrows get stuck in its thick mane."
@@ -2341,7 +2341,7 @@ msgid "An island city beyond the Pillars of Melqart, as near to the silver of Ta
 msgstr "Miasto na wyspie za Słupami Melkarta, najbliżej srebra Tarszisz, jak tylko może podpłynąć statek."
 
 #: data/partners.ron
-msgid "The Old Town, at the mouth of the river Bagradas, on the best corn land in Africa."
+msgid "The Old Town, at the mouth of the river Bagradas, on the best grain land in Africa."
 msgstr "Stare Miasto u ujścia rzeki Bagradas, na najlepszych polach zboża w Afryce."
 
 #: data/partners.ron
@@ -2469,7 +2469,7 @@ msgid "A temple"
 msgstr "Świątynia"
 
 #: data/scenarios.ron
-msgid "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAssyria, the kingdom on the Tigris, has the strongest army in the world. Its king Ashurnasirpal has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and \"Arwad, which is in the midst of the sea\". He will ask for it again. Pay him, and his army will stay on the mainland."
+msgid "An island of rock two miles from the shore. There is little soil and less water: what Arwad drinks must fall from the sky, and be kept.\n\nAssyria, the kingdom on the Tigris, has the strongest army in the world. Its king Ashurnasirpal has marched to the Great Sea and washed his weapons in it. He writes that he received tribute from Tyre, Sidon, Gebal, and “Arwad, which is in the midst of the sea”. He will ask for it again. Pay him, and his army will stay on the mainland."
 msgstr "Skalna wyspa dwie mile od brzegu. Ziemi tu mało, a wody jeszcze mniej: wszystko, co Arwad pije, musi spaść z nieba i trafić do cystern.\n\nAsyria, królestwo nad Tygrysem, ma najsilniejsze wojsko na świecie. Jej król Aszurnasirpal doszedł do Wielkiego Morza i obmył w nim swój oręż. Pisze, że odebrał trybut od Tyru, Sydonu, Gebal i „Arwadu, który leży pośród morza”. Zażąda go znowu. Zapłać, a jego wojsko zostanie na stałym lądzie."
 
 #: data/scenarios.ron
@@ -2738,7 +2738,7 @@ msgstr "Pięć ładunków oliwy dla pałacu. Słyszeli, że pytasz o Europę, i 
 
 #: data/scenarios.ron
 msgid "North, and north again, until the pines come down to the water. There is no bull here, and no Europa. But Kadmos's nephew Thasos picked up a stone on the eastern ridge, and it was heavier than a stone should be.\n\nMore than eight hundred years from now the Greek traveller Herodotus will come here and write of a great mountain turned upside down in the search for metal. Be the first to dig.\n\nMelqart must have his share: a great temple, for a god who also went a long way from home. And watch the coast across the strait. The Thracians think the mines are theirs."
-msgstr "Na północ i jeszcze dalej na północ, aż sosny schodzą do samej wody. Nie ma tu ani byka, ani Europy. Ale Tazos, bratanek Kadmosa, podniósł na wschodnim grzbiecie kamień, a był on cięższy, niż kamień być powinien.\n\nZa ponad osiemset lat przyjedzie tu grecki podróżnik Herodot i napisze o wielkiej górze, całej zrytej w poszukiwaniu kruszcu. Zacznij kopać.\n\nMelkart musi dostać swoją część: wielką świątynię dla boga, który też zawędrował daleko od domu. I patrz na brzeg za cieśniną. Trakowie uważają kopalnie za swoje."
+msgstr "Na północ i jeszcze dalej na północ, aż sosny schodzą do samej wody. Nie ma tu ani byka, ani Europy. Ale Tasos, bratanek Kadmosa, podniósł na wschodnim grzbiecie kamień, a był on cięższy, niż kamień być powinien.\n\nZa ponad osiemset lat przyjedzie tu grecki podróżnik Herodot i napisze o wielkiej górze, całej zrytej w poszukiwaniu kruszcu. Zacznij kopać.\n\nMelkart musi dostać swoją część: wielką świątynię dla boga, który też zawędrował daleko od domu. I patrz na brzeg za cieśniną. Trakowie uważają kopalnie za swoje."
 
 #: data/scenarios.ron
 msgid "King Agenor of Tyre"
@@ -2814,7 +2814,7 @@ msgstr "Akhat wrócił do domu z łukiem z rogu i złota. W drodze bogini Anat c
 
 #: data/scenarios.ron
 msgid "The lion of the hills killed"
-msgstr "Zabity lew z gór"
+msgstr "Zabity lew ze wzgórz"
 
 #: data/scenarios.ron
 msgid "The goddess Anat wanted Aqhat's bow, and nobody refuses Anat. She sent her killer Yatpan, who struck Aqhat down while he was eating. The bow fell into the sea and was lost. Danel has buried his son here, on the shore of Lake Kinneret.\n\nIn his grief Danel cursed the clouds: seven years without rain or dew. The clouds have obeyed him, and the winters are dry. Out of the dry land beyond the lake comes a monster, a Devourer, which eats and is never full.\n\nDanel also has a daughter, Pughat. She wants to avenge her brother, and only she can kill the Devourer. Build a town by the lake, and a hall for her."
@@ -2850,7 +2850,7 @@ msgstr "Akhat pomszczony"
 
 #: data/scenarios.ron
 msgid "People in Joppa tell an old story. A queen boasted that her daughter was more beautiful than the daughters of the sea, so the sea sent a monster to eat the girl. A stranger killed it and saved her. They will still show you the rock, and the marks of her chains.\n\nIn Ugarit they know such a monster by name. It is Litan, the twisting serpent, and it has seven heads. Now it has come to the reef of Joppa, and no captain wants to spend the night in the harbour.\n\nThe god Melqart once killed a beast like this, but not alone. When he cut off a head, two grew in its place, until his friend Iolaos burned the necks with a torch. So you need Iolaos. He asks for a hall, a temple of Melqart, and plenty of oil for his torches."
-msgstr "W Joppie opowiada się starą historię. Królowa chwaliła się, że jej córka jest piękniejsza od córek morza, więc morze przysłało potwora, żeby pożarł dziewczynę. Pewien przybysz zabił go i ją ocalił. Do dziś pokazuje się tu skałę i ślady łańcuchów.\n\nW Ugarit znają takiego potwora z imienia. To Litan, wijący się wąż o siedmiu głowach. Teraz przypłynął na rafę pod Joppą i żaden kapitan nie chce nocować w porcie.\n\nBóg Melkart zabił kiedyś podobną bestię, ale nie sam. Gdy odciął jej głowę, na jej miejscu wyrastały dwie, aż jego przyjaciel Jolaos zaczął przypalać szyje pochodnią. Potrzebujesz więc Jolaosa. Prosi o dom, świątynię Melkarta i dużo oliwy do pochodni."
+msgstr "W Joppie opowiada się starą historię. Królowa chwaliła się, że jej córka jest piękniejsza od córek morza, więc morze przysłało potwora, żeby pożarł dziewczynę. Pewien przybysz zabił go i ją ocalił. Do dziś pokazuje się tu skałę i ślady łańcuchów.\n\nW Ugarit znają takiego potwora z imienia. To Litan, wijący się wąż o siedmiu głowach. Teraz przypłynął na rafę pod Joppą i żaden kapitan nie chce nocować w porcie.\n\nBóg Melkart zabił kiedyś podobną bestię, ale nie sam. Gdy odcinał jej głowę, na jej miejscu wyrastały dwie, aż jego przyjaciel Jolaos zaczął przypalać szyje pochodnią. Potrzebujesz więc Jolaosa. Prosi o dom, świątynię Melkarta i dużo oliwy do pochodni."
 
 #: data/scenarios.ron
 msgid "Fishermen saw seven swimmers behind the reef. Then they noticed that all seven heads had one body. Litan has crawled ashore. It is asleep, but in a few months it will wake up hungry."
@@ -2894,7 +2894,7 @@ msgstr "Zabity Litan o siedmiu głowach"
 
 #: data/scenarios.ron
 msgid "Melqart has fifty sons, all of the same age, and no land to give them. He has asked his friend Iolaos to find them a home across the sea.\n\nIolaos has chosen a long gulf on the island that will later be called Sardinia. There is granite here, some silver, and flat land at the head of the gulf. The people of the island build round towers of stone and watch every stranger from the top. Iolaos calls the new town Olbia, which means Happy.\n\nThe fifty brothers can fight, but not one of them can bake bread, so they need a governor. Do not let Iolaos go far. Melqart has gone to Libya without him, and may soon need his help."
-msgstr "Melkart ma pięćdziesięciu synów, wszystkich w tym samym wieku, i nie ma im gdzie dać ziemi. Poprosił swojego przyjaciela Jolaosa, żeby znalazł im dom za morzem.\n\nJolaos wybrał długą zatokę na wyspie, którą później nazwą Sardynią. Jest tu granit, trochę srebra i płaska ziemia u nasady zatoki. Mieszkańcy wyspy budują okrągłe kamienne wieże i obserwują z nich każdego obcego. Jolaos nazywa nowe miasto Olbia, czyli Szczęśliwa.\n\nPięćdziesięciu braci umie walczyć, ale żaden nie umie upiec chleba, więc potrzebują namiestnika. Miej Jolaosa w pobliżu. Melkart wyruszył bez niego do Libii i wkrótce może potrzebować pomocy."
+msgstr "Melkart ma pięćdziesięciu synów, wszystkich w tym samym wieku, i nie ma dla nich ziemi. Poprosił swojego przyjaciela Jolaosa, żeby znalazł im dom za morzem.\n\nJolaos wybrał długą zatokę na wyspie, którą później nazwą Sardynią. Jest tu granit, trochę srebra i płaska ziemia u nasady zatoki. Mieszkańcy wyspy budują okrągłe kamienne wieże i obserwują z nich każdego obcego. Jolaos nazywa nowe miasto Olbia, czyli Szczęśliwa.\n\nPięćdziesięciu braci umie walczyć, ale żaden nie umie upiec chleba, więc potrzebują namiestnika. Miej Jolaosa w pobliżu. Melkart wyruszył bez niego do Libii i wkrótce może potrzebować pomocy."
 
 #: data/scenarios.ron
 msgid "Litan left young. One of them has swum up the gulf and lain down on the beach. It has seven heads too, and it will wake up hungry."
@@ -2945,8 +2945,8 @@ msgid "Women who went for water have run home without their jars. A serpent with
 msgstr "Kobiety, które poszły po wodę, przybiegły do domu bez dzbanów. Przy źródle leży wąż ze złotym grzebieniem. Gdy Kadmos o tym usłyszał, musiał usiąść."
 
 #: data/scenarios.ron
-msgid "Seven heads have appeared in the bay: Litan has come here too. Only Iolaos can kill it. Build him a hall and call him."
-msgstr "W zatoce pojawiło się siedem głów: Litan przypłynął także tutaj. Tylko Jolaos może go zabić. Zbuduj mu dom i wezwij go."
+msgid "Seven heads have appeared in the bay: one of Litan's young has come here. Only Iolaos can kill it. Build him a hall and call him."
+msgstr "W zatoce pojawiło się siedem głów: przypłynęło tu jedno z młodych Litana. Tylko Jolaos może go zabić. Zbuduj mu dom i wezwij go."
 
 #: data/scenarios.ron
 msgid "The Encheleans"
@@ -3318,7 +3318,7 @@ msgstr "Ładunki sukna sprzedane za granicę"
 
 #: data/scenarios.ron
 msgid "Beyond the Pillars of Melqart, where the ocean begins, the water is another colour. It goes out twice a day, and comes back. On the first river of the African coast there is a hill, and on the hill an altar of Melqart which, they say, is older than the one at Gadir. In its garden, the story says, grew the golden apples that Herakles came to steal. All that is left of the garden is a few wild olives, but a story does not need more.\n\nAfter Lixus there is only the coast, and nobody can say how much of it.\n\nCarthage means to find out. Hanno is one of the two sufets, who govern Carthage. He is coming with ships to follow the shore south until it ends. He will need bread, water and men who speak to the river people. Give him all three. Build the god a house at the end of the world. And send your own ship after Hanno, or before him."
-msgstr "Za Słupami Melkarta, gdzie zaczyna się ocean, woda ma inny kolor. Dwa razy dziennie odchodzi i wraca. Nad pierwszą rzeką afrykańskiego brzegu jest wzgórze, a na nim ołtarz Melkarta, podobno starszy niż ten w Gadirze. W jego ogrodzie, jak głosi opowieść, rosły złote jabłka, po które przyszedł Herakles. Zostało z niego kilka dzikich oliwek, ale opowieści więcej nie trzeba.\n\nZa Liksusem jest już tylko wybrzeże i nikt nie wie, ile go jeszcze jest.\n\nKartagina chce to sprawdzić. Hannon, jeden z dwóch sufetów, którzy rządzą Kartaginą, rusza ze statkami na południe, wzdłuż brzegu, aż ten się skończy. Będzie potrzebował chleba, wody i ludzi, którzy dogadają się z ludem znad rzeki. Daj mu jedno, drugie i trzecie. Zbuduj bogu dom na końcu świata. I wyślij własny statek za Hannonem albo przed nim."
+msgstr "Za Słupami Melkarta, gdzie zaczyna się ocean, woda ma inny kolor. Dwa razy dziennie odchodzi i wraca. Nad pierwszą rzeką afrykańskiego brzegu jest wzgórze, a na nim ołtarz Melkarta, podobno starszy niż ten w Gadirze. W jego ogrodzie, jak głosi opowieść, rosły złote jabłka, po które przyszedł Herakles. Zostało z niego kilka dzikich oliwek, ale opowieści więcej nie trzeba.\n\nZa Liksusem jest już tylko wybrzeże i nikt nie wie, ile go jeszcze jest.\n\nKartagina chce to sprawdzić. Hannon, jeden z dwóch sufetów, którzy rządzą Kartaginą, rusza ze statkami na południe, wzdłuż brzegu, aż ten się skończy. Będzie potrzebował chleba, wody i ludzi, którzy dogadają się z ludem znad rzeki. Daj mu to wszystko. Zbuduj bogu dom na końcu świata. I wyślij własny statek za Hannonem albo przed nim."
 
 #: data/scenarios.ron
 msgid "Hanno of Carthage"
@@ -3353,7 +3353,7 @@ msgid "Voyages of discovery"
 msgstr "Wyprawy odkrywcze"
 
 #: data/scenarios.ron
-msgid "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion: Assyria is weak. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of corn. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either."
+msgid "Sargon of Assyria is dead, killed in a small war in the mountains, and his body was never found. From Babylon to the Nile everyone has drawn the same conclusion: Assyria is weak. Luli, king of Tyre and Sidon, has stopped the tribute.\n\nSennacherib, the new king, will be busy for a year or two. Then he will come down this coast with chariots, and he will ask each city in turn what it was thinking. The list of those that will open their gates is already half written: Sidon, Sarepta, Ushu, Akzib, Akko.\n\nYou hold Akko, with the best harbour south of Tyre and a plain full of grain. Get rich while the road is empty. When it is not, decide whether to pay or to fight, and be able to do either."
 msgstr "Sargon, król Asyrii, nie żyje. Zginął w małej wojnie w górach, a ciała nigdy nie znaleziono. Od Babilonu po Nil wszyscy wyciągnęli z tego ten sam wniosek: Asyria jest słaba. Luli, król Tyru i Sydonu, wstrzymał daninę.\n\nNowy król, Sennacheryb, będzie zajęty rok albo dwa. Potem zjedzie tym wybrzeżem na rydwanach i zapyta każde miasto po kolei, co sobie myślało. Lista tych, które otworzą bramy, jest już w połowie gotowa: Sydon, Sarepta, Uszu, Akzib, Akko.\n\nTwoje jest Akko, najlepszy port na południe od Tyru i równina pełna zboża. Bogać się, póki droga jest pusta. A gdy przestanie być, postanów, czy płacić, czy walczyć, i bądź w stanie zrobić jedno i drugie."
 
 #: data/scenarios.ron
@@ -3385,8 +3385,8 @@ msgid "He has shut up the king of Jerusalem like a bird in a cage, and is on his
 msgstr "Zamknął króla Jerozolimy jak ptaka w klatce i wraca do domu obok twojej bramy."
 
 #: data/scenarios.ron
-msgid "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings, as we call the king of Persia, gave him and his mother Dor and Joppa, \"the rich lands of Dagon in the plain of Sharon\", for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats."
-msgstr "Król Sydonu Eszmunazar zmarł przedwcześnie, w czternastym roku panowania. Na wieku jego sarkofagu napisano, że Pan Królów, jak nazywamy króla Persji, dał jemu i jego matce Dor i Jafę, „bogate ziemie Dagona na równinie Szaron”, za wielkie rzeczy, których dokonali, i że należą one do Sydonu na zawsze.\n\nNa zawsze to długo, ale zaczyna się od żniw. Leży tu najszersza równina całego wybrzeża, czarna i głęboka, a przed nią mały port. Sydon nigdy nie umiał się sam wyżywić. Teraz może.\n\nPan Królów nie zapomniał o swoim darze. Prowadzi wojsko na Greków, a wojsko je."
+msgid "King Eshmunazar of Sidon died before his time, in the fourteenth year of his reign. On the lid of his coffin it is written that the Lord of Kings, as we call the king of Persia, gave him and his mother Dor and Joppa, “the rich lands of Dagon in the plain of Sharon”, for the great things they had done, and that they are Sidon's for ever.\n\nFor ever is a long time, but it begins with a harvest. Here is the widest plain on the whole coast, black and deep, with a small harbour in front of it. Sidon has never been able to feed itself. Now it can.\n\nThe Lord of Kings has not forgotten his gift. He is moving an army towards the Greeks, and an army eats."
+msgstr "Król Sydonu Eszmunazar zmarł przedwcześnie, w czternastym roku panowania. Na wieku jego sarkofagu napisano, że Pan Królów, jak nazywamy króla Persji, dał jemu i jego matce Dor i Joppę, „bogate ziemie Dagona na równinie Szaron”, za wielkie rzeczy, których dokonali, i że należą one do Sydonu na zawsze.\n\nNa zawsze to długo, ale zaczyna się od żniw. Leży tu najszersza równina całego wybrzeża, czarna i głęboka, a przed nią mały port. Sydon nigdy nie umiał się sam wyżywić. Teraz może.\n\nPan Królów nie zapomniał o swoim darze. Prowadzi wojsko na Greków, a wojsko je."
 
 #: data/scenarios.ron
 msgid "The queen mother in Sidon"
@@ -3529,8 +3529,8 @@ msgid "The treasury of Rome is empty. Its senators have paid for the last ships 
 msgstr "Skarbiec Rzymu jest pusty. Za ostatnie okręty senatorowie zapłacili sami i liczą na zysk."
 
 #: data/scenarios.ron
-msgid "The war with Rome cost us Sicily. Three years later Rome took Sardinia as well, against its own treaty. The general Hamilcar Barca took what was left, an army and three sons, and sailed to Iberia to begin again. He drowned there, in a river, covering a retreat. His son-in-law Hasdrubal prefers to talk.\n\nHe has talked himself into half of Spain, a second wife, and this place: a harbour like a bottle, five hills, a lagoon behind them, and behind that the richest silver in the world. He calls it Qart-hadasht, like the other one. The Romans, to avoid confusion, call it New Carthage.\n\nStrike the silver. Build the palace, for they say that Hasdrubal would like to be a king. Make the Iberians swear loyalty. There is a boy of nineteen in the camp who swore another oath, on an altar, when he was nine: never to be a friend of Rome. His name is Hannibal, and one day he will need all that you build here."
-msgstr "Wojna z Rzymem kosztowała nas Sycylię. Trzy lata później Rzym zabrał też Sardynię, wbrew własnemu traktatowi. Wódz Hamilkar Barkas wziął, co zostało, wojsko i trzech synów, i popłynął do Iberii zacząć od nowa. Utonął tam w rzece, osłaniając odwrót. Jego zięć Hazdrubal woli rozmawiać.\n\nWygadał już sobie pół Hiszpanii, drugą żonę i to miejsce: port jak butelka, pięć wzgórz, za nimi laguna, a dalej najbogatsze srebro świata. Nazywa je Kart-Hadaszt, jak tamto pierwsze. Rzymianie, żeby się nie myliło, mówią: Nowa Kartagina.\n\nBij srebro. Zbuduj pałac, bo Hazdrubal podobno chciałby być królem. Niech Iberowie przysięgną wierność. W obozie jest dziewiętnastolatek, który gdy miał dziewięć lat, złożył przy ołtarzu inną przysięgę: że nigdy nie będzie przyjacielem Rzymu. Nazywa się Hannibal i kiedyś będzie potrzebował wszystkiego, co tu zbudujesz."
+msgid "The war with Rome cost us Sicily. Three years later Rome took Sardinia as well, against its own treaty. The general Hamilcar Barca took what was left, an army and three sons, and sailed to Iberia to begin again. He drowned there, in a river, covering a retreat. His son-in-law Hasdrubal prefers to talk.\n\nHe has talked himself into half of Iberia, a second wife, and this place: a harbour like a bottle, five hills, a lagoon behind them, and behind that the richest silver in the world. He calls it Qart-hadasht, like the other one. The Romans, to avoid confusion, call it New Carthage.\n\nStrike the silver. Build the palace, for they say that Hasdrubal would like to be a king. Make the Iberians swear loyalty. There is a boy of nineteen in the camp who swore another oath, on an altar, when he was nine: never to be a friend of Rome. His name is Hannibal, and one day he will need all that you build here."
+msgstr "Wojna z Rzymem kosztowała nas Sycylię. Trzy lata później Rzym zabrał też Sardynię, wbrew własnemu traktatowi. Wódz Hamilkar Barkas wziął, co zostało, wojsko i trzech synów, i popłynął do Iberii zacząć od nowa. Utonął tam w rzece, osłaniając odwrót. Jego zięć Hazdrubal woli rozmawiać.\n\nWygadał już sobie pół Iberii, drugą żonę i to miejsce: port jak butelka, pięć wzgórz, za nimi laguna, a dalej najbogatsze srebro świata. Nazywa je Kart-Hadaszt, jak tamto pierwsze. Rzymianie, żeby się nie myliło, mówią: Nowa Kartagina.\n\nBij srebro. Zbuduj pałac, bo Hazdrubal podobno chciałby być królem. Niech Iberowie przysięgną wierność. W obozie jest dziewiętnastolatek, który gdy miał dziewięć lat, złożył przy ołtarzu inną przysięgę: że nigdy nie będzie przyjacielem Rzymu. Nazywa się Hannibal i kiedyś będzie potrzebował wszystkiego, co tu zbudujesz."
 
 #: data/scenarios.ron
 msgid "The Council of Carthage"
@@ -3573,8 +3573,8 @@ msgid "The palace of Hasdrubal"
 msgstr "Pałac Hazdrubala"
 
 #: data/scenarios.ron
-msgid "Hannibal crossed the Alps, and for sixteen years no army in Italy could beat him. Then he was called home and lost one battle, at Zama, and that was the war. Rome took the fleet, the elephants and Spain. It wants two hundred talents of silver a year, for fifty years, and without its leave we may not fight anyone, not even to defend ourselves.\n\nLast year the judges, who run the city as they please, paid with bad silver, and proposed a tax to make it good. The people have elected Hannibal sufet instead. He has asked to see the accounts. It seems there was always enough money. It had only been sitting in the wrong houses.\n\nHe has put his veterans to planting olive trees.\n\nPay Rome every year and to the last shekel, for it is waiting for an excuse. Then show it something it did not expect: a city that can pay the whole debt at once."
-msgstr "Hannibal przeszedł Alpy i przez szesnaście lat żadna armia w Italii nie mogła go pobić. Potem wezwano go do domu, przegrał jedną bitwę, pod Zamą, a z nią wojnę. Rzym zabrał flotę, słonie i Hiszpanię. Chce dwustu talentów srebra rocznie przez pięćdziesiąt lat, a bez jego zgody nie wolno nam z nikim walczyć, nawet w obronie.\n\nW zeszłym roku sędziowie, którzy rządzą miastem, jak chcą, zapłacili marnym srebrem i chcieli pokryć brak nowym podatkiem. Lud wolał wybrać Hannibala na sufeta. Hannibal poprosił o księgi rachunkowe. Okazuje się, że pieniędzy zawsze było dość. Leżały tylko w niewłaściwych domach.\n\nSwoim weteranom kazał sadzić drzewa oliwne.\n\nPłać Rzymowi co roku, co do szekla, bo czeka na pretekst. A potem pokaż mu coś, czego się nie spodziewał: miasto, które może spłacić cały dług naraz."
+msgid "Hannibal crossed the Alps, and for sixteen years no army in Italy could beat him. Then he was called home and lost one battle, at Zama, and that was the war. Rome took the fleet, the elephants and Iberia. It wants two hundred talents of silver a year, for fifty years, and without its leave we may not fight anyone, not even to defend ourselves.\n\nLast year the judges, who run the city as they please, paid with bad silver, and proposed a tax to make it good. The people have elected Hannibal sufet instead. He has asked to see the accounts. It seems there was always enough money. It had only been sitting in the wrong houses.\n\nHe has put his veterans to planting olive trees.\n\nPay Rome every year and to the last shekel, for it is waiting for an excuse. Then show it something it did not expect: a city that can pay the whole debt at once."
+msgstr "Hannibal przeszedł Alpy i przez szesnaście lat żadna armia w Italii nie mogła go pobić. Potem wezwano go do domu, przegrał jedną bitwę, pod Zamą, a z nią wojnę. Rzym zabrał flotę, słonie i Iberię. Chce dwustu talentów srebra rocznie przez pięćdziesiąt lat, a bez jego zgody nie wolno nam z nikim walczyć, nawet w obronie.\n\nW zeszłym roku sędziowie, którzy rządzą miastem, jak chcą, zapłacili marnym srebrem i chcieli pokryć brak nowym podatkiem. Lud wolał wybrać Hannibala na sufeta. Hannibal poprosił o księgi rachunkowe. Okazuje się, że pieniędzy zawsze było dość. Leżały tylko w niewłaściwych domach.\n\nSwoim weteranom kazał sadzić drzewa oliwne.\n\nPłać Rzymowi co roku, co do szekla, bo czeka na pretekst. A potem pokaż mu coś, czego się nie spodziewał: miasto, które może spłacić cały dług naraz."
 
 #: data/scenarios.ron
 msgid "The Senate and People of Rome"
@@ -3678,7 +3678,7 @@ msgstr "Wyznacz działki przy ulicy. Wybierz działkę pod dom i przeciągnij. O
 
 #: data/tales.ron
 msgid "Dig a well close to the houses. Wells need groundwater, which shows as damp green grass."
-msgstr "Wykop studnię blisko domów. Studnia potrzebuje wody gruntowej, którą zdradza wilgotna zielona trawa."
+msgstr "Wykop studnię blisko domów. Studnia potrzebuje wody gruntowej, którą zdradza wilgotna, zielona trawa."
 
 #: data/tales.ron
 msgid "Bread and fish"
@@ -3797,7 +3797,7 @@ msgid "King Hiram has given Tyre two harbours, so that ships can come in whateve
 msgstr "Król Hiram dał Tyrowi dwa porty, żeby statki mogły wpływać przy każdym wietrze. Na razie większość miejsc przy nabrzeżu jest pusta.\n\nKról sam przyszedł na nie popatrzeć. Postał chwilę i powiedział, że wyspa bez statków to więzienie z ładnym widokiem. Znajdź mu statki."
 
 #: data/tales.ron
-msgid "Open a route on the world page. Whoever sells barley can feed the island."
+msgid "Open a route on the World page. Whoever sells barley can feed the island."
 msgstr "Otwórz szlak na stronie świata. Kto sprzedaje jęczmień, ten wyżywi wyspę."
 
 #: data/tales.ron
@@ -3821,7 +3821,7 @@ msgid "First among cities"
 msgstr "Pierwsze z miast"
 
 #: data/tales.ron
-msgid "The temple stands, and captains steer by it. In Sidon they have begun to say \"the Tyrians\" when they mean all of us, and they do not like it at all.\n\nFill the island with people and the harbours with cargo. Hiram wants to leave his son a city that needs nobody's permission."
+msgid "The temple stands, and captains steer by it. In Sidon they have begun to say “the Tyrians” when they mean all of us, and they do not like it at all.\n\nFill the island with people and the harbours with cargo. Hiram wants to leave his son a city that needs nobody's permission."
 msgstr "Świątynia stoi i kapitanowie kierują się nią na morzu. W Sydonie zaczęto mówić „Tyryjczycy” o nas wszystkich i bardzo się to tam nie podoba.\n\nZapełnij wyspę ludźmi, a porty towarem. Hiram chce zostawić synowi miasto, które nikogo nie musi pytać o zgodę."
 
 #: data/tales.ron
@@ -3893,12 +3893,8 @@ msgid "While they were digging a well, your people struck a wall of huge squared
 msgstr "Kopiąc studnię, twoi ludzie trafili na mur z wielkich, równo ciosanych kamieni. To była świątynia. Nikt nie wie, kto ją zbudował ani jaki bóg w niej mieszkał, ale starsi robotnicy nie chcą zabrać stamtąd ani jednego kamienia.\n\nZbuduj więc naszą na wierzchu, z miejscem dla obu. Bóg, który czekał trzysta lat, zniesie sąsiada."
 
 #: data/tales.ron
-msgid "Measures of copper sold abroad"
-msgstr "Miary miedzi sprzedane za granicę"
-
-#: data/tales.ron
 msgid "Open a route to somebody who buys copper, and set copper to export on the Trade page."
-msgstr "Otwórz szlak do kogoś, kto kupuje miedź, i na stronie Handel włącz jej sprzedaż."
+msgstr "Otwórz szlak do kogoś, kto kupuje miedź, i na stronie handlu włącz jej sprzedaż."
 
 #: data/tales.ron
 msgid "A daughter worth having"
@@ -3929,7 +3925,7 @@ msgid "The Libyans have come to look at the city that an oxhide bought. They wer
 msgstr "Libijczycy przyszli obejrzeć miasto, które kupiono za skórę wołu. Nie byli źli. Obeszli je raz dookoła, licząc kroki, i wybuchnęli śmiechem. Potem poprosili o czynsz.\n\nMają zboże, konie i dobrą ziemię. My mamy dzbany i oliwę. Na przyjaźń wystarczy, byle każdy płacił w terminie."
 
 #: data/tales.ron
-msgid "Build it on the shore, and open a route on the world page."
+msgid "Build it on the shore, and open a route on the World page."
 msgstr "Postaw ją na brzegu i otwórz szlak na stronie świata."
 
 #: data/tales.ron
@@ -3993,7 +3989,7 @@ msgid "A city at the edge of the world"
 msgstr "Miasto na skraju świata"
 
 #: data/tales.ron
-msgid "Sailors now say \"as far as Gadir\" when they mean very far indeed. Children are being born here who have never seen Tyre, and think of the ocean as an ordinary sea.\n\nFinish the temple, and send the silver home. Then this is no longer the end of the road, but a city like any other, only with better sunsets."
+msgid "Sailors now say “as far as Gadir” when they mean very far indeed. Children are being born here who have never seen Tyre, and think of the ocean as an ordinary sea.\n\nFinish the temple, and send the silver home. Then this is no longer the end of the road, but a city like any other, only with better sunsets."
 msgstr "Żeglarze mówią teraz „aż do Gadiru”, gdy mają na myśli naprawdę daleko. Rodzą się tu dzieci, które nigdy nie widziały Tyru, a ocean uważają za zwykłe morze.\n\nDokończ świątynię i wyślij srebro do domu. Wtedy nie będzie to już koniec drogi, tylko miasto jak każde inne, choć z ładniejszymi zachodami słońca."
 
 #: data/tales.ron
@@ -4061,11 +4057,11 @@ msgid "An owl and a galley"
 msgstr "Sowa i galera"
 
 #: data/tales.ron
-msgid "A merchant put two coins on your table: an owl from Athens and a blank piece of silver. \"People trust the owl,\" he said, \"because it always weighs the same. Nobody even looks at it any more.\"\n\nThat is what the king wants: a coin that nobody has to look at. He has already chosen the galley. He asks that all the oars be shown."
+msgid "A merchant put two coins on your table: an owl from Athens and a blank piece of silver. “People trust the owl,” he said, “because it always weighs the same. Nobody even looks at it any more.”\n\nThat is what the king wants: a coin that nobody has to look at. He has already chosen the galley. He asks that all the oars be shown."
 msgstr "Kupiec położył na twoim stole dwie rzeczy: monetę z sową z Aten i gładki krążek srebra. „Ludzie ufają sowie – powiedział – bo zawsze waży tyle samo. Nikt już nawet na nią nie patrzy”.\n\nTego właśnie chce król: monety, na którą nikt nie musi patrzeć. Galerę już wybrał. Prosi, żeby było widać wszystkie wiosła."
 
 #: data/tales.ron
-msgid "Open the route to Tarshish on the world page, buy silver ore, and build the mint."
+msgid "Open the route to Tarshish on the World page, buy silver ore, and build the mint."
 msgstr "Otwórz na stronie świata szlak do Tarszisz, kup rudę srebra i zbuduj mennicę."
 
 #: data/tales.ron
@@ -4117,7 +4113,7 @@ msgid "Victory and what comes after"
 msgstr "Zwycięstwo i co potem"
 
 #: data/tales.ron
-msgid "Wars are won by those who are still there at the end. The enemy has no ships, no friends and fewer men each year. The Libyans have noticed, and their chiefs have begun to greet you first.\n\nBeat off what is left, finish the harbour, and bring a neighbour back under your protection. You can deal with the nations on the world page."
+msgid "Wars are won by those who are still there at the end. The enemy has no ships, no friends and fewer men each year. The Libyans have noticed, and their chiefs have begun to greet you first.\n\nBeat off what is left, finish the harbour, and bring a neighbour back under your protection. You can deal with the nations on the World page."
 msgstr "Wojnę wygrywa ten, kto na końcu wciąż stoi. Wróg nie ma okrętów ani przyjaciół, a ludzi z roku na rok mniej. Libijczycy to zauważyli i ich wodzowie zaczęli kłaniać się pierwsi.\n\nOdeprzyj to, co zostało, dokończ port i przywróć któregoś z sąsiadów pod swoją opiekę. O stosunkach z ludami decydujesz na stronie świata."
 
 #: data/tales.ron
@@ -4141,7 +4137,7 @@ msgid "Kadmos asks every captain the same question: a white bull, and a girl on 
 msgstr "Kadmos pyta każdego kapitana o to samo: biały byk, a na jego grzbiecie dziewczyna? Teraz już z daleka na jego widok kręcą głowami.\n\nAle kapitanowie potrzebują wody, chleba i towaru, a przy załadunku rozmawiają. Otwórz port dla większej ich liczby. Skorzysta na tym miasto, a może któryś coś widział."
 
 #: data/tales.ron
-msgid "Mycenae buys jars, copper and cedar, and pays well. Open the route on the world page."
+msgid "Mycenae buys jars, copper and cedar, and pays well. Open the route on the World page."
 msgstr "Mykeny kupują dzbany, miedź i cedr, i dobrze płacą. Otwórz szlak na stronie świata."
 
 #: data/tales.ron
@@ -4226,7 +4222,7 @@ msgstr "Gdziekolwiek ludzie z Tyru osiedlą się daleko od domu, budują Melkart
 
 #: data/tales.ron
 msgid "Lay its foundations. You will find it among the great works."
-msgstr "Połóż jego fundamenty. Znajdziesz go wśród wielkich budowli."
+msgstr "Połóż fundamenty. Szukaj wśród wielkich budowli."
 
 #: data/tales.ron
 msgid "The island gets a name"
@@ -4253,7 +4249,7 @@ msgid "Men from the ground"
 msgstr "Ludzie z ziemi"
 
 #: data/tales.ron
-msgid "The five who were left after the fight are model citizens. They get up early and are polite to their neighbours. But they never talk about their childhood, because they did not have one.\n\nYesterday one of them walked out to the field, put his ear to the ground and came back at once. \"Build a barracks,\" he said."
+msgid "The five who were left after the fight are model citizens. They get up early and are polite to their neighbours. But they never talk about their childhood, because they did not have one.\n\nYesterday one of them walked out to the field, put his ear to the ground and came back at once. “Build a barracks,” he said."
 msgstr "Pięciu, którzy zostali po walce, to wzorowi obywatele. Wstają wcześnie i są uprzejmi dla sąsiadów. Nie mówią tylko o dzieciństwie, bo go nie mieli.\n\nWczoraj jeden z nich wyszedł w pole, przyłożył ucho do ziemi i od razu wrócił. „Zbuduj koszary” – powiedział."
 
 #: data/tales.ron
@@ -4297,7 +4293,7 @@ msgid "Snails"
 msgstr "Ślimaki"
 
 #: data/tales.ron
-msgid "The murex is a snail with thorns. It eats other snails, moves slowly and tastes of very little. The children of the town collect the pretty shells. Their mothers throw them out again, because of the smell.\n\nArishat has sent a note with your first cargo of jars: \"Do not fall in love with the shells. Count the vats.\""
+msgid "The murex is a snail with thorns. It eats other snails, moves slowly and tastes of very little. The children of the town collect the pretty shells. Their mothers throw them out again, because of the smell.\n\nArishat has sent a note with your first cargo of jars: “Do not fall in love with the shells. Count the vats.”"
 msgstr "Szkarłatnik to ślimak z kolcami. Zjada inne ślimaki, rusza się powoli i prawie nie ma smaku. Dzieci zbierają ładne muszle, a matki wyrzucają je z powrotem, bo cuchną.\n\nAriszat przysłała z pierwszym ładunkiem dzbanów kartkę: „Nie zakochaj się w muszlach. Licz kadzie”."
 
 #: data/tales.ron
@@ -4322,7 +4318,7 @@ msgstr "Zbuduj przystań handlową i otwórz dwa szlaki. Ten sam towar ma w każ
 
 #: data/tales.ron
 msgid "Read the news from the markets on the Trade page. Sell what is dear now, and keep what is cheap until it is dear again."
-msgstr "Czytaj wieści z rynków na stronie Handel. Sprzedawaj to, co teraz drogie, a to, co tanie, trzymaj, aż znów zdrożeje."
+msgstr "Czytaj wieści z rynków na stronie handlu. Sprzedawaj to, co teraz drogie, a to, co tanie, trzymaj, aż znów zdrożeje."
 
 #: data/tales.ron
 msgid "What Arishat wants to see"
@@ -4413,7 +4409,7 @@ msgid "The caravan leader knows every stone of the pass, and has given most of t
 msgstr "Przewodnik karawany zna każdy kamień na przełęczy i większość z nich jakoś nazwał, zwykle nieuprzejmie. Mówi, że za górami jest miasto, w którym budują pałac, jakiego nie było, i że żelazo potrzebne im jest do wszystkiego, od zawiasów po łańcuchy.\n\nDługo czekać nie będzie. Jego osły jedzą tak samo, z ładunkiem czy bez."
 
 #: data/tales.ron
-msgid "Open the road to Assyria on the world page."
+msgid "Open the road to Assyria on the World page."
 msgstr "Otwórz drogę do Asyrii na stronie świata."
 
 #: data/tales.ron
@@ -4425,7 +4421,7 @@ msgid "A bad year will come"
 msgstr "Przyjdzie gorszy rok"
 
 #: data/tales.ron
-msgid "The woman who keeps the weights has written to you. \"When a king builds, he pays anything,\" she says. \"When he has finished, he pays nothing. My grandmother sold to kings, and she always kept a year's bread in the house.\"\n\nSell the iron while they want it. And see that at the end of the year there is more silver in the chest than at the beginning."
+msgid "The woman who keeps the weights has written to you. “When a king builds, he pays anything,” she says. “When he has finished, he pays nothing. My grandmother sold to kings, and she always kept a year's bread in the house.”\n\nSell the iron while they want it. And see that at the end of the year there is more silver in the chest than at the beginning."
 msgstr "Kobieta, która przechowuje odważniki, napisała do ciebie. „Król, który buduje, zapłaci każdą cenę – pisze. – Król, który skończył, nie płaci nic. Moja babka sprzedawała królom i zawsze miała w domu chleb na rok”.\n\nSprzedawaj żelazo, póki go chcą. I pilnuj, żeby pod koniec roku w skrzyni było więcej srebra niż na początku."
 
 #: data/tales.ron
@@ -4489,8 +4485,8 @@ msgid "The whole world on one quay"
 msgstr "Cały świat na jednym nabrzeżu"
 
 #: data/tales.ron
-msgid "On Delos they have a saying: \"Merchant, sail in, unload, everything is sold.\" By noon a cargo has changed hands three times, and nobody has moved it from the quay.\n\nIn one morning you can hear Greek, Latin, Aramaic, Egyptian and two languages that nobody could name. All of them mean the same thing: how much?"
-msgstr "Na Delos mówią: „Kupcze, przybij, wyładuj, wszystko sprzedane”. Do południa ładunek trzy razy zmienia właściciela, choć nikt nie ruszył go z nabrzeża.\n\nJednego ranka można usłyszeć grekę, łacinę, aramejski, egipski i dwa języki, których nikt nie umie nazwać. We wszystkich pada to samo pytanie: ile?"
+msgid "On Delos they have a saying: “Merchant, sail in and unload: everything is sold.” By noon a cargo has changed hands three times, and nobody has moved it from the quay.\n\nIn one morning you can hear Greek, Latin, Aramaic, Egyptian and two languages that nobody could name. All of them mean the same thing: how much?"
+msgstr "Na Delos mówią: „Zawijaj, kupcze, i wyładowuj: wszystko sprzedane”. Do południa ładunek trzy razy zmienia właściciela, choć nikt nie ruszył go z nabrzeża.\n\nJednego ranka można usłyszeć grekę, łacinę, aramejski, egipski i dwa języki, których nikt nie umie nazwać. We wszystkich pada to samo pytanie: ile?"
 
 #: data/tales.ron
 msgid "First open a route to a harbour that sells barley. Then find out what each of the others pays, and for what."
@@ -4542,11 +4538,11 @@ msgstr "Akhat przyjdzie do miasta, które ma 300 mieszkańców, plac zapaśniczy
 
 #: data/tales.ron
 msgid "The hunter"
-msgstr "Myśliwy"
+msgstr "Łowca"
 
 #: data/tales.ron
 msgid "Aqhat trains every morning, and half the town comes to watch. He is young, he is good, and he knows it. His sister Pughat, who carries water past the wrestling ground, says that a lion does not clap.\n\nCall him to his hall. The lion will not wait until he is older."
-msgstr "Akhat ćwiczy co rano, a pół miasta przychodzi popatrzeć. Jest młody, jest dobry i wie o tym. Jego siostra Pughat, która nosi wodę obok placu zapasów, mówi, że lew nie będzie bił brawa.\n\nWezwij go do jego domu. Lew nie poczeka, aż Akhat dorośnie."
+msgstr "Akhat ćwiczy co rano, a pół miasta przychodzi popatrzeć. Jest młody, jest dobry i wie o tym. Jego siostra Pughat, która nosi wodę obok placu zapaśniczego, mówi, że lew nie będzie bił brawa.\n\nWezwij go do jego domu. Lew nie poczeka, aż Akhat dorośnie."
 
 #: data/tales.ron
 msgid "Aqhat in his hall"
@@ -4585,12 +4581,12 @@ msgid "The water carrier"
 msgstr "Dziewczyna z dzbanem"
 
 #: data/tales.ron
-msgid "Pughat gets up before the stars go out, draws water, and wipes the dew from the barley. There is no dew this year, but she goes out all the same.\n\nShe has asked her father for his blessing. She told him what she wants to do to the man who killed her brother. Danel said: \"Let her live who gives life back to her family.\" Then he went inside."
+msgid "Pughat gets up before the stars go out, draws water, and wipes the dew from the barley. There is no dew this year, but she goes out all the same.\n\nShe has asked her father for his blessing. She told him what she wants to do to the man who killed her brother. Danel said: “Let her live who gives life back to her family.” Then he went inside."
 msgstr "Pughat wstaje, zanim zgasną gwiazdy, nosi wodę i strąca rosę z jęczmienia. W tym roku rosy nie ma, ale ona i tak wychodzi.\n\nPoprosiła ojca o błogosławieństwo. Powiedziała mu, co chce zrobić człowiekowi, który zabił jej brata. Danel odrzekł: „Niech żyje ta, która wraca życie swojej rodzinie”. I wszedł do domu."
 
 #: data/tales.ron
 msgid "You will find it among the culture buildings."
-msgstr "Znajdziesz go wśród budynków kultury."
+msgstr "Znajdziesz go wśród budowli kultury."
 
 #: data/tales.ron
 msgid "Pughat will come to a town of 400 people with a temple of Astarte and two loads of cloth in store. You can weave the cloth or buy it."
@@ -4673,8 +4669,8 @@ msgid "A hall for Iolaos"
 msgstr "Dom dla Jolaosa"
 
 #: data/tales.ron
-msgid "The brothers have divided the work. Forty-nine of them are guarding the camp, and one is cooking. They change the cook every day, and every day they regret it.\n\nIolaos has watched this for a while. He says he will take things in hand, but he is too old to live in a tent with fifty nephews."
-msgstr "Bracia podzielili się pracą. Czterdziestu dziewięciu pilnuje obozu, a jeden gotuje. Kucharza zmieniają codziennie i codziennie tego żałują.\n\nJolaos przyglądał się temu przez jakiś czas. Mówi, że weźmie sprawy w swoje ręce, ale jest za stary, żeby mieszkać w namiocie z pięćdziesięcioma bratankami."
+msgid "The brothers have divided the work. Forty-nine of them are guarding the camp, and one is cooking. They change the cook every day, and every day they regret it.\n\nIolaos has watched this for a while. He says he will take things in hand, but he is too old to live in a tent with fifty young men."
+msgstr "Bracia podzielili się pracą. Czterdziestu dziewięciu pilnuje obozu, a jeden gotuje. Kucharza zmieniają codziennie i codziennie tego żałują.\n\nJolaos przyglądał się temu przez jakiś czas. Mówi, że weźmie sprawy w swoje ręce, ale jest za stary, żeby mieszkać w namiocie z pięćdziesięcioma młodzieńcami."
 
 #: data/tales.ron
 msgid "Iolaos needs a hall in a town of 500 people, with a temple of Melqart and three loads of oil in store."
@@ -4729,7 +4725,7 @@ msgid "Another serpent, another spring"
 msgstr "Znowu wąż, znowu źródło"
 
 #: data/tales.ron
-msgid "The women who fetch water have started to go in pairs, and then in fours. Now they do not go at all.\n\nKadmos heard them talk, and for a long time he said nothing. \"I have done this before,\" he told Harmonia at last. \"I know how it goes. I also know what it costs.\" Then he looked for his spear."
+msgid "The women who fetch water have started to go in pairs, and then in fours. Now they do not go at all.\n\nKadmos heard them talk, and for a long time he said nothing. “I have done this before,” he told Harmonia at last. “I know how it goes. I also know what it costs.” Then he looked for his spear."
 msgstr "Kobiety, które chodzą po wodę, zaczęły chodzić parami, potem czwórkami. Teraz nie chodzą wcale.\n\nKadmos słyszał, jak o tym rozmawiają, i długo milczał. „Już to kiedyś robiłem – powiedział w końcu do Harmonii. – Wiem, jak to się odbywa. Wiem też, ile to kosztuje”. I poszedł szukać włóczni."
 
 #: data/tales.ron
@@ -4801,7 +4797,7 @@ msgid "Copper for bread"
 msgstr "Miedź za chleb"
 
 #: data/tales.ron
-msgid "The king's servants sleep in their clothes, with their shoes on. They are still afraid that somebody will send them home. Elissa has given them the best places by the fire. \"They believe that they threw away a king's gold,\" she said. \"Nobody will ever be more loyal to me.\"\n\nBut sand and loyalty do not buy bread. The hills are full of copper."
+msgid "The king's servants sleep in their clothes, with their shoes on. They are still afraid that somebody will send them home. Elissa has given them the best places by the fire. “They believe that they threw away a king's gold,” she said. “Nobody will ever be more loyal to me.”\n\nBut sand and loyalty do not buy bread. The hills are full of copper."
 msgstr "Słudzy króla śpią w ubraniach i w butach. Wciąż się boją, że ktoś odeśle ich do domu. Elissa dała im najlepsze miejsca przy ogniu. „Myślą, że wyrzucili do morza złoto króla – powiedziała. – Nikt nigdy nie będzie mi wierniejszy”.\n\nAle za piasek i wierność nie kupi się chleba. Na szczęście wzgórza są pełne miedzi."
 
 #: data/tales.ron
@@ -4834,7 +4830,7 @@ msgstr "Rodzina zza morza"
 
 #: data/tales.ron
 msgid "People live here already. Click their houses to see what they lack, then make room for more."
-msgstr "Ludzie już tu mieszkają. Klikaj ich domy, żeby zobaczyć, czego im brakuje, a potem zrób miejsce dla następnych."
+msgstr "Ludzie już tu mieszkają. Kliknij ich domy, żeby zobaczyć, czego im brakuje, a potem zrób miejsce dla następnych."
 
 #: data/tales.ron
 msgid "How to be a neighbour"
@@ -4845,7 +4841,7 @@ msgid "The elders of Utica have opinions, and give them for nothing. Never build
 msgstr "Starszyzna Utyki ma na wszystko radę i rozdaje je za darmo. Nigdy nie buduj po tej stronie, gdzie rzeka skręca. Nigdy nie licz owiec przy Libijczyku. Nigdy nie wypuszczaj gościa z pustym dzbanem.\n\nElissa wszystko zapisuje. Wieczorem pyta cię, na które z tych zasad stać miasto i jak za nie zapłaci."
 
 #: data/tales.ron
-msgid "Every route brings buyers. Open them on the world page."
+msgid "Every route brings buyers. Open them on the World page."
 msgstr "Każdy szlak przynosi kupców. Otwórz je na stronie świata."
 
 #: data/tales.ron
@@ -4969,10 +4965,6 @@ msgid "A party of Greeks has paid a visit. They were charming. They praised the 
 msgstr "Z wizytą przyszła grupa Greków. Byli uroczy. Chwalili purpurę, pytali o głębokość laguny, a jeden przeszedł się groblą, licząc na głos kroki.\n\nKupujący są mile widziani, nawet ci, którzy liczą kroki. Sprzedawaj jednak do wielu portów, a nie do jednego, żeby żaden sąsiad nie mógł zagłodzić miasta, zostając w domu."
 
 #: data/tales.ron
-msgid "Measures of purple sold abroad"
-msgstr "Miary purpury sprzedane za granicę"
-
-#: data/tales.ron
 msgid "Up to the sky"
 msgstr "Aż do nieba"
 
@@ -4998,19 +4990,15 @@ msgstr "Tkaczka z Kartaginy włożyła rękę w pierwsze runo i trzymała ją ta
 
 #: data/tales.ron
 msgid "Put it near the sheepfolds, on the same road."
-msgstr "Postaw ją blisko owczarni, przy tej samej drodze."
+msgstr "Postaw ją blisko zagród dla owiec, przy tej samej drodze."
 
 #: data/tales.ron
-msgid "The god with the pointed hat"
-msgstr "Bóg w spiczastej czapce"
+msgid "The dancing god"
+msgstr "Tańczący bóg"
 
 #: data/tales.ron
 msgid "Sailors have brought a small bronze god to the island: a dancing dwarf called Bes, with a beard and feathers on his head. He comes from Egypt and is afraid of nothing. They say that he is the one who drove out the snakes.\n\nPeople put him over their doors and laugh at him. Perhaps that is his secret. A house where people laugh is a house where they stay."
 msgstr "Żeglarze przywieźli na wyspę małego boga z brązu: tańczącego karła z brodą i piórami na głowie, zwanego Besem. Pochodzi z Egiptu i niczego się nie boi. Podobno to on wypędził stąd węże.\n\nLudzie wieszają go nad drzwiami i śmieją się z niego. Może na tym polega jego sekret. W domu, w którym ludzie się śmieją, ludzie zostają."
-
-#: data/tales.ron
-msgid "Measures of cloth sold abroad"
-msgstr "Miary sukna sprzedane za granicę"
 
 #: data/tales.ron
 msgid "Halfway to the silver"
@@ -5037,7 +5025,7 @@ msgid "The river people have sat down on the bank and watched your carpenters fo
 msgstr "Ludzie znad rzeki usiedli na brzegu i przez trzy dni patrzyli na twoich cieśli. Czwartego dnia najstarszy zapytał, dokąd płynie statek. Na południe. Jak daleko na południe? Nie wiadomo.\n\nNaradził się z pozostałymi. Potem zaproponował ci przewodnika, bo ktoś musi myśleć rozsądnie."
 
 #: data/tales.ron
-msgid "A voyage needs a ship from your own yard, bread and cloth. You will find it on the world page."
+msgid "A voyage needs a ship from your own yard, bread and cloth. You will find it on the World page."
 msgstr "Wyprawa wymaga statku z własnej stoczni, chleba i sukna. Znajdziesz ją na stronie świata."
 
 #: data/tales.ron
@@ -5082,7 +5070,7 @@ msgstr "Rada zbiera się w tym tygodniu co wieczór. Garncarze chcą płacić. M
 
 #: data/tales.ron
 msgid "Build a barracks, and have weapons in store before you raise a company. Archers bring their own bows."
-msgstr "Zbuduj koszary i zgromadź broń, zanim powołasz oddział. Łucznicy przychodzą z własnymi łukami."
+msgstr "Zbuduj koszary i zgromadź broń, zanim powołasz kompanię. Łucznicy przychodzą z własnymi łukami."
 
 #: data/tales.ron
 msgid "Not on the list"
@@ -5098,7 +5086,7 @@ msgstr "Czarna ziemia"
 
 #: data/tales.ron
 msgid "Click the houses to see what they lack. Fields need many hands."
-msgstr "Klikaj domy, żeby zobaczyć, czego im brakuje. Pola potrzebują wielu rąk."
+msgstr "Kliknij domy, żeby zobaczyć, czego im brakuje. Pola potrzebują wielu rąk."
 
 #: data/tales.ron
 msgid "Farms need the bright green fertile soil, and a granary near them on the same road."
@@ -5114,7 +5102,7 @@ msgstr "Królowa matka przysłała człowieka, żeby zmierzył pola. Szedł do w
 
 #: data/tales.ron
 msgid "Set barley to export on the Trade page, and keep enough for your own people."
-msgstr "Na stronie Handel włącz sprzedaż jęczmienia, ale zostaw dość dla swoich ludzi."
+msgstr "Na stronie handlu włącz sprzedaż jęczmienia, ale zostaw dość dla swoich ludzi."
 
 #: data/tales.ron
 msgid "Great families"
@@ -5133,8 +5121,8 @@ msgid "For ever"
 msgstr "Na zawsze"
 
 #: data/tales.ron
-msgid "A stonecutter in Sidon is carving the inscription for the king's coffin. He has got as far as Dor and Joppa, and has asked whether he should really write \"for ever\".\n\nHe has already sharpened his chisel, so see that it is true. Feed Sidon, satisfy the Lord of Kings, and make Dor a city that nobody would give back."
-msgstr "Kamieniarz w Sydonie wykuwa napis na sarkofag króla. Doszedł do Dor i Jafy i pyta, czy naprawdę ma napisać „na zawsze”.\n\nDłuto już naostrzył, więc zadbaj, żeby to była prawda. Wyżyw Sydon, zadowól Pana Królów i zrób z Dor miasto, którego nikt by nie oddał."
+msgid "A stonecutter in Sidon is carving the inscription for the king's coffin. He has got as far as Dor and Joppa, and has asked whether he should really write “for ever”.\n\nHe has already sharpened his chisel, so see that it is true. Feed Sidon, satisfy the Lord of Kings, and make Dor a city that nobody would give back."
+msgstr "Kamieniarz w Sydonie wykuwa napis na sarkofag króla. Doszedł do Dor i Joppy i pyta, czy naprawdę ma napisać „na zawsze”.\n\nDłuto już naostrzył, więc zadbaj, żeby to była prawda. Wyżyw Sydon, zadowól Pana Królów i zrób z Dor miasto, którego nikt by nie oddał."
 
 #: data/tales.ron
 msgid "The council of the Three Cities"
@@ -5174,14 +5162,14 @@ msgstr "Rada zbiera się w magazynie, między dzbanami oliwy. Królowie siedzą 
 
 #: data/tales.ron
 msgid "Lay its foundations. You will find it among the great works, and it will serve as the council house."
-msgstr "Połóż jego fundamenty. Znajdziesz go wśród wielkich budowli. Będzie siedzibą rady."
+msgstr "Połóż fundamenty pałacu, siedziby rady. Szukaj wśród wielkich budowli."
 
 #: data/tales.ron
 msgid "One city"
 msgstr "Jedno miasto"
 
 #: data/tales.ron
-msgid "Children here have begun to answer \"from Tripolis\" when somebody asks where they come from. Their parents still say Arwad, Sidon or Tyre, and shake their heads.\n\nFinish the house, hold the wall, and trust in what you can see from it. Everything else is a promise."
+msgid "Children here have begun to answer “from Tripolis” when somebody asks where they come from. Their parents still say Arwad, Sidon or Tyre, and shake their heads.\n\nFinish the house, hold the wall, and trust in what you can see from it. Everything else is a promise."
 msgstr "Dzieci, pytane, skąd są, odpowiadają już: „z Trypolis”. Ich rodzice wciąż mówią: z Arwadu, z Sydonu, z Tyru, i kręcą głowami.\n\nDokończ budowę, utrzymaj mur i ufaj temu, co z niego widać. Cała reszta to obietnice."
 
 #: data/tales.ron
@@ -5206,7 +5194,7 @@ msgstr "Przyjdzie groblą. Stań tam, gdzie dochodzi do muru, z wieżami po obu 
 
 #: data/tales.ron
 msgid "Two companies. Archers bring their own bows; spearmen need weapons from the stores."
-msgstr "Dwa oddziały. Łucznicy mają własne łuki, włócznicy potrzebują broni ze składów."
+msgstr "Dwie kompanie. Łucznicy mają własne łuki, włócznicy potrzebują broni z magazynów."
 
 #: data/tales.ron
 msgid "The ships still come"
@@ -5277,7 +5265,7 @@ msgid "The richest hills in the world"
 msgstr "Najbogatsze wzgórza świata"
 
 #: data/tales.ron
-msgid "Hasdrubal took you up to the mines. He did not talk about silver on the way. He talked about shipyards, schools and wine, and about a city where Iberians and Carthaginians would sit at the same table.\n\nAt the top he picked up a stone, scratched it with his ring and showed you the bright line. \"And this,\" he said, \"is the table.\""
+msgid "Hasdrubal took you up to the mines. He did not talk about silver on the way. He talked about shipyards, schools and wine, and about a city where Iberians and Carthaginians would sit at the same table.\n\nAt the top he picked up a stone, scratched it with his ring and showed you the bright line. “And this,” he said, “is the table.”"
 msgstr "Hazdrubal zabrał cię do kopalń. Po drodze nie mówił o srebrze. Mówił o stoczniach, szkołach i winie, o mieście, w którym Iberowie i Kartagińczycy siądą przy jednym stole.\n\nNa górze podniósł kamień, zarysował go pierścieniem i pokazał ci jasną kreskę. „A to – powiedział – jest stół”."
 
 #: data/tales.ron
@@ -5290,7 +5278,7 @@ msgstr "Hazdrubal ożenił się z córką iberyjskiego wodza i nauczył się je�
 
 #: data/tales.ron
 msgid "Build a barracks, and store weapons before you raise a company."
-msgstr "Zbuduj koszary i zgromadź broń, zanim powołasz oddział."
+msgstr "Zbuduj koszary i zgromadź broń, zanim powołasz kompanię."
 
 #: data/tales.ron
 msgid "The boy on the wall"
@@ -5453,7 +5441,7 @@ msgid "Around Africa for the pharaoh"
 msgstr "Wokół Afryki dla faraona"
 
 #: data/ventures.ron
-msgid "Necho of Egypt will pay Phoenicians to sail down the Red Sea and come home through the Pillars. They must sow corn on the way, and wait for it to ripen."
+msgid "Necho of Egypt will pay Phoenicians to sail down the Red Sea and come home through the Pillars. They must sow grain on the way, and wait for it to ripen."
 msgstr "Necho z Egiptu zapłaci Fenicjanom, by popłynęli Morzem Czerwonym i wrócili przez Słupy. Po drodze muszą siać zboże i czekać, aż dojrzeje."
 
 #: data/ventures.ron
@@ -5474,7 +5462,7 @@ msgstr "Hannon płynął na południe, mijając rzeki pełne krokodyli, aż do g
 
 #: data/voices.ron
 msgid "The granary echoes when you shout into it."
-msgstr "W spichrzu odpowiada już tylko echo."
+msgstr "W spichlerzu odpowiada już tylko echo."
 
 #: data/voices.ron
 msgid "We had one meal yesterday, and called it a feast."
@@ -6158,7 +6146,7 @@ msgstr "Ja nie krzyczę na ulicy. Moi klienci przysyłają służącego."
 
 #: data/voices.ron
 msgid "Do not touch the cloth, please. It costs more than your house."
-msgstr "Proszę nie dotykać tej tkaniny. Kosztuje więcej niż pański dom."
+msgstr "Proszę nie dotykać tej tkaniny. Kosztuje więcej niż cały dom."
 
 #: data/voices.ron
 msgid "Rich people pay last. That is how they stay rich."
@@ -6321,8 +6309,8 @@ msgid "Everything we own is on this back, and some of it is asleep."
 msgstr "Cały dobytek mam na plecach, a część właśnie zasnęła."
 
 #: data/voices.ron
-msgid "Is it far? You said so yesterday as well."
-msgstr "Daleko jeszcze? Wczoraj mówiłeś to samo."
+msgid "Nearly there? We were nearly there yesterday too."
+msgstr "Już blisko? Wczoraj też było blisko."
 
 #: data/voices.ron
 msgid "Will there be a well near the house? She keeps asking."
@@ -6470,7 +6458,7 @@ msgstr "Brąz na dziobie, cedr w żebrach. Niech przypłyną."
 
 #: data/voices.ron
 msgid "Ships of wood, walls of mud. This will not take long."
-msgstr "Drewniane łodzie, gliniane mury. To nie potrwa długo."
+msgstr "Drewniane statki, gliniane mury. To nie potrwa długo."
 
 #: data/voices.ron
 msgid "Steady! Beach her between the rocks!"
@@ -6538,7 +6526,7 @@ msgstr "Dobre jedzenie, suche buty, żadnej wojny. Niczego nie zmieniać."
 
 #: data/voices.ron
 msgid "Back to the barracks, and to supper."
-msgstr "Do koszar i na wieczerzę."
+msgstr "Do koszar i na kolację."
 
 #: data/voices.ron
 msgid "Left, right, left. Who builds a street on a hill?"
@@ -7037,7 +7025,7 @@ msgid "It needs a second landing with a road across the water."
 msgstr "Potrzebna jest druga przystań z drogą po drugiej stronie wody."
 
 #: crates/sim/src/explain.rs
-msgid "No company has been raised. See the army page."
+msgid "No company has been raised. See the Army page."
 msgstr "Nie ma tu jeszcze kompanii. Zajrzyj na stronę wojska."
 
 #: crates/sim/src/explain.rs
@@ -7901,8 +7889,8 @@ msgid "Music, letters, games and banquets are four kinds. The better the house, 
 msgstr "Są cztery rodzaje: muzyka, pismo, zapasy i biesiady. Im lepszy dom, tym więcej ich chce. Dziedzińce i sale biesiadne stoją puste, póki szkoła kogoś im nie przyśle."
 
 #: crates/ui/src/advisors/help.rs
-msgid "Open routes on the world page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why."
-msgstr "Szlaki otwierasz na stronie świata. Statki potrzebują przystani i pływają od kwietnia do października; karawany przychodzą do magazynu cały rok. Własne statki ze stoczni dostają lepsze ceny. Niektóre rynki rosną i spadają: które i dlaczego, mówi strona Handel."
+msgid "Open routes on the World page. Ships need a dock and sail from April to October; caravans come to a storehouse all year. Your own ships, from a shipyard, get better prices. Some markets rise and fall: the Trade page says which, and why."
+msgstr "Szlaki otwierasz na stronie świata. Statki potrzebują przystani i pływają od kwietnia do października; karawany przychodzą do magazynu cały rok. Własne statki ze stoczni dostają lepsze ceny. Niektóre rynki rosną i spadają: które i dlaczego, mówi strona handlu."
 
 #: crates/ui/src/advisors/help.rs
 msgid "Over the water"
@@ -7941,7 +7929,7 @@ msgid "Voyages"
 msgstr "Wyprawy"
 
 #: crates/ui/src/advisors/help.rs
-msgid "With a ship of your own you can found colonies and look for new lands: see Voyages, on the world page. A colony trades and sends silver each year, but one that is forgotten breaks away."
+msgid "With a ship of your own you can found colonies and look for new lands: see Voyages, on the World page. A colony trades and sends silver each year, but one that is forgotten breaks away."
 msgstr "Z własnym statkiem możesz zakładać kolonie i szukać nowych lądów: zajrzyj do Wypraw na stronie świata. Kolonia handluje i co roku śle srebro, ale zaniedbana odłączy się od miasta."
 
 #: crates/ui/src/advisors/help.rs
@@ -7957,11 +7945,11 @@ msgid "War abroad"
 msgstr "Wojna za granicą"
 
 #: crates/ui/src/advisors/help.rs
-msgid "Send companies from the world page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it."
+msgid "Send companies from the World page to conquer a land or plunder its goods. Over the sea each needs a war galley from the ship sheds. Attack a friend, and all the others will hear of it."
 msgstr "Na stronie świata wyślesz kompanie, żeby podbiły krainę albo złupiły jej towary. Za morze każda potrzebuje galery z szop okrętowych. Zaatakuj przyjaciela, a dowiedzą się o tym wszyscy pozostali."
 
 #: crates/ui/src/advisors/help.rs
-msgid "Raiders are seen months ahead. Pay them, bow to them, or raise companies in a barracks and send them out from the army page. An army that reaches the counting house takes the city; twice, and it is lost."
+msgid "Raiders are seen months ahead. Pay them, bow to them, or raise companies in a barracks and send them out from the Army page. An army that reaches the counting house takes the city; twice, and it is lost."
 msgstr "Najeźdźców widać na kilka miesięcy naprzód. Zapłać im, ukorz się albo zbierz kompanie w koszarach i wyślij je ze strony wojska. Kto dotrze do izby skarbowej, zdobywa miasto; za drugim razem jest ono stracone."
 
 #: crates/ui/src/advisors/help.rs
@@ -9229,7 +9217,7 @@ msgid "You pay back in all"
 msgstr "Spłacasz w sumie"
 
 #: crates/ui/src/menus/dialogs.rs
-msgid "The payment leaves the treasury by itself once a year. If there is not enough silver on that day, your favour falls. You can pay the whole debt sooner, on the page of the treasury. Borrowed silver does not count towards the goals of the mission."
+msgid "The payment leaves the treasury by itself once a year. If there is not enough silver on that day, your favour falls. You can pay the whole debt sooner, on the Treasury page. Borrowed silver does not count towards the goals of the mission."
 msgstr "Raz w roku rata sama znika ze skarbca. Jeśli tego dnia zabraknie srebra, stracisz część łaski. Cały dług można spłacić wcześniej, na stronie skarbca. Pożyczone srebro nie liczy się do celów misji."
 
 #: crates/ui/src/menus/dialogs.rs
@@ -9625,8 +9613,8 @@ msgid "{missing} {missing|post is|posts are} empty. Every trade works with fewer
 msgstr "Brakuje rąk do pracy: {missing}. Każdy zawód pracuje w mniejszym składzie."
 
 #: crates/ui/src/news.rs
-msgid "The people grumble. They work less, and the angriest are leaving. See the page about people."
-msgstr "Lud szemrze. Pracuje gorzej, a najbardziej rozgniewani odchodzą. Zajrzyj na stronę o ludziach."
+msgid "The people grumble. They work less, and the angriest are leaving. See the People page."
+msgstr "Lud szemrze. Pracuje gorzej, a najbardziej rozgniewani odchodzą. Zajrzyj na stronę ludności."
 
 #: crates/ui/src/news.rs
 msgid "A merchant ship has reached the dock."
@@ -9658,7 +9646,7 @@ msgstr "Szlak otwarty: {partner}."
 
 #: crates/ui/src/news.rs
 msgid "{good}: {text} See the Trade page."
-msgstr "{good}: {text} Zajrzyj na stronę Handel."
+msgstr "{good}: {text} Zajrzyj na stronę handlu."
 
 #: crates/ui/src/news.rs
 msgid "{good}: the price is back to what it was."
@@ -9681,8 +9669,8 @@ msgid "A storm! Every boat stays in the harbour."
 msgstr "Sztorm! Wszystkie łodzie zostają w porcie."
 
 #: crates/ui/src/news.rs
-msgid "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the army page."
-msgstr "Obce okręty przed portem: {ships}. Nic nie przepłynie. Zajrzyj na stronę o wojsku."
+msgid "{ships} strange {ships|ship lies|ships lie} before the harbour, and nothing can pass. See the Army page."
+msgstr "Obce okręty przed portem: {ships}. Nic nie przepłynie. Zajrzyj na stronę wojska."
 
 #: crates/ui/src/news.rs
 msgid "The strange ships are gone. The harbour is open."
@@ -9793,7 +9781,7 @@ msgid "A company stands at full strength."
 msgstr "Kompania stoi w pełnym składzie."
 
 #: crates/ui/src/news.rs
-msgid "{from}: {men} {men|man is|men are} gathering against us. See the army page."
+msgid "{from}: {men} {men|man is|men are} gathering against us. See the Army page."
 msgstr "{from}: zbierają się przeciwko nam, {men} {men|człowiek|ludzi|ludzi}. Zajrzyj na stronę wojska."
 
 #: crates/ui/src/news.rs
@@ -9849,7 +9837,7 @@ msgid "{hero} has no hall here any more, and has left."
 msgstr "{hero} nie ma tu już domu i opuszcza miasto."
 
 #: crates/ui/src/news.rs
-msgid "{name}: a quest for a hero, from {from}. See the page of heroes."
+msgid "{name}: a quest for a hero, from {from}. See the Heroes page."
 msgstr "{name}: wyprawa dla bohatera. Prosi: {from}. Zajrzyj na stronę bohaterów."
 
 #: crates/ui/src/pad/hints.rs

@@ -25,6 +25,20 @@ Nouns are not declined. Where Polish would need another case, word the sentence
 so that the noun can stay in the nominative: "Zbiory: {good:low}", not
 "Zebrano {good}".
 
+## Style and terms
+
+- Plain, short sentences. What a mission asks for must be clear without the story.
+- A building, a page or a good is called in every text what its own button calls it.
+- Pages have capitals in English ("the Trade page"); in Polish "strona handlu",
+  "strona świata", "strona wojska", "strona ludności", "strona bohaterów".
+- Food is counted in measures (*miary*), other goods in loads (*ładunki*).
+- Polish must fit any player: no "zrobiłeś", no "pan" or "pani".
+- Quotation marks are “ ” in English and „ ” in Polish.
+- Greek and Punic names have their Polish forms: Melkart, Tasos, Joppa, Liksus,
+  Buthoe, Tarszisz. The country is Iberia; only the codex, which speaks from
+  today, says Hiszpania.
+- Soldiers serve in companies (*kompanie*), and corn is always "grain".
+
 ## What the tests check
 
 - Every text in the source is translated, and none is left over.
