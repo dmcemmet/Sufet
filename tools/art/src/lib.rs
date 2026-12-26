@@ -11,6 +11,7 @@ pub mod gods;
 pub mod icon;
 pub mod kinds;
 pub mod meters;
+pub mod miniature;
 pub mod models;
 pub mod ornament;
 pub mod pack;
