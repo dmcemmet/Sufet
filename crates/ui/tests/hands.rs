@@ -437,6 +437,21 @@ fn the_page_of_the_controller_turns_and_names_every_button_once() {
     assert_eq!(g.pad.sheet, 2, "it goes round");
     pad(&mut g, PadButton::B);
     assert_eq!(g.dialog, Some(Dialog::Options));
+    // In a city, and in the map editor, the menu leads there and back.
+    let w = data::demo_town(&g.defs);
+    g.enter(w);
+    for place in ["city", "editor"] {
+        pad(&mut g, PadButton::Menu);
+        press(&mut g, "pause:pad");
+        assert_eq!(g.dialog, Some(Dialog::Pad), "{place}");
+        pad(&mut g, PadButton::B);
+        assert_eq!(g.dialog, Some(Dialog::Pause), "{place}");
+        press(&mut g, "pause:options");
+        press(&mut g, "opt:pad");
+        pad(&mut g, PadButton::B);
+        assert_eq!(g.dialog, Some(Dialog::Options), "{place}");
+        g.act(Act::NewMap(0));
+    }
     for i in 0..TIMES.len() {
         let all: Vec<Grip> = layout(i).concat().into_iter().map(|x| x.0).collect();
         assert!(all.iter().enumerate().all(|(n, g)| !all[..n].contains(g)), "{all:?}");

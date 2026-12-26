@@ -121,6 +121,8 @@ pub struct Pad {
     been: Vec<(Place, String)>,
     /// Which layout the page in the options shows.
     pub sheet: usize,
+    /// That page was opened from the menu of a city, not from the options.
+    pub(crate) from_menu: bool,
     /// Where the mouse itself is, and when it and the controller last moved.
     mouse: (i32, i32),
     moved: f32,

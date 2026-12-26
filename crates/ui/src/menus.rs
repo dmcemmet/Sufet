@@ -369,6 +369,7 @@ impl Game {
                 ("Return to the map", Act::PlayOn, "pause:resume"),
                 ("Save", Act::Dialog(Dialog::KeepMap), "pause:save"),
                 ("Options", Act::Dialog(Dialog::Options), "pause:options"),
+                ("Controller", Act::Dialog(Dialog::Pad), "pause:pad"),
                 ("Leave the map", Act::LeaveBench, "pause:leave"),
             ];
             return col(items.map(|(name, act, key)| button(name, act, key).tall(36)).into()).gap(6).pad(12, 0);
@@ -379,6 +380,7 @@ impl Game {
             ("Save", Act::Dialog(Dialog::Save), "pause:save", ""),
             ("Load", Act::Dialog(Dialog::Load), "pause:load", ""),
             ("Options", Act::Dialog(Dialog::Options), "pause:options", ""),
+            ("Controller", Act::Dialog(Dialog::Pad), "pause:pad", "What the buttons of a controller do"),
             ("Begin again", again, "pause:again", ""),
             ("Leave the city", Act::LeaveCity, "pause:leave", "The game also saves by itself each New Year."),
         ];

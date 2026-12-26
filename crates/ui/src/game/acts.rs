@@ -65,6 +65,7 @@ impl Game {
                 }
                 match d {
                     Dialog::Save => self.text = self.fresh_name(),
+                    Dialog::Pad => self.pad.from_menu = self.dialog == Some(Dialog::Pause),
                     Dialog::KeepMap => self.text = self.bench.as_ref().map_or(String::new(), |b| b.name.clone()),
                     _ => {}
                 }
@@ -293,8 +294,10 @@ impl Game {
         }
         if let Some(d) = self.dialog {
             let inner = matches!(d, Dialog::Save | Dialog::Load | Dialog::Options);
-            self.dialog = if matches!(d, Dialog::Keys | Dialog::Pad) {
+            self.dialog = if d == Dialog::Keys || d == Dialog::Pad && !self.pad.from_menu {
                 Some(Dialog::Options)
+            } else if d == Dialog::Pad {
+                Some(Dialog::Pause)
             } else if inner && self.on_land() {
                 Some(Dialog::Pause)
             } else if d == Dialog::Lost {
