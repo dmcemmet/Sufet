@@ -188,6 +188,8 @@ pub enum Input {
     Pad(PadButton, bool),
     /// From -1 to 1. Positive is right and down.
     Stick(Stick, f32, f32),
+    /// A finger on the screen, by its number, in real pixels.
+    Touch(u64, i32, i32, Finger),
     Resize(i32, i32),
 }
 

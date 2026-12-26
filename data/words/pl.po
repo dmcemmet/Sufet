@@ -8557,6 +8557,14 @@ msgid "Monuments rise in stages. Each stage needs stone, timber or finer things 
 msgstr "Wielkie budowle rosną etapami. Każdy etap wymaga kamienia, drewna albo cenniejszych rzeczy z magazynów i wielu rąk."
 
 #: crates/ui/src/advisors/help.rs
+msgid "Touchscreen"
+msgstr "Ekran dotykowy"
+
+#: crates/ui/src/advisors/help.rs
+msgid "Tap to choose or to build. One finger moves the view, or lays a street when a tool is in hand. Two fingers move the view and zoom; a tap with two puts the tool away or closes a page. Rest a finger on a button to see what it does."
+msgstr "Dotknij, by wybrać lub zbudować. Jeden palec przesuwa widok, a z narzędziem w ręku wytycza ulicę. Dwa palce przesuwają i przybliżają widok; dotknięcie dwoma odkłada narzędzie albo zamyka stronę. Przytrzymaj palec na przycisku, by zobaczyć, do czego służy."
+
+#: crates/ui/src/advisors/help.rs
 msgid "The city"
 msgstr "Miasto"
 
@@ -10787,6 +10795,10 @@ msgstr "Ruch wskaźnika, a wciśnięcie wybiera"
 #: crates/ui/src/pad/layout.rs
 msgid "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H."
 msgstr "Przyciski od L4 do R5 są z tyłu i nie każdy kontroler je ma. Na Steam Decku przypisz im klawisze w ustawieniach kontrolera w Steam: L4 to Q, R4 to Del, L5 to R, a R5 to H."
+
+#: crates/ui/src/pad/layout.rs
+msgid "Press a button to see where it is. The touchscreen works too: tap to choose, move the view with one finger, zoom with two."
+msgstr "Naciśnij przycisk, by zobaczyć, gdzie jest. Działa też ekran dotykowy: dotknij, by wybrać, przesuwaj widok jednym palcem, przybliżaj dwoma."
 
 #: crates/ui/src/pad/layout.rs
 msgid "Press a button to see where it is."

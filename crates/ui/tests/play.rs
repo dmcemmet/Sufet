@@ -429,7 +429,13 @@ fn every_building_explains_itself() {
     let home = all.iter().find(|b| b.2).unwrap().clone();
     for (at, kind, _) in [work, home] {
         g.selected = Some(at);
+        g.audit = Some(Default::default());
         g.draw();
+        // The window lies in the middle of the city, between the top bar and the side.
+        let (w, h) = g.units();
+        let paper = g.audit.take().unwrap().papers.pop().unwrap();
+        let off = (2 * paper.x + paper.w - (w - ui::SIDE), 2 * paper.y + paper.h - (h + ui::TOP));
+        assert!(off.0.abs() <= 1 && off.1.abs() <= 1, "{off:?} beside the middle");
         press(&mut g, "info:help");
         assert_eq!(g.codex.open.as_deref(), Some(kind.as_str()));
         let more = g.pack.codex.about(&kind).next().unwrap().id.clone();

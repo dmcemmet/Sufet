@@ -20,6 +20,7 @@ mod realm;
 pub mod save;
 mod side;
 mod swipe;
+mod touch;
 mod typing;
 mod ventures;
 
@@ -39,3 +40,4 @@ pub use pad::layout as controller;
 pub use pad::{PadButton, Stick};
 pub use save::{Folder, Host};
 pub use swipe::Swipe;
+pub use touch::Finger;

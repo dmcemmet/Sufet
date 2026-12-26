@@ -21,6 +21,7 @@ impl Game {
             }
         }
         self.update_pad(dt);
+        self.update_touch();
         if let Some(d) = self.codex.scene.as_mut().filter(|_| self.dialog == Some(Dialog::Codex)) {
             d.update(&self.defs, dt);
         }
@@ -63,7 +64,7 @@ impl Game {
         }
         let held = |k: &str| self.ptr.keys.contains(k);
         let (mut x, mut y) = (0.0, 0.0);
-        let edge = self.profile.settings.edge_scroll && self.dialog.is_none();
+        let edge = self.profile.settings.edge_scroll && self.dialog.is_none() && !self.fingers();
         if held("left") || self.holds("left") || edge && self.ptr.at.0 <= 1 {
             x -= 1.0;
         }

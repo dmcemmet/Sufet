@@ -167,6 +167,29 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             let which = if key == "right" { ui::Stick::Right } else { ui::Stick::Left };
             g.input(Input::Stick(which, of("x"), of("y")));
         }
+        // One finger or more, each along its own points: [[[x, y], [x, y]], …].
+        "touch" => {
+            let paths: Vec<Vec<[i32; 2]>> =
+                v.get("fingers").and_then(|f| serde_json::from_value(f.clone()).ok()).unwrap_or_default();
+            if paths.iter().any(Vec::is_empty) || paths.is_empty() {
+                return Err(bad("needs 'fingers': for each a list of points [x, y]"));
+            }
+            for step in 0..paths.iter().map(Vec::len).max().unwrap_or(0) {
+                for (i, [x, y]) in paths.iter().enumerate().filter_map(|(i, p)| Some((i, *p.get(step)?))) {
+                    let what = if step == 0 { ui::Finger::Down } else { ui::Finger::Move };
+                    g.input(Input::Touch(i as u64, x, y, what));
+                }
+                g.draw();
+            }
+            let rest = v.get("seconds").and_then(Value::as_f64).unwrap_or(0.0);
+            (0..(rest * 20.0) as usize).for_each(|_| g.update(0.05));
+            if v.get("hold").is_none() {
+                for (i, p) in paths.iter().enumerate() {
+                    let [x, y] = p[p.len() - 1];
+                    g.input(Input::Touch(i as u64, x, y, ui::Finger::Up));
+                }
+            }
+        }
         "text" => g.input(Input::Text(key.clone())),
         "wait" => {
             let s = v.get("seconds").and_then(Value::as_f64).unwrap_or(1.0);
@@ -177,7 +200,7 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             k.dedup();
             return Ok(json!({"keys": k}));
         }
-        _ => return Err(bad("ui must be press, key, text, move, click, drag, pad, stick, wait or keys")),
+        _ => return Err(bad("ui must be press, key, text, move, click, drag, touch, pad, stick, wait or keys")),
     }
     g.draw();
     let screen = match g.screen {

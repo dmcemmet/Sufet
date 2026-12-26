@@ -114,7 +114,7 @@ In `ui`, by what they do:
 | Files | Work |
 |---|---|
 | `game.rs`, `game/` | The state of the interface; what every control does (`Act`, `acts.rs`), the clock, cities kept in files |
-| `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `pad/layout.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, keys, controller; and fields for names |
+| `input.rs`, `swipe.rs`, `keys.rs`, `pad.rs`, `pad/layout.rs`, `touch.rs`, `typing.rs` | One pointer, whoever moves it: mouse, touchpad, fingers on the screen, keys, controller; and fields for names |
 | `frame.rs`, `pad/hints.rs` | Puts a frame together; the names of the controller's buttons |
 | `side.rs`, `info.rs`, `advisors.rs`, `realm.rs`, `ventures.rs`, `heroes.rs`, `menus.rs`, `codex.rs`, `diorama.rs`, `atelier.rs`, and the folders `side/`, `advisors/`, `realm/`, `menus/` | The panels, pages and windows, one file to a page or a group of them; the codex and the small worlds that are its pictures; the map editor |
 | `news.rs`, `noise.rs` | Events of the city as messages; what can be heard, and the music |

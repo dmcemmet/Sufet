@@ -124,7 +124,7 @@ pub struct Pad {
     /// That page was opened from the menu of a city, not from the options.
     pub(crate) from_menu: bool,
     /// Where the mouse itself is, and when it and the controller last moved.
-    mouse: (i32, i32),
+    pub(crate) mouse: (i32, i32),
     moved: f32,
     last: f32,
 }
@@ -147,7 +147,7 @@ fn curve(v: (f32, f32)) -> (f64, f64) {
 impl Game {
     /// The pointer of the system should not be seen: the controller has its own.
     pub fn hides_pointer(&self) -> bool {
-        self.pad.snapped
+        self.pad.snapped || self.fingers()
     }
     /// The control that the controller would press now.
     pub fn chosen(&self) -> Option<&str> {
@@ -170,6 +170,9 @@ impl Game {
     }
     /// Something came from a mouse or a keyboard. True if it should go no further.
     pub(crate) fn other_hand(&mut self, i: &Input) -> bool {
+        if self.beside_fingers(i) {
+            return true;
+        }
         if let Input::Move(x, y) = *i {
             let (dx, dy) = (x - self.pad.mouse.0, y - self.pad.mouse.1);
             if self.pad.snapped && dx.abs() + dy.abs() < KNOCK {
@@ -387,6 +390,13 @@ impl Game {
             }
             return;
         }
+        // After a finger, too: A would press what the finger did.
+        if b == PadButton::A && self.fingers() {
+            if !self.touching() {
+                self.snap();
+            }
+            return;
+        }
         let land = self.over_land();
         let editor = self.screen == Screen::Atelier;
         match b {
@@ -520,7 +530,7 @@ impl Game {
         if land {
             if left != (0.0, 0.0) {
                 // With a mouse in the other hand the pointer stays where it is.
-                if self.time - self.pad.moved > TOGETHER {
+                if self.time - self.pad.moved > TOGETHER || self.untouched() {
                     self.snap();
                 }
                 let (x, y) = curve(left);

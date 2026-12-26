@@ -20,7 +20,7 @@ fight twenty-five nations, each with its own wares, wants and opinion of you.
 You can call heroes, send them on quests and have them fight the beasts of legend. There are eight
 campaigns with forty missions, told in parts that open new buildings as they go, free
 play on generated maps, a map editor, saving and loading, music and sound, in
-**English and Polish**. It plays with mouse and keyboard, a controller or a Steam
+**English and Polish**. It plays with mouse and keyboard, a controller, a touchscreen or a Steam
 Deck. A computer player has tried every mission; few people have, so tell us where the
 balance is off. The [roadmap](docs/ROADMAP.md) says
 exactly what is done.

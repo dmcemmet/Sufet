@@ -8,10 +8,10 @@ use args::Args;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use ui::{Button, Game, Input};
+use ui::{Button, Finger, Game, Input};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
-use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::event::{ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::{Fullscreen, Window, WindowId};
 
@@ -193,6 +193,15 @@ impl ApplicationHandler for App {
                     MouseScrollDelta::LineDelta(x, y) => Input::Scroll { x, y, exact: false },
                     MouseScrollDelta::PixelDelta(p) => Input::Scroll { x: p.x as f32, y: p.y as f32, exact: true },
                 });
+            }
+            WindowEvent::Touch(t) => {
+                let what = match t.phase {
+                    TouchPhase::Started => Finger::Down,
+                    TouchPhase::Moved => Finger::Move,
+                    TouchPhase::Ended => Finger::Up,
+                    TouchPhase::Cancelled => Finger::Lost,
+                };
+                self.game.input(Input::Touch(t.id, t.location.x as i32, t.location.y as i32, what));
             }
             WindowEvent::PinchGesture { delta, .. } => self.game.input(Input::Pinch(delta as f32)),
             // Held, a key repeats only in a text.

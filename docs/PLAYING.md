@@ -42,6 +42,7 @@ Who played *Caesar III* or *Pharaoh* will find most keys where they were.
 | Left click or drag | Build, or look at something |
 | Right click | Put the tool away |
 | Right drag, the arrows, two fingers on a touchpad | Move the view |
+| A touchscreen: tap, one finger, two fingers | Choose or build, move the view, zoom. [More](CONTROLLER.md#touchscreen) |
 | Mouse wheel, pinch, `Ctrl` and scroll, `PgUp`, `PgDn`, or the buttons on the small map | Zoom |
 | `P` | Pause. You can build while paused |
 | `[` `]` | Slower, faster |

@@ -70,8 +70,8 @@ impl Game {
                     _ => {}
                 }
                 self.dialog = Some(d);
-                // With a controller the field waits to be chosen, for writing opens a keyboard.
-                if d == Dialog::KeepMap && !self.pad.held {
+                // With a controller or a finger the field waits to be chosen, for writing opens a keyboard.
+                if d == Dialog::KeepMap && !self.pad.held && !self.fingers() {
                     self.write_here();
                 }
             }
