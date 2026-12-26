@@ -400,9 +400,12 @@ Linux needs `libasound2-dev`, `libdbus-1-dev`, `libudev-dev` and `pkg-config` to
 
 **Downloads.** A tag such as `v0.1.0` starts `.github/workflows/release.yml`. It
 builds the game on three systems, packs it with `packaging/pack.sh`, unpacks it
-again, starts it with `--check` (load, paint one picture, stop) and makes a
-release, or adds them to the one that a tag made on GitHub's *Releases* page has
-already. Started by hand, it only keeps the archives for a week. The Mac program
+again, starts it with `--check` (load, paint one picture, stop) and puts it on
+the release, which it makes unless the tag was made on GitHub's *Releases* page.
+Each archive goes up as soon as it is ready; if GitHub has no Mac to spare, only the
+Mac archive is late, and *Re-run failed jobs* brings it. The tag must say the same as
+`version` in `Cargo.toml` on `main`, or the build stops at once. Started
+by hand, it only keeps the archives for a week. The Mac program
 holds both kinds of processor. Nothing is signed with a paid certificate yet, so
 Windows and macOS ask the player before the first start.
 

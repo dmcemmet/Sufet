@@ -1,5 +1,7 @@
 # Builds the archives players download. Started by a tag such as v0.1.0, which
 # also makes a release of them; or by hand, which only keeps them for a week.
+# Each archive goes to the release as soon as it is built, so a system that waits
+# for a machine holds up no other.
 name: Release
 on:
   push:
@@ -8,7 +10,33 @@ on:
 permissions:
   contents: read
 jobs:
+  # The release is there already if the tag was made on its page.
+  page:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Does the tag say what the game says?
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml says $version. Change it on main first, then make the tag again."
+            exit 1
+          fi
+      - name: Make the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "Sufet $GITHUB_REF_NAME" --generate-notes
   build:
+    needs: page
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -24,6 +52,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          # What is built has no business with the key to the repository.
+          persist-credentials: false
       - name: System libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libdbus-1-dev libudev-dev
@@ -71,8 +102,15 @@ jobs:
           name: sufet-${{ matrix.system }}
           path: dist/*
           retention-days: 7
-  release:
-    if: github.ref_type == 'tag'
+      - name: Put it on the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "$GITHUB_REF_NAME" --clobber dist/sufet-*
+  # Of the archives that there are. When a build is run again, so is this.
+  sums:
+    if: always() && github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -81,13 +119,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
-      - name: Make the release
+      - name: Put the checksums on the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           sha256sum sufet-* > SHA256SUMS.txt
-          export GH_REPO="$GITHUB_REPOSITORY"
-          # The release is there already if the tag was made on its page.
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --title "Sufet $GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" --clobber sufet-* SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" --clobber SHA256SUMS.txt
