@@ -20,6 +20,7 @@ mod pad;
 mod realm;
 pub mod save;
 mod side;
+mod sketch;
 mod swipe;
 mod touch;
 mod typing;
@@ -31,8 +32,8 @@ pub use buzz::Buzz;
 pub use diorama::Diorama;
 pub use game::*;
 pub(crate) use kit::{
-    BLUE, CREAM, FADED, GOLD, GREEN, INK, RED, Sheet, bar, button, col, fact, grid, line, mark, paint, picture, row,
-    scroll, sign, slot, space, spring, stepper, table, words,
+    BLUE, CREAM, FADED, GOLD, GREEN, INK, Item, RED, Sheet, bar, button, col, combo, fact, grid, line, mark, paint,
+    pick_list, picture, row, scroll, sign, slide, slot, space, spring, stepper, table, tick, words,
 };
 pub use kit::{Roll, Rolls};
 pub type Pen<'a> = kit::Pen<'a, Act>;

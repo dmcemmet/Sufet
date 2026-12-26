@@ -12,10 +12,7 @@ impl Game {
         } else if !docks {
             ("Merchant ships need a trade dock. They call from April to October. Caravans come to a storehouse.", true)
         } else {
-            (
-                "Prices are in shekels for one load of wares, or for 100 measures of food. What you sell leaves only what is above the level you set.",
-                false,
-            )
+            ("Shekels for one load, or for 100 measures of food. Set how much to sell or buy in a year.", false)
         };
         let routes =
             button("Trade routes…", Act::Open(Page::Routes), "trade:routes").tip("Partners abroad, and your own ships");
@@ -37,7 +34,7 @@ impl Game {
             let i = g.i();
             let (pay, ask) = offers(g);
             let price = |o: &[(usize, i32, i32)]| o.first().map_or("–".into(), |o| number(o.1 as i64));
-            let done: i32 = c.routes.iter().map(|r| r.traded[i] / LOAD).sum();
+            let done = w.traded(g) / LOAD;
             let side = if c.trade[i] == Trade::Import || pay.is_empty() { &ask } else { &pay };
             let left: i32 = side.iter().map(|o| o.2.max(0)).sum();
             // Green is good for us: they pay more than usual, or ask less.
@@ -57,28 +54,30 @@ impl Game {
             ];
             let mut cells = vec![line(Style::Bold, INK, g.label())];
             cells.extend(values.map(|(v, tint)| line(Style::Body, tint, v).right()));
-            let modes = [
-                (Trade::None, "Neither", "Do not trade", true),
-                (Trade::Export, "Sell", "Sell whatever is above the level kept", !pay.is_empty()),
-                (Trade::Import, "Buy", "Buy up to the level kept", !ask.is_empty()),
-            ];
-            let modes = modes.into_iter().map(|(mode, name, tip, can)| {
-                let act = Act::Do(Command::Trade { good: g, mode, level: c.level[i] });
-                let key = format!("trade:{g:?}:{name}").to_lowercase();
-                button(name, act, key).tip(tip).on(c.trade[i] == mode).able(can).tall(24)
-            });
-            cells.push(grid(3, modes.collect()).gap(2));
-            let n = c.level[i];
-            let set = |d: i32| Act::Do(Command::Trade { good: g, mode: c.trade[i], level: (n + d).max(0) });
+            let (now, tip) = match c.trade[i] {
+                Trade::None => ("No trade", "Do not trade"),
+                Trade::Export => ("Sell", "Sell the amount you set, each year"),
+                Trade::Import => ("Buy", "Buy the amount you set, each year"),
+            };
+            cells.push(self.combo(now, &crate::menus::trade_key(g), tip).tall(24).wide(150));
+            // So much a year. All that there are takers for is no limit at all.
+            let most = (done + left) * LOAD;
+            let n = c.yearly.get(&g).map_or(most, |n| (*n).min(most));
+            let step = if most > 20 * LOAD { 5 * LOAD } else { LOAD };
+            let set = |n: i32| {
+                let yearly = (n < most).then_some(n.max(0));
+                Act::Do(Command::Deal { good: g, mode: c.trade[i], yearly })
+            };
+            let (less, more) = (set((n - 1).div_euclid(step) * step), set((n / step + 1) * step));
             let text = match c.trade[i] {
-                Trade::Export => t!("keep {n}", n = g.amount(n)),
-                _ => t!("up to {n}", n = g.amount(n)),
+                Trade::Export => t!("sell {n}", n = g.amount(n)),
+                _ => t!("buy {n}", n = g.amount(n)),
             };
             // Its place is kept, so that nothing moves when trade begins.
             cells.push(if c.trade[i] == Trade::None {
                 space(146, 24)
             } else {
-                stepper(text, set(-100), set(100), &format!("level:{g:?}").to_lowercase()).wide(146)
+                stepper(text, less, more, &format!("yearly:{g:?}").to_lowercase()).wide(146)
             });
             rows.push(row(cells).pad(0, 1));
         }

@@ -42,22 +42,28 @@ A mouse and a touchscreen work at the same time. Whoever moved last has the poin
 
 | Fingers | What they do |
 |---|---|
-| **Tap** | Press a button, look at a building or a person, or build |
-| **One finger, moved** | Move the view, or scroll a page. With a tool in hand: lay a street, a wall or a row of houses. In the map editor: paint |
+| **Tap** | Press a button, or look at a building or a person. With a tool in hand: show where it would stand |
+| **One finger, moved** | Move the view, or scroll a page. With a tool in hand: move the building that is shown, or lay a street, a wall or a row of houses. In the map editor: paint |
 | **Two fingers, moved** | Move the view and zoom, whatever is in hand |
 | **Tap with two** | Put the tool away, or close what is open |
-| **One finger, resting on a button** | Show what the button does, without pressing it |
+| **One finger, resting on a button** | Show what the button does, without pressing it. Tools and build menus are still chosen |
 
-A building is placed where the finger is lifted, so it can be moved into place first; a second
-finger calls it off. A touch just beside a button counts as the button. A tap on a
+A finger hides the ground under it, so a building is not built at once. A tap shows it on the land with two large
+buttons and the price between them. Move it from anywhere on the land: it goes as far as your finger does. **✓** or a tap on the building
+builds it, **✗** puts it away. Streets and rows are laid when the finger is lifted; a second finger calls them off. A touch just beside a button counts as the button. A tap on a
 name brings up letters to write with.
 
 The controller goes on where the finger stopped, and its buttons stay named at the
 foot of the screen. After a touch the first press of A only shows where the pointer is.
 
+## Lists
+
+Some options, and *Sell* or *Buy* on the Trade page, are boxes with an arrow. **A** opens the list with what is chosen
+now lit, up and down move in it, **A** takes a line and **B** closes it with nothing changed.
+
 ## Vibration
 
-Two switches under *Options*, *Vibration*, each on until you turn it off:
+Under *Options*, *Vibration* (on a Steam Deck a list), each on until you turn it off:
 
 - **In the touchpads**, on a Steam Deck only: a light tick under the left thumb as the map moves,
   and under the right one when the pointer reaches a button or, with a tool in hand, another tile. Steam

@@ -1,6 +1,7 @@
 //! The map editor, writing names, and playing with a controller.
 mod common;
 use common::*;
+use std::collections::BTreeSet;
 
 fn land(g: &Game) -> &TileMap {
     &g.bench.as_ref().unwrap().land.world.map
@@ -678,4 +679,75 @@ fn the_page_of_the_controller_turns_and_names_every_button_once() {
         let named = |b: &PadButton| all.contains(&Grip::Key(*b));
         assert!(i > 0 || PadButton::ALL.iter().take(16).all(named), "{all:?}");
     }
+}
+
+#[test]
+fn settings_and_their_lists_need_nothing_but_a_controller() {
+    let mut g = game();
+    press(&mut g, "menu:options");
+    (g.updates, g.deck) = (true, true);
+    pad(&mut g, PadButton::Down);
+    // Every control can be reached with the arrows alone.
+    let all: BTreeSet<String> = g.choices().into_iter().collect();
+    assert!(all.len() > 20, "{all:?}");
+    let ways = [PadButton::Up, PadButton::Down, PadButton::Left, PadButton::Right];
+    let (mut seen, mut left) = (BTreeSet::new(), vec![g.chosen().unwrap().to_string()]);
+    while let Some(k) = left.pop() {
+        if !seen.insert(k.clone()) {
+            continue;
+        }
+        for w in ways {
+            assert!(g.choose(&k), "{k}");
+            pad(&mut g, w);
+            left.push(g.chosen().unwrap().into());
+        }
+    }
+    assert_eq!(seen, all);
+    for key in ["opt:scale", "opt:lang", "opt:level", "opt:swipe", "opt:shake"] {
+        // The list opens on what is chosen, and holds the controller.
+        assert!(g.choose(key));
+        pad(&mut g, PadButton::A);
+        let items = g.choices();
+        assert!(items.len() > 1 && items.iter().all(|i| i.starts_with(key)), "{items:?}");
+        assert!(items.contains(&g.chosen().unwrap().to_string()));
+        // B closes the list and not the window.
+        pad(&mut g, PadButton::B);
+        assert_eq!((g.dialog, g.chosen()), (Some(Dialog::Options), Some(key)));
+        pad(&mut g, PadButton::A);
+        g.choose(&items[0]);
+        (1..items.len()).for_each(|_| pad(&mut g, PadButton::Down));
+        assert_eq!(g.chosen(), items.last().map(|i| i.as_str()));
+        pad(&mut g, PadButton::A);
+        assert_eq!((g.dialog, g.chosen()), (Some(Dialog::Options), Some(key)), "back at the box");
+    }
+    let s = &g.profile.settings;
+    assert_eq!((s.scale, s.language, s.swipe), (2, words::Lang::Polish, ui::Swipe::Zoom));
+    assert!(s.alerts && s.ticks);
+    // A tick and a slide.
+    for (key, was) in [("opt:edge", s.edge_scroll), ("opt:light", s.light)] {
+        assert!(g.choose(key));
+        pad(&mut g, PadButton::A);
+        let s = &g.profile.settings;
+        assert_eq!(if key == "opt:edge" { s.edge_scroll } else { s.light }, !was);
+    }
+    let was = g.profile.settings.music;
+    assert!(g.choose("opt:music-"));
+    pad(&mut g, PadButton::A);
+    assert_eq!(g.profile.settings.music, was - 1);
+}
+#[test]
+fn a_press_beside_a_list_only_closes_it() {
+    let mut g = game();
+    press(&mut g, "menu:options");
+    let before = g.profile.settings.clone();
+    press(&mut g, "opt:level");
+    assert!(g.hits.iter().any(|h| h.key == "opt:level0"));
+    let at = g.hits.iter().find(|h| h.key == "opt:full").unwrap().r;
+    let k = g.scale();
+    g.input(Input::Move((at.x + 9) * k, (at.y + 9) * k));
+    g.input(Input::Down(Button::Left));
+    g.input(Input::Up(Button::Left));
+    g.draw();
+    assert!(!g.hits.iter().any(|h| h.key == "opt:level0"));
+    assert_eq!((g.dialog, &g.profile.settings), (Some(Dialog::Options), &before));
 }

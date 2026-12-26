@@ -72,6 +72,7 @@ Sheet { title: "Treasury".into(), wide: 764, tall: 480, body: rates, foot: vec![
 |---|---|
 | `line`, `words` | One line; a paragraph that wraps |
 | `button`, `sign`, `mark`, `slot`, `stepper` | Controls, with `.tip()`, `.on()`, `.able()` |
+| `slide`, `tick`, `combo` | An amount as a bar, a switch, and a box that opens a list; `pick_list` draws that list above all else |
 | `row` | Side by side. Goes on below when there is no room |
 | `col` | One below another |
 | `grid(n, …)` | Cells of one width, in as many of `n` columns as fit |

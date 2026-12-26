@@ -108,7 +108,7 @@ Every control has a name, so a script plays as a person does.
 
 `keys` lists every control now on screen.
 
-To see another language, press `opt:lang1` in the options.
+To see another language, press `opt:lang` and then `opt:lang1` in the options.
 
 ## A city to look at
 

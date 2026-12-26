@@ -58,6 +58,7 @@ fn a_pinch_and_control_zoom_and_the_player_can_choose() {
     g.cam = at;
     press(&mut g, "menu");
     press(&mut g, "pause:options");
+    press(&mut g, "opt:swipe");
     press(&mut g, "opt:swipe1");
     key(&mut g, "escape");
     key(&mut g, "escape");
@@ -66,6 +67,7 @@ fn a_pinch_and_control_zoom_and_the_player_can_choose() {
     press(&mut g, "menu");
     scroll(&mut g, 0.0, 50.0, true);
     press(&mut g, "pause:options");
+    press(&mut g, "opt:swipe");
     press(&mut g, "opt:swipe2");
     key(&mut g, "escape");
     key(&mut g, "escape");

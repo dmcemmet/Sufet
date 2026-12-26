@@ -87,6 +87,10 @@ pub enum Act {
     #[default]
     Nothing,
     Update(Errand),
+    /// Open or close the list of the box with this key.
+    List(String),
+    /// Build what a finger has put on the land, or put it away.
+    Place(bool),
     /// Closer to the middle of the view, or farther away.
     Zoom(i32),
     Go(Screen),

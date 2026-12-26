@@ -182,6 +182,9 @@ pub struct City {
     /// Units: exports keep this much back, imports stop at this much.
     #[serde(with = "crate::saves::list")]
     pub level: Goods,
+    /// Units to sell or buy in a year. What is not here has no limit.
+    #[serde(default, deserialize_with = "crate::saves::list::later")]
+    pub yearly: BTreeMap<Good, i32>,
     pub routes: Vec<Route>,
     /// The city's own ships that wait for a route.
     pub ships: i32,
@@ -288,7 +291,8 @@ impl City {
             priorities: Sector::ALL.to_vec(),
             wage: defs.rules.wage,
             trade: [Trade::None; Good::N],
-            level: [200; Good::N],
+            level: [0; Good::N],
+            yearly: BTreeMap::new(),
             routes,
             ships: 0,
             peak: 0,

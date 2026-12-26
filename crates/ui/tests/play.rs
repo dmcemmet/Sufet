@@ -170,9 +170,21 @@ fn a_route_is_opened_and_goods_put_up_for_sale() {
     }
     assert!(world(&g).city.routes[i].open);
     press(&mut g, "trade");
-    let sell = g.hits.iter().map(|h| h.key.clone()).find(|k| k.starts_with("trade:") && k.ends_with(":sell")).unwrap();
-    press(&mut g, &sell);
-    assert!(world(&g).city.trade.contains(&Trade::Export));
+    // Each ware has a list: no trade, sell, buy.
+    let list =
+        |g: &Game| g.hits.iter().filter(|h| matches!(h.act, Act::List(_))).map(|h| h.key.clone()).collect::<Vec<_>>();
+    let sold = list(&g).into_iter().find(|k| {
+        press(&mut g, k);
+        press(&mut g, &format!("{k}1"));
+        world(&g).city.trade.contains(&Trade::Export)
+    });
+    press(&mut g, &sold.expect("somebody buys something"));
+    assert!(g.hits.iter().any(|h| h.key.ends_with('0')));
+    // The list does not outlive the page.
+    key(&mut g, "escape");
+    assert_eq!(g.page, Some(Page::Trade));
+    key(&mut g, "escape");
+    assert_eq!(g.page, None);
 }
 /// Peace takes war off every page, and the markets speak on the Trade page.
 #[test]
@@ -733,4 +745,32 @@ fn a_new_version_never_breaks_into_a_city_and_loses_nothing() {
     g.world.as_mut().unwrap().step(&g.defs.clone());
     g.act(Act::Update(Errand::Place));
     assert!(g.host.list().iter().any(|n| n.starts_with(ui::save::AUTOSAVE)), "the city is kept first");
+}
+/// An amount for the year: all that is wanted at first, less step by step, and never below nothing.
+#[test]
+fn a_person_sets_how_much_is_sold_in_a_year() {
+    let mut g = game();
+    let mut w = data::demo_town(&g.defs);
+    w.city.routes.iter_mut().for_each(|r| r.open = true);
+    g.enter(w);
+    g.draw();
+    press(&mut g, "trade");
+    press(&mut g, "trade:pottery");
+    press(&mut g, "trade:pottery1");
+    let i = Good::Pottery.i();
+    assert_eq!((world(&g).city.trade[i], world(&g).city.level[i]), (Trade::Export, 0), "nothing is held back");
+    let set = |g: &Game| world(g).city.yearly.get(&Good::Pottery).copied();
+    assert_eq!(set(&g), None, "as much as there are takers for");
+    press(&mut g, "yearly:pottery-");
+    let first = set(&g).expect("a limit");
+    press(&mut g, "yearly:pottery-");
+    assert!(set(&g).unwrap() < first && first % LOAD == 0);
+    for _ in 0..100 {
+        press(&mut g, "yearly:pottery-");
+    }
+    assert_eq!(set(&g), Some(0));
+    for _ in 0..100 {
+        press(&mut g, "yearly:pottery+");
+    }
+    assert_eq!(set(&g), None);
 }

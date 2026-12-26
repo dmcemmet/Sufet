@@ -202,7 +202,9 @@ impl Game {
     /// The part of the screen whose controls the pointer leaps between. None
     /// while it rests over the land.
     fn part(&self) -> Option<&'static str> {
-        if self.dialog.is_some() {
+        if self.open_list().is_some() {
+            Some("list")
+        } else if self.dialog.is_some() {
             Some("dialog")
         } else if !self.on_land() {
             Some("")
@@ -490,7 +492,7 @@ impl Game {
         let n = open.len() as i32;
         let i = open.iter().position(|p| *p == now).unwrap_or(0) as i32;
         self.page = Some(open[(i + by).rem_euclid(n) as usize]);
-        self.pad.place = None;
+        (self.pad.place, self.list) = (None, None);
         self.cues.push(Cue::Click);
     }
 

@@ -486,7 +486,12 @@ impl Steward {
     pub(super) fn deal(&self, s: &mut Session, good: Good, mode: Trade, level: i32) {
         let c = &s.world.city;
         if c.trade[good.i()] != mode || c.level[good.i()] != level {
-            self.give(s, Command::Trade { good, mode, level });
+            // With nothing to keep back it says so as a person does.
+            let all = mode == Trade::Export && level == 0;
+            self.give(
+                s,
+                if all { Command::Deal { good, mode, yearly: None } } else { Command::Trade { good, mode, level } },
+            );
         }
     }
 }

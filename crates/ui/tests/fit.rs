@@ -27,10 +27,11 @@ fn tidy(g: &Game, what: &str) -> Vec<String> {
         if !within(r, &scene::rect(0, 0, sw, sh)) {
             out.push(format!("{what}: '{t}' runs off the screen"));
         }
-        for p in a.papers.iter().filter(|p| p.has(r.x, r.y)) {
-            if !within(r, &p.inset(8)) {
-                out.push(format!("{what}: '{t}' runs off its paper"));
-            }
+        // The one on top: a list may hang over the edge of its window.
+        if let Some(p) = a.papers.iter().rfind(|p| p.has(r.x, r.y))
+            && !within(r, &p.inset(8))
+        {
+            out.push(format!("{what}: '{t}' runs off its paper"));
         }
         // The bronze rim is four units wide.
         for f in a.faces.iter().filter(|f| !apart(r, f)) {
@@ -356,6 +357,16 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 g.dialog = Some(d);
                 look(&mut g, &format!("{id} {d:?}"));
             }
+            // The settings with all their lines, and each list open.
+            g.dialog = Some(Dialog::Options);
+            (g.updates, g.deck) = (true, true);
+            look(&mut g, &format!("{id} all options"));
+            for k in ["opt:scale", "opt:lang", "opt:level", "opt:swipe", "opt:shake"] {
+                press(&mut g, k);
+                look(&mut g, &format!("{id} list {k}"));
+                key(&mut g, "escape");
+            }
+            (g.updates, g.deck) = (false, false);
             g.dialog = Some(Dialog::Pad);
             for (i, deck) in [(0, false), (1, false), (2, false), (0, true), (1, true), (2, true)] {
                 g.deck = deck;
@@ -468,6 +479,14 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                     }
                     look(&mut g, &format!("{id} {part}, {:?} and {:?}", two[0].good, two[1].good));
                 }
+            }
+            // The first list opens downwards and the last one has to open upwards.
+            let boxes = |h: &&ui::Hit| matches!(h.act, Act::List(_));
+            let ends = [g.hits.iter().find(boxes), g.hits.iter().rfind(boxes)].map(|h| h.unwrap().key.clone());
+            for k in ends {
+                press(&mut g, &k);
+                look(&mut g, &format!("{id} list {k}"));
+                key(&mut g, "escape");
             }
             press(&mut g, "trade:routes");
             for i in (0..g.defs.partners.len()).filter(|i| world(&g).knows(&g.defs, *i)).collect::<Vec<_>>() {

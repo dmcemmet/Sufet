@@ -323,7 +323,9 @@ empty.
   call from April to October, caravans all year. Caravans
   need a storehouse that is **joined by road to the main road**, the one that comes in
   from the edge of the map. Each partner takes a set number
-  of loads a year. *Keep* holds some back for the city.
+  of loads a year. How much of that you sell or buy is up to you: the number beside *Sell* or
+  *Buy* is for one year, and when it is reached, trade in that good stops until New Year. Nothing is held
+  back for the city by itself, so sell less of what your own homes need.
 - **Your own ships** from the shipyard sell for 30% more and buy for 20% less.
   Give each a route on the World page.
 - **Silver**: a mint turns eight loads of ore into 1,120 shekels. Before about

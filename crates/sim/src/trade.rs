@@ -21,6 +21,8 @@ const CARAVAN_DAYS: u64 = 32;
 /// Percent of the usual price that the city's own ships get and give.
 const OWN_SELLS: i32 = 130;
 const OWN_BUYS: i32 = 80;
+/// More than any city can store: what is bought is limited by the year alone.
+const PLENTY: i32 = 1_000_000;
 
 impl World {
     /// The year BCE now.
@@ -81,6 +83,39 @@ impl World {
             (true, true) => p * OWN_SELLS / 100,
             (true, false) => p * OWN_BUYS / 100,
             _ => p,
+        }
+    }
+
+    /// Units of a good that went over all routes this year.
+    pub fn traded(&self, g: Good) -> i32 {
+        self.city.routes.iter().map(|r| r.traded[g.i()]).sum()
+    }
+    /// Whether another load may be traded this year.
+    pub(crate) fn may_trade(&self, g: Good) -> bool {
+        self.city.yearly.get(&g).is_none_or(|n| self.traded(g) + LOAD <= *n)
+    }
+    pub(crate) fn deal(&mut self, g: Good, mode: Trade, yearly: Option<i32>) {
+        let c = &mut self.city;
+        (c.trade[g.i()], c.level[g.i()]) = (mode, if mode == Trade::Import { PLENTY } else { 0 });
+        match yearly.filter(|_| mode != Trade::None) {
+            Some(n) => c.yearly.insert(g, n),
+            None => c.yearly.remove(&g),
+        };
+    }
+    /// Older cities bought until so much was in store, and sold what was above it.
+    /// Now a person sets an amount for the year.
+    pub fn deal_by_year(&mut self) {
+        for g in Good::ALL.iter().copied() {
+            if self.city.level[g.i()] == PLENTY {
+                continue;
+            }
+            match self.city.trade[g.i()] {
+                Trade::Import => {
+                    let n = self.city.level[g.i()].max(self.traded(g)).max(5 * LOAD);
+                    self.deal(g, Trade::Import, Some(n));
+                }
+                mode => self.deal(g, mode, self.city.yearly.get(&g).copied()),
+            }
         }
     }
 
@@ -190,7 +225,7 @@ impl World {
     }
     fn buy_from_us(&mut self, defs: &Defs, w: &Walker, partner: usize, o: &Offer) -> Option<i32> {
         let i = o.good.i();
-        if self.city.trade[i] != Trade::Export {
+        if self.city.trade[i] != Trade::Export || !self.may_trade(o.good) {
             return None;
         }
         let from = if self.by_sea(&defs.partners[partner]) { w.home } else { self.surplus(defs, o.good) };
@@ -210,7 +245,7 @@ impl World {
         let i = o.good.i();
         let price = self.price(defs, partner, o, false, w.kind == WalkerKind::OwnShip);
         // Merchants give no credit.
-        if self.city.trade[i] != Trade::Import || self.city.money < price {
+        if self.city.trade[i] != Trade::Import || self.city.money < price || !self.may_trade(o.good) {
             return None;
         }
         let docks = self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_dock());

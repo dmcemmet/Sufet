@@ -30,7 +30,14 @@ pub fn order(d: &Defs, w: &World, g: &mut Rng) -> Command {
                 order: [Order::Accept, Order::Refuse, Order::Fetch, Order::Empty][g.below(4) as usize],
             }
         }
-        14 => Command::Trade { good, mode: [Trade::None, Trade::Import, Trade::Export][g.below(3) as usize], level: n },
+        14 => {
+            let mode = [Trade::None, Trade::Import, Trade::Export][g.below(3) as usize];
+            if n % 2 == 0 {
+                Command::Trade { good, mode, level: n }
+            } else {
+                Command::Deal { good, mode, yearly: (n % 3 != 0).then_some(n) }
+            }
+        }
         15 => Command::Route { partner: d.partners[g.below(8) as usize].id.clone() },
         16 => Command::Ship { partner: d.partners[g.below(8) as usize].id.clone(), add: n % 2 == 0 },
         17 => Command::Feast { god: God::ALL[g.below(4) as usize], scale: Scale::ALL[g.below(3) as usize] },

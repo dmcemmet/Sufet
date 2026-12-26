@@ -26,7 +26,8 @@ impl Game {
         }
         let mut m = Marks { selected: self.selected, walker: self.walker, ..Default::default() };
         let mut price = None;
-        let here = if self.dialog.is_none() { self.tile() } else { None };
+        let shown = self.sketch().filter(|_| self.ptr.drag.is_none()).map(|s| s.at);
+        let here = if self.dialog.is_none() { shown.or_else(|| self.tile()) } else { None };
         if let Some(Tool::Muster(_)) = self.tool {
             m.area = here.map(|p| w.ranks(p)).unwrap_or_default();
         } else if let (Some(p), Some(tool)) = (here, &self.tool)
@@ -113,7 +114,9 @@ impl Game {
         let painter = Painter { audit: self.audit.as_ref().map(|_| scene::Audit::default()), ..painter };
         // A finger that has gone points at nothing.
         let mouse = if self.untouched() { (-999, -999) } else { (self.ptr.at.0 / scale, self.ptr.at.1 / scale) };
-        let mut pen = Pen::new(painter, self.rolls.fresh(), mouse);
+        // Under an open list nothing lights up.
+        let under = if self.open_list().is_some() { (-999, -999) } else { mouse };
+        let mut pen = Pen::new(painter, self.rolls.fresh(), under);
         (pen.down, pen.low) = (self.ptr.down, self.low());
         match self.screen {
             Screen::Menu => self.draw_menu(&mut pen),
@@ -130,6 +133,8 @@ impl Game {
             Screen::City if self.bare => {}
             Screen::City => {
                 if let Some(w) = &self.world {
+                    pen.layer("sketch");
+                    self.draw_sketch(&mut pen, &price);
                     self.draw_news(&mut pen, w);
                     pen.layer("info");
                     self.draw_info(&mut pen, w);
@@ -148,11 +153,17 @@ impl Game {
             pen.layer("dialog");
             self.draw_dialog(&mut pen, d);
         }
+        pen.mouse = mouse;
+        self.draw_list(&mut pen);
         pen.layer("foot");
         self.draw_pad(&mut pen);
         self.draw_pointer(&mut pen, price);
         self.hits = pen.hits;
         self.layers = pen.layers;
+        // Its box is gone, and so is the list.
+        if !self.layers.iter().any(|l| l.0 == "list") {
+            self.list = None;
+        }
         self.rolls = pen.rolls;
         #[cfg(feature = "proof")]
         {
@@ -203,7 +214,7 @@ impl Game {
     fn draw_pointer(&self, pen: &mut Pen, price: Option<(i32, Option<Rejected>)>) {
         let (sw, sh) = self.units();
         let (mx, my) = pen.mouse;
-        if let Some((cost, why)) = price {
+        if let Some((cost, why)) = price.filter(|_| self.sketch().is_none()) {
             let (text, c) = match why {
                 Some(r) => (r.label().to_string(), RED),
                 None => (words::t!("{n} {n|shekel|shekels}", n = cost), INK),
