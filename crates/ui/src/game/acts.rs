@@ -189,6 +189,7 @@ impl Game {
                 self.set(s);
             }
             Act::PlayOn => self.dialog = None,
+            Act::Update(e) => self.errand(e),
             Act::Loan(take) => {
                 self.dialog = None;
                 self.act(Act::Do(Command::Borrow { take }));
@@ -279,8 +280,13 @@ impl Game {
         {
             let _ = w.apply(&self.defs, &Command::Level { level: s.level });
         }
+        let alerts = s.alerts && !self.profile.settings.alerts;
         self.profile.settings = s;
         self.keep();
+        if alerts {
+            // So this is how it feels.
+            self.shake(Buzz::News);
+        }
     }
 
     /// Back to the chart or the menu. What is not saved is asked about once.

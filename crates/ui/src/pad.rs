@@ -6,10 +6,11 @@
 //!
 //! A real mouse may be used at the same time. On a Steam Deck the right
 //! touchpad is one: when it moves, the pointer is free and follows it; the
-//! buttons then act where it points. See docs/CONTROLLER.md.
+//! buttons then act where it points. The left one moves the land. See docs/CONTROLLER.md.
 use crate::*;
 mod hints;
 pub mod layout;
+mod thumb;
 use scene::{Rect, Rgba, Style, rect};
 use sim::Command;
 use std::collections::BTreeSet;
@@ -104,6 +105,7 @@ pub struct Pad {
     pub(crate) focus: Option<String>,
     left: (f32, f32),
     right: (f32, f32),
+    pub(crate) thumb: thumb::Thumb,
     down: BTreeSet<PadButton>,
     /// Seconds until a held direction, or a held trigger, counts again.
     step: f32,
@@ -506,10 +508,12 @@ impl Game {
     /// Let go of everything, as when the window loses the controller.
     pub(crate) fn drop_pad(&mut self) {
         self.pad.down.clear();
+        self.pad.thumb = Default::default();
         (self.pad.left, self.pad.right, self.pad.pending) = ((0.0, 0.0), (0.0, 0.0), None);
     }
 
     pub(crate) fn update_pad(&mut self, dt: f32) {
+        self.update_thumb(dt);
         let (left, right) = (self.pad.left, self.pad.right);
         let still = left == (0.0, 0.0) && right == (0.0, 0.0);
         if still && self.pad.down.is_empty() && self.pad.roll == 0.0 {

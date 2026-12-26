@@ -211,8 +211,17 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 bad.extend(all.map(|r| format!("{what}: '{}' has to scroll by {}", r.key, r.most)));
             }
         };
-        (g.pad.held, g.deck) = (size == DECK || size == TV, size == DECK);
+        (g.pad.held, g.deck, g.updates) = (size == DECK || size == TV, size == DECK, true);
         look(&mut g, "menu");
+        let troubles = [Trouble::Silence, Trouble::Locked, Trouble::Moved, Trouble::Broken].map(Update::Failed);
+        let (new, more) = ("10.20.30".to_string(), [Update::Looking, Update::Newest, Update::Loading(40)]);
+        let known = [Update::Ready(new.clone()), Update::Fetched(new)];
+        g.act(Act::Update(Errand::Look));
+        for u in troubles.into_iter().chain(more).chain(known) {
+            g.update = u.clone();
+            look(&mut g, &format!("{u:?}"));
+        }
+        key(&mut g, "escape");
         g.crashed("/home/somebody/.local/share/sufet/last crash.txt".into());
         look(&mut g, "crashed");
         key(&mut g, "escape");

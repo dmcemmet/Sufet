@@ -133,6 +133,7 @@ city or a map gives way to another.
 | GPU | `wgpu` 30 | |
 | Window without GPU | `softbuffer` 0.4 | `--software`, or when no adapter is found |
 | Controllers | `gilrs` 0.11 | Only in `app` |
+| Ticks in the Deck's touchpads | `hidapi` 2.6 | Only in `app` on Linux, and only its part written in Rust |
 | Sound | `kira` 0.12 | Mixing, fades, loops |
 | Images | `image-webp`, `png` | The atlas; screenshots and the icon. The tools use `image` |
 | Files | `serde`, `ron`, `postcard`, `serde_json` | RON for data, MessagePack (`rmp-serde`) for saves, postcard for state hashes, JSON for the harness |

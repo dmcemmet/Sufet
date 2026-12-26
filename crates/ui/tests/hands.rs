@@ -22,6 +22,9 @@ fn hold(g: &mut Game, seconds: f32) {
         g.draw();
     }
 }
+fn roads(g: &Game) -> usize {
+    world(g).map.road.iter().filter(|r| **r).count()
+}
 /// The control under the controller's pointer.
 fn chosen(g: &Game) -> String {
     g.chosen().unwrap_or_default().to_string()
@@ -426,6 +429,164 @@ fn without_steam_a_controller_writes_on_our_own_letters() {
     assert_eq!(g.text, "Tyr Ł");
     pad(&mut g, PadButton::B);
     assert_eq!((g.typing, g.dialog), (None, Some(Dialog::KeepMap)));
+}
+/// The two touchpads of a Steam Deck do not get in each other's way.
+#[test]
+fn the_left_touchpad_moves_the_land_and_the_right_one_the_pointer() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs.clone()));
+    g.deck = true;
+    g.draw();
+    let swipe = |g: &mut Game, way: (f32, f32), mouse: Option<(i32, i32)>| {
+        for n in 0..=6 {
+            let part = n as f32 / 6.0;
+            g.input(Input::Thumb(Some((way.0 * part, way.1 * part))));
+            if let Some((x, y)) = mouse {
+                g.input(Input::Move(x + n * 10, y));
+            }
+            g.update(1.0 / 30.0);
+            g.draw();
+        }
+    };
+    // Both thumbs at once: the land goes with the left, the pointer with the right.
+    g.act(Act::Tool(Tool::Road));
+    let before = g.cam;
+    swipe(&mut g, (0.4, 0.2), Some((400, 300)));
+    let held = g.cam;
+    assert!(held.x < before.x && held.y < before.y, "the land hangs on the thumb");
+    assert_eq!(g.pointer(), (460, 300));
+    assert!(!g.hides_pointer(), "the arrow is the right thumb's");
+    // It goes on a little, and stops.
+    g.input(Input::Thumb(None));
+    hold(&mut g, 0.2);
+    assert!(g.cam.x < held.x, "it glides");
+    hold(&mut g, 3.0);
+    let rest = g.cam;
+    hold(&mut g, 0.5);
+    assert_eq!((g.cam.x, g.cam.y, g.pointer()), (rest.x, rest.y, (460, 300)));
+    // A thumb that rests before it lifts throws nothing.
+    swipe(&mut g, (0.3, 0.0), None);
+    hold(&mut g, 0.5);
+    let there = g.cam;
+    // What Steam makes of the same thumb does not count.
+    let zoom = g.cam.zoom;
+    g.input(Input::Scroll { x: 0.0, y: 1.0, exact: false });
+    g.input(Input::Pad(PadButton::Up, true));
+    g.input(Input::Stick(Stick::Left, 1.0, 0.0));
+    g.input(Input::Thumb(None));
+    hold(&mut g, 0.3);
+    assert_eq!((g.cam.x, g.cam.y, g.cam.zoom), (there.x, there.y, zoom));
+    // Later it does, for it is another thumb's.
+    hold(&mut g, 1.0);
+    g.input(Input::Scroll { x: 0.0, y: 1.0, exact: false });
+    assert_ne!(g.cam.zoom, zoom);
+    // In a window it scrolls, and the land stays.
+    let text = "A ship has come in.".to_string();
+    g.messages = vec![Message { text, at: None, bad: false, tick: 0, left: 0.0 }; 60];
+    g.act(Act::Open(Page::Messages));
+    g.draw();
+    let (land, roll) = (g.cam, g.rolls.seen[0].clone());
+    assert!(roll.most > 0);
+    swipe(&mut g, (0.0, -0.8), None);
+    assert_eq!((g.cam.x, g.cam.y), (land.x, land.y));
+    assert!(g.rolls.at(&roll.key) > 0, "the page moves");
+}
+#[test]
+fn the_touchpads_tick_only_if_wished_for() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs.clone()));
+    g.draw();
+    let left = |g: &mut Game| {
+        g.buzz.clear();
+        for n in 0..=20 {
+            g.input(Input::Thumb(Some((n as f32 * 0.02, 0.0))));
+            g.update(0.05);
+        }
+        g.input(Input::Thumb(None));
+        std::mem::take(&mut g.buzz)
+    };
+    let right = |g: &mut Game, key: &str| {
+        let at = |g: &Game, key: &str| g.hits.iter().find(|h| h.key == key).unwrap().r;
+        g.input(Input::Move(700, 400));
+        hold(g, 0.1);
+        g.buzz.clear();
+        let r = at(g, key);
+        // Over the button, and about on it.
+        for d in [4, 8, 12] {
+            g.input(Input::Move(r.x + d, r.y + d));
+            hold(g, 0.1);
+        }
+        std::mem::take(&mut g.buzz)
+    };
+    assert_eq!((left(&mut g), right(&mut g, "menu")), (vec![], vec![]), "this is no Deck");
+    g.deck = true;
+    let ticks = left(&mut g);
+    assert!((4..=7).contains(&ticks.len()) && ticks.iter().all(|b| *b == Buzz::Left), "{ticks:?}");
+    assert_eq!(right(&mut g, "menu"), [Buzz::Right], "once for each button");
+    // With a tool in hand every tile is felt.
+    g.act(Act::Tool(Tool::Road));
+    g.draw();
+    point(&mut g, pos(8, 30));
+    hold(&mut g, 0.1);
+    g.buzz.clear();
+    point(&mut g, pos(9, 30));
+    assert_eq!(g.buzz, [Buzz::Right]);
+    g.profile.settings.ticks = false;
+    assert_eq!((left(&mut g), right(&mut g, "menu")), (vec![], vec![]));
+}
+#[test]
+fn a_controller_shakes_at_important_news() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs.clone()));
+    let tell = |g: &mut Game, kind: EventKind| {
+        // Each a month later, or it would be the same news again.
+        g.time += 10.0;
+        let w = g.world.as_mut().unwrap();
+        w.tick += TICKS_PER_MONTH;
+        let tick = w.tick;
+        w.events = vec![Event { tick, kind, at: None }];
+        g.buzz.clear();
+        g.hear();
+        std::mem::take(&mut g.buzz)
+    };
+    assert_eq!(tell(&mut g, EventKind::Quake), [], "nobody holds a controller");
+    pad(&mut g, PadButton::Y);
+    pad(&mut g, PadButton::B);
+    assert_eq!(tell(&mut g, EventKind::Quake), [Buzz::Alarm]);
+    assert_eq!(tell(&mut g, EventKind::Hungry), [Buzz::News]);
+    assert_eq!(tell(&mut g, EventKind::CaravanArrived), [], "that is everyday news");
+    // Two at once are one shake.
+    let w = g.world.as_mut().unwrap();
+    let tick = w.tick + TICKS_PER_MONTH;
+    g.time += 10.0;
+    w.events = [EventKind::Quake, EventKind::TombRobbed].map(|kind| Event { tick, kind, at: None }).into();
+    g.hear();
+    assert_eq!(std::mem::take(&mut g.buzz), [Buzz::Alarm]);
+    g.profile.settings.alerts = false;
+    assert_eq!(tell(&mut g, EventKind::Quake), []);
+    // The two do not depend on each other.
+    assert!(g.profile.settings.ticks);
+}
+/// The land can be moved while a street is being laid.
+#[test]
+fn a_street_grows_while_the_left_touchpad_moves_the_land() {
+    let mut g = game();
+    g.start("tyre").unwrap();
+    g.deck = true;
+    g.draw();
+    let before = roads(&g);
+    g.act(Act::Tool(Tool::Road));
+    g.draw();
+    g.input(Input::Pad(PadButton::Right, true));
+    g.input(Input::Pad(PadButton::Right, false));
+    g.input(Input::Pad(PadButton::A, true));
+    for n in 0..10 {
+        g.input(Input::Thumb(Some((-0.02 * n as f32, -0.01 * n as f32))));
+        g.update(1.0 / 30.0);
+        g.draw();
+    }
+    g.input(Input::Pad(PadButton::A, false));
+    assert!(roads(&g) > before + 1, "{} after {before}", roads(&g));
 }
 #[test]
 fn the_buttons_on_the_back_and_the_sticks_are_shortcuts() {

@@ -1,4 +1,4 @@
-//! The living pictures of the codex on one sheet, to see them all at once:
+//! The pictures of the codex on one sheet, to see them all at once:
 //! `cargo run --release -p harness --example scenes -- out/scenes.png dock potter`
 //! draws those of the named pages, and without names those of every page.
 use scene::{Assets, DrawList, Painter, rect};
@@ -18,7 +18,7 @@ fn main() {
     for (i, l) in leaves.iter().enumerate() {
         let (x, y) = (i as i32 % ACROSS * wide, i as i32 / ACROSS * tall);
         match g.scene_of(l) {
-            Some(Ok(d)) => d.draw(&mut pen, &g.defs, rect(x, y, wide, 240), 1.0),
+            Some(Ok(d)) => d.draw(&mut pen, &g.defs, rect(x, y, wide, 240)),
             Some(Err(e)) => println!("{}: {e}", l.id),
             None => println!("{}: no scene", l.id),
         }

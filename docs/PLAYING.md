@@ -79,6 +79,18 @@ same.
 *Options* also has **views for the colour-blind**: blue and orange, which differ in
 brightness too, in place of green and red.
 
+## New versions
+
+Each time the game starts, it asks GitHub in the background whether there is a newer version. If there is,
+the main menu offers it; *Install* downloads it, puts it in the place of the old one and starts the game again.
+Your saves and settings stay, and a city you are in is saved first. *Options*, *Look now* asks at once, and
+the switch beside it stops the asking at the start. The question holds nothing but the name of the game.
+
+- The game must lie in a folder that you can write to. On macOS move Sufet to *Applications* first.
+- If the download is damaged or does not run on your computer, nothing is changed.
+- From a terminal: `sufet --update`.
+- A game you built yourself does not look for versions; update it as you built it.
+
 To make a battery last, turn on *Save energy* in the options: the living city is then drawn 30 times a
 second instead of 60, and moving the view stays smooth. A stopped city needs least of all.
 
@@ -94,7 +106,7 @@ Full screen, the size of the interface, volumes and the language are under *Opti
 screen; a workshop you cannot hear may have nobody at work in it.
 
 The **codex**, in the main menu, has a page for every building and every rule of
-the game, each with a living picture. The **question mark** in the corner of a
+the game, each with a picture. The **question mark** in the corner of a
 building's window opens its page: what it does, its numbers, and links to the
 rules that touch it. Other pages, also behind *History…* and at every briefing,
 tell what is known about the places, things and gods, and what we made up.

@@ -456,7 +456,16 @@ fn every_page_of_the_codex_has_a_picture() {
     let part = |n: usize| {
         let g = game();
         let one = |l: &data::codex::Leaf| match g.scene_of(l) {
-            Some(Ok(_)) => None,
+            Some(Ok(d)) => {
+                // Only those are there who are asked for, and nobody came to harm.
+                let asked = |word: &str| l.scene.iter().filter(|s| s.starts_with(word)).count();
+                let (people, w) = (d.world().walkers.iter().count(), d.world());
+                let fires = w.buildings.iter().filter(|(_, b)| b.burning > 0).count();
+                let empty = w.buildings.iter().filter(|(_, b)| b.house.as_ref().is_some_and(|h| h.people == 0)).count();
+                let worn = w.buildings.iter().filter(|(_, b)| b.fire.max(b.damage) > sim::RISK_FULL / 2).count();
+                let wrong = (people, fires, empty, worn) != (asked("walker "), asked("burning "), 0, 0);
+                wrong.then(|| format!("{}: {people} people, {fires} fires, {empty} empty, {worn} worn", l.id))
+            }
             Some(Err(e)) => Some(format!("{}: {e}", l.id)),
             None => Some(format!("{}: no picture", l.id)),
         };
@@ -473,6 +482,35 @@ fn every_page_of_the_codex_has_a_picture() {
         ui::Diorama::new(&g.defs, g.pack.scenarios[0].clone(), &lines)
     };
     assert!(stage(&["of pyramid"]).is_err() && stage(&["dance 3 4"]).is_err());
+}
+/// A letter that the faces were not asked for would be drawn as a question mark.
+#[test]
+fn every_character_of_every_text_can_be_written() {
+    fn walk(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
+        for e in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+            if e.is_dir() {
+                walk(&e, found);
+            } else if e.extension().is_some_and(|x| x == "ron" || x == "po" || x == "rs") {
+                found.push(e);
+            }
+        }
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut files = vec![];
+    ["data", "crates/ui/src", "crates/sim/src", "crates/data/src", "crates/scene/src"]
+        .iter()
+        .for_each(|d| walk(&root.join(d), &mut files));
+    assert!(files.len() > 50);
+    let g = game();
+    let mut lost = std::collections::BTreeMap::new();
+    for f in files {
+        let text = std::fs::read_to_string(&f).unwrap();
+        let strange = |c: &char| !c.is_control() && !g.assets.can_write(*c);
+        text.chars().filter(strange).for_each(|c| {
+            lost.entry(c).or_insert(f.clone());
+        });
+    }
+    assert!(lost.is_empty(), "{lost:?}");
 }
 /// The free paper under the goals holds the latest news, and never more.
 #[test]
@@ -642,4 +680,57 @@ fn the_picture_is_quick_only_while_something_happens() {
     g.input(Input::Key("left".into(), true));
     rest(&mut g);
     assert_eq!(g.pace(), 60, "the view moves");
+}
+
+/// From the news of a version to the moment when the host puts it in place.
+#[test]
+fn a_new_version_is_offered_in_the_menu_and_put_in_place_when_asked() {
+    let mut g = game();
+    let found = || Update::Ready("9.0.0".into());
+    // Without a host that can do it there is no such choice.
+    press(&mut g, "menu:options");
+    assert!(!g.hits.iter().any(|h| h.key == "opt:look"));
+    key(&mut g, "escape");
+    g.updates = true;
+    g.updated(found());
+    g.update(0.1);
+    g.draw();
+    assert_eq!(g.dialog, Some(Dialog::Update));
+    // No is no, until the game starts again.
+    press(&mut g, "dialog:back");
+    g.update(0.1);
+    assert_eq!((g.dialog.clone(), g.errand), (None, None));
+    // By hand, from the options.
+    press(&mut g, "menu:options");
+    press(&mut g, "opt:look");
+    assert_eq!((g.errand.take(), &g.update), (Some(Errand::Look), &Update::Looking));
+    g.updated(found());
+    g.draw();
+    press(&mut g, "update:go");
+    assert_eq!((g.errand.take(), &g.update), (Some(Errand::Fetch), &Update::Loading(0)));
+    g.updated(Update::Loading(50));
+    g.draw();
+    g.updated(Update::Fetched("9.0.0".into()));
+    assert_eq!(g.errand.take(), Some(Errand::Place), "the player waits for it");
+}
+#[test]
+fn a_new_version_never_breaks_into_a_city_and_loses_nothing() {
+    let mut g = game();
+    g.updates = true;
+    g.profile.settings.autosave = false;
+    g.enter(data::demo_town(&g.defs.clone()));
+    g.updated(Update::Ready("9.0.0".into()));
+    g.update(0.1);
+    assert_eq!(g.dialog, None);
+    // Loading goes on when its window is closed, and then the player is not thrown out.
+    g.act(Act::Update(Errand::Fetch));
+    g.draw();
+    press(&mut g, "dialog:back");
+    g.errand = None;
+    g.updated(Update::Fetched("9.0.0".into()));
+    g.update(1.0);
+    assert_eq!((g.dialog.clone(), g.errand), (None, None));
+    g.world.as_mut().unwrap().step(&g.defs.clone());
+    g.act(Act::Update(Errand::Place));
+    assert!(g.host.list().iter().any(|n| n.starts_with(ui::save::AUTOSAVE)), "the city is kept first");
 }

@@ -96,7 +96,15 @@ impl Game {
         let toggle =
             |on: bool, act: Act, key: &str| row(vec![button(if on { "Yes" } else { "No" }, act, key).on(on).wide(80)]);
         let choices = |v: Vec<Node<'a>>| grid(4, v).gap(4);
-        let rows: Vec<(&str, Node)> = vec![
+        let alerts = button("At important news", with(&|n| n.alerts = !n.alerts), "opt:alerts")
+            .tip("The controller vibrates when there is a fire, a raid or other important news.")
+            .on(s.alerts);
+        let ticks = button("In the touchpads", with(&|n| n.ticks = !n.ticks), "opt:ticks")
+            .tip("A light tick under the thumb when the map moves, and when the pointer reaches a button.")
+            .on(s.ticks);
+        // Only a Steam Deck has touchpads that tick.
+        let shakes = if self.deck { vec![alerts, ticks] } else { vec![alerts] };
+        let mut rows: Vec<(&str, Node)> = vec![
             ("Music", volume(s.music, "music", &|n, v| n.music = v)),
             ("Sounds", volume(s.sound, "sound", &|n, v| n.sound = v)),
             ("City sounds", volume(s.city, "city", &|n, v| n.city = v)),
@@ -132,7 +140,16 @@ impl Game {
                 ]),
             ),
             ("Save every New Year", toggle(s.autosave, with(&|n| n.autosave = !n.autosave), "opt:auto")),
+            ("Vibration", choices(shakes)),
         ];
+        if self.updates {
+            let each = button(if s.updates { "Yes" } else { "No" }, with(&|n| n.updates = !n.updates), "opt:updates")
+                .tip("Asks GitHub for the newest version each time the game starts. It sends nothing but the name of the game.")
+                .on(s.updates)
+                .wide(80);
+            let now = button("Look now", Act::Update(Errand::Look), "opt:look").wide(120);
+            rows.push(("Look for new versions at the start", row(vec![each, now])));
+        }
         let one = |(name, control)| row(vec![line(Style::Bold, INK, name), control]).pad(0, 5);
         table(rows.into_iter().map(one).collect()).gap(24)
     }
@@ -247,6 +264,10 @@ impl Game {
                 let text = "The game broke down the last time it ran. We are sorry. Your saves are safe: load the latest, or the one the game made by itself. What went wrong is written in this file, and sending it to us helps us to mend it:";
                 let body = col(vec![words(Style::Body, INK, text), words(Style::Small, FADED, self.wreck.as_str())]);
                 ("Something went wrong", 560, 0, body.gap(8), back())
+            }
+            Dialog::Update => {
+                let (body, foot) = self.update_page();
+                ("New versions", 560, 0, body, foot)
             }
             Dialog::Credits => ("About", 560, 0, words(Style::Body, INK, CREDITS), back()),
             Dialog::Stage => {

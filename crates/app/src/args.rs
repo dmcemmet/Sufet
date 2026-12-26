@@ -11,6 +11,7 @@ Options:
       --data <DIR>   Keep saves and settings in this directory
       --game <DIR>   Play another game: a folder with the files that docs/ENGINE.md describes
       --check        Load the game, paint one picture without a window, and stop
+      --update       Install the newest version first, if there is one
       --silent       Do not open a sound device
   -h, --help         Print this
   -V, --version      Print the version";
@@ -21,6 +22,7 @@ pub struct Args {
     pub data: Option<PathBuf>,
     pub game: Option<PathBuf>,
     pub check: bool,
+    pub update: bool,
     pub silent: bool,
 }
 
@@ -53,6 +55,10 @@ impl Args {
                 }
                 "--check" => {
                     args.check = true;
+                    continue;
+                }
+                "--update" => {
+                    args.update = true;
                     continue;
                 }
                 "--silent" => {
@@ -91,8 +97,14 @@ mod tests {
     fn options_are_read() {
         assert_eq!(Args::read([] as [&str; 0]), Ok(Args::default()));
         let all = Args::read(["--software", "--data", "a b", "--game=c=d", "--check", "--silent"]).unwrap();
-        let want =
-            Args { software: true, data: Some("a b".into()), game: Some("c=d".into()), check: true, silent: true };
+        let want = Args {
+            software: true,
+            data: Some("a b".into()),
+            game: Some("c=d".into()),
+            check: true,
+            silent: true,
+            update: false,
+        };
         assert_eq!(all, want);
     }
     #[test]

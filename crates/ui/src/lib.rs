@@ -3,6 +3,7 @@
 //! list and stores its files, so the harness can play it exactly as a person does.
 mod advisors;
 mod atelier;
+mod buzz;
 pub mod campaign;
 mod codex;
 mod diorama;
@@ -22,9 +23,11 @@ mod side;
 mod swipe;
 mod touch;
 mod typing;
+mod update;
 mod ventures;
 
 pub use atelier::{Bench, OwnMap};
+pub use buzz::Buzz;
 pub use diorama::Diorama;
 pub use game::*;
 pub(crate) use kit::{
@@ -41,3 +44,4 @@ pub use pad::{PadButton, Stick};
 pub use save::{Folder, Host};
 pub use swipe::Swipe;
 pub use touch::Finger;
+pub use update::{Errand, Trouble, Update};

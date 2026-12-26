@@ -59,6 +59,15 @@ pub struct Game {
     /// What scrolls on the pages, and how far it is.
     pub rolls: Rolls,
     pub cues: Vec<Cue>,
+    /// The host can put newer versions in place.
+    pub updates: bool,
+    pub update: Update,
+    /// What it is asked to do for that.
+    pub errand: Option<Errand>,
+    pub(crate) offered: bool,
+    /// What the hands are to feel.
+    pub buzz: Vec<Buzz>,
+    pub(crate) feel: crate::buzz::Feel,
     /// Sounds of the city itself, for the host to play.
     pub heard: Vec<crate::noise::Heard>,
     pub(crate) ear: crate::noise::Ear,
@@ -175,6 +184,12 @@ impl Game {
             hits: vec![],
             rolls: Rolls::default(),
             cues: vec![],
+            updates: false,
+            update: Update::Unknown,
+            errand: None,
+            offered: false,
+            buzz: vec![],
+            feel: Default::default(),
             heard: vec![],
             ear: Default::default(),
             saves: vec![],
@@ -234,6 +249,10 @@ impl Game {
     /// A screen as low as that of a Steam Deck, where every line counts.
     pub(crate) fn low(&self) -> bool {
         self.units().1 <= 800
+    }
+    /// Where the pointer is, in real pixels.
+    pub fn pointer(&self) -> (i32, i32) {
+        self.ptr.at
     }
     pub fn size(&self) -> (i32, i32) {
         self.size

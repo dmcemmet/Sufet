@@ -60,6 +60,8 @@ pub enum Dialog {
     /// The game broke the last time it ran.
     Crashed,
     Credits,
+    /// A newer version of the game.
+    Update,
     /// A new stage of the mission, and what it is about.
     Stage,
     /// The king offers to lend silver.
@@ -84,6 +86,7 @@ pub enum Tool {
 pub enum Act {
     #[default]
     Nothing,
+    Update(Errand),
     /// Closer to the middle of the view, or farther away.
     Zoom(i32),
     Go(Screen),
@@ -188,6 +191,8 @@ pub enum Input {
     Pad(PadButton, bool),
     /// From -1 to 1. Positive is right and down.
     Stick(Stick, f32, f32),
+    /// The thumb on the left touchpad of a Steam Deck, like a stick; none if it is lifted.
+    Thumb(Option<(f32, f32)>),
     /// A finger on the screen, by its number, in real pixels.
     Touch(u64, i32, i32, Finger),
     Resize(i32, i32),

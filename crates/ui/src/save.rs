@@ -155,6 +155,12 @@ pub struct Settings {
     pub light: bool,
     /// The living city is drawn half as often.
     pub thrift: bool,
+    /// The touchpads of a Steam Deck tick under the thumbs.
+    pub ticks: bool,
+    /// A controller shakes at important news.
+    pub alerts: bool,
+    /// Look for a newer version when the game starts.
+    pub updates: bool,
     /// Orders with another key than the usual one.
     pub keys: BTreeMap<String, String>,
 }
@@ -174,6 +180,9 @@ impl Default for Settings {
             safe_colours: false,
             light: true,
             thrift: false,
+            ticks: true,
+            alerts: true,
+            updates: true,
             keys: BTreeMap::new(),
         }
     }

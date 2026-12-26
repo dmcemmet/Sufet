@@ -2,13 +2,15 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod args;
 mod crash;
+mod deck;
 mod host;
 mod pads;
+mod update;
 use args::Args;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use ui::{Button, Finger, Game, Input};
+use ui::{Button, Buzz, Finger, Game, Input, Trouble};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
@@ -35,6 +37,10 @@ struct App {
     full: bool,
     pads: pads::Pads,
     keys: pads::Keys,
+    thumb: deck::Thumb,
+    updater: update::Updater,
+    /// Start again when the window has closed: a newer version is in place.
+    again: bool,
     /// Our window has the keyboard.
     ours: bool,
     /// The system's arrow is hidden, for a controller moves another.
@@ -83,6 +89,8 @@ impl App {
 
     fn frame(&mut self, el: &ActiveEventLoop) {
         let now = Instant::now();
+        // First the thumb, so that what Steam makes of it is known for that.
+        self.thumb.poll(self.ours).into_iter().for_each(|i| self.game.input(i));
         self.pads.poll(self.ours).into_iter().for_each(|i| self.game.input(i));
         self.game.update((now - self.last).as_secs_f32());
         self.last = now;
@@ -121,6 +129,13 @@ impl App {
         if let Some(p) = &mut self.sound {
             p.update(&cues, &heard, self.game.ambience(), &self.game.profile.settings);
         }
+        for b in std::mem::take(&mut self.game.buzz) {
+            match b {
+                Buzz::Left => self.thumb.tick(deck::Side::Left),
+                Buzz::Right => self.thumb.tick(deck::Side::Right),
+                Buzz::News | Buzz::Alarm => self.pads.shake(b == Buzz::Alarm),
+            }
+        }
         let full = self.game.profile.settings.fullscreen;
         if full != self.full
             && let Some(w) = &self.window
@@ -134,6 +149,10 @@ impl App {
             && let Some(w) = &self.window
         {
             w.set_cursor_visible(!hide);
+        }
+        let errand = self.game.errand.take();
+        if self.updater.run(errand, |u| self.game.updated(u)) {
+            (self.again, self.game.quit) = (true, true);
         }
         if self.game.quit {
             self.keys.show(None);
@@ -268,6 +287,9 @@ fn rest(pace: u32, hidden: bool, ours: bool) -> u64 {
 fn main() {
     let args = Args::given();
     let folder = args.data.clone().unwrap_or_else(host::data_dir);
+    if args.update {
+        update_first(args.game.is_none());
+    }
     if args.check {
         let ok = check(&args, folder);
         println!("{}", ok.as_ref().err().map_or("All is well.", |e| e));
@@ -278,6 +300,28 @@ fn main() {
         eprintln!("{e}");
         crash::tell(&folder, &format!("The game could not start: {e}"));
         std::process::exit(1);
+    }
+}
+
+/// Before anything else, and without a window.
+fn update_first(mine: bool) {
+    let updater = update::Updater::new(mine);
+    let end = |text: &str| {
+        eprintln!("{text}");
+        std::process::exit(1)
+    };
+    match updater.now() {
+        Ok(None) => println!("This is the newest version."),
+        Ok(Some(version)) => {
+            println!("Updated to {version}");
+            match updater.restart() {
+                Ok(()) => std::process::exit(0),
+                Err(e) => end(&format!("It cannot be started: {e}")),
+            }
+        }
+        Err(Trouble::Silence) => end("GitHub cannot be reached, or this copy is not updated from there."),
+        Err(Trouble::Broken) => end("The download is damaged or does not run here. Nothing has been changed."),
+        Err(Trouble::Locked | Trouble::Moved) => end("The game cannot be replaced where it is."),
     }
 }
 
@@ -322,8 +366,15 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
     let (mut game, pages) = load(&args, folder, before)?;
     (game.deck, game.steam_keys) = pads::steam(|name| std::env::var(name).ok());
     let sound = if args.silent { None } else { audio::Player::new().inspect_err(|e| eprintln!("No sound: {e}")).ok() };
+    let thumb = deck::Thumb::new(game.deck);
+    let updater = update::Updater::new(args.game.is_none());
+    game.updates = updater.can();
+    updater.begin(game.profile.settings.updates);
     let mut app = App {
         args,
+        thumb,
+        updater,
+        again: false,
         game,
         pages,
         hidden: false,
@@ -341,10 +392,16 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
         asked: false,
     };
     EventLoop::new()?.run_app(&mut app)?;
-    match app.failed {
-        Some(e) => Err(e.into()),
-        None => Ok(()),
+    if let Some(e) = app.failed.take() {
+        return Err(e.into());
     }
+    if app.again {
+        // The window, the sound and the controllers are let go first.
+        let updater = std::mem::replace(&mut app.updater, update::Updater::new(false));
+        drop(app);
+        updater.restart()?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
