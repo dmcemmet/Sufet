@@ -12145,12 +12145,16 @@ msgid "{name}: a quest for a hero, from {from}. See the Heroes page."
 msgstr "{name}: wyprawa dla bohatera. Prosi: {from}. Zajrzyj na stronę bohaterów."
 
 #: crates/ui/src/pad/hints.rs
-msgid "Choose"
-msgstr "Wybierz"
-
-#: crates/ui/src/pad/hints.rs
 msgid "To the map"
 msgstr "Na mapę"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Close"
+msgstr "Zamknij"
+
+#: crates/ui/src/pad/hints.rs
+msgid "Choose"
+msgstr "Wybierz"
 
 #: crates/ui/src/pad/hints.rs
 msgid "Other pages"
@@ -12197,10 +12201,6 @@ msgid "Look"
 msgstr "Obejrzyj"
 
 #: crates/ui/src/pad/hints.rs
-msgid "Close"
-msgstr "Zamknij"
-
-#: crates/ui/src/pad/hints.rs
 msgid "Orders"
 msgstr "Polecenia"
 
@@ -12245,12 +12245,40 @@ msgid "Farther"
 msgstr "Oddal"
 
 #: crates/ui/src/pad/layout.rs
+msgid "Build the same as under the pointer"
+msgstr "Buduj to samo, co pod wskaźnikiem"
+
+#: crates/ui/src/pad/layout.rs
 msgid "Move the view"
 msgstr "Przesuwanie widoku"
 
 #: crates/ui/src/pad/layout.rs
+msgid "Move the pointer"
+msgstr "Ruch wskaźnika"
+
+#: crates/ui/src/pad/layout.rs
 msgid "The left stick, pressed: stop or start the clock"
 msgstr "Wciśnięta lewa gałka: zatrzymanie i wznowienie czasu"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The right stick, pressed: the last news"
+msgstr "Wciśnięta prawa gałka: ostatnie wydarzenie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Build, or look. Hold it to draw"
+msgstr "Buduj lub obejrzyj. Przytrzymaj, aby ciągnąć"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Put away the tool, or close the paper"
+msgstr "Odłóż narzędzie albo zamknij kartę"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Tools; on an open paper, orders"
+msgstr "Narzędzia, a przy otwartej karcie: polecenia"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Advisors; with a tool in hand, undo"
+msgstr "Doradcy, a podczas budowania: cofnij"
 
 #: crates/ui/src/pad/layout.rs
 msgid "One tile along the land"
@@ -12261,44 +12289,16 @@ msgid "Views: water, beauty, risks"
 msgstr "Widoki: woda, piękno, zagrożenia"
 
 #: crates/ui/src/pad/layout.rs
-msgid "Build the same as under the pointer"
-msgstr "Buduj to samo, co pod wskaźnikiem"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Advisors; with a tool in hand, undo"
-msgstr "Doradcy, a podczas budowania: cofnij"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Tools; on an open paper, orders"
-msgstr "Narzędzia, a przy otwartej karcie: polecenia"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Put away the tool, or close the paper"
-msgstr "Odłóż narzędzie albo zamknij kartę"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Build, or look. Hold it to draw"
-msgstr "Buduj lub obejrzyj. Przytrzymaj, aby ciągnąć"
-
-#: crates/ui/src/pad/layout.rs
-msgid "Move the pointer"
-msgstr "Ruch wskaźnika"
-
-#: crates/ui/src/pad/layout.rs
-msgid "The right stick, pressed: the last news"
-msgstr "Wciśnięta prawa gałka: ostatnie wydarzenie"
-
-#: crates/ui/src/pad/layout.rs
 msgid "The page before"
 msgstr "Poprzednia strona"
 
 #: crates/ui/src/pad/layout.rs
-msgid "Go to the next control"
-msgstr "Następny przycisk na ekranie"
-
-#: crates/ui/src/pad/layout.rs
 msgid "The page after"
 msgstr "Następna strona"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Go to the next control"
+msgstr "Następny przycisk na ekranie"
 
 #: crates/ui/src/pad/layout.rs
 msgid "Close the menu"
@@ -12309,20 +12309,48 @@ msgid "Narrower brush"
 msgstr "Węższy pędzel"
 
 #: crates/ui/src/pad/layout.rs
-msgid "The ground under the pointer"
-msgstr "Teren spod wskaźnika"
-
-#: crates/ui/src/pad/layout.rs
 msgid "Wider brush"
 msgstr "Szerszy pędzel"
+
+#: crates/ui/src/pad/layout.rs
+msgid "The ground under the pointer"
+msgstr "Teren spod wskaźnika"
 
 #: crates/ui/src/pad/layout.rs
 msgid "Paint. Hold it to draw"
 msgstr "Maluj. Przytrzymaj, aby ciągnąć"
 
 #: crates/ui/src/pad/layout.rs
-msgid "Move the pointer, and press it to choose"
-msgstr "Ruch wskaźnika, a wciśnięcie wybiera"
+msgid "Touchpad: scroll. Press it to go back"
+msgstr "Gładzik: przewijanie. Wciśnięcie: wstecz"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Touchpad: move the view. Press it to go back"
+msgstr "Gładzik: przesuwanie widoku. Wciśnięcie: wstecz"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Touchpad: move the pointer. Press it to choose"
+msgstr "Gładzik: ruch wskaźnika. Wciśnięcie: wybór"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Touchpad: move the pointer. Press it to choose or build"
+msgstr "Gładzik: ruch wskaźnika. Wciśnięcie: wybór lub budowa"
+
+#: crates/ui/src/pad/layout.rs
+msgid "On the edge and the back"
+msgstr "Przyciski górne i tylne"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Sticks and touchpads"
+msgstr "Gałki i gładziki"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Sticks"
+msgstr "Gałki"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Buttons and the cross"
+msgstr "Przyciski i krzyżak"
 
 #: crates/ui/src/pad/layout.rs
 msgid "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H."
@@ -12335,6 +12363,22 @@ msgstr "Naciśnij przycisk, by zobaczyć, gdzie jest. Działa też ekran dotykow
 #: crates/ui/src/pad/layout.rs
 msgid "Press a button to see where it is."
 msgstr "Naciśnij przycisk, aby zobaczyć, gdzie jest."
+
+#: crates/ui/src/pad/layout.rs
+msgid "The left touchpad then has the pointer, and the right one the view."
+msgstr "Lewy gładzik porusza wtedy wskaźnikiem, a prawy widokiem."
+
+#: crates/ui/src/pad/layout.rs
+msgid "Off, the pointer stays over the city and what lies open there, and the side panel is reached with X. On, it goes over the whole screen, like that of a mouse."
+msgstr "Gdy wyłączone, wskaźnik nie wychodzi poza miasto i otwarte w nim okna, a do bocznego panelu prowadzi X. Gdy włączone, porusza się po całym ekranie jak kursor myszy."
+
+#: crates/ui/src/pad/layout.rs
+msgid "Swap the touchpads"
+msgstr "Zamień gładziki"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Pointer over the whole screen"
+msgstr "Wskaźnik na całym ekranie"
 
 #: crates/ui/src/realm/affairs.rs
 msgid "Demand"
@@ -13097,12 +13141,8 @@ msgid "Version {new} is here. You have {own}. Do you want to install it?"
 msgstr "Jest nowa wersja {new}. Obecna to {own}. Zainstalować nową?"
 
 #: crates/ui/src/update.rs
-msgid "The game downloads it, takes its place and starts again. Your saves stay."
-msgstr "Gra pobierze nową wersję, podmieni starą i uruchomi się ponownie. Zapisy zostaną."
-
-#: crates/ui/src/update.rs
-msgid "What you are building now is saved first."
-msgstr "To, co teraz budujesz, zostanie najpierw zapisane."
+msgid "The game downloads it, and then asks you before it starts again. Your saves stay."
+msgstr "Gra pobierze nową wersję i zapyta, zanim uruchomi się ponownie. Zapisy zostaną."
 
 #: crates/ui/src/update.rs
 msgid "Install"
@@ -13117,8 +13157,20 @@ msgid "Hide"
 msgstr "Ukryj"
 
 #: crates/ui/src/update.rs
-msgid "Version {new} is ready. The game starts again to use it."
-msgstr "Wersja {new} jest gotowa. Aby z niej skorzystać, gra uruchomi się ponownie."
+msgid "Version {new} is ready. Do you want to start the game again now?"
+msgstr "Wersja {new} jest gotowa. Uruchomić grę ponownie już teraz?"
+
+#: crates/ui/src/update.rs
+msgid "What you are building now is saved first."
+msgstr "To, co teraz budujesz, zostanie najpierw zapisane."
+
+#: crates/ui/src/update.rs
+msgid "If you play on, the new version is there the next time you start the game."
+msgstr "Jeśli wolisz grać dalej, nowa wersja będzie gotowa przy następnym uruchomieniu gry."
+
+#: crates/ui/src/update.rs
+msgid "Play on"
+msgstr "Graj dalej"
 
 #: crates/ui/src/update.rs
 msgid "Start again"

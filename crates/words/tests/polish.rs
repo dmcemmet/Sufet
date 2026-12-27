@@ -31,6 +31,9 @@ fn sentences_are_put_together_by_the_rules_of_the_language() {
     assert_eq!(far, ["4.9k/5k", "5k/5k", "7/5k", "9.7k/5k"]);
     speak(Lang::Polish);
     assert_eq!(words::brief(9493), "9,5k");
+    let all = [9999, 10_000, 12_345, 99_960, 123_456, 999_499, 999_500, 1_250_000, -123_456];
+    let short = ["9999", "10k", "12,3k", "100k", "123k", "999k", "1M", "1,3M", "-123k"];
+    assert_eq!(all.map(words::count), short);
     let ends =
         [(1, "miesiąc"), (2, "miesiące"), (5, "miesięcy"), (12, "miesięcy"), (22, "miesiące"), (112, "miesięcy")];
     for (n, word) in ends {

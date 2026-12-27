@@ -108,7 +108,8 @@ impl Game {
             return;
         }
         match i {
-            Input::Thumb(at) => self.thumb(at),
+            Input::Thumb(h, at) => self.thumb(h, at),
+            Input::Squeeze(h, down) => self.squeeze(h, down),
             Input::Pad(b, down) => self.pad_button(b, down),
             Input::Stick(s, x, y) => self.stick(s, x, y),
             Input::Touch(id, x, y, what) => self.touched(id, x, y, what),
@@ -119,7 +120,7 @@ impl Game {
     /// The same, whoever moves the pointer.
     pub(crate) fn take_input(&mut self, i: Input) {
         match i {
-            Input::Pad(..) | Input::Stick(..) | Input::Thumb(..) | Input::Touch(..) => {}
+            Input::Pad(..) | Input::Stick(..) | Input::Thumb(..) | Input::Squeeze(..) | Input::Touch(..) => {}
             Input::Text(s) => self.typed(&s),
             Input::Resize(w, h) => self.size = (w.max(320), h.max(240)),
             Input::Move(x, y) => {
@@ -245,6 +246,7 @@ impl Game {
                 None => self.cues.push(Cue::Click),
             }
             (self.page, self.shelf, self.views) = (None, None, false);
+            self.pad_reads();
         }
     }
 }

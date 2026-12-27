@@ -32,8 +32,8 @@ pub use buzz::Buzz;
 pub use diorama::Diorama;
 pub use game::*;
 pub(crate) use kit::{
-    BLUE, CREAM, FADED, GOLD, GREEN, INK, Item, RED, Sheet, bar, button, col, combo, fact, grid, line, mark, paint,
-    pick_list, picture, row, scroll, sign, slide, slot, space, spring, stepper, table, tick, words,
+    BLUE, CREAM, FADED, GOLD, GREEN, INK, Item, RED, Sheet, bar, button, col, combo, fact, figure, grid, line, mark,
+    paint, pick_list, picture, row, scroll, sign, slide, slot, space, spring, stepper, table, tick, words,
 };
 pub use kit::{Roll, Rolls};
 pub type Pen<'a> = kit::Pen<'a, Act>;
@@ -41,6 +41,7 @@ pub type Hit = kit::Hit<Act>;
 pub(crate) type Node<'a> = kit::Node<'a, Act>;
 pub use noise::{Ambience, Heard};
 pub use pad::layout as controller;
+pub use pad::thumb::Hand;
 pub use pad::{PadButton, Stick};
 pub use save::{Folder, Host};
 pub use swipe::Swipe;

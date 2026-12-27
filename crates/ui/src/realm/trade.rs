@@ -47,13 +47,15 @@ impl Game {
                 }
             };
             let values = [
-                (g.amount(w.stored(defs, g)), INK),
+                (g.count(w.stored(defs, g)), INK),
                 (price(&pay), tint(&pay, true)),
                 (price(&ask), tint(&ask, false)),
-                (format!("{}/{}", g.amount(done * LOAD), g.amount((done + left) * LOAD)), INK),
+                (format!("{}/{}", g.count(done * LOAD), g.count((done + left) * LOAD)), INK),
             ];
             let mut cells = vec![line(Style::Bold, INK, g.label())];
-            cells.extend(values.map(|(v, tint)| line(Style::Body, tint, v).right()));
+            let rooms = [words::ROOM, "888", "888", "8,888/8,888"];
+            let values = values.into_iter().zip(rooms);
+            cells.extend(values.map(|((v, tint), room)| line(Style::Body, tint, v).right().room(room)));
             let (now, tip) = match c.trade[i] {
                 Trade::None => ("No trade", "Do not trade"),
                 Trade::Export => ("Sell", "Sell the amount you set, each year"),

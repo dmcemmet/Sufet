@@ -267,6 +267,11 @@ events and refusals carry data, and `ui` turns them into sentences. See
 parchment lies. A test walks through every screen in every language and fails
 if words run off their panel, out of their button or into each other.
 
+**Nothing moves while numbers change.** All figures of the typeface are equally wide, a
+column of numbers has room for large ones (`kit::figure`, `Node::room`), and `words::count` writes 12,345 as
+12.3k. A window or a paper never shrinks while it is open (`Rolls::keep`), and a good that was once listed on it stays
+listed. `crates/ui/tests/steady.rs` lets a city live and fails if any word or button on a page has moved.
+
 ## 8. Sound
 
 The interface turns events into cues (`Cue::Coin`) and the view into an

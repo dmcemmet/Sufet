@@ -536,14 +536,15 @@ fn the_latest_news_lie_under_the_goals() {
     for (size, least) in [((1920, 1080), 8), ((1280, 800), 2), ((1024, 720), 0)] {
         g.input(Input::Resize(size.0, size.1));
         g.draw();
-        let shown = g.hits.iter().filter(|h| h.key == "latest").count();
+        let shown = g.hits.iter().filter(|h| h.key.starts_with("latest:")).count();
         assert!(shown >= least && shown < 60, "{shown} at {size:?}");
         assert!(g.rolls.seen.iter().all(|r| r.key != "card" || r.most == 0), "it scrolls at {size:?}");
     }
     g.input(Input::Resize(1920, 1080));
     g.draw();
     let at = g.cam;
-    press(&mut g, "latest");
+    let last = g.hits.iter().find(|h| h.key.starts_with("latest:")).unwrap().key.clone();
+    press(&mut g, &last);
     assert_ne!(g.cam, at);
 }
 #[test]
@@ -723,10 +724,13 @@ fn a_new_version_is_offered_in_the_menu_and_put_in_place_when_asked() {
     g.updated(Update::Loading(50));
     g.draw();
     g.updated(Update::Fetched("9.0.0".into()));
-    assert_eq!(g.errand.take(), Some(Errand::Place), "the player waits for it");
+    g.draw();
+    assert_eq!((g.dialog, g.errand), (Some(Dialog::Update), None), "it asks before it starts again");
+    press(&mut g, "update:go");
+    assert_eq!(g.errand.take(), Some(Errand::Place));
 }
 #[test]
-fn a_new_version_never_breaks_into_a_city_and_loses_nothing() {
+fn a_new_version_asks_before_it_ends_a_game_and_loses_nothing() {
     let mut g = game();
     g.updates = true;
     g.profile.settings.autosave = false;
@@ -739,8 +743,18 @@ fn a_new_version_never_breaks_into_a_city_and_loses_nothing() {
     g.draw();
     press(&mut g, "dialog:back");
     g.errand = None;
+    // Not while something is being built, but as soon as the hands are free.
+    g.act(Act::Tool(Tool::Road));
     g.updated(Update::Fetched("9.0.0".into()));
-    g.update(1.0);
+    g.update(0.1);
+    assert_eq!(g.dialog, None);
+    g.act(Act::Back);
+    g.update(0.1);
+    g.draw();
+    assert_eq!((g.dialog, g.errand), (Some(Dialog::Update), None));
+    // To play on is no request, and it is not asked twice.
+    press(&mut g, "dialog:back");
+    g.update(0.1);
     assert_eq!((g.dialog, g.errand), (None, None));
     g.world.as_mut().unwrap().step(&g.defs.clone());
     g.act(Act::Update(Errand::Place));

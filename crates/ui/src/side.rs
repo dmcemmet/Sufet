@@ -191,14 +191,14 @@ impl Game {
         let mut parts = vec![space(0, 10), head("Latest news")];
         let mut left = room - parts.iter().map(|p| p.high(&pen.p, wide) + 1).sum::<i32>();
         // What still hangs over the city need not be said twice.
-        for m in self.messages.iter().rev().filter(|m| m.left <= 0.0) {
+        for (i, m) in self.messages.iter().rev().enumerate().filter(|(_, m)| m.left <= 0.0) {
             let text = words(Style::Small, if m.bad { RED } else { INK }, m.text.clone()).pad(0, 3);
             left -= text.high(&pen.p, wide) + 1;
             if left < 0 {
                 break;
             }
             parts.push(match m.at {
-                Some(p) => text.press(Act::Center(p), "latest", "Click to look there"),
+                Some(p) => text.press(Act::Center(p), format!("latest:{i}"), "Click to look there"),
                 None => text,
             });
         }
@@ -207,14 +207,14 @@ impl Game {
 
     pub(crate) fn draw_news(&self, pen: &mut Pen, _: &World) {
         let mut y = TOP + 8;
-        for m in self.messages.iter().rev().filter(|m| m.left > 0.0).take(4) {
+        for (i, m) in self.messages.iter().rev().enumerate().filter(|(_, m)| m.left > 0.0).take(4) {
             let (act, tip) = match m.at {
                 Some(p) => (Act::Center(p), "Click to look there"),
                 None => (Act::Open(Page::Messages), ""),
             };
             let mark = picture(if m.bad { "mark/problems" } else { "mark/messages" }, 28, 26);
             let text = line(Style::Body, if m.bad { RED } else { INK }, &m.text);
-            let note = row(vec![mark, text]).gap(4).pad(5, 1).tall(28).face("tip").press(act, "news", tip);
+            let note = row(vec![mark, text]).gap(4).pad(5, 1).tall(28).face("tip").press(act, format!("news:{i}"), tip);
             let wide = note.wish(&pen.p).min(self.field().w - 20);
             note.put(pen, rect(10, y, wide, 28));
             y += 32;

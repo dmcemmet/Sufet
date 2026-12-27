@@ -116,7 +116,10 @@ impl Game {
                 self.command(c);
             }
             Act::Center(p) => {
-                self.cam = Camera::at(p, self.cam.zoom);
+                // The middle of what stands there, not its corner.
+                let b = self.world.as_ref().and_then(|w| w.map.building_at(p).and_then(|id| w.buildings.get(id)));
+                let to = b.map_or(p, |b| pos(b.at.x + b.size / 2, b.at.y + b.size / 2));
+                self.cam = Camera::at(to, self.cam.zoom);
                 self.page = None;
             }
             Act::Brief(id) => {

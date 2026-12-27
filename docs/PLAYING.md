@@ -82,8 +82,9 @@ brightness too, in place of green and red.
 ## New versions
 
 Each time the game starts, it asks GitHub in the background whether there is a newer version. If there is,
-the main menu offers it; *Install* downloads it, puts it in the place of the old one and starts the game again.
-Your saves and settings stay, and a city you are in is saved first. *Options*, *Look now* asks at once, and
+the main menu offers it, and *Install* downloads it. Then the game asks whether to start again with the new version
+or to play on. If you play on, the new version is there the next time you start the game.
+Your saves and settings stay, and before it starts again a city you are in is saved. *Options*, *Look now* asks at once, and
 the switch beside it stops the asking at the start. The question holds nothing but the name of the game.
 
 - The game must lie in a folder that you can write to. On macOS move Sufet to *Applications* first.

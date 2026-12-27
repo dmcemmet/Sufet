@@ -195,8 +195,10 @@ pub enum Input {
     Pad(PadButton, bool),
     /// From -1 to 1. Positive is right and down.
     Stick(Stick, f32, f32),
-    /// The thumb on the left touchpad of a Steam Deck, like a stick; none if it is lifted.
-    Thumb(Option<(f32, f32)>),
+    /// The thumb on a touchpad of a Steam Deck, like a stick; none if it is lifted.
+    Thumb(Hand, Option<(f32, f32)>),
+    /// That touchpad is pressed, or let go.
+    Squeeze(Hand, bool),
     /// A finger on the screen, by its number, in real pixels.
     Touch(u64, i32, i32, Finger),
     Resize(i32, i32),

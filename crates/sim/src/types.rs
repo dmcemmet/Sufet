@@ -79,6 +79,10 @@ impl Good {
     pub fn amount(self, units: i32) -> String {
         if self.is_food() { words::number(units as i64) } else { words::hundredths(units as i64) }
     }
+    /// The same for a column of numbers, where a large sum is written short.
+    pub fn count(self, units: i32) -> String {
+        if self.is_food() { words::count(units as i64) } else { words::hundredths(units as i64) }
+    }
     /// The units in one of what the player counts.
     pub fn unit(self) -> i32 {
         if self.is_food() { 1 } else { LOAD }

@@ -157,6 +157,10 @@ pub struct Settings {
     pub thrift: bool,
     /// The touchpads of a Steam Deck tick under the thumbs.
     pub ticks: bool,
+    /// The left touchpad has the pointer and the right one the land.
+    pub swap_pads: bool,
+    /// The touchpad takes the pointer over the whole screen, not only over the land.
+    pub free_pointer: bool,
     /// A controller shakes at important news.
     pub alerts: bool,
     /// Look for a newer version when the game starts.
@@ -181,6 +185,8 @@ impl Default for Settings {
             light: true,
             thrift: false,
             ticks: true,
+            swap_pads: false,
+            free_pointer: false,
             alerts: true,
             updates: true,
             keys: BTreeMap::new(),

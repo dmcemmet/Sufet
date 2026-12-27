@@ -6,11 +6,13 @@
 //!
 //! A real mouse may be used at the same time. On a Steam Deck the right
 //! touchpad is one: when it moves, the pointer is free and follows it; the
-//! buttons then act where it points. The left one moves the land. See docs/CONTROLLER.md.
+//! buttons then act where it points. The left one moves the land, or the other way
+//! round: see `thumb.rs`. See docs/CONTROLLER.md.
 use crate::*;
 mod hints;
+pub(crate) use hints::draw_arrow;
 pub mod layout;
-mod thumb;
+pub(crate) mod thumb;
 use scene::{Rect, Rgba, Style, rect};
 use sim::Command;
 use std::collections::BTreeSet;
@@ -105,7 +107,9 @@ pub struct Pad {
     pub(crate) focus: Option<String>,
     left: (f32, f32),
     right: (f32, f32),
-    pub(crate) thumb: thumb::Thumb,
+    pub(crate) thumbs: thumb::Thumbs,
+    /// The touchpads that are pressed.
+    down_pads: [bool; 2],
     down: BTreeSet<PadButton>,
     /// Seconds until a held direction, or a held trigger, counts again.
     step: f32,
@@ -149,7 +153,7 @@ fn curve(v: (f32, f32)) -> (f64, f64) {
 impl Game {
     /// The pointer of the system should not be seen: the controller has its own.
     pub fn hides_pointer(&self) -> bool {
-        self.pad.snapped || self.fingers()
+        self.pad.snapped || self.fingers() || self.steers()
     }
     /// The control that the controller would press now.
     pub fn chosen(&self) -> Option<&str> {
@@ -177,10 +181,11 @@ impl Game {
         }
         if let Input::Move(x, y) = *i {
             let (dx, dy) = (x - self.pad.mouse.0, y - self.pad.mouse.1);
-            if self.pad.snapped && dx.abs() + dy.abs() < KNOCK {
+            if (self.pad.snapped || self.steers()) && dx.abs() + dy.abs() < KNOCK {
                 return true;
             }
             (self.pad.mouse, self.pad.moved, self.pad.snapped) = ((x, y), self.time, false);
+            self.pad.thumbs.steers = false;
         }
         // On a Steam Deck keys come from the buttons on its back, which Steam can
         // make press them.
@@ -216,6 +221,8 @@ impl Game {
             match self.pad.zone {
                 Zone::Land => None,
                 Zone::Side => Some("side"),
+                // The paper may have been closed, or the person has gone home.
+                Zone::Info if self.selected.is_none() && self.walker.is_none() => None,
                 Zone::Info => Some("info"),
             }
         }
@@ -322,12 +329,16 @@ impl Game {
             .min_by_key(|m| m.0)
             .map(|m| m.1);
         // Inside a part that scrolls, go on there before leaving it.
-        let roll = self.rolls.seen.iter().rev().find(|r| r.r.has(here.0, here.1)).cloned();
+        // From outside, as from the button that closes a page, one that lies that way is
+        // read first.
+        let ahead = |r: Rect| if way.1 > 0 { r.y + r.h > here.1 } else { r.y < here.1 };
+        let seen = || self.rolls.seen.iter().rev();
+        let roll = seen().find(|r| r.r.has(here.0, here.1)).or_else(|| seen().find(|r| ahead(r.r))).cloned();
         if let (Some(r), true) = (roll, scrolls && way.0 == 0) {
             let at = self.rolls.at(&r.key).clamp(0, r.most);
             let more = if way.1 > 0 { at < r.most } else { at > 0 };
             if more && !best.is_some_and(|b| r.r.has(b.1.0, b.1.1)) {
-                self.rolls.wheel(here, way.1 * 60);
+                self.rolls.wheel((r.r.x + 1, r.r.y + 1), way.1 * 60);
                 self.pad.pending = Some(way);
                 return;
             }
@@ -357,6 +368,13 @@ impl Game {
     /// Nothing but the land is before the player.
     fn over_land(&self) -> bool {
         self.on_land() && self.dialog.is_none() && self.page.is_none()
+    }
+    /// A paper about something on the land has opened. The controller goes there at
+    /// once: its buttons are what the player asked for.
+    pub(crate) fn pad_reads(&mut self) {
+        if self.pad.held || self.deck {
+            (self.pad.zone, self.pad.place) = (Zone::Info, None);
+        }
     }
     fn next_step(&mut self, way: (i32, i32)) {
         if self.part().is_some() {
@@ -406,7 +424,7 @@ impl Game {
         match b {
             PadButton::A => self.take_input(Input::Down(Button::Left)),
             PadButton::B => self.pad_back(),
-            PadButton::X if land && self.pad.zone != Zone::Land => self.go_to(Zone::Land, ""),
+            PadButton::X if land && self.part().is_some() => self.go_to(Zone::Land, ""),
             PadButton::X if land && (self.selected.is_some() || self.walker.is_some()) => self.go_to(Zone::Info, ""),
             PadButton::X if land => self.go_to(Zone::Side, if editor { "ground:Grass" } else { "tool:road" }),
             PadButton::Y if land && editor => self.turn(true),
@@ -466,7 +484,10 @@ impl Game {
         } else if self.over_land() && (self.shelf.is_some() || self.views) {
             // The thing in hand stays there.
             (self.shelf, self.views) = (None, false);
-        } else if self.over_land() && self.pad.zone != Zone::Land {
+        } else if self.part() == Some("info") {
+            self.act(Act::Back);
+            self.pad.zone = Zone::Land;
+        } else if self.over_land() && self.part().is_some() {
             self.go_to(Zone::Land, "");
         } else if self.over_land() && self.tool.is_none() && self.selected.is_none() && self.walker.is_none() {
             // Nothing to leave: the menu has a button of its own.
@@ -510,12 +531,13 @@ impl Game {
     /// Let go of everything, as when the window loses the controller.
     pub(crate) fn drop_pad(&mut self) {
         self.pad.down.clear();
-        self.pad.thumb = Default::default();
+        self.pad.thumbs.lift();
+        self.pad.down_pads = [false; 2];
         (self.pad.left, self.pad.right, self.pad.pending) = ((0.0, 0.0), (0.0, 0.0), None);
     }
 
     pub(crate) fn update_pad(&mut self, dt: f32) {
-        self.update_thumb(dt);
+        self.update_thumbs(dt);
         let (left, right) = (self.pad.left, self.pad.right);
         let still = left == (0.0, 0.0) && right == (0.0, 0.0);
         if still && self.pad.down.is_empty() && self.pad.roll == 0.0 {

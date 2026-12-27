@@ -16,7 +16,7 @@ By their place on an Xbox controller. On a Steam Deck the screen says L1, R1, L2
 | **D-pad** | One tile along the land | Go to the next control | One tile along the land |
 | **A** | Build, or look at what is there. Hold it to drag | Press | Paint. Hold it to draw |
 | **B** | Put away the tool, or close the paper | Back | Back |
-| **X** | To the building tools, or to the orders on an open paper | | To the brushes |
+| **X** | To the building tools, or between an open paper and the map | | To the brushes |
 | **Y** | To the advisors; with a tool in hand, undo | | Undo |
 | **LB, RB** | Slower, faster | The page before, the page after | Narrower, wider brush |
 | **LT, RT** | Farther, closer | | Farther, closer |
@@ -28,6 +28,12 @@ By their place on an Xbox controller. On a Steam Deck the screen says L1, R1, L2
 | **R4** | Clear | | Redo |
 | **L5** | Road | | |
 | **R5** | House plots | | |
+
+Lists are walked the same way: each store, trouble and message on its page can be chosen, the
+page scrolls along, and **A** goes to the place. The right stick and the left touchpad scroll.
+
+A paper about a house or a workshop takes the controller as soon as it opens: move among its
+buttons, **B** closes it, and **X** goes back to the map with the paper still open.
 
 After you choose a building the pointer goes back to the land. Move the land under
 it, and press A. A street or a row of houses is one long A.
@@ -92,11 +98,19 @@ With a mouse no keyboard opens, for then there is a real one.
    *Non-Steam*, with its pictures. [More below](#what-the-installer-does).
 2. In Gaming Mode open the game's controller settings and choose the template
    **Gamepad with Mouse Trackpad**. The sticks and buttons work as above, and the
-   right touchpad moves the pointer like a mouse, with a click for the left button.
-3. The **left touchpad** moves the map under your thumb, and scrolls in pages. The pointer
-   stays with the right one, so both can be used at once. The game reads this pad from the
-   Deck itself, so set it to *None* in Steam. If it does not move the map, set it to
-   *Joystick*: it then works like the left stick.
+   touchpads as below.
+3. The game reads both **touchpads** from the Deck itself, so it does not matter what
+   Steam's template makes of them: a mouse, a stick or nothing.
+
+   | | Slide | Press |
+   |---|---|---|
+   | **Left** | Moves the map, scrolls in pages and windows | Back: puts the tool away, or closes what is open |
+   | **Right** | Moves the pointer | Presses, looks or builds. Keep it pressed and slide for a street or a row of houses; at the rim of the pad it goes on by itself |
+
+   Two switches under *Controller* change this. **Swap the touchpads** gives the pointer to
+   the left one. **Pointer over the whole screen** lets it out over the side panel and the top bar too; without
+   it the pointer stays over the city and whatever lies open there, and X leads to the panel. In
+   pages and windows it always goes everywhere.
 4. Steam keeps the **buttons on the back** to itself, and a game sees only what they are
    set to. In the same settings make them press these keys: **L4** `Q`, **R4** `Del`,
    **L5** `R`, **R5** `H`. The same goes for a Steam Controller under SteamOS.
@@ -105,7 +119,7 @@ With a mouse no keyboard opens, for then there is a real one.
    finger still works in full, but two cannot be told apart.
 
 The two hands then share the work: the right thumb points at a place on the
-touchpad, and A builds there; the left thumb moves the map with the other touchpad or the stick.
+touchpad and presses it, or A, to build there; the left thumb moves the map with the other touchpad or the stick.
 
 **The screen.** The Deck shows 1280 × 800 points on seven inches. On screens up to
 800 high, papers grow wider before they scroll, long lists stand in more columns,
@@ -135,9 +149,9 @@ Without the installer: *Games, Add a Non-Steam Game* in Steam, and pick `sufet`.
 Tests play the game with a controller: from the menu into a city, laying a road,
 every page and window, naming a map, and the editor. They also check that every
 control can be reached with the four directions. The buttons on the back
-are read by the numbers that [Linux gives them](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h). The left touchpad was tried with made-up reports, and nobody has felt the vibration yet. **Nobody has yet held a real
-controller or a real Deck, nor touched the game's screen.** Tests play it with made-up fingers, both as
-touches and as the clicks that Steam can make of them. The installer was tried on a made-up home folder and never
+are read by the numbers that [Linux gives them](https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h). The game has been played on a real Deck, and what was wrong there has been mended: above all
+presses of the touchpads, which did nothing under some of Steam's templates. The tests of the touchpads and the
+touchscreen use made-up reports and fingers, so how far and how fast the pointer goes is still a guess. The installer was tried on a made-up home folder and never
 on a machine with Steam. Steam's keyboard is asked for with the links that SDL
 uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-org/SDL/blob/main/src/video/x11/SDL_x11keyboard.c) shows.
 
@@ -149,10 +163,10 @@ uses too (`steam://open/keyboard`), as [its source](https://github.com/libsdl-or
   nothing that a mouse could not. Among controls it leaps to the nearest one that way;
   the frame tells it which part of the screen each control belongs to (`Pen::layer`).
   `pad/hints.rs` names the buttons at the foot, `pad/layout.rs` is the page in the options.
-- `crates/app/src/deck.rs` reads the left touchpad from the Deck's own reports, whose form is
+- `crates/app/src/deck.rs` reads both touchpads from the Deck's own reports, whose form is
   in [Linux's driver](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/hid/hid-steam.c),
-  and only when Steam says that this is a Deck. `crates/ui/src/pad/thumb.rs` moves the land with it. While
-  the thumb is there, a wheel, a cross or a left stick is taken for Steam's reading of the same thumb and ignored.
+  and only when Steam says that this is a Deck. `crates/ui/src/pad/thumb.rs` moves the land and the pointer with them. While
+  a thumb is there, a mouse, a wheel, a cross, a stick or a click is taken for Steam's reading of the same thumb and ignored.
 - `crates/ui/src/buzz.rs` decides what the hands feel. `deck.rs` passes the ticks on to the touchpads, and `pads.rs`
   the news to every controller that can vibrate.
 - `crates/ui/src/touch.rs` turns fingers (`Input::Touch`) into the same pointer. Steam can

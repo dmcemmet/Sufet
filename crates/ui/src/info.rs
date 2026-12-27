@@ -17,10 +17,27 @@ impl Game {
         }
     }
 
+    /// Whom or what the paper is about.
+    fn subject(&self) -> String {
+        match (self.walker, self.selected) {
+            (Some(w), _) => format!("info:w{}", w.idx),
+            (_, b) => format!("info:b{}", b.map_or(0, |b| b.idx)),
+        }
+    }
     /// A paper in the middle of the city, as high as what is on it.
-    fn paper(&self, pen: &mut Pen, title: &str, leaf: Option<&str>, body: Vec<Node>) {
-        let body = col(body).gap(6);
-        let mut wide = 396.max(body.least(&pen.p) + 48).max(pen.p.width(Style::Title, title) + 160);
+    fn paper<'a>(&self, pen: &mut Pen, title: &str, leaf: Option<&str>, body: Vec<Node<'a>>) {
+        // Each part keeps the most room it has had, so that nothing jumps about while the
+        // paper is open and the city lives on. Another house is another paper.
+        let of = self.subject();
+        let least = body.iter().map(|n| n.least(&pen.p)).max().unwrap_or(0);
+        let wide = 396.max(least + 48).max(pen.p.width(Style::Title, title) + 160);
+        let mut wide = pen.rolls.keep(&of, (wide, 0)).0;
+        let part = |(i, n): (usize, Node<'a>)| {
+            let high = n.high(&pen.p, wide - 48);
+            let high = pen.rolls.keep(&format!("{of}:{i}"), (0, high)).1;
+            n.tall(high)
+        };
+        let body = col(body.into_iter().enumerate().map(part).collect()).gap(6);
         let field = self.field();
         let room = field.h - 24;
         if body.high(&pen.p, wide - 48) + 74 > room {
@@ -95,8 +112,18 @@ impl Game {
                 .collect(),
             _ => vec![],
         };
-        let held: Vec<Good> =
-            if goods.is_empty() { Good::ALL.iter().copied().filter(|g| b.stock[g.i()] > 0).collect() } else { vec![] };
+        // What a workshop works with is always listed, and what has been here while the
+        // paper is open stays in the list.
+        let mut listed = |g: &Good| {
+            let works = match &d.kind {
+                Kind::Producer { inputs, output, .. } => output.0 == *g || inputs.iter().any(|i| i.0 == *g),
+                Kind::Mint { input, .. } => input.0 == *g,
+                _ => false,
+            };
+            pen.rolls.once(&format!("{}:{g:?}", self.subject()), works || b.stock[g.i()] > 0)
+        };
+        let all = Good::ALL.iter().copied();
+        let held: Vec<Good> = if goods.is_empty() { all.filter(&mut listed).collect() } else { vec![] };
         let posts = w.posts(&self.defs, b);
         // Workers are asked for here, unless the governor has closed the place.
         let work = posts > 0 || b.closed;
@@ -146,7 +173,7 @@ impl Game {
             row(vec![
                 line(Style::Body, INK, name).wide(70),
                 bar(have * 100 / all, c).tall(14),
-                line(Style::Bold, INK, format!("{have}/{all}")).right(),
+                line(Style::Bold, INK, format!("{have}/{all}")).right().room(format!("{all}/{all}")),
             ])
         };
         if let Some((have, all)) = works {
@@ -164,7 +191,9 @@ impl Game {
         if let Kind::Cistern { capacity, .. } = d.kind {
             body.push(gauge("Water", b.water, capacity, [70, 150, 200, 255]));
         }
-        body.extend(held.iter().map(|g| fact(g.label(), g.amount(b.stock[g.i()]), INK)));
+        if !held.is_empty() {
+            body.push(col(held.iter().map(|g| fact(g.label(), g.amount(b.stock[g.i()]), INK)).collect()).gap(6));
+        }
         let orders = goods.iter().map(|g| {
             let one = |(o, name, tip): (Order, &str, &str)| {
                 let act = Act::Do(Command::Order { at: b.at, good: *g, order: o });
@@ -177,8 +206,7 @@ impl Game {
                 (Order::Fetch, "Fetch", "Send a donkey to bring it from other stores"),
                 (Order::Empty, "Empty", "Send it away to other stores"),
             ];
-            let cells =
-                vec![line(Style::Small, INK, g.label()), line(Style::Bold, INK, g.amount(b.stock[g.i()])).right()];
+            let cells = vec![line(Style::Small, INK, g.label()), figure(Style::Bold, INK, g.count(b.stock[g.i()]))];
             row(cells.into_iter().chain(orders.map(one)).collect()).pad(0, 1)
         });
         if !goods.is_empty() {

@@ -35,7 +35,15 @@ impl Game {
         let scrolls = !self.rolls.seen.is_empty();
         match self.part() {
             Some(place) => {
-                v.extend([(A, "Choose"), (B, if place == "side" || place == "info" { "To the map" } else { "Back" })]);
+                let back = match place {
+                    "side" => "To the map",
+                    "info" => "Close",
+                    _ => "Back",
+                };
+                v.extend([(A, "Choose"), (B, back)]);
+                if place == "info" {
+                    v.push((X, "To the map"));
+                }
                 if place == "page" || self.dialog == Some(Dialog::Pad) {
                     v.extend([(Lb, ""), (Rb, "Other pages")]);
                 }
@@ -113,6 +121,9 @@ impl Game {
         if self.skirt() == 0 {
             return;
         }
+        self.draw_strip(pen);
+    }
+    fn draw_strip(&self, pen: &mut Pen) {
         let (w, h) = self.units();
         let w = if self.on_land() && self.dialog.is_none() { w - SIDE } else { w };
         let r = rect(0, h - 30, w, 30);
@@ -133,17 +144,22 @@ impl Game {
     }
 }
 
+/// An arrow with its point at `at`, for a pointer that the system knows nothing of.
+pub(crate) fn draw_arrow(pen: &mut Pen, at: (i32, i32)) {
+    // Where each row begins and ends, from the point down; then the tail.
+    let row = |y: i32| if y < 12 { (0, y) } else { (4 + (y - 12) / 2, 8 + (y - 12) / 2) };
+    for (out, c) in [(1, [24, 12, 6, 255]), (0, [255, 236, 190, 255])] {
+        for y in 0..17 {
+            let (a, b) = row(y);
+            pen.p.fill(rect(at.0 + a - out, at.1 + y - out, b - a + 1 + 2 * out, 1 + 2 * out), c);
+        }
+    }
+}
+
 /// A button as it looks on the controller, 22 high. Gives its width.
 pub(super) fn cap(pen: &mut Pen, x: i32, y: i32, b: PadButton, deck: bool) -> i32 {
     let dark: Rgba = [58, 52, 50, 255];
-    let face = |pen: &mut Pen, c: Rgba| {
-        for (r, c) in [(11, [12, 8, 6, 255]), (10, c)] {
-            for dy in -r..=r {
-                let half = (((r * r - dy * dy) as f32 + r as f32).sqrt()) as i32;
-                pen.p.fill(rect(x + 11 - half, y + 11 + dy, 2 * half + 1, 1), c);
-            }
-        }
-    };
+    let face = |pen: &mut Pen, c: Rgba| disc(pen, x, y, c);
     let text = b.cap(deck);
     match b {
         PadButton::A | PadButton::B | PadButton::X | PadButton::Y => {
@@ -180,6 +196,16 @@ pub(super) fn cap(pen: &mut Pen, x: i32, y: i32, b: PadButton, deck: bool) -> i3
             pen.p.fill(rect(x + 1, y + 2, w - 2, 18), dark);
             pen.p.text(Style::Bold, x + 6, y + 1, CREAM, text);
             w
+        }
+    }
+}
+
+/// A round face 23 wide, with a dark edge.
+pub(super) fn disc(pen: &mut Pen, x: i32, y: i32, c: Rgba) {
+    for (r, c) in [(11, [12, 8, 6, 255]), (10, c)] {
+        for dy in -r..=r {
+            let half = (((r * r - dy * dy) as f32 + r as f32).sqrt()) as i32;
+            pen.p.fill(rect(x + 11 - half, y + 11 + dy, 2 * half + 1, 1), c);
         }
     }
 }

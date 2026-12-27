@@ -260,6 +260,9 @@ impl Game {
             pen.p.frame("tip", r);
             pen.p.text(Style::Bold, r.x + 16, r.y + 7, INK, n);
         }
+        if self.steers() {
+            crate::pad::draw_arrow(pen, pen.mouse);
+        }
     }
 }
 
