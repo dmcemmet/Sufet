@@ -159,14 +159,7 @@ pub(crate) fn draw_arrow(pen: &mut Pen, at: (i32, i32)) {
 /// A button as it looks on the controller, 22 high. Gives its width.
 pub(super) fn cap(pen: &mut Pen, x: i32, y: i32, b: PadButton, deck: bool) -> i32 {
     let dark: Rgba = [58, 52, 50, 255];
-    let face = |pen: &mut Pen, c: Rgba| {
-        for (r, c) in [(11, [12, 8, 6, 255]), (10, c)] {
-            for dy in -r..=r {
-                let half = (((r * r - dy * dy) as f32 + r as f32).sqrt()) as i32;
-                pen.p.fill(rect(x + 11 - half, y + 11 + dy, 2 * half + 1, 1), c);
-            }
-        }
-    };
+    let face = |pen: &mut Pen, c: Rgba| disc(pen, x, y, c);
     let text = b.cap(deck);
     match b {
         PadButton::A | PadButton::B | PadButton::X | PadButton::Y => {
@@ -203,6 +196,16 @@ pub(super) fn cap(pen: &mut Pen, x: i32, y: i32, b: PadButton, deck: bool) -> i3
             pen.p.fill(rect(x + 1, y + 2, w - 2, 18), dark);
             pen.p.text(Style::Bold, x + 6, y + 1, CREAM, text);
             w
+        }
+    }
+}
+
+/// A round face 23 wide, with a dark edge.
+pub(super) fn disc(pen: &mut Pen, x: i32, y: i32, c: Rgba) {
+    for (r, c) in [(11, [12, 8, 6, 255]), (10, c)] {
+        for dy in -r..=r {
+            let half = (((r * r - dy * dy) as f32 + r as f32).sqrt()) as i32;
+            pen.p.fill(rect(x + 11 - half, y + 11 + dy, 2 * half + 1, 1), c);
         }
     }
 }

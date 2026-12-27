@@ -1,5 +1,5 @@
 //! The page of the options that says what every button of a controller does.
-use super::hints::cap;
+use super::hints::{cap, disc};
 use super::*;
 use kit::Node;
 
@@ -18,18 +18,26 @@ use PadButton::*;
 /// When a layout holds.
 pub const TIMES: [&str; 3] = ["In the city", "In panels and windows", "In the map editor"];
 
-/// What the left hand holds, the buttons between, and what the right hand holds, each from
-/// the shoulders to the back. So the same part of both sides stands in one line.
+/// What everything does, by kind: the buttons on the edge and the back, the sticks, and the
+/// buttons on the face with the cross. Left and right of a kind follow each other.
 pub fn layout(time: usize) -> [Vec<(Grip, &'static str)>; 3] {
     match time {
         0 => [
             vec![
                 (Key(Lb), "Slower"),
+                (Key(Rb), "Faster"),
                 (Key(Lt), "Farther"),
-                (Turn(Stick::Left), "Move the view"),
-                (Key(L3), "The left stick, pressed: stop or start the clock"),
+                (Key(Rt), "Closer"),
                 (Key(L4), "Build the same as under the pointer"),
+                (Key(R4), "Clear"),
                 (Key(L5), "Road"),
+                (Key(R5), "House plots"),
+            ],
+            vec![
+                (Turn(Stick::Left), "Move the view"),
+                (Turn(Stick::Right), "Move the pointer"),
+                (Key(L3), "The left stick, pressed: stop or start the clock"),
+                (Key(R3), "The right stick, pressed: the last news"),
             ],
             vec![
                 (Key(A), "Build, or look. Hold it to draw"),
@@ -40,32 +48,27 @@ pub fn layout(time: usize) -> [Vec<(Grip, &'static str)>; 3] {
                 (Key(View), "Views: water, beauty, risks"),
                 (Key(Menu), "Menu"),
             ],
-            vec![
-                (Key(Rb), "Faster"),
-                (Key(Rt), "Closer"),
-                (Turn(Stick::Right), "Move the pointer"),
-                (Key(R3), "The right stick, pressed: the last news"),
-                (Key(R4), "Clear"),
-                (Key(R5), "House plots"),
-            ],
         ],
         1 => [
-            vec![(Key(Lb), "The page before"), (Turn(Stick::Left), "Go to the next control")],
+            vec![(Key(Lb), "The page before"), (Key(Rb), "The page after")],
+            vec![(Turn(Stick::Left), "Go to the next control"), (Turn(Stick::Right), "Scroll")],
             vec![
                 (Key(A), "Choose"),
                 (Key(B), "Back"),
                 (Cross, "Go to the next control"),
                 (Key(Menu), "Close the menu"),
             ],
-            vec![(Key(Rb), "The page after"), (Turn(Stick::Right), "Scroll")],
         ],
         _ => [
             vec![
                 (Key(Lb), "Narrower brush"),
+                (Key(Rb), "Wider brush"),
                 (Key(Lt), "Farther"),
-                (Turn(Stick::Left), "Move the view"),
+                (Key(Rt), "Closer"),
                 (Key(L4), "The ground under the pointer"),
+                (Key(R4), "Redo"),
             ],
+            vec![(Turn(Stick::Left), "Move the view"), (Turn(Stick::Right), "Move the pointer")],
             vec![
                 (Key(A), "Paint. Hold it to draw"),
                 (Key(B), "Back"),
@@ -74,12 +77,6 @@ pub fn layout(time: usize) -> [Vec<(Grip, &'static str)>; 3] {
                 (Cross, "One tile along the land"),
                 (Key(View), "Fill"),
                 (Key(Menu), "Menu"),
-            ],
-            vec![
-                (Key(Rb), "Wider brush"),
-                (Key(Rt), "Closer"),
-                (Turn(Stick::Right), "Move the pointer"),
-                (Key(R4), "Redo"),
             ],
         ],
     }
@@ -116,12 +113,14 @@ fn sign(pen: &mut Pen, x: i32, y: i32, g: Grip, deck: bool) -> i32 {
     let (edge, dark): (Rgba, Rgba) = ([12, 8, 6, 255], [58, 52, 50, 255]);
     match g {
         Key(b) => return cap(pen, x, y, b, deck),
-        Turn(_) => {
-            cap(pen, x, y, L3, deck);
-            pen.p.fill(rect(x + 6, y + 5, 12, 13), dark);
-            for (dx, dy) in [(11, 4), (11, 18), (4, 11), (18, 11)] {
-                pen.p.fill(rect(x + dx - 1, y + dy - 1, 3, 3), CREAM);
+        Turn(stick) => {
+            disc(pen, x, y, dark);
+            // Which one, among dots for the ways that it goes.
+            for (dx, dy) in [(12, 3), (12, 21), (3, 12), (21, 12)] {
+                pen.p.fill(rect(x + dx - 1, y + dy - 1, 2, 2), CREAM);
             }
+            let hand = if stick == Stick::Left { Hand::Left } else { Hand::Right };
+            pen.p.text_mid(Style::Small, x + 12, y + 11 - Style::Small.line() / 2, CREAM, letter(hand));
         }
         Cross => {
             for (d, c) in [(0, edge), (1, dark)] {
@@ -140,7 +139,7 @@ fn sign(pen: &mut Pen, x: i32, y: i32, g: Grip, deck: bool) -> i32 {
     23
 }
 
-/// What stands on a touchpad, here and in the picture.
+/// What stands on a touchpad and a stick.
 fn letter(hand: Hand) -> &'static str {
     ["L", "R"][hand as usize] // words: skip
 }
@@ -157,18 +156,16 @@ impl Game {
             .iter()
             .enumerate()
             .map(|(i, name)| button(*name, Act::PadSheet(i), format!("pad:{i}")).on(i == now).wide(230).tall(32));
-        let (deck, [mut left, middle, mut right]) = (self.deck, layout(now));
+        let (deck, mut kinds) = (self.deck, layout(now));
         if deck {
-            for (hand, side) in Hand::BOTH.into_iter().zip([&mut left, &mut right]) {
+            for hand in Hand::BOTH {
                 let text = match (hand == self.land_hand(), now) {
                     (true, 1) => "Touchpad: scroll. Press it to go back",
                     (true, _) => "Touchpad: move the view. Press it to go back",
                     (false, 1) => "Touchpad: move the pointer. Press it to choose",
                     (false, _) => "Touchpad: move the pointer. Press it to choose or build",
                 };
-                // Below the sticks, and above what is on the back.
-                let at = side.iter().position(|x| matches!(x.0, Key(L4 | R4))).unwrap_or(side.len());
-                side.insert(at, (Pad(hand), text));
+                kinds[1].push((Pad(hand), text));
             }
         }
         let one = |(g, text): (Grip, &'static str)| {
@@ -214,11 +211,18 @@ impl Game {
                 }
             }
         });
-        let sides = [left, middle, right];
-        let tall = sides.iter().map(Vec::len).max().unwrap_or(0);
-        let cell = |x: Option<&_>| x.map_or_else(|| space(1, 1), |x| one(*x)).wide(308).most(308);
-        let line = |i: usize| row(sides.iter().map(|s| cell(s.get(i))).collect()).gap(14);
-        let list = col((0..tall).map(line).collect());
+        let names =
+            ["On the edge and the back", if deck { "Sticks and touchpads" } else { "Sticks" }, "Buttons and the cross"];
+        let list = row(names
+            .into_iter()
+            .zip(kinds)
+            .map(|(name, kind)| {
+                let head = line(Style::Bold, INK, name);
+                col([head].into_iter().chain(kind.into_iter().map(one)).collect()).gap(2).wide(308).most(308)
+            })
+            .collect())
+        .gap(14)
+        .top();
         let back = "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H.";
         let note = |text| col(vec![words(Style::Small, FADED, text)]).wide(184).most(184);
         let (press, back) = (
