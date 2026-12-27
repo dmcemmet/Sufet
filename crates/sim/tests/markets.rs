@@ -113,7 +113,7 @@ fn a_luxury_market_serves_the_great_houses_alone() {
         build(&d, &mut w, "lotus_pool", x, 14);
         build(&d, &mut w, "lotus_pool", x, 8);
     }
-    for g in [Good::Bronze, Good::Purple, Good::Pottery, Good::Oil] {
+    for g in [Good::Bronze, Good::Purple, Good::Pottery, Good::Oil, Good::Linen] {
         w.buildings.get_mut(store).unwrap().stock[g.i()] = 400;
         w.city.made[g.i()] += 400;
     }

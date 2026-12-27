@@ -110,7 +110,9 @@ impl Steward {
         let sold = |g: Good| g.is_food() && s.world.city.trade[g.i()] == Trade::Export;
         for (_, b) in s.world.buildings.iter() {
             let Kind::Store { food, capacity } = s.defs.b(b.def).kind else { continue };
-            let raw = |g: Good| if food { g.is_food() } else { [Good::Clay, Good::Olives, Good::Cedar].contains(&g) };
+            let raw = |g: Good| {
+                if food { g.is_food() } else { [Good::Clay, Good::Olives, Good::Cedar, Good::Flax].contains(&g) }
+            };
             for good in Good::ALL.iter().copied().filter(|g| raw(*g)) {
                 // A third of a granary, a quarter of a storehouse.
                 let part = if food { 3 } else { 4 };

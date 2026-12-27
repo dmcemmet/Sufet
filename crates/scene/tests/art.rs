@@ -40,9 +40,14 @@ fn every_building_good_and_walker_has_its_pictures() {
         for part in ["base", "drum", "capital"] {
             need(format!("meter/{part}"));
         }
-        for (farm, stages) in
-            [("barley_farm", 5), ("wheat_field", 5), ("fig_orchard", 2), ("vineyard", 2), ("date_grove", 2)]
-        {
+        for (farm, stages) in [
+            ("barley_farm", 5),
+            ("wheat_field", 5),
+            ("flax_field", 5),
+            ("fig_orchard", 2),
+            ("vineyard", 2),
+            ("date_grove", 2),
+        ] {
             (0..stages).for_each(|i| need(format!("{farm}/{i}")));
         }
         for i in 0..3 {
@@ -217,5 +222,47 @@ fn buildings_have_a_picture_however_full_they_are() {
                 assert!(a.sprite(1, &name).is_some(), "{} with {water}: {name}", d.id);
             }
         }
+    }
+}
+
+#[test]
+fn empty_corners_are_left_out_and_nothing_else() {
+    let (a, defs) = (Assets::load(), data::defs().unwrap());
+    let world = data::demo_town(&defs);
+    let marks = Marks::default();
+    for zoom in 0..3 {
+        // A crooked window and clip, so that many pictures are cropped at each side.
+        let mut list = DrawList::new(701, 503);
+        list.clip(Some(rect(13, 7, 601, 455)));
+        let cam = Camera::at(sim::pos(36, 40), zoom);
+        let (overlay, light) = (Overlay::None, true);
+        let v = View {
+            world: &world,
+            defs: &defs,
+            cam,
+            overlay,
+            time: 3.0,
+            between: 0.5,
+            marks: &marks,
+            weather: true,
+            safe: false,
+            light,
+        };
+        v.draw(&mut list, &a);
+        assert!(list.quads[0].is_ground(list.size));
+        let (mut whole, mut left) = (0, 0);
+        for q in &list.quads[1..] {
+            let page = &a.pages[q.layer as usize];
+            for (y, x) in (0..q.dst[3] as i32).flat_map(|y| (0..q.dst[2] as i32).map(move |x| (y, x))) {
+                whole += 1;
+                if q.is_cut(x, y) {
+                    let at = (q.src[1] as usize + y as usize) * PAGE + q.src[0] as usize + x as usize;
+                    assert_eq!(page[at * 4 + 3], 0, "{q:?} loses a pixel at {x},{y}");
+                } else {
+                    left += 1;
+                }
+            }
+        }
+        assert!(left * 3 < whole * 2, "at zoom {zoom} {left} of {whole} pixels are still painted");
     }
 }

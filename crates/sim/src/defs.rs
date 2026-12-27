@@ -348,6 +348,8 @@ pub struct Rules {
     /// Units per person per year.
     pub food_use: i32,
     pub goods_use: i32,
+    /// Clothes last longer than jars and oil.
+    pub clothes_use: i32,
     /// Jars per person per year, and per roofed or paved tile per year.
     pub water_use: i32,
     pub rain_yield: i32,
@@ -495,5 +497,12 @@ impl WalkerKind {
                 | Host
                 | Merchant
         )
+    }
+}
+
+impl Rules {
+    /// Units of a ware that one person uses up in a year.
+    pub fn wears_out(&self, g: Good) -> i32 {
+        if g.is_clothing() { self.clothes_use } else { self.goods_use }
     }
 }

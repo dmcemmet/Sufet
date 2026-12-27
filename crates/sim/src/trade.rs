@@ -70,6 +70,13 @@ impl World {
     }
     /// What a merchant pays or asks today. The city's `own` ships do better.
     pub fn price(&self, defs: &Defs, partner: usize, o: &Offer, selling: bool, own: bool) -> i32 {
+        let p = self.offered(defs, partner, o, selling, own);
+        // Whoever trades a good both ways asks no less than he pays, or a ship could
+        // sell him his own wares for ever.
+        let same = defs.partners[partner].buys.iter().find(|b| !selling && b.good == o.good);
+        same.map_or(p, |b| p.max(self.offered(defs, partner, b, true, own)))
+    }
+    fn offered(&self, defs: &Defs, partner: usize, o: &Offer, selling: bool, own: bool) -> i32 {
         let mut p = o.price * self.market(&defs.partners[partner].id, o.good).0 / 100;
         let better = self.terms(partner).0;
         p = p * if selling { 100 + better } else { 100 - better } / 100;

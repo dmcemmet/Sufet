@@ -224,6 +224,9 @@ impl Steward {
                     }
                 }
                 Need::Visit(Service::Healer) => self.more(s, "healer", at, l),
+                Need::Ware(g @ (Good::Linen | Good::Cloth)) if s.world.stored(&s.defs, g) < s.world.city.people / 4 => {
+                    self.clothe(s, g)
+                }
                 Need::Ware(_) if s.world.stored(&s.defs, Good::Pottery) > 200 => self.more(s, "bazaar", at, l),
                 _ => false,
             };
@@ -242,6 +245,29 @@ impl Steward {
             && self.waited(s, "counting_house", 90)
         {
             return self.build(s, "counting_house", self.middle(), 0);
+        }
+        false
+    }
+
+    /// Linen or cloth for the homes: made here where the ground allows it, else bought.
+    fn clothe(&mut self, s: &mut Session, good: Good) -> bool {
+        // One field and one loom clothe some twelve hundred people from harvest to harvest.
+        // Ships' sails take as much again.
+        let sails = good == Good::Linen && self.count(s, "shipyard") > 0;
+        let n = 1 + s.world.city.people / 900 + sails as i32;
+        let makers = if good == Good::Linen { ["flax_field", "linen_weaver"] } else { ["sheepfold", "weaver"] };
+        // Where hands are short, it is cheaper to buy than to make.
+        let idle = Self::idle(&s.world) >= 3;
+        // Linen is worth taking hands from other work. Wool is not.
+        let hands = idle || good == Good::Linen && s.world.offers(&s.defs, good, false, None).is_empty();
+        for kind in makers.into_iter().filter(|_| hands) {
+            let known = Self::known(s, kind).is_some_and(|d| s.world.city.money > d.cost + 300);
+            if known && self.count(s, kind) < n && self.waited(s, kind, 40) && self.build(s, kind, self.middle(), 10) {
+                return true;
+            }
+        }
+        if s.world.city.money > 1000 {
+            self.obtain(s, good, 3 * LOAD);
         }
         false
     }

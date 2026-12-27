@@ -13,6 +13,8 @@ const PLAN: &[(&str, i32, i32, i32)] = &[
     ("oil_press", 2, 280, 12),
     ("temple", 1, 250, 0),
     ("woodcutters", 1, 250, 12),
+    ("flax_field", 1, 240, 12),
+    ("linen_weaver", 1, 250, 8),
     ("sheepfold", 1, 280, 12),
     ("weaver", 1, 300, 8),
     ("stage", 1, 300, 0),
@@ -39,7 +41,10 @@ const PLAN: &[(&str, i32, i32, i32)] = &[
     ("singers_school", 1, 640, 0),
     ("banquet_hall", 1, 640, 0),
     ("arsenal", 1, 660, 10),
+    ("robe_maker", 1, 660, 10),
     ("storehouse", 4, 700, 15),
+    ("flax_field", 2, 700, 12),
+    ("linen_weaver", 2, 700, 8),
     ("iron_mine", 1, 700, 12),
     ("bloomery", 1, 700, 15),
     ("blacksmith", 1, 720, 12),
@@ -385,12 +390,13 @@ impl Steward {
                 _ => w.materials(&s.defs, b).iter().for_each(|(g, n)| v[g.i()].0 += n - b.stock[g.i()].min(*n)),
             }
         }
-        for g in [Good::Pottery, Good::Oil, Good::Cloth] {
+        for g in [Good::Pottery, Good::Oil, Good::Linen, Good::Cloth] {
             v[g.i()].0 += 200 + w.city.people / 4;
         }
         if self.count(s, "great_house") > 0 {
             v[Good::Bronze.i()].0 += 200;
             v[Good::Purple.i()].0 += 100;
+            v[Good::Robes.i()].0 += 200;
         }
         if self.count(s, "barracks") > 0 {
             v[Good::Weapons.i()].0 += 600;
@@ -440,7 +446,7 @@ impl Steward {
             }
             // Homes fall without jars, oil and cloth, whoever has to give way.
             use Good::*;
-            let vital = g.is_food() || matches!(g, Pottery | Oil | Cloth | Clay | Olives | Wool);
+            let vital = g.is_food() || matches!(g, Pottery | Oil | Linen | Cloth | Clay | Olives | Flax | Wool);
             if !closed && !hands && !vital {
                 continue;
             }

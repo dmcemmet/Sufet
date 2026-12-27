@@ -101,6 +101,25 @@ fn load_on(s: &mut Scene, load: &str, z: f32) {
                 }
             }
             "wool" => s.ell([x, y, z + 0.06], [0.08, 0.075, 0.07], Rock(rgb(0xEDE4D0))),
+            "flax" => {
+                if i < 6 {
+                    let (y, z) = (-0.08 + (i % 3) as f32 * 0.08, z + 0.05 + (i / 3) as f32 * 0.08);
+                    s.cap([0.2, y, z], [0.7, y, z], 0.042, Reed(rgb(0xCDBE78), 0));
+                    s.cap([0.43, y, z], [0.47, y, z], 0.046, Clay(rgb(0x8A7440)));
+                }
+            }
+            "linen" => {
+                s.cap([x - 0.045, y, z + 0.04], [x + 0.045, y, z + 0.04], 0.045, Clay(rgb(0xF4EEDC)));
+                s.cap([x, y - 0.03, z + 0.1], [x, y + 0.04, z + 0.1], 0.036, Clay(rgb(0xE6DCC0)));
+            }
+            // Folded and stacked, with the borders outward.
+            "robes" => {
+                let c = [WHITE, BLUE, OCHRE][i % 3];
+                for (j, c) in [c, PURPLE, c].into_iter().enumerate() {
+                    let z = z + 0.045 * j as f32;
+                    s.bx([x - 0.065, y - 0.05, z], [x + 0.065, y + 0.05, z + 0.042], Clay(c));
+                }
+            }
             "cloth" | "purple" => {
                 let c = if load == "purple" { PURPLE } else { [BLUE, OCHRE, RED][i % 3] };
                 s.cap([x - 0.04, y, z + 0.04], [x + 0.04, y, z + 0.04], 0.045, Clay(c));

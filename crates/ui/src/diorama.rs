@@ -220,7 +220,7 @@ fn around(defs: &Defs, kind: &str) -> Vec<String> {
     // Homes out of sight, whose people do the work, and a few within it.
     let home = |x: i16, y: i16, tier: i32, people: i32| {
         format!(
-            "house {x} {y} tier={tier} people={people} fish=300 barley=300 pottery=60 oil=60 cloth=60 faith=90 healer=90 sweet=90 music=90"
+            "house {x} {y} tier={tier} people={people} fish=300 barley=300 pottery=60 oil=60 linen=60 cloth=60 faith=90 healer=90 sweet=90 music=90"
         )
     };
     for x in [4, 6, 8, 10] {
@@ -245,23 +245,23 @@ fn around(defs: &Defs, kind: &str) -> Vec<String> {
         for (i, x) in (AT - 3..end).enumerate() {
             say(format!("{} {x} {}", ["garden", "palms", "garden"][i % 3], end + 1));
         }
-        say(format!("house {next} {next} tier=5 people=20 fish=300 barley=300 pottery=60 faith=90"));
+        say(format!("house {next} {next} tier=5 people=20 fish=300 barley=300 pottery=60 linen=60 faith=90"));
     }
     let own = |fill: String| format!("{kind} {AT} {AT}{fill}");
     let mut fill = String::new();
     match &d.kind {
         Kind::House => {
             fill = if d.elite {
-                " tier=11 people=18 fish=200 barley=200 figs=100 pottery=60 oil=60".into()
+                " tier=11 people=18 fish=200 barley=200 figs=100 pottery=60 oil=60 robes=60".into()
             } else {
-                " tier=6 people=30 fish=200 pottery=60".into()
+                " tier=6 people=30 fish=200 pottery=60 linen=60".into()
             }
         }
         Kind::Store { food: true, .. } => fill = " barley=900 fish=500 figs=300".into(),
-        Kind::Store { .. } => fill = " pottery=800 oil=600 cedar=700 cloth=300".into(),
+        Kind::Store { .. } => fill = " pottery=800 oil=600 cedar=700 linen=300".into(),
         Kind::Dock { .. } => fill = " pottery=800 oil=800 cedar=400".into(),
-        Kind::Bazaar { fine: false, .. } => fill = " fish=300 barley=300 pottery=100 oil=100".into(),
-        Kind::Bazaar { .. } => fill = " pottery=100 oil=100 cloth=100 bronze=100 purple=50".into(),
+        Kind::Bazaar { fine: false, .. } => fill = " fish=300 barley=300 pottery=100 oil=100 linen=100".into(),
+        Kind::Bazaar { .. } => fill = " pottery=100 oil=100 robes=100 bronze=100 purple=50".into(),
         Kind::Producer { inputs, .. } => {
             fill = inputs.iter().map(|(g, _)| format!(" {}=300", format!("{g:?}").to_lowercase())).collect()
         }

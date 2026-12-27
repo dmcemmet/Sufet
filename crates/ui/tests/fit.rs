@@ -473,7 +473,7 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             for two in all.windows(2) {
                 let now = two.iter().map(|m| Market { year: 0, month: 0, months: 14, ..m.clone() }).collect();
                 g.world.as_mut().unwrap().fortunes.markets = now;
-                for part in ["trade:wares", "trade:food"] {
+                for part in ["trade:raw", "trade:ware", "trade:food"] {
                     if g.hits.iter().any(|h| h.key == part) {
                         press(&mut g, part);
                     }

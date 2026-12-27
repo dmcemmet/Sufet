@@ -125,7 +125,7 @@ only a place in the calendar.
 | Lilybaeum *T* | 250 | Two legions at a time, and ships through the blockade | 1,300 people, 4 attacks beaten off, 4 ships |
 | New Carthage | 228 | Silver for Hannibal | 1,300 people, 7,000 shekels struck, the palace, one nation that bows |
 | Hannibal sufet *T* | 196 | Tribute to Rome, olive trees, honest books | 1,500 people, 9,000 shekels, 60 loads of oil sold, favour 65 |
-| The last siege *T* | 149 | Not a spear in the stores | 1,500 people, 5 attacks beaten off, 20 two-storey houses |
+| The last siege *T* | 149 | Not a spear in the stores | 1,300 people, 5 attacks beaten off, 20 two-storey houses |
 
 ## The places
 
@@ -194,7 +194,7 @@ claimed about the real ones.
 | Mission | What is attested | What we made up |
 |---|---|---|
 | Gebal | The Egyptian *Report of Wenamun*, set about 1070, has its envoy kept waiting 29 days at the harbour and made to pay for cedar. Whether it is a real report or a story is debated | The empty houses, and you |
-| Sarepta | Excavated at modern Sarafand, with a large quarter of pottery kilns. Tyre was rising in the tenth century | A governor sent from Tyre |
+| Sarepta | Excavated at modern Sarafand, with a large quarter of pottery kilns. Tyre was rising in the tenth century | A governor sent from Tyre; the weaver and her loom |
 | Tyre | Josephus quotes Dius and Menander: Hiram enlarged the city, joined an island to it, felled cedar on Lebanon and built the temples of Melqart and Astarte [24]. 1 Kings 5 has him sell timber to Solomon for wheat and oil. How much of this is history is debated | The size of the orders |
 | Arwad | Ashurnasirpal II lists tribute from "Arwad, which is in the midst of the sea". Strabo describes its cisterns and its water from a sea spring | The size of each demand, and the dry years |
 | Kition | A Phoenician town on Cyprus, with a large temple built over a Late Bronze Age one. It is usually dated to the ninth century | The king's orders for oil |
@@ -287,10 +287,12 @@ sources bear them out:
 | Gardens | The book of Mago, translated for the Senate | [Mago](https://en.wikipedia.org/wiki/Mago_(agricultural_writer)) |
 | Astarte | The kings of Sidon as her priests | [Tabnit sarcophagus](https://en.wikipedia.org/wiki/Tabnit_sarcophagus) |
 | Eshmun | The hunter and Astronoe; the temple on Byrsa | [Eshmun](https://en.wikipedia.org/wiki/Eshmun) |
+| Linen | Sails of embroidered linen from Egypt; the month that some read as flax and others as hay | [Ezekiel 27:7](https://biblehub.com/ezekiel/27-7.htm), [Gezer calendar](https://en.wikipedia.org/wiki/Gezer_calendar) |
 | Baal | The prayer of Yehimilk; the evil wind against ships | [Yehimilk inscription](https://en.wikipedia.org/wiki/Yehimilk_inscription), [Treaty of Esarhaddon](https://en.wikipedia.org/wiki/Esarhaddon%27s_Treaty_with_Ba%27al_of_Tyre) |
 
 Still from general knowledge, because it was not compared with a source: the
-pages on market, cloth, clay, oil, healing, feasts, music and Melqart; the letter
+pages on market, wool and robes (with the coloured garments in Assyrian tribute lists),
+clay, oil, healing, feasts, music and Melqart; the letter
 that has water rowed to Tyre; the earthquake above Sidon; the words of
 Eshmunazar to robbers; the last stand in the temple of Eshmun. A historian has
 not reviewed any of it.

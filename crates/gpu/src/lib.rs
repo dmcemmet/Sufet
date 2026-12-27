@@ -145,7 +145,7 @@ impl Gpu {
                 buffers: &[Some(VertexBufferLayout {
                     array_stride: Quad::BYTES as u64,
                     step_mode: VertexStepMode::Instance,
-                    attributes: &vertex_attr_array![0 => Sint16x4, 1 => Uint16x4, 2 => Uint16x2, 3 => Uint8x4, 4 => Unorm8x4],
+                    attributes: &vertex_attr_array![0 => Sint16x4, 1 => Uint16x4, 2 => Uint16x2, 3 => Uint8x4, 4 => Unorm8x4, 5 => Uint8x4],
                 })],
             },
             primitive: PrimitiveState { topology: PrimitiveTopology::TriangleStrip, ..Default::default() },
@@ -186,6 +186,12 @@ impl Gpu {
         self.queue.write_buffer(&self.quads, 0, &self.bytes);
         let size = [list.size.0 as f32, list.size.1 as f32, 0.0, 0.0];
         self.queue.write_buffer(&self.view, 0, &size.map(f32::to_le_bytes).concat());
+        // A plain ground over the whole screen is what a card does for nothing.
+        let ground = list.quads.first().filter(|q| q.is_ground(list.size));
+        let clear = ground.map_or(Color::BLACK, |q| {
+            let [r, g, b, _] = q.tint.map(|v| v as f64 / 255.0);
+            Color { r, g, b, a: 1.0 }
+        });
         let mut enc = self.device.create_command_encoder(&Default::default());
         {
             let mut pass = enc.begin_render_pass(&RenderPassDescriptor {
@@ -193,14 +199,14 @@ impl Gpu {
                     view: target,
                     depth_slice: None,
                     resolve_target: None,
-                    ops: Operations { load: LoadOp::Clear(Color::BLACK), store: StoreOp::Store },
+                    ops: Operations { load: LoadOp::Clear(clear), store: StoreOp::Store },
                 })],
                 ..Default::default()
             });
             pass.set_pipeline(&self.pipeline);
             pass.set_bind_group(0, &self.bind, &[]);
             pass.set_vertex_buffer(0, self.quads.slice(..));
-            pass.draw(0..4, 0..list.quads.len() as u32);
+            pass.draw(0..8, ground.is_some() as u32..list.quads.len() as u32);
         }
         enc
     }

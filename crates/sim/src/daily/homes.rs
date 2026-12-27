@@ -84,9 +84,12 @@ impl World {
                 h.hungry = false;
             }
             h.used += h.people * r.goods_use;
-            while h.used >= DAYS_PER_YEAR as i32 {
-                h.used -= DAYS_PER_YEAR as i32;
-                for g in &defs.tiers[h.tier as usize].goods {
+            h.worn += h.people * r.clothes_use;
+            let year = DAYS_PER_YEAR as i32;
+            let units = [h.used / year, h.worn / year];
+            (h.used, h.worn) = (h.used % year, h.worn % year);
+            for g in &defs.tiers[h.tier as usize].goods {
+                for _ in 0..units[g.is_clothing() as usize] {
                     if h.stock[g.i()] > 0 {
                         h.stock[g.i()] -= 1;
                         self.city.used[g.i()] += 1;

@@ -194,24 +194,34 @@ decline when one is missing for thirty-two.
 | Mudbrick cabin | 16 | One kind of food | −5 |
 | Mudbrick house | 20 | Faith: a shrine near, or a temple's priestess | 0 |
 | Plastered house | 26 | Pottery | 4 |
-| Courtyard house | 32 | A second kind of food, sweet water, one kind of culture | 8 |
+| Courtyard house | 32 | Linen, a second kind of food, sweet water, one kind of culture | 8 |
 | Two-storey house | 40 | A third kind of food, oil, a healer | 14 |
-| Merchant's house | 46 | Cloth, a second kind of culture | 18 |
+| Merchant's house | 46 | Woollen cloth, a second kind of culture | 18 |
 
 **Great houses** stand on plots of their own (120 shekels). Their people do not
 work, have their own cisterns and pay heavily. They come only to a street with
-desirability 6, when pottery and oil are in the stores.
+desirability 6, when pottery, oil and linen are in the stores.
 
 | Great house | People | Needs, besides all above | Desirability |
 |---|---:|---|---:|
-| Walled house | 10 | Two kinds of food, faith, pottery, oil, one kind of culture | 6 |
-| Pillared house | 14 | A third kind of food, cloth, a second kind of culture | 10 |
-| Shipowner's mansion | 18 | Bronze, a healer, a third kind of culture | 15 |
+| Walled house | 10 | Two kinds of food, faith, pottery, oil, linen, one kind of culture | 6 |
+| Pillared house | 14 | A third kind of food, woollen cloth, a second kind of culture | 10 |
+| Shipowner's mansion | 18 | Fine robes, bronze, a healer, a third kind of culture | 15 |
 | House of a merchant prince | 22 | Purple, a fourth kind of food, all four kinds of culture | 20 |
 
-Bronze and purple reach the great houses only from a **luxury market**. Its
-merchant takes them, and pottery, oil and cloth, from the storehouses, and calls
+Robes, bronze and purple reach the great houses only from a **luxury market**. Its
+merchant takes them, and pottery, oil and clothing, from the storehouses, and calls
 at no other houses. Food still comes from ordinary bazaars.
+
+### Clothing
+
+Clothes follow rank. Ordinary good houses wear **linen**, merchants wear
+**woollen cloth** as well, and mansions want **fine robes**. Clothes last twice as
+long as jars or oil, so one flax field and one linen weaver dress about 1,200
+people. Where nothing fertile is left, Egypt and Tyre sell linen.
+
+Bazaars fetch a ware only when some house in the city wants it, now or for its
+next step.
 
 ### Food
 
@@ -328,7 +338,7 @@ empty.
   back for the city by itself, so sell less of what your own homes need.
 - **Your own ships** from the shipyard sell for 30% more and buy for 20% less.
   Give each a route on the World page.
-- **Silver**: a mint turns eight loads of ore into 1,120 shekels. Before about
+- **Silver**: a mint turns eight loads of ore into 1,600 shekels. Before about
   450 BCE a shekel is a weight of silver and not a coin, and the game says so.
 - **Tax** comes only from houses that a clerk from a counting house passes.
 - **Wages** are the largest cost. An idle workshop still pays its people. Click it
@@ -359,9 +369,11 @@ is better for you than usual, and a red one worse.
 | Chain | Notes |
 |---|---|
 | 6 copper ore + 1 tin → 6 bronze → 6 weapons | There is no tin in these hills: buy it |
-| 8 iron ore + 6 timber → 6 iron → 6 weapons | Eats forests |
+| 6 iron ore + 3 timber → 6 iron → 6 weapons | Eats forests |
 | 12 murex + 3 cloth → 3 purple | The dearest cargo, and the worst smell |
-| 12 wool → 12 cloth | Also for sails |
+| 12 flax → 12 linen | Clothes for every good house, and sails. Flax is pulled in April |
+| 12 wool → 12 woollen cloth | For merchants, dyers and robe makers |
+| 6 woollen cloth + 1 purple → 6 fine robes | For mansions, and for kings abroad |
 
 Quarries, mines and royal tombs are **cut into the rock itself**: at least half
 of their ground must be rock, and the edge of an outcrop is where streets reach

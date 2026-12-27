@@ -377,6 +377,16 @@ The game was drawing 60 pictures a second at all times. Now it draws what is wor
 A picture equal to the last is not painted again. Where there are two graphics
 chips the thriftier is asked for; `WGPU_POWER_PREF=high` asks for the other.
 
+**What the card paints.** Tiles and buildings are diamonds in rectangular pictures, so
+the corners are empty. `Assets` finds them once (`scene::Cut`), and the shader draws
+eight corners instead of four around what is left. The ground colour is the card's own
+clear, and the city is not painted under the side panel and the top bar. In two large
+cities at 1280×800 each pixel was painted 5.0 to 7.0 times, and is now painted 2.6 to
+4.0 times, with the same picture. With a software driver a picture takes about a third
+less time. On a Steam Deck the city took little of the processor and a moderate part of
+the card before this change; the gain there **has not been measured**.
+`cargo run --release -p harness --example overdraw -- FILE.world` counts it for any save.
+
 Measured with the window program at 1280×800 without a graphics card, in parts of one
 processor core: the menu 2.5 before and 1.3 after; a stopped city 2.7 and 0.9 to 1.2; a
 living city 2.7, and 1.8 with *Save energy*. With a card the processor only makes the list of pieces, 1 to 4 ms a

@@ -265,6 +265,108 @@ pub(super) fn weaver(s: &mut Scene) {
     }
 }
 
+/// Long white webs bleach in the sun, for linen is worn undyed.
+pub(super) fn linen_weaver(s: &mut Scene) {
+    let (white, cream) = (rgb(0xF4EEDC), rgb(0xE2D6B4));
+    ground(s, 2.0, rgb(0xA9A860));
+    block(s, [0.12, 0.12], [1.2, 0.85], 0.0, 0.58, Plaster(rgb(0xE6D6B0)));
+    band(s, [0.12, 0.12], [1.2, 0.85], 0.44, 0.05, BLUE);
+    door_l(s, 0.25, 0.85, 0.0, 0.24, 0.4, rgb(0x3F6A9B));
+    win_r(s, 1.2, 0.38, 0.3);
+    // A loom on the ground, as in Egypt: two beams on pegs, with the web between.
+    for x in [0.62, 1.32] {
+        s.cap([x, 1.02, 0.09], [x, 1.5, 0.09], 0.024, Wood(CEDAR, 2));
+        for y in [1.04, 1.48] {
+            s.cyl(x, y, 0.0, 0.14, 0.017, Wood(CEDAR, 2));
+        }
+    }
+    s.quad([0.64, 1.08, 0.1], [1.02, 1.08, 0.1], [1.02, 1.44, 0.1], [0.64, 1.44, 0.1], Cloth(white, cream, 0.06));
+    for i in 0..9 {
+        let y = 1.1 + 0.04 * i as f32;
+        s.cap([1.02, y, 0.1], [1.32, y, 0.1], 0.004, Flat(cream));
+    }
+    // Webs on the grass, and one on a line.
+    for i in 0..2 {
+        let y = 1.6 + 0.19 * i as f32;
+        s.bx([0.25, y, 0.0], [1.65, y + 0.13, 0.025], Clay([white, cream][i]));
+    }
+    for y in [0.25, 1.35] {
+        s.cyl(1.68, y, 0.0, 0.68, 0.016, Wood(CEDAR, 2));
+    }
+    s.cap([1.68, 0.25, 0.66], [1.68, 1.35, 0.66], 0.007, Flat(STRAW));
+    for i in 0..2 {
+        let y = 0.3 + i as f32 * 0.52;
+        s.quad(
+            [1.68, y, 0.66],
+            [1.68, y + 0.46, 0.66],
+            [1.73, y + 0.46, 0.14],
+            [1.73, y, 0.14],
+            Cloth(white, cream, 0.12),
+        );
+    }
+    // Bundles of flax by the wall.
+    for i in 0..4 {
+        let y = 0.2 + 0.14 * i as f32;
+        s.cap([1.3, y, 0.0], [1.23, y, 0.36], 0.042, Reed(rgb(0xCDBE78), 2));
+    }
+    basket(s, 0.25, 1.15, 0.0, white);
+    basket(s, 0.4, 1.38, 0.0, white);
+}
+
+/// A robe on a stand, with its arms spread: a purple border, and a fringe of gold.
+fn robe(s: &mut Scene, x: f32, y: f32, c: V) {
+    s.cyl(x, y, 0.0, 0.62, 0.014, Wood(CEDAR, 2));
+    s.cap([x - 0.19, y, 0.55], [x + 0.19, y, 0.55], 0.012, Wood(CEDAR, 2));
+    let front = y + 0.03;
+    s.quad(
+        [x - 0.1, front, 0.57],
+        [x + 0.1, front, 0.57],
+        [x + 0.15, front, 0.16],
+        [x - 0.15, front, 0.16],
+        Cloth(c, mul(c, 0.9), 0.07),
+    );
+    for d in [-1.0f32, 1.0] {
+        s.quad(
+            [x + 0.08 * d, front, 0.57],
+            [x + 0.2 * d, front, 0.55],
+            [x + 0.2 * d, front, 0.36],
+            [x + 0.1 * d, front, 0.38],
+            Cloth(c, PURPLE, 0.05),
+        );
+    }
+    s.bx([x - 0.15, front - 0.004, 0.13], [x + 0.15, front + 0.008, 0.18], Clay(PURPLE));
+    s.bx([x - 0.022, front, 0.16], [x + 0.022, front + 0.01, 0.57], Clay(PURPLE));
+    for i in 0..8 {
+        let fx = x - 0.133 + 0.038 * i as f32;
+        s.cap([fx, front, 0.13], [fx, front, 0.095], 0.007, Metal(rgb(0xE0B450)));
+    }
+}
+
+pub(super) fn robe_maker(s: &mut Scene) {
+    ground(s, 2.0, rgb(0xCDB88E));
+    block(s, [0.12, 0.12], [1.75, 0.95], 0.0, 0.66, Ashlar(rgb(0xE6D6B2), 0.2));
+    band(s, [0.12, 0.12], [1.75, 0.95], 0.5, 0.06, PURPLE);
+    merlons(s, [0.12, 0.12], [1.75, 0.95], 0.73, LIME, false);
+    door_l(s, 0.8, 0.95, 0.0, 0.28, 0.44, PURPLE);
+    win_l(s, 0.35, 0.95, 0.32);
+    win_l(s, 1.4, 0.95, 0.32);
+    // An awning over the table where they cut and sew.
+    for (x, y) in [(0.2, 1.35), (0.2, 1.8), (0.95, 1.35), (0.95, 1.8)] {
+        s.cyl(x, y, 0.0, 0.6, 0.017, Wood(CEDAR, 2));
+    }
+    s.quad([0.14, 1.3, 0.62], [1.01, 1.3, 0.62], [1.01, 1.86, 0.54], [0.14, 1.86, 0.54], Cloth(PURPLE, WHITE, 0.11));
+    s.bx([0.28, 1.42, 0.2], [0.88, 1.72, 0.24], Wood(CEDAR, 0));
+    for (x, y) in [(0.31, 1.45), (0.85, 1.45), (0.31, 1.69), (0.85, 1.69)] {
+        s.cyl(x, y, 0.0, 0.2, 0.018, Wood(CEDAR, 2));
+    }
+    s.quad([0.34, 1.45, 0.247], [0.7, 1.45, 0.247], [0.7, 1.69, 0.247], [0.34, 1.69, 0.247], Cloth(BLUE, OCHRE, 0.06));
+    s.cap([0.76, 1.5, 0.27], [0.76, 1.66, 0.27], 0.03, Clay(PURPLE));
+    // The finished robes stand where people pass.
+    robe(s, 1.3, 1.25, WHITE);
+    robe(s, 1.68, 1.5, BLUE);
+    robe(s, 1.3, 1.75, OCHRE);
+}
+
 pub(super) fn dyeworks(s: &mut Scene) {
     ground(s, 3.0, rgb(0xB59A78));
     block(s, [0.12, 0.12], [1.7, 0.95], 0.0, 0.58, Plaster(rgb(0xDCC3A0)));

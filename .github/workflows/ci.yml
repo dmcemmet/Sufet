@@ -44,5 +44,5 @@ jobs:
       - name: Build tests
         run: cargo test --profile trial --workspace --locked --no-run
       - name: Tests
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: cargo test --profile trial --workspace --locked

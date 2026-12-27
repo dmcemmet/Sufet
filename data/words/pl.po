@@ -17,8 +17,8 @@ msgid "Great house plot"
 msgstr "Działka pod wielki dom"
 
 #: data/buildings.ron
-msgid "For the shipowners and princes of the city. They ask for a fine street, pottery and oil in the stores and some culture, and pay for it in tax. They have their own cisterns, and do no work."
-msgstr "Dla armatorów i książąt miasta. Chcą pięknej ulicy, ceramiki i oliwy w magazynach oraz odrobiny kultury, a płacą za to podatkiem. Mają własne cysterny i nie pracują."
+msgid "For the shipowners and princes of the city. They ask for a fine street, pottery, oil and linen in the stores and some culture, and pay for it in tax. They have their own cisterns, and do no work."
+msgstr "Dla armatorów i książąt miasta. Chcą pięknej ulicy, ceramiki, oliwy i płótna w magazynach oraz odrobiny kultury, a płacą za to podatkiem. Mają własne cysterny i nie pracują."
 
 #: data/buildings.ron
 msgid "Fishing quay"
@@ -173,6 +173,14 @@ msgid "Gives wool for the weavers. Any dry ground will do."
 msgstr "Daje wełnę dla tkaczy. Wystarczy sucha ziemia."
 
 #: data/buildings.ron
+msgid "Flax field"
+msgstr "Pole lnu"
+
+#: data/buildings.ron
+msgid "Flax for the linen weavers. It is pulled once a year, in April. Needs fertile land."
+msgstr "Daje len do tkalni. Zbiera się go raz w roku, w kwietniu. Wymaga żyznej ziemi."
+
+#: data/buildings.ron
 msgid "Murex landing"
 msgstr "Przystań szkarłatników"
 
@@ -213,12 +221,20 @@ msgid "Forges spears and swords of iron, the new metal."
 msgstr "Kuje włócznie i miecze z żelaza, nowego metalu."
 
 #: data/buildings.ron
-msgid "Weaver"
-msgstr "Tkalnia"
+msgid "Linen weaver"
+msgstr "Tkalnia lnu"
 
 #: data/buildings.ron
-msgid "Weaves wool into cloth for fine houses, sails, the dyers and export. Homer praises the many-coloured robes of Sidonian women."
-msgstr "Tka z wełny tkaniny dla zamożnych domów, na żagle, dla farbiarzy i na wywóz. Homer chwali wielobarwne szaty sydońskich kobiet."
+msgid "Weaves flax into linen, the everyday clothing of people who live in good houses, and into sails. What is left sells well in the west."
+msgstr "Tka z lnu płótno na codzienne ubrania dla mieszkańców dobrych domów i na żagle. To, co zostanie, dobrze sprzedaje się na zachodzie."
+
+#: data/buildings.ron
+msgid "Wool weaver"
+msgstr "Tkalnia sukna"
+
+#: data/buildings.ron
+msgid "Weaves wool into cloth for merchants' houses, the dyers, the robe makers and export."
+msgstr "Tka z wełny sukno dla domów kupców, dla farbiarni, do szycia szat i na wywóz."
 
 #: data/buildings.ron
 msgid "Purple dyeworks"
@@ -226,7 +242,15 @@ msgstr "Farbiarnia purpury"
 
 #: data/buildings.ron
 msgid "Dyes cloth with murex shells. Nothing in the world sells dearer, and the wind carries the stench for ten tiles. Keep it downwind of the houses."
-msgstr "Farbuje tkaniny szkarłatnikami. Nic na świecie nie jest droższe, ale wiatr niesie smród na dziesięć pól. Buduj ją tak, by nie wiało od niej na domy."
+msgstr "Farbuje sukno szkarłatnikami. Nic na świecie nie jest droższe, ale wiatr niesie smród na dziesięć pól. Buduj ją tak, by nie wiało od niej na domy."
+
+#: data/buildings.ron
+msgid "Robe maker"
+msgstr "Pracownia szat"
+
+#: data/buildings.ron
+msgid "Sews woollen cloth and a little purple into embroidered robes for the greatest houses and for kings. Homer praises the robes that the women of Sidon made."
+msgstr "Szyje z sukna i odrobiny purpury haftowane szaty dla największych domów i dla królów. Homer chwali szaty, które robiły kobiety z Sydonu."
 
 #: data/buildings.ron
 msgid "Silver house and mint"
@@ -297,8 +321,8 @@ msgid "Luxury market"
 msgstr "Targ luksusowy"
 
 #: data/buildings.ron
-msgid "Its merchant takes pottery, oil, cloth, bronze and purple from the storehouses to the great houses, and to nobody else. Ordinary bazaars do not sell bronze or purple."
-msgstr "Kupiec zabiera z magazynów ceramikę, oliwę, tkaniny, brąz i purpurę i roznosi je po wielkich domach, a do innych nie zagląda. Zwykłe bazary nie sprzedają brązu ani purpury."
+msgid "Its merchant takes pottery, oil, clothing, bronze and purple from the storehouses to the great houses, and to nobody else. Ordinary bazaars do not sell robes, bronze or purple."
+msgstr "Kupiec zabiera z magazynów ceramikę, oliwę, ubrania, brąz i purpurę i roznosi je po wielkich domach, a do innych nie zagląda. Zwykłe bazary nie sprzedają szat, brązu ani purpury."
 
 #: data/buildings.ron
 msgid "Ferry landing"
@@ -321,8 +345,8 @@ msgid "Shipyard"
 msgstr "Stocznia"
 
 #: data/buildings.ron
-msgid "Builds merchant ships of the city's own from cedar and sailcloth. Put them on a route from the World page."
-msgstr "Buduje z cedru i płótna statki kupieckie należące do miasta. Szlak wyznaczysz im na stronie świata."
+msgid "Builds merchant ships of the city's own from cedar, with sails of linen. Put them on a route from the World page."
+msgstr "Buduje z cedru statki kupieckie należące do miasta. Żagle szyje z płótna. Szlak wyznaczysz im na stronie świata."
 
 #: data/buildings.ron
 msgid "Watch-post"
@@ -1753,12 +1777,28 @@ msgid "The dye comes from a small gland in the murex, a spiny sea snail. A chemi
 msgstr "Barwnik pochodzi z małego gruczołu kolczastego ślimaka morskiego, szkarłatnika. Chemik, który wytworzył go w 1909 roku, potrzebował dwunastu tysięcy ślimaków na niecałe półtora grama. Gruczoły moczono w kadziach całymi dniami, i cuchnęły: Strabon pisze, że przez farbiarnie w Tyrze nieprzyjemnie się mieszkało. Kolor nie blaknie. Z czasem na purpurę stać było tylko najbogatszych i królów. Stosy muszli do dziś leżą w Tyrze i Sydonie."
 
 #: data/codex.ron
-msgid "Wool and cloth"
-msgstr "Wełna i tkaniny"
+msgid "Wool and robes"
+msgstr "Wełna i szaty"
 
 #: data/codex.ron
-msgid "In the Iliad the queen of Troy brings out her finest robes for the goddess Athena: they were woven by women from Sidon. Cloth rots, so hardly a thread of it is left. We know it from what others say, and from loom weights of clay found in the houses."
-msgstr "W „Iliadzie” królowa Troi wyjmuje dla bogini Ateny najpiękniejsze szaty: utkały je kobiety z Sydonu. Tkaniny gniją, więc nie zostało z nich prawie nic. Znamy je ze słów innych i z glinianych ciężarków do krosien, które znajduje się w domach."
+msgid "In the Iliad the queen of Troy brings out her finest robes for the goddess Athena: they were woven by women from Sidon. Assyrian kings counted garments with coloured borders among the tribute of the Phoenician cities, beside silver and gold. Wool takes dye well, so the bright clothes were mostly of wool. Cloth rots, and hardly a thread of it is left. We know it from what others say, and from loom weights of clay found in the houses."
+msgstr "W „Iliadzie” królowa Troi wyjmuje dla bogini Ateny najpiękniejsze szaty: utkały je kobiety z Sydonu. Królowie Asyrii wymieniali szaty z barwnymi obszyciami wśród danin od miast fenickich, obok srebra i złota. Wełna dobrze przyjmuje barwnik, więc kolorowe ubrania były przeważnie wełniane. Tkaniny gniją i nie zostało z nich prawie nic. Znamy je z cudzych opisów i z glinianych ciężarków do krosien, które znajduje się w domach."
+
+#: data/codex.ron
+msgid "How a robe was made, and how much purple went into it, is not known. The amounts in the game are ours."
+msgstr "Nie wiadomo, jak szyto takie szaty i ile szło na nie purpury. Ilości w grze ustaliliśmy sami."
+
+#: data/codex.ron
+msgid "Flax and linen"
+msgstr "Len i płótno"
+
+#: data/codex.ron
+msgid "Linen is among the oldest cloths in the world. Egypt lived in it and wrapped its dead in it, and Egyptian linen was sold all over the eastern sea. A small stone from Gezer, near the Phoenician coast, lists the work of the farming year in the tenth century BCE. Some read one of its lines as the month of pulling flax, others as the month of cutting hay. Linen is cool, washes well and takes dye badly, so people mostly wore it white. The prophet Ezekiel gives the ships of Tyre sails of embroidered linen from Egypt."
+msgstr "Płótno lniane to jedna z najstarszych tkanin świata. Egipcjanie chodzili w nim za życia i owijali w nie zmarłych, a egipskie płótno sprzedawano na całym wschodzie Morza Śródziemnego. Mały kamień z Gezer, niedaleko fenickiego wybrzeża, wylicza prace rolnika w kolejnych miesiącach. Pochodzi z X wieku p.n.e. Jeden z wierszy niektórzy czytają jako miesiąc wyrywania lnu, a inni jako miesiąc sianokosów. Płótno chłodzi i dobrze się pierze, ale słabo przyjmuje barwnik, więc noszono je przeważnie białe. Prorok Ezechiel pisze, że statki Tyru miały żagle z haftowanego płótna z Egiptu."
+
+#: data/codex.ron
+msgid "How much of their flax the Phoenician cities grew themselves is not known."
+msgstr "Nie wiadomo, ile lnu miasta fenickie uprawiały same."
 
 #: data/codex.ron
 msgid "Clay and pots"
@@ -1965,8 +2005,8 @@ msgid "Mark out plots where you want people to live; the houses are built by the
 msgstr "Wyznacz działki tam, gdzie mają mieszkać ludzie; domy stawiają sami osadnicy. Działka musi przylegać do drogi połączonej z drogą, którą przychodzą osadnicy. To, czego dom potrzebuje, przynoszą ludzie, którzy chodzą po ulicach: wodę, żywność, towary, wiarę i kulturę. Gdy przez jakiś czas niczego nie brakuje, dom zmienia się w lepszy: mieści więcej ludzi i płaci wyższy podatek. Gdy czegoś brakuje zbyt długo, cofa się o jeden stopień.\nPracuje mniej niż połowa mieszkańców; reszta to dzieci, starsi i ci, którzy prowadzą dom. Kliknij dom, aby zobaczyć, czego mu jeszcze brakuje."
 
 #: data/guide.ron
-msgid "The great families settle only where it is pleasant to live. They want a beautiful street, and pottery and oil in the storehouses before they come. A great house grows like any other, from a walled house to the house of a merchant prince. In time it also wants bronze and purple, which only a luxury market sells.\nIts people never work, but they pay the highest taxes in the city. Each great house also gives your army an officer. The first company of spearmen can do without one, but every other company needs one."
-msgstr "Wielkie rody zamieszkają tylko przy pięknej ulicy, a zanim przyjdą, w magazynach musi być ceramika i oliwa. Wielki dom rozwija się jak każdy inny, od domu za murem po dom księcia kupców. Z czasem zechce też brązu i purpury, które sprzedaje tylko targ luksusowy.\nJego mieszkańcy nigdy nie pracują, ale płacą najwyższe podatki w mieście. Każdy wielki dom daje też armii dowódcę. Pierwsza kompania włóczników obejdzie się bez niego, ale każda następna już go potrzebuje."
+msgid "The great families settle only where it is pleasant to live. They want a beautiful street, and pottery, oil and linen in the storehouses before they come. A great house grows like any other, from a walled house to the house of a merchant prince. In time it also wants bronze and purple, which only a luxury market sells.\nIts people never work, but they pay the highest taxes in the city. Each great house also gives your army an officer. The first company of spearmen can do without one, but every other company needs one."
+msgstr "Wielkie rody zamieszkają tylko przy pięknej ulicy, a zanim przyjdą, w magazynach muszą być ceramika, oliwa i płótno. Wielki dom rozwija się jak każdy inny, od domu za murem po dom księcia kupców. Z czasem zechce też brązu i purpury, które sprzedaje tylko targ luksusowy.\nJego mieszkańcy nigdy nie pracują, ale płacą najwyższe podatki w mieście. Każdy wielki dom daje też armii dowódcę. Pierwsza kompania włóczników obejdzie się bez niego, ale każda następna już go potrzebuje."
 
 #: data/guide.ron
 msgid "The boat rows to the nearest shoal, fills its nets and comes home; then a cart takes the fish to a granary. The nearer the shoal, the more trips the boat makes, so look for the ripples where fish gather before you build. Storms keep the boat in harbour for some days, and corsairs for as long as they lie outside.\nFish is caught all year, which makes it a good first food for a new town."
@@ -2041,6 +2081,18 @@ msgid "At least half of the mine must lie on rock, and some of it on the pale ve
 msgstr "Przynajmniej połowa kopalni musi leżeć na skale, a część na jasnych żyłach, które zdradzają srebro. Dom srebra zamienia rudę w szekle; jedna kopalnia wystarcza na jeden taki dom. Rudę można też sprzedać za granicę, ale w domu jest warta więcej.\nSrebro jest rzadkie. Jeśli kryje je twoja ziemia, otwórz kopalnię, gdy tylko stać cię na jej pracowników."
 
 #: data/guide.ron
+msgid "Flax is sown in winter, flowers blue in early spring and is pulled up by the roots in April, before the barley is cut. The stalks soak in water until the fibres come loose. Carts then take the flax to a storehouse, or straight to a linen weaver.\nThe whole year's flax comes at once, so keep room for it in the stores. One field keeps one linen weaver at work until the next harvest. On stony land without good soil, buy flax or linen from Egypt."
+msgstr "Len sieje się zimą. Wczesną wiosną kwitnie na niebiesko, a w kwietniu, jeszcze przed żniwami jęczmienia, wyrywa się go z korzeniami. Łodygi moczy się w wodzie, aż puszczą włókna. Potem wózki wiozą len do magazynu albo prosto do tkalni lnu.\nCały roczny zbiór przychodzi naraz, więc zostaw na niego miejsce w składach. Jedno pole daje jednej tkalni pracę aż do następnych zbiorów. Tam, gdzie brakuje żyznej ziemi, kupuj len albo płótno z Egiptu."
+
+#: data/guide.ron
+msgid "The linen weaver turns every load of flax into a load of linen. Every house wants it before it becomes a courtyard house, and so do the great houses. A shipyard needs it for sails. Bazaars carry it to the houses, and clothes wear out more slowly than jars break.\nIt hardly disturbs its street, so it may stand close to homes. If homes run short of linen before the harvest, buy some or add a second field."
+msgstr "Tkalnia lnu zamienia każdy ładunek lnu w ładunek płótna. Bez płótna żaden dom nie stanie się domem z dziedzińcem; chcą go też wielkie domy, a stoczni jest potrzebne na żagle. Po domach roznoszą je przekupki z bazarów. Ubrania zużywają się wolniej niż garnki.\nTkalnia prawie nie przeszkadza ulicy, więc może stać blisko domów. Jeśli przed zbiorami zaczyna brakować płótna, dokup go albo załóż drugie pole."
+
+#: data/guide.ron
+msgid "The robe maker takes woollen cloth and a little purple for the borders, and sews robes. Mansions and princely houses will not do without them, and only a luxury market carries them there.\nKings abroad pay far more for robes than for cloth, so this is a good way to stretch a small stock of purple. Keep the weaver, the dyeworks and the robe maker supplied from the same storehouse; the dyeworks alone must stay far from the houses."
+msgstr "Pracownia bierze sukno i odrobinę purpury na obszycia i szyje z nich szaty. Nie obejdą się bez nich rezydencje i domy książąt kupców, a zaniesie je tam tylko targ luksusowy.\nObcy królowie płacą za szaty o wiele więcej niż za sukno, więc to dobry sposób, by z małego zapasu purpury mieć duży zysk. Tkalnia, farbiarnia i pracownia mogą korzystać z tego samego magazynu, ale farbiarnia musi stać daleko od domów."
+
+#: data/guide.ron
 msgid "The flock grazes around the fold and is shorn all year round in small lots. Carts take the wool to a storehouse, or straight to a weaver who is short of it. One fold keeps one weaver at work."
 msgstr "Stado pasie się wokół zagrody i jest strzyżone przez cały rok, po kilka owiec naraz. Wózki wiozą wełnę do magazynu albo prosto do tkalni, której jej brakuje. Jedna zagroda zaopatruje jedną tkalnię."
 
@@ -2053,8 +2105,8 @@ msgid "The foundry takes ore and tin from the storehouses, much copper and only 
 msgstr "Odlewnia bierze z magazynów dużo rudy miedzi i tylko trochę cyny, i daje brąz. Cyna przypływa z daleka, więc zanim zaczniesz budowę, otwórz szlak do kogoś, kto ją sprzedaje, i ją zamów. Gdy zabraknie jednego albo drugiego, piec stoi zimny.\nŁatwo tu o pożar, a dym cuchnie: zadbaj o strażnika i trzymaj odlewnię z dala od domów."
 
 #: data/guide.ron
-msgid "The smelter needs ore, and nearly as much timber for its fire. It burns a large part of what a woodcutters' camp brings in, so make sure you have enough trees before you open a mine. The iron goes to a blacksmith, or abroad.\nNo building catches fire more easily. Never leave one without a watchman."
-msgstr "Dymarka potrzebuje rudy i prawie tyle samo drewna na opał. Spala dużą część tego, co przynosi obóz drwali, więc zanim otworzysz kopalnię, sprawdź, czy masz dość drzew. Żelazo trafia do kuźni albo za granicę.\nŻaden budynek nie zapala się tak łatwo. Nigdy nie zostawiaj dymarki bez strażnika."
+msgid "The smelter needs ore, and timber for its fire. It burns a good part of what a woodcutters' camp brings in, so make sure you have enough trees before you open a mine. The iron goes to a blacksmith, or abroad.\nNo building catches fire more easily. Never leave one without a watchman."
+msgstr "Dymarka potrzebuje rudy i drewna na opał. Spala sporą część tego, co przynosi obóz drwali, więc zanim otworzysz kopalnię, sprawdź, czy masz dość drzew. Żelazo trafia do kuźni albo za granicę.\nŻaden budynek nie zapala się tak łatwo. Nigdy nie zostawiaj dymarki bez strażnika."
 
 #: data/guide.ron
 msgid "One foundry keeps one bronzesmith at work. A load of weapons arms one spearman; the rest can be sold, and nations at war pay well for them. Heroes and ship sheds want weapons too.\nBronze also goes to the great houses and into the pillars of a great temple. Do not let the smith use it all."
@@ -2065,12 +2117,12 @@ msgid "A blacksmith makes the same weapons as a bronzesmith, from iron. Choose b
 msgstr "Kuźnia wykuwa z żelaza taką samą broń, jaką warsztat brązownika robi z brązu. Wybierz według tego, co kryje twoja ziemia: żelazo nie wymaga cyny z zagranicy, ale pożera lasy. Jedna dymarka zaopatruje jedną kuźnię."
 
 #: data/guide.ron
-msgid "The weaver turns every load of wool into a load of cloth. A merchant's house and the better great houses want cloth, a shipyard needs it for sails and a dyeworks for purple, and what is left sells well abroad.\nA weaver disturbs its street less than any other workshop, so it may stand close to homes."
-msgstr "Tkalnia zamienia każdy ładunek wełny w ładunek tkanin. Chce ich dom kupca i lepsze wielkie domy, stoczni są potrzebne na żagle, a farbiarni na purpurę; to, co zostanie, dobrze sprzedaje się za granicą.\nTkalnia przeszkadza ulicy mniej niż inne warsztaty, więc może stać blisko domów."
+msgid "The weaver turns every load of wool into a load of cloth. A merchant's house and a pillared house want woollen cloth. A dyeworks turns it purple, a robe maker sews it into robes, and what is left sells well abroad.\nA weaver disturbs its street less than any other workshop, so it may stand close to homes."
+msgstr "Tkalnia sukna zamienia każdy ładunek wełny w ładunek sukna. Potrzebuje go dom kupca i dom z kolumnami. Farbiarnia robi z niego purpurę, pracownia szat szyje szaty, a to, co zostanie, dobrze sprzedaje się za granicą.\nTkalnia przeszkadza ulicy mniej niż inne warsztaty, więc może stać blisko domów."
 
 #: data/guide.ron
-msgid "It takes a heap of shells and some cloth to make a little purple, but one load is worth as much as a whole store of pottery. The princes of the city want it as well.\nThe Stench view shows where the wind blows the smell. Put the dyeworks at the edge of the city, on the side the wind blows towards."
-msgstr "Ze sterty muszli i odrobiny tkanin powstaje niewiele purpury, ale jeden jej ładunek jest wart tyle, co pokaźny zapas ceramiki. Purpury chcą też najbogatsi w mieście.\nWidok smrodu pokazuje, dokąd wiatr niesie zapach. Postaw farbiarnię na skraju miasta, po tej stronie, w którą wieje wiatr."
+msgid "It takes a heap of shells and some cloth to make a little purple, but one load is worth as much as a whole store of pottery. A robe maker needs a little of it, and the princes of the city want it as well.\nThe Stench view shows where the wind blows the smell. Put the dyeworks at the edge of the city, on the side the wind blows towards."
+msgstr "Ze sterty muszli i odrobiny sukna powstaje niewiele purpury, ale jeden jej ładunek jest wart tyle, co pokaźny zapas ceramiki. Trochę purpury potrzebuje pracownia szat, chcą jej też najbogatsi w mieście.\nWidok smrodu pokazuje, dokąd wiatr niesie zapach. Postaw farbiarnię na skraju miasta, po tej stronie, w którą wieje wiatr."
 
 #: data/guide.ron
 msgid "The mint takes silver ore from the storehouses and pays what it makes straight into the treasury. Nothing has to be sold and no ship has to come, so it keeps a city alive when trade stops.\nIf your land has no silver, you can buy the ore and still gain, as long as it costs you less than the coins it makes."
@@ -2117,7 +2169,7 @@ msgid "First open a route on the World page; without one no ship comes. On the T
 msgstr "Najpierw otwórz szlak na stronie świata; bez niego nie przypłynie żaden statek. Na stronie handlu wybierz, co sprzedawać, co kupować i ile tego rocznie. Statki zawijają raz po raz od wiosny do jesieni. Kapitan handluje tym, co leży na nabrzeżu, więc tragarze muszą to przynieść na czas.\nZakupy są tu wyładowywane, a wózki rozwożą je po składach. Żywność trafia do spichlerza: zostaw w nim miejsce."
 
 #: data/guide.ron
-msgid "Each ship is laid down when the cedar and the sailcloth have arrived, and takes some months with all the workers. Give it a route on the World page. Your own ships sell dearer and buy cheaper than foreign merchants, whose place they take on that route. The partner does not trade more for it.\nYou also need a ship of your own to found a colony or explore. Some ships are lost on the way, unless Melqart is pleased."
+msgid "Each ship is laid down when the cedar and the linen for the sails have arrived, and takes some months with all the workers. Give it a route on the World page. Your own ships sell dearer and buy cheaper than foreign merchants, whose place they take on that route. The partner does not trade more for it.\nYou also need a ship of your own to found a colony or explore. Some ships are lost on the way, unless Melqart is pleased."
 msgstr "Budowa statku rusza, gdy dotrą cedr i płótno na żagle, a przy pełnej obsadzie trwa kilka miesięcy. Potem wyznacz mu szlak na stronie świata. Własne statki sprzedają drożej i kupują taniej niż obcy kupcy, których zastępują na tym szlaku. Partner nie handluje jednak przez to więcej.\nWłasny statek jest też potrzebny, by założyć kolonię albo odkrywać nowe ziemie. Niektóre statki przepadają w drodze, chyba że Melkart jest zadowolony."
 
 #: data/guide.ron
@@ -2242,7 +2294,7 @@ msgstr "Mur nikogo nie rani; daje czas. Najeźdźcy obejdą go, jeśli mogą, a 
 
 #: data/guide.ron
 msgid "A city can have one. You pay for the site, and then each stage waits until its stone, cedar, bronze and cloth have been carted from the storehouses; only then can the builders set to work. With fewer workers it takes longer. When it is finished it does the work of several temples for Melqart and brings the faith to every house, without any priestess having to walk there.\nIt brings the city renown and favour, and makes a whole district desirable."
-msgstr "Miasto może mieć jedną. Płacisz za plac, a potem każdy etap czeka, aż wózki przywiozą z magazynów kamień, cedr, brąz i tkaniny; dopiero wtedy budowniczowie biorą się do pracy. Im mniej pracowników, tym dłużej to trwa. Gotowa zastępuje kilka świątyń Melkarta i daje wiarę każdemu domowi, choć nie wychodzą z niej kapłanki.\nPrzynosi miastu sławę i łaskę, a cała okolica staje się atrakcyjna."
+msgstr "Miasto może mieć jedną. Płacisz za plac, a potem każdy etap czeka, aż wózki przywiozą z magazynów kamień, cedr, brąz i sukno; dopiero wtedy budowniczowie biorą się do pracy. Im mniej pracowników, tym dłużej to trwa. Gotowa zastępuje kilka świątyń Melkarta i daje wiarę każdemu domowi, choć nie wychodzą z niej kapłanki.\nPrzynosi miastu sławę i łaskę, a cała okolica staje się atrakcyjna."
 
 #: data/guide.ron
 msgid "It is built like the great temple of Melqart, stage by stage from the storehouses, and a city can have one. The terrace needs even more stone at the start. When it is finished it counts as several temples of Eshmun, so his blessing against fever is easy to keep, and it brings the faith to every house."
@@ -2250,7 +2302,7 @@ msgstr "Buduje się ją jak wielką świątynię Melkarta, etap po etapie, z zap
 
 #: data/guide.ron
 msgid "The palace rises in three stages from stone, cedar and cloth, and a city can have one. From the day it is finished every house pays more tax, and nobody complains about it. The more great houses you have, the more it is worth.\nAn enemy army comes for the palace as well as for the counting house, so think of its defence."
-msgstr "Pałac powstaje w trzech etapach z kamienia, cedru i tkanin, a miasto może mieć jeden. Od dnia ukończenia każdy dom płaci wyższy podatek i nikt się na to nie skarży. Im więcej masz wielkich domów, tym więcej jest wart.\nWroga armia idzie po pałac tak samo jak po izbę skarbową, więc pomyśl o jego obronie."
+msgstr "Pałac powstaje w trzech etapach z kamienia, cedru i sukna, a miasto może mieć jeden. Od dnia ukończenia każdy dom płaci wyższy podatek i nikt się na to nie skarży. Im więcej masz wielkich domów, tym więcej jest wart.\nWroga armia idzie po pałac tak samo jak po izbę skarbową, więc pomyśl o jego obronie."
 
 #: data/guide.ron
 msgid "The mole is built in three stages and takes more stone than its size suggests. When it is finished every partner trades much more each year, by land and by sea. It also breaks the waves: storms no longer damage your quays or sink ships, though boats still wait for the weather.\nBuild it when your goods wait for ships, and not your ships for goods."
@@ -2258,7 +2310,7 @@ msgstr "Falochron powstaje w trzech etapach i pochłania więcej kamienia, niż 
 
 #: data/guide.ron
 msgid "The tomb is cut into bare rock in three stages, and a city can have one. As long as it is whole the people are proud and happier. But its treasures tempt robbers. If no watchman passes by, they may dig their way in, and then the chamber must be furnished again with cloth, bronze and oil.\nKeep a watch-post beside it from the first day."
-msgstr "Grobowiec wykuwa się w nagiej skale w trzech etapach, a miasto może mieć jeden. Dopóki jest nienaruszony, ludzie są dumni i szczęśliwsi. Jego skarby kuszą jednak rabusiów. Jeśli nie zagląda tu strażnik, mogą dokopać się do środka, a wtedy komorę trzeba na nowo wyposażyć w tkaniny, brąz i oliwę.\nOd pierwszego dnia trzymaj obok strażnicę."
+msgstr "Grobowiec wykuwa się w nagiej skale w trzech etapach, a miasto może mieć jeden. Dopóki jest nienaruszony, ludzie są dumni i szczęśliwsi. Jego skarby kuszą jednak rabusiów. Jeśli nie zagląda tu strażnik, mogą dokopać się do środka, a wtedy komorę trzeba na nowo wyposażyć w sukno, brąz i oliwę.\nOd pierwszego dnia trzymaj obok strażnicę."
 
 #: data/guide.ron
 msgid "Streets"
@@ -2297,16 +2349,16 @@ msgid "How houses grow"
 msgstr "Jak rosną domy"
 
 #: data/guide.ron
-msgid "A house climbs one step when it has had everything the next step asks for during some days: first water, then food, faith and pottery, later more kinds of food, sweet water, oil, a healer, cloth and culture. The street must become more desirable with each step as well.\nIt falls one step when something is missing for too long. Click it to see what it lacks. Often one thing holds a whole street back: a seller who comes too seldom, or a workshop next door.\nBetter houses hold more people on the same ground and pay more tax. In a merchant's house a whole crowd lives where a reed shelter held one family."
-msgstr "Dom wspina się o jeden stopień, gdy przez kilka dni ma wszystko, czego wymaga następny: najpierw wodę, potem żywność, wiarę i ceramikę, później kolejne rodzaje żywności, słodką wodę, oliwę, uzdrowiciela, tkaniny i kulturę. Z każdym stopniem także okolica musi być bardziej atrakcyjna.\nCofa się o stopień, gdy czegoś brakuje zbyt długo. Kliknij go, aby zobaczyć, czego. Często całą ulicę wstrzymuje jedna rzecz: przekupka, która przychodzi za rzadko, albo warsztat za ścianą.\nLepsze domy mieszczą na tej samej ziemi więcej ludzi i płacą wyższy podatek. W domu kupca mieszka tłum ludzi tam, gdzie w szałasie z trzciny mieściła się jedna rodzina."
+msgid "A house climbs one step when it has had everything the next step asks for during some days: first water, then food, faith and pottery, later more kinds of food, sweet water, linen, oil, a healer, woollen cloth and culture. The street must become more desirable with each step as well.\nIt falls one step when something is missing for too long. Click it to see what it lacks. Often one thing holds a whole street back: a seller who comes too seldom, or a workshop next door.\nBetter houses hold more people on the same ground and pay more tax. In a merchant's house a whole crowd lives where a reed shelter held one family."
+msgstr "Dom wspina się o jeden stopień, gdy przez kilka dni ma wszystko, czego wymaga następny: najpierw wodę, potem żywność, wiarę i ceramikę, później kolejne rodzaje żywności, słodką wodę, płótno, oliwę, uzdrowiciela, sukno i kulturę. Z każdym stopniem także okolica musi być bardziej atrakcyjna.\nCofa się o stopień, gdy czegoś brakuje zbyt długo. Kliknij go, aby zobaczyć, czego. Często całą ulicę wstrzymuje jedna rzecz: przekupka, która przychodzi za rzadko, albo warsztat za ścianą.\nLepsze domy mieszczą na tej samej ziemi więcej ludzi i płacą wyższy podatek. W domu kupca mieszka tłum ludzi tam, gdzie w szałasie z trzciny mieściła się jedna rodzina."
 
 #: data/guide.ron
 msgid "The great families"
 msgstr "Wielkie rody"
 
 #: data/guide.ron
-msgid "The great families want a plot of their own in a fine street, with pottery and oil in the storehouses before they come. Then they ask for more: several kinds of food, faith, cloth, all four kinds of culture, and at last bronze and purple.\nThey do no work, so they are no help to your workshops. What they give is silver: the house of a merchant prince pays more than a whole row of merchants' houses. They have cisterns of their own and need no water.\nOrdinary people who live badly beside rich neighbours grow bitter. Keep the great houses together, a little apart from the poorest streets."
-msgstr "Wielkie rody chcą własnej działki przy pięknej ulicy, a zanim przyjdą, w magazynach musi być ceramika i oliwa. Potem proszą o więcej: kilka rodzajów żywności, wiarę, tkaniny, cztery rodzaje kultury, a na koniec brąz i purpurę.\nNie pracują, więc warsztaty nic z nich nie mają. Dają za to srebro: dom księcia kupców płaci więcej niż cały rząd domów zwykłych kupców. Mają własne cysterny i nie trzeba im wody.\nZwykli ludzie, którym źle się żyje obok bogatych sąsiadów, są rozgoryczeni. Trzymaj wielkie domy razem, trochę dalej od najbiedniejszych ulic."
+msgid "The great families want a plot of their own in a fine street, with pottery, oil and linen in the storehouses before they come. Then they ask for more: several kinds of food, faith, all four kinds of culture, and at last bronze and purple. You can tell their rank by their clothes: linen in a walled house, wool in a pillared one, and embroidered robes in a mansion.\nThey do no work, so they are no help to your workshops. What they give is silver: the house of a merchant prince pays more than a whole row of merchants' houses. They have cisterns of their own and need no water.\nOrdinary people who live badly beside rich neighbours grow bitter. Keep the great houses together, a little apart from the poorest streets."
+msgstr "Wielkie rody chcą własnej działki przy pięknej ulicy, a zanim przyjdą, w magazynach muszą być ceramika, oliwa i płótno. Potem proszą o więcej: kilka rodzajów żywności, wiarę, cztery rodzaje kultury, a na koniec brąz i purpurę. Ich pozycję poznasz po ubraniu: w domu za murem noszą płótno, w domu z kolumnami sukno, a w rezydencji haftowane szaty.\nNie pracują, więc warsztaty nic z nich nie mają. Dają za to srebro: dom księcia kupców płaci więcej niż cały rząd domów zwykłych kupców. Mają własne cysterny i nie trzeba im wody.\nZwykli ludzie, którym źle się żyje obok bogatych sąsiadów, są rozgoryczeni. Trzymaj wielkie domy razem, trochę dalej od najbiedniejszych ulic."
 
 #: data/guide.ron
 msgid "Water for the city"
@@ -2329,8 +2381,8 @@ msgid "Fields and seasons"
 msgstr "Pola i pory roku"
 
 #: data/guide.ron
-msgid "A field gives its whole yield once a year. The year brings barley in May, wheat in June, figs in August, grapes in September, and dates and olives in October. Quays, folds, gardens and lodges give a little all the time.\nThe harvest is measured by the work of the whole year, not only of the last month. A field built in winter gives only part of a harvest in the first year, and closing a farm between harvests costs you grain.\nPlan the stores for the harvest: a field brings a whole year's grain within one month. A new city should not depend on its first field alone; fish or cheese fills the gap."
-msgstr "Pole daje cały plon raz w roku. Rok przynosi jęczmień w maju, pszenicę w czerwcu, figi w sierpniu, winogrona we wrześniu, a daktyle i oliwki w październiku. Przystanie, zagrody, ogrody i chaty łowców dają po trochu przez cały czas.\nO plonie decyduje praca przez cały rok, a nie tylko w ostatnim miesiącu. Pole założone zimą da w pierwszym roku tylko część plonu, a zamykanie farmy między zbiorami kosztuje ziarno.\nPrzygotuj składy na zbiory: pole oddaje w ciągu miesiąca ziarno z całego roku. Nowe miasto nie powinno liczyć tylko na pierwsze pole; lukę wypełnią ryby albo ser."
+msgid "A field gives its whole yield once a year. The year brings flax in April, barley in May, wheat in June, figs in August, grapes in September, and dates and olives in October. Quays, folds, gardens and lodges give a little all the time.\nThe harvest is measured by the work of the whole year, not only of the last month. A field built in winter gives only part of a harvest in the first year, and closing a farm between harvests costs you grain.\nPlan the stores for the harvest: a field brings a whole year's grain within one month. A new city should not depend on its first field alone; fish or cheese fills the gap."
+msgstr "Pole daje cały plon raz w roku. Rok przynosi len w kwietniu, jęczmień w maju, pszenicę w czerwcu, figi w sierpniu, winogrona we wrześniu, a daktyle i oliwki w październiku. Przystanie, zagrody, ogrody i chaty łowców dają po trochu przez cały czas.\nO plonie decyduje praca przez cały rok, a nie tylko w ostatnim miesiącu. Pole założone zimą da w pierwszym roku tylko część plonu, a zamykanie farmy między zbiorami kosztuje ziarno.\nPrzygotuj składy na zbiory: pole oddaje w ciągu miesiąca ziarno z całego roku. Nowe miasto nie powinno liczyć tylko na pierwsze pole; lukę wypełnią ryby albo ser."
 
 #: data/guide.ron
 msgid "Herds"
@@ -2345,8 +2397,8 @@ msgid "From raw goods to wares"
 msgstr "Od surowca do towaru"
 
 #: data/guide.ron
-msgid "A raw good is dug, cut or grown at one place and made into something dearer at another. Between the two stands a storehouse, or the cart goes straight to the workshop that is running low.\nClay makes pottery, olives make oil, wool makes cloth. Copper with a little tin makes bronze; iron ore with timber makes iron; and either makes weapons. Murex shells and cloth make purple.\nA workshop keeps a small stock of what it uses, and stops when too many finished goods wait at its door. So if workshops stand still, look at both ends: is there raw material, and is there room in the stores? Each page of a building says how much it uses and makes in a year."
-msgstr "Surowiec wydobywa się, ścina albo uprawia w jednym miejscu, a w innym robi się z niego coś droższego. Między nimi stoi magazyn albo wózek jedzie prosto do warsztatu, w którym surowca brakuje.\nZ gliny powstaje ceramika, z oliwek oliwa, z wełny tkaniny. Miedź z odrobiną cyny daje brąz, ruda żelaza z drewnem żelazo, a z jednego i drugiego robi się broń. Z muszli szkarłatników i tkanin powstaje purpura.\nWarsztat trzyma mały zapas surowca i staje, gdy pod drzwiami czeka zbyt wiele gotowych wyrobów. Jeśli więc warsztaty stoją, sprawdź oba końce: czy jest surowiec i czy jest miejsce w składach. Strona każdego budynku mówi, ile zużywa i wytwarza w ciągu roku."
+msgid "A raw good is dug, cut or grown at one place and made into something dearer at another. Between the two stands a storehouse, or the cart goes straight to the workshop that is running low.\nClay makes pottery, olives make oil, flax makes linen, wool makes cloth. Copper with a little tin makes bronze; iron ore with timber makes iron; and either makes weapons. Murex shells and cloth make purple, and cloth with a little purple makes robes.\nA workshop keeps a small stock of what it uses, and stops when too many finished goods wait at its door. So if workshops stand still, look at both ends: is there raw material, and is there room in the stores? Each page of a building says how much it uses and makes in a year."
+msgstr "Surowiec wydobywa się, ścina albo uprawia w jednym miejscu, a w innym robi się z niego coś droższego. Między nimi stoi magazyn albo wózek jedzie prosto do warsztatu, w którym surowca brakuje.\nZ gliny powstaje ceramika, z oliwek oliwa, z lnu płótno, z wełny sukno. Miedź z odrobiną cyny daje brąz, ruda żelaza z drewnem żelazo, a z jednego i drugiego robi się broń. Z muszli szkarłatników i sukna powstaje purpura, a z sukna z odrobiną purpury szaty.\nWarsztat trzyma mały zapas surowca i staje, gdy pod drzwiami czeka zbyt wiele gotowych wyrobów. Jeśli więc warsztaty stoją, sprawdź oba końce: czy jest surowiec i czy jest miejsce w składach. Strona każdego budynku mówi, ile zużywa i wytwarza w ciągu roku."
 
 #: data/guide.ron
 msgid "What the ground bears"
@@ -2482,7 +2534,7 @@ msgstr "Wielkie budowle"
 
 #: data/guide.ron
 msgid "A great work is built in stages. First the goods for the stage must come from the storehouses; then the builders set to work. If either stops, the work waits, and nothing is lost.\nFill the stores before you begin. A great temple needs a great deal of stone and cedar, besides bronze and cloth. It also takes many workers, so begin when you can spare them.\nEach finished work brings renown and favour, and something that lasts: the temples serve every house, the palace raises taxes, the mole lets everyone trade more, and the tomb makes people proud."
-msgstr "Wielkie dzieło powstaje etapami. Najpierw z magazynów muszą przyjechać towary na dany etap; potem do pracy biorą się budowniczowie. Gdy zabraknie jednego albo drugiego, praca czeka, ale nic nie przepada.\nZanim zaczniesz, napełnij składy. Wielka świątynia wymaga mnóstwa kamienia i cedru, a oprócz tego brązu i tkanin. Zajmuje też wielu pracowników, więc zacznij, gdy możesz ich oddać.\nKażde ukończone dzieło przynosi sławę i łaskę oraz coś trwałego: świątynie służą każdemu domowi, pałac podnosi podatki, dzięki falochronowi wszyscy handlują więcej, a grobowiec napawa ludzi dumą."
+msgstr "Wielkie dzieło powstaje etapami. Najpierw z magazynów muszą przyjechać towary na dany etap; potem do pracy biorą się budowniczowie. Gdy zabraknie jednego albo drugiego, praca czeka, ale nic nie przepada.\nZanim zaczniesz, napełnij składy. Wielka świątynia wymaga mnóstwa kamienia i cedru, a oprócz tego brązu i sukna. Zajmuje też wielu pracowników, więc zacznij, gdy możesz ich oddać.\nKażde ukończone dzieło przynosi sławę i łaskę oraz coś trwałego: świątynie służą każdemu domowi, pałac podnosi podatki, dzięki falochronowi wszyscy handlują więcej, a grobowiec napawa ludzi dumą."
 
 #: data/guide.ron
 msgid "Demands and favour"
@@ -2642,7 +2694,7 @@ msgstr "Świątynia Asztarte"
 
 #: data/heroes.ron
 msgid "Cloth for a fine dress, in store"
-msgstr "Zapas tkanin na piękną suknię"
+msgstr "Zapas sukna na piękną suknię"
 
 #: data/heroes.ron
 msgid "Fields and orchards give a quarter more, because she knows when to sow."
@@ -3073,8 +3125,8 @@ msgid "Five loads of timber, brought down to the sea and floated in rafts to a p
 msgstr "Pięć ładunków drewna, spuszczonych nad morze i spławionych tratwami tam, gdzie wskaże."
 
 #: data/scenarios.ron
-msgid "Four loads of cloth for the curtains of his temple, and a craftsman who understands purple."
-msgstr "Cztery ładunki tkanin na zasłony do jego świątyni i rzemieślnik, który zna się na purpurze."
+msgid "Four loads of linen for the curtains of his temple, and a craftsman who understands purple."
+msgstr "Cztery ładunki płótna na zasłony do jego świątyni i rzemieślnik, który zna się na purpurze."
 
 #: data/scenarios.ron
 msgid "Shekels earned by trade"
@@ -3109,8 +3161,8 @@ msgid "Shalmaneser of Assyria"
 msgstr "Salmanasar z Asyrii"
 
 #: data/scenarios.ron
-msgid "Twelve loads. The king is new, but he takes the same road to the sea as the old one."
-msgstr "Dwanaście ładunków. Król jest nowy, ale nad morze prowadzi go ta sama droga co poprzedniego."
+msgid "Two loads of robes with coloured borders, as his father received. The king is new, but he takes the same road to the sea as the old one."
+msgstr "Dwa ładunki szat z barwnym obszyciem, takich, jakie dostawał jego ojciec. Król jest nowy, ale nad morze jeździ tą samą drogą co poprzedni."
 
 #: data/scenarios.ron
 msgid "Courtyard houses or better"
@@ -3454,7 +3506,7 @@ msgstr "Wizyta u Jatpana"
 
 #: data/scenarios.ron
 msgid "Yatpan sits in his camp, drinks, and boasts that he killed Aqhat. Pughat will go to him dressed as Anat, the goddess he serves, and pour him wine until he falls asleep. She has a knife. She still needs a load of cloth for the dress."
-msgstr "Jatpan siedzi w swoim obozie, pije i chwali się, że zabił Akhata. Pughat pójdzie do niego przebrana za Anat, boginię, której on służy, i będzie mu dolewać wina, aż zaśnie. Nóż już ma. Potrzebuje jeszcze ładunku tkaniny na suknię."
+msgstr "Jatpan siedzi w swoim obozie, pije i chwali się, że zabił Akhata. Pughat pójdzie do niego przebrana za Anat, boginię, której on służy, i będzie mu dolewać wina, aż zaśnie. Nóż już ma. Potrzebuje jeszcze ładunku sukna na suknię."
 
 #: data/scenarios.ron
 msgid "Pughat came home on foot before dawn. Yatpan is dead, and she has brought his silver with her. She washed her knife in the lake and went to tell her father."
@@ -3713,8 +3765,8 @@ msgid "Five loads of jars. They will be filled with water, and buried along the 
 msgstr "Pięć ładunków dzbanów. Napełnią je wodą i zakopią dla podróżnych wzdłuż drogi przez pustynię."
 
 #: data/scenarios.ron
-msgid "Five loads of cloth, for the temple of Neith at Sais. The goddess weaves, and will look at the seams."
-msgstr "Pięć ładunków sukna dla świątyni Neit w Sais. Bogini sama tka i obejrzy szwy."
+msgid "Five loads of linen for the temple of Neith at Sais. No wool, please: a priest may not wear it in the temple. The goddess is a weaver herself, and will look at the seams."
+msgstr "Pięć ładunków płótna dla świątyni Neit w Sais. Tylko nie wełna: kapłanowi nie wolno nosić jej w świątyni. Bogini sama tka i obejrzy szwy."
 
 #: data/scenarios.ron
 msgid "Fifteen hundred measures of barley for a royal granary. It ought to have been full. Nobody is to ask where the grain went."
@@ -4373,6 +4425,22 @@ msgid "Build a counting house. A clerk collects tax from every house he passes."
 msgstr "Zbuduj izbę skarbową. Poborca zbiera podatek z każdego domu, który mija."
 
 #: data/tales.ron
+msgid "An old loom"
+msgstr "Stare krosno"
+
+#: data/tales.ron
+msgid "A young woman has come down the coast road with a loom on a donkey. The loom is old, and many hands have worn it smooth. Her great-grandmother brought it from Sidon to Gebal, she says, when there were free houses there, and raised four children beside it.\n\nGebal has enough weavers now. She looked at your fields, pulled up a handful of grass, smelled the roots, and asked whether nobody here had ever thought of flax. People who have good walls around them soon want a clean shirt as well."
+msgstr "Drogą wzdłuż wybrzeża przyszła młoda kobieta z krosnem na grzbiecie osła. Krosno jest stare, wygładzone przez wiele rąk. Mówi, że jej prababka przywiozła je z Sydonu do Gebal, kiedy były tam wolne domy, i wychowała przy nim czworo dzieci.\n\nW Gebal tkaczek już nie brakuje. Kobieta obejrzała wasze pola, wyrwała garść trawy, powąchała korzenie i zapytała, czy naprawdę nikt tu nie pomyślał o lnie. Kto ma porządne ściany, ten wkrótce chce też czystej koszuli."
+
+#: data/tales.ron
+msgid "Sow flax on fertile land. It is pulled once a year, in April, and carts take it to a storehouse or to the weaver."
+msgstr "Posiej len na żyznej ziemi. Zbiera się go raz w roku, w kwietniu, a wózki zawożą go do magazynu albo do tkalni."
+
+#: data/tales.ron
+msgid "Build a linen weaver near the houses. Until your own flax is ripe you can buy linen or flax abroad. Bazaars sell the linen, and a plastered house needs it to become a courtyard house."
+msgstr "Postaw tkalnię lnu blisko domów. Zanim dojrzeje twój własny len, możesz kupować płótno albo len za granicą. Płótno sprzedają bazary, a potrzebuje go dom tynkowany, żeby stać się domem z dziedzińcem."
+
+#: data/tales.ron
 msgid "The smell of money"
 msgstr "Zapach pieniędzy"
 
@@ -4382,7 +4450,7 @@ msgstr "Kupiec z Tyru odwrócił jeden z twoich dzbanów do góry dnem, postuka�
 
 #: data/tales.ron
 msgid "Murex shells and cloth make purple, the dearest cargo there is. Build the dyeworks where the wind will carry its stench away from the houses."
-msgstr "Z muszli szkarłatnika i tkaniny powstaje purpura, najdroższy ładunek, jaki istnieje. Zbuduj farbiarnię tam, skąd wiatr poniesie smród z dala od domów."
+msgstr "Z muszli szkarłatnika i sukna powstaje purpura, najdroższy ładunek, jaki istnieje. Zbuduj farbiarnię tam, skąd wiatr poniesie smród z dala od domów."
 
 #: data/tales.ron
 msgid "Better houses want sweet water: a rain cistern among the roofs, and a fountain house near it."
@@ -4687,6 +4755,26 @@ msgstr "Otwórz na stronie świata szlak do Tarszisz, kup rudę srebra i zbuduj 
 #: data/tales.ron
 msgid "Lay the foundations of the great temple. You will find it among the great works."
 msgstr "Połóż fundamenty wielkiej świątyni. Znajdziesz ją wśród wielkich budowli."
+
+#: data/tales.ron
+msgid "The robes in the poem"
+msgstr "Szaty z poematu"
+
+#: data/tales.ron
+msgid "The Greeks have a long poem about a war at Troy. In it the queen of Troy looks for the finest robe in her house, to give it to a goddess, and it turns out to be the work of women from Sidon. Greek sailors recite those lines in the harbour taverns here, and never have to pay for their wine.\n\nThe women of Sidon have noticed that the poem says nothing about the price. They are ready to name one."
+msgstr "Grecy mają długi poemat o wojnie pod Troją. Królowa Troi szuka w nim najpiękniejszej szaty w całym domu, żeby podarować ją bogini, i okazuje się, że utkały ją kobiety z Sydonu. Greccy żeglarze recytują te wersy w naszych portowych tawernach i nigdy nie muszą płacić za wino.\n\nSydonki zauważyły, że poemat nie wspomina o cenie. Chętnie ją podadzą."
+
+#: data/tales.ron
+msgid "Robes are sewn from woollen cloth and a little purple. Sheep and weavers give the cloth, and a dyeworks makes purple from cloth and murex shells."
+msgstr "Szaty szyje się z sukna i odrobiny purpury. Sukno dają owce i tkalnia, a purpurę farbiarnia, która potrzebuje sukna i muszli szkarłatników."
+
+#: data/tales.ron
+msgid "Loads of fine robes sold abroad"
+msgstr "Ładunki szat sprzedane za granicę"
+
+#: data/tales.ron
+msgid "Choose to sell fine robes on the Trade page. Kings and rich cities pay the best price."
+msgstr "Na stronie handlu wybierz sprzedaż szat. Najlepiej płacą królowie i bogate miasta."
 
 #: data/tales.ron
 msgid "The best of the king's harbours"
@@ -5210,7 +5298,7 @@ msgstr "Znajdziesz go wśród budowli kultury."
 
 #: data/tales.ron
 msgid "Pughat will come to a town of 400 people with a temple of Astarte and two loads of cloth in store. You can weave the cloth or buy it."
-msgstr "Pughat przyjdzie do miasta, które ma 400 mieszkańców, świątynię Asztarte i dwa ładunki tkaniny w magazynie. Tkaninę możesz utkać albo kupić."
+msgstr "Pughat przyjdzie do miasta, które ma 400 mieszkańców, świątynię Asztarte i dwa ładunki sukna w magazynie. Sukno możesz utkać albo kupić."
 
 #: data/tales.ron
 msgid "Pughat in her hall"
@@ -5574,7 +5662,7 @@ msgstr "Dzieci z Motii wchodzą do laguny po kolana i wracają z koszami pełnym
 
 #: data/tales.ron
 msgid "It needs murex and cloth. Mind the wind: the stench drives people away."
-msgstr "Potrzebuje szkarłatników i tkaniny. Uważaj na wiatr: smród odstrasza mieszkańców."
+msgstr "Potrzebuje szkarłatników i sukna. Uważaj na wiatr: smród odstrasza mieszkańców."
 
 #: data/tales.ron
 msgid "Guests who measure"
@@ -5607,6 +5695,10 @@ msgstr "Najdelikatniejsza wełna"
 #: data/tales.ron
 msgid "A weaver from Carthage put her hand into the first fleece and left it there for so long that people thought she had fallen asleep. Then she asked where she could put her loom.\n\nThe old settlers do not understand the fuss. To them it is wool: it keeps you warm, and it smells of sheep. Let them be amazed at the price."
 msgstr "Tkaczka z Kartaginy włożyła rękę w pierwsze runo i trzymała ją tam tak długo, że ludzie myśleli, że zasnęła. Potem zapytała, gdzie może ustawić krosno.\n\nDawni osadnicy nie rozumieją tego zachwytu. Dla nich to wełna: grzeje i pachnie owcą. Niech zdziwi ich cena."
+
+#: data/tales.ron
+msgid "Weaver"
+msgstr "Tkalnia"
 
 #: data/tales.ron
 msgid "Put it near the sheepfolds, on the same road."
@@ -6123,6 +6215,38 @@ msgstr "Dwie rodziny, jeden dzban. Pijemy na zmianę."
 #: data/voices.ron
 msgid "Build us a fountain house, and I will name a child after it."
 msgstr "Zbudujcie nam dom fontanny, a dam dziecku imię na jego cześć."
+
+#: data/voices.ron
+msgid "My tunic has more patches than tunic."
+msgstr "Na mojej tunice jest więcej łat niż tuniki."
+
+#: data/voices.ron
+msgid "We have one good shirt between us. Today it is my brother's turn."
+msgstr "Mamy z bratem jedną porządną koszulę. Dziś jego kolej."
+
+#: data/voices.ron
+msgid "The walls are plastered and we walk about in rags. The neighbours laugh."
+msgstr "Ściany otynkowane, a my w łachmanach. Sąsiedzi się śmieją."
+
+#: data/voices.ron
+msgid "They say that the Egyptians wear white linen every day. Even to work!"
+msgstr "Podobno Egipcjanie codziennie chodzą w białym płótnie. Nawet do pracy!"
+
+#: data/voices.ron
+msgid "My mother would gladly weave, if only somebody sold her flax."
+msgstr "Moja matka chętnie by tkała, gdyby tylko ktoś sprzedał jej len."
+
+#: data/voices.ron
+msgid "I cannot go to the temple like this. The goddess has eyes."
+msgstr "W czym ja pójdę do świątyni? Bogini ma oczy."
+
+#: data/voices.ron
+msgid "Everyone feels the linen and nobody finds any. My basket is empty, I tell you!"
+msgstr "Każdy pyta o płótno, a ja mam pusty kosz. Naprawdę pusty!"
+
+#: data/voices.ron
+msgid "I could sell a shirt at every door in this street, if I had one."
+msgstr "Koszulę sprzedałabym pod każdymi drzwiami na tej ulicy, gdybym jakąś miała."
 
 #: data/voices.ron
 msgid "Phew! That purple may be fit for kings, but not the smell of it."
@@ -8325,8 +8449,8 @@ msgid "The great families want a finer neighbourhood (desirability 6)"
 msgstr "Wielkie rody chcą lepszej okolicy (atrakcyjność 6)"
 
 #: crates/sim/src/commands/rejected.rs
-msgid "The great families want pottery and oil in the storehouses first"
-msgstr "Wielkie rody chcą najpierw ceramiki i oliwy w magazynach"
+msgid "The great families want pottery, oil and linen in the storehouses first"
+msgstr "Wielkie rody chcą najpierw ceramiki, oliwy i płótna w magazynach"
 
 #: crates/sim/src/commands/rejected.rs
 msgid "One is enough for any city"
@@ -8669,8 +8793,8 @@ msgid "The cistern is empty. Rain falls from November to March."
 msgstr "Cysterna jest pusta. Deszcz pada od listopada do marca."
 
 #: crates/sim/src/explain.rs
-msgid "The stalls are bare. Great houses want jars, oil, cloth, bronze and purple. Is there any in a storehouse?"
-msgstr "Stragany są puste. Wielkie domy chcą ceramiki, oliwy, tkanin, brązu i purpury. Czy jest coś z tego w magazynie?"
+msgid "The stalls are bare. Great houses want jars, oil, clothing, bronze and purple. Is there any in a storehouse?"
+msgstr "Stragany są puste. Wielkie domy chcą ceramiki, oliwy, ubrań, brązu i purpury. Czy jest coś z tego w magazynie?"
 
 #: crates/sim/src/explain.rs
 msgid "The stalls are bare. Is there food in a granary it can reach?"
@@ -8949,8 +9073,8 @@ msgid "Wool"
 msgstr "Wełna"
 
 #: crates/sim/src/types.rs
-msgid "Cloth"
-msgstr "Tkanina"
+msgid "Woollen cloth"
+msgstr "Sukno"
 
 #: crates/sim/src/types.rs
 msgid "Murex shells"
@@ -8987,6 +9111,26 @@ msgstr "Winogrona"
 #: crates/sim/src/types.rs
 msgid "Dates"
 msgstr "Daktyle"
+
+#: crates/sim/src/types.rs
+msgid "Flax"
+msgstr "Len"
+
+#: crates/sim/src/types.rs
+msgid "Linen"
+msgstr "Płótno"
+
+#: crates/sim/src/types.rs
+msgid "Fine robes"
+msgstr "Szaty"
+
+#: crates/sim/src/types.rs
+msgid "Raw goods"
+msgstr "Surowce"
+
+#: crates/sim/src/types.rs
+msgid "Wares"
+msgstr "Wyroby"
 
 #: crates/sim/src/types.rs
 msgid "Sweet water"
@@ -12621,10 +12765,6 @@ msgid "buy {n}"
 msgstr "kup {n}"
 
 #: crates/ui/src/realm/trade.rs
-msgid "Wares"
-msgstr "Towary"
-
-#: crates/ui/src/realm/trade.rs
 msgid "No route is open. Nobody buys or sells here."
 msgstr "Żaden szlak nie jest otwarty. Nikt tu nie kupuje ani nie sprzedaje."
 
@@ -12753,8 +12893,8 @@ msgid "House plot, 15 shekels each ({key}). Drag to mark out several."
 msgstr "Działka pod dom, 15 szekli ({key}). Przeciągnij, żeby wyznaczyć kilka."
 
 #: crates/ui/src/side/tools.rs
-msgid "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores."
-msgstr "Działka pod wielki dom, 120 szekli, dla pierwszych rodów. Chcą pięknej okolicy oraz ceramiki i oliwy w magazynach."
+msgid "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery, oil and linen in the stores."
+msgstr "Działka pod wielki dom, 120 szekli, dla pierwszych rodów. Chcą pięknej okolicy oraz ceramiki, oliwy i płótna w magazynach."
 
 #: crates/ui/src/side/tools.rs
 msgid "Great houses are not known in this city."

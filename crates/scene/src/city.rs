@@ -58,10 +58,15 @@ fn lining(p: Pos) -> String {
     format!("avenue/{}", [0, 1, 2, 3][(p.x + p.y).rem_euclid(4) as usize])
 }
 
+/// What is sown, and grows from month to month. Trees and vines only bear.
+fn is_field(kind: &str) -> bool {
+    matches!(kind, "barley_farm" | "wheat_field" | "flax_field")
+}
+
 impl View<'_> {
     pub fn draw(&self, list: &mut DrawList, a: &Assets) {
         let size = list.size;
-        list.fill(rect(0, 0, size.0, size.1), [16, 34, 46, 255]);
+        list.ground([16, 34, 46]);
         let t = self.cam.tile_width();
         let m = &self.world.map;
         let corners = [(0, 0), (size.0, 0), (0, size.1), (size.0, size.1)].map(|(x, y)| self.cam.pick(size, x, y));
@@ -127,7 +132,7 @@ impl View<'_> {
             Kind::Cistern { capacity, boats: 0, .. } => third(b.water, *capacity),
             Kind::Store { food: true, capacity } => third(b.stock.iter().sum(), *capacity),
             Kind::Store { .. } => b.stock.iter().map(|n| (n + BAY - 1) / BAY).sum::<i32>().min(8),
-            Kind::Producer { harvest: Some(m), .. } if d.id != "barley_farm" && d.id != "wheat_field" => {
+            Kind::Producer { harvest: Some(m), .. } if !is_field(&d.id) => {
                 // Fruit shows for two months before it is picked.
                 ((m + 11 - self.world.date().month) % 12 < 2 && b.workers > 0) as i32
             }
@@ -174,7 +179,7 @@ impl View<'_> {
                 let Some((kind, ..)) = &self.marks.ghost else { return };
                 let name = if kind == "house" {
                     "house/0/0".into()
-                } else if kind == "barley_farm" || kind == "wheat_field" {
+                } else if is_field(kind) {
                     format!("{kind}/2")
                 } else {
                     format!("{kind}/0")

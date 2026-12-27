@@ -76,6 +76,7 @@ Without a usable graphics card, add `-- --software`.
 | ![Free play](docs/screenshots/free_play.jpg) Free play: six kinds of land in many forms, six sizes | ![Sidon](docs/screenshots/sidon.jpg) Sidon, built by the computer player |
 | ![Iolaos and Litan](docs/screenshots/litan.jpg) Iolaos meets Litan of the seven heads | ![The page of heroes](docs/screenshots/heroes.jpg) What a hero asks for |
 | ![Hunters](docs/screenshots/hunt.jpg) Hunters and a herd near Ugarit | ![A luxury market](docs/screenshots/luxury.jpg) A luxury market among great houses * |
+| ![Clothiers](docs/screenshots/clothing.jpg) Flax in flower, and the workshops for linen, robes and wool * | ![Memphis](docs/screenshots/memphis.jpg) Memphis on the Nile, built by the computer player |
 | ![An evening](docs/screenshots/evening.jpg) An evening at the end of summer, and storks on their way south | ![The codex](docs/screenshots/codex.jpg) The codex: how everything works, and the history behind it |
 | ![A Steam Deck](docs/screenshots/deck.jpg) With a controller, at the size of a Steam Deck | ![The map editor](docs/screenshots/editor.jpg) The map editor |
 | ![The controller](docs/screenshots/controller.jpg) What every button does, in the options | ![The covers for a Steam library](assets/steam/wide.jpg) The game in a Steam library |

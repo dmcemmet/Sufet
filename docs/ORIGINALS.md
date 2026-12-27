@@ -83,7 +83,7 @@ From its manual [8], pp. 29–37, 105–113 and 152–157.
 
 | In *Zeus* | In SUFET |
 |---|---|
-| Common houses climb by food, water, culture, fleece, more culture, oil | The same idea with our goods: water, food, faith, pottery, culture, oil, cloth |
+| Common houses climb by food, water, culture, fleece, more culture, oil | The same idea with our goods: water, food, faith, pottery, culture, linen, oil, woollen cloth |
 | Elite housing is a separate plot. Its people do not work; they pay and fight | Great houses. They pay, and each lets one more company of spearmen serve |
 | Schools train performers, who go to venues | Two of our four kinds of culture work so |
 | Houses count how many kinds of culture reach them | The same, one to four |
