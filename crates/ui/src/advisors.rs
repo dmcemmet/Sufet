@@ -22,6 +22,12 @@ pub(crate) fn halves<'a>(left: Vec<Node<'a>>, right: Vec<Node<'a>>) -> Node<'a> 
     grid(2, vec![col(left), col(right)]).gap(30).grow(1)
 }
 
+/// A line about a place needs a name of its own, or a controller could not tell it from
+/// the next.
+pub(crate) fn at_key(what: &str, p: Pos) -> String {
+    format!("{what}:{}:{}", p.x, p.y)
+}
+
 impl Game {
     /// The space left of the sidebar and under the top bar.
     pub(crate) fn field(&self) -> Rect {
@@ -180,7 +186,7 @@ impl Game {
                 let name = if n > 1 { format!("{} × {n}", tr(&name)) } else { name };
                 row(vec![line(Style::Bold, INK, name), words(Style::Body, RED, text)])
                     .pad(0, if self.low() { 0 } else { 2 })
-                    .press(Act::Center(at), "trouble", "Click to look there")
+                    .press(Act::Center(at), at_key("trouble", at), "Click to look there")
             };
             let mut all: Vec<_> = found.into_iter().map(one).collect();
             // A long list stands in two columns. What is still too long scrolls.
@@ -198,17 +204,17 @@ impl Game {
         if self.messages.is_empty() {
             return line(Style::Body, FADED, "No news yet.");
         }
-        let one = |m: &Message| {
+        let one = |(i, m): (usize, &Message)| {
             let day = m.tick / TICKS_PER_DAY;
             let year = (w.scenario.year as u64).saturating_sub(day / DAYS_PER_YEAR);
             let when = format!("{} {year}", tr(MONTHS[(day / DAYS_PER_MONTH % 12) as usize]));
             let text = words(Style::Body, if m.bad { RED } else { INK }, &m.text);
             let r = row(vec![line(Style::Small, FADED, when), text]).pad(0, 3);
             match m.at {
-                Some(p) => r.press(Act::Center(p), "message", "Click to look there"),
+                Some(p) => r.press(Act::Center(p), format!("message:{i}"), "Click to look there"),
                 None => r,
             }
         };
-        table(self.messages.iter().rev().map(one).collect()).gap(20)
+        table(self.messages.iter().rev().enumerate().map(one).collect()).gap(20)
     }
 }

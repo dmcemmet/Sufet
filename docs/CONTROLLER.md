@@ -29,6 +29,9 @@ By their place on an Xbox controller. On a Steam Deck the screen says L1, R1, L2
 | **L5** | Road | | |
 | **R5** | House plots | | |
 
+Lists are walked the same way: each store, trouble and message on its page can be chosen, the
+page scrolls along, and **A** goes to the place. The right stick and the left touchpad scroll.
+
 A paper about a house or a workshop takes the controller as soon as it opens: move among its
 buttons, **B** closes it, and **X** goes back to the map with the paper still open.
 

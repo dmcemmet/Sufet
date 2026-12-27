@@ -329,12 +329,16 @@ impl Game {
             .min_by_key(|m| m.0)
             .map(|m| m.1);
         // Inside a part that scrolls, go on there before leaving it.
-        let roll = self.rolls.seen.iter().rev().find(|r| r.r.has(here.0, here.1)).cloned();
+        // From outside, as from the button that closes a page, one that lies that way is
+        // read first.
+        let ahead = |r: Rect| if way.1 > 0 { r.y + r.h > here.1 } else { r.y < here.1 };
+        let seen = || self.rolls.seen.iter().rev();
+        let roll = seen().find(|r| r.r.has(here.0, here.1)).or_else(|| seen().find(|r| ahead(r.r))).cloned();
         if let (Some(r), true) = (roll, scrolls && way.0 == 0) {
             let at = self.rolls.at(&r.key).clamp(0, r.most);
             let more = if way.1 > 0 { at < r.most } else { at > 0 };
             if more && !best.is_some_and(|b| r.r.has(b.1.0, b.1.1)) {
-                self.rolls.wheel(here, way.1 * 60);
+                self.rolls.wheel((r.r.x + 1, r.r.y + 1), way.1 * 60);
                 self.pad.pending = Some(way);
                 return;
             }

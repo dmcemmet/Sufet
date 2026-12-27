@@ -977,3 +977,70 @@ fn a_held_button_draws_with_every_stick_and_pad() {
     }
     assert!(wrong.is_empty(), "{wrong:?}");
 }
+/// Every store on its page can be reached, however long the list, and leads to its place.
+#[test]
+fn the_list_of_stores_can_be_walked_scrolled_and_pressed() {
+    let mut g = on_deck();
+    let defs = g.defs.clone();
+    let w = g.world.as_mut().unwrap();
+    w.city.money = 100_000;
+    // Seen goods make the page long, and the stores stand below them.
+    w.city.made = w.city.made.map(|_| 100);
+    let shed = &defs.buildings[defs.find("granary").unwrap()];
+    let all: Vec<Pos> = (0..w.map.terrain.len()).map(|i| w.map.at(i)).collect();
+    for p in all {
+        let stores = w.buildings.iter().filter(|(_, b)| defs.b(b.def).id == "granary").count();
+        if stores < 14 && w.can_place(shed, p).is_ok() {
+            w.apply(&defs, &Command::Build { kind: "granary".into(), at: p }).unwrap();
+        }
+    }
+    g.act(Act::Open(Page::Stores));
+    g.draw();
+    assert!(g.rolls.seen[0].most > 100, "too long for the screen");
+    pad(&mut g, PadButton::Down);
+    let mut been = BTreeSet::new();
+    let mut last = String::new();
+    for _ in 0..80 {
+        pad(&mut g, PadButton::Down);
+        g.draw();
+        if let Some(k) = g.chosen().filter(|k| k.starts_with("store:")) {
+            last = k.to_string();
+            been.insert(last.clone());
+        }
+    }
+    assert!(been.len() >= 14, "{been:?}");
+    // A goes there.
+    pad(&mut g, PadButton::A);
+    g.draw();
+    let goal = last.split(':').skip(1).map(|n| n.parse::<i16>().unwrap()).collect::<Vec<_>>();
+    let at = |g: &Game| g.cam.pick(g.size(), g.size().0 / 2, g.size().1 / 2);
+    assert!(g.page.is_none() && at(&g).dist(pos(goal[0], goal[1])) <= 3, "{:?} for {last}", at(&g));
+    // The thumb of the land scrolls the list, and the other one presses a line of it.
+    g.act(Act::Open(Page::Stores));
+    g.draw();
+    stroke(&mut g, Hand::Left, (0.0, 0.9));
+    hold(&mut g, 2.0);
+    let top = g.rolls.at(&g.rolls.seen[0].key);
+    for _ in 0..4 {
+        stroke(&mut g, Hand::Left, (0.0, -0.9));
+    }
+    hold(&mut g, 2.0);
+    assert!(g.rolls.at(&g.rolls.seen[0].key) > top + 100);
+    let on = |g: &Game| {
+        let (x, y) = g.pointer();
+        g.hits.iter().rev().find(|h| h.r.has(x, y)).is_some_and(|h| h.key.starts_with("store:"))
+    };
+    for _ in 0..40 {
+        if on(&g) {
+            break;
+        }
+        let r = g.hits.iter().find(|h| h.key.starts_with("store:") && h.r.h > 0).unwrap().r;
+        let p = g.pointer();
+        let unit = |d: i32| (d as f32 / 900.0).clamp(-0.4, 0.4);
+        stroke(&mut g, Hand::Right, (unit(r.x + r.w / 2 - p.0), unit(r.y + r.h / 2 - p.1)));
+    }
+    assert!(on(&g));
+    g.input(Input::Squeeze(Hand::Right, true));
+    g.input(Input::Squeeze(Hand::Right, false));
+    assert!(g.page.is_none());
+}

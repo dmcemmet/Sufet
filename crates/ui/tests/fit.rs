@@ -19,6 +19,13 @@ fn tidy(g: &Game, what: &str) -> Vec<String> {
     };
     let within = |t: &Rect, r: &Rect| t.x >= r.x && t.x + t.w <= r.x + r.w && t.y >= r.y && t.y + t.h <= r.y + r.h + 3;
     let mut out: Vec<String> = a.cut.iter().map(|t| format!("{what}: '{t}' was cut short")).collect();
+    // A controller knows a control by its name.
+    let named: Vec<_> = g.hits.iter().filter(|h| !h.key.is_empty() && h.r.w > 0).collect();
+    for (i, h) in named.iter().enumerate() {
+        if named[i + 1..].iter().any(|o| o.key == h.key && o.act != h.act) {
+            out.push(format!("{what}: two controls are called {}", h.key));
+        }
+    }
     for (i, (r, t)) in a.texts.iter().enumerate() {
         if t.trim().is_empty() {
             continue;
@@ -144,7 +151,7 @@ fn a_long_list_of_troubles_stands_in_two_columns_and_scrolls() {
     press(&mut g, "overview");
     let faults = tidy(&g, "troubles");
     assert!(faults.is_empty(), "{faults:#?}");
-    let rows = |g: &Game| g.hits.iter().filter(|h| h.key == "trouble").map(|h| h.r).collect::<Vec<_>>();
+    let rows = |g: &Game| g.hits.iter().filter(|h| h.key.starts_with("trouble:")).map(|h| h.r).collect::<Vec<_>>();
     let seen = rows(&g);
     assert!(seen.iter().any(|a| seen.iter().any(|b| a.y == b.y && a.x < b.x)), "two columns");
     let roll = g.rolls.seen.iter().find(|r| r.key == "Overview").expect("it scrolls").most;

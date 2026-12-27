@@ -536,14 +536,15 @@ fn the_latest_news_lie_under_the_goals() {
     for (size, least) in [((1920, 1080), 8), ((1280, 800), 2), ((1024, 720), 0)] {
         g.input(Input::Resize(size.0, size.1));
         g.draw();
-        let shown = g.hits.iter().filter(|h| h.key == "latest").count();
+        let shown = g.hits.iter().filter(|h| h.key.starts_with("latest:")).count();
         assert!(shown >= least && shown < 60, "{shown} at {size:?}");
         assert!(g.rolls.seen.iter().all(|r| r.key != "card" || r.most == 0), "it scrolls at {size:?}");
     }
     g.input(Input::Resize(1920, 1080));
     g.draw();
     let at = g.cam;
-    press(&mut g, "latest");
+    let last = g.hits.iter().find(|h| h.key.starts_with("latest:")).unwrap().key.clone();
+    press(&mut g, &last);
     assert_ne!(g.cam, at);
 }
 #[test]

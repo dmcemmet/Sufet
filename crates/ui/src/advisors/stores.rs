@@ -74,7 +74,7 @@ impl Game {
                 // Two lines for each, whether it needs them now or not.
                 row(vec![words(Style::Small, FADED, held.join(", "))]).tall(2 * Style::Small.line()).grow(1),
             ];
-            stores.push(row(cells).pad(0, 2).press(Act::Center(b.at), "store", "Click to look there"));
+            stores.push(row(cells).pad(0, 2).press(Act::Center(b.at), at_key("store", b.at), "Click to look there"));
         }
         let short = eaters > 0 && months < 3;
         col(vec![table(rows).striped(), words(Style::Bold, if short { RED } else { INK }, text), table(stores)]).gap(8)
