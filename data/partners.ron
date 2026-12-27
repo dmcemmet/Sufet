@@ -11,7 +11,7 @@
         (good: pottery, price: 110, loads: 25),
         (good: oil, price: 120, loads: 25),
         (good: barley, price: 30, loads: 40),
-        (good: olives, price: 45, loads: 25),
+        (good: olives, price: 30, loads: 25),
         (good: clay, price: 20, loads: 40),
         (good: cedar, price: 90, loads: 15),
         (good: cloth, price: 140, loads: 15),
@@ -43,7 +43,7 @@
         (good: purple, price: 1150, loads: 5),
         (good: silver_ore, price: 120, loads: 8),
         (good: grapes, price: 50, loads: 20),
-        (good: robes, price: 490, loads: 5),
+        (good: robes, price: 530, loads: 5),
      ],
      sells: [
         (good: barley, price: 35, loads: 60),
@@ -60,11 +60,11 @@
      buys: [
         (good: pottery, price: 115, loads: 20),
         (good: cedar, price: 95, loads: 15),
-        (good: wool, price: 50, loads: 15),
+        (good: wool, price: 40, loads: 15),
         (good: cloth, price: 145, loads: 10),
         (good: linen, price: 120, loads: 10),
         (good: flax, price: 32, loads: 20),
-        (good: robes, price: 470, loads: 4),
+        (good: robes, price: 510, loads: 4),
      ],
      sells: [
         (good: copper, price: 65, loads: 25),
@@ -80,7 +80,7 @@
         (good: iron, price: 250, loads: 8),
         (good: pottery, price: 115, loads: 12),
         (good: linen, price: 120, loads: 12),
-        (good: robes, price: 480, loads: 4),
+        (good: robes, price: 520, loads: 4),
      ],
      sells: [
         (good: wool, price: 55, loads: 25),
@@ -97,7 +97,7 @@
         (good: purple, price: 1100, loads: 2),
         (good: cloth, price: 145, loads: 8),
         (good: linen, price: 115, loads: 10),
-        (good: robes, price: 480, loads: 3),
+        (good: robes, price: 520, loads: 3),
      ],
      sells: [
         (good: barley, price: 35, loads: 40),
@@ -116,7 +116,7 @@
         (good: iron, price: 260, loads: 12),
         (good: cloth, price: 155, loads: 10),
         (good: linen, price: 130, loads: 12),
-        (good: robes, price: 540, loads: 8),
+        (good: robes, price: 590, loads: 8),
      ],
      sells: [
         (good: tin, price: 210, loads: 6),
@@ -131,7 +131,7 @@
         (good: cloth, price: 160, loads: 10),
         (good: weapons, price: 420, loads: 4),
         (good: linen, price: 125, loads: 12),
-        (good: robes, price: 470, loads: 5),
+        (good: robes, price: 510, loads: 5),
      ],
      sells: [
         (good: tin, price: 170, loads: 10),
@@ -147,7 +147,7 @@
         (good: cloth, price: 155, loads: 12),
         (good: oil, price: 125, loads: 10),
         (good: linen, price: 125, loads: 15),
-        (good: robes, price: 500, loads: 5),
+        (good: robes, price: 540, loads: 5),
      ],
      sells: [
         (good: iron_ore, price: 50, loads: 25),
@@ -165,7 +165,7 @@
         (good: wheat, price: 50, loads: 30),
         (good: linen, price: 125, loads: 15),
         (good: flax, price: 34, loads: 20),
-        (good: robes, price: 520, loads: 6),
+        (good: robes, price: 570, loads: 6),
      ],
      sells: [
         (good: silver_ore, price: 95, loads: 15),
@@ -195,7 +195,7 @@
         (good: cloth, price: 150, loads: 10),
         (good: purple, price: 1150, loads: 2),
         (good: linen, price: 115, loads: 10),
-        (good: robes, price: 470, loads: 3),
+        (good: robes, price: 510, loads: 3),
      ],
      sells: [
         (good: silver_ore, price: 95, loads: 12),
@@ -210,7 +210,7 @@
         (good: cedar, price: 120, loads: 25),
         (good: cloth, price: 155, loads: 10),
         (good: linen, price: 120, loads: 10),
-        (good: robes, price: 520, loads: 6),
+        (good: robes, price: 570, loads: 6),
      ],
      sells: [
         (good: tin, price: 200, loads: 6),
@@ -227,7 +227,7 @@
         (good: weapons, price: 430, loads: 8),
         (good: oil, price: 130, loads: 15),
         (good: linen, price: 130, loads: 12),
-        (good: robes, price: 560, loads: 8),
+        (good: robes, price: 610, loads: 8),
      ],
      sells: [
         (good: tin, price: 190, loads: 8),
@@ -258,7 +258,7 @@
         (good: cloth, price: 150, loads: 8),
         (good: bronze, price: 320, loads: 6),
         (good: linen, price: 120, loads: 15),
-        (good: robes, price: 460, loads: 3),
+        (good: robes, price: 500, loads: 3),
      ],
      sells: [
         (good: copper, price: 55, loads: 20),
@@ -274,7 +274,7 @@
         (good: purple, price: 1200, loads: 2),
         (good: copper, price: 75, loads: 10),
         (good: linen, price: 125, loads: 12),
-        (good: robes, price: 500, loads: 5),
+        (good: robes, price: 540, loads: 5),
      ],
      sells: [
         (good: barley, price: 30, loads: 40),
@@ -292,7 +292,7 @@
         (good: bronze, price: 310, loads: 6),
         (good: linen, price: 130, loads: 15),
         (good: flax, price: 32, loads: 20),
-        (good: robes, price: 530, loads: 6),
+        (good: robes, price: 580, loads: 6),
      ],
      sells: [
         (good: iron_ore, price: 42, loads: 30),
@@ -323,7 +323,7 @@
         (good: pottery, price: 135, loads: 12),
         (good: cloth, price: 165, loads: 6),
         (good: linen, price: 120, loads: 10),
-        (good: robes, price: 470, loads: 3),
+        (good: robes, price: 510, loads: 3),
      ],
      sells: [
         (good: bronze, price: 340, loads: 6),
@@ -415,7 +415,7 @@
         (good: copper, price: 75, loads: 12),
         (good: pottery, price: 115, loads: 15),
         (good: linen, price: 125, loads: 12),
-        (good: robes, price: 510, loads: 6),
+        (good: robes, price: 560, loads: 6),
      ],
      sells: [
         (good: oil, price: 125, loads: 20),
@@ -432,7 +432,7 @@
         (good: cedar, price: 105, loads: 12),
         (good: cloth, price: 150, loads: 8),
         (good: pottery, price: 110, loads: 12),
-        (good: robes, price: 490, loads: 5),
+        (good: robes, price: 530, loads: 5),
      ],
      sells: [
         (good: wool, price: 50, loads: 30),
@@ -451,7 +451,7 @@
         (good: oil, price: 135, loads: 15),
         (good: pottery, price: 120, loads: 12),
         (good: linen, price: 125, loads: 10),
-        (good: robes, price: 520, loads: 5),
+        (good: robes, price: 570, loads: 5),
      ],
      sells: [
         (good: tin, price: 180, loads: 8),
@@ -483,7 +483,7 @@
         (good: oil, price: 135, loads: 15),
         (good: pottery, price: 120, loads: 20),
         (good: cloth, price: 150, loads: 10),
-        (good: robes, price: 450, loads: 4),
+        (good: robes, price: 490, loads: 4),
      ],
      sells: [
         (good: silver_ore, price: 80, loads: 20),
@@ -501,7 +501,7 @@
         (good: pottery, price: 115, loads: 15),
         (good: weapons, price: 410, loads: 4),
         (good: linen, price: 110, loads: 10),
-        (good: robes, price: 460, loads: 3),
+        (good: robes, price: 500, loads: 3),
      ],
      sells: [
         (good: barley, price: 28, loads: 40),
@@ -520,7 +520,7 @@
         (good: cloth, price: 155, loads: 10),
         (good: wheat, price: 50, loads: 40),
         (good: linen, price: 130, loads: 15),
-        (good: robes, price: 560, loads: 6),
+        (good: robes, price: 610, loads: 6),
      ],
      sells: [
         (good: pottery, price: 105, loads: 20),
@@ -535,7 +535,7 @@
         (good: weapons, price: 420, loads: 8),
         (good: cloth, price: 155, loads: 10),
         (good: linen, price: 125, loads: 12),
-        (good: robes, price: 550, loads: 6),
+        (good: robes, price: 600, loads: 6),
      ],
      sells: [
         (good: silver_ore, price: 85, loads: 15),

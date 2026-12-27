@@ -338,7 +338,7 @@ empty.
   back for the city by itself, so sell less of what your own homes need.
 - **Your own ships** from the shipyard sell for 30% more and buy for 20% less.
   Give each a route on the World page.
-- **Silver**: a mint turns eight loads of ore into 1,120 shekels. Before about
+- **Silver**: a mint turns eight loads of ore into 1,600 shekels. Before about
   450 BCE a shekel is a weight of silver and not a coin, and the game says so.
 - **Tax** comes only from houses that a clerk from a counting house passes.
 - **Wages** are the largest cost. An idle workshop still pays its people. Click it
@@ -369,7 +369,7 @@ is better for you than usual, and a red one worse.
 | Chain | Notes |
 |---|---|
 | 6 copper ore + 1 tin → 6 bronze → 6 weapons | There is no tin in these hills: buy it |
-| 8 iron ore + 6 timber → 6 iron → 6 weapons | Eats forests |
+| 6 iron ore + 3 timber → 6 iron → 6 weapons | Eats forests |
 | 12 murex + 3 cloth → 3 purple | The dearest cargo, and the worst smell |
 | 12 flax → 12 linen | Clothes for every good house, and sails. Flax is pulled in April |
 | 12 wool → 12 woollen cloth | For merchants, dyers and robe makers |

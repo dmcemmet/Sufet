@@ -56,7 +56,7 @@
     (id: "foundry", part: Building,
      known: "The foundry takes ore and tin from the storehouses, much copper and only a little tin, and gives bronze. Tin comes from Tarshish and other far partners, so open a route and order it before you build. If either is missing, the furnace stays cold.\nIt burns easily and smells of smoke: give it a watchman, and keep it away from homes."),
     (id: "bloomery", part: Building,
-     known: "The smelter needs ore, and nearly as much timber for its fire. It burns a large part of what a woodcutters' camp brings in, so make sure you have enough trees before you open a mine. The iron goes to a blacksmith, or abroad.\nNo building catches fire more easily. Never leave one without a watchman."),
+     known: "The smelter needs ore, and timber for its fire. It burns a good part of what a woodcutters' camp brings in, so make sure you have enough trees before you open a mine. The iron goes to a blacksmith, or abroad.\nNo building catches fire more easily. Never leave one without a watchman."),
     (id: "bronzesmith", part: Building,
      known: "One foundry keeps one bronzesmith at work. A load of weapons arms one spearman; the rest can be sold, and nations at war pay well for them. Heroes and ship sheds want weapons too.\nBronze also goes to the great houses and into the pillars of a great temple. Do not let the smith use it all."),
     (id: "blacksmith", part: Building,

@@ -2105,8 +2105,8 @@ msgid "The foundry takes ore and tin from the storehouses, much copper and only 
 msgstr "Odlewnia bierze z magazynów dużo rudy miedzi i tylko trochę cyny, i daje brąz. Cyna przypływa z daleka, więc zanim zaczniesz budowę, otwórz szlak do kogoś, kto ją sprzedaje, i ją zamów. Gdy zabraknie jednego albo drugiego, piec stoi zimny.\nŁatwo tu o pożar, a dym cuchnie: zadbaj o strażnika i trzymaj odlewnię z dala od domów."
 
 #: data/guide.ron
-msgid "The smelter needs ore, and nearly as much timber for its fire. It burns a large part of what a woodcutters' camp brings in, so make sure you have enough trees before you open a mine. The iron goes to a blacksmith, or abroad.\nNo building catches fire more easily. Never leave one without a watchman."
-msgstr "Dymarka potrzebuje rudy i prawie tyle samo drewna na opał. Spala dużą część tego, co przynosi obóz drwali, więc zanim otworzysz kopalnię, sprawdź, czy masz dość drzew. Żelazo trafia do kuźni albo za granicę.\nŻaden budynek nie zapala się tak łatwo. Nigdy nie zostawiaj dymarki bez strażnika."
+msgid "The smelter needs ore, and timber for its fire. It burns a good part of what a woodcutters' camp brings in, so make sure you have enough trees before you open a mine. The iron goes to a blacksmith, or abroad.\nNo building catches fire more easily. Never leave one without a watchman."
+msgstr "Dymarka potrzebuje rudy i drewna na opał. Spala sporą część tego, co przynosi obóz drwali, więc zanim otworzysz kopalnię, sprawdź, czy masz dość drzew. Żelazo trafia do kuźni albo za granicę.\nŻaden budynek nie zapala się tak łatwo. Nigdy nie zostawiaj dymarki bez strażnika."
 
 #: data/guide.ron
 msgid "One foundry keeps one bronzesmith at work. A load of weapons arms one spearman; the rest can be sold, and nations at war pay well for them. Heroes and ship sheds want weapons too.\nBronze also goes to the great houses and into the pillars of a great temple. Do not let the smith use it all."

@@ -437,28 +437,56 @@ From mission 4 the player can build merchantmen and assign them to routes.
 
 An own ship may sail out of season at a clearly stated risk of loss.
 
-### Base prices, shekels per load
+### Prices, shekels per load
 
-A trader sells to you at *buy* and pays you *sell*.
+What partners pay you and what they ask, from the lowest price to the highest.
+`data/partners.ron` has every one.
 
-| Good | Buy | Sell | | Good | Buy | Sell |
-|---|---:|---:|---|---|---:|---:|
-| Wheat | 40 | 30 | | Cloth | 180 | 140 |
-| Clay | 30 | 20 | | Glass | 310 | 240 |
-| Sand | 25 | 16 | | Furniture | 410 | 320 |
-| Stone | 100 | 80 | | Bronze | 390 | 300 |
-| Cedar | 120 | 90 | | Purple cloth | 1,400 | 1,100 |
-| Pottery | 140 | 110 | | Copper | 70 | 50 |
-| Olive oil | 155 | 120 | | Tin | 200 | 150 |
-| Wine | 170 | 130 | | Ivory | 300 | 230 |
+| Good | They pay | They ask |
+|---|---:|---:|
+| Barley | 30–45 | 28–40 |
+| Bronze | 300–330 | 340–360 |
+| Cedar | 90–125 | 65–85 |
+| Cheese | – | 38–40 |
+| Clay | 20 | 30 |
+| Woollen cloth | 140–165 | 165–170 |
+| Copper | 50–75 | 45–65 |
+| Dates | – | 36–38 |
+| Figs | – | 38–45 |
+| Fish | – | 35 |
+| Flax | 30–34 | 40–45 |
+| Grapes | 38–50 | 40–42 |
+| Iron | 240–260 | 220–230 |
+| Iron ore | – | 40–50 |
+| Linen | 110–130 | 135–145 |
+| Meat | – | 42–45 |
+| Murex | – | 55–60 |
+| Olive oil | 120–155 | 120–155 |
+| Olives | 30 | 45–60 |
+| Pottery | 110–135 | 100–140 |
+| Purple cloth | 1,050–1,300 | – |
+| Fine robes | 490–610 | 620–640 |
+| Silver ore | 120 | 70–100 |
+| Stone | – | 75 |
+| Tin | – | 150–210 |
+| Vegetables | – | 32–34 |
+| Weapons | 380–430 | 370–430 |
+| Wheat | 34–50 | 34–42 |
+| Wool | 40 | 45–65 |
 
-Silver is not traded: a load of silver is minted into the treasury as 200
-shekels by weight.
+A mint turns a load of silver ore into 200 shekels by weight.
 
-**Balance rule:** a full export chain should earn 75–115 shekels per worker
-per year, so that no good is an automatic choice. Under the values above:
-pottery 78, bronze 84, furniture 90, cedar 90, glass 103, oil 103, wine 104,
-cloth 105, purple 110. Purple also needs a murex bed and brings the stench.
+**Balance rules**, kept by `crates/sim/tests/prices.rs`:
+
+- A good made in a workshop earns 60–125 shekels a year for each worker of its whole
+  chain, at the middle price: iron 62, weapons 74, bronze 78, pottery 85, linen 90,
+  robes 107, oil 111, woollen cloth 114, purple 120. Iron is meant for the blacksmith.
+  Purple also needs a murex bed and brings the stench.
+- Every workshop adds at least 60 shekels a worker to what its raw goods would fetch.
+- No partner pays more for his own wares than he asks for them, not even from the
+  city's own ships.
+
+Buying from one partner to sell to another is allowed. Phoenicians lived by it.
 
 ---
 
