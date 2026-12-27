@@ -16,6 +16,8 @@ pub struct House {
     /// Fractions of a unit eaten or used, in 1/192.
     pub eaten: i32,
     pub used: i32,
+    #[serde(default, deserialize_with = "crate::saves::list::later")]
+    pub worn: i32,
     pub good_days: u8,
     pub bad_days: u8,
     /// Hundredths of a shekel waiting for the clerk.

@@ -1,7 +1,7 @@
 (
     start_money: 5000, debt_limit: 3000,
     road_cost: 4, avenue_cost: 14, clear_cost: 3, gatepost_cost: 20,
-    workforce: 40, wage: 60, food_use: 6, goods_use: 2,
+    workforce: 40, wage: 60, food_use: 6, goods_use: 2, clothes_use: 1,
     water_use: 12, rain_yield: 30,
     upgrade_days: 8, decline_days: 32, service_days: 96,
     ship_loads: 12, caravan_loads: 8,

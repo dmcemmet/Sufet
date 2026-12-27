@@ -6,6 +6,11 @@ use super::*;
 /// first ones first, and what may be bought to keep them busy.
 type Chain = (Good, &'static [(&'static str, i32)], &'static [(Good, i32)]);
 const CHAINS: &[Chain] = &[
+    (
+        Good::Linen,
+        &[("flax_field", 1), ("linen_weaver", 1), ("flax_field", 2), ("linen_weaver", 2)],
+        &[(Good::Flax, 800)],
+    ),
     (Good::Cloth, &[("sheepfold", 2), ("weaver", 2), ("sheepfold", 4), ("weaver", 4)], &[(Good::Wool, 1600)]),
     (
         Good::Purple,
@@ -18,6 +23,11 @@ const CHAINS: &[Chain] = &[
             ("dyeworks", 2),
         ],
         &[(Good::Wool, 800), (Good::Cloth, 600)],
+    ),
+    (
+        Good::Robes,
+        &[("murex_landing", 1), ("weaver", 1), ("dyeworks", 1), ("sheepfold", 1), ("robe_maker", 1)],
+        &[(Good::Wool, 800), (Good::Cloth, 600), (Good::Purple, 100)],
     ),
     (Good::Bronze, &[("copper_mine", 1), ("foundry", 1)], &[(Good::Copper, 800), (Good::Tin, 200)]),
     (
@@ -54,6 +64,12 @@ impl Steward {
                         continue;
                     };
                     let abroad = metric.starts_with("exported");
+                    if let Some(chain) = CHAINS.iter().find(|c| abroad && c.0 == good) {
+                        if self.sell(s, chain) {
+                            return true;
+                        }
+                        continue;
+                    }
                     if abroad {
                         self.market_for(s, good);
                         self.deal(s, good, Trade::Export, 0);
@@ -208,12 +224,12 @@ impl Steward {
         self.make(s, &few, false)
     }
 
-    /// A yard, with timber and sailcloth for it.
+    /// A yard, with timber and linen for the sails for it.
     fn fit_out(&mut self, s: &mut Session) -> bool {
         if s.world.city.people < 300 || s.world.city.money < 1200 {
             return false;
         }
-        for (good, n) in [(Good::Cedar, 800), (Good::Cloth, 400)] {
+        for (good, n) in [(Good::Cedar, 800), (Good::Linen, 400)] {
             if self.provide(s, good, n) {
                 return true;
             }

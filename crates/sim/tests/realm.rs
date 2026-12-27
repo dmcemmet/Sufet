@@ -184,6 +184,8 @@ fn the_great_families_want_beauty_stores_and_comfort() {
     let s = build(&d, &mut w, "storehouse", 36, 11);
     stock(&mut w, s, Good::Pottery, 400);
     stock(&mut w, s, Good::Oil, 400);
+    assert_eq!(w.apply(&d, &plot), Err(Rejected::NeedsStores), "and linen");
+    stock(&mut w, s, Good::Linen, 400);
     assert_eq!(w.apply(&d, &plot), Ok(()));
     let id = w.map.building_at(pos(30, 11)).unwrap();
     let before = w.city.workforce;
@@ -251,7 +253,7 @@ fn a_shipyard_builds_ships_that_earn_more() {
     shore_road(&d, &mut w, 26);
     let y = build(&d, &mut w, "shipyard", 23, 39);
     stock(&mut w, y, Good::Cedar, 600);
-    stock(&mut w, y, Good::Cloth, 200);
+    stock(&mut w, y, Good::Linen, 200);
     days(&d, &mut w, 130);
     assert_eq!(w.city.ships, 1);
     let send = |add| Command::Ship { partner: "tyre".into(), add };

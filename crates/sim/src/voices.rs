@@ -12,7 +12,7 @@ simple_enum!(
         Any = "Anything",
         // How things are around the speaker
         Glad = "Glad", Fair = "Fair", Sour = "Sour",
-        Hunger = "Hunger", Thirst = "Thirst", Stench = "Stench", Sick = "Fever", Thieves = "Thieves", Pots = "No pottery",
+        Hunger = "Hunger", Thirst = "Thirst", Stench = "Stench", Sick = "Fever", Thieves = "Thieves", Pots = "No pottery", Rags = "No linen",
         // How the city is
         Jobless = "No work", Short = "Too few hands", Taxes = "Taxes", Wages = "Wages", Envy = "Envy", Debt = "Debt",
         Drought = "Drought", Feast = "A feast", Works = "A great work", Raid = "A raid",
@@ -105,6 +105,11 @@ impl World {
                 (Sick, 4, near.iter().any(|h| h.sickness > 500 || h.ill > 0)),
                 (Thieves, 4, near.iter().any(|h| h.crime > 500)),
                 (Pots, 3, near.iter().any(|h| h.tier >= 3 && h.stock[Good::Pottery.i()] == 0)),
+                (
+                    Rags,
+                    3,
+                    near.iter().any(|h| wants(|t| t.goods.contains(&Good::Linen), h) && h.stock[Good::Linen.i()] == 0),
+                ),
                 (Jobless, 3, self.jobless_percent() > 20 && c.people > 100),
                 (Short, 2, c.employed < c.jobs * 8 / 10),
                 (Taxes, 2, c.tax_rate > 12 || felt(MoodCause::Tax)),

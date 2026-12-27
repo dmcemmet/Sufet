@@ -17,6 +17,18 @@
         "Two families, one jar. We drink in turns.",
         "Build us a fountain house, and I will name a child after it.",
     ]),
+    (who: [], on: rags, lines: [
+        "My tunic has more patches than tunic.",
+        "We have one good shirt between us. Today it is my brother's turn.",
+        "The walls are plastered and we walk about in rags. The neighbours laugh.",
+        "They say that the Egyptians wear white linen every day. Even to work!",
+        "My mother would gladly weave, if only somebody sold her flax.",
+        "I cannot go to the temple like this. The goddess has eyes.",
+    ]),
+    (who: [seller], on: rags, lines: [
+        "Everyone feels the linen and nobody finds any. My basket is empty, I tell you!",
+        "I could sell a shirt at every door in this street, if I had one.",
+    ]),
     (who: [], on: stench, lines: [
         "Phew! That purple may be fit for kings, but not the smell of it.",
         "They say you stop noticing the dye vats after ten years.",

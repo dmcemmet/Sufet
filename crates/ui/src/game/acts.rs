@@ -174,7 +174,7 @@ impl Game {
             Act::Deselect => (self.selected, self.walker) = (None, None),
             Act::Set(s) => self.set(s),
             Act::AllYears(all) => self.all_years = all,
-            Act::Foods(food) => self.trade_foods = food,
+            Act::Sort(sort) => self.trade_sort = sort,
             Act::Codex(part) => {
                 (self.codex.part, self.codex.open, self.codex.listed) = (part, None, true);
                 (self.codex.scene, self.codex.trail) = (None, vec![]);

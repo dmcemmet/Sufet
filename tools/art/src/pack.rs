@@ -50,6 +50,7 @@ pub fn entries() -> Vec<Entry> {
         ("barley_farm", 5, 4),
         ("olive_grove", 1, 0),
         ("wheat_field", 5, 4),
+        ("flax_field", 5, 3),
         ("vegetable_garden", 1, 0),
         ("fig_orchard", 2, 1),
         ("vineyard", 2, 1),
@@ -88,6 +89,8 @@ pub fn entries() -> Vec<Entry> {
         ("bronzesmith", 1, 0),
         ("blacksmith", 1, 0),
         ("weaver", 1, 0),
+        ("linen_weaver", 1, 0),
+        ("robe_maker", 1, 0),
         ("dyeworks", 1, 0),
         ("mint", 1, 0),
         ("shipyard", 1, 0),
@@ -273,7 +276,7 @@ pub fn entries() -> Vec<Entry> {
         add(format!("beast/{k}/asleep"), false, Box::new(move |s| beasts::beast(s, k, 1, None)));
     }
     let loads = "none fish barley cheese clay pottery olives oil copper tin ironore bronze iron weapons stone cedar \
-                 wool cloth murex purple silverore meat wheat vegetables figs grapes dates";
+                 wool cloth murex purple silverore meat wheat vegetables figs grapes dates flax linen robes";
     for load in loads.split_whitespace() {
         for d in 0..8 {
             for f in 0..2 {

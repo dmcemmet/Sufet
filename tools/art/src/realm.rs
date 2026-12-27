@@ -168,6 +168,8 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         "foundry" | "bloomery" => foundry(s, id),
         "bronzesmith" | "blacksmith" => bronzesmith(s, id),
         "weaver" => weaver(s),
+        "linen_weaver" => linen_weaver(s),
+        "robe_maker" => robe_maker(s),
         "dyeworks" => dyeworks(s),
         "mint" => mint(s),
         "shipyard" => shipyard(s),

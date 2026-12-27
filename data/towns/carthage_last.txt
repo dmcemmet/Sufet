@@ -157,7 +157,7 @@ house 54 35 tier=3 people=16 fish=16 barley=16 cheese=15
 watchpost 33 1
 mason 33 4
 well 50 31
-storehouse 46 2 olives=300 oil=200
+storehouse 46 2 olives=300 oil=200 linen=400
 clay_pit 43 52 clay=350
 garden 57 35
 garden 57 36
@@ -258,3 +258,5 @@ statue 49 38
 statue 50 38
 statue 51 38
 mason 37 0
+flax_field 41 47
+linen_weaver 37 4 flax=200

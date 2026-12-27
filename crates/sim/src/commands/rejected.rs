@@ -92,7 +92,7 @@ impl Rejected {
             NeedsClay => "Must be dug in clay: bare, red-brown ground",
             NeedsTrees => "Needs a wood: four trees within three tiles",
             NeedsBeauty => "The great families want a finer neighbourhood (desirability 6)",
-            NeedsStores => "The great families want pottery and oil in the storehouses first",
+            NeedsStores => "The great families want pottery, oil and linen in the storehouses first",
             OnlyOne => "One is enough for any city",
             NoShip => "No ship is free",
             PortClosed => "Nothing can leave the harbour now",

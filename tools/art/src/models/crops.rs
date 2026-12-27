@@ -14,6 +14,37 @@ pub(super) fn wheat_field(s: &mut Scene, stage: usize) {
     }
 }
 
+/// Flax is thin and upright. It is blue for as long as it flowers, and is pulled up
+/// by the roots when it turns yellow.
+pub(super) fn flax_field(s: &mut Scene, stage: usize) {
+    grain_field(s, stage, 1.15, rgb(0xC2B25A));
+    if stage == 3 {
+        for i in 0..620 {
+            let (x, y) = (0.16 + 2.7 * r(i, 11), 0.16 + 2.7 * r(i, 12));
+            if x < 1.08 && y < 1.02 {
+                continue;
+            }
+            let c = [rgb(0x6E93DC), rgb(0x86A6E8), rgb(0x5A7CCB)][i % 3];
+            s.ell([x, y, 0.23 + 0.05 * r(i, 13)], [0.026, 0.026, 0.017], Clay(c));
+        }
+    }
+    if stage == 0 {
+        // Bundles set up to dry, and others that soak in a pond until the stalks are soft.
+        for i in 0..8 {
+            let (x, y) = (1.3 + 0.36 * (i % 4) as f32, 0.45 + 0.42 * (i / 4) as f32);
+            for d in [-1.0f32, 1.0] {
+                s.cap([x + 0.1 * d, y, 0.0], [x - 0.02 * d, y, 0.27], 0.04, Reed(rgb(0xCFC07A), 2));
+            }
+        }
+        s.cyl(2.2, 2.2, 0.0, 0.03, 0.5, Dirt(EARTH));
+        s.cyl(2.2, 2.2, 0.02, 0.035, 0.44, Flat(rgb(0x5E8A84)));
+        for i in 0..5 {
+            let y = 1.95 + 0.12 * i as f32;
+            s.cap([2.02, y, 0.045], [2.4, y, 0.045], 0.03, Reed(rgb(0xA8A05E), 0));
+        }
+    }
+}
+
 pub(super) fn vegetable_garden(s: &mut Scene) {
     ground(s, 2.0, rgb(0x8A6A42));
     for bed in 0..5 {

@@ -14,7 +14,7 @@
      briefing: "Tyre is rising. Its king has made you soken, his governor, of a bare headland and a good bay to the north. Sarepta has good clay in its soil, and plenty of fish close to the shore.\n\nHouse the settlers, feed them, give them water and keep them safe. Then build the potters' town the king was promised, with kilns whose jars will carry Phoenician oil and wine to every shore. A dock will bring merchants from April to October.",
      money: 6000,
      peace: true,
-     buildings: ["house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "vegetable_garden", "granary", "storehouse", "bazaar", "dock", "clay_pit", "potter", "watchpost", "mason", "healer", "shrine", "temple", "stage", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "stele", "murex_landing", "sheepfold", "weaver", "dyeworks", "wrestling_ground", "temple_astarte"],
+     buildings: ["house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "vegetable_garden", "granary", "storehouse", "bazaar", "dock", "clay_pit", "potter", "watchpost", "mason", "healer", "shrine", "temple", "stage", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "stele", "murex_landing", "flax_field", "linen_weaver", "sheepfold", "weaver", "dyeworks", "wrestling_ground", "temple_astarte"],
      partners: ["tyre", "egypt", "cyprus", "israel"],
      goals: [
         (text: "People", metric: "people", want: 450),
@@ -28,7 +28,7 @@
      partners: ["egypt", "cyprus", "israel", "philistia", "damascus", "greece"],
      demands: [
         (year: 2, month: 6, from: "Solomon of Israel", good: cedar, loads: 5, months: 16, pay: 700, text: "Five loads of timber, brought down to the sea and floated in rafts to a place he will name.", nation: Some("israel")),
-        (year: 5, month: 6, from: "Solomon of Israel", good: cloth, loads: 4, months: 16, pay: 800, text: "Four loads of cloth for the curtains of his temple, and a craftsman who understands purple.", nation: Some("israel")),
+        (year: 5, month: 6, from: "Solomon of Israel", good: linen, loads: 4, months: 16, pay: 700, text: "Four loads of linen for the curtains of his temple, and a craftsman who understands purple.", nation: Some("israel")),
      ],
      goals: [
         (text: "People", metric: "people", want: 800),
@@ -44,7 +44,7 @@
      demands: [
         (year: 2, month: 2, from: "Ashurnasirpal of Assyria", good: pottery, loads: 5, months: 14, pay: 0, text: "Five loads of fine jars, with whatever is in them."),
         (year: 4, month: 2, from: "Ashurnasirpal of Assyria", good: pottery, loads: 10, months: 14, pay: 0, text: "Ten loads this time. The king is building a palace at Kalhu."),
-        (year: 7, month: 2, from: "Shalmaneser of Assyria", good: pottery, loads: 12, months: 14, pay: 0, text: "Twelve loads. The king is new, but he takes the same road to the sea as the old one."),
+        (year: 7, month: 2, from: "Shalmaneser of Assyria", good: robes, loads: 2, months: 14, pay: 0, text: "Two loads of robes with coloured borders, as his father received. The king is new, but he takes the same road to the sea as the old one."),
      ],
      rain: [(3, 55), (6, 60)],
      goals: [
@@ -256,7 +256,7 @@
      briefing: "The goddess Anat wanted Aqhat's bow, and nobody refuses Anat. She sent her killer Yatpan, who struck Aqhat down while he was eating. The bow fell into the sea and was lost. Danel has buried his son here, on the shore of Lake Kinneret.\n\nIn his grief Danel cursed the clouds: seven years without rain or dew. The clouds have obeyed him, and the winters are dry. Out of the dry land beyond the lake comes a monster, a Devourer, which eats and is never full.\n\nDanel also has a daughter, Pughat. She wants to avenge her brother, and only she can kill the Devourer. Build a town by the lake, and a hall for her.",
      money: 6500,
      partners: ["tyre", "egypt", "damascus", "philistia"],
-     buildings: ["house", "great_house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "date_grove", "vegetable_garden", "hunters_lodge", "olive_grove", "granary", "storehouse", "bazaar", "luxury_market", "clay_pit", "potter", "oil_press", "quarry", "woodcutters", "sheepfold", "weaver", "bronzesmith", "arsenal", "barracks", "tower", "wall", "watchpost", "mason", "healer", "shrine", "temple", "temple_astarte", "temple_eshmun", "temple_baal", "stage", "wrestling_ground", "scribal_school", "letters_court", "singers_school", "banquet_hall", "hero_hall", "square", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "pavilion", "stele", "royal_tomb"],
+     buildings: ["house", "great_house", "well", "cistern", "fountain", "fishing_quay", "barley_farm", "goat_fold", "date_grove", "vegetable_garden", "hunters_lodge", "olive_grove", "granary", "storehouse", "bazaar", "luxury_market", "clay_pit", "potter", "oil_press", "quarry", "woodcutters", "flax_field", "linen_weaver", "sheepfold", "weaver", "bronzesmith", "arsenal", "barracks", "tower", "wall", "watchpost", "mason", "healer", "shrine", "temple", "temple_astarte", "temple_eshmun", "temple_baal", "stage", "wrestling_ground", "scribal_school", "letters_court", "singers_school", "banquet_hall", "hero_hall", "square", "counting_house", "garden", "paving", "statue", "palms", "pillar", "lotus_pool", "pavilion", "stele", "royal_tomb"],
      heroes: ["pughat"],
      rain: [(2, 60), (3, 40), (4, 50), (5, 40), (6, 60)],
      omens: [
@@ -421,7 +421,7 @@
      partners: ["tyre", "greece", "cyprus", "babylon", "sicily", "etruria", "libya", "kition"],
      demands: [
         (year: 2, month: 4, from: "The customs house of Pharaoh", good: pottery, loads: 5, months: 14, pay: 0, text: "Five loads of jars. They will be filled with water, and buried along the desert road for travellers."),
-        (year: 4, month: 6, from: "The customs house of Pharaoh", good: cloth, loads: 5, months: 14, pay: 0, text: "Five loads of cloth, for the temple of Neith at Sais. The goddess weaves, and will look at the seams."),
+        (year: 4, month: 6, from: "The customs house of Pharaoh", good: linen, loads: 5, months: 14, pay: 0, text: "Five loads of linen for the temple of Neith at Sais. No wool, please: a priest may not wear it in the temple. The goddess is a weaver herself, and will look at the seams."),
         (year: 7, month: 3, from: "The customs house of Pharaoh", good: barley, loads: 15, months: 14, pay: 0, text: "Fifteen hundred measures of barley for a royal granary. It ought to have been full. Nobody is to ask where the grain went."),
      ],
      markets: [
@@ -788,7 +788,7 @@
      ],
      rain: [(3, 60)],
      goals: [
-        (text: "People", metric: "people", want: 1500),
+        (text: "People", metric: "people", want: 1300),
         (text: "Attacks beaten off", metric: "raids_met", want: 5),
         (text: "Two-storey houses", metric: "atleast7", want: 20),
      ]),

@@ -275,7 +275,8 @@ Each tier needs everything from the tiers below it, plus its own additions.
 |---|---|
 | Food | 6 units per person per year, split between available types |
 | Water | 12 jars per person per year |
-| Pottery, oil, cloth, wine | 2 units per person per year each, from the tier that needs it |
+| Pottery, oil, wine | 2 units per person per year each, from the tier that needs it |
+| Linen, woollen cloth, robes | 1 unit per person per year each, from the tier that needs it |
 | Furniture, glass, purple | 1 unit per person per year each |
 
 ### Desirability
@@ -373,7 +374,9 @@ They have dice of their own, so nothing else in the city depends on them.
 | Pottery | Potter | 12 clay | 12 | 12 |
 | Olive oil | Oil press | 12 olives | 12 | 10 |
 | Wine | Winery | 12 grapes | 12 | 10 |
-| Cloth | Weaver | 12 wool | 12 | 12 |
+| Linen | Linen weaver | 12 flax | 12 | 8 |
+| Woollen cloth | Wool weaver | 12 wool | 12 | 10 |
+| Fine robes | Robe maker | 6 woollen cloth, 1 purple | 6 | 12 |
 | Glass | Glasshouse | 6 sand | 6 | 12 |
 | Furniture | Cabinetmaker | 6 cedar, 1 ivory | 6 | 12 |
 | Bronze | Bronze foundry | 6 copper, 1 tin | 6 | 14 |

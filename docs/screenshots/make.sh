@@ -55,6 +55,10 @@ cargo run --release -q -p harness --example showcase out/quarter.world
 $bin run --load out/quarter.world --script docs/screenshots/realm.jsonl &
 printf '%s\n' '{"shot":"out/shots/luxury.png","size":[1600,900],"zoom":2,"at":[39,72]}' \
     | $bin run --load out/quarter.world --script /dev/stdin >/dev/null &
+# Flax in flower, and the workshops that make clothes.
+cargo run --release -q -p harness --example looms out/town.world out/looms.world >/dev/null
+printf '%s\n' '{"ui":"press","key":"speed1"}' '{"shot":"out/shots/clothing.png","size":[1600,900],"zoom":2,"at":[48,41]}' \
+    | $bin run --load out/looms.world --script /dev/stdin >/dev/null &
 # Bad weather, and bad company.
 for k in storm corsairs; do
     cargo run --release -q -p harness --example trouble $k out/$k.world

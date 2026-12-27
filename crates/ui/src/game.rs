@@ -108,7 +108,7 @@ pub struct Game {
     pub asking: Option<&'static str>,
     /// The years on the page of history: the last ten, or all.
     pub all_years: bool,
-    pub trade_foods: bool,
+    pub trade_sort: Sort,
     /// Off to make pictures repeatable.
     pub weather: bool,
     pub time: f32,
@@ -227,7 +227,7 @@ impl Game {
             wreck: String::new(),
             asking: None,
             all_years: false,
-            trade_foods: false,
+            trade_sort: Sort::Ware,
             weather: true,
             time: 0.0,
             note: None,

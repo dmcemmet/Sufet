@@ -33,7 +33,7 @@ impl Game {
             ),
         ];
         if w.may_build("great_house") {
-            cells.push(("kind/great", Act::Tool(great.clone()), "tool:great", "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery and oil in the stores.".into(), tool(&great)));
+            cells.push(("kind/great", Act::Tool(great.clone()), "tool:great", "Great house plot, 120 shekels, for the first families. They want a fine quarter, and pottery, oil and linen in the stores.".into(), tool(&great)));
         } else {
             cells.push(("kind/great", Act::Nothing, "", "Great houses are not known in this city.".into(), false));
         }

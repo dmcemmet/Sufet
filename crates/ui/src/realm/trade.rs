@@ -28,9 +28,9 @@ impl Game {
         let offers = |g: Good| (w.offers(defs, g, true, None), w.offers(defs, g, false, None));
         let traded = |g: &Good| [true, false].iter().any(|sell| !w.offers(defs, *g, *sell, None).is_empty());
         let all: Vec<Good> = Good::ALL.iter().copied().filter(traded).collect();
-        // A long list is shown in two parts, so that nobody has to scroll.
+        // A long list is shown in parts, so that nobody has to scroll.
         let parted = all.len() > 13;
-        for g in all.into_iter().filter(|g| !parted || g.is_food() == self.trade_foods) {
+        for g in all.into_iter().filter(|g| !parted || g.sort() == self.trade_sort) {
             let i = g.i();
             let (pay, ask) = offers(g);
             let price = |o: &[(usize, i32, i32)]| o.first().map_or("–".into(), |o| number(o.1 as i64));
@@ -86,10 +86,11 @@ impl Game {
         let mut parts = vec![top];
         parts.extend(self.word_from_markets(w));
         if parted {
-            let part = |name: &'static str, food: bool, key: &str| {
-                button(name, Act::Foods(food), key).on(self.trade_foods == food).tall(26).wide(150)
+            let part = |s: &Sort| {
+                let key = format!("trade:{s:?}").to_lowercase();
+                button(s.label(), Act::Sort(*s), &key).on(self.trade_sort == *s).tall(26).wide(150)
             };
-            parts.push(row(vec![part("Wares", false, "trade:wares"), part("Food", true, "trade:food")]).gap(4));
+            parts.push(row(Sort::ALL.iter().map(part).collect()).gap(4));
         }
         parts.push(goods);
         if none {

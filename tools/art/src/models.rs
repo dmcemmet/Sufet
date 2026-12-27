@@ -177,6 +177,7 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         "barley_farm" => barley_farm(s, stage),
         "olive_grove" => olive_grove(s),
         "wheat_field" => wheat_field(s, stage),
+        "flax_field" => flax_field(s, stage),
         "vegetable_garden" => vegetable_garden(s),
         "fig_orchard" => fig_orchard(s, stage > 0),
         "vineyard" => vineyard(s, stage > 0),

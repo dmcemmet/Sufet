@@ -40,9 +40,14 @@ fn every_building_good_and_walker_has_its_pictures() {
         for part in ["base", "drum", "capital"] {
             need(format!("meter/{part}"));
         }
-        for (farm, stages) in
-            [("barley_farm", 5), ("wheat_field", 5), ("fig_orchard", 2), ("vineyard", 2), ("date_grove", 2)]
-        {
+        for (farm, stages) in [
+            ("barley_farm", 5),
+            ("wheat_field", 5),
+            ("flax_field", 5),
+            ("fig_orchard", 2),
+            ("vineyard", 2),
+            ("date_grove", 2),
+        ] {
             (0..stages).for_each(|i| need(format!("{farm}/{i}")));
         }
         for i in 0..3 {

@@ -228,6 +228,12 @@ impl World {
             }
             Kind::Bazaar { fine, .. } => {
                 let luxuries = !self.has_fine_markets(defs);
+                // Nobody walks for wool while there is no house that would wear it.
+                let mut asked = vec![false; defs.tiers.len()];
+                for h in self.buildings.iter().filter_map(|(_, b)| b.house.as_ref()) {
+                    asked[defs.next_tier(h.tier).unwrap_or(h.tier) as usize] = true;
+                }
+                let asked = |g: Good| defs.tiers.iter().zip(&asked).any(|(t, a)| *a && t.goods.contains(&g));
                 let sells = |g: Good| match fine {
                     true => defs.is_fine(g),
                     false => defs.is_household(g) && (luxuries || !defs.is_luxury(g)),
@@ -237,11 +243,11 @@ impl World {
                 let larder: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| b.stock[g.i()]).sum();
                 let mut wanted: Vec<(i32, Good)> = Good::ALL
                     .iter()
-                    .filter(|g| sells(**g))
+                    .filter(|g| sells(**g) && (g.is_food() || asked(**g)))
                     .map(|g| (b.stock[g.i()], *g))
                     .filter(|(n, _)| *n < 400)
                     .collect();
-                wanted.sort_by_key(|(n, g)| (larder < 300 && !g.is_food(), *n, *g));
+                wanted.sort_by_key(|(n, g)| (larder < 500 && !g.is_food(), *n, *g));
                 // Nobody walks for a handful while there is a proper load of something else.
                 for least in [LOAD / 2, 1] {
                     for (_, g) in &wanted {
@@ -294,7 +300,10 @@ impl World {
     pub(super) fn send_buyer(&mut self, defs: &Defs, id: Id, door: Pos, good: Good, keep: i32) -> bool {
         let Some((from, free)) = self.source_of(defs, door, good, id) else { return false };
         let promised: i32 = self.buildings.iter().map(|(_, b)| b.promised[good.i()]).sum();
-        let units = free.min(DONKEY).min(self.stored(defs, good) - promised - keep);
+        // A bazaar sells many wares and has one buyer, so his donkey is loaded twice as high as a cart.
+        let bazaar = matches!(defs.b(self.buildings.get(id).unwrap().def).kind, Kind::Bazaar { .. });
+        let load = if bazaar { 2 * DONKEY } else { DONKEY };
+        let units = free.min(load).min(self.stored(defs, good) - promised - keep);
         // The dock works in whole loads.
         let dock = defs.b(self.buildings.get(id).unwrap().def).is_dock();
         let units = if dock { units.min(self.quay_room(defs, id, good)) / LOAD * LOAD } else { units };

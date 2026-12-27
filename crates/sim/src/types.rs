@@ -67,10 +67,12 @@ simple_enum!(Good {
     Fish = "Fish", Barley = "Barley", Cheese = "Cheese",
     Clay = "Clay", Pottery = "Pottery", Olives = "Olives", Oil = "Olive oil",
     Copper = "Copper ore", Tin = "Tin", IronOre = "Iron ore", Bronze = "Bronze", Iron = "Iron", Weapons = "Weapons",
-    Stone = "Stone", Cedar = "Cedar timber", Wool = "Wool", Cloth = "Cloth", Murex = "Murex shells", Purple = "Purple cloth",
+    Stone = "Stone", Cedar = "Cedar timber", Wool = "Wool", Cloth = "Woollen cloth", Murex = "Murex shells", Purple = "Purple cloth",
     SilverOre = "Silver ore",
     Meat = "Meat", Wheat = "Wheat", Vegetables = "Vegetables", Figs = "Figs", Grapes = "Grapes", Dates = "Dates",
+    Flax = "Flax", Linen = "Linen", Robes = "Fine robes",
 });
+simple_enum!(Sort { Raw = "Raw goods", Ware = "Wares", Food = "Food" });
 impl Good {
     /// An amount as the player reads it. Food is counted in measures, a hundred to
     /// a load: 1200. Everything else is counted in loads: 12.
@@ -84,6 +86,18 @@ impl Good {
     pub fn is_food(self) -> bool {
         use Good::*;
         matches!(self, Fish | Barley | Cheese | Meat | Wheat | Vegetables | Figs | Grapes | Dates)
+    }
+    /// Where a list of all goods that is too long for one page puts this one.
+    pub fn sort(self) -> Sort {
+        use Good::*;
+        match self {
+            _ if self.is_food() => Sort::Food,
+            Clay | Olives | Copper | Tin | IronOre | SilverOre | Stone | Cedar | Wool | Flax | Murex => Sort::Raw,
+            _ => Sort::Ware,
+        }
+    }
+    pub fn is_clothing(self) -> bool {
+        matches!(self, Good::Linen | Good::Cloth | Good::Robes)
     }
     pub fn foods() -> impl Iterator<Item = Good> {
         Good::ALL.iter().copied().filter(|g| g.is_food())

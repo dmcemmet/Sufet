@@ -266,7 +266,7 @@ impl World {
             let target = if g.is_food() {
                 (h.people * defs.rules.food_use / 2 / foods).max(4)
             } else if want.contains(g) {
-                h.people * defs.rules.goods_use / 2 + 2
+                h.people * defs.rules.wears_out(*g) / 2 + 2
             } else {
                 continue;
             };

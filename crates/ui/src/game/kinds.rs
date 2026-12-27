@@ -133,7 +133,7 @@ pub enum Act {
     PadSheet(usize),
     AllYears(bool),
     /// The trade page: foods, or everything else.
-    Foods(bool),
+    Sort(Sort),
     /// The list of a part of the codex, and one leaf of it.
     Codex(data::codex::Part),
     Read(String),

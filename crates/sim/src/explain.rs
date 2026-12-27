@@ -133,7 +133,7 @@ impl Reason {
             Reason::NoCisternInReach => "No cistern is within reach.",
             Reason::CisternEmpty => "The cistern is empty. Rain falls from November to March.",
             Reason::NoLuxuries => {
-                "The stalls are bare. Great houses want jars, oil, cloth, bronze and purple. Is there any in a storehouse?"
+                "The stalls are bare. Great houses want jars, oil, clothing, bronze and purple. Is there any in a storehouse?"
             }
             Reason::NothingToSell => "The stalls are bare. Is there food in a granary it can reach?",
             Reason::StoreFull => "It is full.",
