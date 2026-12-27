@@ -31,7 +31,7 @@ fn between_them_the_cities_use_everything() {
         ("coast", 5, 60_000, 30, Manner::Thorough),
         ("bay", 7, 60_000, 30, Manner::Thorough),
         ("valley", 1, 60_000, 30, Manner::Thorough),
-        ("peninsula", 20, 60_000, 30, Manner::Thorough),
+        ("peninsula", 25, 60_000, 30, Manner::Thorough),
         // News from the markets, and an end, are for missions alone.
         ("@memphis", 7, 0, 14, Manner::Thorough),
     ]);

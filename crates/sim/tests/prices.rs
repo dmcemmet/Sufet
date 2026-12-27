@@ -9,8 +9,9 @@ fn worth(d: &Defs, good: Good) -> Option<i32> {
     p.sort_unstable();
     p.get(p.len() / 2).copied()
 }
+type Maker<'a> = (i32, &'a [(Good, i32)], i32);
 /// Who makes a good: workers, inputs and output of a year.
-fn maker(d: &Defs, good: Good) -> Option<(i32, &[(Good, i32)], i32)> {
+fn maker(d: &Defs, good: Good) -> Option<Maker<'_>> {
     d.buildings.iter().find_map(|b| match &b.kind {
         Kind::Producer { inputs, output, .. } if output.0 == good => Some((b.workers, &inputs[..], output.1)),
         _ => None,

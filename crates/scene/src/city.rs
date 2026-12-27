@@ -66,7 +66,7 @@ fn is_field(kind: &str) -> bool {
 impl View<'_> {
     pub fn draw(&self, list: &mut DrawList, a: &Assets) {
         let size = list.size;
-        list.fill(rect(0, 0, size.0, size.1), [16, 34, 46, 255]);
+        list.ground([16, 34, 46]);
         let t = self.cam.tile_width();
         let m = &self.world.map;
         let corners = [(0, 0), (size.0, 0), (0, size.1), (size.0, size.1)].map(|(x, y)| self.cam.pick(size, x, y));

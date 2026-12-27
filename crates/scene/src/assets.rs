@@ -1,4 +1,5 @@
 //! Atlases and fonts, built into the program.
+use crate::Cut;
 use ab_glyph::{Font, FontRef, ScaleFont};
 use rayon::prelude::*;
 use std::collections::HashMap;
@@ -21,6 +22,26 @@ pub struct Sprite {
     pub h: u16,
     pub ox: i16,
     pub oy: i16,
+    /// Its empty corners.
+    pub cut: Cut,
+}
+impl Sprite {
+    /// The largest cuts that lose nothing of the picture.
+    fn corners(&self, page: &[u8]) -> Cut {
+        let (w, h) = (self.w as usize, self.h as usize);
+        let mut least = [usize::MAX; 4];
+        for y in 0..h {
+            let at = ((self.y as usize + y) * PAGE + self.x as usize) * 4;
+            let mut row = page[at..at + w * 4].chunks_exact(4).map(|p| p[3] > 0);
+            let Some(left) = row.position(|p| p) else { continue };
+            let right = row.rev().position(|p| p).unwrap_or(w - 1 - left);
+            let down = h - 1 - y;
+            for (n, (x, y)) in least.iter_mut().zip([(left, y), (right, y), (left, down), (right, down)]) {
+                *n = (*n).min((x + 2 * y).div_ceil(2));
+            }
+        }
+        crate::draw::fit(least.map(|n| n.min(PAGE) as i32), w as i32, h as i32)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -205,7 +226,7 @@ impl Assets {
         let mut pages = vec![vec![0u8; PAGE * PAGE * 4]];
         pages.par_extend(jobs.par_iter().map(|page| page.map_or_else(|| vec![0; PAGE * PAGE * 4], unpack)));
         let mut first = 1u8;
-        let sprites = atlas.each_ref().map(|(index, list, made)| {
+        let mut sprites = atlas.each_ref().map(|(index, list, made)| {
             let base = first;
             first += (list.len() + made) as u8;
             let all: HashMap<String, Sprite> = index
@@ -224,6 +245,7 @@ impl Assets {
                             h: n[4] as u16,
                             ox: n[5] as i16,
                             oy: n[6] as i16,
+                            cut: [0; 4],
                         },
                     )
                 })
@@ -232,6 +254,13 @@ impl Assets {
             all.iter().map(|(n, s)| (n.clone(), (*s, shadow(n)))).collect()
         });
         halve(&atlas, &mut pages, &sprites);
+        sprites.par_iter_mut().for_each(|names| {
+            names.par_iter_mut().for_each(|(_, (s, shadow))| {
+                for s in std::iter::once(s).chain(shadow) {
+                    s.cut = s.corners(&pages[s.layer as usize]);
+                }
+            })
+        });
         let tiles = sprites.iter().map(Tiles::find).collect();
         let mut a = Assets { pages, sprites, tiles, glyphs: HashMap::new() };
         a.set_type();
@@ -301,6 +330,7 @@ impl Assets {
                             h: h as u16,
                             ox: b.min.x.floor() as i16,
                             oy: (base + b.min.y).floor() as i16,
+                            cut: [0; 4],
                         };
                         x += w + 1;
                     }

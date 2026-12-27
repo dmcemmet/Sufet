@@ -98,7 +98,13 @@ impl Game {
             (Some(w), Screen::City) => {
                 let (marks, p) = self.marks(w);
                 price = p;
+                // The panel and the bar are solid: no city needs painting under them.
+                if !self.bare {
+                    let (k, wide) = (self.scale(), self.units().0 - SIDE);
+                    list.clip(Some(rect(0, TOP * k, wide * k, self.size.1)));
+                }
                 self.view(w, &marks).draw(&mut list, &assets);
+                list.clip(None);
             }
             (_, Screen::Atelier) => {
                 let marks = self.bench_marks();

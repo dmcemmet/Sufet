@@ -15,7 +15,7 @@ pub const SURF: u8 = 2;
 
 /// One rectangle. Source and destination sizes may differ; both renderers
 /// then repeat whole pixels, so results do not depend on a filter.
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub struct Quad {
     pub dst: [i16; 4],
     pub src: [u16; 4],
@@ -24,9 +24,34 @@ pub struct Quad {
     pub mask_layer: u8,
     pub mode: u8,
     pub tint: Rgba,
+    /// Empty corners that need not be drawn. A renderer may ignore them.
+    pub cut: Cut,
+}
+/// How much of each corner of a picture is empty: at the top left and right, then at
+/// the bottom. A cut of `n` goes from `n` pixels along the upright side to `2 n` along
+/// the level one, the slope of a tile.
+pub type Cut = [u8; 4];
+/// Make cuts smaller until they fit a rectangle, and do not cross.
+pub(crate) fn fit(cut: [i32; 4], w: i32, h: i32) -> Cut {
+    let mut c = cut.map(|n| n.clamp(0, (w / 2).min(h).min(255)));
+    for (a, b, room) in [(0, 1, w / 2), (2, 3, w / 2), (0, 2, h), (1, 3, h)] {
+        c[b] = c[b].min(room - c[a]);
+    }
+    c.map(|n| n as u8)
 }
 impl Quad {
-    pub const BYTES: usize = 28;
+    pub const BYTES: usize = 32;
+    /// Whether it is one solid colour over a whole screen.
+    pub fn is_ground(&self, size: (i32, i32)) -> bool {
+        let all = [0, 0, size.0 as i16, size.1 as i16];
+        (self.dst, self.src, self.layer, self.mode, self.tint[3]) == (all, [0, 0, 1, 1], 0, PLAIN, 255)
+    }
+    /// Whether a pixel of it lies in an empty corner.
+    pub fn is_cut(&self, x: i32, y: i32) -> bool {
+        let (x2, y2) = (self.dst[2] as i32 - 1 - x, self.dst[3] as i32 - 1 - y);
+        let from = [(x, y), (x2, y), (x, y2), (x2, y2)];
+        from.iter().zip(self.cut).any(|((x, y), n)| x + 2 * y + 1 < 2 * n as i32)
+    }
     /// The layout the shader reads.
     pub fn write(&self, out: &mut Vec<u8>) {
         for v in self.dst {
@@ -40,6 +65,7 @@ impl Quad {
         }
         out.extend([self.layer, self.mask_layer, self.mode, 0]);
         out.extend(self.tint);
+        out.extend(self.cut);
     }
 }
 
@@ -107,6 +133,12 @@ impl DrawList {
         }
         let (dx, dy) = ((sx + x0 - x) as u16, (sy + y0 - y) as u16);
         let (w, h) = (x1 - x0, y1 - y0);
+        // What is cropped from a side is gone from the corners there too.
+        let (left, up) = (dx as i32, dy as i32);
+        let (right, down) = (s.w as i32 - left - w, s.h as i32 - up - h);
+        let less = |n: u8, x: i32, y: i32| (2 * n as i32 - x - 2 * y).div_euclid(2);
+        let [a, b, c, d] = s.cut;
+        let cut = fit([less(a, left, up), less(b, right, up), less(c, left, down), less(d, right, down)], w, h);
         self.quads.push(Quad {
             dst: [x0 as i16, y0 as i16, w as i16, h as i16],
             src: [s.x + dx, s.y + dy, w as u16, h as u16],
@@ -115,6 +147,7 @@ impl DrawList {
             mask_layer: m.map_or(0, |m| m.0.layer),
             mode: m.map_or(PLAIN, |m| m.1),
             tint,
+            cut,
         });
     }
     /// Draw a sprite with its origin at a point.
@@ -147,11 +180,9 @@ impl DrawList {
                         size(x1 - x0) as u16,
                         size(y1 - y0) as u16,
                     ],
-                    mask: [0, 0],
                     layer: s.layer,
-                    mask_layer: 0,
-                    mode: PLAIN,
                     tint,
+                    ..Default::default()
                 });
             }
         }
@@ -197,6 +228,12 @@ impl DrawList {
             std::mem::swap(&mut open, &mut next);
         }
     }
+    /// One colour under everything, whatever the clip.
+    pub fn ground(&mut self, [r, g, b]: [u8; 3]) {
+        let clip = std::mem::replace(&mut self.clip, rect(0, 0, self.size.0, self.size.1));
+        self.fill(self.clip, [r, g, b, 255]);
+        self.clip = clip;
+    }
     /// A plain rectangle in real pixels.
     pub fn fill(&mut self, r: Rect, c: Rgba) {
         let k = self.clip;
@@ -206,11 +243,8 @@ impl DrawList {
             self.quads.push(Quad {
                 dst: [x0 as i16, y0 as i16, (x1 - x0) as i16, (y1 - y0) as i16],
                 src: [0, 0, 1, 1],
-                mask: [0, 0],
-                layer: 0,
-                mask_layer: 0,
-                mode: PLAIN,
                 tint: c,
+                ..Default::default()
             });
         }
     }

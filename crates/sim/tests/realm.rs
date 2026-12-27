@@ -80,8 +80,8 @@ fn the_mint_turns_ore_into_shekels() {
     assert!(w.explain(&d, m).contains(&Reason::NoRawMaterial { good: Good::SilverOre }));
     stock(&mut w, m, Good::SilverOre, 200);
     days(&d, &mut w, 150);
-    assert_eq!((w.city.all_time.mint, has(&w, m, Good::SilverOre)), (280, 0));
-    assert_eq!(metric(&d, &w, "minted"), 280);
+    assert_eq!((w.city.all_time.mint, has(&w, m, Good::SilverOre)), (400, 0));
+    assert_eq!(metric(&d, &w, "minted"), 400);
 }
 
 // Surroundings

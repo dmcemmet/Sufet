@@ -100,6 +100,7 @@ fn short_cuts_do_not_change_a_pixel() {
             mask_layer: 1 + n(a.pages.len() - 1) as u8,
             mode: [PLAIN, PLAIN, CUT, SURF + (i % 8) as u8][n(4)],
             tint: if n(2) == 0 { WHITE } else { [n(256) as u8, n(256) as u8, n(256) as u8, n(256) as u8] },
+            cut: [0; 4],
         });
     }
     assert!(raster::render(&a.pages, &l) == plainly(&a.pages, &l));

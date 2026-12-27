@@ -10,6 +10,7 @@ struct In {
     @location(2) mask: vec2u,
     @location(3) info: vec4u, // page, mask page, mode, unused
     @location(4) tint: vec4f,
+    @location(5) cut: vec4u, // empty corners, see `scene::Cut`
 }
 struct Out {
     @builtin(position) pos: vec4f,
@@ -22,8 +23,23 @@ struct Out {
 
 @vertex
 fn vs(@builtin(vertex_index) i: u32, q: In) -> Out {
-    let corner = vec2f(f32(i & 1u), f32(i >> 1u));
-    let p = vec2f(q.dst.xy) + corner * vec2f(q.dst.zw);
+    // Eight corners in pairs, left and right, from the top down. Where nothing is
+    // cut off, pairs fall together and leave a rectangle.
+    let right = (i & 1u) == 1u;
+    let low = i >= 4u;
+    let pair = select(q.cut.xy, q.cut.zw, low);
+    let n = f32(select(pair.x, pair.y, right));
+    // The first and the last pair lie on the level sides.
+    let level = i < 2u || i >= 6u;
+    var at = select(vec2f(0.0, n), vec2f(2.0 * n, 0.0), level);
+    let size = vec2f(q.dst.zw);
+    if right {
+        at.x = size.x - at.x;
+    }
+    if low {
+        at.y = size.y - at.y;
+    }
+    let p = vec2f(q.dst.xy) + at;
     var o: Out;
     o.pos = vec4f(p.x / view.size.x * 2.0 - 1.0, 1.0 - p.y / view.size.y * 2.0, 0.0, 1.0);
     o.dst = q.dst;
@@ -39,7 +55,12 @@ const WAVE = array<i32, 8>(0, 5, 12, 20, 26, 22, 14, 6);
 @fragment
 fn fs(q: Out) -> @location(0) vec4f {
     let at = vec2i(q.pos.xy) - q.dst.xy;
-    let texel = vec2i(q.src.xy) + at * vec2i(q.src.zw) / q.dst.zw;
+    var step = at;
+    // Few things are stretched, and whole division is slow work for a card.
+    if any(vec2i(q.src.zw) != q.dst.zw) {
+        step = at * vec2i(q.src.zw) / q.dst.zw;
+    }
+    let texel = vec2i(q.src.xy) + step;
     let s = textureLoad(pages, texel, i32(q.info.x), 0);
     var rgb = s.rgb;
     var a = s.a;

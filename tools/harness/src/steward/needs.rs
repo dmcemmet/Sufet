@@ -252,7 +252,9 @@ impl Steward {
     /// Linen or cloth for the homes: made here where the ground allows it, else bought.
     fn clothe(&mut self, s: &mut Session, good: Good) -> bool {
         // One field and one loom clothe some twelve hundred people from harvest to harvest.
-        let n = 1 + s.world.city.people / 900;
+        // Ships' sails take as much again.
+        let sails = good == Good::Linen && self.count(s, "shipyard") > 0;
+        let n = 1 + s.world.city.people / 900 + sails as i32;
         let makers = if good == Good::Linen { ["flax_field", "linen_weaver"] } else { ["sheepfold", "weaver"] };
         // Where hands are short, it is cheaper to buy than to make.
         let idle = Self::idle(&s.world) >= 3;
