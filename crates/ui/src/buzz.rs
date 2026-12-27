@@ -6,10 +6,8 @@ use sim::Pos;
 /// For the host to pass on.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum Buzz {
-    /// A tick under the left thumb.
-    Left,
-    /// Under the right one.
-    Right,
+    /// A tick under that thumb.
+    Tick(Hand),
     /// Something that the player should know.
     News,
     /// Something that cannot wait.
@@ -43,14 +41,14 @@ pub(crate) struct Feel {
 
 impl Game {
     /// A tick, if the player wants them and there is something to give it.
-    pub(crate) fn tick_pad(&mut self, b: Buzz) {
+    pub(crate) fn tick_pad(&mut self, h: Hand) {
         let soon = self.feel.ticked.is_some_and(|t| self.time - t < TICK);
         if self.deck && self.profile.settings.ticks && !soon {
             self.feel.ticked = Some(self.time);
-            self.buzz.push(b);
+            self.buzz.push(Buzz::Tick(h));
         }
     }
-    /// The right thumb feels when the pointer comes to another control, and with a
+    /// The pointer's thumb feels when the pointer comes to another control, and with a
     /// tool in hand to another tile.
     pub(crate) fn feel_pointer(&mut self) {
         if !self.deck {
@@ -65,7 +63,7 @@ impl Game {
             let something = over.as_ref().is_some_and(|(c, t)| !c.is_empty() || t.is_some());
             self.feel.over = over;
             if something {
-                self.tick_pad(Buzz::Right);
+                self.tick_pad(self.land_hand().other());
             }
         }
     }

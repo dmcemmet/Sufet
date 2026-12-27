@@ -79,14 +79,14 @@ impl Game {
                 Some(o) => number(w.price(&self.defs, i, o, selling, false) as i64),
                 None => "–".into(),
             };
-            let done = g.amount(route.traded[g.i()]);
-            let done = format!("{done}/{}", g.amount(w.quota(&self.defs, i, any) * LOAD));
+            let done = g.count(route.traded[g.i()]);
+            let done = format!("{done}/{}", g.count(w.quota(&self.defs, i, any) * LOAD));
             let cell = |c, t| line(Style::Small, c, t).right();
             rows.push(row(vec![
                 line(Style::Small, INK, g.label()),
                 cell(GREEN, price(&buys, true)),
                 cell(INK, price(&sells, false)),
-                cell(FADED, done),
+                cell(FADED, done).room("888/888"),
             ]));
         }
         let goods = table(rows).striped().gap(8);

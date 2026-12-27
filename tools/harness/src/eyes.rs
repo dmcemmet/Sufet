@@ -6,7 +6,7 @@ use crate::{Failure, Session, bad};
 use scene::{Camera, Overlay};
 use serde_json::{Value, json};
 use sim::{Pos, pos};
-use ui::{Button, Game, Input, Screen};
+use ui::{Button, Game, Hand, Input, Screen};
 
 fn input_name(v: &Value, k: &str) -> Option<String> {
     v.get(k).and_then(Value::as_str).map(str::to_string)
@@ -167,15 +167,25 @@ fn touch(g: &mut Game, v: &Value) -> Result<Value, Failure> {
             let which = if key == "right" { ui::Stick::Right } else { ui::Stick::Left };
             g.input(Input::Stick(which, of("x"), of("y")));
         }
-        // The left touchpad of a Deck: [[x, y], …], each a picture later.
+        // A touchpad of a Deck, the left one unless "key" is "right": [[x, y], …], each a
+        // picture later. With "click" it is pressed at the end.
         "thumb" => {
             let path: Vec<(f32, f32)> =
                 v.get("path").and_then(|p| serde_json::from_value(p.clone()).ok()).unwrap_or_default();
             if path.is_empty() {
                 return Err(bad("needs 'path': a list of places [x, y] from -1 to 1"));
             }
+            let hand = if v.get("key").and_then(Value::as_str) == Some("right") { Hand::Right } else { Hand::Left };
+            let click = v.get("click").and_then(Value::as_bool) == Some(true);
             for at in path.into_iter().map(Some).chain([None]) {
-                g.input(Input::Thumb(at));
+                if at.is_none() && click {
+                    for down in [true, false] {
+                        g.input(Input::Squeeze(hand, down));
+                        g.update(0.033);
+                        g.draw();
+                    }
+                }
+                g.input(Input::Thumb(hand, at));
                 g.update(0.033);
                 g.draw();
             }

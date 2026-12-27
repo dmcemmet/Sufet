@@ -336,6 +336,15 @@ impl Assets {
                     }
                     self.glyphs.insert((style, scale, c), g);
                 }
+                // Every figure takes the same room, so that nothing moves when a number changes.
+                let figures = || ('0'..='9').map(|c| (style, scale, c));
+                let most = figures().filter_map(|k| self.glyphs.get(&k)).map(|g| g.advance).fold(0.0, f32::max);
+                for k in figures() {
+                    if let Some(g) = self.glyphs.get_mut(&k) {
+                        g.sprite.ox += ((most - g.advance) / 2.0).round() as i16;
+                        g.advance = most;
+                    }
+                }
             }
         }
     }

@@ -321,6 +321,15 @@ impl Updater {
         }
         false
     }
+    /// The game ends, and the player has not started it again: the new version takes its
+    /// place now, to be there the next time.
+    pub fn leave(&mut self) {
+        if let (Some(thing), Ok(at)) = (self.here.take(), &self.at)
+            && let Err(e) = place(&thing, at)
+        {
+            eprintln!("The new version is not in place: {e:?}");
+        }
+    }
     /// All of it at once, without a window: `sufet --update`.
     pub fn now(&self) -> Tried<Option<String>> {
         let (from, own) = self.source.as_ref().ok_or(Trouble::Silence)?;
@@ -388,6 +397,23 @@ mod tests {
         assert_eq!(at.program(), home);
         let beside = if cfg!(target_os = "macos") { "/home/a b" } else { "/home/a b/Sufet.app/Contents/MacOS" };
         assert_eq!(at.yard, Path::new(beside).join(YARD));
+    }
+    #[test]
+    fn who_plays_on_gets_the_new_version_the_next_time() {
+        let dir = std::env::temp_dir().join(format!("sufet-test-leave-{}", std::process::id()));
+        let at = Place { thing: dir.join("sufet"), yard: dir.join(YARD) };
+        std::fs::create_dir_all(&at.yard).unwrap();
+        let new = at.yard.join("new");
+        std::fs::write(&at.thing, "old").unwrap();
+        std::fs::write(&new, "new").unwrap();
+        let mut u = Updater { at: Ok(at.clone()), here: None, ..Updater::new(false) };
+        let now = || std::fs::read_to_string(&at.thing).unwrap();
+        u.leave();
+        assert_eq!(now(), "old", "nothing was fetched");
+        u.here = Some(new);
+        u.leave();
+        assert_eq!(now(), "new");
+        std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]
     fn it_starts_again_as_it_was_started() {

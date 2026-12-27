@@ -37,7 +37,7 @@ struct App {
     full: bool,
     pads: pads::Pads,
     keys: pads::Keys,
-    thumb: deck::Thumb,
+    thumbs: deck::Thumbs,
     updater: update::Updater,
     /// Start again when the window has closed: a newer version is in place.
     again: bool,
@@ -89,8 +89,8 @@ impl App {
 
     fn frame(&mut self, el: &ActiveEventLoop) {
         let now = Instant::now();
-        // First the thumb, so that what Steam makes of it is known for that.
-        self.thumb.poll(self.ours).into_iter().for_each(|i| self.game.input(i));
+        // First the thumbs, so that what Steam makes of them is known for that.
+        self.thumbs.poll(self.ours).into_iter().for_each(|i| self.game.input(i));
         self.pads.poll(self.ours).into_iter().for_each(|i| self.game.input(i));
         self.game.update((now - self.last).as_secs_f32());
         self.last = now;
@@ -131,8 +131,7 @@ impl App {
         }
         for b in std::mem::take(&mut self.game.buzz) {
             match b {
-                Buzz::Left => self.thumb.tick(deck::Side::Left),
-                Buzz::Right => self.thumb.tick(deck::Side::Right),
+                Buzz::Tick(hand) => self.thumbs.tick(hand),
                 Buzz::News | Buzz::Alarm => self.pads.shake(b == Buzz::Alarm),
             }
         }
@@ -366,13 +365,13 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
     let (mut game, pages) = load(&args, folder, before)?;
     (game.deck, game.steam_keys) = pads::steam(|name| std::env::var(name).ok());
     let sound = if args.silent { None } else { audio::Player::new().inspect_err(|e| eprintln!("No sound: {e}")).ok() };
-    let thumb = deck::Thumb::new(game.deck);
+    let thumbs = deck::Thumbs::new(game.deck);
     let updater = update::Updater::new(args.game.is_none());
     game.updates = updater.can();
     updater.begin(game.profile.settings.updates);
     let mut app = App {
         args,
-        thumb,
+        thumbs,
         updater,
         again: false,
         game,
@@ -400,6 +399,8 @@ fn play(args: Args, folder: PathBuf, before: Option<PathBuf>) -> Result<(), Box<
         let updater = std::mem::replace(&mut app.updater, update::Updater::new(false));
         drop(app);
         updater.restart()?;
+    } else {
+        app.updater.leave();
     }
     Ok(())
 }

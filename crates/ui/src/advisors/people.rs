@@ -28,7 +28,9 @@ impl Game {
             row(vec![
                 line(Style::Bold, INK, format!("{}. {}", i + 1, tr(s.label()))),
                 bar(if need > 0 { have * 100 / need } else { 0 }, if short { LOW } else { FULL }).tall(14),
-                line(Style::Body, if short { RED } else { INK }, t!("{have} of {all}", have, all = need)).right(),
+                line(Style::Body, if short { RED } else { INK }, t!("{have} of {all}", have, all = need))
+                    .right()
+                    .room(t!("{have} of {all}", have = 888, all = 888)),
                 row(vec![step("up", i.wrapping_sub(1), "Staff this sooner"), step("down", i + 1, "Staff this later")])
                     .gap(4),
             ])
@@ -79,8 +81,8 @@ impl Game {
             let ink = if of().next().is_some() { INK } else { FADED };
             tiers.push(row(vec![
                 line(Style::Body, ink, &t.name).grow(1),
-                line(Style::Bold, ink, of().count().to_string()).right(),
-                line(Style::Small, FADED, number(of().map(|h| h.people as i64).sum())).right().wide(50),
+                figure(Style::Bold, ink, words::count(of().count() as i64)),
+                figure(Style::Small, FADED, words::count(of().map(|h| h.people as i64).sum())).wide(50),
             ]));
         }
         tiers.push(row(vec![
@@ -89,10 +91,11 @@ impl Game {
         ]));
         let mut moves = vec![head("What moves the mood")];
         for m in MoodCause::ALL {
-            let v = c.causes[m.i()];
-            if v != 0 {
-                moves.push(fact(m.label(), format!("{v:+}"), if v > 0 { GREEN } else { RED }));
-            }
+            // Each has its own line, also while it moves nothing.
+            moves.push(match c.causes[m.i()] {
+                0 => row(vec![line(Style::Body, FADED, m.label()), spring(), line(Style::Bold, FADED, "0")]),
+                v => fact(m.label(), format!("{v:+}"), if v > 0 { GREEN } else { RED }),
+            });
         }
         col(vec![charts, words(Style::Body, INK, draw), halves(vec![head("Homes"), table(tiers)], moves)]).gap(10)
     }

@@ -88,6 +88,10 @@ impl Game {
     pub(crate) fn fingers(&self) -> bool {
         self.touch.last && !self.pad.snapped
     }
+    /// The pointer belongs to something else now.
+    pub(crate) fn no_fingers(&mut self) {
+        self.touch.last = false;
+    }
     pub(crate) fn touching(&self) -> bool {
         !self.touch.down.is_empty()
     }

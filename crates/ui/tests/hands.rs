@@ -441,7 +441,7 @@ fn the_left_touchpad_moves_the_land_and_the_right_one_the_pointer() {
     let swipe = |g: &mut Game, way: (f32, f32), mouse: Option<(i32, i32)>| {
         for n in 0..=6 {
             let part = n as f32 / 6.0;
-            g.input(Input::Thumb(Some((way.0 * part, way.1 * part))));
+            g.input(Input::Thumb(Hand::Left, Some((way.0 * part, way.1 * part))));
             if let Some((x, y)) = mouse {
                 g.input(Input::Move(x + n * 10, y));
             }
@@ -458,7 +458,7 @@ fn the_left_touchpad_moves_the_land_and_the_right_one_the_pointer() {
     assert_eq!(g.pointer(), (460, 300));
     assert!(!g.hides_pointer(), "the arrow is the right thumb's");
     // It goes on a little, and stops.
-    g.input(Input::Thumb(None));
+    g.input(Input::Thumb(Hand::Left, None));
     hold(&mut g, 0.2);
     assert!(g.cam.x < held.x, "it glides");
     hold(&mut g, 3.0);
@@ -474,7 +474,7 @@ fn the_left_touchpad_moves_the_land_and_the_right_one_the_pointer() {
     g.input(Input::Scroll { x: 0.0, y: 1.0, exact: false });
     g.input(Input::Pad(PadButton::Up, true));
     g.input(Input::Stick(Stick::Left, 1.0, 0.0));
-    g.input(Input::Thumb(None));
+    g.input(Input::Thumb(Hand::Left, None));
     hold(&mut g, 0.3);
     assert_eq!((g.cam.x, g.cam.y, g.cam.zoom), (there.x, there.y, zoom));
     // Later it does, for it is another thumb's.
@@ -500,10 +500,10 @@ fn the_touchpads_tick_only_if_wished_for() {
     let left = |g: &mut Game| {
         g.buzz.clear();
         for n in 0..=20 {
-            g.input(Input::Thumb(Some((n as f32 * 0.02, 0.0))));
+            g.input(Input::Thumb(Hand::Left, Some((n as f32 * 0.02, 0.0))));
             g.update(0.05);
         }
-        g.input(Input::Thumb(None));
+        g.input(Input::Thumb(Hand::Left, None));
         std::mem::take(&mut g.buzz)
     };
     let right = |g: &mut Game, key: &str| {
@@ -522,8 +522,8 @@ fn the_touchpads_tick_only_if_wished_for() {
     assert_eq!((left(&mut g), right(&mut g, "menu")), (vec![], vec![]), "this is no Deck");
     g.deck = true;
     let ticks = left(&mut g);
-    assert!((4..=7).contains(&ticks.len()) && ticks.iter().all(|b| *b == Buzz::Left), "{ticks:?}");
-    assert_eq!(right(&mut g, "menu"), [Buzz::Right], "once for each button");
+    assert!((4..=7).contains(&ticks.len()) && ticks.iter().all(|b| *b == Buzz::Tick(Hand::Left)), "{ticks:?}");
+    assert_eq!(right(&mut g, "menu"), [Buzz::Tick(Hand::Right)], "once for each button");
     // With a tool in hand every tile is felt.
     g.act(Act::Tool(Tool::Road));
     g.draw();
@@ -531,7 +531,7 @@ fn the_touchpads_tick_only_if_wished_for() {
     hold(&mut g, 0.1);
     g.buzz.clear();
     point(&mut g, pos(9, 30));
-    assert_eq!(g.buzz, [Buzz::Right]);
+    assert_eq!(g.buzz, [Buzz::Tick(Hand::Right)]);
     g.profile.settings.ticks = false;
     assert_eq!((left(&mut g), right(&mut g, "menu")), (vec![], vec![]));
 }
@@ -582,7 +582,7 @@ fn a_street_grows_while_the_left_touchpad_moves_the_land() {
     g.input(Input::Pad(PadButton::Right, false));
     g.input(Input::Pad(PadButton::A, true));
     for n in 0..10 {
-        g.input(Input::Thumb(Some((-0.02 * n as f32, -0.01 * n as f32))));
+        g.input(Input::Thumb(Hand::Left, Some((-0.02 * n as f32, -0.01 * n as f32))));
         g.update(1.0 / 30.0);
         g.draw();
     }
@@ -750,4 +750,230 @@ fn a_press_beside_a_list_only_closes_it() {
     g.draw();
     assert!(!g.hits.iter().any(|h| h.key == "opt:level0"));
     assert_eq!((g.dialog, &g.profile.settings), (Some(Dialog::Options), &before));
+}
+/// Lay a thumb on a touchpad, move it so far and lift it.
+fn stroke(g: &mut Game, hand: Hand, by: (f32, f32)) {
+    for n in 0..=8 {
+        let part = n as f32 / 8.0;
+        g.input(Input::Thumb(hand, Some((by.0 * part, by.1 * part))));
+        g.update(1.0 / 60.0);
+        g.draw();
+    }
+    g.input(Input::Thumb(hand, None));
+}
+fn on_deck() -> Game {
+    let mut g = game();
+    g.start("tyre").unwrap();
+    g.dialog = None;
+    g.deck = true;
+    g.input(Input::Resize(1280, 800));
+    g.draw();
+    hold(&mut g, 1.0);
+    g
+}
+/// Whatever Steam makes of the pads, the pointer goes with one of them and its press clicks.
+#[test]
+fn a_touchpad_moves_the_pointer_and_clicks() {
+    let mut g = on_deck();
+    let was = g.pointer();
+    stroke(&mut g, Hand::Right, (0.3, 0.2));
+    let now = g.pointer();
+    assert!(now.0 > was.0 + 50 && now.1 > was.1 + 30, "{was:?} to {now:?}");
+    assert!(g.hides_pointer(), "the system's arrow lies elsewhere");
+    // Steam's own reading of the same thumb is not a second hand.
+    g.input(Input::Move(5, 5));
+    g.input(Input::Stick(Stick::Right, 1.0, 0.0));
+    g.input(Input::Pad(PadButton::R3, true));
+    g.update(0.1);
+    assert_eq!(g.pointer(), now);
+    // The press presses what lies under the pointer, once, even if Steam clicks too.
+    g.act(Act::Open(Page::Stores));
+    g.draw();
+    let r = g.hits.iter().find(|h| h.key == "help:page" || h.key.starts_with("help")).map(|h| h.r);
+    let key = g.hits.iter().rev().find(|h| h.key == "page:close").map(|h| h.r).or(r).unwrap();
+    for _ in 0..400 {
+        let p = g.pointer();
+        let (dx, dy) = (key.x + key.w / 2 - p.0, key.y + key.h / 2 - p.1);
+        if dx.abs() < 4 && dy.abs() < 4 {
+            break;
+        }
+        let unit = |d: i32| (d as f32 / 900.0).clamp(-0.4, 0.4);
+        stroke(&mut g, Hand::Right, (unit(dx), unit(dy)));
+    }
+    g.input(Input::Squeeze(Hand::Right, true));
+    g.input(Input::Down(Button::Left));
+    g.input(Input::Squeeze(Hand::Right, false));
+    g.input(Input::Up(Button::Left));
+    assert!(g.page != Some(Page::Stores) || g.dialog.is_some(), "the button was pressed");
+}
+/// The pads change places, and the pointer keeps to the land unless it is let off.
+#[test]
+fn the_touchpads_can_be_swapped_and_the_pointer_set_free() {
+    let mut g = on_deck();
+    let far = |g: &mut Game, hand| {
+        for _ in 0..6 {
+            stroke(g, hand, (0.9, 0.0));
+        }
+        g.pointer().0
+    };
+    let edge = far(&mut g, Hand::Right);
+    assert!((900..1200).contains(&edge), "it stays beside the panel: {edge}");
+    g.profile.settings.free_pointer = true;
+    assert_eq!(far(&mut g, Hand::Right), 1279);
+    // In a window it goes everywhere anyway.
+    g.profile.settings.free_pointer = false;
+    g.act(Act::Dialog(Dialog::Pad));
+    g.draw();
+    assert_eq!(far(&mut g, Hand::Right), 1279);
+    g.dialog = None;
+    g.draw();
+    g.profile.settings.swap_pads = true;
+    let (cam, was) = (g.cam, g.pointer());
+    stroke(&mut g, Hand::Left, (-0.4, 0.0));
+    assert!(g.pointer().0 < was.0 - 100);
+    assert_eq!((g.cam.x, g.cam.y), (cam.x, cam.y));
+    let was = g.pointer();
+    stroke(&mut g, Hand::Right, (0.3, 0.0));
+    assert!(g.cam.x < cam.x);
+    assert_eq!(g.pointer(), was);
+}
+/// A tile with open land about it, most of it towards smaller x.
+fn meadow(g: &Game) -> Pos {
+    let m = &world(g).map;
+    let open = |p: &Pos| (-12..4).all(|x| (-2..4).all(|y| m.is_open(pos(p.x + x, p.y + y))));
+    let inside = |p: &Pos| (14..m.w - 6).contains(&p.x) && (6..m.h - 6).contains(&p.y);
+    (0..m.terrain.len()).map(|i| m.at(i)).filter(inside).find(open).unwrap()
+}
+/// A press that moves lays a street, longer than the pad is wide.
+#[test]
+fn a_pressed_touchpad_draws_streets_and_rows_of_houses() {
+    for tool in [Tool::Road, Tool::Build("house".into())] {
+        let mut g = game();
+        g.start("tyre").unwrap();
+        g.dialog = None;
+        g.deck = true;
+        g.world.as_mut().unwrap().city.money = 5000;
+        g.act(Act::Tool(tool.clone()));
+        g.draw();
+        let count = |g: &Game| roads(g) + g.world.as_ref().unwrap().buildings.len();
+        // Open land in the middle of the view, and a street, for houses stand along one.
+        let p = meadow(&g);
+        let street = Command::Road { from: pos(p.x + 2, p.y - 1), to: pos(p.x - 11, p.y - 1) };
+        let defs = g.defs.clone();
+        g.world.as_mut().unwrap().apply(&defs, &street).unwrap();
+        g.cam = scene::Camera::at(p, 1);
+        point(&mut g, p);
+        let before = count(&g);
+        g.input(Input::Thumb(Hand::Right, Some((0.0, 0.0))));
+        g.input(Input::Squeeze(Hand::Right, true));
+        for n in 1..=6 {
+            g.input(Input::Thumb(Hand::Right, Some((-0.05 * n as f32, -0.025 * n as f32))));
+            g.update(1.0 / 60.0);
+            g.draw();
+        }
+        assert_eq!(count(&g), before, "nothing is built before it is let go");
+        g.input(Input::Squeeze(Hand::Right, false));
+        assert!(count(&g) >= before + 3, "{tool:?}: {} after {before}", count(&g));
+    }
+    // At the rim it goes on by itself, and at the end of the screen the land moves.
+    let mut g = on_deck();
+    g.act(Act::Tool(Tool::Road));
+    stroke(&mut g, Hand::Right, (0.2, 0.0));
+    stroke(&mut g, Hand::Right, (-0.9, 0.0));
+    g.input(Input::Thumb(Hand::Right, Some((0.9, 0.0))));
+    g.input(Input::Squeeze(Hand::Right, true));
+    let cam = g.cam;
+    let from = g.pointer();
+    hold(&mut g, 0.3);
+    assert!(g.pointer().0 > from.0 + 60);
+    hold(&mut g, 3.0);
+    assert!(g.cam.x > cam.x);
+}
+/// The paper about a house or a workshop takes the controller at once.
+#[test]
+fn the_controller_goes_to_the_paper_that_it_opens() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs.clone()));
+    let at = {
+        let w = g.world.as_ref().unwrap();
+        w.buildings.iter().find(|(_, b)| b.house.is_some()).unwrap().1.at
+    };
+    g.cam = scene::Camera::at(at, 1);
+    g.draw();
+    pad(&mut g, PadButton::Right);
+    pad(&mut g, PadButton::Left);
+    pad(&mut g, PadButton::A);
+    g.draw();
+    assert!(g.selected.is_some());
+    let first = g.chosen().expect("a button is chosen").to_string();
+    let all = g.choices();
+    assert!(all.len() > 1, "{all:?}");
+    let ways = [PadButton::Up, PadButton::Down, PadButton::Left, PadButton::Right];
+    let moved = ways.into_iter().any(|b| {
+        pad(&mut g, b);
+        g.draw();
+        g.chosen() != Some(&first)
+    });
+    assert!(moved);
+    // The other touchpad scrolls, and pressed it means B.
+    g.deck = true;
+    g.input(Input::Squeeze(Hand::Left, true));
+    g.input(Input::Squeeze(Hand::Left, false));
+    assert!(g.selected.is_none());
+    hold(&mut g, 0.4);
+    pad(&mut g, PadButton::Right);
+    pad(&mut g, PadButton::Left);
+    pad(&mut g, PadButton::A);
+    g.draw();
+    assert!(g.selected.is_some() && g.chosen().is_some());
+    // One B closes it, and the controller has the land again.
+    pad(&mut g, PadButton::B);
+    g.draw();
+    assert!(g.selected.is_none() && g.chosen().is_none());
+}
+/// A held down and the pointer or the land moved by whatever there is: a street, not a tile.
+#[test]
+fn a_held_button_draws_with_every_stick_and_pad() {
+    let mut wrong = vec![];
+    for way in ["right stick", "left stick", "left pad", "right pad", "cross"] {
+        for free in [false, true] {
+            let mut g = on_deck();
+            g.cam = scene::Camera::at(meadow(&g), 1);
+            pad(&mut g, PadButton::Right);
+            if free {
+                // The pointer was moved by a thumb before.
+                stroke(&mut g, Hand::Right, (0.05, 0.05));
+                hold(&mut g, 1.0);
+            }
+            g.act(Act::Tool(Tool::Road));
+            g.draw();
+            if !free {
+                pad(&mut g, PadButton::Right);
+            }
+            hold(&mut g, 0.5);
+            let before = roads(&g);
+            g.input(Input::Pad(PadButton::A, true));
+            for n in 0..12 {
+                let part = n as f32 * 0.03;
+                match way {
+                    "right stick" => g.input(Input::Stick(Stick::Right, -1.0, -0.5)),
+                    "left stick" => g.input(Input::Stick(Stick::Left, -1.0, -0.5)),
+                    "left pad" => g.input(Input::Thumb(Hand::Left, Some((part, part / 2.0)))),
+                    "right pad" => g.input(Input::Thumb(Hand::Right, Some((-part, -part / 2.0)))),
+                    _ => {
+                        g.input(Input::Pad(PadButton::Left, true));
+                        g.input(Input::Pad(PadButton::Left, false));
+                    }
+                }
+                g.update(1.0 / 30.0);
+                g.draw();
+            }
+            g.input(Input::Pad(PadButton::A, false));
+            let laid = roads(&g) - before;
+            if laid < 3 {
+                wrong.push(format!("{way}, free {free}: {laid}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
 }

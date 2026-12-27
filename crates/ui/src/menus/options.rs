@@ -13,7 +13,7 @@ pub(crate) struct Choice {
 }
 
 impl Game {
-    fn with(&self, f: impl FnOnce(&mut Settings)) -> Act {
+    pub(crate) fn with(&self, f: impl FnOnce(&mut Settings)) -> Act {
         let mut n = self.profile.settings.clone();
         f(&mut n);
         Act::Set(n)

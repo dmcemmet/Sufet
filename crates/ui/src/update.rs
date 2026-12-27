@@ -42,12 +42,11 @@ pub enum Errand {
 impl Game {
     /// The host tells how it goes.
     pub fn updated(&mut self, u: Update) {
-        let here = matches!(u, Update::Fetched(_));
-        self.update = u;
-        // The player waits for it. Otherwise it is asked again, not to break into play.
-        if here && self.dialog == Some(Dialog::Update) {
-            self.errand(Errand::Place);
+        // Now there is another question: to start again, or to play on.
+        if matches!(u, Update::Fetched(_)) {
+            self.offered = self.dialog == Some(Dialog::Update);
         }
+        self.update = u;
     }
     pub(crate) fn errand(&mut self, e: Errand) {
         match e {
@@ -59,10 +58,16 @@ impl Game {
         self.dialog = Some(Dialog::Update);
         self.offered = true;
     }
-    /// A newer version is offered once, in the main menu and never over a city.
+    /// A newer version is offered once, in the main menu and never over a city. One that
+    /// the player has asked for is told of there too, as soon as the hands are free.
     pub(crate) fn offer_update(&mut self) {
-        let news = matches!(self.update, Update::Ready(_) | Update::Fetched(_));
-        if news && !self.offered && self.screen == Screen::Menu && self.dialog.is_none() {
+        let free = self.page.is_none() && self.tool.is_none() && !self.ptr.down && !self.touching();
+        let now = match self.update {
+            Update::Ready(_) => self.screen == Screen::Menu,
+            Update::Fetched(_) => self.screen == Screen::Menu || self.screen == Screen::City && free,
+            _ => false,
+        };
+        if now && !self.offered && self.dialog.is_none() {
             (self.offered, self.dialog) = (true, Some(Dialog::Update));
         }
     }
@@ -78,17 +83,14 @@ impl Game {
             Update::Unknown | Update::Looking => (known("Asking GitHub for the newest version…"), vec![back("Back")]),
             Update::Newest => (say(t!("You have the newest version, {own}.", own)), vec![back("Back")]),
             Update::Ready(new) => {
-                let mut body = vec![
+                let body = vec![
                     say(t!("Version {new} is here. You have {own}. Do you want to install it?", new, own)),
                     words(
                         Style::Small,
                         FADED,
-                        "The game downloads it, takes its place and starts again. Your saves stay.",
+                        "The game downloads it, and then asks you before it starts again. Your saves stay.",
                     ),
                 ];
-                if self.screen != Screen::Menu {
-                    body.push(words(Style::Small, FADED, "What you are building now is saved first."));
-                }
                 ask(col(body).gap(8), go("Install", Errand::Fetch))
             }
             Update::Loading(part) => {
@@ -97,8 +99,17 @@ impl Game {
                 (bar.gap(10), vec![back("Hide")])
             }
             Update::Fetched(new) => {
-                let text = t!("Version {new} is ready. The game starts again to use it.", new);
-                ask(say(text), go("Start again", Errand::Place))
+                let text = t!("Version {new} is ready. Do you want to start the game again now?", new);
+                let mut body = vec![say(text)];
+                if self.screen != Screen::Menu {
+                    body.push(words(Style::Small, FADED, "What you are building now is saved first."));
+                }
+                body.push(words(
+                    Style::Small,
+                    FADED,
+                    "If you play on, the new version is there the next time you start the game.",
+                ));
+                (col(body).gap(8), vec![back("Play on"), spring(), go("Start again", Errand::Place)])
             }
             Update::Failed(why) => {
                 let text = match why {

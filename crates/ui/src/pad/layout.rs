@@ -9,9 +9,8 @@ pub enum Grip {
     Key(PadButton),
     Turn(Stick),
     Cross,
-    /// The touchpads of a Steam Deck.
-    LeftTouch,
-    RightTouch,
+    /// A touchpad of a Steam Deck.
+    Pad(Hand),
 }
 use Grip::*;
 use PadButton::*;
@@ -88,6 +87,8 @@ pub fn layout(time: usize) -> [Vec<(Grip, &'static str)>; 2] {
 /// The picture's size, and where on it a button lies, with half its width and height.
 /// The same places are in `tools/art/src/gamepad.rs`.
 const PICTURE: (i32, i32) = (560, 264);
+/// The middle of the left touchpad; the other lies as far from the right edge.
+const PADS: (i32, i32) = (90, 149);
 fn spot(b: PadButton, deck: bool) -> Option<[i32; 4]> {
     let left = |x: i32, yes: bool| if yes { x } else { PICTURE.0 - x };
     let at = |(x, y): (i32, i32), w, h| Some([x, y, w, h]);
@@ -128,13 +129,19 @@ fn sign(pen: &mut Pen, x: i32, y: i32, g: Grip, deck: bool) -> i32 {
             }
             pen.p.fill(rect(x + 8, y + 8, 7, 7), dark);
         }
-        LeftTouch | RightTouch => {
-            pen.p.fill(rect(x + 1, y + 1, 21, 21), edge);
-            pen.p.fill(rect(x + 2, y + 2, 19, 19), dark);
-            pen.p.outline(rect(x + 5, y + 5, 13, 13), CREAM);
+        Pad(hand) => {
+            pen.p.fill(rect(x + 1, y + 1, 22, 21), edge);
+            pen.p.fill(rect(x + 2, y + 2, 20, 19), dark);
+            pen.p.outline(rect(x + 3, y + 3, 18, 17), CREAM);
+            pen.p.text_mid(Style::Bold, x + 12, y + 1, CREAM, letter(hand));
         }
     }
     23
+}
+
+/// What stands on a touchpad, here and in the picture.
+fn letter(hand: Hand) -> &'static str {
+    ["L", "R"][hand as usize] // words: skip
 }
 
 impl Game {
@@ -151,8 +158,15 @@ impl Game {
             .map(|(i, name)| button(*name, Act::PadSheet(i), format!("pad:{i}")).on(i == now).wide(230).tall(32));
         let (deck, [mut left, mut right]) = (self.deck, layout(now));
         if deck {
-            left.push((LeftTouch, if now == 1 { "Scroll" } else { "Move the view" }));
-            right.push((RightTouch, "Move the pointer, and press it to choose"));
+            for (hand, side) in Hand::BOTH.into_iter().zip([&mut left, &mut right]) {
+                let text = match (hand == self.land_hand(), now) {
+                    (true, 1) => "Touchpad: scroll. Press it to go back",
+                    (true, _) => "Touchpad: move the view. Press it to go back",
+                    (false, 1) => "Touchpad: move the pointer. Press it to choose",
+                    (false, _) => "Touchpad: move the pointer. Press it to choose or build",
+                };
+                side.push((Pad(hand), text));
+            }
         }
         let one = |(g, text): (Grip, &'static str)| {
             row(vec![
@@ -185,6 +199,17 @@ impl Game {
                     ring(pen, (x, y), (w + 3, h + 3), shoulder);
                 }
             }
+            for hand in Hand::BOTH.into_iter().filter(|_| deck) {
+                let (x, y) = (r.x + [PADS.0, PICTURE.0 - PADS.0][hand as usize], r.y + PADS.1);
+                pen.p.text_mid(Style::Title, x, y - Style::Title.line() / 2, GOLD, letter(hand));
+                // Lit under the thumb, and with a ring when it is pressed.
+                if self.rests(hand) || self.squeezes(hand) {
+                    pen.p.fill(rect(x - 22, y - 22, 45, 45), [255, 222, 120, 60]);
+                }
+                if self.squeezes(hand) {
+                    ring(pen, (x, y), (31, 31), true);
+                }
+            }
         });
         // The left hand's first, then the right's, in three columns of one height.
         let mut all: Vec<_> = left.into_iter().chain(right).map(one).collect();
@@ -204,8 +229,36 @@ impl Game {
             }),
             note(if now == 1 { "" } else { back }),
         );
-        col(vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), row(columns).gap(14).top()])
-            .gap(10)
+        let mut page =
+            vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), row(columns).gap(14).top()];
+        if deck {
+            let s = &self.profile.settings;
+            let swap = "The left touchpad then has the pointer, and the right one the view.";
+            let free = "Off, the pointer stays over the city and what lies open there, and the side panel is reached with X. On, it goes over the whole screen, like that of a mouse.";
+            page.push(
+                grid(
+                    2,
+                    vec![
+                        tick(
+                            "Swap the touchpads",
+                            s.swap_pads,
+                            self.with(|n| n.swap_pads = !n.swap_pads),
+                            "pad:swap",
+                            swap,
+                        ),
+                        tick(
+                            "Pointer over the whole screen",
+                            s.free_pointer,
+                            self.with(|n| n.free_pointer = !n.free_pointer),
+                            "pad:free",
+                            free,
+                        ),
+                    ],
+                )
+                .gap(36),
+            );
+        }
+        col(page).gap(10)
     }
 }
 

@@ -15,7 +15,7 @@ impl Game {
     pub(super) fn page_stores<'a>(&self, w: &World) -> Node<'a> {
         let c = &w.city;
         let years = (w.tick / TICKS_PER_DAY) as i64;
-        let year = |g: Good, n: i32| g.amount((n as i64 * DAYS_PER_YEAR as i64 / years.max(1)) as i32);
+        let year = |g: Good, n: i32| g.count((n as i64 * DAYS_PER_YEAR as i64 / years.max(1)) as i32);
         let top = |t: &str| line(Style::Small, FADED, t).right().grow(1);
         let titles = ["In store", "Made a year", "Used a year", "Sold", "Bought"];
         let mut rows = vec![row([vec![space(0, 0)], titles.map(top).into()].into_iter().flatten().collect())];
@@ -27,14 +27,14 @@ impl Game {
         for g in Good::ALL.iter().filter(seen) {
             let i = g.i();
             let v = [
-                g.amount(w.stored(&self.defs, *g)),
+                g.count(w.stored(&self.defs, *g)),
                 year(*g, c.made[i]),
                 year(*g, c.used[i]),
-                g.amount(c.exported[i]),
-                g.amount(c.imported[i]),
+                g.count(c.exported[i]),
+                g.count(c.imported[i]),
             ];
             let mut cells = vec![line(Style::Body, INK, g.label()).wide(130)];
-            cells.extend(v.map(|v| line(Style::Body, INK, v).right()));
+            cells.extend(v.map(|v| figure(Style::Body, INK, v)));
             rows.push(row(cells));
         }
         if rows.len() == 1 {
@@ -66,12 +66,13 @@ impl Game {
             let d = self.defs.b(b.def);
             let (full, all) = shelves(b, food, capacity);
             let held = Good::ALL.iter().filter(|g| b.stock[g.i()] > 0);
-            let held: Vec<String> = held.map(|g| format!("{} {}", tr(g.label()), g.amount(b.stock[g.i()]))).collect();
+            let held: Vec<String> = held.map(|g| format!("{} {}", tr(g.label()), g.count(b.stock[g.i()]))).collect();
             let cells = vec![
                 line(Style::Body, INK, &d.name),
                 bar(full * 100 / all, if full >= all { LOW } else { PART }).tall(14).wide(140).grow(0),
                 line(Style::Small, INK, words::progress(full as i64, all as i64)).wide(76).right(),
-                words(Style::Small, FADED, held.join(", ")),
+                // Two lines for each, whether it needs them now or not.
+                row(vec![words(Style::Small, FADED, held.join(", "))]).tall(2 * Style::Small.line()).grow(1),
             ];
             stores.push(row(cells).pad(0, 2).press(Act::Center(b.at), "store", "Click to look there"));
         }

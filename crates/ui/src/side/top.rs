@@ -10,7 +10,14 @@ impl Game {
         let c = &w.city;
         let mut parts = vec![line(Style::Head, GOLD, &c.name).pad(2, 0)];
         let mut item = |sign: &str, text: String, color: Rgba, page: Page, key: &str, tip: &str| {
-            let text = line(Style::Bold, color, text);
+            // What follows stays where it is while the number grows.
+            let room = match key {
+                "top:money" => "88,888",
+                "top:people" => "8,888",
+                "top:mood" => "+88",
+                _ => "88",
+            };
+            let text = line(Style::Bold, color, text).room(room);
             parts.push(row(vec![picture(format!("mark/{sign}"), 26, 26), text]).gap(3).press(
                 Act::Open(page),
                 key,
@@ -20,7 +27,7 @@ impl Game {
         let money = if c.money < 0 { [255, 140, 110, 255] } else { CREAM };
         item(
             if self.coins(w) { "coins" } else { "treasury" },
-            number(c.money as i64),
+            if c.money.abs() < 100_000 { number(c.money as i64) } else { words::count(c.money as i64) },
             money,
             Page::Treasury,
             "top:money",
@@ -30,7 +37,7 @@ impl Game {
                 "Silver in the treasury. A shekel is a weight, not a coin: silver is cut and weighed on the scale. The first Phoenician coins come about 450 BCE."
             },
         );
-        item("people", number(c.people as i64), CREAM, Page::People, "top:people", "People living in the city");
+        item("people", words::count(c.people as i64), CREAM, Page::People, "top:people", "People living in the city");
         let mood = if c.mood >= 20 {
             "mood_good"
         } else if c.mood >= 0 {

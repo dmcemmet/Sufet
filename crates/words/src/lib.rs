@@ -140,6 +140,18 @@ pub fn hundredths(n: i64) -> String {
 pub fn brief(n: i64) -> String {
     tenths(n, 1)
 }
+/// For columns of numbers that must not move as they grow: 9493 in full, 12345 as
+/// "12.3k", 123456 as "123k". It is never wider than [`ROOM`].
+pub fn count(n: i64) -> String {
+    match n.abs() {
+        0..10_000 => number(n),
+        100_000..999_500 => format!("{}k", (n + n.signum() * 500) / 1000),
+        999_500..1_000_000 => brief(n.signum() * 1_000_000),
+        _ => brief(n),
+    }
+}
+/// As wide as any count.
+pub const ROOM: &str = "88.8k";
 /// "9.5k/12k". What is not reached yet never looks as if it were.
 pub fn progress(have: i64, want: i64) -> String {
     let (mut a, b) = (brief(have), brief(want));

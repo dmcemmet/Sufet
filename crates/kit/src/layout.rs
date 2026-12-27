@@ -69,6 +69,8 @@ pub struct Node<'a, A> {
     most: i32,
     tall: i32,
     pad: (i32, i32),
+    /// Words that it has room for, whatever it says at the moment.
+    room: String,
     face: Option<&'static str>,
     lit: bool,
     press: Option<(A, String, String)>,
@@ -86,6 +88,7 @@ fn node<'a, A>(kind: Kind<'a, A>) -> Node<'a, A> {
         most: i32::MAX,
         tall: 0,
         pad: (0, 0),
+        room: String::new(),
         face: None,
         lit: false,
         press: None,
@@ -159,6 +162,11 @@ pub fn fact<'a, A: Clone + Default + PartialEq + 'a>(
 ) -> Node<'a, A> {
     row(vec![line(Style::Body, INK, label), spring(), line(Style::Bold, c, value)])
 }
+/// A number in a column. The column is wide enough for larger ones too, so that
+/// nothing beside it moves.
+pub fn figure<'a, A: Clone + Default + PartialEq + 'a>(style: Style, c: Rgba, value: impl Into<String>) -> Node<'a, A> {
+    line(style, c, value).right().room(words::ROOM)
+}
 /// Minus, value, plus.
 pub fn stepper<'a, A>(value: impl Into<String>, less: A, more: A, key: &str) -> Node<'a, A> {
     row(vec![
@@ -173,6 +181,8 @@ pub fn stepper<'a, A>(value: impl Into<String>, less: A, more: A, key: &str) -> 
 #[derive(Default, Clone, Debug)]
 pub struct Rolls {
     at: std::collections::BTreeMap<String, i32>,
+    /// How large each window has been since it opened, and which were there in this frame.
+    sizes: std::collections::BTreeMap<String, ((i32, i32), bool)>,
     /// The parts of the last frame that can move.
     pub seen: Vec<Roll>,
     held: Option<usize>,
@@ -190,7 +200,27 @@ pub const TRACK: i32 = 16;
 impl Rolls {
     /// Forget what the last frame showed; where things stood is kept.
     pub fn fresh(&self) -> Rolls {
-        Rolls { at: self.at.clone(), seen: vec![], held: self.held }
+        // One that was closed may open in another size.
+        let open = self.sizes.iter().filter(|s| s.1.1);
+        let sizes = open.map(|(k, s)| (k.clone(), (s.0, false))).collect();
+        Rolls { at: self.at.clone(), sizes, seen: vec![], held: self.held }
+    }
+    /// What is open does not shrink: it only grows if there is more to show. Give what
+    /// it needs now, and get what it keeps.
+    pub fn keep(&mut self, key: &str, now: (i32, i32)) -> (i32, i32) {
+        let old = self.sizes.get(key).map_or(now, |s| s.0);
+        let size = (now.0.max(old.0), now.1.max(old.1));
+        self.sizes.insert(key.into(), (size, true));
+        size
+    }
+    /// True from the first time that `now` is, for as long as this goes on being asked:
+    /// what has once been listed stays in the list.
+    pub fn once(&mut self, key: &str, now: bool) -> bool {
+        let yes = now || self.sizes.contains_key(key);
+        if yes {
+            self.keep(key, (0, 0));
+        }
+        yes
     }
     pub fn at(&self, key: &str) -> i32 {
         self.at.get(key).copied().unwrap_or(0)
@@ -266,7 +296,7 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
     fn natural(&self, p: &Painter) -> i32 {
         let of = |v: &[Node<'a, A>]| v.iter().map(|n| n.wish(p)).max().unwrap_or(0);
         let inner = match &self.kind {
-            Kind::Line(s, _, t) => p.width(*s, t),
+            Kind::Line(s, _, t) => p.width(*s, t).max(p.width(*s, &self.room)),
             Kind::Words(s, _, t) => tr(t).split('\n').map(|l| p.width(*s, l)).max().unwrap_or(0),
             Kind::Button(c) => (p.width(Style::Bold, &c.label) + 28).max(58),
             Kind::Mark(c) if !c.label.is_empty() => p.width(Style::Bold, &c.label) + 46,
@@ -293,7 +323,9 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Node<'a, A> {
     pub fn least(&self, p: &Painter) -> i32 {
         let of = |v: &[Node<'a, A>]| v.iter().map(|n| n.least(p)).max().unwrap_or(0);
         let inner = match &self.kind {
-            Kind::Line(Style::Body | Style::Bold, _, t) => p.width(Style::Small, t),
+            Kind::Line(Style::Body | Style::Bold, _, t) => {
+                p.width(Style::Small, t).max(p.width(Style::Small, &self.room))
+            }
             Kind::Words(s, _, t) => {
                 let longest = tr(t).split([' ', '\n']).map(|w| p.width(*s, w)).max().unwrap_or(0);
                 longest.max(self.natural(p).min(Self::NARROW))
@@ -589,6 +621,11 @@ impl<'a, A> Node<'a, A> {
         self.most = n;
         self
     }
+    /// Keep room for these words, so that its neighbours stay where they are.
+    pub fn room(mut self, words: impl Into<String>) -> Self {
+        self.room = words.into();
+        self
+    }
     pub fn tall(mut self, n: i32) -> Self {
         self.tall = n;
         self
@@ -686,9 +723,11 @@ impl<'a, A: Clone + Default + PartialEq + 'a> Sheet<'a, A> {
         while pen.low && w < most && self.body.high(&pen.p, w - side) + Self::HEAD + 70 > area.h - 24 {
             w = (w + 40).min(most);
         }
+        w = pen.rolls.keep(&format!("{}:wide", self.title), (w, 0)).0.min(most);
         let foot_high = foot.as_ref().map_or(0, |f| f.high(&pen.p, w - side) + 14);
         let around = Self::HEAD + foot_high + 22;
-        let h = (self.body.high(&pen.p, w - side) + around).max(self.tall).min(area.h - 24);
+        let h = (self.body.high(&pen.p, w - side) + around).max(self.tall);
+        let h = pen.rolls.keep(&self.title, (0, h)).1.min(area.h - 24);
         // The winged sun rises above the edge.
         let r = rect(area.x + (area.w - w) / 2, area.y + (area.h - h) / 2 + 4, w, h);
         pen.panel(r, &self.title);
