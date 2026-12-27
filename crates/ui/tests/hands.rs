@@ -675,6 +675,18 @@ fn the_page_of_the_controller_turns_and_names_every_button_once() {
     for i in 0..TIMES.len() {
         let all: Vec<Grip> = layout(i).concat().into_iter().map(|x| x.0).collect();
         assert!(all.iter().enumerate().all(|(n, g)| !all[..n].contains(g)), "{all:?}");
+        // The same part of both sides stands in one line.
+        let [l, _, r] = layout(i);
+        let twin = |g: Grip| match g {
+            Grip::Key(PadButton::Lb) => Grip::Key(PadButton::Rb),
+            Grip::Key(PadButton::Lt) => Grip::Key(PadButton::Rt),
+            Grip::Key(PadButton::L3) => Grip::Key(PadButton::R3),
+            Grip::Key(PadButton::L4) => Grip::Key(PadButton::R4),
+            Grip::Key(PadButton::L5) => Grip::Key(PadButton::R5),
+            Grip::Turn(_) => Grip::Turn(ui::Stick::Right),
+            g => g,
+        };
+        assert_eq!(l.iter().map(|x| twin(x.0)).collect::<Vec<_>>(), r.iter().map(|x| x.0).collect::<Vec<_>>());
         // In the city every button does something; the arrows are one cross.
         let named = |b: &PadButton| all.contains(&Grip::Key(*b));
         assert!(i > 0 || PadButton::ALL.iter().take(16).all(named), "{all:?}");

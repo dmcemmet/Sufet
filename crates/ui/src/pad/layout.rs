@@ -18,66 +18,67 @@ use PadButton::*;
 /// When a layout holds.
 pub const TIMES: [&str; 3] = ["In the city", "In panels and windows", "In the map editor"];
 
-/// What lies left and right of the picture, from the top down.
-pub fn layout(time: usize) -> [Vec<(Grip, &'static str)>; 2] {
+/// What the left hand holds, the buttons between, and what the right hand holds, each from
+/// the shoulders to the back. So the same part of both sides stands in one line.
+pub fn layout(time: usize) -> [Vec<(Grip, &'static str)>; 3] {
     match time {
         0 => [
             vec![
-                (Key(Lt), "Farther"),
                 (Key(Lb), "Slower"),
+                (Key(Lt), "Farther"),
                 (Turn(Stick::Left), "Move the view"),
                 (Key(L3), "The left stick, pressed: stop or start the clock"),
-                (Cross, "One tile along the land"),
-                (Key(View), "Views: water, beauty, risks"),
                 (Key(L4), "Build the same as under the pointer"),
                 (Key(L5), "Road"),
             ],
             vec![
-                (Key(Rt), "Closer"),
-                (Key(Rb), "Faster"),
-                (Key(Y), "Advisors; with a tool in hand, undo"),
-                (Key(X), "Tools; on an open paper, orders"),
-                (Key(B), "Put away the tool, or close the paper"),
                 (Key(A), "Build, or look. Hold it to draw"),
+                (Key(B), "Put away the tool, or close the paper"),
+                (Key(X), "Tools; on an open paper, orders"),
+                (Key(Y), "Advisors; with a tool in hand, undo"),
+                (Cross, "One tile along the land"),
+                (Key(View), "Views: water, beauty, risks"),
+                (Key(Menu), "Menu"),
+            ],
+            vec![
+                (Key(Rb), "Faster"),
+                (Key(Rt), "Closer"),
                 (Turn(Stick::Right), "Move the pointer"),
                 (Key(R3), "The right stick, pressed: the last news"),
-                (Key(Menu), "Menu"),
                 (Key(R4), "Clear"),
                 (Key(R5), "House plots"),
             ],
         ],
         1 => [
+            vec![(Key(Lb), "The page before"), (Turn(Stick::Left), "Go to the next control")],
             vec![
-                (Key(Lb), "The page before"),
-                (Turn(Stick::Left), "Go to the next control"),
-                (Cross, "Go to the next control"),
-            ],
-            vec![
-                (Key(Rb), "The page after"),
-                (Key(B), "Back"),
                 (Key(A), "Choose"),
-                (Turn(Stick::Right), "Scroll"),
+                (Key(B), "Back"),
+                (Cross, "Go to the next control"),
                 (Key(Menu), "Close the menu"),
             ],
+            vec![(Key(Rb), "The page after"), (Turn(Stick::Right), "Scroll")],
         ],
         _ => [
             vec![
-                (Key(Lt), "Farther"),
                 (Key(Lb), "Narrower brush"),
+                (Key(Lt), "Farther"),
                 (Turn(Stick::Left), "Move the view"),
-                (Cross, "One tile along the land"),
-                (Key(View), "Fill"),
                 (Key(L4), "The ground under the pointer"),
             ],
             vec![
-                (Key(Rt), "Closer"),
-                (Key(Rb), "Wider brush"),
-                (Key(Y), "Undo"),
-                (Key(X), "Brushes"),
-                (Key(B), "Back"),
                 (Key(A), "Paint. Hold it to draw"),
-                (Turn(Stick::Right), "Move the pointer"),
+                (Key(B), "Back"),
+                (Key(X), "Brushes"),
+                (Key(Y), "Undo"),
+                (Cross, "One tile along the land"),
+                (Key(View), "Fill"),
                 (Key(Menu), "Menu"),
+            ],
+            vec![
+                (Key(Rb), "Wider brush"),
+                (Key(Rt), "Closer"),
+                (Turn(Stick::Right), "Move the pointer"),
                 (Key(R4), "Redo"),
             ],
         ],
@@ -156,7 +157,7 @@ impl Game {
             .iter()
             .enumerate()
             .map(|(i, name)| button(*name, Act::PadSheet(i), format!("pad:{i}")).on(i == now).wide(230).tall(32));
-        let (deck, [mut left, mut right]) = (self.deck, layout(now));
+        let (deck, [mut left, middle, mut right]) = (self.deck, layout(now));
         if deck {
             for (hand, side) in Hand::BOTH.into_iter().zip([&mut left, &mut right]) {
                 let text = match (hand == self.land_hand(), now) {
@@ -165,7 +166,9 @@ impl Game {
                     (false, 1) => "Touchpad: move the pointer. Press it to choose",
                     (false, _) => "Touchpad: move the pointer. Press it to choose or build",
                 };
-                side.push((Pad(hand), text));
+                // Below the sticks, and above what is on the back.
+                let at = side.iter().position(|x| matches!(x.0, Key(L4 | R4))).unwrap_or(side.len());
+                side.insert(at, (Pad(hand), text));
             }
         }
         let one = |(g, text): (Grip, &'static str)| {
@@ -211,16 +214,13 @@ impl Game {
                 }
             }
         });
-        // The left hand's first, then the right's, in three columns of one height.
-        let mut all: Vec<_> = left.into_iter().chain(right).map(one).collect();
-        let tall = all.len().div_ceil(3);
-        let mut columns = vec![];
-        while !all.is_empty() {
-            let rest = all.split_off(tall.min(all.len()));
-            columns.push(col(std::mem::replace(&mut all, rest)).gap(4).grow(1));
-        }
+        let sides = [left, middle, right];
+        let tall = sides.iter().map(Vec::len).max().unwrap_or(0);
+        let cell = |x: Option<&_>| x.map_or_else(|| space(1, 1), |x| one(*x)).wide(308).most(308);
+        let line = |i: usize| row(sides.iter().map(|s| cell(s.get(i))).collect()).gap(14);
+        let list = col((0..tall).map(line).collect());
         let back = "L4 to R5 are on the back, and not every controller has them. On a Steam Deck set them in Steam's controller settings to these keys: L4 to Q, R4 to Del, L5 to R and R5 to H.";
-        let note = |text| col(vec![words(Style::Small, FADED, text)]).grow(1);
+        let note = |text| col(vec![words(Style::Small, FADED, text)]).wide(184).most(184);
         let (press, back) = (
             note(if deck {
                 "Press a button to see where it is. The touchscreen works too: tap to choose, move the view with one finger, zoom with two."
@@ -229,8 +229,7 @@ impl Game {
             }),
             note(if now == 1 { "" } else { back }),
         );
-        let mut page =
-            vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), row(columns).gap(14).top()];
+        let mut page = vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), list];
         if deck {
             let s = &self.profile.settings;
             let swap = "The left touchpad then has the pointer, and the right one the view.";
