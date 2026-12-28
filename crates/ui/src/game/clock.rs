@@ -152,7 +152,9 @@ impl Game {
                     self.waiting.push(Dialog::Loan);
                     *felt = Some(Buzz::News).max(*felt);
                 }
-                EventKind::Demanded { from, good, loads } | EventKind::DemandWaits { from, good, loads, .. } => {
+                EventKind::Demanded { from, good, loads }
+                | EventKind::DemandReady { from, good, loads }
+                | EventKind::DemandWaits { from, good, loads, .. } => {
                     let same = |a: &&sim::Asked| {
                         let d = &w.scenario.demands[a.demand as usize];
                         (&d.from, d.good, d.loads) == (from, *good, *loads)

@@ -33,7 +33,8 @@ pub const METRICS: &[&str] = &[
 ];
 
 /// `oil` or `iron_ore`, as the data and the tests write them.
-fn good_called(name: &str) -> Option<Good> {
+/// The good that a metric speaks of, as in `exported.iron_ore`.
+pub fn good_called(name: &str) -> Option<Good> {
     let name = name.replace('_', "");
     Good::ALL.iter().copied().find(|g| format!("{g:?}").eq_ignore_ascii_case(&name))
 }

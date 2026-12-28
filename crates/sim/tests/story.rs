@@ -239,7 +239,10 @@ fn every_mission_opens_its_buildings_part_by_part() {
         let count = |w: &World| d.buildings.iter().filter(|b| w.may_build(&b.id)).count();
         let all = d.buildings.iter().filter(|b| w.allows(&b.id)).count();
         let (mut had, first) = (0, count(&w));
-        assert!(first * 4 <= all * 3, "{}: {first} of {all} at once", s.id);
+        // What stands in the town already is no news to anybody.
+        let stands: std::collections::BTreeSet<_> = w.buildings.iter().map(|(_, b)| b.def).collect();
+        let first = first - stands.len();
+        assert!(first * 2 <= all, "{}: {first} new ones of {all} at once", s.id);
         let shut: Vec<_> = w.buildings.iter().map(|(_, b)| &d.b(b.def).id).filter(|id| !w.may_build(id)).collect();
         assert!(shut.is_empty(), "{}: {shut:?} stand here, and could not be built again", s.id);
         let soon = w.scenario.raids.iter().any(|r| r.year <= 2);

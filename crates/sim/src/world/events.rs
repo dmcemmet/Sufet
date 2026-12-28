@@ -266,6 +266,12 @@ pub enum EventKind {
         loads: i32,
         months: u64,
     },
+    /// The stores have just come to hold all that somebody waits for.
+    DemandReady {
+        from: String,
+        good: Good,
+        loads: i32,
+    },
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]

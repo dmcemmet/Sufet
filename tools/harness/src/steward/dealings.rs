@@ -272,7 +272,7 @@ impl Steward {
             // What they want and we have plenty of pleases more than silver.
             let spare = |g: &Good| {
                 let (loads, worth) = s.world.present(&s.defs, i, *g);
-                let left = s.world.unpromised(&s.defs, *g) - loads * LOAD;
+                let left = s.world.at_hand(&s.defs, *g) - loads * LOAD;
                 (worth >= 10 && !g.is_food() && left >= s.world.city.level[g.i()].max(600)).then_some((worth, *g))
             };
             let goods = Good::ALL.iter().filter_map(spare).max_by_key(|x| x.0).map(|x| x.1);

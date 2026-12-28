@@ -106,14 +106,14 @@ house 50 55 tier=3 people=16 fish=21 barley=16 cheese=20
 house 52 53 tier=3 people=16 fish=20 barley=16 cheese=20
 bazaar 38 54 fish=212 barley=377 cheese=66 pottery=564
 house 54 53 tier=3 people=16 fish=20 barley=16 cheese=20
-house 54 55 tier=3 people=16 fish=19 barley=16 cheese=19
+house 54 55 tier=3 people=16 fish=30 barley=16 cheese=19
 storehouse 74 50 clay=400 pottery=100 olives=100
 clay_pit 74 54 clay=175
 goat_fold 25 56 cheese=37
 house 47 50 tier=3 people=16 fish=34 barley=22 cheese=24
 watchpost 77 52
 mason 76 54
-house 52 48 tier=4 people=20 faith=96 fish=6 barley=6 cheese=6
+house 52 48 tier=4 people=20 faith=96 fish=30 barley=6 cheese=6
 house 54 48 tier=4 people=20 faith=96 fish=59 barley=6 cheese=6
 house 54 50 tier=3 people=16 fish=20 barley=16 cheese=20
 house 56 48 tier=5 people=20 faith=96 fish=60 barley=18 cheese=18 pottery=17
@@ -163,16 +163,17 @@ house 54 38 tier=3 people=16 sweet=95 fish=27 barley=12 cheese=12
 house 54 40 tier=4 people=20 faith=96 fish=29 barley=16 cheese=28 pottery=18
 olive_grove 73 40 olives=400
 bazaar 43 35 fish=247
-house 56 38 tier=3 people=16 sweet=95 fish=19 barley=8 cheese=18
-house 56 40 tier=4 people=8 sweet=85 faith=96 fish=19 barley=8 cheese=8
+house 56 38 tier=3 people=16 sweet=95 fish=30 barley=8 cheese=18
+house 56 40 tier=4 people=8 sweet=85 faith=96 fish=30 barley=8 cheese=8
 storehouse 74 60 clay=100 oil=400
 shrine 53 44
 barley_farm 26 59
 cistern 45 34
 oil_press 72 55
 statue 59 40
-statue 59 43
-statue 60 40
-statue 60 43
-statue 59 44
-statue 60 44
+garden 59 43
+garden 60 43
+garden 59 44
+garden 60 44
+temple_baal 44 48
+shrine 50 51

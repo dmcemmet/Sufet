@@ -1,3 +1,10 @@
+road 46 35 1
+road 46 36 1
+road 46 37 1
+road 46 38 1
+road 46 39 1
+road 46 40 1
+road 46 41 1
 road 46 42 1
 road 46 43 1
 road 46 44 1
@@ -10,11 +17,9 @@ road 46 50 1
 road 46 51 1
 road 44 52 19
 road 44 53 1
-road 46 53 1
 road 53 53 1
 road 62 53 1
 road 44 54 1
-road 46 54 1
 road 53 54 1
 road 62 54 1
 road 44 55 1
@@ -120,7 +125,6 @@ house 49 65 tier=3 people=16 fish=44 barley=13 cheese=12
 house 51 65 tier=3 people=16 fish=45 barley=14 cheese=24
 house 54 65 tier=3 people=16 fish=45 barley=14 cheese=24
 counting_house 63 61
-house 56 63 tier=3 people=16 fish=43 barley=16 cheese=20
 barley_farm 72 66
 house 60 63 tier=3 people=16 fish=43 barley=16 cheese=24
 house 60 65 tier=3 people=16 fish=48 barley=16 cheese=24
@@ -139,19 +143,20 @@ fishing_quay 76 75
 bazaar 42 56 pottery=400
 house 54 58 tier=3 people=16 fish=37 cheese=24
 house 54 60 tier=3 people=16 fish=43 barley=16 cheese=20
-house 56 58 tier=3 people=16 fish=36
+house 56 58 tier=3 people=16 fish=36 cheese=20
 oil_press 74 64 olives=207 oil=93
-house 58 58 tier=3 people=16 fish=36
+house 58 58 tier=3 people=16 fish=36 cheese=20
 house 58 60 tier=3 people=16 fish=43 cheese=24
 olive_grove 71 63
 granary 63 55 fish=262
-house 60 58 tier=3 people=16 fish=26
+house 60 58 tier=3 people=16 fish=26 cheese=20
 house 60 60 tier=3 people=16 fish=20 cheese=12
 goat_fold 75 60 cheese=5
 statue 63 58
-statue 63 59
-statue 63 60
-statue 64 58
-statue 64 59
-statue 64 60
-house 45 55 tier=1 people=0
+garden 63 59
+garden 63 60
+garden 64 58
+garden 64 59
+garden 64 60
+temple 56 63
+shrine 50 63

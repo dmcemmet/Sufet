@@ -118,7 +118,7 @@ impl Game {
         for (i, a) in w.city.asked.iter().enumerate() {
             let d = &w.scenario.demands[a.demand as usize];
             let months = w.months_until(a.due);
-            let have = w.unpromised(&self.defs, d.good).max(0);
+            let have = w.at_hand(&self.defs, d.good);
             let (want, good) = (d.loads * LOAD, d.good.label());
             let mut text = t!(
                 "{have} of {want} {good:low} · {n} {n|month|months} left",
@@ -136,7 +136,7 @@ impl Game {
                     line(Style::Bold, INK, &d.from),
                     words(Style::Small, INK, &d.text),
                     words(Style::Small, FADED, text),
-                    row(vec![send.wide(130).tip("Goods leave from the storehouses").able(have >= want)]),
+                    row(vec![send.wide(130).tip("Goods leave from the stores and the docks").able(have >= want)]),
                     space(0, 4),
                 ])
                 .gap(2),

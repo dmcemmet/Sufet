@@ -86,7 +86,7 @@ impl World {
         let Some(b) = self.buildings.get(id) else { return vec![] };
         let Kind::Bazaar { fine, .. } = defs.b(b.def).kind else { return vec![] };
         let load = |w: &Walker| match w.job {
-            Job::Fetch { good, units, .. } => Some((good, units)),
+            Job::Fetch { good, units, .. } => Some((good, units)).filter(|x| x.1 > 0),
             _ => w.cargo,
         };
         let out = [b.courier, b.shopper].map(|w| w.and_then(|w| self.walkers.get(w)).and_then(load));
@@ -110,34 +110,69 @@ impl World {
     pub(crate) fn stores<'a>(&'a self, defs: &'a Defs) -> impl Iterator<Item = (Id, &'a Building)> {
         self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_store())
     }
-    /// Whether the stores can spare all of these loads.
+    /// Whether the city has all of these loads at hand.
     pub(crate) fn has_loads(&self, defs: &Defs, goods: &[(Good, i32)]) -> Result<(), Rejected> {
-        let short = goods.iter().any(|(g, n)| self.unpromised(defs, *g) < n * LOAD);
+        let short = goods.iter().any(|(g, n)| self.at_hand(defs, *g) < n * LOAD);
         if short { Err(Rejected::NotEnoughGoods) } else { Ok(()) }
     }
-    /// Take all of these loads out of the stores, or none.
+    /// Take all of these loads, or none.
     pub(crate) fn take_loads(&mut self, defs: &Defs, goods: &[(Good, i32)]) -> Result<(), Rejected> {
         self.has_loads(defs, goods)?;
         goods.iter().try_for_each(|(g, n)| self.take_from_stores(defs, *g, n * LOAD))
     }
     /// Units in the stores that nobody has been promised.
-    pub fn unpromised(&self, defs: &Defs, g: Good) -> i32 {
+    fn unpromised(&self, defs: &Defs, g: Good) -> i32 {
         self.stores(defs).map(|(_, b)| b.free(g)).sum()
     }
+    /// Units that the governor can send away: all that lies in the stores and on the quays,
+    /// even if somebody is on the way for it.
+    pub fn at_hand(&self, defs: &Defs, g: Good) -> i32 {
+        self.stored(defs, g) + self.on_quays(defs, g)
+    }
+    /// Units of a good on all quays.
+    pub fn on_quays(&self, defs: &Defs, g: Good) -> i32 {
+        self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_dock()).map(|(_, b)| b.stock[g.i()]).sum()
+    }
 
-    /// Send units out of the city, from whichever stores hold them.
+    /// Send units out of the city: first what nobody is waiting for, from the stores and then
+    /// from the quays, and last what buyers and carts are on their way for.
     pub(crate) fn take_from_stores(&mut self, defs: &Defs, g: Good, units: i32) -> Result<(), Rejected> {
-        if self.unpromised(defs, g) < units {
+        if self.at_hand(defs, g) < units {
             return Err(Rejected::NotEnoughGoods);
         }
+        let mut places: Vec<Id> = self.stores(defs).map(|b| b.0).collect();
+        places.extend(self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_dock()).map(|b| b.0));
         let mut left = units;
-        for (_, b) in self.buildings.iter_mut().filter(|(_, b)| defs.b(b.def).is_store()) {
-            let n = b.free(g).min(left);
-            b.stock[g.i()] -= n;
-            left -= n;
+        for promised in [false, true] {
+            for id in &places {
+                let b = self.buildings.get_mut(*id).unwrap();
+                let n = if promised { b.stock[g.i()] } else { b.free(g) }.clamp(0, left);
+                b.stock[g.i()] -= n;
+                left -= n;
+                self.break_promises(defs, *id, g);
+            }
         }
         self.city.exported[g.i()] += units;
         Ok(())
+    }
+    /// Those on their way for more than a place still has will find less, or nothing.
+    fn break_promises(&mut self, defs: &Defs, from: Id, g: Good) {
+        let mut short = -self.buildings.get(from).unwrap().free(g);
+        for (_, w) in self.walkers.iter_mut() {
+            let Job::Fetch { from: f, good, units } = &mut w.job else { continue };
+            if short <= 0 || *f != from || *good != g {
+                continue;
+            }
+            let cut = short.min(*units);
+            *units -= cut;
+            short -= cut;
+            self.buildings.get_mut(from).unwrap().promised[g.i()] -= cut;
+            // A store has kept a shelf free for it.
+            let home = w.home.filter(|_| w.kind == WalkerKind::Buyer).and_then(|h| self.buildings.get_mut(h));
+            if let Some(h) = home.filter(|h| defs.b(h.def).is_store()) {
+                h.incoming[g.i()] -= cut;
+            }
+        }
     }
 
     /// Units of a good held in all stores.

@@ -34,6 +34,9 @@ pub struct Asked {
     /// Index into the scenario's demands.
     pub demand: u16,
     pub due: u64,
+    /// Whether the player knows that the stores have all of it.
+    #[serde(default)]
+    pub ready: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

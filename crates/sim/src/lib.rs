@@ -39,7 +39,7 @@ pub use fortunes::{Blockade, Fortunes, Fray};
 pub use heroes::*;
 pub use map::*;
 pub use markets::Market;
-pub use metrics::{METRICS, metric_unit};
+pub use metrics::{METRICS, good_called, metric_unit};
 pub use nations::*;
 pub use stores::{BAY, Supply, Ware, shelves, store_room};
 pub(crate) use stores::{STALL, space};

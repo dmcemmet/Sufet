@@ -177,7 +177,7 @@ impl Game {
         const MOST: usize = 8;
         let of = |g: &Good| {
             let (loads, worth) = w.present(&self.defs, i, *g);
-            (*g, loads, worth, w.unpromised(&self.defs, *g) >= loads * LOAD)
+            (*g, loads, worth, w.at_hand(&self.defs, *g) >= loads * LOAD)
         };
         let wanted = |g: Good| self.defs.partners[i].buys.iter().any(|o| o.good == g);
         let mut all: Vec<_> = Good::ALL.iter().map(of).filter(|x| x.3 || wanted(x.0)).collect();

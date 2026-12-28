@@ -1,3 +1,29 @@
+road 53 0 1
+road 53 1 1
+road 53 2 1
+road 53 3 1
+road 53 4 1
+road 53 5 1
+road 53 6 1
+road 53 7 1
+road 53 8 1
+road 46 9 8
+road 46 10 1
+road 46 11 1
+road 46 12 1
+road 46 13 1
+road 46 14 1
+road 46 15 1
+road 46 16 1
+road 46 17 1
+road 46 18 1
+road 46 19 1
+road 46 20 1
+road 46 21 1
+road 46 22 1
+road 46 23 1
+road 46 40 1
+road 46 41 1
 road 46 42 1
 road 46 43 1
 road 46 44 1
@@ -54,27 +80,27 @@ road 48 78 1
 road 48 79 1
 road 48 80 1
 road 46 81 3
-road 44 82 3
+road 45 82 2
 road 48 82 1
 road 48 83 2
 well 59 64
 well 51 64
 house 48 66 tier=3 people=16 fish=43 cheese=3
 house 48 68 tier=3 people=16 fish=42 cheese=24
-house 50 66 tier=3 people=16 fish=43
-house 52 66 tier=3 people=16 fish=43
+house 50 66 tier=3 people=16 fish=43 cheese=20
+house 52 66 tier=3 people=16 fish=43 cheese=20
 fishing_quay 47 84
 granary 48 61 fish=747
 bazaar 52 61 fish=687
 house 52 68 tier=3 people=16 fish=42 cheese=24
-house 54 66 tier=3 people=16 fish=44
+house 54 66 tier=3 people=16 fish=44 cheese=20
 watchpost 46 65
 mason 46 66
 fishing_quay 49 84
 house 54 68 tier=3 people=16 fish=48 cheese=24
-house 57 66 tier=3 people=16 fish=44
+house 57 66 tier=3 people=16 fish=44 cheese=20
 house 57 68 tier=3 people=16 fish=47 cheese=24
-house 59 66 tier=3 people=16 fish=44
+house 59 66 tier=3 people=16 fish=44 cheese=20
 mason 47 83
 watchpost 47 82
 house 61 66 tier=3 people=16 fish=45 cheese=4
@@ -90,8 +116,8 @@ garden 67 68
 garden 67 69
 garden 66 70
 garden 67 70
-house 54 63 tier=3 people=16 fish=32
+house 54 63 tier=3 people=16 fish=32 cheese=20
 watchpost 58 71
-house 61 61 tier=2 people=12 fish=23
+house 61 61 tier=3 people=16 fish=23 cheese=20
 potter 49 78 clay=350 pottery=50
-house 61 63 tier=1 people=0
+shrine 57 64

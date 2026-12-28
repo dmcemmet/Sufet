@@ -157,9 +157,7 @@ impl World {
             text: text.into(),
             nation: Some(p.id.clone()),
         });
-        let due = self.in_months(MONTHS_GIVEN);
-        self.city.asked.push(Asked { demand: self.scenario.demands.len() as u16 - 1, due });
-        self.event(None, EventKind::Demanded { from: p.name.clone(), good, loads });
+        self.make_demand(defs, self.scenario.demands.len() - 1);
     }
 
     /// A request from a nation was met, or not. Returns false for any other request.
