@@ -10,6 +10,9 @@ pub(crate) struct Undo {
     pub(crate) tick: u64,
 }
 
+/// Tiles of water under the longest bridge.
+const SPAN: i16 = 24;
+
 /// What placing something would do, shown before the player commits.
 #[derive(Clone, Debug, Default)]
 pub struct Plan {
@@ -51,6 +54,47 @@ impl World {
         v.push(from);
         v.reverse();
         Some(v)
+    }
+
+    /// A bridge: the two landings, and what lies between them.
+    fn span(&self, from: Pos, to: Pos) -> Option<Vec<Pos>> {
+        let (dx, dy) = (to.x - from.x, to.y - from.y);
+        let ways = match (dx, dy) {
+            (0, 0) => DIRS4.to_vec(),
+            _ if dx.abs() >= dy.abs() => vec![(dx.signum(), 0)],
+            _ => vec![(0, dy.signum())],
+        };
+        // How far on the land the drag may begin.
+        let run = dx.abs().max(dy.abs()).max(1);
+        let wet = |p: Pos| self.map.is_water(p);
+        let landing = |p: Pos| self.map.is_open(p) && !wet(p);
+        let over = |d: (i16, i16)| {
+            let along = |p: Pos, n: i16| pos(p.x + d.0 * n, p.y + d.1 * n);
+            // Back to the shore from water, or on to the water's edge from land.
+            let p = if wet(from) {
+                (1..=SPAN).map(|n| along(from, -n)).find(|p| !wet(*p))?
+            } else {
+                (0..run).map(|n| along(from, n)).find(|p| wet(p.step(d)))?
+            };
+            let water = (1..=SPAN + 1).map(|n| along(p, n)).take_while(|p| wet(*p));
+            let mut v: Vec<Pos> = [p].into_iter().chain(water).collect();
+            let far = v[v.len() - 1].step(d);
+            let good = v.len() > 1 && v.len() as i16 <= SPAN + 1 && landing(p) && landing(far);
+            v.push(far);
+            (good && v[1..v.len() - 1].iter().all(|p| self.map.is_sailable(*p))).then_some(v)
+        };
+        ways.into_iter().filter_map(over).min_by_key(|v| v.len())
+    }
+    /// Whether a bridge there would cut a harbour off from the sea.
+    fn bars_ships(&self, defs: &Defs, span: &[Pos]) -> bool {
+        let sea =
+            |shut: &[Pos]| self.map.flood(self.map.sea_entry, true, |p| self.map.is_sailable(p) && !shut.contains(&p));
+        let (now, then) = (sea(&[]), sea(span));
+        let harbours = self.buildings.iter().filter(|(_, b)| defs.b(b.def).site == Site::Shore);
+        harbours.map(|(_, b)| ring(b.at, b.size, 1)).any(|r| {
+            let reached = |f: &Flood| r.iter().any(|p| f.dist(&self.map, *p).is_some());
+            reached(&now) && !reached(&then)
+        })
     }
 
     pub fn plan(&self, defs: &Defs, cmd: &Command) -> Plan {
@@ -95,8 +139,23 @@ impl World {
                     }
                 }
             }
+            Command::Bridge { from, to } => match self.span(*from, *to) {
+                Some(v) => {
+                    let shut = self.bars_ships(defs, &v);
+                    for p in v {
+                        plan.cost += match () {
+                            _ if self.map.is_road(p) => 0,
+                            _ if self.map.is_water(p) => defs.rules.bridge_cost,
+                            _ => defs.rules.road_cost,
+                        };
+                        plan.pieces.push((p, if shut { Err(Rejected::BarsShips) } else { Ok(()) }));
+                    }
+                }
+                None => plan.pieces.push((*to, Err(Rejected::NoFarShore))),
+            },
             Command::Avenue { from, to } => {
-                let plain = |p: &Pos| self.map.is_road(*p) && !self.map.avenue[self.map.i(*p)];
+                let plain =
+                    |p: &Pos| self.map.is_road(*p) && !self.map.is_water(*p) && !self.map.avenue[self.map.i(*p)];
                 let v: Vec<Pos> = self.road_route(*from, *to).unwrap_or_default().into_iter().filter(plain).collect();
                 plan.cost = v.len() as i32 * defs.rules.avenue_cost;
                 plan.pieces.extend(v.into_iter().map(|p| (p, Ok(()))));
@@ -119,7 +178,10 @@ impl World {
             }
             Command::Gatepost { at } => {
                 plan.cost = defs.rules.gatepost_cost;
-                plan.pieces.push((*at, if self.map.is_road(*at) { Ok(()) } else { Err(Rejected::NotARoad) }));
+                plan.pieces.push((
+                    *at,
+                    if self.map.is_road(*at) && !self.map.is_water(*at) { Ok(()) } else { Err(Rejected::NotARoad) },
+                ));
             }
             _ => {}
         }
@@ -143,6 +205,9 @@ impl World {
         {
             return Err(Rejected::NotAvailable);
         }
+        if matches!(cmd, Command::Bridge { .. }) && !self.may_bridge() {
+            return Err(Rejected::NotAvailable);
+        }
         let plan = self.plan(defs, cmd);
         let good: Vec<Pos> = plan.pieces.iter().filter(|p| p.1.is_ok()).map(|p| p.0).collect();
         if good.is_empty() {
@@ -150,7 +215,7 @@ impl World {
         }
         let mut undo = Undo { avenues: vec![], roads: vec![], buildings: vec![], cost: plan.cost, tick: self.tick };
         match cmd {
-            Command::Road { .. } => {
+            Command::Road { .. } | Command::Bridge { .. } => {
                 for p in good {
                     let i = self.map.i(p);
                     if !self.map.road[i] {

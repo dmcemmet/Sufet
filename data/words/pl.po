@@ -1837,6 +1837,10 @@ msgid "Tyre had two harbours, one facing Sidon and one facing Egypt, so that shi
 msgstr "Tyr miał dwa porty, jeden od strony Sydonu, a drugi od strony Egiptu, więc statki mogły wpłynąć przy każdym wietrze. Falochron w Atlit, na południe od Hajfy, zbudowali feniccy kamieniarze około 800 roku p.n.e.: długie bloki leżą obok siebie krótszym bokiem do morza, na podsypce z otoczaków. Do dziś stoi w wodzie."
 
 #: data/codex.ron
+msgid "The bridge at Tyre is our idea. The city lay on an island until 332 BCE, when Alexander had a causeway built to it. Sand has gathered there ever since, and today Tyre is joined to the land."
+msgstr "Most w Tyrze to nasz pomysł. Miasto leżało na wyspie aż do 332 roku p.n.e., gdy Aleksander kazał usypać do niej groblę. Od tamtej pory osadza się przy niej piasek i dziś Tyr jest połączony z lądem."
+
+#: data/codex.ron
 msgid "Merchant ships"
 msgstr "Statki kupieckie"
 
@@ -2145,8 +2149,8 @@ msgid "The press works through the year on the olives of the last harvest, a loa
 msgstr "Tłocznia przez cały rok przerabia oliwki z ostatnich zbiorów: z każdego ładunku oliwek powstaje ładunek oliwy. Chcą jej domy piętrowe i wszystkie wielkie domy, a prawie wszędzie dobrze się sprzedaje. Dopóki w magazynach nie ma oliwy, nie przyjdą wielkie rody."
 
 #: data/guide.ron
-msgid "Carts bring food from quays, farms and lodges, and bazaar buyers take it away. Click the granary to give orders for each food: accept it, refuse it, fetch it from other granaries, or send it away.\nOne food can fill the whole granary after a harvest and leave no room for the rest. Refuse it for a time, or build a second granary for it. Food does not spoil."
-msgstr "Wózki zwożą tu żywność z przystani, pól i chat, a zaopatrzeniowcy z bazarów ją zabierają. Kliknij spichlerz, aby wydać polecenie dla każdego rodzaju żywności: przyjmij, odmów, dowieź z innych spichlerzy albo opróżnij.\nPo żniwach jeden rodzaj może zapełnić cały spichlerz i nie zostawić miejsca na resztę. Wstrzymaj jego przyjmowanie na jakiś czas albo postaw dla niego drugi spichlerz. Żywność się nie psuje."
+msgid "Carts bring food from quays, farms and lodges, and bazaar buyers take it away. Click the granary to give orders for each food: accept it, refuse it, fetch it from other granaries, or send it away.\nOne food can fill the whole granary after a harvest and leave no room for the rest. Set how much of it the granary takes in at most, or build a second granary for it. Food does not spoil."
+msgstr "Wózki zwożą tu żywność z przystani, pól i chat, a zaopatrzeniowcy z bazarów ją zabierają. Kliknij spichlerz, aby wydać polecenie dla każdego rodzaju żywności: przyjmij, odmów, dowieź z innych spichlerzy albo opróżnij.\nPo żniwach jeden rodzaj może zapełnić cały spichlerz i nie zostawić miejsca na resztę. Ustal, ile go najwyżej przyjmować, albo postaw dla niego drugi spichlerz. Żywność się nie psuje."
 
 #: data/guide.ron
 msgid "Everything that is not food passes through here. A few loads of many different goods can take every bay, even when the storehouse looks half empty, so give your stores orders: this one for clay and pottery, that one for what the dock sells.\nWorkshops fetch nothing themselves; carts from the storehouse bring them what they lack. Caravans trade at a storehouse too, if it is joined to the main road."
@@ -2421,8 +2425,8 @@ msgid "Stores and their orders"
 msgstr "Składy i polecenia"
 
 #: data/guide.ron
-msgid "Food is kept in granaries, everything else in storehouses. A granary has one large room. A storehouse is divided into bays, and a bay holds one kind of goods at a time, so a single load of tin takes a whole bay.\nClick a store to give it orders. Accept takes what is brought. Refuse takes no more, but keeps what is there. Fetch sends donkeys to bring the goods from other stores. Empty sends the goods away.\nA city that trades and builds needs more than one storehouse. Let the one by the workshops hold raw goods, and the one by the dock fetch what you sell. When all are full, farms and workshops stop."
-msgstr "Żywność trzyma się w spichlerzach, wszystko inne w magazynach. Spichlerz to jedna duża izba. Magazyn jest podzielony na boksy, a w boksie leży naraz jeden rodzaj towaru, więc pojedynczy ładunek cyny zajmuje cały boks.\nKliknij skład, aby wydać polecenia. „Przyjmij” bierze to, co przywiozą. „Odmów” wstrzymuje dostawy, ale zostawia zapas. „Dowieź” wysyła osły po towar do innych składów. „Opróżnij” odsyła towar.\nMiasto, które handluje i buduje, potrzebuje więcej niż jednego magazynu. Ten przy warsztatach niech trzyma surowce, a ten przy przystani niech sprowadza to, co sprzedajesz. Gdy wszystkie są pełne, pola i warsztaty stają."
+msgid "Food is kept in granaries, everything else in storehouses. A granary has one large room. A storehouse is divided into bays, and a bay holds one kind of goods at a time, so a single load of tin takes a whole bay.\nClick a store to give it orders. Accept takes what is brought. Refuse takes no more, but keeps what is there. Fetch sends donkeys to bring the goods from other stores. Empty sends the goods away. In the second list beside each kind you set how much of it the store takes in at most.\nA city that trades and builds needs more than one storehouse. Let the one by the workshops hold raw goods, and the one by the dock fetch what you sell. When all are full, farms and workshops stop."
+msgstr "Żywność trzyma się w spichlerzach, wszystko inne w magazynach. Spichlerz to jedna duża izba. Magazyn jest podzielony na boksy, a w boksie leży naraz jeden rodzaj towaru, więc pojedynczy ładunek cyny zajmuje cały boks.\nKliknij skład, aby wydać polecenia. „Przyjmij” bierze to, co przywiozą. „Odmów” wstrzymuje dostawy, ale zostawia zapas. „Dowieź” wysyła osły po towar do innych składów. „Opróżnij” odsyła towar. Na drugiej liście przy każdym towarze ustalasz, ile go skład najwyżej przyjmie.\nMiasto, które handluje i buduje, potrzebuje więcej niż jednego magazynu. Ten przy warsztatach niech trzyma surowce, a ten przy przystani niech sprowadza to, co sprzedajesz. Gdy wszystkie są pełne, pola i warsztaty stają."
 
 #: data/guide.ron
 msgid "Trade"
@@ -2613,8 +2617,8 @@ msgid "Across the water"
 msgstr "Przez wodę"
 
 #: data/guide.ron
-msgid "Two ferry landings that face each other across the water join the roads on both shores into one. Then everything works as if there were a bridge: people go to work on the other side, carts bring stone, and buyers fetch food.\nBoth landings must stand beside a road and have ferrymen. If one has none, carts wait at the water's edge. Settlers do not wait: they row themselves.\nThis is how a city on an island grows. Keep the island for houses, temples and the harbour, and leave the fields, the woods and the bad smells to the mainland."
-msgstr "Dwie przystanie promu, które stoją naprzeciw siebie po obu stronach wody, łączą drogi na obu brzegach w jedną. Wtedy wszystko działa tak, jakby był tam most: ludzie chodzą do pracy na drugą stronę, wózki wiozą kamień, a zaopatrzeniowcy przynoszą żywność.\nObie przystanie muszą stać przy drodze i mieć przewoźników. Gdy na jednej ich brakuje, wózki czekają nad wodą. Osadnicy nie czekają: wiosłują sami.\nTak rośnie miasto na wyspie. Zachowaj wyspę dla domów, świątyń i portu, a pola, lasy i przykre zapachy zostaw na lądzie."
+msgid "Two ferry landings that face each other across the water join the roads on both shores into one. People go to work on the other side, carts bring stone, and buyers fetch food. Both landings must stand beside a road and have ferrymen. If one has none, carts wait at the water's edge. Settlers do not wait: they row themselves.\nA bridge does the same without ferrymen. It runs straight from shore to shore, over 24 tiles of water at most, and a long one is dear. Ships and boats cannot pass under it, so leave them another way to the harbour.\nThis is how a city on an island grows. Keep the island for houses, temples and the harbour, and leave the fields, the woods and the bad smells to the mainland."
+msgstr "Dwie przystanie promu, które stoją naprzeciw siebie po obu stronach wody, łączą drogi na obu brzegach w jedną. Ludzie chodzą do pracy na drugą stronę, wózki wiozą kamień, a zaopatrzeniowcy przynoszą żywność. Obie przystanie muszą stać przy drodze i mieć przewoźników. Gdy na którejś ich brakuje, wózki czekają nad wodą. Osadnicy nie czekają: wiosłują sami.\nMost daje to samo bez przewoźników. Biegnie prosto od brzegu do brzegu, najwyżej nad 24 polami wody, a długi sporo kosztuje. Statki i łodzie pod nim nie przepłyną, więc zostaw im inną drogę do portu.\nTak rośnie miasto na wyspie. Zachowaj wyspę dla domów, świątyń i portu, a pola, lasy i przykre zapachy zostaw na lądzie."
 
 #: data/guide.ron
 msgid "Views of the city"
@@ -3113,8 +3117,8 @@ msgid "Shekels in the treasury"
 msgstr "Szekle w skarbcu"
 
 #: data/scenarios.ron
-msgid "Hiram is king in Tyre. He has filled in the shallows between the reefs, so that there is one island now, half a mile out, with a harbour to the north for Sidon's ships and one to the south for Egypt's.\n\nA quarter of the houses are built, and their people already watch you from the doors. There is room here for more houses, workshops and temples, but not for fields. Tyre does not grow its bread, it buys it. In the hills behind the coast a new king is building a temple in Jerusalem. He has grain and oil, and no timber and no craftsmen. We have both.\n\nSell him what he needs, open the sea roads, and raise a temple to Melqart, the god of Tyre and of its sailors, that ships can see before they see the land."
-msgstr "W Tyrze panuje Hiram. Zasypał płycizny między rafami, więc jest teraz jedna wyspa, pół mili od brzegu, z portem od północy dla statków z Sydonu i drugim od południa dla egipskich.\n\nCzwarta część domów już stoi, a ich mieszkańcy przyglądają ci się z progów. Jest tu miejsce na kolejne domy, warsztaty i świątynie, ale nie na pola. Tyr nie sieje swojego chleba, tylko go kupuje. Na wzgórzach za wybrzeżem nowy król wznosi świątynię w Jerozolimie. Ma zboże i oliwę, a nie ma drewna ani rzemieślników. My mamy jedno i drugie.\n\nSprzedaj mu, czego potrzebuje, otwórz szlaki morskie i wznieś świątynię Melkartowi, bogu Tyru i jego żeglarzy, tak wielką, by ze statków było ją widać wcześniej niż ląd."
+msgid "Hiram is king in Tyre. He has filled in the shallows between the reefs, so that there is one island now, half a mile out, with a harbour to the north for Sidon's ships and one to the south for Egypt's. A long wooden bridge leads to the mainland.\n\nA quarter of the houses are built, and their people already watch you from the doors. There is room here for more houses, workshops and temples, but not for fields. Tyre does not grow its bread, it buys it. In the hills behind the coast a new king is building a temple in Jerusalem. He has grain and oil, and no timber and no craftsmen. We have both.\n\nSell him what he needs, open the sea roads, and raise a temple to Melqart, the god of Tyre and of its sailors, that ships can see before they see the land."
+msgstr "W Tyrze panuje Hiram. Zasypał płycizny między rafami, więc jest teraz jedna wyspa, pół mili od brzegu, z portem od północy dla statków z Sydonu i drugim od południa dla egipskich. Na stały ląd prowadzi długi drewniany most.\n\nCzwarta część domów już stoi, a ich mieszkańcy przyglądają ci się z progów. Jest tu miejsce na kolejne domy, warsztaty i świątynie, ale nie na pola. Tyr nie sieje swojego chleba, tylko go kupuje. Na wzgórzach za wybrzeżem nowy król wznosi świątynię w Jerozolimie. Ma zboże i oliwę, a nie ma drewna ani rzemieślników. My mamy jedno i drugie.\n\nSprzedaj mu, czego potrzebuje, otwórz szlaki morskie i wznieś świątynię Melkartowi, bogu Tyru i jego żeglarzy, tak wielką, by ze statków było ją widać wcześniej niż ląd."
 
 #: data/scenarios.ron
 msgid "Solomon of Israel"
@@ -3277,8 +3281,8 @@ msgid "The great temple of Melqart"
 msgstr "Wielka świątynia Melkarta"
 
 #: data/scenarios.ron
-msgid "Jerusalem has burned. Now Nebuchadnezzar of Babylon stands on the shore opposite, and he has all the time in the world. He holds the springs, the fields and the graves of our fathers. He does not hold the sea.\n\nThey say it will take him thirteen years to learn that an island cannot be starved while its harbours are open. Until then his men will come across on rafts and in borrowed ships, more of them each time, and no silver will turn them back.\n\nKeep the ships sailing, for they are our bread. Arm the people. Hold the wall."
-msgstr "Jerozolima spłonęła. Teraz na przeciwległym brzegu stoi Nabuchodonozor z Babilonu i nigdzie mu się nie spieszy. Ma w ręku źródła, pola i groby naszych ojców. Morza nie ma.\n\nPodobno potrzebuje trzynastu lat, by pojąć, że nie da się zagłodzić wyspy, póki jej porty są otwarte. Do tego czasu jego ludzie będą się przeprawiać na tratwach i pożyczonych statkach, za każdym razem liczniejsi, i żadne srebro ich nie zawróci.\n\nNiech statki płyną, bo one są naszym chlebem. Uzbrój ludzi. Utrzymaj mur."
+msgid "Jerusalem has burned. Now Nebuchadnezzar of Babylon stands on the shore opposite, and he has all the time in the world. We have burned our bridge. He holds the springs, the fields and the graves of our fathers. He does not hold the sea.\n\nThey say it will take him thirteen years to learn that an island cannot be starved while its harbours are open. Until then his men will come across on rafts and in borrowed ships, more of them each time, and no silver will turn them back.\n\nKeep the ships sailing, for they are our bread. Arm the people. Hold the wall."
+msgstr "Jerozolima spłonęła. Teraz na przeciwległym brzegu stoi Nabuchodonozor z Babilonu i nigdzie mu się nie spieszy. Nasz most spaliliśmy. On ma w ręku źródła, pola i groby naszych ojców. Morza nie ma.\n\nPodobno potrzebuje trzynastu lat, by pojąć, że nie da się zagłodzić wyspy, póki jej porty są otwarte. Do tego czasu jego ludzie będą się przeprawiać na tratwach i pożyczonych statkach, za każdym razem liczniejsi, i żadne srebro ich nie zawróci.\n\nNiech statki płyną, bo one są naszym chlebem. Uzbrój ludzi. Utrzymaj mur."
 
 #: data/scenarios.ron
 msgid "Pharaoh's captain"
@@ -4473,8 +4477,8 @@ msgid "The new island"
 msgstr "Nowa wyspa"
 
 #: data/tales.ron
-msgid "People live here already. Click their houses and see what they lack, then make room for more. The mainland has better soil: two ferry landings, one on each shore, make a crossing."
-msgstr "Ludzie już tu mieszkają. Kliknij ich domy i zobacz, czego im brakuje, a potem zrób miejsce dla następnych. Na lądzie gleba jest lepsza: dwie przystanie promowe, po jednej na każdym brzegu, dają przeprawę."
+msgid "People live here already. Click their houses and see what they lack, then make room for more. The mainland has better soil, and the main road leads there over the bridge."
+msgstr "Ludzie już tu mieszkają. Kliknij ich domy i zobacz, czego im brakuje, a potem zrób miejsce dla następnych. Na stałym lądzie gleba jest lepsza, a główna droga prowadzi tam przez most."
 
 #: data/tales.ron
 msgid "Two harbours"
@@ -8568,6 +8572,14 @@ msgstr "To zadanie dla jednego bohatera, a musi być w domu i zdrowy"
 msgid "Avenues are made of roads"
 msgstr "Aleje powstają z dróg"
 
+#: crates/sim/src/commands/rejected.rs
+msgid "A bridge goes straight from shore to shore, over 24 tiles of water at most"
+msgstr "Most biegnie prosto od brzegu do brzegu, najwyżej nad 24 polami wody"
+
+#: crates/sim/src/commands/rejected.rs
+msgid "Ships could no longer reach the harbour"
+msgstr "Statki nie mogłyby już dopłynąć do portu"
+
 #: crates/sim/src/defs.rs
 msgid "Housing and roads"
 msgstr "Domy i drogi"
@@ -8883,6 +8895,26 @@ msgstr "Potrzeba jeszcze: {good:low}, {n}."
 #: crates/sim/src/explain.rs
 msgid "{text} {percent}% done."
 msgstr "{text} Gotowe w {percent}%."
+
+#: crates/sim/src/explain.rs
+msgid "The house will decline in {n} {n|day|days}. Missing:"
+msgstr "Dom podupadnie za {n} {n|dzień|dni|dni}. Brakuje:"
+
+#: crates/sim/src/explain.rs
+msgid "To become a {tier:low} it needs:"
+msgstr "Następny stopień to {tier:low}. Potrzeba:"
+
+#: crates/sim/src/explain.rs
+msgid "from a bazaar seller: {list}"
+msgstr "od przekupki z bazaru: {list}"
+
+#: crates/sim/src/explain.rs
+msgid "from a luxury market: {list}"
+msgstr "z targu luksusowego: {list}"
+
+#: crates/sim/src/explain.rs
+msgid "visits: {list}"
+msgstr "wizyty: {list}"
 
 #: crates/sim/src/explain.rs
 msgid "water: a well nearby, or water carriers"
@@ -9949,8 +9981,8 @@ msgid "Over the water"
 msgstr "Przez wodę"
 
 #: crates/ui/src/advisors/help.rs
-msgid "Two ferry landings that face each other across the sea join their roads. Water boats fill a tank from a spring under the sea, where there is no rain or well."
-msgstr "Dwie przystanie promu naprzeciw siebie łączą swoje drogi. Łodzie z wodą napełniają zbiornik ze źródła pod morzem tam, gdzie brak deszczu i studni."
+msgid "Two ferry landings that face each other across the sea join their roads. So does a bridge, but ships cannot pass it. Water boats fill a tank from a spring under the sea, where there is no rain or well."
+msgstr "Dwie przystanie promu naprzeciw siebie łączą swoje drogi. Most robi to samo, ale statki pod nim nie przepłyną. Łodzie z wodą napełniają zbiornik ze źródła pod morzem tam, gdzie brak deszczu i studni."
 
 #: crates/ui/src/advisors/help.rs
 msgid "Metals"
@@ -10463,6 +10495,14 @@ msgstr "Droga"
 #: crates/ui/src/atelier.rs
 msgid "A road that is there from the start"
 msgstr "Droga, która jest tu od początku"
+
+#: crates/ui/src/atelier.rs
+msgid "Bridge"
+msgstr "Most"
+
+#: crates/ui/src/atelier.rs
+msgid "A road over the water, from one shore to the other"
+msgstr "Droga nad wodą, od jednego brzegu do drugiego"
 
 #: crates/ui/src/atelier.rs
 msgid "Settlers"
@@ -11069,36 +11109,28 @@ msgid "Bays"
 msgstr "Boksy"
 
 #: crates/ui/src/info.rs
-msgid "Accept"
-msgstr "Przyjmij"
+msgid "Accept all"
+msgstr "Przyjmij wszystko"
 
 #: crates/ui/src/info.rs
-msgid "Take what is brought"
-msgstr "Bierz to, co przywiozą"
+msgid "Take everything that is brought"
+msgstr "Bierz wszystko, co przywiozą"
 
 #: crates/ui/src/info.rs
-msgid "Refuse"
-msgstr "Odmów"
+msgid "Refuse all"
+msgstr "Odmów wszystkiego"
 
 #: crates/ui/src/info.rs
-msgid "Take no more"
-msgstr "Nie bierz więcej"
+msgid "Take nothing more of anything"
+msgstr "Nie bierz już niczego"
 
 #: crates/ui/src/info.rs
-msgid "Fetch"
-msgstr "Dowieź"
+msgid "Order"
+msgstr "Polecenie"
 
 #: crates/ui/src/info.rs
-msgid "Send a donkey to bring it from other stores"
-msgstr "Wyślij osła, żeby przywiózł to z innych magazynów"
-
-#: crates/ui/src/info.rs
-msgid "Empty"
-msgstr "Opróżnij"
-
-#: crates/ui/src/info.rs
-msgid "Send it away to other stores"
-msgstr "Odeślij do innych magazynów"
+msgid "At most"
+msgstr "Najwyżej"
 
 #: crates/ui/src/info.rs
 msgid "History…"
@@ -11119,6 +11151,38 @@ msgstr "Spiżarnia jest pusta."
 #: crates/ui/src/info.rs
 msgid "In the larder: {list}."
 msgstr "W spiżarni: {list}."
+
+#: crates/ui/src/info.rs
+msgid "Buying: {n}"
+msgstr "Kupuje: {n}"
+
+#: crates/ui/src/info.rs
+msgid "At the stall"
+msgstr "Na straganie"
+
+#: crates/ui/src/info.rs
+msgid "In the stores"
+msgstr "W magazynach"
+
+#: crates/ui/src/info.rs
+msgid "On sale"
+msgstr "W sprzedaży"
+
+#: crates/ui/src/info.rs
+msgid "To be bought"
+msgstr "Do kupienia"
+
+#: crates/ui/src/info.rs
+msgid "Running out"
+msgstr "Kończy się"
+
+#: crates/ui/src/info.rs
+msgid "Missing"
+msgstr "Brak"
+
+#: crates/ui/src/info.rs
+msgid "No demand"
+msgstr "Bez popytu"
 
 #: crates/ui/src/keys.rs
 msgid "Stop or start the clock"
@@ -11349,6 +11413,42 @@ msgid "The payment leaves the treasury by itself once a year. If there is not en
 msgstr "Raz w roku rata sama znika ze skarbca. Jeśli tego dnia zabraknie srebra, stracisz część łaski. Cały dług można spłacić wcześniej, na stronie skarbca. Pożyczone srebro nie liczy się do celów misji."
 
 #: crates/ui/src/menus/dialogs.rs
+msgid "They ask for"
+msgstr "Proszą o"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "{good:low}, {n}"
+msgstr "{good:low}, {n}"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "In your stores"
+msgstr "W twoich składach"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "Time left"
+msgstr "Pozostały czas"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "{n} {n|month|months}"
+msgstr "{n} {n|miesiąc|miesiące|miesięcy}"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "They pay"
+msgstr "Zapłata"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "You have all of it. If you wait, you can still send it from the Overview page."
+msgstr "Masz wszystko, czego trzeba. Możesz to też wysłać później, na stronie Przegląd."
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "You do not have enough yet. You will be reminded before the time runs out, and you can send it from the Overview page."
+msgstr "Na razie masz za mało. Dostaniesz przypomnienie, zanim minie termin, a towar wyślesz też na stronie Przegląd."
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "You do not have enough, and this is the last month. If nothing comes, they will remember it."
+msgstr "Masz za mało, a to już ostatni miesiąc. Jeśli nic nie przyjdzie, zapamiętają to."
+
+#: crates/ui/src/menus/dialogs.rs
 msgid "You have disappointed too many, too often. A messenger has come with a new governor behind him."
 msgstr "Zbyt wielu ludzi zbyt często się na tobie zawiodło. Przybył posłaniec, a za nim nowy namiestnik."
 
@@ -11439,6 +11539,26 @@ msgstr "Nie, dziękuję"
 #: crates/ui/src/menus/dialogs.rs
 msgid "An empty treasury"
 msgstr "Pusty skarbiec"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "Goods leave from the stores"
+msgstr "Towar wyjedzie ze składów"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "Not now"
+msgstr "Nie teraz"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "Close"
+msgstr "Zamknij"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "A request"
+msgstr "Prośba"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "Somebody is still waiting"
+msgstr "Ktoś wciąż czeka"
 
 #: crates/ui/src/menus/dialogs.rs
 msgid "Stay a while"
@@ -11651,6 +11771,42 @@ msgstr "Kupuj"
 #: crates/ui/src/menus/options.rs
 msgid "Buy the amount you set, each year"
 msgstr "Kupuj co roku tyle, ile wyznaczysz"
+
+#: crates/ui/src/menus/options.rs
+msgid "Accept"
+msgstr "Przyjmij"
+
+#: crates/ui/src/menus/options.rs
+msgid "Take what is brought"
+msgstr "Bierz to, co przywiozą"
+
+#: crates/ui/src/menus/options.rs
+msgid "Refuse"
+msgstr "Odmów"
+
+#: crates/ui/src/menus/options.rs
+msgid "Take no more"
+msgstr "Nie bierz więcej"
+
+#: crates/ui/src/menus/options.rs
+msgid "Fetch"
+msgstr "Dowieź"
+
+#: crates/ui/src/menus/options.rs
+msgid "Send a donkey to bring it from other stores"
+msgstr "Wyślij osła, żeby przywiózł to z innych magazynów"
+
+#: crates/ui/src/menus/options.rs
+msgid "Empty"
+msgstr "Opróżnij"
+
+#: crates/ui/src/menus/options.rs
+msgid "Send it away to other stores"
+msgstr "Odeślij do innych magazynów"
+
+#: crates/ui/src/menus/options.rs
+msgid "The most of it that is taken in"
+msgstr "Tyle najwyżej przyjmie skład"
 
 #: crates/ui/src/menus/options.rs
 msgid "Sound"
@@ -11921,12 +12077,16 @@ msgid "The people grumble. They work less, and the angriest are leaving. See the
 msgstr "Lud szemrze. Pracuje gorzej, a najbardziej rozgniewani odchodzą. Zajrzyj na stronę ludności."
 
 #: crates/ui/src/news.rs
-msgid "A merchant ship has reached the dock."
-msgstr "Do przystani zawinął statek kupiecki."
+msgid "Merchants have come, but there is nothing to trade. Choose on the Trade page what to sell and what to buy."
+msgstr "Przybyli kupcy, ale nie ma czym handlować. Wybierz na stronie Handel, co sprzedawać, a co kupować."
 
 #: crates/ui/src/news.rs
-msgid "A caravan has come in from the hills."
-msgstr "Ze wzgórz przyszła karawana."
+msgid "A merchant ship has reached the dock. The crew trades by itself, as you have set on the Trade page."
+msgstr "Do przystani zawinął statek kupiecki. Handluje sam, według ustawień ze strony Handel."
+
+#: crates/ui/src/news.rs
+msgid "A caravan has come to a storehouse. The merchants trade by themselves, as you have set on the Trade page."
+msgstr "Do magazynu przyszła karawana. Handluje sama, według ustawień ze strony Handel."
 
 #: crates/ui/src/news.rs
 msgid "The merchants paid {money} {money|shekel|shekels}."
@@ -11935,6 +12095,10 @@ msgstr "Kupcy zapłacili {money} {money|szekel|szekle|szekli}."
 #: crates/ui/src/news.rs
 msgid "A request from {from}: {good:low}, {n}."
 msgstr "{from}: prośba o towar. {good}, {n}."
+
+#: crates/ui/src/news.rs
+msgid "{from} is still waiting: {good:low}, {n}. {months} {months|month|months} left."
+msgstr "{from}: prośba wciąż czeka. {good}, {n}. Pozostało: {months} {months|miesiąc|miesiące|miesięcy}."
 
 #: crates/ui/src/news.rs
 msgid "{from}: what they asked for has arrived."
@@ -12149,10 +12313,6 @@ msgid "To the map"
 msgstr "Na mapę"
 
 #: crates/ui/src/pad/hints.rs
-msgid "Close"
-msgstr "Zamknij"
-
-#: crates/ui/src/pad/hints.rs
 msgid "Choose"
 msgstr "Wybierz"
 
@@ -12321,6 +12481,10 @@ msgid "Paint. Hold it to draw"
 msgstr "Maluj. Przytrzymaj, aby ciągnąć"
 
 #: crates/ui/src/pad/layout.rs
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: crates/ui/src/pad/layout.rs
 msgid "Touchpad: scroll. Press it to go back"
 msgstr "Gładzik: przewijanie. Wciśnięcie: wstecz"
 
@@ -12373,12 +12537,32 @@ msgid "Off, the pointer stays over the city and what lies open there, and the si
 msgstr "Gdy wyłączone, wskaźnik nie wychodzi poza miasto i otwarte w nim okna, a do bocznego panelu prowadzi X. Gdy włączone, porusza się po całym ekranie jak kursor myszy."
 
 #: crates/ui/src/pad/layout.rs
+msgid "Touchpads"
+msgstr "Gładziki"
+
+#: crates/ui/src/pad/layout.rs
 msgid "Swap the touchpads"
 msgstr "Zamień gładziki"
 
 #: crates/ui/src/pad/layout.rs
 msgid "Pointer over the whole screen"
 msgstr "Wskaźnik na całym ekranie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Sensitivity of the touchpads"
+msgstr "Czułość gładzików"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Pointer"
+msgstr "Wskaźnik"
+
+#: crates/ui/src/pad/layout.rs
+msgid "View"
+msgstr "Widok"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Sensitivity of the sticks"
+msgstr "Czułość gałek"
 
 #: crates/ui/src/realm/affairs.rs
 msgid "Demand"
@@ -12925,6 +13109,10 @@ msgid "Drag along a road to line it with cypresses, lamps and small sphinxes. Th
 msgstr "Przeciągnij wzdłuż drogi, by obsadzić ją cyprysami, lampami i małymi sfinksami. Ulica i domy przy niej staną się milsze."
 
 #: crates/ui/src/side/tools.rs
+msgid "Drag from one shore straight to the other, or click the water where the way over is short. A bridge needs no workers, but ships and boats cannot pass it."
+msgstr "Przeciągnij prosto od brzegu do brzegu albo kliknij wodę w wąskim miejscu. Most nie potrzebuje pracowników, ale statki i łodzie pod nim nie przepłyną."
+
+#: crates/ui/src/side/tools.rs
 msgid "Road, 4 shekels a tile ({key}). Drag to lay it."
 msgstr "Droga, 4 szekle za pole ({key}). Przeciągnij, żeby ją wytyczyć."
 
@@ -12967,6 +13155,10 @@ msgstr "{n} {n|pracownik|pracowników|pracowników}"
 #: crates/ui/src/side/tools.rs
 msgid "No workers"
 msgstr "Bez pracowników"
+
+#: crates/ui/src/side/tools.rs
+msgid "For each tile of water"
+msgstr "Za każde pole wody"
 
 #: crates/ui/src/side/top.rs
 msgid "Silver in the treasury, in shekels. The mints of Sidon and Tyre have begun to strike it into coins."
@@ -13123,10 +13315,6 @@ msgstr "Usuń znak"
 #: crates/ui/src/typing.rs
 msgid "There is a save of that name. Press again to replace it."
 msgstr "Jest już zapis o tej nazwie. Naciśnij jeszcze raz, aby go zastąpić."
-
-#: crates/ui/src/update.rs
-msgid "Not now"
-msgstr "Nie teraz"
 
 #: crates/ui/src/update.rs
 msgid "Asking GitHub for the newest version…"

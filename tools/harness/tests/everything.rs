@@ -45,7 +45,9 @@ fn between_them_the_cities_use_everything() {
     assert!(idle.len() <= 6, "built, but never of use: {idle:?}");
     // Heroes and beasts have missions of their own, which `cities.rs` plays.
     let tales = ["Beast", "Hero", "Quest", "Ravaged"];
-    let unordered: Vec<_> = all.unordered().into_iter().filter(|o| *o != "Quest").collect();
+    // Nor does this player build bridges or trouble with the shelves; the tests of the rules do.
+    let told = ["Quest", "Bridge", "Most", "OrderAll"];
+    let unordered: Vec<_> = all.unordered().into_iter().filter(|o| !told.contains(o)).collect();
     assert!(unordered.len() <= 4, "orders never given: {unordered:?}");
     // Bankruptcy, defeat and burning ruins are for the careless.
     let unseen: Vec<_> = all.unseen().into_iter().filter(|e| !tales.iter().any(|t| e.starts_with(t))).collect();

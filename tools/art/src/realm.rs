@@ -198,6 +198,7 @@ pub fn building(s: &mut Scene, id: &str, stage: usize) {
         "royal_tomb" => royal_tomb(s, stage),
         "water_boats" => water_boats(s),
         "ferry" => ferry(s),
+        "bridge" => bridge(s, stage > 0),
         "square" => square(s),
         "altar" => altar(s),
         // What lines an avenue; each stands at the back corner of its tile.

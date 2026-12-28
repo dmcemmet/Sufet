@@ -146,6 +146,8 @@ fn a_press_on_a_panel_always_does_what_it_says() {
         let mut g = game();
         g.input(Input::Resize(size.0, size.1));
         g.enter(base.clone());
+        // A king who asks for something opens a window of his own.
+        g.world.as_mut().unwrap().scenario.demands.clear();
         let dock = g.defs.buildings.iter().position(|b| b.id == "dock").unwrap() as u16;
         let dock = world(&g).buildings.iter().find(|(_, b)| b.def == dock).unwrap().0;
         g.speed = 3;

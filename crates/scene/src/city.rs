@@ -66,7 +66,12 @@ fn is_field(kind: &str) -> bool {
 impl View<'_> {
     pub fn draw(&self, list: &mut DrawList, a: &Assets) {
         let size = list.size;
-        list.ground([16, 34, 46]);
+        // A city lies under all else, but a little scene fills no more than its frame.
+        if list.quads.is_empty() {
+            list.ground([16, 34, 46]);
+        } else {
+            list.fill(rect(0, 0, size.0, size.1), [16, 34, 46, 255]);
+        }
         let t = self.cam.tile_width();
         let m = &self.world.map;
         let corners = [(0, 0), (size.0, 0), (0, size.1), (size.0, size.1)].map(|(x, y)| self.cam.pick(size, x, y));

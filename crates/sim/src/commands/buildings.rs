@@ -19,6 +19,7 @@ impl World {
             incoming: [0; Good::N],
             promised: [0; Good::N],
             orders: [Order::Accept; Good::N],
+            most: Default::default(),
             progress: 0,
             water: if let Kind::Cistern { capacity, .. } = d.kind { capacity / 4 } else { 0 },
             stage: 0,
@@ -54,6 +55,17 @@ impl World {
         if self.map.gate[i] {
             self.map.gate[i] = false;
             return;
+        }
+        // A bridge comes down in one piece.
+        if self.map.is_bridge(p) {
+            for d in DIRS4 {
+                let mut q = p.step(d);
+                while self.map.is_bridge(q) {
+                    let i = self.map.i(q);
+                    self.map.road[i] = false;
+                    q = q.step(d);
+                }
+            }
         }
         self.map.road[i] = false;
         self.map.avenue[i] = false;

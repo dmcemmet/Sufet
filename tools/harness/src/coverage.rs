@@ -15,13 +15,13 @@ macro_rules! names {
     };
 }
 names!(ORDERS, order_name, Command:
-    Road Avenue Build Fill Clear Gatepost Tax Priority Order Close Wage Trade Deal Send Route Ship Feast Venture Compete Level
+    Road Avenue Bridge Build Fill Clear Gatepost Tax Priority Order Most OrderAll Close Wage Trade Deal Send Route Ship Feast Venture Compete Level
     Raise Disband Muster Homage Borrow Repay Gift Present AskSilver Ask Aid Tribute March Submit Ransom Toll CallHero Quest Undo);
 names!(EVENTS, event_name, EventKind:
     BeastSeen Ravaged BeastSlain HeroCame HeroHurt HeroLeft QuestAsked QuestDone
     Storm Blockade PortOpen Skirmish RaidBeaten Plundered ShortOfHands Grumbling
     Placed Cleared Settled Left Upgraded Declined Fire FireOut Minted BurnedDown Collapsed Theft Fever Harvest
-    ShipArrived ShipLeft Exported Imported TaxPaid Hungry Deserted CisternDry NewMonth NewYear Debt Drought Demanded DemandMet
+    ShipArrived ShipLeft Exported Imported TaxPaid Hungry Deserted CisternDry NewMonth NewYear Debt Drought Demanded DemandWaits DemandMet
     DemandFailed CaravanArrived CaravanLeft RouteOpened ShipBuilt GalleyBuilt StanceChanged Revolt TributePaid
     TributeDue AidCame Battle ArmyHome CityFell SeaFight ShipLost ColonyFounded VoyageHome VoyageVain VoyageLost
     GamesCalled GamesHeld Quake TombRobbed StageDone MonumentDone Blessed Feast CompanyReady RaidSeen RaidBought

@@ -29,11 +29,13 @@ impl World {
         for y in 0..m.h {
             let mut x = 0;
             while x < m.w {
-                let n = (x..m.w).take_while(|x| m.is_road(pos(*x, y))).count() as i16;
+                let bridge = m.is_bridge(pos(x, y));
+                let same = |x: &i16| m.is_road(pos(*x, y)) && m.is_bridge(pos(*x, y)) == bridge;
+                let n = (x..m.w).take_while(same).count() as i16;
                 if n > 0 {
-                    writeln!(out, "road {x} {y} {n}").unwrap();
+                    writeln!(out, "{} {x} {y} {n}", if bridge { "bridge" } else { "road" }).unwrap();
                 }
-                x += n + 1;
+                x += n.max(1);
             }
         }
         for (_, b) in self.buildings.iter().filter(|(_, b)| b.burning == 0) {
@@ -81,10 +83,12 @@ impl World {
         let mut words = line.split_whitespace();
         let kind = words.next()?;
         let at = pos(words.next()?.parse().ok()?, words.next()?.parse().ok()?);
-        if kind == "road" {
+        if kind == "road" || kind == "bridge" {
             for i in 0..words.next()?.parse().ok()? {
                 let p = pos(at.x + i, at.y);
-                if !self.map.inside(p) || !self.map.is_open(p) {
+                let fits =
+                    if kind == "road" { self.map.is_open(p) } else { self.map.is_sailable(p) || self.map.is_bridge(p) };
+                if !fits {
                     return None;
                 }
                 let i = self.map.i(p);

@@ -45,9 +45,11 @@ pub enum Ground {
     LandEntry,
     /// Where ships come in.
     SeaEntry,
+    /// A road on piles, over shallow water.
+    Bridge,
 }
 impl Ground {
-    pub const ALL: [Ground; 16] = [
+    pub const ALL: [Ground; 17] = [
         Ground::Deep,
         Ground::Shallow,
         Ground::Shoal,
@@ -64,15 +66,16 @@ impl Ground {
         Ground::Road,
         Ground::LandEntry,
         Ground::SeaEntry,
+        Ground::Bridge,
     ];
     pub fn letter(self) -> char {
-        b"~-*.,:;Tk^cis=ES"[self as usize] as char
+        b"~-*.,:;Tk^cis=ESH"[self as usize] as char
     }
     pub fn from_letter(c: char) -> Option<Ground> {
         Ground::ALL.into_iter().find(|g| g.letter() == c)
     }
     pub fn is_water(self) -> bool {
-        matches!(self, Ground::Deep | Ground::Shallow | Ground::Shoal | Ground::SeaEntry)
+        matches!(self, Ground::Deep | Ground::Shallow | Ground::Shoal | Ground::SeaEntry | Ground::Bridge)
     }
     /// One tile only, and not a brush of any width.
     pub fn is_entry(self) -> bool {
@@ -103,6 +106,7 @@ pub struct TileMap {
     pub has_clay: bool,
     pub groundwater: Vec<bool>,
     pub rubble: Vec<bool>,
+    /// A road on water is a bridge.
     pub road: Vec<bool>,
     /// Gateposts: roamers do not pass. Only meaningful on a road.
     pub gate: Vec<bool>,
@@ -162,6 +166,7 @@ impl TileMap {
     pub fn ground(&self, p: Pos) -> Ground {
         let i = self.i(p);
         match self.terrain[i] {
+            Terrain::Deep | Terrain::Shallow if self.road[i] => Ground::Bridge,
             Terrain::Deep if p == self.sea_entry => Ground::SeaEntry,
             Terrain::Deep => Ground::Deep,
             Terrain::Shallow if self.shoals.contains(&p) => Ground::Shoal,
@@ -188,7 +193,7 @@ impl TileMap {
         let i = self.i(p);
         self.terrain[i] = match g {
             Ground::Deep | Ground::SeaEntry => Terrain::Deep,
-            Ground::Shallow | Ground::Shoal => Terrain::Shallow,
+            Ground::Shallow | Ground::Shoal | Ground::Bridge => Terrain::Shallow,
             Ground::Sand => Terrain::Sand,
             Ground::Fertile => Terrain::Fertile,
             Ground::Rock | Ground::Copper | Ground::Iron | Ground::Silver => Terrain::Rock,
@@ -204,7 +209,7 @@ impl TileMap {
         self.has_clay |= g == Ground::Clay;
         self.groundwater[i] = g == Ground::Damp;
         self.tree[i] = g == Ground::Trees;
-        self.road[i] = matches!(g, Ground::Road | Ground::LandEntry);
+        self.road[i] = matches!(g, Ground::Road | Ground::LandEntry | Ground::Bridge);
         // In the order of the text, whatever is painted first.
         let place = self.shoals.binary_search_by_key(&(p.y, p.x), |s| (s.y, s.x));
         match (place, g == Ground::Shoal) {
@@ -234,6 +239,9 @@ impl TileMap {
     pub fn is_road(&self, p: Pos) -> bool {
         self.inside(p) && self.road[self.i(p)]
     }
+    pub fn is_bridge(&self, p: Pos) -> bool {
+        self.is_road(p) && self.is_water(p)
+    }
     fn lane(&self, p: Pos) -> Lane {
         if self.inside(p) { self.lane.get(self.i(p)).copied().unwrap_or_default() } else { Lane::None }
     }
@@ -254,24 +262,26 @@ impl TileMap {
     pub fn building_at(&self, p: Pos) -> Option<Id> {
         if self.inside(p) { self.building[self.i(p)] } else { None }
     }
-    /// Open ground that a traveller may cross.
+    /// Open ground, or a bridge, that a traveller may cross.
     pub fn is_open(&self, p: Pos) -> bool {
         self.inside(p) && {
             let i = self.i(p);
-            self.building[i].is_none() && !matches!(self.terrain[i], Terrain::Rock) && !self.terrain[i].is_water()
+            self.building[i].is_none()
+                && self.terrain[i] != Terrain::Rock
+                && (self.road[i] || !self.terrain[i].is_water())
         }
     }
     /// Open ground, and no gate in the way.
     pub fn is_undefended(&self, p: Pos) -> bool {
         self.is_open(p) && !self.gate[self.i(p)]
     }
-    /// Water that a vessel may cross.
+    /// Water that a vessel may cross. No mast goes under a bridge.
     pub fn is_sailable(&self, p: Pos) -> bool {
-        self.is_water(p) && self.building[self.i(p)].is_none()
+        self.is_water(p) && !self.is_road(p) && self.building[self.i(p)].is_none()
     }
-    /// Water that leads to the open sea, whatever stands on it now.
+    /// Water that leads to the open sea, whatever is built on it now. Bridges bar it.
     pub fn sea(&self) -> Flood {
-        self.flood(self.sea_entry, true, |p| self.is_water(p))
+        self.flood(self.sea_entry, true, |p| self.is_water(p) && !self.is_road(p))
     }
     /// Whether ships can come up to a plot.
     pub fn by_the_sea(&self, at: Pos, size: i16) -> bool {

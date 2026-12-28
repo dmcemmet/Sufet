@@ -257,6 +257,13 @@ pub enum EventKind {
         loads: i32,
     },
     Lost,
+    /// Somebody still waits for what they asked for.
+    DemandWaits {
+        from: String,
+        good: Good,
+        loads: i32,
+        months: u64,
+    },
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]

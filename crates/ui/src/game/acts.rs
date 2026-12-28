@@ -9,6 +9,7 @@ impl Game {
                 self.defs.buildings.iter().find(|b| b.id == *k).map(|b| b.category)
             }
             Tool::Avenue => Some(Category::Beauty),
+            Tool::Bridge => Some(Category::Storage),
             _ => None,
         }
     }
@@ -209,6 +210,10 @@ impl Game {
                 self.dialog = None;
                 self.act(Act::Do(Command::Borrow { take }));
             }
+            Act::Grant(demand) => {
+                self.dialog = None;
+                self.act(Act::Do(Command::Send { demand }));
+            }
             Act::LeaveCity => self.leave_city(),
             Act::Ground(g) => {
                 if let Some(b) = &mut self.bench {
@@ -362,7 +367,9 @@ impl Game {
     pub fn command(&mut self, c: Command) -> bool {
         let Some(w) = &mut self.world else { return false };
         let cue = match &c {
-            Command::Road { .. } | Command::Avenue { .. } | Command::Gatepost { .. } => Cue::Road,
+            Command::Road { .. } | Command::Avenue { .. } | Command::Bridge { .. } | Command::Gatepost { .. } => {
+                Cue::Road
+            }
             Command::Build { .. } | Command::Fill { .. } => Cue::Build,
             Command::Clear { .. } => Cue::Clear,
             Command::Route { .. } | Command::Ransom { .. } | Command::Compete { .. } => Cue::Coin,
@@ -392,6 +399,7 @@ impl Game {
         Some(match self.tool.as_ref()? {
             Tool::Road => Command::Road { from, to },
             Tool::Avenue => Command::Avenue { from, to },
+            Tool::Bridge => Command::Bridge { from, to },
             Tool::Clear => Command::Clear { from, to },
             Tool::Gate => Command::Gatepost { at: to },
             Tool::Muster(c) => Command::Muster { company: *c, at: Some(to) },

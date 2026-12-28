@@ -167,7 +167,11 @@ impl Steward {
             // Two companies hold a landing; to march out takes four.
             // A hall trains one man at a time, so a great host needs a second.
             let host = s.world.scenario.raids.iter().any(|r| r.men > 24 && r.ransom == 0);
-            let halls = if (Self::conquers(s) || host) && people > 600 { 2 } else { 1 };
+            // With a full chest it raises one more.
+            let halls = match (Self::conquers(s) || host) && people > 600 {
+                true => 2 + (host && s.world.city.money > 6000) as i32,
+                false => 1,
+            };
             if self.count(s, "barracks") < halls && self.build(s, "barracks", gate, 8) {
                 return true;
             }

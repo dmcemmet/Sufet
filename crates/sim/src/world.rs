@@ -231,16 +231,24 @@ impl World {
     pub fn may_build(&self, id: &str) -> bool {
         self.allows(id) && self.is_open(id)
     }
+    /// Whether the player may bridge the water: wherever there could be a ferry.
+    pub fn may_bridge(&self) -> bool {
+        self.may_build("ferry") && self.map.terrain.iter().any(|t| t.is_water())
+    }
     /// Whether there is anything on this map that the building could be put on.
     pub fn usable(&self, d: &BuildingDef) -> bool {
+        self.may_build(&d.id) && self.has_ground_for(d)
+    }
+    /// Whether the map has the rock, ore or clay that a building needs.
+    fn has_ground_for(&self, d: &BuildingDef) -> bool {
         let ore = |g| self.map.ore.contains(&Some(g));
-        self.may_build(&d.id)
-            && match d.site {
-                Site::Copper => ore(Good::Copper),
-                Site::Iron => ore(Good::IronOre),
-                Site::Silver => ore(Good::SilverOre),
-                _ => true,
-            }
+        match d.site {
+            Site::Rock => self.map.terrain.contains(&Terrain::Rock),
+            Site::Copper => ore(Good::Copper),
+            Site::Iron => ore(Good::IronOre),
+            Site::Silver => ore(Good::SilverOre),
+            _ => true,
+        }
     }
     /// Whether the mission has a building at all, now or later.
     pub fn allows(&self, id: &str) -> bool {
@@ -252,8 +260,17 @@ impl World {
     }
     /// Whether a good can be had here at all: grown or made, or bought from abroad.
     pub fn can_have(&self, defs: &Defs, g: Good) -> bool {
-        let makes = |d: &BuildingDef| matches!(&d.kind, Kind::Producer { output, .. } if output.0 == g);
-        defs.buildings.iter().any(|d| makes(d) && self.allows(&d.id))
+        // What a workshop works with must be had as well.
+        let makes = |d: &BuildingDef| match &d.kind {
+            Kind::Producer { output, inputs, .. } => {
+                output.0 == g
+                    && self.allows(&d.id)
+                    && self.has_ground_for(d)
+                    && inputs.iter().all(|i| self.can_have(defs, i.0))
+            }
+            _ => false,
+        };
+        defs.buildings.iter().any(makes)
             || (0..defs.partners.len())
                 .any(|i| self.knows(defs, i) && defs.partners[i].sells.iter().any(|o| o.good == g))
     }

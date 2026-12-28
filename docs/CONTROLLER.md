@@ -67,6 +67,12 @@ foot of the screen. After a touch the first press of A only shows where the poin
 Some options, and *Sell* or *Buy* on the Trade page, are boxes with an arrow. **A** opens the list with what is chosen
 now lit, up and down move in it, **A** takes a line and **B** closes it with nothing changed.
 
+## Sensitivity
+
+*Controller*, *Settings* has four sliders: for the **pointer** and for the **view**, each for the touchpads (on a Steam
+Deck) and for the sticks. The middle is the usual speed; three steps up double it, three steps down halve it.
+The sliders of the view also set how fast pages scroll.
+
 ## Vibration
 
 Under *Options*, *Vibration* (on a Steam Deck a list), each on until you turn it off:
@@ -107,7 +113,7 @@ With a mouse no keyboard opens, for then there is a real one.
    | **Left** | Moves the map, scrolls in pages and windows | Back: puts the tool away, or closes what is open |
    | **Right** | Moves the pointer | Presses, looks or builds. Keep it pressed and slide for a street or a row of houses; at the rim of the pad it goes on by itself |
 
-   Two switches under *Controller* change this. **Swap the touchpads** gives the pointer to
+   Two switches under *Controller*, *Settings* change this. **Swap the touchpads** gives the pointer to
    the left one. **Pointer over the whole screen** lets it out over the side panel and the top bar too; without
    it the pointer stays over the city and whatever lies open there, and X leads to the panel. In
    pages and windows it always goes everywhere.

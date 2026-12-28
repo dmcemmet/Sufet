@@ -395,7 +395,8 @@ than two landings share one, and recover when rested.
 - **Dock:** 15 bays, 4 loads each, for goods on their way out or in. What is for
   sale lies side by side, each kind with its share of the bays and at least one.
   When no bay is free, a merchant lands nothing.
-- Orders per good: *accept*, *do not accept*, *fetch*, *empty*, and *keep N*.
+- Orders per good: *accept*, *do not accept*, *fetch* and *empty*, and the
+  most of it that the store takes in, by eighths of its room.
 - Couriers prefer the nearest valid store. A blocked courier waits at its
   building and shows the reason.
 
@@ -608,7 +609,7 @@ and belong in the data files.
 | Road | 1×1 | 4 | – | Movement |
 | Paving | 1×1 | 12 | – | Desirability; collects rain; allows no traffic |
 | Gatepost | 1×1 | 20 | – | Filters walkers |
-| Bridge | 1×N | 60 per tile | – | Crosses shallow water |
+| Bridge | 1×N | 40 per tile | – | A road on piles, straight from shore to shore, up to 24 tiles of water. Ships and boats cannot pass it, and it may not shut a harbour off from the sea. Known wherever ferries are |
 | Well | 1×1 | 15 | – | Basic water |
 | Channel | 1×1 | 8 | – | Joins the water network |
 | Rain cistern | 3×3 | 150 | 2 | Stores rain |

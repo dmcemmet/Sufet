@@ -118,7 +118,7 @@ impl Game {
         for (i, a) in w.city.asked.iter().enumerate() {
             let d = &w.scenario.demands[a.demand as usize];
             let months = w.months_until(a.due);
-            let have = w.stored(&self.defs, d.good);
+            let have = w.unpromised(&self.defs, d.good).max(0);
             let (want, good) = (d.loads * LOAD, d.good.label());
             let mut text = t!(
                 "{have} of {want} {good:low} · {n} {n|month|months} left",

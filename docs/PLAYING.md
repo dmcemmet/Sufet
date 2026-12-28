@@ -397,7 +397,8 @@ Timber goes into ships, great works and iron.
 - A cart that has to turn back and finds its shelf filled looks for another
   store, and waits at the door if there is none.
 - For each good a store can **accept**, **refuse**, **fetch** from others, or
-  **empty** itself.
+  **empty** itself, and take in only so much of it as you say. Goods that this
+  land can never have are not listed.
 - A farm or workshop with nowhere to send its goods stops and says so.
 
 ## Demands and favour

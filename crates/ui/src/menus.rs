@@ -12,7 +12,7 @@ mod free;
 mod options;
 mod voyages;
 pub(crate) use free::SIZES;
-pub(crate) use options::trade_key;
+pub(crate) use options::{store_key, trade_key};
 
 const CREDITS: &str = "SUFET is a city builder in the spirit of the great ones of the nineties, set among the Phoenicians, who left the world its alphabet and very few books.\n\nEvery picture, sound and tune is made by the programs in the source tree. The lettering is Cinzel, by Natanael Gama, Metamorphous, by James Grieshaber, and Gabriela, by Eduardo Tunni.\n\nFree software under the MIT licence.";
 

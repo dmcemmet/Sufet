@@ -148,6 +148,33 @@ pub(super) fn water_boats(s: &mut Scene) {
     }
 }
 
+/// One tile of a bridge: boards across two beams on tarred piles, with a rail on
+/// each side. It runs down to the right, or down to the left.
+pub(super) fn bridge(s: &mut Scene, left: bool) {
+    // Along the way, across it, and up.
+    let at = |u: f32, v: f32, z: f32| if left { [v, u, z] } else { [u, v, z] };
+    let grain = if left { 0 } else { 1 };
+    for v in [0.14, 0.86] {
+        s.bx(at(0.0, v - 0.035, -0.02), at(1.0, v + 0.035, 0.05), Wood(CEDAR, 1 - grain));
+        // Two piles to a tile, so that the row stays even from tile to tile.
+        for u in [0.25, 0.75] {
+            let [x, y, _] = at(u, v, 0.0);
+            s.cyl(x, y, -0.34, 0.27, 0.036, Bark);
+            s.ell([x, y, 0.275], [0.04, 0.04, 0.02], Wood(rgb(0xB19468), 2));
+        }
+        s.cap(at(0.0, v, 0.215), at(1.0, v, 0.215), 0.018, Wood(rgb(0x8E6A44), 1 - grain));
+    }
+    for u in [0.25, 0.75] {
+        s.cap(at(u, 0.1, -0.05), at(u, 0.9, -0.05), 0.03, Bark);
+    }
+    for i in 0..8 {
+        let (a, b) = (i as f32 / 8.0, (i + 1) as f32 / 8.0 - 0.012);
+        let shade = 0.88 + 0.2 * r(i, 41);
+        let (near, far) = (0.06 + 0.03 * r(i, 42), 0.94 - 0.03 * r(i, 43));
+        s.bx(at(a, near, 0.045), at(b, far, 0.075 + 0.008 * r(i, 44)), Wood(mul(rgb(0xB59A70), shade), grain));
+    }
+}
+
 /// A landing with a shelter for those who wait, and a horn to call the boat.
 pub(super) fn ferry(s: &mut Scene) {
     pier(s, 2.0);

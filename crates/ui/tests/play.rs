@@ -11,7 +11,7 @@ fn all_parts(g: &mut Game) {
 #[test]
 fn a_shelf_closes_when_something_else_is_taken() {
     let mut g = game();
-    g.start("arwad").unwrap();
+    g.start("dor").unwrap();
     all_parts(&mut g);
     g.draw();
     for tool in ["tool:road", "tool:clear", "tool:house", "tool:great", "tool:gate"] {
@@ -653,6 +653,63 @@ fn stories_and_offers_open_one_after_the_other() {
     assert_eq!(g.world.as_ref().unwrap().loan.owed, 0);
 }
 
+fn jars_for_tyre() -> sim::Demand {
+    sim::Demand {
+        year: 0,
+        month: 0,
+        from: "Tyre".into(),
+        good: Good::Purple,
+        loads: 3,
+        months: 9,
+        pay: 0,
+        text: "They need jars.".into(),
+        nation: None,
+    }
+}
+/// Whoever asks for something opens a window, and again before the time is up. It has a
+/// button to send the goods as soon as there are enough.
+#[test]
+fn a_request_opens_a_window_and_is_repeated() {
+    let mut g = game();
+    g.enter(data::start("sidon", 1).unwrap());
+    let w = g.world.as_mut().unwrap();
+    (w.scenario.demands, w.fortunes.peace) = (vec![], true);
+    let now = w.date();
+    w.scenario.demands.push(sim::Demand { year: now.year, month: now.month + 1, ..jars_for_tyre() });
+    let mut seen = vec![];
+    for _ in 0..sim::TICKS_PER_MONTH * 11 {
+        g.world.as_mut().unwrap().step(&g.defs);
+        g.hear();
+        g.hear();
+        match g.dialog {
+            Some(Dialog::Asked(0)) => {
+                let w = g.world.as_ref().unwrap();
+                seen.push(w.months_until(w.city.asked[0].due));
+                g.draw();
+                let send = g.hits.iter().find(|h| h.key == "asked:send").unwrap();
+                assert!(matches!(send.act, Act::Nothing), "the stores are empty");
+                press(&mut g, "asked:later");
+                assert_eq!(g.dialog, None);
+            }
+            _ => g.dialog = None,
+        }
+    }
+    assert_eq!(seen, [9, 6, 3, 1]);
+    assert!(g.world.as_ref().unwrap().city.asked.is_empty(), "the time is up");
+    // The same with full stores.
+    g.enter(data::demo_town(&g.defs));
+    let w = g.world.as_mut().unwrap();
+    let store = w.buildings.iter().find(|(_, b)| g.defs.b(b.def).id == "storehouse").unwrap().0;
+    w.buildings.get_mut(store).unwrap().stock[Good::Purple.i()] = 900;
+    let last = w.scenario.demands.len() as u16;
+    w.scenario.demands.push(sim::Demand { year: 99, ..jars_for_tyre() });
+    w.city.asked = vec![sim::Asked { demand: last, due: w.tick + 90_000 }];
+    g.dialog = Some(Dialog::Asked(last));
+    g.draw();
+    press(&mut g, "asked:send");
+    assert!(g.dialog.is_none() && g.world.as_ref().unwrap().city.asked.is_empty());
+}
+
 /// A picture that nobody needs costs battery.
 #[test]
 fn the_picture_is_quick_only_while_something_happens() {
@@ -787,4 +844,48 @@ fn a_person_sets_how_much_is_sold_in_a_year() {
         press(&mut g, "yearly:pottery+");
     }
     assert_eq!(set(&g), None);
+}
+/// A storehouse and a granary take everything, or nothing, at one press.
+#[test]
+fn a_store_takes_all_or_nothing_at_one_press() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs));
+    for kind in ["storehouse", "granary"] {
+        let w = g.world.as_ref().unwrap();
+        let id = w.buildings.iter().find(|(_, b)| g.defs.b(b.def).id == kind).map(|(id, _)| id);
+        let Some(id) = id else { panic!("no {kind}") };
+        g.selected = Some(id);
+        let count = |g: &Game, o| {
+            let b = g.world.as_ref().unwrap().buildings.get(id).unwrap();
+            Good::ALL.iter().filter(|x| x.is_food() == (kind == "granary") && b.orders[x.i()] == o).count()
+        };
+        let all = count(&g, Order::Accept);
+        assert!(all > 3);
+        for (key, order) in [("order:all:refuse", Order::Refuse), ("order:all:accept", Order::Accept)] {
+            g.draw();
+            press(&mut g, key);
+            assert_eq!(count(&g, order), all, "{kind} {key}");
+        }
+        // And no more of one good than is set, step by step.
+        let (key, good) = if kind == "granary" { ("cheese", Good::Cheese) } else { ("clay", Good::Clay) };
+        let most = |g: &Game| g.world.as_ref().unwrap().buildings.get(id).unwrap().most.get(&good).copied();
+        let mut seen = vec![most(&g)];
+        for line in [1, 7, 0] {
+            g.draw();
+            press(&mut g, &format!("most:{key}"));
+            g.draw();
+            press(&mut g, &format!("most:{key}{line}"));
+            seen.push(most(&g));
+        }
+        let part = if kind == "granary" { 300 } else { 400 };
+        assert_eq!(seen, [None, Some(7 * part), Some(part), None]);
+        // What it is told to send away has no such limit to set.
+        g.draw();
+        press(&mut g, &format!("order:{key}"));
+        g.draw();
+        press(&mut g, &format!("order:{key}3"));
+        g.draw();
+        assert_eq!(g.world.as_ref().unwrap().buildings.get(id).unwrap().orders[good.i()], Order::Empty);
+        assert!(!g.hits.iter().any(|h| h.key == format!("most:{key}")));
+    }
 }

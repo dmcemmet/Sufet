@@ -32,7 +32,7 @@ pub(super) const HELP: &[(&str, &str)] = &[
     ),
     (
         "Over the water",
-        "Two ferry landings that face each other across the sea join their roads. Water boats fill a tank from a spring under the sea, where there is no rain or well.",
+        "Two ferry landings that face each other across the sea join their roads. So does a bridge, but ships cannot pass it. Water boats fill a tank from a spring under the sea, where there is no rain or well.",
     ),
     (
         "Metals",

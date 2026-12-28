@@ -95,12 +95,14 @@ impl Game {
     pub(crate) fn thumb(&mut self, h: Hand, to: Option<(f32, f32)>) {
         (self.pad.held, self.pad.last) = (true, self.time);
         let land = h == self.land_hand();
+        let s = &self.profile.settings;
+        let pace = Settings::pace(if land { s.pad_view } else { s.pad_pointer });
         let t = &mut self.pad.thumbs;
         let was = std::mem::replace(&mut t.of[h as usize].at, to);
         t.of[h as usize].last = Some(self.time);
         match (was, to) {
             (Some(a), Some(b)) if land => {
-                let by = ((b.0 - a.0) * REACH, (b.1 - a.1) * REACH);
+                let by = ((b.0 - a.0) * REACH * pace, (b.1 - a.1) * REACH * pace);
                 t.moved = (t.moved.0 + by.0, t.moved.1 + by.1);
                 t.way += by.0.hypot(by.1);
                 let notch = t.way >= NOTCH;
@@ -111,7 +113,7 @@ impl Game {
             }
             (Some(a), Some(b)) => {
                 let by = (b.0 - a.0, b.1 - a.1);
-                let far = AIM * (1.0 + DASH * (by.0.hypot(by.1) / QUICK).min(1.0));
+                let far = pace * AIM * (1.0 + DASH * (by.0.hypot(by.1) / QUICK).min(1.0));
                 self.steer((by.0 * far, by.1 * far));
             }
             // It stops what still glides.

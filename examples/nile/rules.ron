@@ -1,6 +1,6 @@
 (
     start_money: 4000, debt_limit: 2000,
-    road_cost: 2, avenue_cost: 10, clear_cost: 1, gatepost_cost: 15,
+    road_cost: 2, avenue_cost: 10, bridge_cost: 30, clear_cost: 1, gatepost_cost: 15,
     workforce: 40, wage: 50, food_use: 6, goods_use: 2, clothes_use: 1,
     water_use: 12, rain_yield: 0,
     upgrade_days: 6, decline_days: 32, service_days: 96,
