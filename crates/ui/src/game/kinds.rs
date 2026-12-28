@@ -66,6 +66,8 @@ pub enum Dialog {
     Stage,
     /// The king offers to lend silver.
     Loan,
+    /// Somebody asks for goods, or asks again: the number among the demands of the mission.
+    Asked(u16),
     Won,
     Lost,
 }
@@ -74,6 +76,7 @@ pub enum Dialog {
 pub enum Tool {
     Road,
     Avenue,
+    Bridge,
     Clear,
     Gate,
     Build(String),
@@ -98,6 +101,8 @@ pub enum Act {
     Voyage(String),
     /// Take the loan on offer, or turn it down.
     Loan(bool),
+    /// Send what was asked for, and close the window.
+    Grant(usize),
     Open(Page),
     Dialog(Dialog),
     Back,

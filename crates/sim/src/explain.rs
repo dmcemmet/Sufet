@@ -172,6 +172,67 @@ impl Reason {
         tr(plain).into_owned()
     }
 }
+/// Reasons as points of a list, each with what stands under it. What a house needs is
+/// told once: a heading, and the needs below it.
+pub fn points(reasons: &[Reason]) -> Vec<(&Reason, String, Vec<String>)> {
+    let mut out: Vec<(&Reason, String, Vec<String>)> = vec![];
+    let of = |losing: bool| -> Vec<Need> {
+        let needs = reasons.iter().filter_map(|r| match r {
+            Reason::Losing { need, .. } if losing => Some(*need),
+            Reason::Wants { need, .. } if !losing => Some(*need),
+            _ => None,
+        });
+        needs.collect()
+    };
+    for r in reasons {
+        let (losing, head) = match r {
+            Reason::Losing { days_left: n, .. } => {
+                (true, t!("The house will decline in {n} {n|day|days}. Missing:", n))
+            }
+            Reason::Wants { tier, .. } => (false, t!("To become a {tier:low} it needs:", tier)),
+            _ => {
+                out.push((r, r.text(), vec![]));
+                continue;
+            }
+        };
+        if out.iter().any(|o| std::mem::discriminant(o.0) == std::mem::discriminant(r)) {
+            continue;
+        }
+        let needs = of(losing);
+        out.push(if needs.len() == 1 { (r, r.text(), vec![]) } else { (r, head, summed(&needs)) });
+    }
+    out
+}
+/// Needs in words, with those that come from the same hands on one line.
+fn summed(needs: &[Need]) -> Vec<String> {
+    let mut out = vec![];
+    let from = |n: &Need| match n {
+        Need::Ware(g) => Some((0, g.label())),
+        Need::Luxury(g) => Some((1, g.label())),
+        Need::Visit(Service::Faith | Service::Healer | Service::Sweet) => None,
+        Need::Visit(s) => Some((2, s.label())),
+        _ => None,
+    };
+    for (i, need) in needs.iter().enumerate() {
+        let Some((whom, _)) = from(need) else {
+            out.push(need.text());
+            continue;
+        };
+        let same = |n: &Need| from(n).filter(|f| f.0 == whom).map(|f| words::low(&tr(f.1)));
+        if needs[..i].iter().any(|n| same(n).is_some()) {
+            continue;
+        }
+        let all: Vec<String> = needs.iter().filter_map(same).collect();
+        let list = all.join(", ");
+        out.push(match whom {
+            _ if all.len() == 1 => need.text(),
+            0 => t!("from a bazaar seller: {list}", list),
+            1 => t!("from a luxury market: {list}", list),
+            _ => t!("visits: {list}", list),
+        });
+    }
+    out
+}
 impl Need {
     pub fn text(&self) -> String {
         let plain = match self {

@@ -124,6 +124,7 @@ pub fn entries() -> Vec<Entry> {
         ("square", 1, 0),
         ("altar", 1, 0),
         ("avenue", 4, 0),
+        ("bridge", 2, 0),
     ];
     for (id, stages, icon) in staged {
         for g in 0..*stages {

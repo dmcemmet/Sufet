@@ -98,6 +98,33 @@ impl Game {
         col(vec![words(Style::Body, INK, text), col(terms).gap(4), words(Style::Small, FADED, rest)]).gap(12)
     }
 
+    /// What somebody asks for, what the stores have of it, and how long there is.
+    fn asked<'a>(&self, w: &World, i: usize) -> Node<'a> {
+        let a = &w.city.asked[i];
+        let d = &w.scenario.demands[a.demand as usize];
+        let (want, have) = (d.loads * sim::LOAD, w.unpromised(&self.defs, d.good).max(0));
+        let months = w.months_until(a.due);
+        let mut facts = vec![
+            fact("They ask for", t!("{good:low}, {n}", good = d.good.label(), n = d.good.amount(want)), INK),
+            fact("In your stores", d.good.amount(have), if have >= want { GREEN } else { RED }),
+            fact("Time left", t!("{n} {n|month|months}", n = months), if months <= 1 { RED } else { INK }),
+        ];
+        if d.pay > 0 {
+            facts.push(fact("They pay", t!("{n} {n|shekel|shekels}", n = d.pay), GREEN));
+        }
+        let rest = match (have >= want, months <= 1) {
+            (true, _) => "You have all of it. If you wait, you can still send it from the Overview page.",
+            (false, false) => {
+                "You do not have enough yet. You will be reminded before the time runs out, and you can send it from the Overview page."
+            }
+            (false, true) => {
+                "You do not have enough, and this is the last month. If nothing comes, they will remember it."
+            }
+        };
+        let from = line(Style::Head, INK, &d.from);
+        col(vec![from, words(Style::Body, INK, &d.text), col(facts).gap(4), words(Style::Small, FADED, rest)]).gap(12)
+    }
+
     /// The end of a mission, for better or worse.
     pub(super) fn ending<'a>(&self, w: &World, won: bool) -> Node<'a> {
         let text = if !won {
@@ -192,6 +219,17 @@ impl Game {
                     ("No, thank you", Act::Loan(false), "loan:no"),
                 );
                 ("An empty treasury", 560, 0, self.loan(w), foot)
+            }
+            Dialog::Asked(n) => {
+                let Some(w) = &self.world else { return };
+                let Some(i) = w.city.asked.iter().position(|a| a.demand == n) else { return };
+                let d = &w.scenario.demands[n as usize];
+                let send = button("Send it", Act::Grant(i), "asked:send").tip("Goods leave from the stores");
+                let able = w.unpromised(&self.defs, d.good) >= d.loads * sim::LOAD;
+                let later = button(if able { "Not now" } else { "Close" }, Act::PlayOn, "asked:later");
+                let foot = vec![send.able(able).wide(200).tall(36), spring(), later.wide(200).tall(36)];
+                let first = w.months_until(w.city.asked[i].due) >= d.months as u64;
+                (if first { "A request" } else { "Somebody is still waiting" }, 560, 0, self.asked(w, i), foot)
             }
             Dialog::Won | Dialog::Lost => {
                 let Some(w) = &self.world else { return };

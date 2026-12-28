@@ -42,7 +42,14 @@ impl Steward {
         // The well has to stand within its reach of the thirsty.
         let w = &s.world;
         let Some(def) = &Self::known(s, "well") else { return false };
-        let spot = area(&w.map, at, 2, 4).find(|p| w.can_place(def, *p).is_ok() && !self.streets.contains(p));
+        // Where it helps the most of them, and then as near to them as can be.
+        let worth = |p: &Pos| {
+            let far = dry.iter().map(|h| dist_to_rect(*p, *h, 2)).filter(|v| *v <= 4);
+            let (n, sum) = far.fold((0, 0), |(n, sum), v| (n + 1, sum + v));
+            (n, -sum, std::cmp::Reverse(*p))
+        };
+        let free = |p: &Pos| w.can_place(def, *p).is_ok() && !self.streets.contains(p);
+        let spot = area(&w.map, at, 2, 4).filter(free).max_by_key(worth);
         if let Some(p) = spot {
             return self.give(s, Command::Build { kind: "well".into(), at: p });
         }

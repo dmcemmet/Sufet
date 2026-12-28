@@ -71,6 +71,7 @@ fn brush(g: Ground) -> Brush {
         Ground::Iron => ("ground/stone/0/0", "ore/ironore/0", "Iron", "A vein in the rock, for an iron mine"),
         Ground::Silver => ("ground/stone/0/0", "ore/silverore/0", "Silver", "A vein in the rock, for a silver mine"),
         Ground::Road => ("ground/grass/0/0", "road/5/0", "Road", "A road that is there from the start"),
+        Ground::Bridge => ("shallow/0/0", "bridge/0", "Bridge", "A road over the water, from one shore to the other"),
         Ground::LandEntry => {
             ("ground/grass/0/0", "in", "Settlers", "Where settlers and caravans come in. A map has one")
         }

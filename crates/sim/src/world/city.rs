@@ -81,6 +81,9 @@ pub struct Building {
     pub promised: Goods,
     #[serde(with = "crate::saves::list")]
     pub orders: [Order; Good::N],
+    /// The most units of a good that a store takes in, where the governor has set it.
+    #[serde(default, deserialize_with = "crate::saves::list::later")]
+    pub most: std::collections::BTreeMap<Good, i32>,
     /// Shut by the governor: it has no posts and does no work.
     pub closed: bool,
     /// Work done, in worker-days, times the yearly output.

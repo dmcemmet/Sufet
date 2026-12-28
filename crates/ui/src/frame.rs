@@ -37,6 +37,7 @@ impl Game {
             let (name, size) = match tool {
                 Tool::Road => ("road".into(), 1),
                 Tool::Avenue => ("avenue".into(), 1),
+                Tool::Bridge => ("bridge".into(), 1),
                 Tool::Clear => ("clear".into(), 1),
                 Tool::Gate | Tool::Muster(_) => ("gatepost".into(), 1),
                 Tool::Build(k) => (k.clone(), self.defs.buildings[self.defs.find(k).unwrap()].size),
@@ -142,6 +143,7 @@ impl Game {
                     pen.layer("sketch");
                     self.draw_sketch(&mut pen, &price);
                     self.draw_news(&mut pen, w);
+                    self.draw_paused(&mut pen);
                     pen.layer("info");
                     self.draw_info(&mut pen, w);
                     pen.layer("top");

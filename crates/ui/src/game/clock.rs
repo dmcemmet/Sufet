@@ -114,6 +114,12 @@ impl Game {
     }
     /// `felt` becomes the strongest thing for the hands to feel.
     fn tell(&mut self, felt: &mut Option<Buzz>) {
+        // What has been sent in the meantime need not be asked for again.
+        let open = |d: &Dialog| match (d, &self.world) {
+            (Dialog::Asked(n), Some(w)) => w.city.asked.iter().any(|a| a.demand == *n),
+            _ => true,
+        };
+        self.waiting.retain(open);
         if self.dialog.is_none() && !self.waiting.is_empty() {
             self.dialog = Some(self.waiting.remove(0));
         }
@@ -146,13 +152,29 @@ impl Game {
                     self.waiting.push(Dialog::Loan);
                     *felt = Some(Buzz::News).max(*felt);
                 }
+                EventKind::Demanded { from, good, loads } | EventKind::DemandWaits { from, good, loads, .. } => {
+                    let same = |a: &&sim::Asked| {
+                        let d = &w.scenario.demands[a.demand as usize];
+                        (&d.from, d.good, d.loads) == (from, *good, *loads)
+                    };
+                    if let Some(d) = w.city.asked.iter().rfind(same).map(|a| Dialog::Asked(a.demand))
+                        && !self.waiting.contains(&d)
+                    {
+                        self.waiting.push(d);
+                    }
+                }
                 EventKind::NewYear if self.profile.settings.autosave => {
                     let bytes = pack(&self.defs, w, self.voyage, self.places, &self.messages);
                     let _ = self.host.write(&format!("{AUTOSAVE}.sufet"), &bytes);
                 }
                 _ => {}
             }
-            let Some((text, bad, cue)) = crate::news::news(&self.defs, &e.kind) else { continue };
+            let Some((mut text, bad, cue)) = crate::news::news(&self.defs, &e.kind) else { continue };
+            if w.city.trade.iter().all(|t| *t == sim::Trade::None)
+                && let Some(vain) = crate::news::in_vain(&e.kind)
+            {
+                text = vain;
+            }
             self.cues.push(cue);
             // Do not repeat the same news within a fortnight.
             let fresh = |m: &Message| m.text == text && e.tick < m.tick + 14 * TICKS_PER_DAY;

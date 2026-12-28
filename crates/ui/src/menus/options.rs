@@ -1,14 +1,15 @@
 //! The window with the settings: four groups in two columns, so that all of them
 //! are seen at once, on a small screen too.
 use super::*;
-use sim::{Command, Good, Trade};
+use sim::{Command, Good, Kind, Order, Trade};
+use std::borrow::Cow;
 
 /// One line of a list: its name, what it does, how to choose it, and whether it is chosen.
 pub(crate) struct Choice {
-    name: &'static str,
-    tip: &'static str,
+    pub name: Cow<'static, str>,
+    pub tip: &'static str,
     act: Act,
-    on: bool,
+    pub on: bool,
     able: bool,
 }
 
@@ -22,7 +23,7 @@ impl Game {
     /// What the list with this key offers.
     pub(crate) fn choices_of(&self, key: &str) -> Vec<Choice> {
         let s = &self.profile.settings;
-        let one = |name, tip, on, act| Choice { name, tip, act, on, able: true };
+        let one = |name: &'static str, tip, on, act| Choice { name: name.into(), tip, act, on, able: true };
         match key {
             "opt:scale" => (0..)
                 .zip(["Auto", "Small", "Large"])
@@ -63,15 +64,16 @@ impl Game {
                 one(name, tip, (s.alerts, s.ticks) == (a, t), self.with(|n| (n.alerts, n.ticks) = (a, t)))
             })
             .collect(),
-            _ => self.trades(key),
+            _ if key.starts_with("trade:") => self.trades(key),
+            _ => self.store_choices(key),
         }
     }
 
     /// A line of the window with a box that opens a list.
     fn listed<'a>(&self, label: &str, key: &str) -> Node<'a> {
         let now = self.choices_of(key).into_iter().find(|c| c.on);
-        let (name, tip) = now.map_or(("", ""), |c| (c.name, c.tip));
-        row(vec![line(Style::Bold, INK, label).grow(1), self.combo(name, key, tip)])
+        let (name, tip) = now.map_or(Default::default(), |c| (c.name, c.tip));
+        row(vec![line(Style::Bold, INK, label).grow(1), self.combo(&name, key, tip)])
     }
     /// The box that opens the list with this key.
     pub(crate) fn combo<'a>(&self, name: &str, key: &str, tip: &str) -> Node<'a> {
@@ -93,9 +95,40 @@ impl Game {
             // Sell all that is wanted, but begin with a little when buying.
             let yearly = (mode == Trade::Import).then_some(5 * sim::LOAD);
             let act = Act::Do(Command::Deal { good: *good, mode, yearly });
-            Choice { name, tip, act, on: now == mode, able }
+            Choice { name: name.into(), tip, act, on: now == mode, able }
         })
         .collect()
+    }
+    /// What the store on the open paper does with a good, or how much of it it takes in.
+    fn store_choices(&self, key: &str) -> Vec<Choice> {
+        let b = self.selected.and_then(|id| self.world.as_ref()?.buildings.get(id));
+        let of = |kind| Good::ALL.iter().find(|g| store_key(kind, **g) == key);
+        let Some(b) = b else { return vec![] };
+        let Kind::Store { capacity, .. } = self.defs.b(b.def).kind else { return vec![] };
+        if let Some(good) = of("order") {
+            let one = |(order, name, tip): (Order, &'static str, _)| {
+                let act = Act::Do(Command::Order { at: b.at, good: *good, order });
+                Choice { name: name.into(), tip, act, on: b.orders[good.i()] == order, able: true }
+            };
+            return [
+                (Order::Accept, "Accept", "Take what is brought"),
+                (Order::Refuse, "Refuse", "Take no more"),
+                (Order::Fetch, "Fetch", "Send a donkey to bring it from other stores"),
+                (Order::Empty, "Empty", "Send it away to other stores"),
+            ]
+            .map(one)
+            .into();
+        }
+        let Some(good) = of("most") else { return vec![] };
+        let now = b.most.get(good).copied().unwrap_or(capacity);
+        // By eighths of the store: in a storehouse that is a bay.
+        let one = |part: i32| {
+            let n = capacity * part / 8;
+            let act = Act::Do(Command::Most { at: b.at, good: *good, units: (n < capacity).then_some(n) });
+            let tip = "The most of it that is taken in";
+            Choice { name: good.count(n).into(), tip, act, on: now == n, able: true }
+        };
+        (1..=8).rev().map(one).collect()
     }
 
     /// The key of the list that is open in the window before the player.
@@ -111,7 +144,7 @@ impl Game {
         // What lies under it keeps still.
         pen.rolls.seen.clear();
         let one = |(i, c): (usize, Choice)| {
-            let (name, tip) = (c.name.into(), c.tip.into());
+            let (name, tip) = (c.name.into_owned(), c.tip.into());
             Item { name, act: c.act, key: format!("{key}{i}"), tip, on: c.on, able: c.able }
         };
         let items = self.choices_of(key).into_iter().enumerate().map(one).collect();
@@ -189,6 +222,10 @@ impl Game {
         ]);
         grid(2, vec![col(left).gap(6), col(right).gap(6)]).gap(36).grow(1)
     }
+}
+/// The key of a box on the paper of a store: `order` or `most`, and the good.
+pub(crate) fn store_key(kind: &str, g: Good) -> String {
+    format!("{kind}:{g:?}").to_lowercase()
 }
 /// The key of the box that says what is done with a ware.
 pub(crate) fn trade_key(g: Good) -> String {

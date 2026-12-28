@@ -38,7 +38,72 @@ impl Building {
     }
 }
 
+/// Units of one good after which a bazaar fetches no more of it.
+pub(crate) const STALL: i32 = 400;
+/// How a good fares at a bazaar.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Supply {
+    /// The buyer is out for it, or on the way back with so many units.
+    Coming(i32),
+    OnSale,
+    /// Little is left, and the stores have no more.
+    RunsOut,
+    /// Gone from the stall, and the buyer has yet to go for what the stores have.
+    Waits,
+    /// Gone from the stall and from the stores.
+    Missing,
+    /// No house here would buy it.
+    Unwanted,
+}
+/// A line of what a bazaar sells: units on its stall, units in all stores.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Ware {
+    pub good: Good,
+    pub here: i32,
+    pub stored: i32,
+    pub supply: Supply,
+}
+
 impl World {
+    /// What such a bazaar sells, and whether anybody would have it: nobody walks for wool
+    /// while there is no house that would wear it.
+    pub(crate) fn sold_at(&self, defs: &Defs, fine: bool) -> Vec<(Good, bool)> {
+        let luxuries = !self.has_fine_markets(defs);
+        let mut asked = vec![false; defs.tiers.len()];
+        for h in self.buildings.iter().filter_map(|(_, b)| b.house.as_ref()) {
+            asked[defs.next_tier(h.tier).unwrap_or(h.tier) as usize] = true;
+        }
+        let asked = |g: Good| defs.tiers.iter().zip(&asked).any(|(t, a)| *a && t.goods.contains(&g));
+        let sells = |g: &Good| match fine {
+            true => defs.is_fine(*g),
+            false => defs.is_household(*g) && (luxuries || !defs.is_luxury(*g)),
+        };
+        Good::ALL.iter().copied().filter(sells).map(|g| (g, g.is_food() || asked(g))).collect()
+    }
+    /// How every good fares that a bazaar sells and this city can have. Empty for other
+    /// buildings.
+    pub fn wares(&self, defs: &Defs, id: Id) -> Vec<Ware> {
+        let Some(b) = self.buildings.get(id) else { return vec![] };
+        let Kind::Bazaar { fine, .. } = defs.b(b.def).kind else { return vec![] };
+        let buyer = b.courier.and_then(|w| self.walkers.get(w)).and_then(|w| match w.job {
+            Job::Fetch { good, units, .. } => Some((good, units)),
+            _ => w.cargo,
+        });
+        let line = |(good, asked): (Good, bool)| {
+            let (here, stored) = (b.stock[good.i()], self.stored(defs, good));
+            let supply = match buyer {
+                Some((g, n)) if g == good => Supply::Coming(n),
+                _ if here >= LOAD || here > 0 && self.unpromised(defs, good) > 0 => Supply::OnSale,
+                _ if here > 0 => Supply::RunsOut,
+                _ if !asked => Supply::Unwanted,
+                _ if self.unpromised(defs, good) > 0 => Supply::Waits,
+                _ => Supply::Missing,
+            };
+            Ware { good, here, stored, supply }
+        };
+        let all = self.sold_at(defs, fine).into_iter().map(line);
+        all.filter(|w| w.here > 0 || w.stored > 0 || self.can_have(defs, w.good)).collect()
+    }
     /// Every granary and storehouse.
     pub(crate) fn stores<'a>(&'a self, defs: &'a Defs) -> impl Iterator<Item = (Id, &'a Building)> {
         self.buildings.iter().filter(|(_, b)| defs.b(b.def).is_store())
@@ -99,7 +164,9 @@ impl World {
                 if *food != g.is_food() || !matches!(b.orders[g.i()], Order::Accept | Order::Fetch) {
                     0
                 } else {
-                    store_room(b, *food, *capacity, g)
+                    let i = g.i();
+                    let allowed = b.most.get(&g).map_or(i32::MAX, |n| n - b.stock[i] - b.incoming[i]);
+                    store_room(b, *food, *capacity, g).min(allowed)
                 }
             }
             Kind::Producer { inputs, .. } => match inputs.iter().find(|i| i.0 == g) {

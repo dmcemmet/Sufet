@@ -53,6 +53,8 @@ pub enum Rejected {
     NoChampion,
     NoSquare,
     NoRoadHere,
+    NoFarShore,
+    BarsShips,
     PortClosed,
     NeedsClay,
     NoHall,
@@ -122,6 +124,8 @@ impl Rejected {
             HeroAsksMore => "The city does not yet have all that the hero asks for",
             HeroNotHere => "Only the right hero can do this, and they must be at home and well",
             NoRoadHere => "Avenues are made of roads",
+            NoFarShore => "A bridge goes straight from shore to shore, over 24 tiles of water at most",
+            BarsShips => "Ships could no longer reach the harbour",
         }
     }
 }

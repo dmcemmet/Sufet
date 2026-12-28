@@ -217,6 +217,81 @@ fn strait() -> (Defs, World) {
     (d, w)
 }
 #[test]
+fn a_bridge_joins_two_shores_and_bars_ships() {
+    let (d, mut w) = strait();
+    let line = |x: i16, y: i16, to: (i16, i16)| Command::Bridge { from: pos(x, y), to: pos(to.0, to.1) };
+    let money = w.city.money;
+    let wide = (0..w.map.w).filter(|x| w.map.is_water(pos(*x, 20))).count() as i32;
+    let west = (0..w.map.w).find(|x| w.map.is_water(pos(x + 1, 20))).unwrap();
+    let east = west + wide as i16 + 1;
+    assert_eq!(w.apply(&d, &line(west, 20, (west, 24))), Err(Rejected::NoFarShore), "along the shore");
+    assert_eq!(w.apply(&d, &line(2, 20, (5, 20))), Err(Rejected::NoFarShore), "nowhere near the water");
+    // A drag that stops short still reaches the other side.
+    w.apply(&d, &line(west - 1, 20, (west + 2, 20))).unwrap();
+    assert_eq!(money - w.city.money, wide * d.rules.bridge_cost + 2 * d.rules.road_cost);
+    assert!((west..=east).all(|x| w.map.is_way(pos(x, 20)) && w.map.is_open(pos(x, 20))));
+    let mid = pos(west + 3, 20);
+    assert!(w.map.is_bridge(mid) && !w.map.is_sailable(mid) && w.map.is_sailable(pos(west + 3, 21)));
+    assert_eq!(w.map.ground(mid), Ground::Bridge);
+    assert_eq!(w.apply(&d, &Command::Gatepost { at: mid }), Err(Rejected::NotARoad));
+    // It lasts in a save and in the text of a town.
+    let twin = World::load(&d, &w.save(&d)).unwrap();
+    assert_eq!(twin.map.road, w.map.road);
+    let mut bare = strait().1;
+    bare.settle(&d, &w.town(&d)).unwrap();
+    assert_eq!(bare.map.road, w.map.road);
+    // Clearing any part takes all of it, and leaves the landings.
+    w.apply(&d, &Command::Clear { from: mid, to: mid }).unwrap();
+    assert!((west + 1..east).all(|x| !w.map.is_road(pos(x, 20))) && w.map.is_road(pos(west, 20)));
+    // One press on the water finds the shortest way, and can be taken back.
+    w.apply(&d, &line(mid.x, 20, (mid.x, 20))).unwrap();
+    assert!(w.map.is_bridge(mid));
+    w.apply(&d, &Command::Undo).unwrap();
+    assert!(!w.map.is_bridge(mid));
+    // Not between a quay and the open sea.
+    let quay = d.buildings.iter().find(|b| b.id == "fishing_quay").unwrap();
+    (0..6).for_each(|y| w.map.put(pos(west + 1, y), Ground::Shallow));
+    let at = (0..6).map(|y| pos(west, y)).find(|p| w.can_place(quay, *p).is_ok()).unwrap();
+    w.apply(&d, &Command::Build { kind: "fishing_quay".into(), at }).unwrap();
+    let sea = w.map.sea_entry.y;
+    let between = (at.y + sea) / 2;
+    assert_eq!(w.apply(&d, &line(west, between, (east, between))), Err(Rejected::BarsShips));
+}
+
+/// Whoever stands on a bridge when it goes does not stay on the water.
+#[test]
+fn carts_and_settlers_use_a_bridge() {
+    let (d, mut w) = strait();
+    let (west, east) = (13, 30);
+    w.apply(&d, &Command::Bridge { from: pos(west, 10), to: pos(east, 10) }).unwrap();
+    road(&d, &mut w, (2, 10), (west, 10));
+    road(&d, &mut w, (east, 10), (36, 10));
+    (0..5).for_each(|i| _ = build(&d, &mut w, "house", 2 + 2 * i, 11));
+    build(&d, &mut w, "well", 6, 14);
+    let fold = build(&d, &mut w, "goat_fold", east + 2, 11);
+    let granary = build(&d, &mut w, "granary", 4, 7);
+    let over = |w: &World| w.walkers.iter().filter(|(_, x)| w.map.is_bridge(x.tile)).count();
+    let mut crossed = 0;
+    for _ in 0..TICKS_PER_DAY * 120 {
+        w.step(&d);
+        crossed += over(&w);
+    }
+    assert!(crossed > 0, "nobody ever used it");
+    let why = (w.city.people, w.city.workforce, w.explain(&d, fold));
+    assert!(w.buildings.get(fold).unwrap().workers > 0, "people work on the far side: {why:?}");
+    assert!(w.buildings.get(granary).unwrap().stock[Good::Cheese.i()] > 0, "and their cheese comes home");
+    while over(&w) == 0 {
+        w.step(&d);
+    }
+    w.apply(&d, &Command::Clear { from: pos(west + 1, 10), to: pos(west + 1, 10) }).unwrap();
+    for _ in 0..TICKS_PER_DAY * 3 {
+        w.step(&d);
+    }
+    let wet = |x: &Walker| w.map.is_water(x.tile) && !x.kind.is_vessel();
+    assert!(!w.walkers.iter().any(|(_, x)| wet(x)), "somebody walks on the water");
+}
+
+#[test]
 fn settlers_and_carts_cross_by_ferry() {
     let (d, mut w) = strait();
     road(&d, &mut w, (2, 10), (11, 10));

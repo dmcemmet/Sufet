@@ -119,6 +119,124 @@ fn clearing_a_gatepost_leaves_the_road() {
     assert!(!w.map.is_road(at));
 }
 #[test]
+fn one_order_holds_for_all_that_a_store_can_take() {
+    let (d, mut w) = plain();
+    for (kind, x, food) in [("storehouse", 24, false), ("granary", 30, true)] {
+        let id = build(&d, &mut w, kind, x, 11);
+        let at = pos(x, 11);
+        for order in [Order::Refuse, Order::Accept] {
+            w.apply(&d, &Command::Order { at, good: Good::Clay, order: Order::Fetch }).unwrap();
+            w.apply(&d, &Command::OrderAll { at, order }).unwrap();
+            let b = w.buildings.get(id).unwrap();
+            for g in Good::ALL.iter().filter(|g| g.is_food() == food) {
+                assert_eq!(b.orders[g.i()], order, "{kind} {g:?}");
+            }
+        }
+        // One of them can still be ordered by itself.
+        let good = if food { Good::Fish } else { Good::Clay };
+        w.apply(&d, &Command::Order { at, good, order: Order::Refuse }).unwrap();
+        assert_eq!(w.buildings.get(id).unwrap().orders.iter().filter(|o| **o == Order::Refuse).count(), 1);
+    }
+    build(&d, &mut w, "clay_pit", 20, 11);
+    for at in [pos(20, 11), pos(2, 2)] {
+        assert!(w.apply(&d, &Command::OrderAll { at, order: Order::Refuse }).is_err());
+    }
+}
+#[test]
+fn a_store_takes_in_no_more_of_a_good_than_it_may() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 8);
+    let granary = build(&d, &mut w, "granary", 20, 11);
+    let fold = build(&d, &mut w, "goat_fold", 24, 11);
+    let (at, good) = (pos(20, 11), Good::Cheese);
+    w.apply(&d, &Command::Most { at, good, units: Some(300) }).unwrap();
+    let mut most = 0;
+    for _ in 0..TICKS_PER_DAY * 120 {
+        w.step(&d);
+        w.buildings.get_mut(fold).unwrap().stock[good.i()] = 400;
+        let b = w.buildings.get(granary).unwrap();
+        assert!(b.stock[good.i()] + b.incoming[good.i()] <= 300);
+        most = most.max(b.stock[good.i()]);
+    }
+    assert_eq!(most, 300, "it takes in that much");
+    let all = Command::Most { at, good, units: Some(99_999) };
+    w.apply(&d, &all).unwrap();
+    assert!(w.buildings.get(granary).unwrap().most.is_empty(), "as much as fits is no limit");
+    // Not for wares in a granary, not for nothing at all, and only in a store.
+    for (at, good, units) in [(at, Good::Clay, 400), (at, good, 0), (pos(24, 11), good, 300), (pos(2, 2), good, 300)] {
+        assert!(w.apply(&d, &Command::Most { at, good, units: Some(units) }).is_err());
+    }
+}
+#[test]
+fn a_good_can_be_had_only_where_its_ore_lies() {
+    let (mut d, mut w) = plain();
+    assert!(w.can_have(&d, Good::Cheese));
+    d.partners.clear();
+    w.map.ore.fill(None);
+    assert!(!w.can_have(&d, Good::IronOre) && !w.can_have(&d, Good::Iron), "no ore on this plain");
+    let i = w.map.i(pos(5, 5));
+    w.map.ore[i] = Some(Good::IronOre);
+    assert!(w.can_have(&d, Good::IronOre));
+}
+#[test]
+fn what_a_house_needs_is_told_once() {
+    let wants = |need| Reason::Wants { need, tier: "Villa".into() };
+    let all = [Need::Ware(Good::Oil), Need::Visit(Service::Healer), Need::Ware(Good::Pottery), Need::Beauty].map(wants);
+    let told = points(&all);
+    let [(_, head, below)] = &told[..] else { panic!("{told:?}") };
+    assert_eq!(head, "To become a villa it needs:");
+    let lines = ["from a bazaar seller: olive oil, pottery", "a visiting healer", "pleasanter surroundings"];
+    assert_eq!(below, &lines);
+    // One thing alone is still a sentence.
+    let one = points(&all[3..]);
+    assert_eq!(one[0].1, "To become a villa: pleasanter surroundings.");
+    assert!(one[0].2.is_empty());
+}
+#[test]
+fn a_bazaar_tells_how_each_good_fares() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 6);
+    let granary = build(&d, &mut w, "granary", 20, 11);
+    let shop = build(&d, &mut w, "bazaar", 26, 11);
+    let of = |w: &World, g: Good| w.wares(&d, shop).into_iter().find(|x| x.good == g).unwrap();
+    assert!(w.wares(&d, granary).is_empty(), "only a bazaar has a stall");
+    let fish = Good::Fish;
+    assert_eq!(of(&w, fish), Ware { good: fish, here: 0, stored: 0, supply: Supply::Missing });
+    w.buildings.get_mut(granary).unwrap().stock[fish.i()] = 900;
+    assert_eq!(of(&w, fish).supply, Supply::Waits);
+    // The buyer goes for it, and carries what he was sent for until it lies on the stall.
+    let mut seen = vec![];
+    for _ in 0..4000 {
+        w.step(&d);
+        let now = of(&w, fish);
+        if let Supply::Coming(n) = now.supply {
+            assert!(n > 0);
+        }
+        let kind = std::mem::discriminant(&now.supply);
+        if seen.last() != Some(&kind) {
+            seen.push(kind);
+        }
+        if now.here > 0 {
+            break;
+        }
+    }
+    let kinds = [Supply::Waits, Supply::Coming(1), Supply::OnSale].map(|s| std::mem::discriminant(&s));
+    assert!(seen.ends_with(&kinds[1..]) && seen.len() <= 3, "{seen:?}");
+    let mut set = |here: i32, stored: i32| {
+        for (id, n) in [(shop, here), (granary, stored)] {
+            let b = w.buildings.get_mut(id).unwrap();
+            (b.stock[fish.i()], b.promised[fish.i()], b.courier) = (n, 0, None);
+        }
+        of(&w, fish)
+    };
+    assert_eq!(set(250, 0), Ware { good: fish, here: 250, stored: 0, supply: Supply::OnSale });
+    assert_eq!(set(50, 0).supply, Supply::RunsOut);
+    assert_eq!(set(50, 300).supply, Supply::OnSale);
+    // Nobody here lives well enough to ask for the finest goods.
+    let all = w.wares(&d, shop);
+    assert!(all.iter().any(|x| x.supply == Supply::Unwanted && !x.good.is_food()), "{all:?}");
+}
+#[test]
 fn a_store_keeps_its_orders() {
     let (d, mut w) = plain();
     hamlet(&d, &mut w, 6);

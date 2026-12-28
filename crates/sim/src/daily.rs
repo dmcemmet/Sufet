@@ -49,6 +49,15 @@ impl World {
             / 100
     }
 
+    /// A word about a request that is still open: when a third of the time is gone, when two
+    /// thirds are, and in the last month.
+    fn reminder(&self, a: &Asked) -> Option<EventKind> {
+        let d = &self.scenario.demands[a.demand as usize];
+        let (all, months) = (d.months as u64, self.months_until(a.due));
+        let now = months < all && (months == 1 || months == all / 3 || months == all - all / 3);
+        now.then(|| EventKind::DemandWaits { from: d.from.clone(), good: d.good, loads: d.loads, months })
+    }
+
     fn requests(&mut self, defs: &Defs) {
         let d = self.date();
         for i in 0..self.scenario.demands.len() {
@@ -70,6 +79,10 @@ impl World {
             }
             let from = d.from;
             self.event(None, EventKind::DemandFailed { from });
+        }
+        let waits: Vec<EventKind> = self.city.asked.iter().filter_map(|a| self.reminder(a)).collect();
+        for kind in waits {
+            self.event(None, kind);
         }
         if d.month == 10 && self.rainfall() < 80 {
             self.event(None, EventKind::Drought);

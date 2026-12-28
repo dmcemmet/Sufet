@@ -76,18 +76,36 @@ fn town(defs: &Defs, e: &EventKind) -> Option<News> {
         _ => return None,
     })
 }
+/// Merchants at the gate of a city that has set nothing to sell or to buy.
+pub(crate) fn in_vain(e: &EventKind) -> Option<String> {
+    let come = matches!(e, EventKind::ShipArrived | EventKind::CaravanArrived);
+    let text =
+        "Merchants have come, but there is nothing to trade. Choose on the Trade page what to sell and what to buy.";
+    come.then(|| tr(text).into_owned())
+}
 /// Ships, caravans, and what others ask for.
 fn trade(e: &EventKind) -> Option<News> {
     use EventKind::*;
     Some(match e {
-        ShipArrived => (tr("A merchant ship has reached the dock.").into_owned(), false, Cue::Ship),
-        CaravanArrived => (tr("A caravan has come in from the hills.").into_owned(), false, Cue::News),
+        ShipArrived => (tr("A merchant ship has reached the dock. The crew trades by itself, as you have set on the Trade page.").into_owned(), false, Cue::Ship),
+        CaravanArrived => (tr("A caravan has come to a storehouse. The merchants trade by themselves, as you have set on the Trade page.").into_owned(), false, Cue::News),
         ShipLeft { money } | CaravanLeft { money } if *money > 0 => {
             (t!("The merchants paid {money} {money|shekel|shekels}.", money), false, Cue::Coin)
         }
         Demanded { from, good, loads } => (
             t!("A request from {from}: {good:low}, {n}.", from, good = good.label(), n = good.amount(loads * LOAD)),
             false,
+            Cue::News,
+        ),
+        DemandWaits { from, good, loads, months } => (
+            t!(
+                "{from} is still waiting: {good:low}, {n}. {months} {months|month|months} left.",
+                from,
+                good = good.label(),
+                n = good.amount(loads * LOAD),
+                months
+            ),
+            *months == 1,
             Cue::News,
         ),
         DemandMet { from } => (t!("{from}: what they asked for has arrived.", from), false, Cue::Coin),

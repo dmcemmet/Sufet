@@ -39,6 +39,10 @@ pub struct Place {
     pub(crate) fields: Spots,
     pub(crate) woods: Spots,
     pub(crate) road: ((usize, usize), (usize, usize)),
+    /// A main road laid by hand, corner by corner from the edge of the finished map. Over
+    /// water it is a bridge.
+    #[serde(default)]
+    pub(crate) laid: Vec<(usize, usize)>,
     pub(crate) ores: String,
     /// Where clay lies bare.
     pub(crate) clay: Points,

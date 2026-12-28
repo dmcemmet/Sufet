@@ -147,6 +147,9 @@ impl Game {
         } else if self.tool == Some(Tool::Avenue) {
             let cost = t!("{n} {n|shekel|shekels} a tile", n = self.defs.rules.avenue_cost);
             vec![head("Avenue"), words(Style::Bold, RED, cost), small(tools::AVENUE)]
+        } else if self.tool == Some(Tool::Bridge) {
+            let cost = t!("{n} {n|shekel|shekels} a tile", n = self.defs.rules.bridge_cost);
+            vec![head("Bridge"), words(Style::Bold, RED, cost), small(tools::BRIDGE)]
         } else if let Some(Tool::Muster(_)) = &self.tool {
             let text = "Click where they should stand. They fight whoever comes within reach.";
             vec![head("Send the company"), small(text)]

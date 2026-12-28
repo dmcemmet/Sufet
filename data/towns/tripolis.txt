@@ -86,14 +86,14 @@ road 0 55 27
 road 63 55 1
 road 63 56 1
 road 63 57 1
+well 45 31
+well 33 24
+well 34 35
+well 44 21
 house 31 33 tier=3 people=16 fish=30 barley=12 cheese=24
 house 31 35 tier=3 people=16 fish=30 barley=11 cheese=24
-well 27 29
-well 27 31
 house 33 33 tier=3 people=16 fish=30 barley=9 cheese=24
 house 35 33 tier=3 people=16 fish=31 barley=9 cheese=24
-well 29 30
-well 31 30
 fishing_quay 62 37
 watchpost 29 33
 granary 49 30 fish=1512
@@ -101,11 +101,9 @@ bazaar 49 33 fish=235 pottery=165 oil=400
 house 35 35 tier=3 people=16 fish=29 barley=11 cheese=24
 house 37 33 tier=3 people=16 fish=31 barley=15 cheese=24
 mason 29 32
-well 33 35
 house 37 35 tier=3 people=16 fish=31 barley=15 cheese=24
 house 40 33 tier=3 people=16 fish=39 barley=15 cheese=24
 fishing_quay 63 39
-well 45 31
 house 40 35 tier=3 people=16 fish=31 barley=15 cheese=24
 house 42 33 tier=3 people=16 fish=40 barley=22 cheese=24
 house 44 33 tier=3 people=16 fish=40 barley=24 cheese=24
@@ -130,7 +128,6 @@ house 35 28 tier=3 people=16 fish=45 barley=12 cheese=33
 house 35 30 tier=3 people=16 fish=31 barley=9 cheese=24
 house 37 28 tier=4 people=16 faith=96 fish=46 barley=12 cheese=24 pottery=18
 counting_house 49 26
-well 33 24
 barley_farm 64 51
 house 37 30 tier=4 people=16 faith=96 fish=31 barley=15 cheese=24
 house 40 28 tier=4 people=16 faith=96 fish=46 barley=6 cheese=24 pottery=18
@@ -153,8 +150,6 @@ house 37 25 tier=4 people=16 faith=96 fish=45 barley=6 cheese=11 pottery=18
 watchpost 65 46
 house 40 23 tier=5 people=16 faith=96 fish=23 barley=8 cheese=22 pottery=18
 house 40 25 tier=4 people=20 faith=96 fish=45 barley=6 cheese=5 pottery=18
-well 36 20
-well 41 21
 granary 49 20 fish=913
 house 42 23 tier=5 people=20 faith=96 fish=22 cheese=22 pottery=17
 house 44 23 tier=5 people=16 faith=96 fish=22 cheese=22 pottery=18
@@ -163,8 +158,6 @@ house 44 25 tier=4 people=20 faith=96 fish=46 pottery=18
 goat_fold 24 51 cheese=129
 house 46 23 tier=3 people=12 faith=96 fish=16 cheese=16
 house 46 25 tier=5 people=16 faith=96 fish=46 cheese=18 pottery=17
-well 43 20
-well 42 21
 olive_grove 67 52
 shrine 42 26
 storehouse 69 47 clay=100 pottery=200 oil=100

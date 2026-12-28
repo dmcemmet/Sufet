@@ -123,10 +123,13 @@ road 37 84 1
 road 37 85 1
 road 37 86 1
 road 37 87 1
+well 20 49
+well 26 46
+well 18 43
+well 27 53
+well 27 37
 house 15 51 tier=3 people=16 fish=20 barley=16 cheese=20
 house 15 53 tier=3 people=16 fish=15 barley=15 cheese=15
-well 20 47
-well 18 49
 house 17 51 tier=3 people=16 fish=20 barley=16 cheese=20
 house 19 51 tier=3 people=16 fish=43 barley=16 cheese=22
 house 19 53 tier=3 people=16 fish=16 barley=15 cheese=15
@@ -141,16 +144,11 @@ fishing_quay 2 49
 house 24 51 tier=3 people=16 fish=44 barley=23 cheese=22
 house 24 53 tier=3 people=16 fish=24 barley=24 cheese=23
 house 26 51 tier=3 people=16 fish=44 barley=16 cheese=16
-well 20 49
-well 22 47
 mason 2 52
 house 28 51 tier=3 people=16 fish=45 barley=16 cheese=16
 storehouse 0 53 clay=800 pottery=200 oil=200
-well 24 47
 house 28 53 tier=3 people=16 fish=22 barley=21 cheese=21
 house 30 51 tier=3 people=16 fish=45 barley=34 cheese=33
-well 24 49
-well 26 47
 goat_fold 0 58 cheese=12
 house 30 53 tier=3 people=16 fish=44 barley=34 cheese=33
 garden 33 54
@@ -159,7 +157,6 @@ garden 33 55
 garden 34 55
 garden 28 49
 garden 29 49
-well 26 49
 potter 35 70 clay=107 pottery=293
 house 15 46 tier=3 people=16 fish=20 barley=16 cheese=20
 house 15 48 tier=3 people=16 fish=20 barley=16 cheese=20
@@ -174,33 +171,26 @@ house 30 46 tier=3 people=16 fish=38 barley=16 cheese=18
 house 30 48 tier=3 people=16 fish=44 barley=16 cheese=19
 house 15 41 tier=3 people=16 fish=44 barley=42 cheese=24
 house 15 43 tier=3 people=16 fish=38 barley=29 cheese=24
-well 13 37
 potter 0 60 clay=275 pottery=25
 house 17 41 tier=3 people=16 fish=45 barley=42 cheese=24
 house 19 41 tier=3 people=16 fish=44 barley=42 cheese=24
 house 19 43 tier=3 people=16 fish=9 barley=9 cheese=9
-well 15 37
 olive_grove 12 70 olives=2400
 watchpost 34 40
 mason 36 68
 house 21 41 tier=5 people=20 faith=96 fish=44 barley=16 cheese=24 pottery=22
 house 21 43 tier=4 people=20 faith=96 fish=16 barley=16 cheese=15 pottery=22
-well 17 37
 fishing_quay 47 42
 house 24 41 tier=5 people=20 faith=96 fish=43 barley=42 cheese=24 pottery=22
 house 24 43 tier=4 people=20 faith=96 fish=37 barley=20 cheese=20 pottery=22
-well 20 37
 granary 34 34 fish=1640
 house 26 41 tier=5 people=20 faith=96 fish=44 barley=37 cheese=16 pottery=18
 house 28 41 tier=5 people=20 faith=96 fish=43 barley=38 cheese=16 pottery=18
-well 22 37
-well 24 37
 oil_press 0 62
 mason 46 43
 house 28 43 tier=4 people=20 faith=96 fish=38 barley=20 cheese=20 pottery=22
 house 30 41 tier=5 people=20 faith=96 fish=44 barley=38 cheese=20 pottery=22
 house 30 43 tier=4 people=20 faith=96 fish=37 barley=20 cheese=20 pottery=22
-well 26 37
 goat_fold 15 69 cheese=88
 bazaar 12 41 pottery=40 oil=200
 house 15 38 tier=3 people=16 fish=41 barley=41 cheese=24

@@ -17,6 +17,12 @@ pub enum Command {
         from: Pos,
         to: Pos,
     },
+    /// A road on piles, straight from one shore to the other. Without a direction it
+    /// takes the shortest way over from there.
+    Bridge {
+        from: Pos,
+        to: Pos,
+    },
     Build {
         kind: String,
         at: Pos,
@@ -51,6 +57,17 @@ pub enum Command {
     Order {
         at: Pos,
         good: Good,
+        order: Order,
+    },
+    /// How many units of a good a store may take in at most. None is as many as fit.
+    Most {
+        at: Pos,
+        good: Good,
+        units: Option<i32>,
+    },
+    /// The same order for all that a store can hold.
+    OrderAll {
+        at: Pos,
         order: Order,
     },
     /// Shut a workplace, or open it again. Its workers look for other posts.
@@ -188,6 +205,7 @@ impl World {
         match cmd {
             Command::Road { .. }
             | Command::Avenue { .. }
+            | Command::Bridge { .. }
             | Command::Build { .. }
             | Command::Fill { .. }
             | Command::Clear { .. }
@@ -210,6 +228,29 @@ impl World {
             Command::Order { at, good, order } => {
                 let id = self.map.building_at(*at).ok_or(Rejected::NothingThere)?;
                 self.buildings.get_mut(id).ok_or(Rejected::NothingThere)?.orders[good.i()] = *order;
+                Ok(())
+            }
+            Command::Most { at, good, units } => {
+                let id = self.map.building_at(*at).ok_or(Rejected::NothingThere)?;
+                let b = self.buildings.get_mut(id).ok_or(Rejected::NothingThere)?;
+                match (&defs.b(b.def).kind, *units) {
+                    (Kind::Store { food, .. }, _) if *food != good.is_food() => return Err(Rejected::BadValue),
+                    (Kind::Store { capacity, .. }, Some(n)) if n < *capacity => {
+                        if n <= 0 {
+                            return Err(Rejected::BadValue);
+                        }
+                        b.most.insert(*good, n);
+                    }
+                    (Kind::Store { .. }, _) => _ = b.most.remove(good),
+                    _ => return Err(Rejected::NothingThere),
+                }
+                Ok(())
+            }
+            Command::OrderAll { at, order } => {
+                let id = self.map.building_at(*at).ok_or(Rejected::NothingThere)?;
+                let b = self.buildings.get_mut(id).ok_or(Rejected::NothingThere)?;
+                let Kind::Store { food, .. } = defs.b(b.def).kind else { return Err(Rejected::NothingThere) };
+                Good::ALL.iter().filter(|g| g.is_food() == food).for_each(|g| b.orders[g.i()] = *order);
                 Ok(())
             }
             Command::Close { at, closed } => self.close(defs, *at, *closed),

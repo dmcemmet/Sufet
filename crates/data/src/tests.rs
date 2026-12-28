@@ -1,6 +1,6 @@
 //! The committed data and maps, and the maps that are drawn for free cities.
 use crate::mapgen::*;
-use sim::{Good, Site, ring};
+use sim::{Building, Good, Kind, Pos, Site, dist_to_rect, ring};
 
 /// Nothing that can be played or built is without its page of history.
 #[test]
@@ -85,6 +85,61 @@ fn the_same_plan_gives_the_same_map() {
     let p = Plan { land: Land::Bay, size: 80, seed: 3 };
     assert_eq!(free(p), free(p));
     assert_ne!(free(p), free(Plan { seed: 4, ..p }));
+}
+/// Towns that stand at the start have no field of wells: each serves a house of its own.
+#[test]
+fn no_well_of_a_town_is_one_too_many() {
+    let d = crate::defs().unwrap();
+    for (id, _) in crate::files::TOWNS {
+        let w = crate::start(id, 1).unwrap();
+        let of = |b: &&Building| matches!(d.b(b.def).kind, Kind::Well { .. });
+        let wells: Vec<Pos> = w.buildings.iter().map(|(_, b)| b).filter(of).map(|b| b.at).collect();
+        let homes = || w.buildings.iter().map(|(_, b)| b).filter(|b| b.house.is_some());
+        let by = |p: &Pos, h: &Building| dist_to_rect(*p, h.at, h.size) <= 4;
+        for p in &wells {
+            let own = homes().any(|h| by(p, h) && wells.iter().filter(|q| by(q, h)).count() == 1);
+            assert!(own, "{id}: the well at {p:?} serves nobody that another does not");
+        }
+        // A town with a cistern has houses that carriers bring water to.
+        let piped = w.buildings.iter().any(|(_, b)| matches!(d.b(b.def).kind, Kind::Cistern { .. }));
+        let wet = homes().filter(|h| w.has_well(h)).count();
+        assert!(piped || wet * 10 >= homes().count() * 9, "{id}: houses without water");
+    }
+}
+/// Caravans find their way from the edge of the map to the stores of such a town.
+#[test]
+fn the_towns_lie_on_the_main_road() {
+    let d = crate::defs().unwrap();
+    let off = |id: &&str| {
+        let w = crate::start(id, 1).unwrap();
+        let store = |b: &&Building| matches!(d.b(b.def).kind, Kind::Store { .. });
+        w.buildings.iter().map(|(_, b)| b).filter(store).any(|b| !w.on_main_road(b))
+    };
+    let off: Vec<&str> = crate::files::TOWNS.iter().map(|t| t.0).filter(off).collect();
+    assert!(off.is_empty(), "{off:?}");
+}
+/// A mission has what it is about, not all there is, and a part of it opens a handful of
+/// buildings. A workshop that could never get its materials is not among them.
+#[test]
+fn missions_offer_only_what_they_need() {
+    let d = crate::defs().unwrap();
+    let mut bad = vec![];
+    for s in crate::scenarios().unwrap().iter().filter(|s| s.id != "sandbox") {
+        let w = crate::ours().unwrap().bare(&s.id, 1).unwrap();
+        if s.buildings.is_empty() || s.buildings.len() * 4 > d.buildings.len() * 3 {
+            bad.push(format!("{}: {} buildings", s.id, s.buildings.len()));
+        }
+        for c in w.story.stages.iter().filter(|c| c.opens.len() > 16) {
+            bad.push(format!("{}, '{}': {} open at once", s.id, c.name, c.opens.len()));
+        }
+        for b in d.buildings.iter().filter(|b| w.allows(&b.id)) {
+            let sim::Kind::Producer { output, .. } = &b.kind else { continue };
+            if !w.can_have(&d, output.0) {
+                bad.push(format!("{}: a {} has nothing to work with", s.id, b.id));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 /// A town that cannot build an army must not meet one, nor corsairs.
 #[test]

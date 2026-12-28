@@ -2,6 +2,7 @@
 use super::*;
 
 pub(super) const AVENUE: &str = "Drag along a road to line it with cypresses, lamps and small sphinxes. The street and the houses on it grow more pleasant.";
+pub(super) const BRIDGE: &str = "Drag from one shore straight to the other, or click the water where the way over is short. A bridge needs no workers, but ships and boats cannot pass it.";
 impl Game {
     /// Sixteen squares: tools and plots, the shelves, and the gatepost. Each has
     /// its picture, what it does, its name, a tip, and whether it is in use.
@@ -75,7 +76,9 @@ impl Game {
 
     /// Whether the city can build anything of a kind.
     pub(crate) fn stocked(&self, w: &World, c: Category) -> bool {
-        c == Category::Beauty || self.defs.buildings.iter().any(|b| b.category == c && w.usable(b))
+        c == Category::Beauty
+            || c == Category::Storage && w.may_bridge()
+            || self.defs.buildings.iter().any(|b| b.category == c && w.usable(b))
     }
 
     /// What the city can build of a kind. What it cannot is left out.
@@ -124,6 +127,14 @@ impl Game {
             } else {
                 entry.press(Act::Nothing, key, &d.text).still()
             });
+        }
+        if c == Category::Storage && w.may_bridge() {
+            let cost = line(Style::Bold, INK, self.defs.rules.bridge_cost.to_string());
+            rows.push(
+                one("bridge", line(Style::Bold, INK, "Bridge"), "For each tile of water", cost)
+                    .face(face(self.tool == Some(Tool::Bridge)))
+                    .press(Act::Tool(Tool::Bridge), "tool:bridge", BRIDGE),
+            );
         }
         self.drawer(pen, x0, 180, wide, c.label(), col(rows).gap(2));
     }

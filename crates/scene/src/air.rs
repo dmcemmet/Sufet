@@ -167,11 +167,31 @@ impl View<'_> {
             8 | 9 => 1.0,
             _ => return,
         };
-        const PASS: f32 = 70.0;
-        let turn = (self.time / PASS) as i32;
-        let long = self.time % PASS * 3.2 - 40.0;
-        let head = (mid.x as f32 + (mixed(turn, 3, 3) % 13) as f32 - 6.0 - long * 0.35, mid.y as f32 + north * long);
-        let n = 7 + (mixed(turn, 4, 4) % 6) as i32;
+        // They keep to lanes over the land, wherever one looks from: a lane is so wide, and
+        // its flocks follow each other so far apart. A lane leans a little to the west.
+        const LANE: f32 = 40.0;
+        const APART: f32 = 224.0;
+        const PACE: f32 = 3.2;
+        const LEAN: f32 = 0.35;
+        // How far along the way the middle of the screen lies, and how far across.
+        let along = north * mid.y as f32;
+        let across = mid.x as f32 + LEAN * along;
+        for lane in ((across - 50.0) / LANE).floor() as i32..=((across + 50.0) / LANE).floor() as i32 {
+            let gone = self.time * PACE + (mixed(lane, 3, 3) % APART as u32) as f32;
+            let first = ((along - 60.0 - gone) / APART).ceil() as i32;
+            let last = ((along + 60.0 - gone) / APART).floor() as i32;
+            for flock in first..=last {
+                let s = flock as f32 * APART + gone;
+                let aside = 14.0 + (mixed(lane, flock, 5) % 13) as f32;
+                let head = (lane as f32 * LANE + aside - LEAN * s, north * s);
+                self.storks(list, a, head, north, mixed(lane, flock, 4));
+            }
+        }
+    }
+
+    /// A flock behind its leader.
+    fn storks(&self, list: &mut DrawList, a: &Assets, head: (f32, f32), north: f32, chance: u32) {
+        let n = 7 + (chance % 6) as i32;
         for i in 0..n {
             // Two arms trail behind the first.
             let (rank, arm) = ((i + 1) / 2, if i % 2 == 0 { 1.0 } else { -1.0 });
@@ -202,6 +222,12 @@ mod tests {
     use super::*;
 
     fn seen(month: u8, time: f32, light: bool) -> (Rgba, usize, Vec<Rgba>) {
+        let (grass, l) = drawn(month, time, light, pos(36, 37), |v, l, a| v.air(l, a));
+        let whole = l.quads.iter().filter(|q| q.dst == [0, 0, 1280, 800]).map(|q| q.tint).collect();
+        (grass, l.quads.len(), whole)
+    }
+    type Draw = fn(&View, &mut DrawList, &Assets);
+    fn drawn(month: u8, time: f32, light: bool, at: Pos, draw: Draw) -> (Rgba, DrawList) {
         let defs = data::defs().unwrap();
         let mut w = data::demo_town(&defs);
         w.tick = TICKS_PER_DAY * (DAYS_PER_MONTH * month as u64 + DAYS_PER_MONTH / 2);
@@ -210,7 +236,7 @@ mod tests {
         let v = View {
             world: &w,
             defs: &defs,
-            cam: Camera::at(pos(36, 37), 1),
+            cam: Camera::at(at, 1),
             overlay: Overlay::None,
             time,
             between: 0.0,
@@ -220,9 +246,9 @@ mod tests {
             safe: false,
         };
         let mut l = DrawList::new(1280, 800);
-        v.air(&mut l, &Assets::load());
-        let whole = l.quads.iter().filter(|q| q.dst == [0, 0, 1280, 800]).map(|q| q.tint).collect();
-        (v.grass(), l.quads.len(), whole)
+        static ART: std::sync::LazyLock<Assets> = std::sync::LazyLock::new(Assets::load);
+        draw(&v, &mut l, &ART);
+        (v.grass(), l)
     }
 
     #[test]
@@ -234,10 +260,41 @@ mod tests {
 
     #[test]
     fn storks_pass_in_spring_and_autumn_and_can_be_turned_off() {
-        // Half a pass in: the flock is over the middle of the screen.
-        let at = 12.5;
-        assert_eq!(seen(8, at, false).1, 0);
-        assert!(seen(8, at, true).1 >= seen(6, at, true).1 + 14, "seven birds and their shadows");
+        assert_eq!(seen(8, 12.0, false).1, 0);
+        // There and back, a flock comes by in little more than a minute.
+        for month in [2, 8] {
+            let more = |t: i32| seen(month, t as f32, true).1 as i32 - seen(6, t as f32, true).1 as i32;
+            let most = (0..72).step_by(6).map(more).max().unwrap();
+            assert!(most >= 14, "seven birds and their shadows: {most}");
+        }
+    }
+
+    #[test]
+    fn birds_fly_over_the_land_and_not_with_the_eye() {
+        // The view goes three tiles down the screen, which is so many pixels.
+        let (a, b) = (pos(36, 37), pos(39, 40));
+        let birds = |t: i32, at: Pos| drawn(8, t as f32, true, at, |v, l, a| v.birds(l, a)).1.quads;
+        let (from, to) = (Camera::at(a, 1), Camera::at(b, 1));
+        let shift = from.project((1280, 800), 36.0, 37.0).1 - to.project((1280, 800), 36.0, 37.0).1;
+        assert!(shift > 50);
+        let mut met = 0;
+        for t in (0..72).step_by(6) {
+            let after = birds(t, b);
+            for q in birds(t, a) {
+                let [x, y, w, h] = q.dst.map(|v| v as i32);
+                // Those near the rim may leave the screen.
+                if x < 10 || x + w > 1270 || y < shift + 10 || y + h > 790 {
+                    continue;
+                }
+                let twin = |o: &Quad| {
+                    let near = |i: usize, v: i32| (o.dst[i] as i32 - v).abs() <= 1;
+                    o.src == q.src && o.tint == q.tint && near(0, x) && near(1, y - shift)
+                };
+                assert!(after.iter().any(twin), "at {t}: a bird at {x}, {y} went with the eye");
+                met += 1;
+            }
+        }
+        assert!(met > 30, "{met}");
     }
 
     #[test]

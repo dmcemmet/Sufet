@@ -89,26 +89,35 @@ impl Game {
     fn draw_building(&self, pen: &mut Pen, w: &World, id: Id, b: &Building) {
         let d = self.defs.b(b.def);
         let leaf = self.pack.codex.leaf(&d.id).map(|l| l.id.as_str());
-        let mut texts: Vec<(String, Rgba)> = vec![];
-        for r in w.explain(&self.defs, id).iter().take(4) {
+        let mut texts: Vec<(String, Rgba, Vec<String>)> = vec![];
+        for (r, text, below) in sim::points(&w.explain(&self.defs, id)).into_iter().take(4) {
             let c = match r {
                 r if r.is_problem() => RED,
                 Reason::Working => GREEN,
                 _ => INK,
             };
-            texts.push((r.text(), c));
+            texts.push((text, c, below));
         }
         if b.house.is_some() && w.house_stench(b) > 0 {
-            texts.push(("The wind brings a stench here.".into(), RED));
+            texts.push(("The wind brings a stench here.".into(), RED, vec![]));
         }
-        let point = |(t, c)| row(vec![line(Style::Body, c, "•"), words(Style::Body, c, t)]).top();
+        let point = |(t, c, below): (String, Rgba, Vec<String>)| {
+            let item = |t| row(vec![line(Style::Body, c, "   –"), words(Style::Body, c, t)]).top();
+            let head = row(vec![line(Style::Body, c, "•"), words(Style::Body, c, t)]).top();
+            col(std::iter::once(head).chain(below.into_iter().map(item)).collect()).gap(0)
+        };
         let mut body = vec![col(texts.into_iter().map(point).collect()).gap(0)];
         let house = b.house.as_ref().filter(|h| h.people > 0);
         let goods: Vec<Good> = match &d.kind {
             Kind::Store { food, .. } => Good::ALL
                 .iter()
                 .copied()
-                .filter(|g| g.is_food() == *food && (b.stock[g.i()] > 0 || w.can_have(&self.defs, *g)))
+                .filter(|g| g.is_food() == *food)
+                .filter(|g| {
+                    // What this land can never have is left out, unless it lies here all the same.
+                    let known = b.stock[g.i()] > 0 || w.can_have(&self.defs, *g);
+                    pen.rolls.once(&format!("{}:{g:?}", self.subject()), known)
+                })
                 .collect(),
             _ => vec![],
         };
@@ -123,7 +132,9 @@ impl Game {
             pen.rolls.once(&format!("{}:{g:?}", self.subject()), works || b.stock[g.i()] > 0)
         };
         let all = Good::ALL.iter().copied();
-        let held: Vec<Good> = if goods.is_empty() { all.filter(&mut listed).collect() } else { vec![] };
+        let wares = w.wares(&self.defs, id);
+        let held: Vec<Good> =
+            if goods.is_empty() && wares.is_empty() { all.filter(&mut listed).collect() } else { vec![] };
         let posts = w.posts(&self.defs, b);
         // Workers are asked for here, unless the governor has closed the place.
         let work = posts > 0 || b.closed;
@@ -191,26 +202,45 @@ impl Game {
         if let Kind::Cistern { capacity, .. } = d.kind {
             body.push(gauge("Water", b.water, capacity, [70, 150, 200, 255]));
         }
+        if !wares.is_empty() {
+            body.push(stall(&wares));
+        }
         if !held.is_empty() {
             body.push(col(held.iter().map(|g| fact(g.label(), g.amount(b.stock[g.i()]), INK)).collect()).gap(6));
         }
+        // Two lists for each good: what to do with it, and the most that is taken in.
+        // Lines stand closer in a long list, so that all of it is seen on a small screen.
+        let (tall, air) = if goods.len() > 14 { (21, 0) } else { (22, 1) };
         let orders = goods.iter().map(|g| {
-            let one = |(o, name, tip): (Order, &str, &str)| {
-                let act = Act::Do(Command::Order { at: b.at, good: *g, order: o });
-                let key = format!("order:{g:?}:{name}").to_lowercase();
-                button(name, act, key).tip(tip).on(b.orders[g.i()] == o).tall(22)
+            let list = |kind: &str, wide: i32| {
+                let key = crate::menus::store_key(kind, *g);
+                let now = self.choices_of(&key).into_iter().find(|c| c.on);
+                let (name, tip) = now.map_or(Default::default(), |c| (c.name, c.tip));
+                self.combo(&name, &key, tip).tall(tall).wide(wide)
             };
-            let orders = [
-                (Order::Accept, "Accept", "Take what is brought"),
-                (Order::Refuse, "Refuse", "Take no more"),
-                (Order::Fetch, "Fetch", "Send a donkey to bring it from other stores"),
-                (Order::Empty, "Empty", "Send it away to other stores"),
-            ];
-            let cells = vec![line(Style::Small, INK, g.label()), figure(Style::Bold, INK, g.count(b.stock[g.i()]))];
-            row(cells.into_iter().chain(orders.map(one)).collect()).pad(0, 1)
+            let takes = matches!(b.orders[g.i()], Order::Accept | Order::Fetch);
+            row(vec![
+                line(Style::Small, INK, g.label()),
+                figure(Style::Bold, INK, g.count(b.stock[g.i()])),
+                list("order", 130),
+                // Its place is kept, so that nothing moves.
+                if takes { list("most", 110) } else { space(110, tall) },
+            ])
+            .pad(0, air)
         });
         if !goods.is_empty() {
-            body.push(table(orders.collect()).gap(2));
+            let all = |name: &str, tip: &str, order: Order| {
+                let on = goods.iter().all(|g| b.orders[g.i()] == order);
+                let key = format!("order:all:{order:?}").to_lowercase();
+                button(name, Act::Do(Command::OrderAll { at: b.at, order }), key).tip(tip).on(on).tall(26).grow(1)
+            };
+            body.push(row(vec![
+                all("Accept all", "Take everything that is brought", Order::Accept),
+                all("Refuse all", "Take nothing more of anything", Order::Refuse),
+            ]));
+            let title = |t: &str| line(Style::Small, FADED, t);
+            let titles = row(vec![space(1, 1), title("In store").right(), title("Order"), title("At most")]);
+            body.push(table(std::iter::once(titles).chain(orders).collect()).gap(8));
         }
         let more = link.map(|(name, page, key, tip)| button(name, Act::Open(page), key).tip(tip).wide(170));
         let more: Vec<Node> = more.into_iter().chain(self.history(&d.id)).collect();
@@ -267,4 +297,26 @@ impl Game {
             grid(4, Service::ALL.iter().map(one).collect()).gap(4).grow(1),
         ]
     }
+}
+
+/// What a bazaar sells: how much lies on its stall and in the stores of the city, and how
+/// it goes with each good.
+fn stall<'a>(wares: &[Ware]) -> Node<'a> {
+    let head = |t: &str| line(Style::Small, FADED, t).right();
+    let coming = |g: Good, n: i32| t!("Buying: {n}", n = g.count(n));
+    let mut rows = vec![row(vec![space(1, 1), head("At the stall"), head("In the stores"), space(1, 1)])];
+    rows.extend(wares.iter().map(|x| {
+        let (c, state) = match x.supply {
+            Supply::Coming(n) => (GREEN, coming(x.good, n)),
+            Supply::OnSale => (INK, "On sale".into()),
+            Supply::Waits => (INK, "To be bought".into()),
+            Supply::RunsOut => (RED, "Running out".into()),
+            Supply::Missing => (RED, "Missing".into()),
+            Supply::Unwanted => (FADED, "No demand".into()),
+        };
+        let n = |n: i32| figure(Style::Bold, if n > 0 { INK } else { FADED }, x.good.count(n));
+        let state = line(Style::Body, c, state).room(coming(Good::Fish, 8888));
+        row(vec![line(Style::Body, INK, x.good.label()), n(x.here), n(x.stored), state])
+    }));
+    table(rows).gap(10)
 }

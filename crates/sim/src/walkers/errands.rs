@@ -217,8 +217,11 @@ impl World {
                     }
                 }
                 for g in Good::ALL {
+                    let mine = self.buildings.get(id).unwrap();
+                    // A whole load, or half of what may lie here when that is little.
+                    let least = mine.most.get(g).map_or(DONKEY, |n| DONKEY.min(n / 2));
                     if b.orders[g.i()] == Order::Fetch
-                        && self.room(defs, self.buildings.get(id).unwrap(), *g) >= DONKEY
+                        && self.room(defs, mine, *g) >= least
                         && b.stock[g.i()] <= BAY
                         && self.send_buyer(defs, id, door, *g, 0)
                     {
@@ -227,25 +230,15 @@ impl World {
                 }
             }
             Kind::Bazaar { fine, .. } => {
-                let luxuries = !self.has_fine_markets(defs);
-                // Nobody walks for wool while there is no house that would wear it.
-                let mut asked = vec![false; defs.tiers.len()];
-                for h in self.buildings.iter().filter_map(|(_, b)| b.house.as_ref()) {
-                    asked[defs.next_tier(h.tier).unwrap_or(h.tier) as usize] = true;
-                }
-                let asked = |g: Good| defs.tiers.iter().zip(&asked).any(|(t, a)| *a && t.goods.contains(&g));
-                let sells = |g: Good| match fine {
-                    true => defs.is_fine(g),
-                    false => defs.is_household(g) && (luxuries || !defs.is_luxury(g)),
-                };
                 // Fetch whatever is shortest, food first when equal or when there is
                 // little of any kind to eat on the stall.
                 let larder: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| b.stock[g.i()]).sum();
-                let mut wanted: Vec<(i32, Good)> = Good::ALL
-                    .iter()
-                    .filter(|g| sells(**g) && (g.is_food() || asked(**g)))
-                    .map(|g| (b.stock[g.i()], *g))
-                    .filter(|(n, _)| *n < 400)
+                let mut wanted: Vec<(i32, Good)> = self
+                    .sold_at(defs, *fine)
+                    .into_iter()
+                    .filter(|(_, asked)| *asked)
+                    .map(|(g, _)| (b.stock[g.i()], g))
+                    .filter(|(n, _)| *n < STALL)
                     .collect();
                 wanted.sort_by_key(|(n, g)| (larder < 500 && !g.is_food(), *n, *g));
                 // Nobody walks for a handful while there is a proper load of something else.
@@ -287,7 +280,10 @@ impl World {
     }
 
     pub(super) fn send_cart(&mut self, defs: &Defs, id: Id, door: Pos, g: Good, n: i32) -> bool {
-        let Some(to) = self.destination_for(defs, door, g, n, Some(id)) else { return false };
+        // All of it, or as many whole loads as somebody has room for.
+        let fits = |n: i32| Some((n, self.destination_for(defs, door, g, n, Some(id))?));
+        let part = (1..=(n - 1) / LOAD).rev().map(|loads| loads * LOAD);
+        let Some((n, to)) = std::iter::once(n).chain(part).find_map(fits) else { return false };
         let w = self.spawn(WalkerKind::Cart, Some(id), door, Job::Deliver { to });
         self.walkers.get_mut(w).unwrap().cargo = Some((g, n));
         self.buildings.get_mut(to).unwrap().incoming[g.i()] += n;
@@ -306,6 +302,9 @@ impl World {
         let units = free.min(load).min(self.stored(defs, good) - promised - keep);
         // The dock works in whole loads.
         let dock = defs.b(self.buildings.get(id).unwrap().def).is_dock();
+        // A store fetches no more than it is allowed to hold.
+        let b = self.buildings.get(id).unwrap();
+        let units = if defs.b(b.def).is_store() { units.min(self.room(defs, b, good)) } else { units };
         let units = if dock { units.min(self.quay_room(defs, id, good)) / LOAD * LOAD } else { units };
         if units <= 0 {
             return false;

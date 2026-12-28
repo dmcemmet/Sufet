@@ -207,6 +207,10 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 drawn.push_str(&format!("{:016x} {what}\n", print(&list, g)));
                 std::fs::write(format!("{dir}/{}{}.txt", lang.name(), size.0 + size.1), &drawn).unwrap();
             }
+            // Only the first thing may cover the screen: later it would hide what is there.
+            if list.quads.iter().skip(1).any(|q| q.is_ground(list.size)) {
+                bad.insert(format!("{what}: a plain ground hides the rest"));
+            }
             bad.extend(tidy(g, &what));
             // Tips are only drawn under the pointer, but must be translated too.
             // A key at the end is no word.
@@ -458,6 +462,16 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
                 look(&mut g, &format!("{name}, overview"));
                 key(&mut g, "escape");
             }
+            for i in 0..world(&g).scenario.demands.len() as u16 {
+                for months in [1, 9] {
+                    let w = g.world.as_mut().unwrap();
+                    w.city.asked = vec![sim::Asked { demand: i, due: w.tick + months * sim::TICKS_PER_MONTH }];
+                    g.dialog = Some(Dialog::Asked(i));
+                    look(&mut g, &format!("{} request {i}, {months} months", site.id));
+                }
+                g.dialog = None;
+            }
+            g.world.as_mut().unwrap().city.asked.clear();
             g.world.as_mut().unwrap().loan.offer = 6000;
             for owed in [0, 6600] {
                 g.dialog = Some(Dialog::Loan);

@@ -336,6 +336,8 @@ pub struct Venture {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Rules {
     pub avenue_cost: i32,
+    /// For a tile of water. The landings are paid as roads.
+    pub bridge_cost: i32,
     pub start_money: i32,
     pub debt_limit: i32,
     pub road_cost: i32,

@@ -73,7 +73,7 @@ impl Atelier {
     }
     /// The tiles that a brush covers when it rests here.
     pub fn dab(&self, at: Pos, g: Ground, width: i16) -> Vec<Pos> {
-        let width = if g.is_entry() || g == Ground::Road { 1 } else { width.clamp(1, WIDEST) };
+        let width = if g.is_entry() || matches!(g, Ground::Road | Ground::Bridge) { 1 } else { width.clamp(1, WIDEST) };
         let r = width as f32 / 2.0;
         let back = width / 2;
         let m = &self.world.map;

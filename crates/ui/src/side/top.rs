@@ -92,6 +92,11 @@ impl Game {
         parts.push(spring());
         parts.push(row(vec![picture(sky, 22, 22), line(Style::Bold, CREAM, date_text(w))]).tip(tip));
         row(parts).gap(20).put(pen, rect(12, 2, r.w - 24, TOP - 4));
+    }
+
+    /// A sign that time stands still. A tall paper may lie over it.
+    pub(crate) fn draw_paused(&self, pen: &mut Pen) {
+        let (sw, _) = self.units();
         if self.speed == 0 && self.dialog.is_none() && self.page.is_none() {
             // On a plate of its own: white roofs would swallow the letters.
             let wide = pen.p.width(Style::Head, "Paused") + 36;

@@ -22,6 +22,15 @@ pub fn order(d: &Defs, w: &World, g: &mut Rng) -> Command {
         13 if n % 3 == 0 => {
             Command::Close { at: w.buildings.iter().nth(n as usize % 7).map_or(a, |x| x.1.at), closed: n % 2 == 0 }
         }
+        13 if n % 3 == 1 => {
+            let at = w.buildings.iter().nth(n as usize % 7).map_or(a, |x| x.1.at);
+            Command::OrderAll { at, order: if n % 2 == 0 { Order::Accept } else { Order::Refuse } }
+        }
+        13 if n % 3 == 2 && a.x % 2 == 0 => {
+            let at = w.buildings.iter().nth(n as usize % 7).map_or(a, |x| x.1.at);
+            let good = Good::ALL[g.below(Good::N as u32) as usize];
+            Command::Most { at, good, units: (n % 4 > 0).then_some(n * 10) }
+        }
         13 => {
             let at = w.buildings.iter().next().map_or(a, |x| x.1.at);
             Command::Order {
@@ -61,6 +70,7 @@ pub fn order(d: &Defs, w: &World, g: &mut Rng) -> Command {
             companies: w.ready().map(|c| c.id).collect(),
         },
         26 => Command::Submit { threat: g.below(3) as usize },
+        27 if n % 2 == 0 => Command::Bridge { from: a, to: if n % 4 == 0 { a } else { near } },
         27 => Command::Avenue { from: a, to: near },
         28 => Command::Venture {
             id: d.ventures[g.below(d.ventures.len() as u32) as usize].id.clone(),

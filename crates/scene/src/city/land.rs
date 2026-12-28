@@ -110,6 +110,22 @@ impl View<'_> {
         let t = &a.tiles[self.cam.zoom];
         let eye = self.cam.eye(list.size);
         for p in tiles.filter(|p| m.is_road(*p)) {
+            if m.is_water(p) {
+                // The way it runs is the one that comes ashore on both sides.
+                let ashore = |d: (i16, i16)| {
+                    let mut q = p;
+                    while m.is_bridge(q) {
+                        q = q.step(d);
+                    }
+                    m.is_road(q)
+                };
+                let left = ashore((0, 1)) && ashore((0, -1)) || !(ashore((1, 0)) || ashore((-1, 0)));
+                if let Some((s, shadow)) = a.shaded(self.cam.zoom, if left { "bridge/1" } else { "bridge/0" }) {
+                    let (x, y) = eye.at(p);
+                    shadow.into_iter().chain([s]).for_each(|s| list.sprite(s, x, y, WHITE));
+                }
+                continue;
+            }
             let links = DIRS4.iter().enumerate().filter(|(_, d)| {
                 let q = p.step(**d);
                 // Roads run off the edge of the map.

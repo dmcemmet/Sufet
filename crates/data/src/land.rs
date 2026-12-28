@@ -132,9 +132,22 @@ pub fn chart(place: &Place) -> String {
     for _ in 0..place.turn {
         g = (0..n).map(|y| (0..n).map(|x| g[x][n - 1 - y]).collect()).collect();
     }
+    if let Some(&(x, y)) = place.laid.first() {
+        g.iter_mut().flatten().filter(|c| **c == 'E').for_each(|c| *c = '=');
+        for to in place.laid.windows(2) {
+            let ((ax, ay), (bx, by)) = (to[0], to[1]);
+            for y in ay.min(by)..=ay.max(by) {
+                for t in &mut g[y][ax.min(bx)..=ax.max(bx)] {
+                    *t = if matches!(*t, '~' | '-' | '*') { 'H' } else { '=' };
+                }
+            }
+        }
+        g[y][x] = 'E';
+    }
     let mut out = format!(
-        "# {}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver k clay T tree = road E land entry\n", // words: skip
-        place.id
+        "# {}: ~ deep - shallow * shoal S sea entry . sand , grass : damp ; fertile ^ rock c copper i iron s silver k clay T tree = road E land entry{}\n", // words: skip
+        place.id,
+        if place.laid.is_empty() { "" } else { " H bridge" }
     );
     for row in g {
         out.extend(row);
