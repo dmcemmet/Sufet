@@ -53,7 +53,8 @@
 {"do":"fill","kind":"garden","from":[40,41],"to":[45,41]}
 {"do":"build","kind":"statue","at":[32,31]}
 {"do":"fill","kind":"garden","from":[29,32],"to":[31,32]}
-{"do":"build","kind":"temple","at":[47,30]}
+{"do":"build","kind":"shrine","at":[46,39]}
+{"do":"build","kind":"shrine","at":[35,35]}
 {"do":"road","from":[46,33],"to":[48,33]}
 {"run":"4m"}
 {"do":"build","kind":"fishing_quay","at":[32,55]}

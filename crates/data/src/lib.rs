@@ -13,6 +13,8 @@ pub mod places;
 pub mod survey;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod thrift;
 
 pub use pack::Pack;
 

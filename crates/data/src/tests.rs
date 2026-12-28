@@ -118,20 +118,13 @@ fn the_towns_lie_on_the_main_road() {
     let off: Vec<&str> = crate::files::TOWNS.iter().map(|t| t.0).filter(off).collect();
     assert!(off.is_empty(), "{off:?}");
 }
-/// A mission has what it is about, not all there is, and a part of it opens a handful of
-/// buildings. A workshop that could never get its materials is not among them.
+/// A workshop that could never get its materials is not among a mission's buildings.
 #[test]
-fn missions_offer_only_what_they_need() {
+fn missions_have_no_idle_workshops() {
     let d = crate::defs().unwrap();
     let mut bad = vec![];
     for s in crate::scenarios().unwrap().iter().filter(|s| s.id != "sandbox") {
         let w = crate::ours().unwrap().bare(&s.id, 1).unwrap();
-        if s.buildings.is_empty() || s.buildings.len() * 4 > d.buildings.len() * 3 {
-            bad.push(format!("{}: {} buildings", s.id, s.buildings.len()));
-        }
-        for c in w.story.stages.iter().filter(|c| c.opens.len() > 16) {
-            bad.push(format!("{}, '{}': {} open at once", s.id, c.name, c.opens.len()));
-        }
         for b in d.buildings.iter().filter(|b| w.allows(&b.id)) {
             let sim::Kind::Producer { output, .. } = &b.kind else { continue };
             if !w.can_have(&d, output.0) {

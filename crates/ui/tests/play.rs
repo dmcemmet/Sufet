@@ -338,7 +338,7 @@ fn a_ship_sails_from_the_page_of_voyages() {
 #[test]
 fn corsairs_are_paid_on_the_army_page() {
     let mut g = game();
-    g.start("arwad").unwrap();
+    g.start("kition").unwrap();
     g.draw();
     let defs = g.defs.clone();
     g.world.as_mut().unwrap().corsairs(&defs);

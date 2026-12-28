@@ -443,8 +443,11 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 ## Adding a mission
 
 1. Add an entry to `data/scenarios.ron`: briefing, silver, goals,
-   demands, raids, partners, `stances`, `lively`, dry years, and the list of buildings. A mission lists only
-   what it is about: its goals, the materials the land has, and what its story uses.
+   demands, raids, partners, `stances`, `lively`, dry years, and the list of buildings. Every
+   building needs a reason: a goal or step, a demand, a hero, a raid, water to cross,
+   or a good that somebody there wants. Beyond that a mission has one treat, such as
+   a lotus pool or great houses. `crates/data/src/thrift.rs` tests this, and that
+   whatever a part asks for can be built, made or bought by then.
    `peace: true` takes away everything military. `markets` is a list of changes:
    from when, for how many `months`, which `good`, its `price` and yearly `loads` in
    percent, at which `partners` (none named means all), and a `text` that says why.
@@ -454,7 +457,7 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
    `opens` lists the buildings that come with a part; what no part lists is there
    from the start. Keep it to what the first steps need, with work and a shrine if
    more than 150 people are asked for, and give arms before the first raid. A part
-   opens 16 buildings at most; a test sees to it. A step is a
+   opens 15 buildings at most, and fewer is better. A step is a
    goal with a `how`: advice on reaching it. The last stage has no steps. The
    checks at start-up refuse steps that are done before they begin or need a
    building the mission does not allow.
