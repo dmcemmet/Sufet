@@ -67,7 +67,8 @@ touches the shore, a lake or the damp bed of a stream, in made and campaign maps
 - Wares are counted in loads and food in hundreds.
 - A buyer in *Caesar III* and *Pharaoh* goes no farther than 40 tiles [14].
 
-We kept all but the last. Our buyers walk as far as the road goes; a long way costs
+We kept all but the last. Each bazaar has two buyers, one for food and one for wares.
+Ours walk as far as the road goes; a long way costs
 them time, which the player can see, while a hidden limit cannot be seen. When a cart is stuck, the building says why.
 
 ## Trade routes

@@ -71,6 +71,8 @@ pub enum EventKind {
     Hungry,
     /// The last inhabitant has left.
     Deserted,
+    /// The same, and there is no house for anybody new.
+    NoHomes,
     CisternDry,
     NewMonth,
     NewYear,

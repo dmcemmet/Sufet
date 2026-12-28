@@ -124,7 +124,7 @@ only a place in the calendar.
 |---|---:|---|---|
 | Lilybaeum *T* | 250 | Two legions at a time, and ships through the blockade | 1,300 people, 4 attacks beaten off, 4 ships |
 | New Carthage | 228 | Silver for Hannibal | 1,300 people, 7,000 shekels struck, the palace, one nation that bows |
-| Hannibal sufet *T* | 196 | Tribute to Rome, olive trees, honest books | 1,500 people, 9,000 shekels, 60 loads of oil sold, favour 65 |
+| Hannibal sufet *T* | 196 | Tribute to Rome, olive trees, honest books | 2,000 people, 15,000 shekels, 120 loads of oil sold, favour 65 |
 | The last siege *T* | 149 | Not a spear in the stores | 1,300 people, 5 attacks beaten off, 20 two-storey houses |
 
 ## The places

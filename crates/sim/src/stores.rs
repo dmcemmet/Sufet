@@ -85,14 +85,16 @@ impl World {
     pub fn wares(&self, defs: &Defs, id: Id) -> Vec<Ware> {
         let Some(b) = self.buildings.get(id) else { return vec![] };
         let Kind::Bazaar { fine, .. } = defs.b(b.def).kind else { return vec![] };
-        let buyer = b.courier.and_then(|w| self.walkers.get(w)).and_then(|w| match w.job {
+        let load = |w: &Walker| match w.job {
             Job::Fetch { good, units, .. } => Some((good, units)),
             _ => w.cargo,
-        });
+        };
+        let out = [b.courier, b.shopper].map(|w| w.and_then(|w| self.walkers.get(w)).and_then(load));
+        let coming = |good: Good| out.iter().flatten().find(|x| x.0 == good).map(|x| x.1);
         let line = |(good, asked): (Good, bool)| {
             let (here, stored) = (b.stock[good.i()], self.stored(defs, good));
-            let supply = match buyer {
-                Some((g, n)) if g == good => Supply::Coming(n),
+            let supply = match coming(good) {
+                Some(n) => Supply::Coming(n),
                 _ if here >= LOAD || here > 0 && self.unpromised(defs, good) > 0 => Supply::OnSale,
                 _ if here > 0 => Supply::RunsOut,
                 _ if !asked => Supply::Unwanted,

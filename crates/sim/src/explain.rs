@@ -94,6 +94,8 @@ pub enum Reason {
     NoCompany,
     /// A place of performance without anybody to perform.
     NoPerformers,
+    /// The buyers of a bazaar cannot keep up.
+    BuyersLate,
     /// No trade route is open.
     Closed,
     /// The governor has shut this workplace.
@@ -134,6 +136,9 @@ impl Reason {
             Reason::CisternEmpty => "The cistern is empty. Rain falls from November to March.",
             Reason::NoLuxuries => {
                 "The stalls are bare. Great houses want jars, oil, clothing, bronze and purple. Is there any in a storehouse?"
+            }
+            Reason::BuyersLate => {
+                "The buyers cannot keep up with so many goods. Build another bazaar, or a store closer to this one."
             }
             Reason::NothingToSell => "The stalls are bare. Is there food in a granary it can reach?",
             Reason::StoreFull => "It is full.",
@@ -390,6 +395,16 @@ impl World {
             }
             Kind::Bazaar { fine, .. } if b.stock.iter().sum::<i32>() == 0 => {
                 out.push(if *fine { Reason::NoLuxuries } else { Reason::NothingToSell })
+            }
+            // Goods lie in the stores, and the stall is without most of them.
+            Kind::Bazaar { .. }
+                if {
+                    let wares = self.wares(defs, id);
+                    let late = wares.iter().filter(|w| w.here == 0 && w.supply == Supply::Waits).count();
+                    late >= 3 && late * 2 >= wares.iter().filter(|w| w.stored > 0).count()
+                } =>
+            {
+                out.push(Reason::BuyersLate)
             }
             Kind::Dock { .. } => {
                 if !defs.partners.iter().zip(&self.city.routes).any(|(p, r)| self.by_sea(p) && r.open) {

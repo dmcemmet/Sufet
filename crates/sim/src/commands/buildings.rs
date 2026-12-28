@@ -30,6 +30,7 @@ impl World {
             relief: None,
             closed: false,
             courier: None,
+            shopper: None,
             patrols: 0,
             memory: Default::default(),
             memory_clock: 0,

@@ -313,8 +313,8 @@ msgid "Bazaar"
 msgstr "Bazar"
 
 #: data/buildings.ron
-msgid "A buyer fetches food and wares from the stores; a seller takes them round the houses."
-msgstr "Zaopatrzeniowiec zwozi żywność i towary z magazynów, a przekupka roznosi je po domach."
+msgid "One buyer fetches food from the stores, another fetches wares; a seller takes them round the houses."
+msgstr "Jeden zaopatrzeniowiec zwozi ze składów żywność, drugi inne towary, a przekupka roznosi je po domach."
 
 #: data/buildings.ron
 msgid "Luxury market"
@@ -2157,8 +2157,8 @@ msgid "Everything that is not food passes through here. A few loads of many diff
 msgstr "Przechodzi tędy wszystko, co nie jest żywnością. Kilka ładunków różnych towarów może zająć wszystkie boksy, choć magazyn wygląda na wpół pusty, więc wydaj polecenia: ten na glinę i ceramikę, tamten na to, co sprzedaje przystań.\nWarsztaty same niczego nie przynoszą; brakujące surowce dowożą im wózki z magazynu. Przy magazynie handlują też karawany, jeśli łączy go droga z głównym szlakiem."
 
 #: data/guide.ron
-msgid "A bazaar sends a buyer with a donkey whenever one of its goods runs low. He goes to the nearest store that has it, however far, and brings back as much as the donkey can carry. Sellers then walk the streets, and each house they pass buys what it needs.\nKeep the bazaar among the houses. A long way to the granary only costs the buyer time, but a seller who has to walk far reaches fewer homes."
-msgstr "Bazar wysyła zaopatrzeniowca z osłem, gdy tylko któryś towar się kończy. Idzie on do najbliższego składu, który go ma, choćby daleko, i przywozi tyle, ile uniesie osioł. Potem przekupki chodzą po ulicach, a każdy dom, który mijają, kupuje, czego mu trzeba.\nTrzymaj bazar wśród domów. Daleki spichlerz kosztuje zaopatrzeniowca tylko czas, ale przekupka, która ma daleko, dotrze do mniejszej liczby domów."
+msgid "A bazaar has two buyers with donkeys: one goes for food, the other for everything else. Each fetches what is running low from the nearest store that has it, however far, and brings back as much as the donkey can carry. Sellers then walk the streets, and each house they pass buys what it needs.\nKeep the bazaar among the houses. A long way to the granary only costs the buyers time, but a seller who has to walk far reaches fewer homes."
+msgstr "Bazar ma dwóch zaopatrzeniowców z osłami: jeden chodzi po żywność, drugi po wszystko inne. Każdy idzie po to, co się kończy, do najbliższego składu, który to ma, choćby daleko, i przywozi tyle, ile uniesie osioł. Potem przekupki chodzą po ulicach, a każdy dom, który mijają, kupuje, czego mu trzeba.\nTrzymaj bazar wśród domów. Daleki spichlerz kosztuje zaopatrzeniowców tylko czas, ale przekupka, która ma daleko, dotrze do mniejszej liczby domów."
 
 #: data/guide.ron
 msgid "It works like a bazaar, for great houses only. Food still comes to them from an ordinary bazaar, so a fine street needs both. Bronze is wanted from the shipowner's mansion upwards, and purple by the merchant princes.\nBuild it when your first great house stands; before that its merchant has nobody to call on."
@@ -8809,6 +8809,10 @@ msgid "The stalls are bare. Great houses want jars, oil, clothing, bronze and pu
 msgstr "Stragany są puste. Wielkie domy chcą ceramiki, oliwy, ubrań, brązu i purpury. Czy jest coś z tego w magazynie?"
 
 #: crates/sim/src/explain.rs
+msgid "The buyers cannot keep up with so many goods. Build another bazaar, or a store closer to this one."
+msgstr "Zaopatrzeniowcy nie nadążają z tyloma towarami. Zbuduj drugi bazar albo skład bliżej tego."
+
+#: crates/sim/src/explain.rs
 msgid "The stalls are bare. Is there food in a granary it can reach?"
 msgstr "Stragany są puste. Czy w zasięgu jest spichlerz z żywnością?"
 
@@ -12017,8 +12021,12 @@ msgid "People are going hungry."
 msgstr "Ludzie głodują."
 
 #: crates/ui/src/news.rs
-msgid "Nobody lives here any more. Lower the tax or pay better wages, and new people will come."
-msgstr "Nikt już tu nie mieszka. Obniż podatki albo podnieś płace, a przyjdą nowi ludzie."
+msgid "Nobody lives here any more. Lower the tax or pay better wages, and new people will come. A city that stays empty for two years is given up."
+msgstr "Nikt już tu nie mieszka. Obniż podatki albo podnieś płace, a przyjdą nowi ludzie. Miasto, które przez dwa lata stoi puste, zostaje porzucone."
+
+#: crates/ui/src/news.rs
+msgid "Nobody lives here any more, and there is no house to move into. Put out new house plots by a road. A city that stays empty for two years is given up."
+msgstr "Nikt już tu nie mieszka i nie ma domu, do którego można by się wprowadzić. Wytycz nowe działki przy drodze. Miasto, które przez dwa lata stoi puste, zostaje porzucone."
 
 #: crates/ui/src/news.rs
 msgid "A cistern has run dry."

@@ -15,7 +15,7 @@ impl World {
         for id in self.buildings.ids() {
             let b = self.buildings.get_mut(id).unwrap();
             b.rest = b.rest.saturating_sub(1);
-            let (rest, roaming, carrying) = (b.rest, b.roamer.is_some(), b.courier.is_some());
+            let (rest, roaming) = (b.rest, b.roamer.is_some());
             let b = self.buildings.get(id).unwrap();
             if !self.staffed(defs, b) {
                 continue;
@@ -37,7 +37,12 @@ impl World {
                 self.serve(defs, &mut walker);
                 self.walkers.put(w, walker);
             }
-            let busy = if d.is_dock() { self.porters(id).count() >= PORTERS } else { carrying };
+            let b = self.buildings.get(id).unwrap();
+            let busy = match d.kind {
+                Kind::Dock { .. } => self.porters(id).count() >= PORTERS,
+                Kind::Bazaar { .. } => b.courier.is_some() && b.shopper.is_some(),
+                _ => b.courier.is_some(),
+            };
             if !busy && (self.tick + id.idx as u64 * 5).is_multiple_of(20) {
                 self.send_courier(defs, id);
             }
@@ -166,6 +171,7 @@ impl World {
         let b = self.buildings.get(id).unwrap();
         let door = b.door.unwrap();
         let d = defs.b(b.def);
+        let (food_waits, wares_wait) = (b.courier.is_none(), b.shopper.is_none());
         match &d.kind {
             // Nobody puts out in a storm, or under the eyes of an enemy.
             Kind::Producer { boat: true, .. } | Kind::Cistern { boats: 1.., .. } if self.port_closed() => {}
@@ -230,9 +236,7 @@ impl World {
                 }
             }
             Kind::Bazaar { fine, .. } => {
-                // Fetch whatever is shortest, food first when equal or when there is
-                // little of any kind to eat on the stall.
-                let larder: i32 = Good::ALL.iter().filter(|g| g.is_food()).map(|g| b.stock[g.i()]).sum();
+                // One buyer goes for food and one for wares, each for what is shortest.
                 let mut wanted: Vec<(i32, Good)> = self
                     .sold_at(defs, *fine)
                     .into_iter()
@@ -240,12 +244,13 @@ impl World {
                     .map(|(g, _)| (b.stock[g.i()], g))
                     .filter(|(n, _)| *n < STALL)
                     .collect();
-                wanted.sort_by_key(|(n, g)| (larder < 500 && !g.is_food(), *n, *g));
+                wanted.sort();
                 // Nobody walks for a handful while there is a proper load of something else.
-                for least in [LOAD / 2, 1] {
-                    for (_, g) in &wanted {
-                        if self.stored(defs, *g) >= least && self.send_buyer(defs, id, door, *g, 0) {
-                            return;
+                for food in [food_waits.then_some(true), wares_wait.then_some(false)].into_iter().flatten() {
+                    let list = || [LOAD / 2, 1].into_iter().flat_map(|n| wanted.iter().map(move |(_, g)| (n, *g)));
+                    for (least, g) in list().filter(|(_, g)| g.is_food() == food) {
+                        if self.stored(defs, g) >= least && self.send_buyer(defs, id, door, g, 0) {
+                            break;
                         }
                     }
                 }
@@ -296,7 +301,7 @@ impl World {
     pub(super) fn send_buyer(&mut self, defs: &Defs, id: Id, door: Pos, good: Good, keep: i32) -> bool {
         let Some((from, free)) = self.source_of(defs, door, good, id) else { return false };
         let promised: i32 = self.buildings.iter().map(|(_, b)| b.promised[good.i()]).sum();
-        // A bazaar sells many wares and has one buyer, so his donkey is loaded twice as high as a cart.
+        // A bazaar sells many goods and has two buyers, so a donkey of theirs is loaded twice as high as a cart.
         let bazaar = matches!(defs.b(self.buildings.get(id).unwrap().def).kind, Kind::Bazaar { .. });
         let load = if bazaar { 2 * DONKEY } else { DONKEY };
         let units = free.min(load).min(self.stored(defs, good) - promised - keep);
@@ -316,7 +321,8 @@ impl World {
         }
         let w = self.spawn(kind, Some(id), door, Job::Fetch { from, good, units });
         self.buildings.get_mut(from).unwrap().promised[good.i()] += units;
-        self.buildings.get_mut(id).unwrap().courier = Some(w);
+        let b = self.buildings.get_mut(id).unwrap();
+        *(if bazaar && !good.is_food() { &mut b.shopper } else { &mut b.courier }) = Some(w);
         true
     }
 }
