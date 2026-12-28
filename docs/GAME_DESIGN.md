@@ -403,8 +403,8 @@ than two landings share one, and recover when rested.
 ### Distribution
 
 A **bazaar** sends *buyers* to stores and *sellers* on patrol. Sellers refill
-houses with the food and goods the player has allowed at that bazaar. A buyer
-does not walk for less than half a load while there is more of something else.
+houses with the food and goods the player has allowed at that bazaar. One buyer
+goes for food and another for wares, each for what is shortest. A buyer does not walk for less than half a load while there is more of something else.
 It takes up to 4 loads a trip from the nearest store by road that has them, at
 any distance, but the longer the way, the fewer the trips.
 
@@ -740,7 +740,7 @@ is needed at run time.
 |---|---|
 | Walkers | Small state machine per kind, plus the patrol rule in §5 |
 | Couriers | Score each target by path length, free space and order; reserve space and stock before leaving |
-| Bazaar buyers | Fetch the good with the fewest days left among connected houses |
+| Bazaar buyers | One fetches food, one wares; each the good that is shortest on the stall |
 | Migration | Mood and vacancies set a monthly quota; settlers choose the most desirable free plot |
 | Trade ships | Queue for docks; leave after 40 days if not served |
 | Enemy companies | Flow field to the chosen target; targets ranked by goal: loot, damage or capture |

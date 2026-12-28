@@ -80,7 +80,7 @@
     (id: "storehouse", part: Building,
      known: "Everything that is not food passes through here. A few loads of many different goods can take every bay, even when the storehouse looks half empty, so give your stores orders: this one for clay and pottery, that one for what the dock sells.\nWorkshops fetch nothing themselves; carts from the storehouse bring them what they lack. Caravans trade at a storehouse too, if it is joined to the main road."),
     (id: "bazaar", part: Building,
-     known: "A bazaar sends a buyer with a donkey whenever one of its goods runs low. He goes to the nearest store that has it, however far, and brings back as much as the donkey can carry. Sellers then walk the streets, and each house they pass buys what it needs.\nKeep the bazaar among the houses. A long way to the granary only costs the buyer time, but a seller who has to walk far reaches fewer homes."),
+     known: "A bazaar has two buyers with donkeys: one goes for food, the other for everything else. Each fetches what is running low from the nearest store that has it, however far, and brings back as much as the donkey can carry. Sellers then walk the streets, and each house they pass buys what it needs.\nKeep the bazaar among the houses. A long way to the granary only costs the buyers time, but a seller who has to walk far reaches fewer homes."),
     (id: "luxury_market", part: Building,
      known: "It works like a bazaar, for great houses only. Food still comes to them from an ordinary bazaar, so a fine street needs both. Bronze is wanted from the shipowner's mansion upwards, and purple by the merchant princes.\nBuild it when your first great house stands; before that its merchant has nobody to call on."),
     (id: "ferry", part: Building,

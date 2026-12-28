@@ -16,7 +16,8 @@ impl Game {
         let on_map = |lon: f32, lat: f32| {
             let (x, y) = campaign::place(&chart, (lon, lat));
             let (x, y) = (x * MAP.0 / campaign::CHART.0, y * MAP.1 / campaign::CHART.1);
-            (o.0 + x.clamp(12, MAP.0 - 14), o.1 + y.clamp(12, MAP.1 - 12), x < 0, x > MAP.0)
+            // The whole mark and its flag stay inside the painted border.
+            (o.0 + x.clamp(36, MAP.0 - 38), o.1 + y.clamp(42, MAP.1 - 32), x < 0, x > MAP.0)
         };
         let home = voyages.seat(&w.scenario.id).unwrap_or(campaign::SOMEWHERE);
         let (hx, hy, ..) = on_map(home.0, home.1);

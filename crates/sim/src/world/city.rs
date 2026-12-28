@@ -102,6 +102,9 @@ pub struct Building {
     /// A second patrol, from a building with all its workers.
     pub relief: Option<Id>,
     pub courier: Option<Id>,
+    /// The buyer of a bazaar who goes for wares, while the courier goes for food.
+    #[serde(default, deserialize_with = "crate::saves::list::later")]
+    pub shopper: Option<Id>,
     pub patrols: u32,
     /// Junction memory: when each of the four exits of a tile was last taken.
     pub memory: BTreeMap<Pos, [u32; 4]>,

@@ -159,7 +159,7 @@
      sound: Some(jars), text: "Eight bays of four loads, 32 in all. A bay holds one kind of goods at a time."),
     (id: "bazaar", name: "Bazaar", category: storage, size: 2, cost: 60, workers: 6, sector: Some(storage),
      desirability: (-1, 1, 3), fire: 2, kind: Bazaar(range: 36),
-     sound: Some(market), text: "A buyer fetches food and wares from the stores; a seller takes them round the houses."),
+     sound: Some(market), text: "One buyer fetches food from the stores, another fetches wares; a seller takes them round the houses."),
     (id: "luxury_market", name: "Luxury market", category: storage, size: 2, cost: 140, workers: 5, sector: Some(storage),
      desirability: (3, 1, 3), fire: 2, kind: Bazaar(range: 36, fine: true),
      sound: Some(market), text: "Its merchant takes pottery, oil, clothing, bronze and purple from the storehouses to the great houses, and to nobody else. Ordinary bazaars do not sell robes, bronze or purple."),

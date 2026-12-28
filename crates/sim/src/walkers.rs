@@ -413,6 +413,9 @@ impl World {
             if b.courier == Some(id) {
                 b.courier = None;
             }
+            if b.shopper == Some(id) {
+                b.shopper = None;
+            }
         }
     }
 

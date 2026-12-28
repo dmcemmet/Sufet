@@ -237,6 +237,39 @@ fn a_bazaar_tells_how_each_good_fares() {
     assert!(all.iter().any(|x| x.supply == Supply::Unwanted && !x.good.is_food()), "{all:?}");
 }
 #[test]
+fn a_bazaar_sends_one_buyer_for_food_and_one_for_wares() {
+    let (d, mut w) = plain();
+    hamlet(&d, &mut w, 6);
+    let granary = build(&d, &mut w, "granary", 20, 11);
+    let store = build(&d, &mut w, "storehouse", 24, 11);
+    let shop = build(&d, &mut w, "bazaar", 28, 11);
+    let wares = [Good::Pottery, Good::Oil, Good::Linen];
+    for g in [Good::Fish, Good::Barley, Good::Cheese] {
+        w.buildings.get_mut(granary).unwrap().stock[g.i()] = 700;
+    }
+    for g in wares {
+        w.buildings.get_mut(store).unwrap().stock[g.i()] = 800;
+    }
+    // Families that ask for all three.
+    for id in w.buildings.ids() {
+        if let Some(h) = &mut w.buildings.get_mut(id).unwrap().house {
+            h.tier = 5;
+        }
+    }
+    w.buildings.get_mut(shop).unwrap().stock[Good::Linen.i()] = 10;
+    let late = |w: &World| w.explain(&d, shop).contains(&Reason::BuyersLate);
+    assert!(late(&w), "most of it lies in the stores: {:?}", w.wares(&d, shop));
+    let mut both = false;
+    for _ in 0..TICKS_PER_DAY * 60 {
+        w.step(&d);
+        let out: Vec<_> = w.wares(&d, shop).into_iter().filter(|x| matches!(x.supply, Supply::Coming(_))).collect();
+        assert!(out.iter().filter(|x| x.good.is_food()).count() <= 1 && out.len() <= 2, "{out:?}");
+        both |= out.len() == 2;
+    }
+    assert!(both, "they go at the same time");
+    assert!(!late(&w), "{:?}", w.wares(&d, shop));
+}
+#[test]
 fn a_store_keeps_its_orders() {
     let (d, mut w) = plain();
     hamlet(&d, &mut w, 6);
@@ -363,12 +396,14 @@ fn a_city_without_people_is_given_up_after_two_years() {
         w.apply(&d, &Command::Clear { from: at, to: at }).unwrap();
     }
     w.events.clear();
-    let mut told = 0;
-    for _ in 0..23 {
+    let mut told = vec![];
+    for month in 1..=23 {
         days(&d, &mut w, DAYS_PER_MONTH);
-        told += w.events.drain(..).filter(|e| e.kind == EventKind::Deserted).count();
+        // There is no house left, so better wages alone would bring nobody.
+        assert!(!w.events.iter().any(|e| e.kind == EventKind::Deserted));
+        told.extend(w.events.drain(..).filter(|e| e.kind == EventKind::NoHomes).map(|_| month));
     }
-    assert!(!w.city.over && told == 1, "told {told} times");
+    assert!(!w.city.over && told.len() == 2 && told[1] - told[0] == 11, "told in {told:?}");
     days(&d, &mut w, 2 * DAYS_PER_MONTH);
     assert!(w.city.over && w.downfall() == Some(Downfall::Deserted));
 }

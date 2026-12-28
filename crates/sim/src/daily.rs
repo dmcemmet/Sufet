@@ -122,8 +122,10 @@ impl World {
             jobless: self.jobless_percent(),
             food,
         });
-        if self.city.empty_months() == 1 {
-            self.event(None, EventKind::Deserted);
+        // Said when the last inhabitant leaves, and again a year before the end.
+        if matches!(self.city.empty_months(), 1 | 12) {
+            let homes = !self.vacancies(defs).is_empty();
+            self.event(None, if homes { EventKind::Deserted } else { EventKind::NoHomes });
         }
         self.event(None, EventKind::NewMonth);
     }

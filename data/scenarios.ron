@@ -486,14 +486,14 @@
     // The Flight of Elissa, after Justin and Virgil.
     (id: "old_tyre", name: "Old Tyre", year: 825,
      briefing: "King Mattan left Tyre to his two children. The people chose only one of them, a boy called Pygmalion. His sister Elissa married Acerbas, priest of Melqart, who was rich and careful, and buried his gold.\n\nLast week the king had Acerbas killed. He has dug up the priest's house, his garden and his grave. There is no gold.\n\nElissa smiles at her brother across the table and says she would like to move to the mainland for a while, for her health. She has asked you to govern the old town on the beach. But she has the gold, and in truth she means to flee with it and all her friends. The town must trade enough that nobody wonders where the silver comes from, and build ships for everyone. The king sends a man every year to ask how things are. Pay him.",
-     money: 5000,
+     money: 7000,
      foods: [fish, barley, figs, vegetables],
      buildings: ["house", "fishing_quay", "barley_farm", "vegetable_garden", "fig_orchard", "well", "cistern", "fountain", "woodcutters", "flax_field", "foundry", "bronzesmith", "linen_weaver", "clay_pit", "potter", "olive_grove", "oil_press", "granary", "storehouse", "bazaar", "ferry", "dock", "shipyard", "watchpost", "mason", "healer", "shrine", "temple", "square", "stage", "wrestling_ground", "singers_school", "banquet_hall", "counting_house", "garden", "paving", "statue", "palms", "pavilion", "barracks", "tower", "wall"],
      partners: ["tyre", "egypt", "cyprus", "damascus", "israel", "assyria", "greece", "philistia", "que"],
      stances: [("tyre", lord)],
      demands: [
-        (year: 3, month: 3, from: "King Pygmalion", good: oil, loads: 6, months: 12, pay: 0, text: "Six loads of oil. The king hopes his sister is well, and wonders what she lives on.", nation: Some("tyre")),
-        (year: 6, month: 3, from: "King Pygmalion", good: pottery, loads: 12, months: 12, pay: 0, text: "Twelve loads of jars, large ones. The king says they are for wine. You could hide a man in each.", nation: Some("tyre")),
+        (year: 4, month: 3, from: "King Pygmalion", good: oil, loads: 6, months: 12, pay: 0, text: "Six loads of oil. The king hopes his sister is well, and wonders what she lives on.", nation: Some("tyre")),
+        (year: 8, month: 3, from: "King Pygmalion", good: pottery, loads: 12, months: 12, pay: 0, text: "Twelve loads of jars, large ones. The king says they are for wine. You could hide a man in each.", nation: Some("tyre")),
      ],
      rain: [(4, 60)],
      goals: [
@@ -503,7 +503,7 @@
      ]),
     (id: "paphos", name: "Paphos", year: 824,
      briefing: "Elissa told her brother she was coming home, and asked him for servants to carry her things. At sea she had them throw heavy sacks over the side, crying out to her dead husband to take back his gold. The sacks were full of sand, but the servants did not know it. They dared not go back to the king without the gold, and decided to come along.\n\nHere at Paphos the high priest of the goddess has offered to sail with her, if his family may keep the priesthood for ever. Eighty girls are coming too, for a city needs families, not only senators.\n\nThey cannot sail before the ships are mended and the holds are full. Copper from the hills will pay for bread. Build the lady Astarte a house worth remembering. Pygmalion may yet come to fetch his sister. His mother is trying to talk him out of it.",
-     money: 5000,
+     money: 7000,
      foods: [fish, wheat, cheese, grapes, meat],
      buildings: ["house", "fishing_quay", "goat_fold", "wheat_field", "vineyard", "hunters_lodge", "well", "cistern", "fountain", "copper_mine", "sheepfold", "flax_field", "foundry", "bronzesmith", "linen_weaver", "weaver", "clay_pit", "potter", "olive_grove", "oil_press", "granary", "storehouse", "bazaar", "ferry", "dock", "watchpost", "mason", "healer", "shrine", "temple", "temple_astarte", "square", "stage", "wrestling_ground", "counting_house", "garden", "paving", "statue", "palms", "stele", "barracks", "tower", "wall"],
      partners: ["egypt", "cyprus", "greece", "que", "tarshish", "israel", "philistia", "tyre"],
@@ -513,8 +513,8 @@
         (year: 5, month: 2, from: "Elissa", good: barley, loads: 10, months: 14, pay: 400, text: "A thousand measures of barley for the voyage. She does not say how long it will be."),
      ],
      raids: [
-        (year: 4, month: 6, from: "Pygmalion's ships", men: 12, nation: Some("tyre"), ransom: 1000, text: "They wish to speak to the king's sister. They have brought chains, in case she is shy."),
-        (year: 7, month: 6, from: "Pygmalion's ships", men: 18, nation: Some("tyre"), ransom: 1500, text: "The prophets told him it would go badly. He has come anyway."),
+        (year: 6, month: 6, from: "Pygmalion's ships", men: 8, nation: Some("tyre"), ransom: 1000, text: "They wish to speak to the king's sister. They have brought chains, in case she is shy."),
+        (year: 9, month: 6, from: "Pygmalion's ships", men: 14, nation: Some("tyre"), ransom: 1500, text: "The prophets told him it would go badly. He has come anyway."),
      ],
      rain: [(3, 60)],
      goals: [
@@ -804,9 +804,9 @@
      ],
      rain: [(4, 55), (7, 50)],
      goals: [
-        (text: "People", metric: "people", want: 1500),
-        (text: "Shekels in the treasury", metric: "money", want: 9000),
-        (text: "Loads of oil sold abroad", metric: "exported.oil", want: 6000),
+        (text: "People", metric: "people", want: 2000),
+        (text: "Shekels in the treasury", metric: "money", want: 15000),
+        (text: "Loads of oil sold abroad", metric: "exported.oil", want: 12000),
         (text: "Favour", metric: "favour", want: 65),
      ]),
     (id: "carthage_last", name: "The last siege", year: 149,

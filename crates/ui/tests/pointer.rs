@@ -146,8 +146,6 @@ fn a_press_on_a_panel_always_does_what_it_says() {
         let mut g = game();
         g.input(Input::Resize(size.0, size.1));
         g.enter(base.clone());
-        // A king who asks for something opens a window of his own.
-        g.world.as_mut().unwrap().scenario.demands.clear();
         let dock = g.defs.buildings.iter().position(|b| b.id == "dock").unwrap() as u16;
         let dock = world(&g).buildings.iter().find(|(_, b)| b.def == dock).unwrap().0;
         g.speed = 3;
@@ -157,6 +155,11 @@ fn a_press_on_a_panel_always_does_what_it_says() {
                 for _ in 0..5 {
                     g.update(0.13);
                 }
+                // A king or a nation that asks for something opens a window of its own.
+                let w = g.world.as_mut().unwrap();
+                w.scenario.demands.clear();
+                w.city.asked.clear();
+                g.dialog = None;
                 g.draw();
                 let r = g.hits.iter().find(|h| h.key == "info:trade").unwrap().r;
                 let k = g.size().0 / g.units().0;
