@@ -572,7 +572,7 @@ fn a_controller_shakes_at_important_news() {
 #[test]
 fn a_street_grows_while_the_left_touchpad_moves_the_land() {
     let mut g = game();
-    g.start("tyre").unwrap();
+    g.start("byblos").unwrap();
     g.deck = true;
     g.draw();
     let before = roads(&g);

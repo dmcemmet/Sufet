@@ -124,7 +124,7 @@ only a place in the calendar.
 |---|---:|---|---|
 | Lilybaeum *T* | 250 | Two legions at a time, and ships through the blockade | 1,300 people, 4 attacks beaten off, 4 ships |
 | New Carthage | 228 | Silver for Hannibal | 1,300 people, 7,000 shekels struck, the palace, one nation that bows |
-| Hannibal sufet *T* | 196 | Tribute to Rome, olive trees, honest books | 2,000 people, 15,000 shekels, 120 loads of oil sold, favour 65 |
+| Hannibal sufet *T* | 196 | Tribute to Rome, olive trees, honest books | 1,800 people, 15,000 shekels, 120 loads of oil sold, favour 65 |
 | The last siege *T* | 149 | Not a spear in the stores | 1,300 people, 5 attacks beaten off, 20 two-storey houses |
 
 ## The places
@@ -469,6 +469,10 @@ Greek and Roman writers, centuries later. A historian has not reviewed the text.
 4. To begin with a town, let the steward build one and correct it by hand:
    `sufet-headless town --scenario <id> --people 400 --out data/towns/<id>.txt`.
    List it in `TOWNS`. The format is described in `crates/sim/src/town.rs`.
+   Everything in it must have a use: `crates/data/src/standing.rs` refuses empty
+   houses, wells that serve nobody, workplaces without workers, more presses than
+   groves, and roads that lead nowhere. It asks for a shrine too. A town may lack
+   things, since putting that right is the mission, but it must not look careless.
 5. Write its page of the codex in `data/codex.ron`, with a `scene` for the
    picture; a test asks for it.
 6. Translate its texts ([how](TRANSLATING.md)).

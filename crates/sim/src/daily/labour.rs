@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 impl World {
     /// People work where a road from their door leads. So every network of roads has
     /// a workforce and jobs of its own.
-    pub(super) fn share_labour(&mut self, defs: &Defs) {
+    pub(crate) fn share_labour(&mut self, defs: &Defs) {
         let mut homes: BTreeMap<u32, i32> = BTreeMap::new();
         for (_, b) in self.buildings.iter() {
             // The great families live from their ships and land.

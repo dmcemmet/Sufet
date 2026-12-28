@@ -3282,7 +3282,7 @@ msgstr "Wielka świątynia Melkarta"
 
 #: data/scenarios.ron
 msgid "Jerusalem has burned. Now Nebuchadnezzar of Babylon stands on the shore opposite, and he has all the time in the world. We have burned our bridge. He holds the springs, the fields and the graves of our fathers. He does not hold the sea.\n\nThey say it will take him thirteen years to learn that an island cannot be starved while its harbours are open. Until then his men will come across on rafts and in borrowed ships, more of them each time, and no silver will turn them back.\n\nKeep the ships sailing, for they are our bread. Arm the people. Hold the wall."
-msgstr "Jerozolima spłonęła. Teraz na przeciwległym brzegu stoi Nabuchodonozor z Babilonu i nigdzie mu się nie spieszy. Nasz most spaliliśmy. On ma w ręku źródła, pola i groby naszych ojców. Morza nie ma.\n\nPodobno potrzebuje trzynastu lat, by pojąć, że nie da się zagłodzić wyspy, póki jej porty są otwarte. Do tego czasu jego ludzie będą się przeprawiać na tratwach i pożyczonych statkach, za każdym razem liczniejsi, i żadne srebro ich nie zawróci.\n\nNiech statki płyną, bo one są naszym chlebem. Uzbrój ludzi. Utrzymaj mur."
+msgstr "Jerozolima spłonęła. Teraz na przeciwległym brzegu stoi Nabuchodonozor z Babilonu i nigdzie mu się nie spieszy. Nasz most spaliliśmy. On ma w ręku źródła, pola i groby naszych ojców. Ale morza nie zdobył.\n\nPodobno potrzebuje trzynastu lat, by pojąć, że nie da się zagłodzić wyspy, póki jej porty są otwarte. Do tego czasu jego ludzie będą się przeprawiać na tratwach i pożyczonych statkach, za każdym razem liczniejsi, i żadne srebro ich nie zawróci.\n\nNiech statki płyną, bo one są naszym chlebem. Uzbrój ludzi. Utrzymaj mur."
 
 #: data/scenarios.ron
 msgid "Pharaoh's captain"
@@ -4914,7 +4914,7 @@ msgstr "Do góry nogami"
 
 #: data/tales.ron
 msgid "Thasos sleeps with his stone under the pillow. In the morning he shows it to people who saw it the day before.\n\nThe ridge is hard, the pines are thick, and the ore goes deep. The old men say that you should ask the mountain for permission. Thasos has asked it. He says that it did not say no."
-msgstr "Thasos śpi ze swoim kamieniem pod poduszką. Rano pokazuje go ludziom, którzy widzieli go poprzedniego dnia.\n\nGrzbiet jest twardy, sosny gęste, a ruda sięga głęboko. Starzy mówią, że górę trzeba zapytać o zgodę. Thasos zapytał. Twierdzi, że nie odmówiła."
+msgstr "Tasos śpi ze swoim kamieniem pod poduszką. Rano pokazuje go ludziom, którzy widzieli go poprzedniego dnia.\n\nGrzbiet jest twardy, sosny gęste, a ruda sięga głęboko. Starzy mówią, że górę trzeba zapytać o zgodę. Tasos zapytał. Twierdzi, że nie odmówiła."
 
 #: data/tales.ron
 msgid "Cut it into the rock with white veins on the eastern ridge."
@@ -5294,7 +5294,7 @@ msgstr "Dziewczyna z dzbanem"
 
 #: data/tales.ron
 msgid "Pughat gets up before the stars go out, draws water, and wipes the dew from the barley. There is no dew this year, but she goes out all the same.\n\nShe has asked her father for his blessing. She told him what she wants to do to the man who killed her brother. Danel said: “Let her live who gives life back to her family.” Then he went inside."
-msgstr "Pughat wstaje, zanim zgasną gwiazdy, nosi wodę i strąca rosę z jęczmienia. W tym roku rosy nie ma, ale ona i tak wychodzi.\n\nPoprosiła ojca o błogosławieństwo. Powiedziała mu, co chce zrobić człowiekowi, który zabił jej brata. Danel odrzekł: „Niech żyje ta, która wraca życie swojej rodzinie”. I wszedł do domu."
+msgstr "Pughat wstaje, zanim zgasną gwiazdy, nosi wodę i strąca rosę z jęczmienia. W tym roku rosy nie ma, ale ona i tak wychodzi.\n\nPoprosiła ojca o błogosławieństwo. Powiedziała mu, co chce zrobić człowiekowi, który zabił jej brata. Danel odrzekł: „Niech żyje ta, która przywraca życie swojej rodzinie”. I wszedł do domu."
 
 #: data/tales.ron
 msgid "You will find it among the culture buildings."
@@ -5934,7 +5934,7 @@ msgstr "Głodny garnizon"
 
 #: data/tales.ron
 msgid "The garrison town is poor and hungry. Bread, work and trade come before anything else."
-msgstr "Miasto załogi jest biedne i głodne. Najpierw chleb, praca i handel."
+msgstr "Miasto garnizonowe jest biedne i głodne. Najpierw chleb, praca i handel."
 
 #: data/tales.ron
 msgid "Eyes on the road"
@@ -5990,7 +5990,7 @@ msgstr "Człowiek, który rozmawia"
 
 #: data/tales.ron
 msgid "Hasdrubal has married the daughter of an Iberian chief, and learned to eat what she eats. The chiefs call him their general, and mean it. In Rome they are worried. An enemy who fights they would understand.\n\nHe needs a house in which so many guests can sit down. And some soldiers at the door, for the guests who did not come to eat."
-msgstr "Hazdrubal ożenił się z córką iberyjskiego wodza i nauczył się jeść to co ona. Wodzowie nazywają go swoim dowódcą i mówią to szczerze. W Rzymie się martwią. Wroga, który walczy, by rozumieli.\n\nPotrzebuje domu, w którym usiądzie tylu gości. I kilku żołnierzy przy drzwiach, na tych gości, którzy nie przyszli jeść."
+msgstr "Hazdrubal ożenił się z córką iberyjskiego wodza i nauczył się jeść to co ona. Wodzowie nazywają go swoim dowódcą i mówią to szczerze. W Rzymie się martwią. Wroga, który walczy, umieliby zrozumieć.\n\nPotrzebuje domu, w którym usiądzie tylu gości. I kilku żołnierzy przy drzwiach, na tych gości, którzy nie przyszli jeść."
 
 #: data/tales.ron
 msgid "Build a barracks, and store weapons before you raise a company."
@@ -6042,7 +6042,7 @@ msgstr "Cały dług naraz"
 
 #: data/tales.ron
 msgid "In Rome they have calculated that Carthage will be poor for fifty years. It was a careful calculation. It left out olives, honest bookkeeping, and one retired general who cannot sit still.\n\nFill the treasury. Then the envoys can put the whole debt on the table of the Senate in one day, and watch the faces."
-msgstr "W Rzymie obliczono, że Kartagina będzie biedna przez pięćdziesiąt lat. Liczono starannie. Nie uwzględniono tylko oliwek, uczciwej księgowości i pewnego generała w spoczynku, który nie potrafi usiedzieć w miejscu.\n\nZapełnij skarbiec. Wtedy posłowie jednego dnia położą cały dług na stole Senatu i popatrzą na miny."
+msgstr "W Rzymie obliczono, że Kartagina będzie biedna przez pięćdziesiąt lat. Liczono starannie. Nie uwzględniono tylko oliwek, uczciwej księgowości i pewnego generała w spoczynku, który nie potrafi usiedzieć w miejscu.\n\nZapełnij skarbiec. Wtedy posłowie położą na stole senatu cały dług naraz i popatrzą na miny."
 
 #: data/tales.ron
 msgid "The people of Carthage"

@@ -1,4 +1,3 @@
-road 21 63 1
 road 30 30 1
 road 23 31 3
 road 30 31 1
@@ -59,27 +58,16 @@ road 23 59 1
 road 32 59 1
 road 14 60 19
 road 14 61 1
-road 0 62 100
-road 14 63 1
-road 14 64 1
-road 14 65 1
-road 14 66 1
-road 14 67 1
-road 14 68 1
-road 14 69 1
-road 14 70 1
-road 14 71 1
-road 14 72 1
-road 14 73 1
-road 14 74 1
+road 14 62 86
+road 21 63 1
 well 26 54
 well 18 49
 well 18 58
-house 15 56 tier=3 people=16 fish=18 cheese=17
-house 15 58 tier=3 people=16 fish=17 cheese=17
+house 15 56 tier=3 people=16 fish=30 cheese=17
+house 15 58 tier=3 people=16 fish=30 cheese=17
 house 17 56 tier=3 people=16 fish=35 cheese=24
 house 19 56 tier=3 people=16 fish=35 cheese=24
-house 19 58 tier=3 people=16 fish=17 cheese=16
+house 19 58 tier=3 people=16 fish=30 cheese=16
 house 21 56 tier=3 people=16 fish=45 cheese=24
 watchpost 13 55
 mason 33 55
@@ -105,8 +93,8 @@ garden 34 54
 garden 34 55
 garden 28 54
 house 30 58 tier=3 people=16 fish=44 cheese=24
-house 15 51 tier=3 people=16 fish=17 cheese=17
-house 15 53 tier=3 people=16 fish=17 cheese=17
+house 15 51 tier=3 people=16 fish=30 cheese=17
+house 15 53 tier=3 people=16 fish=30 cheese=17
 potter 48 60 clay=225 pottery=275
 house 21 53 tier=3 people=16 fish=45 cheese=24
 house 24 51 tier=3 people=16 fish=41 cheese=21
@@ -114,17 +102,14 @@ house 28 51 tier=3 people=16 fish=40 cheese=23
 house 30 51 tier=3 people=16 fish=43 cheese=23
 counting_house 33 49
 house 30 53 tier=3 people=16 fish=43 cheese=24
-watchpost 47 61
-mason 13 74
 barley_farm 47 63 barley=150
-house 15 46 tier=2 people=12
-house 15 48 tier=3 people=16 fish=7 cheese=7
-house 17 46 tier=2 people=12
+house 15 46 tier=3 people=16 cheese=20 fish=30
+house 15 48 tier=3 people=16 fish=30 cheese=7
+house 17 46 tier=3 people=16 cheese=20 fish=30
 dock 28 27
-house 19 46 tier=2 people=8
-house 19 48 tier=2 people=8
-house 21 46 tier=1 people=8
-house 21 48 tier=1 people=0
+house 19 46 tier=3 people=16 cheese=20 fish=30
+house 19 48 tier=3 people=16 cheese=20 fish=30
+house 21 46 tier=3 people=16 cheese=20 fish=30
 potter 31 31
-house 24 46 tier=1 people=0
 clay_pit 21 64 clay=400
+shrine 20 54

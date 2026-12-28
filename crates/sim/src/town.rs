@@ -75,6 +75,8 @@ impl World {
             self.settle_line(defs, line).ok_or(format!("line {}: cannot place '{line}'", n + 1))?;
         }
         self.rebuild(defs);
+        // They are at work on the first morning too.
+        self.share_labour(defs);
         self.events.clear();
         Ok(())
     }

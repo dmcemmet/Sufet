@@ -110,7 +110,7 @@ fn every_building_in_a_mission_has_a_reason() {
                     _ if b.category == Category::Army => war,
                     // Feasts are for a mission about the people's mood.
                     _ if id == "square" || id == "temple" => asks("mood"),
-                    _ if id == "wrestling_ground" => s.goals.iter().any(|g| g.metric == "people" && g.want >= 2000),
+                    _ if id == "wrestling_ground" => s.goals.iter().any(|g| g.metric == "people" && g.want >= 1800),
                     _ if id == "letters_court" => w.allows("scribal_school"),
                     _ => false,
                 };

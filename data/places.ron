@@ -91,7 +91,7 @@
      woods: [(12, 56, 9), (58, 18, 9)]),
     // Five hundred years later: the woods cut, the fields spread, the shore of the lake
     // grown, and a channel for ships dug in behind the beach.
-    (id: "carthage_war", size: 96, seed: 62, turn: 0, island: false, ores: "i", clay: [(75, 55), (36, 64), (66, 34)], road: ((0, 50), (72, 54)),
+    (id: "carthage_war", size: 96, seed: 62, turn: 0, island: false, ores: "i", clay: [(75, 55), (36, 64), (66, 34)], road: ((0, 50), (72, 53)),
      nature: (rock: 0.09, damp: 0.13, fields: 0.36, woods: 0.03, beach: 1.6),
      shore: [
         Land([(-9, 30), (18, 29), (32, 24), (42, 12), (54, 6), (68, 8), (80, 15), (87, 24), (82, 34), (81, 48), (78, 62), (74, 76), (70, 92), (62, 92), (60, 82), (50, 74), (36, 73), (18, 68), (-9, 72)]),
@@ -104,7 +104,7 @@
      woods: [(12, 64, 5), (58, 18, 5)]),
     // Four hundred years after Hiram: moles before both harbours, the eastern shore filled
     // in, and hardly a tree left on either side of the strait.
-    (id: "tyre_siege", size: 96, seed: 12, turn: 1, island: true, ores: "i", clay: [(29, 79), (35, 34), (45, 56)], road: ((53, 46), (41, 46)),
+    (id: "tyre_siege", size: 96, seed: 12, turn: 1, island: true, ores: "i", clay: [(29, 79), (35, 34), (45, 56)], road: ((60, 46), (43, 46)),
      nature: (rock: 0.07, damp: 0.13, fields: 0.26, woods: 0.02, beach: 0.8),
      shore: [
         Land([(14, 22), (22, 14), (36, 12), (50, 18), (59, 34), (61, 44), (59, 56), (52, 70), (44, 80), (30, 82), (19, 76), (12, 60), (10, 40)]),
@@ -123,7 +123,7 @@
      woods: [(94, 34, 4)]),
     // The headland of Sidon, the reef that shelters its north harbour, the round
     // bay to the south, and the river of Eshmun.
-    (id: "sidon", size: 88, seed: 78, turn: 1, island: false, ores: "i", clay: [(50, 85), (53, 28), (25, 46)], road: ((52, 87), (52, 20)),
+    (id: "sidon", size: 88, seed: 78, turn: 1, island: false, ores: "i", clay: [(50, 85), (53, 28), (25, 46)], road: ((52, 87), (41, 32)),
      nature: (rock: 0.1, damp: 0.13, fields: 0.2, woods: 0.17, beach: 1.5),
      shore: [
         Land([(40, -9), (99, -9), (99, 99), (30, 99), (32, 80), (37, 72), (36, 64), (28, 59), (18, 57), (15, 48), (20, 41), (30, 37), (34, 28), (36, 14)]),
@@ -233,7 +233,7 @@
      fields: [(24, 24, 14), (22, 74, 13), (70, 50, 13), (76, 84, 9)],
      woods: [(34, 82, 7), (68, 22, 7), (30, 10, 5)]),
     // Delos under Kynthos, its harbour to the west, and Rheneia across the strait.
-    (id: "delos", size: 84, seed: 355, turn: 1, island: true, ores: "", clay: [(53, 7), (42, 52)], road: ((60, 34), (50, 44)),
+    (id: "delos", size: 84, seed: 355, turn: 1, island: true, ores: "", clay: [(53, 7), (42, 52)], road: ((65, 34), (51, 44)),
      nature: (rock: 0.13, damp: 0.09, fields: 0.14, woods: 0.07, beach: 1),
      shore: [
         Land([(44, 7), (55, 5), (63, 15), (62, 28), (69, 40), (68, 56), (61, 70), (52, 78), (43, 74), (40, 62), (36, 51), (39, 38), (37, 22)]),
@@ -271,7 +271,7 @@
      woods: [(58, 16, 12), (82, 18, 9)]),
     // Utica when it still lay by the sea: a headland at the mouth of the Bagradas, whose
     // silt has since carried the coast ten kilometres away.
-    (id: "utica", size: 92, seed: 175, turn: 1, island: false, ores: "", clay: [(21, 69), (45, 44), (65, 68)], road: ((0, 50), (50, 30)),
+    (id: "utica", size: 92, seed: 175, turn: 1, island: false, ores: "", clay: [(21, 69), (45, 44), (65, 68)], road: ((0, 50), (40, 45)),
      nature: (rock: 0.07, damp: 0.16, fields: 0.3, woods: 0.12, beach: 1.8),
      shore: [
         Land([(-9, 26), (14, 28), (30, 20), (46, 15), (60, 19), (67, 30), (61, 40), (50, 46), (52, 58), (66, 66), (82, 75), (92, 88), (101, 101), (-9, 101)]),
@@ -348,7 +348,7 @@
      woods: [(72, 30, 12), (80, 76, 10), (28, 90, 9)]),
     // The cape of Akko at the northern end of its bay, the marshes behind the beach, and
     // Carmel in the south.
-    (id: "akko", size: 92, seed: 241, turn: 0, island: false, ores: "i", clay: [(48, 76), (58, 80), (44, 27)], road: ((56, 0), (32, 32)),
+    (id: "akko", size: 92, seed: 241, turn: 0, island: false, ores: "i", clay: [(48, 76), (58, 80), (44, 27)], road: ((56, 0), (43, 32)),
      nature: (rock: 0.1, damp: 0.16, fields: 0.28, woods: 0.14, beach: 2),
      shore: [
         Land([(36, -9), (101, -9), (101, 101), (6, 101), (4, 90), (18, 84), (34, 82), (46, 76), (52, 64), (52, 50), (46, 41), (37, 38), (28, 41), (22, 34), (27, 26), (34, 20)]),
@@ -372,7 +372,7 @@
      fields: [(56, 42, 18), (52, 82, 15), (76, 60, 12), (50, 14, 9)],
      woods: [(80, 34, 11), (84, 78, 8)]),
     // The cape of Tripolis with its string of islets, the river from the gorge, and Lebanon.
-    (id: "tripolis", size: 92, seed: 263, turn: 2, island: false, ores: "", clay: [(26, 46), (37, 77), (69, 45)], road: ((91, 36), (28, 34)),
+    (id: "tripolis", size: 92, seed: 263, turn: 2, island: false, ores: "", clay: [(26, 46), (37, 77), (69, 45)], road: ((91, 36), (28, 37)),
      nature: (rock: 0.12, damp: 0.14, fields: 0.18, woods: 0.22, beach: 1.3),
      shore: [
         Land([(101, -9), (101, 101), (18, 101), (24, 88), (34, 76), (36, 62), (28, 52), (16, 44), (8, 32), (14, 22), (26, 20), (38, 28), (48, 38), (60, 36), (72, 26), (82, 10), (84, -9)]),
@@ -386,7 +386,7 @@
      woods: [(78, 66, 13), (90, 28, 9), (50, 68, 7)]),
     // Tyre once more, and the mole that Alexander built to it out of the stones of the old
     // town. It is still there, under the streets of the modern one.
-    (id: "tyre_alexander", size: 96, seed: 274, turn: 3, island: false, ores: "i", clay: [(54, 59), (38, 41), (80, 45)], road: ((95, 52), (40, 48)),
+    (id: "tyre_alexander", size: 96, seed: 274, turn: 3, island: false, ores: "i", clay: [(54, 59), (38, 41), (80, 45)], road: ((95, 52), (52, 52)),
      nature: (rock: 0.07, damp: 0.15, fields: 0.2, woods: 0.08, beach: 1.2),
      shore: [
         Land([(14, 22), (22, 14), (36, 12), (50, 18), (55, 34), (55, 54), (52, 70), (44, 80), (30, 82), (19, 76), (12, 60), (10, 40)]),
@@ -427,7 +427,7 @@
      woods: [(30, 12, 9), (88, 48, 7), (14, 68, 7)]),
     // Carthage at its largest, with the round harbour for the warships and the long one for
     // trade, and gardens as far as the lake.
-    (id: "carthage_sufet", size: 96, seed: 307, turn: 2, island: false, ores: "i", clay: [(53, 32), (41, 22), (71, 35)], road: ((0, 50), (60, 50)),
+    (id: "carthage_sufet", size: 96, seed: 307, turn: 2, island: false, ores: "i", clay: [(53, 32), (41, 22), (71, 35)], road: ((0, 50), (53, 50)),
      nature: (rock: 0.09, damp: 0.15, fields: 0.38, woods: 0.07, beach: 1.6),
      shore: [
         Land([(-9, 34), (18, 33), (34, 25), (42, 12), (54, 6), (68, 8), (80, 15), (87, 24), (82, 34), (79, 48), (75, 62), (70, 74), (66, 90), (61, 90), (62, 76), (54, 68), (38, 66), (18, 62), (-9, 66)]),
@@ -440,7 +440,7 @@
      woods: [(12, 58, 8), (58, 18, 9)]),
     // The same city two generations later, and the dam that Scipio is building across the
     // mouth of the harbour.
-    (id: "carthage_last", size: 96, seed: 307, turn: 3, island: false, ores: "i", clay: [(53, 51), (58, 59), (44, 29)], road: ((0, 50), (60, 50)),
+    (id: "carthage_last", size: 96, seed: 307, turn: 3, island: false, ores: "i", clay: [(53, 51), (58, 59), (44, 29)], road: ((0, 50), (53, 50)),
      nature: (rock: 0.09, damp: 0.15, fields: 0.34, woods: 0.07, beach: 1.6),
      shore: [
         Land([(-9, 34), (18, 33), (34, 25), (42, 12), (54, 6), (68, 8), (80, 15), (87, 24), (82, 34), (79, 48), (75, 62), (70, 74), (66, 90), (61, 90), (62, 76), (54, 68), (38, 66), (18, 62), (-9, 66)]),

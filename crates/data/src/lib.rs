@@ -10,6 +10,8 @@ pub mod land;
 pub mod mapgen;
 mod pack;
 pub mod places;
+#[cfg(test)]
+mod standing;
 pub mod survey;
 #[cfg(test)]
 mod tests;

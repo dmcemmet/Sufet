@@ -83,9 +83,6 @@ road 63 53 1
 road 26 54 1
 road 63 54 1
 road 0 55 27
-road 63 55 1
-road 63 56 1
-road 63 57 1
 well 45 31
 well 33 24
 well 34 35
@@ -154,17 +151,18 @@ granary 49 20 fish=913
 house 42 23 tier=5 people=20 faith=96 fish=22 cheese=22 pottery=17
 house 44 23 tier=5 people=16 faith=96 fish=22 cheese=22 pottery=18
 oil_press 67 47 olives=19 oil=81
-house 44 25 tier=4 people=20 faith=96 fish=46 pottery=18
+house 44 25 tier=4 people=20 faith=96 fish=46 pottery=18 cheese=20
 goat_fold 24 51 cheese=129
-house 46 23 tier=3 people=12 faith=96 fish=16 cheese=16
+house 46 23 tier=3 people=12 faith=96 fish=30 cheese=16
 house 46 25 tier=5 people=16 faith=96 fish=46 cheese=18 pottery=17
 olive_grove 67 52
 shrine 42 26
 storehouse 69 47 clay=100 pottery=200 oil=100
 statue 43 25
-statue 43 26
-statue 42 25
-statue 34 23
-statue 34 24
-statue 34 25
+garden 43 26
+garden 42 25
+garden 34 23
+garden 34 24
+garden 34 25
 statue 34 26
+shrine 33 31
