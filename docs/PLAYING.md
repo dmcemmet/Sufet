@@ -404,7 +404,9 @@ Timber goes into ships, great works and iron.
 ## Demands and favour
 
 Some missions have a king who wants goods. Send them from the messages page
-before the time is up. Meeting a demand raises your favour; missing one lowers
+before the time is up,
+and as soon as you have all they want. Everything in your stores and at your docks
+counts, even goods that somebody is on the way to collect. Meeting a demand raises your favour; missing one lowers
 it, and at nothing you are dismissed. A **gift to the king** (400 shekels, on
 the same page) wins back 6 favour, once every half-year.
 

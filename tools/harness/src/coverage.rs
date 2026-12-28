@@ -21,7 +21,7 @@ names!(EVENTS, event_name, EventKind:
     BeastSeen Ravaged BeastSlain HeroCame HeroHurt HeroLeft QuestAsked QuestDone
     Storm Blockade PortOpen Skirmish RaidBeaten Plundered ShortOfHands Grumbling
     Placed Cleared Settled Left Upgraded Declined Fire FireOut Minted BurnedDown Collapsed Theft Fever Harvest
-    ShipArrived ShipLeft Exported Imported TaxPaid Hungry Deserted NoHomes CisternDry NewMonth NewYear Debt Drought Demanded DemandWaits DemandMet
+    ShipArrived ShipLeft Exported Imported TaxPaid Hungry Deserted NoHomes CisternDry NewMonth NewYear Debt Drought Demanded DemandWaits DemandReady DemandMet
     DemandFailed CaravanArrived CaravanLeft RouteOpened ShipBuilt GalleyBuilt StanceChanged Revolt TributePaid
     TributeDue AidCame Battle ArmyHome CityFell SeaFight ShipLost ColonyFounded VoyageHome VoyageVain VoyageLost
     GamesCalled GamesHeld Quake TombRobbed StageDone MonumentDone Blessed Feast CompanyReady RaidSeen RaidBought

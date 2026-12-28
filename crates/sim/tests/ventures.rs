@@ -70,7 +70,7 @@ fn a_ship_needs_everything_on_its_list() {
     assert_eq!(no(&|w| w.city.people = 60, "found_kition", false), Rejected::TooFewPeople);
     assert_eq!(no(&|_| {}, "africa", false), Rejected::NotAvailable);
     assert_eq!(no(&|w| w.tick = 0, "found_kition", false), Rejected::SeaClosed);
-    let empty = |w: &mut World| w.buildings.iter_mut().for_each(|(_, b)| b.promised = b.stock);
+    let empty = |w: &mut World| w.buildings.iter_mut().for_each(|(_, b)| b.stock = [0; Good::N]);
     assert_eq!(no(&empty, "found_kition", false), Rejected::NotEnoughGoods);
 }
 #[test]

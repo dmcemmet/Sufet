@@ -10361,8 +10361,8 @@ msgid "Send it"
 msgstr "Wyślij"
 
 #: crates/ui/src/advisors.rs
-msgid "Goods leave from the storehouses"
-msgstr "Towar wyjeżdża z magazynów"
+msgid "Goods leave from the stores and the docks"
+msgstr "Towar wyjedzie ze składów i z przystani"
 
 #: crates/ui/src/advisors.rs
 msgid "Send a gift, {n} {n|shekel|shekels}"
@@ -11437,12 +11437,16 @@ msgid "{n} {n|month|months}"
 msgstr "{n} {n|miesiąc|miesiące|miesięcy}"
 
 #: crates/ui/src/menus/dialogs.rs
+msgid "At the docks"
+msgstr "Na przystaniach"
+
+#: crates/ui/src/menus/dialogs.rs
 msgid "They pay"
 msgstr "Zapłata"
 
 #: crates/ui/src/menus/dialogs.rs
-msgid "You have all of it. If you wait, you can still send it from the Overview page."
-msgstr "Masz wszystko, czego trzeba. Możesz to też wysłać później, na stronie Przegląd."
+msgid "You have all of it, and can send it at once. If you wait, you can still send it from the Overview page."
+msgstr "Masz wszystko, czego trzeba, i możesz to wysłać od razu. Możesz to też zrobić później, na stronie Przegląd."
 
 #: crates/ui/src/menus/dialogs.rs
 msgid "You do not have enough yet. You will be reminded before the time runs out, and you can send it from the Overview page."
@@ -11545,10 +11549,6 @@ msgid "An empty treasury"
 msgstr "Pusty skarbiec"
 
 #: crates/ui/src/menus/dialogs.rs
-msgid "Goods leave from the stores"
-msgstr "Towar wyjedzie ze składów"
-
-#: crates/ui/src/menus/dialogs.rs
 msgid "Not now"
 msgstr "Nie teraz"
 
@@ -11559,6 +11559,10 @@ msgstr "Zamknij"
 #: crates/ui/src/menus/dialogs.rs
 msgid "A request"
 msgstr "Prośba"
+
+#: crates/ui/src/menus/dialogs.rs
+msgid "You have what they asked for"
+msgstr "Masz to, o co proszą"
 
 #: crates/ui/src/menus/dialogs.rs
 msgid "Somebody is still waiting"
@@ -12107,6 +12111,10 @@ msgstr "{from}: prośba o towar. {good}, {n}."
 #: crates/ui/src/news.rs
 msgid "{from} is still waiting: {good:low}, {n}. {months} {months|month|months} left."
 msgstr "{from}: prośba wciąż czeka. {good}, {n}. Pozostało: {months} {months|miesiąc|miesiące|miesięcy}."
+
+#: crates/ui/src/news.rs
+msgid "The stores now have what {from} asked for: {good:low}, {n}."
+msgstr "W składach jest już to, o co prosi {from}: {good:low}, {n}."
 
 #: crates/ui/src/news.rs
 msgid "{from}: what they asked for has arrived."

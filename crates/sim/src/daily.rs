@@ -29,6 +29,7 @@ impl World {
         self.mood(defs);
         self.migrate(defs);
         self.call_merchants(defs);
+        self.look_for_the_asked(defs);
         if self.day().is_multiple_of(DAYS_PER_MONTH) {
             self.new_month(defs);
         }
@@ -58,15 +59,38 @@ impl World {
         now.then(|| EventKind::DemandWaits { from: d.from.clone(), good: d.good, loads: d.loads, months })
     }
 
+    /// A demand is made. Whoever has the goods already is told so at once, not once more.
+    pub(crate) fn make_demand(&mut self, defs: &Defs, demand: usize) {
+        let d = &self.scenario.demands[demand];
+        let kind = EventKind::Demanded { from: d.from.clone(), good: d.good, loads: d.loads };
+        let ready = self.at_hand(defs, d.good) >= d.loads * LOAD;
+        let due = self.in_months(d.months);
+        self.city.asked.push(Asked { demand: demand as u16, due, ready });
+        self.event(None, kind);
+    }
+    /// Tell the player when the stores come to hold what somebody waits for. It is told
+    /// again only after half of it has gone, not whenever a load comes and goes.
+    fn look_for_the_asked(&mut self, defs: &Defs) {
+        for i in 0..self.city.asked.len() {
+            let Asked { demand, ready, .. } = self.city.asked[i];
+            let d = &self.scenario.demands[demand as usize];
+            let (have, want) = (self.at_hand(defs, d.good), d.loads * LOAD);
+            if !ready && have >= want {
+                let kind = EventKind::DemandReady { from: d.from.clone(), good: d.good, loads: d.loads };
+                self.event(None, kind);
+                self.city.asked[i].ready = true;
+            } else if ready && have * 2 < want {
+                self.city.asked[i].ready = false;
+            }
+        }
+    }
+
     fn requests(&mut self, defs: &Defs) {
         let d = self.date();
         for i in 0..self.scenario.demands.len() {
             let r = &self.scenario.demands[i];
             if r.year == d.year && r.month == d.month {
-                let kind = EventKind::Demanded { from: r.from.clone(), good: r.good, loads: r.loads };
-                let due = self.in_months(r.months);
-                self.city.asked.push(Asked { demand: i as u16, due });
-                self.event(None, kind);
+                self.make_demand(defs, i);
             }
         }
         let tick = self.tick;

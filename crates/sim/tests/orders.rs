@@ -109,7 +109,7 @@ fn a_demand_takes_goods_pays_and_pleases() {
         text: String::new(),
         nation: None,
     }];
-    w.city.asked = vec![Asked { demand: 0, due: 100_000 }];
+    w.city.asked = vec![Asked { demand: 0, due: 100_000, ready: false }];
     let s = build(&d, &mut w, "storehouse", 5, 5);
     assert_eq!(refuse(&d, &mut w, Command::Send { demand: 0 }), Rejected::NotEnoughGoods);
     let g = Good::Oil.i();

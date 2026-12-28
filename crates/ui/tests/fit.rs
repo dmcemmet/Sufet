@@ -324,7 +324,7 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             let mut w = if id == "town" { data::demo_town(&g.defs) } else { data::start(id, 1).unwrap() };
             // The latest demands and threats of the mission, all at once.
             let n = w.scenario.demands.len().min(3);
-            w.city.asked = (0..n).map(|i| Asked { demand: i as u16, due: 9 * TICKS_PER_DAY }).collect();
+            w.city.asked = (0..n).map(|i| Asked { demand: i as u16, due: 9 * TICKS_PER_DAY, ready: true }).collect();
             let n = w.scenario.raids.len().min(2);
             w.city.threats = (0..n).map(|i| Threat { raid: i as u16, due: 40 * TICKS_PER_DAY }).collect();
             if id == "sandbox" {
@@ -465,7 +465,8 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             for i in 0..world(&g).scenario.demands.len() as u16 {
                 for months in [1, 9] {
                     let w = g.world.as_mut().unwrap();
-                    w.city.asked = vec![sim::Asked { demand: i, due: w.tick + months * sim::TICKS_PER_MONTH }];
+                    w.city.asked =
+                        vec![sim::Asked { demand: i, due: w.tick + months * sim::TICKS_PER_MONTH, ready: true }];
                     g.dialog = Some(Dialog::Asked(i));
                     look(&mut g, &format!("{} request {i}, {months} months", site.id));
                 }

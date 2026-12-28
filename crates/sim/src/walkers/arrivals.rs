@@ -38,7 +38,8 @@ impl World {
                 self.go(w, Job::Home)
             }
             Job::Fetch { from, good, units } => {
-                if self.buildings.get(from).is_none() {
+                // The place is gone, or its goods have been sent to somebody else.
+                if units == 0 || self.buildings.get(from).is_none() {
                     self.release_shelf(defs, w);
                     return self.go(w, Job::Home);
                 }

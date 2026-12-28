@@ -112,6 +112,16 @@ fn trade(e: &EventKind) -> Option<News> {
             *months == 1,
             Cue::News,
         ),
+        DemandReady { from, good, loads } => (
+            t!(
+                "The stores now have what {from} asked for: {good:low}, {n}.",
+                from,
+                good = good.label(),
+                n = good.amount(loads * LOAD)
+            ),
+            false,
+            Cue::News,
+        ),
         DemandMet { from } => (t!("{from}: what they asked for has arrived.", from), false, Cue::Coin),
         DemandFailed { from } => (t!("{from}: they waited in vain, and will remember it.", from), true, Cue::News),
         RouteOpened { partner } => (t!("{partner} will trade with us.", partner), false, Cue::Coin),

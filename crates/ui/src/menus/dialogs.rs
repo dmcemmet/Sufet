@@ -102,18 +102,24 @@ impl Game {
     fn asked<'a>(&self, w: &World, i: usize) -> Node<'a> {
         let a = &w.city.asked[i];
         let d = &w.scenario.demands[a.demand as usize];
-        let (want, have) = (d.loads * sim::LOAD, w.unpromised(&self.defs, d.good).max(0));
+        let (want, have) = (d.loads * sim::LOAD, w.at_hand(&self.defs, d.good));
+        let quay = w.on_quays(&self.defs, d.good);
         let months = w.months_until(a.due);
         let mut facts = vec![
             fact("They ask for", t!("{good:low}, {n}", good = d.good.label(), n = d.good.amount(want)), INK),
-            fact("In your stores", d.good.amount(have), if have >= want { GREEN } else { RED }),
+            fact("In your stores", d.good.amount(have - quay), if have >= want { GREEN } else { RED }),
             fact("Time left", t!("{n} {n|month|months}", n = months), if months <= 1 { RED } else { INK }),
         ];
+        if quay > 0 {
+            facts.insert(2, fact("At the docks", d.good.amount(quay), if have >= want { GREEN } else { RED }));
+        }
         if d.pay > 0 {
             facts.push(fact("They pay", t!("{n} {n|shekel|shekels}", n = d.pay), GREEN));
         }
         let rest = match (have >= want, months <= 1) {
-            (true, _) => "You have all of it. If you wait, you can still send it from the Overview page.",
+            (true, _) => {
+                "You have all of it, and can send it at once. If you wait, you can still send it from the Overview page."
+            }
             (false, false) => {
                 "You do not have enough yet. You will be reminded before the time runs out, and you can send it from the Overview page."
             }
@@ -224,12 +230,18 @@ impl Game {
                 let Some(w) = &self.world else { return };
                 let Some(i) = w.city.asked.iter().position(|a| a.demand == n) else { return };
                 let d = &w.scenario.demands[n as usize];
-                let send = button("Send it", Act::Grant(i), "asked:send").tip("Goods leave from the stores");
-                let able = w.unpromised(&self.defs, d.good) >= d.loads * sim::LOAD;
+                let send =
+                    button("Send it", Act::Grant(i), "asked:send").tip("Goods leave from the stores and the docks");
+                let able = w.at_hand(&self.defs, d.good) >= d.loads * sim::LOAD;
                 let later = button(if able { "Not now" } else { "Close" }, Act::PlayOn, "asked:later");
                 let foot = vec![send.able(able).wide(200).tall(36), spring(), later.wide(200).tall(36)];
                 let first = w.months_until(w.city.asked[i].due) >= d.months as u64;
-                (if first { "A request" } else { "Somebody is still waiting" }, 560, 0, self.asked(w, i), foot)
+                let title = match (first, able) {
+                    (true, _) => "A request",
+                    (_, true) => "You have what they asked for",
+                    _ => "Somebody is still waiting",
+                };
+                (title, 560, 0, self.asked(w, i), foot)
             }
             Dialog::Won | Dialog::Lost => {
                 let Some(w) = &self.world else { return };

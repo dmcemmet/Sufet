@@ -703,11 +703,48 @@ fn a_request_opens_a_window_and_is_repeated() {
     w.buildings.get_mut(store).unwrap().stock[Good::Purple.i()] = 900;
     let last = w.scenario.demands.len() as u16;
     w.scenario.demands.push(sim::Demand { year: 99, ..jars_for_tyre() });
-    w.city.asked = vec![sim::Asked { demand: last, due: w.tick + 90_000 }];
+    w.city.asked = vec![sim::Asked { demand: last, due: w.tick + 90_000, ready: true }];
     g.dialog = Some(Dialog::Asked(last));
     g.draw();
     press(&mut g, "asked:send");
     assert!(g.dialog.is_none() && g.world.as_ref().unwrap().city.asked.is_empty());
+}
+/// Put off for want of goods, a request comes back by itself once they are all there: once,
+/// not whenever a load comes and goes, and again only after most of them have gone.
+#[test]
+fn a_request_comes_back_when_the_goods_are_there() {
+    let mut g = game();
+    g.enter(data::demo_town(&g.defs));
+    let defs = g.defs.clone();
+    let w = g.world.as_mut().unwrap();
+    let store = w.buildings.iter().find(|(_, b)| defs.b(b.def).id == "storehouse").unwrap().0;
+    let last = w.scenario.demands.len() as u16;
+    w.scenario.demands.push(sim::Demand { year: 99, ..jars_for_tyre() });
+    w.city.asked = vec![sim::Asked { demand: last, due: w.tick + 90_000, ready: false }];
+    // The days until a window opens, with so many units in store.
+    let wait = |g: &mut Game, units: i32| {
+        g.world.as_mut().unwrap().buildings.get_mut(store).unwrap().stock[Good::Purple.i()] = units;
+        for _ in 0..sim::TICKS_PER_DAY * 3 {
+            g.world.as_mut().unwrap().step(&defs);
+            g.hear();
+            g.hear();
+            if g.dialog == Some(Dialog::Asked(last)) {
+                return true;
+            }
+            g.dialog = None;
+        }
+        false
+    };
+    assert!(!wait(&mut g, 200), "one load is missing");
+    assert!(wait(&mut g, 300));
+    g.draw();
+    press(&mut g, "asked:later");
+    assert!(!wait(&mut g, 200) && !wait(&mut g, 300), "told already");
+    assert!(!wait(&mut g, 0) && wait(&mut g, 400), "a new stock is news again");
+    g.draw();
+    press(&mut g, "asked:send");
+    let w = world(&g);
+    assert!(w.city.asked.is_empty() && w.stored(&g.defs, Good::Purple) == 100);
 }
 
 /// A picture that nobody needs costs battery.

@@ -97,3 +97,48 @@ fn an_old_save_counts_its_goals_in_loads_too() {
     let texts: Vec<_> = again.scenario.goals.iter().map(|g| g.text.as_str()).collect();
     assert_eq!(texts, ["Loads of oil sold abroad", "Measures of barley sold abroad"]);
 }
+/// All that lies on a shelf or a quay counts for a demand, whoever is on the way for it.
+/// Those who come too late go home with less, or with nothing.
+#[test]
+fn a_demand_counts_what_others_are_on_their_way_for() {
+    let (d, mut w, dock) = harbour(&[Good::Pottery]);
+    let (g, shed) = (Good::Pottery, w.map.building_at(pos(23, 30)).unwrap());
+    let far = build(&d, &mut w, "storehouse", 23, 12);
+    w.apply(&d, &Command::Order { at: pos(23, 12), good: g, order: Order::Fetch }).unwrap();
+    w.scenario.demands = vec![Demand {
+        year: 99,
+        month: 0,
+        from: "Tyre".into(),
+        good: g,
+        loads: 0,
+        months: 6,
+        pay: 0,
+        text: String::new(),
+        nation: None,
+    }];
+    let (mut porter, mut donkey, mut n) = (false, false, 0);
+    while !(porter && donkey) {
+        w.step(&d);
+        n += 1;
+        assert!(n < 60 * TICKS_PER_DAY, "nobody goes to fetch it");
+        let promised = w.buildings.get(shed).unwrap().promised[g.i()];
+        let after = |home: Id| {
+            let goes = |x: &Walker| x.home == Some(home) && matches!(x.job, Job::Fetch { .. });
+            w.walkers.iter().any(|(_, x)| goes(x))
+        };
+        if promised == 0 || !(after(dock) && !porter || after(far) && !donkey) {
+            continue;
+        }
+        (porter, donkey) = (porter || after(dock), donkey || after(far));
+        let mut w = w.clone();
+        let all = w.stored(&d, g) + w.on_quays(&d, g);
+        assert_eq!(w.at_hand(&d, g), all);
+        w.scenario.demands[0].loads = all / LOAD;
+        w.city.asked = vec![Asked { demand: 0, due: 1_000_000, ready: true }];
+        w.apply(&d, &Command::Send { demand: 0 }).unwrap();
+        assert!(w.at_hand(&d, g) < LOAD);
+        assert_eq!(proof::broken_invariants(&w, &d), Vec::<String>::new());
+        days(&d, &mut w, 20);
+        assert_eq!(w.buildings.get(far).unwrap().incoming[g.i()], 0);
+    }
+}
