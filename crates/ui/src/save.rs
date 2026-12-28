@@ -161,12 +161,24 @@ pub struct Settings {
     pub swap_pads: bool,
     /// The touchpad takes the pointer over the whole screen, not only over the land.
     pub free_pointer: bool,
+    /// How far the touchpads take the pointer and the view, and how fast the sticks do,
+    /// from 0 to 10. See `Settings::pace`.
+    pub pad_pointer: i32,
+    pub pad_view: i32,
+    pub stick_pointer: i32,
+    pub stick_view: i32,
     /// A controller shakes at important news.
     pub alerts: bool,
     /// Look for a newer version when the game starts.
     pub updates: bool,
     /// Orders with another key than the usual one.
     pub keys: BTreeMap<String, String>,
+}
+impl Settings {
+    /// What a sensitivity makes of a speed: 5 leaves it, three steps halve or double it.
+    pub fn pace(steps: i32) -> f32 {
+        ((steps.clamp(0, 10) - 5) as f32 / 3.0).exp2()
+    }
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -187,6 +199,10 @@ impl Default for Settings {
             ticks: true,
             swap_pads: false,
             free_pointer: false,
+            pad_pointer: 5,
+            pad_view: 5,
+            stick_pointer: 5,
+            stick_view: 5,
             alerts: true,
             updates: true,
             keys: BTreeMap::new(),

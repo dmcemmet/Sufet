@@ -375,7 +375,7 @@ fn misfits(lang: words::Lang, size: (i32, i32)) -> BTreeSet<String> {
             }
             (g.updates, g.deck) = (false, false);
             g.dialog = Some(Dialog::Pad);
-            for (i, deck) in [(0, false), (1, false), (2, false), (0, true), (1, true), (2, true)] {
+            for (i, deck) in (0..8).map(|i| (i % 4, i > 3)) {
                 g.deck = deck;
                 g.act(Act::PadSheet(i));
                 look(&mut g, &format!("{id} controller {i}, {deck}"));

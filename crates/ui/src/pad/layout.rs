@@ -17,6 +17,8 @@ use PadButton::*;
 
 /// When a layout holds.
 pub const TIMES: [&str; 3] = ["In the city", "In panels and windows", "In the map editor"];
+/// The page after them: how the sticks and the touchpads answer.
+const TUNING: usize = TIMES.len();
 
 /// What everything does, by kind: the buttons on the edge and the back, the sticks, and the
 /// buttons on the face with the cross. Left and right of a kind follow each other.
@@ -147,15 +149,16 @@ fn letter(hand: Hand) -> &'static str {
 impl Game {
     /// Turn to the layout before or after.
     pub(crate) fn turn_layout(&mut self, by: i32) {
-        self.pad.sheet = (self.pad.sheet as i32 + by).rem_euclid(TIMES.len() as i32) as usize;
+        self.pad.sheet = (self.pad.sheet as i32 + by).rem_euclid(TUNING as i32 + 1) as usize;
     }
 
     pub(crate) fn pad_layout<'a>(&'a self) -> Node<'a, Act> {
         let now = self.pad.sheet;
         let tabs = TIMES
-            .iter()
+            .into_iter()
+            .chain(["Settings"])
             .enumerate()
-            .map(|(i, name)| button(*name, Act::PadSheet(i), format!("pad:{i}")).on(i == now).wide(230).tall(32));
+            .map(|(i, name)| button(name, Act::PadSheet(i), format!("pad:{i}")).on(i == now).wide(230).tall(32));
         let (deck, mut kinds) = (self.deck, layout(now));
         if deck {
             for hand in Hand::BOTH {
@@ -231,36 +234,48 @@ impl Game {
             } else {
                 "Press a button to see where it is."
             }),
-            note(if now == 1 { "" } else { back }),
+            note(if now == 1 || now == TUNING { "" } else { back }),
         );
-        let mut page = vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12), list];
+        let mut page = vec![row(tabs.collect()).gap(8), row(vec![press, picture, back]).gap(12)];
+        if now < TUNING {
+            page.push(list);
+            return col(page).gap(10);
+        }
+        let s = &self.profile.settings;
+        let slider = |name, v, key, set: fn(&mut Settings, i32)| {
+            row(vec![line(Style::Body, INK, name).grow(1), slide(v, 10, key, |v| self.with(|n| set(n, v)))])
+        };
+        let group = |parts: Vec<Node<'a, Act>>| col(parts).gap(4).wide(308).most(308);
+        let mut last = vec![];
         if deck {
-            let s = &self.profile.settings;
             let swap = "The left touchpad then has the pointer, and the right one the view.";
             let free = "Off, the pointer stays over the city and what lies open there, and the side panel is reached with X. On, it goes over the whole screen, like that of a mouse.";
-            page.push(
-                grid(
-                    2,
-                    vec![
-                        tick(
-                            "Swap the touchpads",
-                            s.swap_pads,
-                            self.with(|n| n.swap_pads = !n.swap_pads),
-                            "pad:swap",
-                            swap,
-                        ),
-                        tick(
-                            "Pointer over the whole screen",
-                            s.free_pointer,
-                            self.with(|n| n.free_pointer = !n.free_pointer),
-                            "pad:free",
-                            free,
-                        ),
-                    ],
-                )
-                .gap(36),
-            );
+            let mark = |name, on, turn: fn(&mut Settings), key, tip| tick(name, on, self.with(turn), key, tip);
+            last = vec![
+                group(vec![
+                    line(Style::Bold, INK, "Touchpads"),
+                    mark("Swap the touchpads", s.swap_pads, |n| n.swap_pads = !n.swap_pads, "pad:swap", swap),
+                    mark(
+                        "Pointer over the whole screen",
+                        s.free_pointer,
+                        |n| n.free_pointer = !n.free_pointer,
+                        "pad:free",
+                        free,
+                    ),
+                ]),
+                group(vec![
+                    line(Style::Bold, INK, "Sensitivity of the touchpads"),
+                    slider("Pointer", s.pad_pointer, "pad:point", |n, v| n.pad_pointer = v),
+                    slider("View", s.pad_view, "pad:view", |n, v| n.pad_view = v),
+                ]),
+            ];
         }
+        last.push(group(vec![
+            line(Style::Bold, INK, "Sensitivity of the sticks"),
+            slider("Pointer", s.stick_pointer, "stick:point", |n, v| n.stick_pointer = v),
+            slider("View", s.stick_view, "stick:view", |n, v| n.stick_view = v),
+        ]));
+        page.push(row(last).gap(14).top());
         col(page).gap(10)
     }
 }

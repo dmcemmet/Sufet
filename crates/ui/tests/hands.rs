@@ -653,7 +653,7 @@ fn the_page_of_the_controller_turns_and_names_every_button_once() {
     assert_eq!(g.pad.sheet, 1);
     pad(&mut g, PadButton::Lb);
     pad(&mut g, PadButton::Lb);
-    assert_eq!(g.pad.sheet, 2, "it goes round");
+    assert_eq!(g.pad.sheet, TIMES.len(), "it goes round");
     pad(&mut g, PadButton::B);
     assert_eq!(g.dialog, Some(Dialog::Options));
     // In a city, and in the map editor, the menu leads there and back.
@@ -1052,4 +1052,82 @@ fn the_list_of_stores_can_be_walked_scrolled_and_pressed() {
     g.input(Input::Squeeze(Hand::Right, true));
     g.input(Input::Squeeze(Hand::Right, false));
     assert!(g.page.is_none());
+}
+/// The sensitivity of the touchpads and the sticks, each for the pointer and for the view.
+#[test]
+fn touchpads_and_sticks_are_as_quick_as_the_player_wants() {
+    // How far the pointer or the view goes, with everything at 5, 2 or 8 but for this one.
+    let way = |set: fn(&mut ui::save::Settings, i32), to: i32, go: &dyn Fn(&mut Game)| {
+        let mut g = on_deck();
+        set(&mut g.profile.settings, to);
+        g.input(Input::Move(500, 400));
+        // The first push only fetches the pointer from where a mouse left it.
+        go(&mut g);
+        hold(&mut g, 2.0);
+        let (p, c) = (g.pointer(), g.cam);
+        go(&mut g);
+        let (q, d) = (g.pointer(), g.cam);
+        ((q.0 - p.0) as f64).abs() + (d.x - c.x).hypot(d.y - c.y)
+    };
+    let pad = |h| move |g: &mut Game| stroke(g, h, (0.1, 0.0));
+    let stick = |s| {
+        move |g: &mut Game| {
+            g.input(Input::Stick(s, 0.7, 0.0));
+            hold(g, 0.25);
+            g.input(Input::Stick(s, 0.0, 0.0));
+        }
+    };
+    type Set = fn(&mut ui::save::Settings, i32);
+    type Go = Box<dyn Fn(&mut Game)>;
+    let all: [(&str, Set, Go); 4] = [
+        ("pad_pointer", |s, v| s.pad_pointer = v, Box::new(pad(Hand::Right))),
+        ("pad_view", |s, v| s.pad_view = v, Box::new(pad(Hand::Left))),
+        ("stick_pointer", |s, v| s.stick_pointer = v, Box::new(stick(ui::Stick::Right))),
+        ("stick_view", |s, v| s.stick_view = v, Box::new(stick(ui::Stick::Left))),
+    ];
+    for (i, (name, set, go)) in all.iter().enumerate() {
+        let [slow, usual, quick] = [2, 5, 8].map(|v| way(*set, v, go));
+        assert!(
+            (usual / slow - 2.0).abs() < 0.25 && (quick / usual - 2.0).abs() < 0.25,
+            "{name}: {slow} {usual} {quick}"
+        );
+        // Each of them changes only its own.
+        for (j, (_, other, _)) in all.iter().enumerate().filter(|(j, _)| *j != i) {
+            assert!((way(*other, 8, go) - usual).abs() < 0.01, "{name} by {j}");
+        }
+    }
+    // The slowest still moves with the lightest push.
+    let light = |g: &mut Game| {
+        g.input(Input::Stick(ui::Stick::Right, 0.3, 0.0));
+        hold(g, 1.0);
+    };
+    assert!(way(|s, v| s.stick_pointer = v, 0, &light) > 3.0);
+}
+/// They are set in the controller window, with the controller itself.
+#[test]
+fn the_sensitivity_is_set_in_the_controller_window() {
+    let mut g = on_deck();
+    g.act(Act::Dialog(Dialog::Pad));
+    g.draw();
+    pad(&mut g, PadButton::Lb);
+    g.draw();
+    for (key, of) in [
+        ("pad:point", (|s| s.pad_pointer) as fn(&ui::save::Settings) -> i32),
+        ("pad:view", |s| s.pad_view),
+        ("stick:point", |s| s.stick_pointer),
+        ("stick:view", |s| s.stick_view),
+    ] {
+        press(&mut g, &format!("{key}+"));
+        press(&mut g, &format!("{key}+"));
+        press(&mut g, &format!("{key}-"));
+        assert_eq!(of(&g.profile.settings), 6, "{key}");
+        g.draw();
+        assert!(g.choose(&format!("{key}-")), "{key}");
+        pad(&mut g, PadButton::A);
+        assert_eq!(of(&g.profile.settings), 5, "{key}");
+    }
+    // Other controllers have no touchpads.
+    g.deck = false;
+    g.draw();
+    assert!(g.hits.iter().any(|h| h.key == "stick:view+") && !g.hits.iter().any(|h| h.key.starts_with("pad:view")));
 }

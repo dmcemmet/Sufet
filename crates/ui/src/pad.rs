@@ -8,6 +8,7 @@
 //! touchpad is one: when it moves, the pointer is free and follows it; the
 //! buttons then act where it points. The left one moves the land, or the other way
 //! round: see `thumb.rs`. See docs/CONTROLLER.md.
+use crate::save::Settings;
 use crate::*;
 mod hints;
 pub(crate) use hints::draw_arrow;
@@ -119,6 +120,8 @@ pub struct Pad {
     /// A step that waits until a page has scrolled.
     pending: Option<(i32, i32)>,
     roll: f32,
+    /// Parts of a point that a stick has still to take the pointer.
+    rest: (f64, f64),
     /// What was before the player in the last frame.
     place: Option<Place>,
     /// Buttons on the back were used, so there are some.
@@ -554,6 +557,8 @@ impl Game {
             }
         }
         let land = self.part().is_none();
+        let s = &self.profile.settings;
+        let (point, view) = (Settings::pace(s.stick_pointer), Settings::pace(s.stick_view));
         let far = |v: f32| if v.abs() > 0.55 { v.signum() as i32 } else { 0 };
         let mut way = self.pad.down.iter().find_map(|b| b.way());
         if land {
@@ -563,16 +568,19 @@ impl Game {
                     self.snap();
                 }
                 let (x, y) = curve(left);
-                let v = dt as f64 * 1300.0 * k as f64;
+                let v = (dt * view) as f64 * 1300.0 * k as f64;
                 self.pan_by(x * v, y * v);
             }
             if right != (0.0, 0.0) {
                 self.snap();
                 let (x, y) = curve(right);
-                let v = dt as f64 * 900.0 * k as f64;
+                let v = (dt * point) as f64 * 900.0 * k as f64;
                 let f = self.field();
-                let to = |a: i32, d: f64, lo: i32, n: i32| (a + (d * v).round() as i32).clamp(lo * k, (lo + n - 1) * k);
-                let at = (to(self.ptr.at.0, x, f.x, f.w), to(self.ptr.at.1, y, f.y, f.h));
+                // Parts of a point wait for the next picture, or a slow stick would stand still.
+                let by = (self.pad.rest.0 + x * v, self.pad.rest.1 + y * v);
+                self.pad.rest = (by.0.fract(), by.1.fract());
+                let to = |a: i32, d: f64, lo: i32, n: i32| (a + d as i32).clamp(lo * k, (lo + n - 1) * k);
+                let at = (to(self.ptr.at.0, by.0, f.x, f.w), to(self.ptr.at.1, by.1, f.y, f.h));
                 self.ptr.at = at;
             }
         } else {
@@ -583,7 +591,7 @@ impl Game {
                     self.snap();
                 }
             }
-            self.pad.roll += right.1 * dt * 900.0;
+            self.pad.roll += right.1 * dt * 900.0 * view;
             let by = self.pad.roll.trunc() as i32;
             self.pad.roll = self.pad.roll.fract();
             if by != 0 {

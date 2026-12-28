@@ -12321,6 +12321,10 @@ msgid "Paint. Hold it to draw"
 msgstr "Maluj. Przytrzymaj, aby ciągnąć"
 
 #: crates/ui/src/pad/layout.rs
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: crates/ui/src/pad/layout.rs
 msgid "Touchpad: scroll. Press it to go back"
 msgstr "Gładzik: przewijanie. Wciśnięcie: wstecz"
 
@@ -12373,12 +12377,32 @@ msgid "Off, the pointer stays over the city and what lies open there, and the si
 msgstr "Gdy wyłączone, wskaźnik nie wychodzi poza miasto i otwarte w nim okna, a do bocznego panelu prowadzi X. Gdy włączone, porusza się po całym ekranie jak kursor myszy."
 
 #: crates/ui/src/pad/layout.rs
+msgid "Touchpads"
+msgstr "Gładziki"
+
+#: crates/ui/src/pad/layout.rs
 msgid "Swap the touchpads"
 msgstr "Zamień gładziki"
 
 #: crates/ui/src/pad/layout.rs
 msgid "Pointer over the whole screen"
 msgstr "Wskaźnik na całym ekranie"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Sensitivity of the touchpads"
+msgstr "Czułość gładzików"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Pointer"
+msgstr "Wskaźnik"
+
+#: crates/ui/src/pad/layout.rs
+msgid "View"
+msgstr "Widok"
+
+#: crates/ui/src/pad/layout.rs
+msgid "Sensitivity of the sticks"
+msgstr "Czułość gałek"
 
 #: crates/ui/src/realm/affairs.rs
 msgid "Demand"
